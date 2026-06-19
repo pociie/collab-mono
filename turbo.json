@@ -1,0 +1,92 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalEnv": [
+    "NODE_ENV",
+    "COLLAB_ROOT",
+    "WORKSPACE_PORT",
+    "WORKSPACE_SERVICE_URL",
+    "WORKSPACE_RSC_PORT",
+    "TEAM_SERVICE_URL",
+    "TEAM_PORT",
+    "TEAM_RSC_PORT",
+    "ACTIVE_TEAM_ID",
+    "ACTIVE_MISSION_ID",
+    "STORAGE_ADAPTER",
+    "STORAGE_REFRESH_MS",
+    "VAULT_PATH",
+    "NOTION_API_KEY",
+    "NOTION_DOCUMENTS_DB_ID",
+    "NOTION_WORKSPACE_DB_ID",
+    "NOTION_TEAMS_DB_ID",
+    "OPENAI_API_KEY",
+    "TEAM_SERVICE_URL",
+    "PLUGIN_SETTINGS_GRPC_URL"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.css",
+        "vite.config.*",
+        "tsconfig*.json",
+        "!dist/**",
+        "!node_modules/**",
+        "!.turbo/**"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "dev:rsc": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "build:rsc": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/rsc/**"]
+    },
+    "serve": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "inputs": ["**/*.ts", "**/*.tsx", "tsconfig*.json"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "vitest.config.*"
+      ]
+    },
+    "lint": {
+      "inputs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "eslint.config.{js,ts}",
+        "../../eslint.config.js",
+        "!dist/**",
+        "!node_modules/**"
+      ]
+    },
+    "format:check": {
+      "inputs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.css",
+        "../../prettier.config.js"
+      ]
+    }
+  }
+}

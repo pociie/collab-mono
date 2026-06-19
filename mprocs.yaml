@@ -1,0 +1,52 @@
+# mprocs — Collab 개발 환경 프로세스 매니저
+#
+# 사용법:
+#   make up          전체 부트스트랩 후 이 TUI 실행
+#   mprocs           이미 빌드된 상태에서 바로 TUI 실행
+#
+# 키 바인딩 (TUI 내):
+#   ↑/↓  k/j   프로세스 선택
+#   r          선택 프로세스 재시작
+#   x          선택 프로세스 중지
+#   s          선택 프로세스 시작
+#   f          출력 패널 포커스 (스크롤 가능)
+#   q          전체 종료
+
+procs:
+  # ── 라이브러리 watch 빌드 ─────────────────────────────────────────────────────
+  # web을 제외한 engine / feature-* / service-* / app-* 를 지속 재컴파일
+  # serve 프로세스는 dist/ 변경을 감지해 NestJS 런타임을 재시작
+  lib-watch:
+    shell: npx turbo run dev --filter=!@collab/app-web
+
+  # ── 백엔드 서비스 (nodemon → dist/ 변경 감지 후 재시작) ───────────────────────
+  workspace:
+    shell: npx turbo run serve --filter=@collab/app-workspace
+
+  workspace-rsc:
+    shell: npx turbo run dev:rsc --filter=@collab/app-workspace
+
+  team:
+    shell: npx turbo run serve --filter=@collab/app-team
+
+  team-rsc:
+    shell: npx turbo run dev:rsc --filter=@collab/app-team
+
+  chat:
+    shell: npx turbo run serve --filter=@collab/app-chat
+
+  report:
+    shell: npx turbo run serve --filter=@collab/app-report
+
+  report-rsc:
+    shell: npx turbo run dev:rsc --filter=@collab/app-report
+
+  tracker:
+    shell: npx turbo run serve --filter=@collab/app-tracker
+
+  plugin-settings:
+    shell: npx turbo run serve --filter=@collab/app-plugin-settings
+
+  # ── 프론트엔드 ────────────────────────────────────────────────────────────────
+  web:
+    shell: npx turbo run dev --filter=@collab/app-web
