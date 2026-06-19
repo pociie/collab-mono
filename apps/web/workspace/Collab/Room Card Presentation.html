@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>Collab.AI · Collaborate 디자인 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"/>
+<style>
+  deck-stage:not(:defined){visibility:hidden}
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#1A1D24; --bg-elev-1:#22262F; --bg-elev-2:#2B303A;
+    --bg-inset:#14171D; --bg-subtle:#1E2129;
+    --border:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14);
+    --fg:#E2E5EA; --fg-muted:#9AA0AC; --fg-subtle:#6B7280;
+    --primary:#8E97E8; --primary-soft:rgba(142,151,232,0.14); --primary-soft-fg:#B6BCEF;
+    --success:#3BB371; --warn:#E3A53A; --danger:#E05C5C; --info:#2C7CD1;
+    --success-soft:rgba(59,179,113,0.12); --warn-soft:rgba(227,165,58,0.12);
+    --danger-soft:rgba(224,92,92,0.12); --info-soft:rgba(44,124,209,0.12);
+    --shadow-md:0 4px 12px rgba(15,17,21,0.24),0 2px 4px rgba(15,17,21,0.12);
+  }
+  body { background:#000; font-family:'Inter',sans-serif; color:var(--fg); }
+
+  /* Slide base */
+  deck-stage section {
+    background: var(--bg);
+    width: 1920px; height: 1080px;
+    display: flex; flex-direction: column;
+    font-family: 'Inter', sans-serif; color: var(--fg);
+    overflow: hidden;
+  }
+
+  /* Section divider slides */
+  .sec-div {
+    display: flex; flex-direction: column;
+    justify-content: center; padding: 0 160px;
+    background: var(--bg);
+  }
+  .sec-div .sec-num {
+    font-size: 14px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--primary); text-transform: uppercase; margin-bottom: 24px;
+  }
+  .sec-div h1 { font-size: 72px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 24px; }
+  .sec-div .sec-desc { font-size: 24px; color: var(--fg-muted); line-height: 1.6; max-width: 800px; }
+  .sec-div .sec-variants { display: flex; gap: 16px; margin-top: 48px; }
+  .sec-div .variant-tag {
+    padding: 8px 20px; border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 14px; font-weight: 600; color: var(--fg-muted);
+  }
+  .sec-accent { width: 6px; position: absolute; left: 0; top: 0; bottom: 0; }
+
+  /* Artboard slides */
+  .slide-art {
+    background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+  .slide-header {
+    display: flex; align-items: center; gap: 20px;
+    padding: 32px 64px 28px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .slide-header .section-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--fg-subtle); text-transform: uppercase;
+  }
+  .slide-header .sep { color: var(--border-strong); }
+  .slide-header .var-label {
+    font-size: 20px; font-weight: 800; color: var(--fg);
+  }
+  .slide-header .var-note {
+    font-size: 14px; color: var(--fg-muted); margin-left: 8px;
+  }
+  .slide-body {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 40px 80px;
+    overflow: hidden;
+  }
+  .slide-body > div { transform-origin: top center; }
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- ── SLIDE 0: Cover ── -->
+  <section data-label="00 Cover" style="justify-content:center;padding:0 160px;position:relative;">
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,rgba(142,151,232,0.06) 0%,transparent 60%);pointer-events:none;"></div>
+    <div style="display:flex;align-items:center;gap:20px;margin-bottom:48px;">
+      <svg viewBox="0 0 32 32" width="52" height="52" fill="none">
+        <circle cx="16" cy="7" r="3" fill="#8E97E8"/>
+        <circle cx="7" cy="24" r="2.5" fill="#8E97E8" opacity="0.7"/>
+        <circle cx="16" cy="24" r="2.5" fill="#8E97E8" opacity="0.55"/>
+        <circle cx="25" cy="24" r="2.5" fill="#8E97E8" opacity="0.4"/>
+        <path d="M16 10 L7 21.5" stroke="#8E97E8" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <path d="M16 10 L16 21.5" stroke="#8E97E8" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <path d="M16 10 L25 21.5" stroke="#8E97E8" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+      <span style="font-size:40px;font-weight:800;letter-spacing:-0.02em;"><b>Collab</b><span style="color:#6B7280;">.AI</span></span>
+    </div>
+    <h1 style="font-size:96px;font-weight:800;letter-spacing:-0.025em;line-height:1.05;margin-bottom:32px;">Collaborate<br/><span style="color:var(--primary);">화면 디자인 시안</span></h1>
+    <p style="font-size:26px;color:var(--fg-muted);line-height:1.6;max-width:900px;margin-bottom:64px;">회의실 카드 · ACTIVE DOCS 선택 · 제출 문서 목록 · Host 운영자 UI · 스텝 편집<br/>각 섹션별 3가지 시안 · 총 15개 variation</p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <span style="padding:10px 24px;border-radius:8px;background:var(--primary-soft);color:var(--primary-soft-fg);font-size:14px;font-weight:700;">① 회의실 카드</span>
+      <span style="padding:10px 24px;border-radius:8px;background:var(--bg-elev-2);color:var(--fg-muted);font-size:14px;font-weight:700;">② ACTIVE DOCS 선택</span>
+      <span style="padding:10px 24px;border-radius:8px;background:var(--bg-elev-2);color:var(--fg-muted);font-size:14px;font-weight:700;">③ 제출 문서 목록</span>
+      <span style="padding:10px 24px;border-radius:8px;background:var(--bg-elev-2);color:var(--fg-muted);font-size:14px;font-weight:700;">④ Host 운영자 UI</span>
+      <span style="padding:10px 24px;border-radius:8px;background:var(--bg-elev-2);color:var(--fg-muted);font-size:14px;font-weight:700;">⑤ 스텝 편집</span>
+    </div>
+    <div style="position:absolute;bottom:40px;right:64px;font-size:13px;color:var(--fg-subtle);">2026.06.04</div>
+  </section>
+
+  <!-- ── SLIDE 1: 회의실 카드 Section ── -->
+  <section data-label="01 회의실 카드" class="sec-div" style="position:relative;">
+    <div class="sec-num">Section 01</div>
+    <h1>회의실 카드</h1>
+    <div class="sec-desc">회의실 목록에서 각 카드에 표시할 정보 구성과 버튼 배치 방식.<br/>상태별 테두리 색상 + 주관 팀 · 시작 시간 · 아젠다를 어떻게 담을지 3가지로 탐색.</div>
+    <div class="sec-variants">
+      <div class="variant-tag">A · Compact Metadata</div>
+      <div class="variant-tag">B · Sectioned Header</div>
+      <div class="variant-tag">C · Rich Status Card</div>
+    </div>
+    <div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--primary);opacity:0.6;"></div>
+  </section>
+
+  <!-- SLIDES 2–4: Card Variations -->
+  <section data-label="02 카드 A · Compact Metadata" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">회의실 카드</span>
+      <span class="sep">/</span>
+      <span class="var-label">A · Compact Metadata</span>
+      <span class="var-note">좌측 강조선 · 메타 칩 인라인 · 팀 칩 + 주제 · 버튼 우하단</span>
+    </div>
+    <div class="slide-body"><div id="card-a-root"></div></div>
+  </section>
+
+  <section data-label="03 카드 B · Sectioned Header" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">회의실 카드</span>
+      <span class="sep">/</span>
+      <span class="var-label">B · Sectioned Header</span>
+      <span class="var-note">헤더/바디 분리 · 팀 아이콘 · 아젠다 번호 목록 · 버튼 우하단</span>
+    </div>
+    <div class="slide-body"><div id="card-b-root"></div></div>
+  </section>
+
+  <section data-label="04 카드 C · Rich Status Card" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">회의실 카드</span>
+      <span class="sep">/</span>
+      <span class="var-label">C · Rich Status Card</span>
+      <span class="var-note">진행률 바 · 아젠다 카드 목록 · 팀 칩 + 시간 · 버튼 우하단</span>
+    </div>
+    <div class="slide-body"><div id="card-c-root"></div></div>
+  </section>
+
+  <!-- ── SLIDE 5: ACTIVE DOCS Section ── -->
+  <section data-label="05 ACTIVE DOCS 선택" class="sec-div" style="position:relative;">
+    <div class="sec-num">Section 02</div>
+    <h1>ACTIVE DOCS 선택</h1>
+    <div class="sec-desc">팀이 보유한 문서를 탐색·미리보기한 후 회의에 추가하는 인터랙션 패턴.<br/>문서를 선택하기 전에 내용을 읽어볼 수 있는 흐름을 3가지로 탐색.</div>
+    <div class="sec-variants">
+      <div class="variant-tag">A · Split Panel</div>
+      <div class="variant-tag">B · Inline Expand</div>
+      <div class="variant-tag">C · Grid Select</div>
+    </div>
+    <div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--info);opacity:0.6;"></div>
+  </section>
+
+  <section data-label="06 DOCS A · Split Panel" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">ACTIVE DOCS 선택</span>
+      <span class="sep">/</span>
+      <span class="var-label">A · Split Panel</span>
+      <span class="var-note">좌측 목록 선택 → 우측 본문 미리보기 → 회의에 추가</span>
+    </div>
+    <div class="slide-body"><div id="dp-a-root"></div></div>
+  </section>
+
+  <section data-label="07 DOCS B · Inline Expand" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">ACTIVE DOCS 선택</span>
+      <span class="sep">/</span>
+      <span class="var-label">B · Inline Expand</span>
+      <span class="var-note">클릭으로 인라인 펼치기 → 본문 확인 → 추가/취소</span>
+    </div>
+    <div class="slide-body"><div id="dp-b-root"></div></div>
+  </section>
+
+  <section data-label="08 DOCS C · Grid Select" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">ACTIVE DOCS 선택</span>
+      <span class="sep">/</span>
+      <span class="var-label">C · Grid Select</span>
+      <span class="var-note">카드 그리드에서 다중 선택 → 일괄 추가</span>
+    </div>
+    <div class="slide-body"><div id="dp-c-root"></div></div>
+  </section>
+
+  <!-- ── SLIDE 9: 제출 문서 목록 Section ── -->
+  <section data-label="09 제출 문서 목록" class="sec-div" style="position:relative;">
+    <div class="sec-num">Section 03</div>
+    <h1>제출 문서 목록</h1>
+    <div class="sec-desc">현재 팀이 회의에 제출한 문서를 확인하고 아젠다와 연결하는 화면.<br/>문서별 아젠다 매핑 선택 방식을 3가지 레이아웃으로 탐색.</div>
+    <div class="sec-variants">
+      <div class="variant-tag">A · Row + Agenda Selector</div>
+      <div class="variant-tag">B · Grouped by Agenda</div>
+      <div class="variant-tag">C · Table</div>
+    </div>
+    <div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--success);opacity:0.6;"></div>
+  </section>
+
+  <section data-label="10 문서목록 A · Row + Agenda" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">제출 문서 목록</span>
+      <span class="sep">/</span>
+      <span class="var-label">A · Row + Agenda Selector</span>
+      <span class="var-note">행 리스트 · 각 문서 우측에 아젠다 드롭다운</span>
+    </div>
+    <div class="slide-body"><div id="dl-a-root"></div></div>
+  </section>
+
+  <section data-label="11 문서목록 B · Grouped" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">제출 문서 목록</span>
+      <span class="sep">/</span>
+      <span class="var-label">B · Grouped by Agenda</span>
+      <span class="var-note">아젠다 섹션 헤더 아래 해당 문서 표시</span>
+    </div>
+    <div class="slide-body"><div id="dl-b-root"></div></div>
+  </section>
+
+  <section data-label="12 문서목록 C · Table" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">제출 문서 목록</span>
+      <span class="sep">/</span>
+      <span class="var-label">C · Table</span>
+      <span class="var-note">컬럼 구조 테이블 · 문서명 / 유형 / 아젠다 / 상태</span>
+    </div>
+    <div class="slide-body"><div id="dl-c-root"></div></div>
+  </section>
+
+  <!-- ── SLIDE 13: Host UI Section ── -->
+  <section data-label="13 Host 운영자 UI" class="sec-div" style="position:relative;">
+    <div class="sec-num">Section 04</div>
+    <h1>Host 운영자 UI</h1>
+    <div class="sec-desc">회의를 생성한 팀만 접근하는 전용 화면. 다른 팀의 참석 수락/거절,<br/>제출 문서 확인, 진행 스텝 설정을 한 곳에서 관리.</div>
+    <div class="sec-variants">
+      <div class="variant-tag">A · 3-Column Dashboard</div>
+      <div class="variant-tag">B · Tab-based</div>
+      <div class="variant-tag">C · Team Card Grid</div>
+    </div>
+    <div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--warn);opacity:0.6;"></div>
+  </section>
+
+  <section data-label="14 Host A · 3-Column Dashboard" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">Host 운영자 UI</span>
+      <span class="sep">/</span>
+      <span class="var-label">A · 3-Column Dashboard</span>
+      <span class="var-note">참석 현황 | 제출 문서 | 체크리스트 3단 구성</span>
+    </div>
+    <div class="slide-body"><div id="hu-a-root"></div></div>
+  </section>
+
+  <section data-label="15 Host B · Tab-based" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">Host 운영자 UI</span>
+      <span class="sep">/</span>
+      <span class="var-label">B · Tab-based</span>
+      <span class="var-note">탭으로 전환 · 참석 현황 / 제출 문서 / 진행 설정</span>
+    </div>
+    <div class="slide-body"><div id="hu-b-root"></div></div>
+  </section>
+
+  <section data-label="16 Host C · Team Card Grid" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">Host 운영자 UI</span>
+      <span class="sep">/</span>
+      <span class="var-label">C · Team Card Grid</span>
+      <span class="var-note">팀 카드 그리드 · 수락/거절 인라인 배치</span>
+    </div>
+    <div class="slide-body"><div id="hu-c-root"></div></div>
+  </section>
+
+  <!-- ── SLIDE 17: 스텝 편집 Section ── -->
+  <section data-label="17 스텝 편집" class="sec-div" style="position:relative;">
+    <div class="sec-num">Section 05</div>
+    <h1>스텝 편집</h1>
+    <div class="sec-desc">회의 생성 시 진행 스텝을 직접 구성하는 화면. 8가지 스텝 제공,<br/>순서 변경과 활성/비활성 토글로 자유롭게 구성 가능.</div>
+    <div class="sec-variants">
+      <div class="variant-tag">A · Toggle Checklist</div>
+      <div class="variant-tag">B · Cards + Reorder</div>
+      <div class="variant-tag">C · Flow Diagram</div>
+    </div>
+    <div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--danger);opacity:0.6;"></div>
+  </section>
+
+  <section data-label="18 스텝 A · Toggle Checklist" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">스텝 편집</span>
+      <span class="sep">/</span>
+      <span class="var-label">A · Toggle Checklist</span>
+      <span class="var-note">드래그 핸들 + 토글 스위치 · 번호 인덱스</span>
+    </div>
+    <div class="slide-body"><div id="se-a-root"></div></div>
+  </section>
+
+  <section data-label="19 스텝 B · Cards + Reorder" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">스텝 편집</span>
+      <span class="sep">/</span>
+      <span class="var-label">B · Cards + Reorder</span>
+      <span class="var-note">카드 형태 · 상하 이동 버튼 + 토글</span>
+    </div>
+    <div class="slide-body"><div id="se-b-root"></div></div>
+  </section>
+
+  <section data-label="20 스텝 C · Flow Diagram" class="slide-art">
+    <div class="slide-header">
+      <span class="section-label">스텝 편집</span>
+      <span class="sep">/</span>
+      <span class="var-label">C · Flow Diagram</span>
+      <span class="var-note">활성 스텝 플로우 시각화 + 그리드 토글</span>
+    </div>
+    <div class="slide-body"><div id="se-c-root"></div></div>
+  </section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="sketch-sections.jsx"></script>
+
+<script type="text/babel">
+
+/* Mount card variation components */
+const STATUS_CARD = { label: '참여 수락 중', tone: 'warn', border: '#E3A53A' };
+const ROOM_MOCK = {
+  title: 'Payment API 사양 정렬',
+  time: '오늘 15:30',
+  host: { short: 'PT', name: 'Product Team', color: '#8E97E8' },
+  topic: '결제 모듈 PRD §3와 Platform API 에러 스키마를 같은 기준으로 맞춥니다.',
+  agendas: ['PRD §3 에러 케이스 4~6 보강 범위', 'E004~E006 API 스키마 네이밍', 'QA 시나리오 공동 작성 범위']
+};
+
+const TWEAKS_MOCK = { status: 'forming', button: '자료 준비', showTopic: true, showAgenda: true, showProgress: false, agendaCount: 3, showMetaChips: true };
+
+/* ── Card A ── */
+const SkCardA = () => {
+  const cfg = STATUS_CARD;
+  const { host, topic, agendas, time } = ROOM_MOCK;
+  return (
+    <div style={{ width: 440, padding: 20, borderRadius: 10, border: `1px solid ${cfg.border}`, borderLeft: `4px solid ${cfg.border}`, background: 'var(--bg-elev-1)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+        <span style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.3, flex: 1 }}>{ROOM_MOCK.title}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: cfg.border, background: `${cfg.border}22`, padding: '3px 10px', borderRadius: 999, whiteSpace: 'nowrap' }}>{cfg.label}</span>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+        {[['clock', time], ['users', '5개 팀'], ['list', `${agendas.length}개 아젠다`], ['file', '5개 문서']].map(([ic, txt]) =>
+        <span key={ic} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 13, color: 'var(--fg-subtle)' }}>
+            <SBtn variant="ghost" style={{ padding: 0, height: 'auto', fontSize: 13, color: 'var(--fg-subtle)' }}>{txt}</SBtn>
+          </span>
+        )}
+      </div>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 999, background: `${host.color}1A`, border: `1px solid ${host.color}33`, fontSize: 12, fontWeight: 700, color: host.color, whiteSpace: 'nowrap' }}>
+          <span style={{ width: 6, height: 6, borderRadius: 999, background: host.color }} />
+          {host.name}
+        </span>
+        <span style={{ fontSize: 13, color: 'var(--fg-muted)', lineHeight: 1.55, flex: 1 }}>{topic}</span>
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
+        <SBtn>자료 준비</SBtn>
+      </div>
+    </div>);
+
+};
+
+/* ── Card B ── */
+const SkCardB = () => {
+  const { host, agendas, time } = ROOM_MOCK;
+  return (
+    <div style={{ width: 440, borderRadius: 10, border: `1px solid var(--warn)`, background: 'var(--bg-elev-1)', overflow: 'hidden' }}>
+      <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)', background: 'var(--bg-elev-2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <div style={{ width: 32, height: 32, borderRadius: 9, background: `${host.color}22`, color: host.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>{host.short}</div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 15, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>{ROOM_MOCK.title}</div>
+            <div style={{ fontSize: 12, color: 'var(--fg-subtle)', marginTop: 1 }}>{host.name} 주관</div>
+          </div>
+        </div>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--warn)', background: 'var(--warn-soft)', padding: '3px 10px', borderRadius: 999, whiteSpace: 'nowrap' }}>참여 수락 중</span>
+      </div>
+      <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+          {[[time], [`5개 팀`], ['5개 문서']].map(([txt], i) =>
+          <span key={i} style={{ fontSize: 13, color: 'var(--fg-subtle)' }}>{txt}</span>
+          )}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {agendas.map((a, i) =>
+          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+              <span style={{ width: 20, height: 20, borderRadius: 999, background: 'var(--primary-soft)', color: 'var(--primary-soft-fg)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 10.5, fontWeight: 800, flexShrink: 0, marginTop: 1 }}>{i + 1}</span>
+              <span style={{ fontSize: 13, color: 'var(--fg-muted)', lineHeight: 1.5 }}>{a}</span>
+            </div>
+          )}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 4 }}>
+          <SBtn>자료 준비</SBtn>
+        </div>
+      </div>
+    </div>);
+
+};
+
+/* ── Card C ── */
+const SkCardC = () => {
+  const { host, agendas, time } = ROOM_MOCK;
+  return (
+    <div style={{ width: 440, borderRadius: 10, border: `1px solid var(--warn)`, background: 'var(--bg-elev-1)', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '16px 18px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>{ROOM_MOCK.title}</div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 999, background: `${host.color}1A`, border: `1px solid ${host.color}33`, fontSize: 12, fontWeight: 700, color: host.color }}>
+              <span style={{ width: 6, height: 6, borderRadius: 999, background: host.color }} />{host.name}
+            </span>
+            <span style={{ fontSize: 13, color: 'var(--fg-subtle)' }}>{time}</span>
+          </div>
+        </div>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--warn)', background: 'var(--warn-soft)', padding: '3px 10px', borderRadius: 999, whiteSpace: 'nowrap' }}>참여 수락 중</span>
+      </div>
+      <div style={{ padding: '12px 18px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+          <span style={{ fontSize: 12, color: 'var(--fg-subtle)' }}>준비 진행률</span>
+          <span style={{ fontSize: 12, color: 'var(--warn)', fontWeight: 700 }}>60%</span>
+        </div>
+        <div style={{ height: 4, borderRadius: 2, background: 'var(--bg-inset)' }}>
+          <div style={{ height: '100%', width: '60%', borderRadius: 2, background: 'var(--warn)' }} />
+        </div>
+      </div>
+      <div style={{ padding: '12px 18px 0' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fg-subtle)', marginBottom: 8, letterSpacing: '0.05em', textTransform: 'uppercase' }}>아젠다</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {agendas.map((a, i) =>
+          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '7px 10px', borderRadius: 7, background: 'var(--bg-elev-2)', border: '1px solid var(--border)' }}>
+              <span style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--primary-soft)', color: 'var(--primary-soft-fg)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 9.5, fontWeight: 800, flexShrink: 0 }}>{i + 1}</span>
+              <span style={{ fontSize: 12.5, color: 'var(--fg-muted)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a}</span>
+            </div>
+          )}
+        </div>
+      </div>
+      <div style={{ padding: '10px 18px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+        <span style={{ fontSize: 13, color: 'var(--fg-subtle)' }}></span>
+        <SBtn>자료 준비</SBtn>
+      </div>
+    </div>);
+
+};
+
+/* ── Scale wrapper ── */
+const Scaled = ({ scale = 1.5, children }) =>
+<div style={{ transform: `scale(${scale})`, transformOrigin: 'center center' }}>
+    {children}
+  </div>;
+
+
+/* ── Mount all roots ── */
+const MOUNTS = [
+['card-a-root', () => <Scaled scale={1.8}><SkCardA /></Scaled>],
+['card-b-root', () => <Scaled scale={1.8}><SkCardB /></Scaled>],
+['card-c-root', () => <Scaled scale={1.8}><SkCardC /></Scaled>],
+['dp-a-root', () => <Scaled scale={1.3}><DocsPickerA /></Scaled>],
+['dp-b-root', () => <Scaled scale={1.5}><DocsPickerB /></Scaled>],
+['dp-c-root', () => <Scaled scale={1.5}><DocsPickerC /></Scaled>],
+['dl-a-root', () => <Scaled scale={1.5}><DocListA /></Scaled>],
+['dl-b-root', () => <Scaled scale={1.5}><DocListB /></Scaled>],
+['dl-c-root', () => <Scaled scale={1.5}><DocListC /></Scaled>],
+['hu-a-root', () => <Scaled scale={1.2}><HostDashA /></Scaled>],
+['hu-b-root', () => <Scaled scale={1.4}><HostDashB /></Scaled>],
+['hu-c-root', () => <Scaled scale={1.4}><HostDashC /></Scaled>],
+['se-a-root', () => <Scaled scale={1.4}><StepEditorA /></Scaled>],
+['se-b-root', () => <Scaled scale={1.4}><StepEditorB /></Scaled>],
+['se-c-root', () => <Scaled scale={1.3}><StepEditorC /></Scaled>]];
+
+
+MOUNTS.forEach(([id, comp]) => {
+  const el = document.getElementById(id);
+  if (el) ReactDOM.createRoot(el).render(comp());
+});
+</script>
+</body>
+</html>

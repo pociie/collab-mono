@@ -1,0 +1,197 @@
+/* =============================================================
+   Collab.AI — Tokens (colors, type, spacing, motion, elevation)
+   Light is default. Add [data-theme="dark"] to <html> for dark.
+   ============================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* ---------- Brand ---------- */
+  --primary:        #6671C7;   /* indigo — the single brand accent */
+  --primary-hover:  #565FB7;
+  --primary-press:  #4751A0;
+  --primary-soft:   #ECEEF7;   /* tinted surface for primary backgrounds */
+  --primary-soft-fg:#4751A0;
+
+  --secondary:      #6E7682;   /* neutral interactive (not a 2nd brand) */
+  --gradient-orchestrator: linear-gradient(90deg, #6671C7 0%, #8E72C7 100%);
+
+  /* ---------- Surfaces (light) — soft, eye-friendly ---------- */
+  --bg:           #F6F7F9;     /* app background — soft off-white, slight cool */
+  --bg-elev-1:    #FFFFFF;     /* cards, panels */
+  --bg-elev-2:    #FFFFFF;     /* popovers, menus */
+  --bg-subtle:    #ECEEF2;     /* alt rows, code blocks, chip bg */
+  --bg-inset:     #E8EAEF;     /* inputs at rest */
+  --bg-overlay:   rgba(26,29,36,0.45);
+
+  /* ---------- Foreground (light) — softened from pure black ---------- */
+  --fg:           #26282E;     /* primary text — soft graphite, never #000 */
+  --fg-strong:    #14161B;     /* rarely used, e.g. emphasis on headings */
+  --fg-muted:     #646A75;     /* secondary text, icons */
+  --fg-subtle:    #9097A4;     /* tertiary, placeholders */
+  --fg-on-primary:#FFFFFF;
+
+  /* ---------- Borders (light) ---------- */
+  --border:       #E1E4EA;
+  --border-strong:#CDD2DB;
+  --border-focus: var(--primary);
+
+  /* ---------- Semantic ---------- */
+  --success:      #1F9D55;
+  --success-soft: #E6F5EC;
+  --warn:         #C77700;
+  --warn-soft:    #FBF1DC;
+  --danger:       #D14343;
+  --danger-soft:  #FCE9E9;
+  --info:         #2C7CD1;
+  --info-soft:    #E6F0FA;
+
+  /* ---------- Agent role colors (used sparingly, on badges) ---------- */
+  --agent-spec:    #6671C7;    /* primary */
+  --agent-code:    #2C7CD1;    /* info-blue */
+  --agent-design:  #B5489E;    /* magenta */
+  --agent-qa:      #1F9D55;    /* success-green */
+  --agent-doc:     #6E7682;    /* neutral */
+  --agent-report:  #C77700;    /* warn-amber */
+
+  /* ---------- Type ---------- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-11: 11px;  --fs-12: 12px;  --fs-13: 13px;  --fs-14: 14px;
+  --fs-16: 16px;  --fs-18: 18px;  --fs-22: 22px;  --fs-28: 28px;  --fs-36: 36px;
+
+  --lh-tight: 1.2;
+  --lh-body:  1.45;
+
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semibold:600;
+  --fw-bold:    700;
+
+  /* ---------- Spacing (4px grid) ---------- */
+  --space-1: 2px;   --space-2: 4px;   --space-3: 8px;   --space-4: 12px;
+  --space-5: 16px;  --space-6: 20px;  --space-7: 24px;  --space-8: 32px;
+  --space-9: 40px;  --space-10:56px;  --space-11:80px;
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ---------- Elevation ---------- */
+  --shadow-sm: 0 1px 2px rgba(15,17,21,0.04), 0 1px 1px rgba(15,17,21,0.03);
+  --shadow-md: 0 4px 12px rgba(15,17,21,0.08), 0 2px 4px rgba(15,17,21,0.04);
+  --shadow-lg: 0 16px 40px rgba(15,17,21,0.12), 0 4px 12px rgba(15,17,21,0.06);
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast:  120ms;
+  --dur-base:  160ms;
+  --dur-slow:  200ms;
+
+  /* ---------- Layout ---------- */
+  --sidebar-w:    240px;
+  --sidebar-rail: 56px;
+  --agent-panel:  360px;
+}
+
+/* =============================================================
+   Dark theme
+   ============================================================= */
+[data-theme="dark"] {
+  --primary:        #8B8BFF;
+  --primary-hover:  #9D9DFF;
+  --primary-press:  #7878F0;
+  --primary-soft:   #2A2D45;
+  --primary-soft-fg:#B6B6FF;
+
+  /* Dim theme — medium slate, not near-black. Easier on eyes. */
+  --bg:           #1A1D24;
+  --bg-elev-1:    #22262F;
+  --bg-elev-2:    #2B303A;
+  --bg-subtle:    #1F232B;
+  --bg-inset:     #181B22;
+  --bg-overlay:   rgba(10,11,15,0.55);
+
+  --fg:           #E2E5EA;   /* soft white, never pure */
+  --fg-strong:    #F5F6F8;
+  --fg-muted:     #A6ADBA;
+  --fg-subtle:    #7A8090;
+  --fg-on-primary:#1A1D24;
+
+  --border:       rgba(255,255,255,0.10);
+  --border-strong:rgba(255,255,255,0.18);
+
+  --success:      #3BB371;
+  --success-soft: #133024;
+  --warn:         #E3A53A;
+  --warn-soft:    #322516;
+  --danger:       #E26666;
+  --danger-soft:  #341E1E;
+  --info:         #4D9BE6;
+  --info-soft:    #122533;
+
+  --agent-spec:   #7B7BFF;
+  --agent-code:   #4D9BE6;
+  --agent-design: #D070BC;
+  --agent-qa:     #3BB371;
+  --agent-doc:    #9AA3B2;
+  --agent-report: #E3A53A;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4),  0 1px 1px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,0.6),0 4px 12px rgba(0,0,0,0.4);
+}
+
+/* =============================================================
+   Base reset + semantic mappings
+   ============================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  line-height: var(--lh-body);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: var(--fw-semibold); color: var(--fg); letter-spacing: -0.01em; line-height: var(--lh-tight); }
+h1 { font-size: var(--fs-36); font-weight: var(--fw-bold); }
+h2 { font-size: var(--fs-28); }
+h3 { font-size: var(--fs-22); }
+h4 { font-size: var(--fs-18); }
+h5 { font-size: var(--fs-16); }
+h6 { font-size: var(--fs-14); }
+
+p { margin: 0; color: var(--fg); }
+small { font-size: var(--fs-12); color: var(--fg-muted); }
+code, kbd, pre { font-family: var(--font-mono); font-size: 0.92em; }
+code { background: var(--bg-subtle); padding: 1px 5px; border-radius: var(--radius-sm); }
+pre { background: var(--bg-subtle); padding: var(--space-5); border-radius: var(--radius-md); overflow: auto; }
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+button { font-family: inherit; }
+
+/* ---------- Utilities ---------- */
+.u-mono     { font-family: var(--font-mono); }
+.u-muted    { color: var(--fg-muted); }
+.u-subtle   { color: var(--fg-subtle); }
+.u-num      { font-variant-numeric: tabular-nums; }
+.u-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Focus ring (global) ---------- */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Selection ---------- */
+::selection { background: var(--primary-soft); color: var(--primary-soft-fg); }

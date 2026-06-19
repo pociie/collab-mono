@@ -1,0 +1,262 @@
+/* =============================================================
+   Collab.AI — Design System
+   레이어 우선순위 (낮음 → 높음):
+     base < dark < themes-light < themes-dark
+   ============================================================= */
+
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+@import url('https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/static/woff2/SUIT.css');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+/* 레이어 선언 순서 = 우선순위 순서 */
+@layer base, dark, themes-light, themes-dark;
+
+/* =============================================================
+   base — 라이트 모드 기본 토큰 + 리셋
+   ============================================================= */
+@layer base {
+  :root {
+    /* ---------- Brand ---------- */
+    --primary:        #6671C7;
+    --primary-hover:  #565FB7;
+    --primary-press:  #4751A0;
+    --primary-soft:   #ECEEF7;
+    --primary-soft-fg:#4751A0;
+
+    --secondary:      #6E7682;
+    --gradient-orchestrator: linear-gradient(90deg, #6671C7 0%, #8E72C7 100%);
+
+    /* ---------- Surfaces (light) ---------- */
+    --bg:           #F6F7F9;
+    --bg-elev-1:    #FFFFFF;
+    --bg-elev-2:    #FFFFFF;
+    --bg-subtle:    #ECEEF2;
+    --bg-inset:     #E8EAEF;
+    --bg-overlay:   rgba(26,29,36,0.45);
+
+    /* ---------- Foreground (light) ---------- */
+    --fg:           #26282E;
+    --fg-strong:    #14161B;
+    --fg-muted:     #646A75;
+    --fg-subtle:    #9097A4;
+    --fg-disabled:  #B4B9C2;
+    --fg-on-primary:#FFFFFF;
+
+    /* ---------- Icons ---------- */
+    --icon:           var(--fg-muted);
+    --icon-strong:    var(--fg);
+    --icon-muted:     var(--fg-subtle);
+    --icon-accent:    var(--primary);
+    --icon-on-accent: var(--fg-on-primary);
+
+    /* ---------- Borders (light) ---------- */
+    --border:       #E1E4EA;
+    --border-strong:#CDD2DB;
+    --border-focus: var(--primary);
+
+    /* ---------- Semantic ---------- */
+    --success:      #1F9D55;
+    --success-soft: #E6F5EC;
+    --warn:         #C77700;
+    --warn-soft:    #FBF1DC;
+    --danger:       #D14343;
+    --danger-soft:  #FCE9E9;
+    --info:         #2C7CD1;
+    --info-soft:    #E6F0FA;
+
+    /* ---------- Agent role colors ---------- */
+    --agent-spec:    #6671C7;
+    --agent-code:    #2C7CD1;
+    --agent-design:  #B5489E;
+    --agent-qa:      #1F9D55;
+    --agent-doc:     #6E7682;
+    --agent-report:  #C77700;
+
+    /* ---------- Type ---------- */
+    --font-sans: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --type-scale: 1;
+
+    --fs-10: calc(10px * var(--type-scale));  --fs-11: calc(11px * var(--type-scale));
+    --fs-12: calc(12px * var(--type-scale));  --fs-13: calc(13px * var(--type-scale));
+    --fs-14: calc(14px * var(--type-scale));  --fs-16: calc(16px * var(--type-scale));
+    --fs-18: calc(18px * var(--type-scale));  --fs-20: calc(20px * var(--type-scale));
+    --fs-22: calc(22px * var(--type-scale));  --fs-28: calc(28px * var(--type-scale));
+    --fs-36: calc(36px * var(--type-scale));
+
+    /* Semantic type roles. Components should prefer these aliases. */
+    --text-micro:   var(--fs-10);
+    --text-overline:var(--fs-11);
+    --text-caption: var(--fs-12);
+    --text-body-sm: var(--fs-13);
+    --text-body:    var(--fs-14);
+    --text-title-sm:var(--fs-16);
+    --text-title-md:var(--fs-18);
+    --text-title:   var(--fs-22);
+    --text-display: var(--fs-28);
+
+    --lh-tight:   1.2;
+    --lh-heading: 1.25;
+    --lh-ui:      1.4;
+    --lh-body:    1.65;
+
+    --tracking-tight: -0.015em;
+    --tracking-body:  -0.005em;
+    --tracking-label:  0.06em;
+
+    --fw-regular: 400;
+    --fw-medium:  500;
+    --fw-semibold:600;
+    --fw-bold:    700;
+
+    /* ---------- Spacing (4px grid) ---------- */
+    --space-1: 2px;   --space-2: 4px;   --space-3: 8px;   --space-4: 12px;
+    --space-5: 16px;  --space-6: 20px;  --space-7: 24px;  --space-8: 32px;
+    --space-9: 40px;  --space-10:56px;  --space-11:80px;
+
+    /* ---------- Radius ---------- */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+
+    /* ---------- Elevation ---------- */
+    --shadow-sm: 0 1px 2px rgba(15,17,21,0.04), 0 1px 1px rgba(15,17,21,0.03);
+    --shadow-md: 0 4px 12px rgba(15,17,21,0.08), 0 2px 4px rgba(15,17,21,0.04);
+    --shadow-lg: 0 16px 40px rgba(15,17,21,0.12), 0 4px 12px rgba(15,17,21,0.06);
+
+    /* ---------- Motion ---------- */
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --dur-fast:  120ms;
+    --dur-base:  160ms;
+    --dur-slow:  200ms;
+
+    /* ---------- Layout ---------- */
+    --sidebar-w:    240px;
+    --sidebar-rail: 56px;
+    --agent-panel:  360px;
+  }
+
+  [data-font-family="pretendard"] {
+    --font-sans: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
+  }
+  [data-font-family="suit"] {
+    --font-sans: 'SUIT', 'Pretendard Variable', 'Pretendard', 'Inter', system-ui, sans-serif;
+  }
+  [data-font-family="noto-sans-kr"] {
+    --font-sans: 'Noto Sans KR', 'Pretendard Variable', 'Pretendard', sans-serif;
+  }
+  [data-font-family="system"] {
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  }
+
+  [data-font-scale="compact"] { --type-scale: 0.94; }
+  [data-font-scale="default"] { --type-scale: 1; }
+  [data-font-scale="comfortable"] { --type-scale: 1.06; }
+
+  /* Reset */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tracking-body);
+    color: var(--fg);
+    background: var(--bg);
+    font-feature-settings: "ss01", "cv11";
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: var(--fw-semibold); color: var(--fg-strong); letter-spacing: var(--tracking-tight); line-height: var(--lh-heading); }
+  h1 { font-size: var(--fs-36); font-weight: var(--fw-bold); }
+  h2 { font-size: var(--fs-28); }
+  h3 { font-size: var(--fs-22); }
+  h4 { font-size: var(--fs-18); }
+  h5 { font-size: var(--fs-16); }
+  h6 { font-size: var(--fs-14); }
+
+  p { margin: 0; color: var(--fg); }
+  small { font-size: var(--fs-12); color: var(--fg-muted); }
+  code, kbd, pre { font-family: var(--font-mono); font-size: 0.92em; }
+  code { background: var(--bg-subtle); padding: 1px 5px; border-radius: var(--radius-sm); }
+  pre { background: var(--bg-subtle); padding: var(--space-5); border-radius: var(--radius-md); overflow: auto; }
+
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  button, input, textarea, select { font: inherit; }
+
+  .u-mono     { font-family: var(--font-mono); }
+  .u-muted    { color: var(--fg-muted); }
+  .u-subtle   { color: var(--fg-subtle); }
+  .u-num      { font-variant-numeric: tabular-nums; }
+  .u-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  ::selection { background: var(--primary-soft); color: var(--primary-soft-fg); }
+}
+
+/* =============================================================
+   dark — 다크 모드 fallback (컬러 테마 미적용 시 안전망)
+   실제 다크 팔레트는 themes.css @layer themes-dark 에 정의됨.
+   ============================================================= */
+@layer dark {
+  [data-theme="dark"] {
+    --primary:        #8B8BFF;
+    --primary-hover:  #9D9DFF;
+    --primary-press:  #7878F0;
+    --primary-soft:   #2A2D45;
+    --primary-soft-fg:var(--fg-strong);
+
+    --bg:           #1A1D24;
+    --bg-elev-1:    #22262F;
+    --bg-elev-2:    #2B303A;
+    --bg-subtle:    #1F232B;
+    --bg-inset:     #181B22;
+    --bg-overlay:   rgba(10,11,15,0.55);
+
+    --fg:           #F7F7F8;
+    --fg-strong:    #FFFFFF;
+    --fg-muted:     #D9DBDF;
+    --fg-subtle:    #C5C8CD;
+    --fg-disabled:  #9CA1A9;
+    --fg-on-primary:#1A1D24;
+
+    --icon:           var(--fg-muted);
+    --icon-strong:    var(--fg);
+    --icon-muted:     var(--fg-subtle);
+    --icon-accent:    var(--primary);
+    --icon-on-accent: var(--fg-on-primary);
+
+    --border:       rgba(255,255,255,0.10);
+    --border-strong:rgba(255,255,255,0.18);
+
+    --success:      #3BB371;
+    --success-soft: #133024;
+    --warn:         #E3A53A;
+    --warn-soft:    #322516;
+    --danger:       #E26666;
+    --danger-soft:  #341E1E;
+    --info:         #4D9BE6;
+    --info-soft:    #122533;
+
+    --agent-spec:   #7B7BFF;
+    --agent-code:   #4D9BE6;
+    --agent-design: #D070BC;
+    --agent-qa:     #3BB371;
+    --agent-doc:    #9AA3B2;
+    --agent-report: #E3A53A;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4),  0 1px 1px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,0.6),0 4px 12px rgba(0,0,0,0.4);
+  }
+}

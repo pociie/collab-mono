@@ -1,0 +1,101 @@
+/* ── TeamMemberCard — WorkloadPanel 스타일 ───────────────────────────────────── */
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  /* background injected inline via data-color */
+  background: var(--member-color, var(--fg-subtle));
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Name + role top row */
+.name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.title {
+  display: inline;
+  font-size: 11px;
+  color: var(--fg-subtle);
+  margin-left: 6px;
+}
+
+.meta {
+  margin-top: 5px;
+}
+
+.roleBadge {
+  display: none; /* replaced by inline title */
+}
+
+/* Progress track */
+.statList {
+  position: relative;
+  height: 5px;
+  background: var(--bg-inset);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.statItem {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  /* width injected inline */
+  transition: width 200ms var(--ease);
+  /* background injected inline */
+  background: var(--member-load-tone, var(--fg-subtle));
+}
+
+.statValue {
+  /* overload stripe overlay */
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--danger),  var(--danger)  3px,
+    transparent     3px,           transparent 6px
+  );
+  /* width injected inline */
+}
+
+.statLabel {
+  display: none;
+}
+
+/* Count on right */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.empty {
+  font-size: 12px;
+  color: var(--fg-subtle);
+  padding: 12px 0;
+  text-align: center;
+}

@@ -1,0 +1,91 @@
+.scopeGrid {
+  height: 100%;
+  min-width: 660px;
+  display: grid;
+  grid-template-columns: 180px repeat(4, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.agentRail,
+.scopeColumn {
+  min-height: 0;
+  overflow: auto;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.agentRail {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.agent {
+  min-height: 38px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-elev-1);
+}
+
+.agentActive {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.agent strong,
+.scopeColumn strong {
+  display: block;
+  font-size: var(--text-overline);
+}
+
+.agent span,
+.scopeColumn span {
+  color: var(--fg-subtle);
+  font-size: var(--text-micro);
+}
+
+.scopeColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scopeHeader {
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+}
+
+.scopeMetric {
+  padding: 8px;
+  border-radius: 7px;
+  background: var(--bg-elev-2);
+}
+
+.scopeTrack {
+  height: 5px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-inset);
+}
+
+.scopeTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.graphStack {
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .scopeGrid {
+    min-width: 760px;
+  }
+}

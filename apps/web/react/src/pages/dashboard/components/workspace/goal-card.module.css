@@ -1,0 +1,156 @@
+/* ── GoalCard ───────────────────────────────────────────────────────────────── */
+
+.root {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.title {
+  display: -webkit-box;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--status-color, var(--fg-subtle));
+  flex-shrink: 0;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-color, var(--fg-subtle));
+}
+
+/* ── Progress ─────────────────────────────────────────────────────────────── */
+
+.progressWrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* progressFill = track; ::after = filled portion (width driven by --progress) */
+.progressFill {
+  flex: 1;
+  height: 3px;
+  background: var(--bg-inset);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progressFill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--progress, 0%);
+  background: var(--status-color, var(--fg-subtle));
+  border-radius: 999px;
+}
+
+.progressLabel {
+  font-size: 10.5px;
+  color: var(--fg-subtle);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.eta {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--fg-subtle);
+  font: 10px/1 var(--font-mono);
+}
+
+.agentList {
+  display: flex;
+  gap: 3px;
+}
+
+.agentBadge {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--agent-spec);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+}
+
+.ownerAvatar {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 7px;
+  font-weight: 700;
+}
+
+/* ── List ─────────────────────────────────────────────────────────────────── */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.empty {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--fg-subtle);
+  font-size: 12px;
+}
+
+/* ── Mission lifecycle border colors ─────────────────────────────────────── */
+
+.root[data-mission-status='deployed'] {
+  border-color: #22c55e;
+}
+
+.root[data-mission-status='active'] {
+  border-color: #3b82f6;
+}
+
+.root[data-mission-status='closed'] {
+  border-color: var(--fg-subtle);
+  opacity: 0.6;
+}

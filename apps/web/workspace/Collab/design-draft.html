@@ -1,0 +1,2877 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>Design Draft · CBAgendaPanel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #1A1D24; color: #E2E5EA; min-height: 100vh; }
+  :root {
+    --bg: #1A1D24; --bg-elev-1: #22262F; --bg-elev-2: #2B303A; --bg-inset: #14171D;
+    --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+    --fg: #E2E5EA; --fg-muted: #9AA0AC; --fg-subtle: #6B7280;
+    --primary: #8E97E8; --primary-soft: rgba(142,151,232,0.14); --primary-soft-fg: #B6BCEF;
+    --success: #3BB371; --warn: #E3A53A; --info: #2C7CD1;
+    --shadow-md: 0 4px 12px rgba(15,17,21,0.24), 0 2px 4px rgba(15,17,21,0.12);
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+/* ── Mock data (collaborate.jsx · CB_ROOM_SETUP 기반) ─────── */
+const ROOM = {
+  title: 'Payment API 사양 정렬',
+  topic: '결제 모듈 PRD §3와 Platform API 에러 스키마를 같은 기준으로 맞춥니다.',
+  time: '오늘 15:30',
+  owner: 'Product Team',
+  teams: [
+    { id: 'product',  short: 'PT', name: 'Product Team',  color: '#8E97E8', role: 'host'    },
+    { id: 'platform', short: 'PA', name: 'Platform API',  color: '#4C8DF6', role: 'joined'  },
+    { id: 'backend',  short: 'BE', name: 'Backend Team',  color: '#5BA86B', role: 'joined'  },
+    { id: 'qa',       short: 'QA', name: 'QA Team',       color: '#E5A23A', role: 'joined'  },
+  ],
+  agendas: [
+    { n: 1, title: 'PRD §3 에러 케이스 4~6 보강 범위',   owner: 'Product Team',  step: 'done'    },
+    { n: 2, title: 'E004~E006 API 스키마 네이밍',         owner: 'Platform API',  step: 'active'  },
+    { n: 3, title: 'QA 시나리오 공동 작성 범위',          owner: 'QA Team',       step: 'pending' },
+  ],
+};
+
+/* ── Primitives ───────────────────────────────────────────── */
+const TeamDot = ({ team, size = 22, showName = false }) => (
+  <span title={team.name} style={{
+    display: 'inline-flex', alignItems: 'center', gap: 5,
+    height: size, padding: showName ? `0 ${size/2.5}px` : undefined,
+    width: showName ? undefined : size,
+    borderRadius: 999, justifyContent: 'center',
+    background: `${team.color}22`,
+    border: `1px solid ${team.color}44`,
+    fontSize: size * 0.45, fontWeight: 800, color: team.color, flexShrink: 0,
+  }}>
+    <span style={{ width: 5, height: 5, borderRadius: 999, background: team.color, flexShrink: 0 }}/>
+    {showName && <span>{team.name}</span>}
+    {!showName && team.short}
+  </span>
+);
+
+const StepDot = ({ n, status }) => {
+  const cfg = {
+    done:    { bg: 'var(--success)',      fg: '#fff',                  icon: '✓' },
+    active:  { bg: 'var(--primary)',      fg: '#fff',                  icon: n   },
+    pending: { bg: 'var(--bg-elev-2)',    fg: 'var(--fg-subtle)',      icon: n   },
+  }[status] || { bg: 'var(--bg-elev-2)', fg: 'var(--fg-subtle)', icon: n };
+  return (
+    <span style={{
+      width: 20, height: 20, borderRadius: 999, flexShrink: 0,
+      background: cfg.bg, color: cfg.fg,
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      fontSize: 10, fontWeight: 800,
+    }}>{cfg.icon}</span>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION A — Compact Header Bar
+   단일 가로 줄로 회의 컨텍스트 압축. 아젠다는 스텝 넘버만 표시.
+   ══════════════════════════════════════════════════════════ */
+const VariantA = () => (
+  <div style={{
+    display: 'flex', alignItems: 'center', gap: 16,
+    padding: '10px 18px',
+    background: 'var(--bg-elev-1)',
+    border: '1px solid var(--border)',
+    borderRadius: 10,
+  }}>
+    {/* 회의 정보 */}
+    <div style={{ minWidth: 0, flex: '0 0 auto', maxWidth: 260 }}>
+      <div style={{ fontSize: 13.5, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ROOM.title}</div>
+      <div style={{ fontSize: 11.5, color: 'var(--fg-subtle)', marginTop: 1 }}>{ROOM.time}</div>
+    </div>
+
+    <div style={{ width: 1, height: 32, background: 'var(--border)', flexShrink: 0 }}/>
+
+    {/* 아젠다 스테퍼 */}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 0, flex: 1, minWidth: 0 }}>
+      {ROOM.agendas.map((a, i) => (
+        <React.Fragment key={a.n}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0,
+            opacity: a.step === 'pending' ? 0.5 : 1 }}>
+            <StepDot n={a.n} status={a.step}/>
+            <span style={{
+              fontSize: 12, fontWeight: a.step === 'active' ? 700 : 500,
+              color: a.step === 'active' ? 'var(--fg)' : 'var(--fg-muted)',
+              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+              maxWidth: 160,
+            }}>{a.title}</span>
+          </div>
+          {i < ROOM.agendas.length - 1 && (
+            <span style={{ color: 'var(--border-strong)', fontSize: 11, padding: '0 8px', flexShrink: 0 }}>→</span>
+          )}
+        </React.Fragment>
+      ))}
+    </div>
+
+    <div style={{ width: 1, height: 32, background: 'var(--border)', flexShrink: 0 }}/>
+
+    {/* 참석 팀 */}
+    <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+      {ROOM.teams.map(t => <TeamDot key={t.id} team={t}/>)}
+    </div>
+  </div>
+);
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION B — Two-Section Card
+   좌: 회의 요약(제목·설명·시간·팀). 우: 아젠다 세로 목록.
+   상태는 현재 진행 중인 아젠다에만 표시.
+   ══════════════════════════════════════════════════════════ */
+const VariantB = () => (
+  <div style={{
+    display: 'grid', gridTemplateColumns: '240px 1fr',
+    border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden',
+  }}>
+    {/* 좌: 회의 요약 */}
+    <div style={{ padding: '14px 16px', borderRight: '1px solid var(--border)', background: 'var(--bg-elev-1)' }}>
+      <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.3, marginBottom: 6 }}>{ROOM.title}</div>
+      <div style={{ fontSize: 12, color: 'var(--fg-muted)', lineHeight: 1.55, marginBottom: 12 }}>{ROOM.topic}</div>
+      <div style={{ fontSize: 11.5, color: 'var(--fg-subtle)', marginBottom: 12 }}>{ROOM.time}</div>
+      <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+        {ROOM.teams.map(t => <TeamDot key={t.id} team={t} size={24} showName={false}/>)}
+      </div>
+    </div>
+    {/* 우: 아젠다 목록 */}
+    <div style={{ padding: '14px 16px', background: 'var(--bg-elev-2)' }}>
+      <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--fg-subtle)', marginBottom: 10, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+        아젠다 · {ROOM.agendas.filter(a => a.step === 'done').length}/{ROOM.agendas.length} 완료
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {ROOM.agendas.map(a => (
+          <div key={a.n} style={{
+            display: 'flex', gap: 10, alignItems: 'flex-start',
+            padding: '9px 11px', borderRadius: 8,
+            border: `1px solid ${a.step === 'active' ? 'var(--primary)' : 'var(--border)'}`,
+            background: a.step === 'active' ? 'var(--primary-soft)' : a.step === 'done' ? 'transparent' : 'var(--bg-inset)',
+            opacity: a.step === 'pending' ? 0.55 : 1,
+          }}>
+            <StepDot n={a.n} status={a.step}/>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 12.5, fontWeight: a.step === 'active' ? 700 : 500, color: a.step === 'active' ? 'var(--primary-soft-fg)' : 'var(--fg)', lineHeight: 1.35 }}>{a.title}</div>
+              {a.step === 'active' && (
+                <div style={{ fontSize: 11, color: 'var(--primary-soft-fg)', marginTop: 3, opacity: 0.8 }}>진행 중 · {a.owner}</div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION C — Agenda-First with Meeting Context
+   아젠다 진행을 중심으로, 회의 정보는 헤더에 최소 표시.
+   진행 중인 아젠다만 확장, 나머지는 줄 표시.
+   ══════════════════════════════════════════════════════════ */
+const VariantC = () => (
+  <div style={{
+    border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden',
+  }}>
+    {/* 헤더 */}
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+      padding: '10px 16px', borderBottom: '1px solid var(--border)',
+      background: 'var(--bg-elev-2)',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+        <span style={{ fontSize: 13, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ROOM.title}</span>
+        <span style={{ fontSize: 11.5, color: 'var(--fg-subtle)', flexShrink: 0 }}>{ROOM.time}</span>
+      </div>
+      <div style={{ display: 'flex', gap: 3, flexShrink: 0 }}>
+        {ROOM.teams.map(t => <TeamDot key={t.id} team={t} size={20}/>)}
+      </div>
+    </div>
+
+    {/* 아젠다 */}
+    <div style={{ background: 'var(--bg-elev-1)' }}>
+      {ROOM.agendas.map((a, i) => {
+        const isActive = a.step === 'active';
+        const isDone = a.step === 'done';
+        return (
+          <div key={a.n} style={{
+            borderBottom: i < ROOM.agendas.length - 1 ? '1px solid var(--border)' : 'none',
+            padding: isActive ? '12px 16px' : '8px 16px',
+            background: isActive ? 'var(--primary-soft)' : 'transparent',
+            opacity: a.step === 'pending' ? 0.5 : 1,
+            transition: 'all 150ms',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <StepDot n={a.n} status={a.step}/>
+              <span style={{
+                fontSize: isActive ? 13 : 12,
+                fontWeight: isActive ? 700 : 500,
+                color: isActive ? 'var(--primary-soft-fg)' : isDone ? 'var(--fg-muted)' : 'var(--fg)',
+                flex: 1,
+              }}>{a.title}</span>
+              {isActive && (
+                <span style={{ fontSize: 11, color: 'var(--primary-soft-fg)', fontWeight: 600, flexShrink: 0 }}>진행 중</span>
+              )}
+            </div>
+            {isActive && (
+              <div style={{ fontSize: 11.5, color: 'var(--primary-soft-fg)', opacity: 0.75, marginTop: 5, paddingLeft: 30 }}>
+                {a.owner} · {ROOM.topic}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
+/* ── Canvas ─────────────────────────────────────────────── */
+const App = () => {
+  const [active, setActive] = useState(null);
+
+  return (
+    <div style={{ maxWidth: 1200, margin: '0 auto', padding: 40 }}>
+
+      {/* 제목 */}
+      <div style={{ marginBottom: 48 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>Design Draft</div>
+        <h1 style={{ fontSize: 32, fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 10 }}>CBAgendaPanel · 회의 정보 패널</h1>
+        <p style={{ fontSize: 14, color: 'var(--fg-muted)', lineHeight: 1.7, maxWidth: 720 }}>
+          회의실 생성 시 입력한 회의명 · 설명 · 아젠다를 Collaborate 화면에 표시하는 패널의 디자인 시안 3종.<br/>
+          문서 목록은 표시하지 않으며, 상태 표시는 현재 진행 중인 아젠다에만 적용합니다.
+        </p>
+
+        {/* 적용 위치 */}
+        <div style={{ marginTop: 24, padding: '14px 18px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-elev-1)', display: 'inline-block' }}>
+          <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--fg-subtle)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 8 }}>적용 위치</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            {[
+              ['파일', 'collaborate.jsx'],
+              ['컴포넌트', 'CBAgendaPanel (line ~743)'],
+              ['트리거', '"주요 아젠다" 버튼 클릭 시 토글 (line ~1097)'],
+              ['위치', 'Collaborate 페이지 · 회의 진행 화면 상단'],
+            ].map(([k, v]) => (
+              <div key={k} style={{ display: 'flex', gap: 12, alignItems: 'baseline' }}>
+                <span style={{ fontSize: 11, color: 'var(--fg-subtle)', fontWeight: 600, minWidth: 60 }}>{k}</span>
+                <code style={{ fontSize: 11.5, color: 'var(--primary-soft-fg)', fontFamily: 'JetBrains Mono, monospace' }}>{v}</code>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 시안 A */}
+      <div style={{ marginBottom: 56 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
+          <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>A</span>
+          <span style={{ fontSize: 18, fontWeight: 800 }}>Compact Header Bar</span>
+          <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>가장 작은 공간 · 아젠다 스테퍼 인라인</span>
+        </div>
+        <VariantA/>
+        <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-elev-2)' }}>
+          <div style={{ fontSize: 11.5, color: 'var(--fg-muted)', lineHeight: 1.7 }}>
+            <b style={{ color: 'var(--fg)' }}>특징</b> — 단일 가로 바로 회의 컨텍스트를 최소 공간에 압축. 아젠다는 번호+제목+화살표 스테퍼로 표시하며, 현재 단계만 강조색 적용.<br/>
+            <b style={{ color: 'var(--fg)' }}>적합한 경우</b> — 화면 공간이 좁거나 패널이 자주 토글되는 경우. 회의가 이미 시작된 후 간단한 컨텍스트만 필요할 때.
+          </div>
+        </div>
+      </div>
+
+      {/* 시안 B */}
+      <div style={{ marginBottom: 56 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
+          <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>B</span>
+          <span style={{ fontSize: 18, fontWeight: 800 }}>Two-Section Card</span>
+          <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>좌: 회의 요약 · 우: 아젠다 목록</span>
+        </div>
+        <VariantB/>
+        <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-elev-2)' }}>
+          <div style={{ fontSize: 11.5, color: 'var(--fg-muted)', lineHeight: 1.7 }}>
+            <b style={{ color: 'var(--fg)' }}>특징</b> — 좌/우 2단 분리. 좌측에 회의 요약(제목·설명·시간·팀), 우측에 아젠다 세로 목록. 진행 중 항목만 "진행 중 · 담당팀" 서브텍스트 표시.<br/>
+            <b style={{ color: 'var(--fg)' }}>적합한 경우</b> — 회의 시작 전 참여자 확인이나 아젠다 준비 단계. 정보 구조가 명확하게 구분되어야 할 때.
+          </div>
+        </div>
+      </div>
+
+      {/* 시안 C */}
+      <div style={{ marginBottom: 56 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
+          <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>C</span>
+          <span style={{ fontSize: 18, fontWeight: 800 }}>Agenda-First</span>
+          <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>아젠다 진행 중심 · 컨텍스트는 헤더에</span>
+        </div>
+        <VariantC/>
+        <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-elev-2)' }}>
+          <div style={{ fontSize: 11.5, color: 'var(--fg-muted)', lineHeight: 1.7 }}>
+            <b style={{ color: 'var(--fg)' }}>특징</b> — 아젠다 진행 상태를 최우선으로 배치. 진행 중인 항목은 확장되어 담당팀·주제 표시, 완료·대기 항목은 최소화. 회의명+시간은 상단 헤더에 한 줄.<br/>
+            <b style={{ color: 'var(--fg)' }}>적합한 경우</b> — 회의 진행 중 현재 아젠다 확인이 주 목적일 때. 정보 위계가 아젠다 → 회의 순서일 때.
+          </div>
+        </div>
+      </div>
+
+      {/* 하단 노트 */}
+      <div style={{ padding: '20px 24px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-elev-1)' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fg-subtle)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 12 }}>반영 방법</div>
+        <div style={{ fontSize: 12.5, color: 'var(--fg-muted)', lineHeight: 1.8 }}>
+          1. <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>collaborate.jsx</code>의 <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>CBAgendaPanel</code> 컴포넌트(line ~743)를 선택한 시안으로 교체<br/>
+          2. 문서 목록 영역(<code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>CB_ROOM_SETUP.docs</code> 렌더링 부분) 제거<br/>
+          3. 상태 표시는 <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>a.step === 'active'</code> 조건에서만 표시되도록 유지<br/>
+          4. <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>step</code> prop은 그대로 유지 — 현재 아젠다 단계를 나타내는 숫자값
+        </div>
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 2: CBReview · 회의 보고서
+     ═══════════════════════════════════════════════════════════ -->
+<div id="root2"></div>
+<script type="text/babel">
+const { useState: useSt2, useRef: useRef2 } = React;
+
+/* ── Mock: 회의 보고서 데이터 ─────────────────────────── */
+const REPORT_ROOM = {
+  title: 'Payment API 사양 정렬',
+  date: '2026.06.04 15:30',
+  duration: '48분',
+  owner: 'Product Team',
+  attendees: [
+    { id: 'product',  short: 'PT', name: 'Product Team',  color: '#8E97E8', role: 'Host' },
+    { id: 'platform', short: 'PA', name: 'Platform API',  color: '#4C8DF6', role: '' },
+    { id: 'backend',  short: 'BE', name: 'Backend Team',  color: '#5BA86B', role: '' },
+    { id: 'qa',       short: 'QA', name: 'QA Team',       color: '#E5A23A', role: '' },
+  ],
+};
+
+const REPORT_AGENDAS = [
+  {
+    n: 1, title: 'PRD §3 에러 케이스 4~6 보강 범위',
+    result: 'agreed',  // agreed | deferred | pending
+    summary: '에러 케이스 4~6의 사용자 영향도와 예외 조건을 명세하기로 합의. 토스 SDK 에러 코드를 기준으로 정리.',
+    decision: '에러 케이스 4~6은 PAY_DECLINED, PAY_TIMEOUT, PAY_DUPLICATE로 분류하고, 각 케이스에 사용자 메시지와 재시도 가능 여부를 명시한다.',
+    discussions: [
+      { team: 'product', color: '#8E97E8', msg: 'PAY_TIMEOUT은 네트워크 지연과 PG 응답 지연 두 가지를 분리해야 한다고 제안했습니다.' },
+      { team: 'platform', color: '#4C8DF6', msg: 'HTTP 상태 코드와 토스 내부 에러 코드의 매핑 테이블을 추가하면 QA 기준과 연결하기 쉬워집니다.' },
+      { team: 'backend', color: '#5BA86B', msg: 'retryable 플래그를 각 케이스에 명시해야 webhook 처리 로직과 일관성이 생깁니다.' },
+    ],
+    tasks: [
+      { id: 't1', title: 'PAY_DECLINED · TIMEOUT · DUPLICATE 명세 작성', team: 'product', color: '#8E97E8', status: 'todo', due: '06.06' },
+      { id: 't2', title: 'SDK 에러 코드 매핑 테이블 초안 작성', team: 'platform', color: '#4C8DF6', status: 'todo', due: '06.06' },
+    ],
+  },
+  {
+    n: 2, title: 'E004~E006 API 스키마 네이밍',
+    result: 'agreed',
+    summary: 'camelCase 통일 및 errorCode 필드명 표준화. retryable 필드 추가 확정.',
+    decision: 'API 응답 필드는 errorCode(string), retryable(boolean), userMessage(string)으로 표준화한다.',
+    discussions: [
+      { team: 'platform', color: '#4C8DF6', msg: 'snake_case 혼용 문제를 이 기회에 정리하자는 의견을 냈습니다.' },
+      { team: 'backend',  color: '#5BA86B', msg: 'retryable 필드가 없으면 클라이언트가 자체 판단해야 해서 위험하다고 동의했습니다.' },
+    ],
+    tasks: [
+      { id: 't3', title: 'API Spec v2.2 에러 스키마 업데이트', team: 'platform', color: '#4C8DF6', status: 'inprogress', due: '06.05' },
+    ],
+  },
+  {
+    n: 3, title: 'QA 시나리오 공동 작성 범위',
+    result: 'deferred',
+    summary: 'Spec 완료 후 QA 시나리오 작성 시작. 범위는 결제 실패·중복·timeout 3종으로 합의. 시작 시점 미정.',
+    decision: null,
+    discussions: [
+      { team: 'qa', color: '#E5A23A', msg: 'Spec §3 확정 전에 QA 케이스를 잡으면 수정 공수가 크다며 이후로 미루자고 제안했습니다.' },
+      { team: 'product', color: '#8E97E8', msg: '동의하며 §3 PR 머지 이후 즉시 QA 시나리오 작업을 시작하기로 결정했습니다.' },
+    ],
+    tasks: [
+      { id: 't4', title: '결제 실패 · 중복 · timeout QA 시나리오 작성', team: 'qa', color: '#E5A23A', status: 'blocked', due: 'Spec §3 완료 후' },
+    ],
+  },
+];
+
+const TASK_STATUS = {
+  todo:       { label: '시작 전', color: 'var(--fg-subtle)' },
+  inprogress: { label: '진행 중', color: 'var(--info)' },
+  blocked:    { label: '블록됨', color: 'var(--warn)' },
+  done:       { label: '완료',   color: 'var(--success)' },
+};
+
+const RESULT_CFG = {
+  agreed:   { label: '합의 완료', color: 'var(--success)' },
+  deferred: { label: '다음 회의로', color: 'var(--warn)' },
+  pending:  { label: '추가 논의 필요', color: 'var(--fg-muted)' },
+};
+
+/* ── 공통 primitives ──────────────────────────────────── */
+const TeamTag = ({ short, color, name }) => (
+  <span style={{ display:'inline-flex', alignItems:'center', gap:5, height:20, padding:'0 8px', borderRadius:999, background:`${color}22`, border:`1px solid ${color}33`, fontSize:10.5, fontWeight:700, color, flexShrink:0 }}>
+    <span style={{ width:5, height:5, borderRadius:999, background:color }}/>{short}
+  </span>
+);
+
+const CommentBtn = ({ onClick }) => (
+  <button onClick={onClick} style={{ display:'inline-flex', alignItems:'center', gap:4, height:24, padding:'0 9px', borderRadius:6, border:'1px solid var(--border)', background:'transparent', color:'var(--fg-subtle)', fontFamily:'Inter,sans-serif', fontSize:11, fontWeight:600, cursor:'pointer' }}>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    코멘트
+  </button>
+);
+
+const EditBtn = ({ onClick }) => (
+  <button onClick={onClick} style={{ display:'inline-flex', alignItems:'center', gap:4, height:24, padding:'0 9px', borderRadius:6, border:'1px solid var(--border)', background:'transparent', color:'var(--fg-subtle)', fontFamily:'Inter,sans-serif', fontSize:11, fontWeight:600, cursor:'pointer' }}>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    수정
+  </button>
+);
+
+/* ══════════════════════════════════════════════════════
+   REVIEW VARIATION A — Document Report (output.jsx 패턴)
+   아젠다 섹션별 요약 · 결정 · 논의 · 작업. 인라인 코멘트/수정.
+   ══════════════════════════════════════════════════════ */
+const ReviewA = () => {
+  const [editing, setEditing] = useSt2(null);
+  const [comments, setComments] = useSt2({});
+  const [commentInput, setCommentInput] = useSt2('');
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:0, border:'1px solid var(--border)', borderRadius:10, overflow:'hidden' }}>
+      {/* 문서 헤더 */}
+      <div style={{ padding:'16px 20px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)', display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+        <div>
+          <div style={{ fontSize:18, fontWeight:800, marginBottom:5 }}>{REPORT_ROOM.title} · 회의 보고서</div>
+          <div style={{ display:'flex', gap:12, flexWrap:'wrap' }}>
+            <span style={{ fontSize:12, color:'var(--fg-subtle)' }}>{REPORT_ROOM.date} · {REPORT_ROOM.duration}</span>
+            <span style={{ display:'flex', gap:4 }}>{REPORT_ROOM.attendees.map(a => <TeamTag key={a.id} short={a.short} color={a.color} name={a.name}/>)}</span>
+          </div>
+        </div>
+        <div style={{ display:'flex', gap:6 }}>
+          <EditBtn/>
+          <CommentBtn/>
+        </div>
+      </div>
+
+      {/* 섹션별 내용 */}
+      <div style={{ background:'var(--bg-elev-1)' }}>
+        {REPORT_AGENDAS.map((agenda, i) => {
+          const rc = RESULT_CFG[agenda.result];
+          const isEditing = editing === agenda.n;
+          const agendaComments = comments[agenda.n] || [];
+          return (
+            <div key={agenda.n} style={{ borderBottom: i<REPORT_AGENDAS.length-1 ? '1px solid var(--border)' : 'none', padding:'18px 20px' }}>
+              {/* 아젠다 헤더 */}
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:12, gap:12 }}>
+                <div style={{ display:'flex', gap:10, alignItems:'center', minWidth:0 }}>
+                  <span style={{ width:22, height:22, borderRadius:999, background:'var(--primary-soft)', color:'var(--primary-soft-fg)', display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, flexShrink:0 }}>{agenda.n}</span>
+                  <span style={{ fontSize:14, fontWeight:800, lineHeight:1.3 }}>{agenda.title}</span>
+                </div>
+                <div style={{ display:'flex', gap:6, alignItems:'center', flexShrink:0 }}>
+                  <span style={{ fontSize:11, fontWeight:700, color:rc.color }}>{rc.label}</span>
+                  <EditBtn onClick={() => setEditing(isEditing ? null : agenda.n)}/>
+                  <CommentBtn onClick={() => setComments(prev => ({ ...prev, [agenda.n]: [...(prev[agenda.n]||[]), {text:'', id:Date.now()}] }))}/>
+                </div>
+              </div>
+
+              {/* 요약 */}
+              <div style={{ fontSize:13, color:'var(--fg-muted)', lineHeight:1.7, marginBottom:12, padding:'10px 12px', borderRadius:8, background:'var(--bg-elev-2)', border:'1px solid var(--border)' }}>{agenda.summary}</div>
+
+              {/* 결정 사항 */}
+              {agenda.decision && (
+                <div style={{ marginBottom:12 }}>
+                  <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:6 }}>결정 사항</div>
+                  {isEditing ? (
+                    <textarea defaultValue={agenda.decision} style={{ width:'100%', minHeight:60, padding:'9px 12px', borderRadius:8, border:'1px solid var(--primary)', background:'var(--bg-elev-2)', color:'var(--fg)', fontFamily:'Inter,sans-serif', fontSize:13, resize:'vertical', outline:'none' }}/>
+                  ) : (
+                    <div style={{ fontSize:13, lineHeight:1.7, padding:'10px 14px', borderRadius:8, background:'var(--primary-soft)', borderLeft:'3px solid var(--primary)', color:'var(--primary-soft-fg)' }}>{agenda.decision}</div>
+                  )}
+                </div>
+              )}
+
+              {/* 논의 */}
+              <div style={{ marginBottom:12 }}>
+                <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:6 }}>논의 내용</div>
+                <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+                  {agenda.discussions.map((d, j) => (
+                    <div key={j} style={{ display:'flex', gap:9, alignItems:'flex-start' }}>
+                      <span style={{ width:7, height:7, borderRadius:999, background:d.color, flexShrink:0, marginTop:5 }}/>
+                      <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.65, flex:1 }}>
+                        <span style={{ fontWeight:700, color:d.color, marginRight:5 }}>{d.team}</span>{d.msg}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 작업 */}
+              {agenda.tasks.length > 0 && (
+                <div style={{ marginBottom:agendaComments.length ? 12 : 0 }}>
+                  <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:6 }}>작업 분배</div>
+                  <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
+                    {agenda.tasks.map(task => {
+                      const ts = TASK_STATUS[task.status];
+                      return (
+                        <div key={task.id} style={{ display:'flex', gap:10, alignItems:'center', padding:'8px 12px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)' }}>
+                          <span style={{ width:7, height:7, borderRadius:999, background:ts.color, flexShrink:0 }}/>
+                          <span style={{ flex:1, fontSize:12.5, color:'var(--fg)' }}>{task.title}</span>
+                          <TeamTag short={task.team.slice(0,2).toUpperCase()} color={task.color} name={task.team}/>
+                          <span style={{ fontSize:11, color:ts.color, fontWeight:600, whiteSpace:'nowrap' }}>{ts.label}</span>
+                          <span style={{ fontSize:11, color:'var(--fg-subtle)', whiteSpace:'nowrap' }}>{task.due}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* 코멘트 */}
+              {agendaComments.length > 0 && (
+                <div style={{ marginTop:10, padding:'10px 12px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-inset)' }}>
+                  <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', marginBottom:8 }}>코멘트 {agendaComments.length}개</div>
+                  <input placeholder="코멘트를 입력하세요..." style={{ width:'100%', height:32, padding:'0 10px', borderRadius:7, border:'1px solid var(--border)', background:'var(--bg-elev-2)', color:'var(--fg)', fontFamily:'Inter,sans-serif', fontSize:12.5, outline:'none' }}/>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════
+   REVIEW VARIATION B — Timeline + Task Tracker
+   좌: 회의 타임라인. 우: 작업 추적 테이블.
+   ══════════════════════════════════════════════════════ */
+const ReviewB = () => {
+  const [selectedTask, setSelectedTask] = useSt2(null);
+
+  const allTasks = REPORT_AGENDAS.flatMap(a => a.tasks.map(t => ({ ...t, agendaN: a.n, agendaTitle: a.title })));
+
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:'1fr 340px', gap:14, minHeight:400 }}>
+      {/* 타임라인 */}
+      <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden', display:'flex', flexDirection:'column' }}>
+        <div style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <div>
+            <div style={{ fontSize:14, fontWeight:800 }}>{REPORT_ROOM.title}</div>
+            <div style={{ fontSize:11.5, color:'var(--fg-subtle)', marginTop:1 }}>{REPORT_ROOM.date} · {REPORT_ROOM.duration}</div>
+          </div>
+          <div style={{ display:'flex', gap:4 }}>{REPORT_ROOM.attendees.map(a => <TeamTag key={a.id} short={a.short} color={a.color} name={a.name}/>)}</div>
+        </div>
+        <div style={{ flex:1, overflowY:'auto', padding:'16px 20px' }}>
+          {REPORT_AGENDAS.map((agenda, i) => {
+            const rc = RESULT_CFG[agenda.result];
+            return (
+              <div key={agenda.n} style={{ display:'flex', gap:14, marginBottom: i<REPORT_AGENDAS.length-1 ? 24 : 0 }}>
+                {/* 타임라인 라인 */}
+                <div style={{ display:'flex', flexDirection:'column', alignItems:'center', flexShrink:0, width:20 }}>
+                  <div style={{ width:20, height:20, borderRadius:999, background:'var(--primary-soft)', color:'var(--primary-soft-fg)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:10, fontWeight:800 }}>{agenda.n}</div>
+                  {i < REPORT_AGENDAS.length-1 && <div style={{ width:2, flex:1, background:'var(--border)', marginTop:4 }}/>}
+                </div>
+                {/* 내용 */}
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8, gap:8 }}>
+                    <div style={{ fontSize:13, fontWeight:800 }}>{agenda.title}</div>
+                    <span style={{ fontSize:11, fontWeight:600, color:rc.color, whiteSpace:'nowrap' }}>{rc.label}</span>
+                  </div>
+                  {agenda.decision && (
+                    <div style={{ fontSize:12.5, color:'var(--primary-soft-fg)', lineHeight:1.6, padding:'8px 12px', borderRadius:7, background:'var(--primary-soft)', marginBottom:8 }}>
+                      {agenda.decision}
+                    </div>
+                  )}
+                  <div style={{ display:'flex', flexDirection:'column', gap:4, marginBottom:8 }}>
+                    {agenda.discussions.map((d,j) => (
+                      <div key={j} style={{ display:'flex', gap:7, alignItems:'flex-start' }}>
+                        <span style={{ width:6, height:6, borderRadius:999, background:d.color, flexShrink:0, marginTop:4 }}/>
+                        <span style={{ fontSize:12, color:'var(--fg-muted)', lineHeight:1.55 }}><b style={{ color:d.color }}>{d.team}</b> · {d.msg}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ display:'flex', gap:6 }}>
+                    <EditBtn/><CommentBtn/>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 작업 추적 테이블 */}
+      <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden', display:'flex', flexDirection:'column' }}>
+        <div style={{ padding:'12px 14px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <span style={{ fontSize:13, fontWeight:800 }}>작업 목록</span>
+          <span style={{ fontSize:11, color:'var(--fg-subtle)' }}>{allTasks.length}개</span>
+        </div>
+        <div style={{ flex:1, overflowY:'auto' }}>
+          {allTasks.map((task, i) => {
+            const ts = TASK_STATUS[task.status];
+            const isSelected = selectedTask === task.id;
+            return (
+              <div key={task.id} onClick={() => setSelectedTask(isSelected ? null : task.id)} style={{ padding:'11px 14px', borderBottom: i<allTasks.length-1?'1px solid var(--border)':'none', background: isSelected ? 'var(--primary-soft)' : 'var(--bg-elev-1)', cursor:'pointer', transition:'background 120ms' }}>
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:8, marginBottom:5 }}>
+                  <span style={{ fontSize:12.5, fontWeight:700, lineHeight:1.35 }}>{task.title}</span>
+                  <span style={{ width:8, height:8, borderRadius:999, background:ts.color, flexShrink:0, marginTop:3 }}/>
+                </div>
+                <div style={{ display:'flex', gap:8, alignItems:'center' }}>
+                  <TeamTag short={task.team.slice(0,2).toUpperCase()} color={task.color} name={task.team}/>
+                  <span style={{ fontSize:11, color:'var(--fg-subtle)' }}>#{task.agendaN} · {task.due}</span>
+                </div>
+                {isSelected && (
+                  <div style={{ marginTop:8, display:'flex', gap:6 }}>
+                    {Object.entries(TASK_STATUS).map(([k,v]) => (
+                      <button key={k} style={{ height:22, padding:'0 8px', borderRadius:5, border:'none', background: task.status===k ? ts.color : 'var(--bg-elev-2)', color: task.status===k ? '#fff' : 'var(--fg-muted)', fontFamily:'Inter,sans-serif', fontSize:10.5, fontWeight:600, cursor:'pointer' }}>{v.label}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════
+   REVIEW VARIATION C — Collaborative Doc (Notion 스타일)
+   아젠다별 접기/펼치기. 인라인 편집. 우측 코멘트 스레드.
+   ══════════════════════════════════════════════════════ */
+const ReviewC = () => {
+  const [open, setOpen] = useSt2({ 1:true, 2:false, 3:false });
+  const [activeComment, setActiveComment] = useSt2(null);
+  const [commentDraft, setCommentDraft] = useSt2('');
+  const [comments, setComments] = useSt2([
+    { id:'c1', agendaN:1, section:'decision', author:'PA', color:'#4C8DF6', text:'retryable 플래그 기준을 HTTP 5xx로만 한정할지, PG 에러코드까지 포함할지 확인 필요합니다.', time:'15:44' },
+  ]);
+
+  const addComment = () => {
+    if (!commentDraft.trim() || !activeComment) return;
+    setComments(prev => [...prev, { id:`c${Date.now()}`, agendaN: activeComment.n, section: activeComment.section, author:'PT', color:'#8E97E8', text: commentDraft, time:'방금' }]);
+    setCommentDraft('');
+    setActiveComment(null);
+  };
+
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:'1fr 280px', gap:0, border:'1px solid var(--border)', borderRadius:10, overflow:'hidden', minHeight:400 }}>
+      {/* 문서 본문 */}
+      <div style={{ borderRight:'1px solid var(--border)', display:'flex', flexDirection:'column' }}>
+        {/* 제목 헤더 */}
+        <div style={{ padding:'18px 24px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)' }}>
+          <div style={{ fontSize:20, fontWeight:800, marginBottom:6 }}>{REPORT_ROOM.title}</div>
+          <div style={{ display:'flex', gap:12, alignItems:'center', flexWrap:'wrap' }}>
+            <span style={{ fontSize:12, color:'var(--fg-subtle)' }}>{REPORT_ROOM.date}</span>
+            <span style={{ fontSize:12, color:'var(--fg-subtle)' }}>{REPORT_ROOM.duration}</span>
+            <div style={{ display:'flex', gap:4 }}>{REPORT_ROOM.attendees.map(a => <TeamTag key={a.id} short={a.short} color={a.color} name={a.name}/>)}</div>
+          </div>
+        </div>
+        <div style={{ flex:1, overflowY:'auto', padding:'16px 24px' }}>
+          {REPORT_AGENDAS.map((agenda) => {
+            const isOpen = open[agenda.n];
+            const rc = RESULT_CFG[agenda.result];
+            const agendaComments = comments.filter(c => c.agendaN === agenda.n);
+            return (
+              <div key={agenda.n} style={{ marginBottom:16, border:'1px solid var(--border)', borderRadius:9, overflow:'hidden' }}>
+                {/* 섹션 헤더 - 클릭으로 펼치기 */}
+                <button onClick={() => setOpen(prev => ({...prev, [agenda.n]: !isOpen}))} style={{
+                  width:'100%', display:'flex', alignItems:'center', gap:10, padding:'11px 14px',
+                  background: isOpen ? 'var(--bg-elev-2)' : 'var(--bg-elev-1)',
+                  border:'none', borderBottom: isOpen ? '1px solid var(--border)' : 'none',
+                  cursor:'pointer', fontFamily:'Inter,sans-serif', textAlign:'left',
+                }}>
+                  <span style={{ fontSize:10, color:'var(--fg-subtle)', transition:'transform 150ms', display:'inline-block', transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}>▶</span>
+                  <span style={{ width:20, height:20, borderRadius:999, background:'var(--primary-soft)', color:'var(--primary-soft-fg)', display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10, fontWeight:800, flexShrink:0 }}>{agenda.n}</span>
+                  <span style={{ fontSize:13, fontWeight:700, flex:1, color:'var(--fg)', textAlign:'left' }}>{agenda.title}</span>
+                  <span style={{ fontSize:11, fontWeight:600, color:rc.color }}>{rc.label}</span>
+                  {agendaComments.length > 0 && <span style={{ fontSize:10, color:'var(--info)', fontWeight:700 }}>{agendaComments.length}개 코멘트</span>}
+                </button>
+
+                {isOpen && (
+                  <div style={{ padding:'14px 16px', background:'var(--bg-elev-1)', display:'flex', flexDirection:'column', gap:12 }}>
+                    {/* 요약 */}
+                    <div style={{ fontSize:13, color:'var(--fg-muted)', lineHeight:1.7 }}>{agenda.summary}</div>
+
+                    {/* 결정 — 인라인 편집 */}
+                    {agenda.decision && (
+                      <div>
+                        <div style={{ fontSize:10, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:5 }}>결정</div>
+                        <div
+                          contentEditable suppressContentEditableWarning
+                          onClick={() => setActiveComment({ n:agenda.n, section:'decision' })}
+                          style={{ fontSize:13, lineHeight:1.7, padding:'9px 13px', borderRadius:7, background:'var(--primary-soft)', borderLeft:'3px solid var(--primary)', color:'var(--primary-soft-fg)', outline:'none', cursor:'text' }}
+                        >{agenda.decision}</div>
+                      </div>
+                    )}
+
+                    {/* 논의 */}
+                    <div>
+                      <div style={{ fontSize:10, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:6 }}>논의</div>
+                      {agenda.discussions.map((d,j) => (
+                        <div key={j} style={{ display:'flex', gap:8, alignItems:'flex-start', marginBottom:6 }}>
+                          <span style={{ width:6, height:6, borderRadius:999, background:d.color, flexShrink:0, marginTop:5 }}/>
+                          <span style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.6, flex:1 }}><b style={{ color:d.color }}>{d.team}</b> · {d.msg}</span>
+                          <button onClick={() => setActiveComment({ n:agenda.n, section:`disc-${j}` })} style={{ background:'none', border:'none', cursor:'pointer', color:'var(--fg-subtle)', padding:'2px 4px', fontSize:11, fontWeight:600 }}>+ 코멘트</button>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* 작업 */}
+                    {agenda.tasks.length > 0 && (
+                      <div>
+                        <div style={{ fontSize:10, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:6 }}>작업</div>
+                        {agenda.tasks.map(task => {
+                          const ts = TASK_STATUS[task.status];
+                          return (
+                            <div key={task.id} style={{ display:'flex', gap:8, alignItems:'center', padding:'6px 10px', borderRadius:7, border:'1px solid var(--border)', background:'var(--bg-elev-2)', marginBottom:4 }}>
+                              <span style={{ width:7, height:7, borderRadius:999, background:ts.color, flexShrink:0 }}/>
+                              <span style={{ flex:1, fontSize:12.5 }}>{task.title}</span>
+                              <TeamTag short={task.team.slice(0,2).toUpperCase()} color={task.color} name={task.team}/>
+                              <span style={{ fontSize:11, color:ts.color, fontWeight:600 }}>{ts.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 코멘트 패널 */}
+      <div style={{ background:'var(--bg-elev-2)', display:'flex', flexDirection:'column' }}>
+        <div style={{ padding:'12px 14px', borderBottom:'1px solid var(--border)', fontSize:12, fontWeight:700 }}>코멘트</div>
+        <div style={{ flex:1, overflowY:'auto', padding:'10px 12px', display:'flex', flexDirection:'column', gap:8 }}>
+          {comments.map(c => (
+            <div key={c.id} style={{ padding:'9px 11px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-1)' }}>
+              <div style={{ display:'flex', gap:7, alignItems:'center', marginBottom:5 }}>
+                <span style={{ width:16, height:16, borderRadius:999, background:`${c.color}22`, border:`1px solid ${c.color}33`, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:8.5, fontWeight:800, color:c.color }}>{c.author}</span>
+                <span style={{ fontSize:11, fontWeight:700, color:c.color }}>{c.author}</span>
+                <span style={{ fontSize:10.5, color:'var(--fg-subtle)', marginLeft:'auto' }}>{c.time}</span>
+              </div>
+              <div style={{ fontSize:12, color:'var(--fg-muted)', lineHeight:1.6 }}>{c.text}</div>
+            </div>
+          ))}
+        </div>
+        {/* 코멘트 입력 */}
+        <div style={{ padding:'10px 12px', borderTop:'1px solid var(--border)' }}>
+          <textarea value={commentDraft} onChange={e => setCommentDraft(e.target.value)} placeholder="코멘트 작성..." rows={2} style={{ width:'100%', padding:'8px 10px', borderRadius:7, border:'1px solid var(--border)', background:'var(--bg-elev-1)', color:'var(--fg)', fontFamily:'Inter,sans-serif', fontSize:12, resize:'none', outline:'none', marginBottom:6 }}/>
+          <button onClick={addComment} style={{ width:'100%', height:28, borderRadius:7, border:'none', background:'var(--primary)', color:'#fff', fontFamily:'Inter,sans-serif', fontSize:12, fontWeight:700, cursor:'pointer' }}>등록</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ── App2 ─────────────────────────────────────────────── */
+const App2 = () => (
+  <div style={{ maxWidth:1200, margin:'0 auto', padding:'0 40px 80px' }}>
+    {/* 구분선 */}
+    <div style={{ borderTop:'1px solid var(--border)', marginBottom:48, paddingTop:48 }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--primary)', letterSpacing:'0.08em', textTransform:'uppercase', marginBottom:10 }}>Design Draft · Section 2</div>
+      <h1 style={{ fontSize:32, fontWeight:800, letterSpacing:'-0.02em', marginBottom:10 }}>CBReview · 회의 보고서</h1>
+      <p style={{ fontSize:14, color:'var(--fg-muted)', lineHeight:1.7, maxWidth:720 }}>
+        회의 중 논의된 내용 · 결정 사항 · 커뮤니케이션 · 작업 분배를 조합한 보고서 형태의 뷰.<br/>
+        수정 및 코멘트 기능 포함. 문서 목록은 표시하지 않음.
+      </p>
+      {/* 적용 위치 */}
+      <div style={{ marginTop:20, padding:'14px 18px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)', display:'inline-block' }}>
+        <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:8 }}>적용 위치</div>
+        {[
+          ['파일', 'collaborate.jsx'],
+          ['컴포넌트', 'CBReview (line ~688)'],
+          ['트리거', 'Collaborate 페이지 · Step 3 (작업 진행 검토)'],
+          ['위치', '검토 문서 · 미션 진행 현황 영역 대체 또는 통합'],
+        ].map(([k,v]) => (
+          <div key={k} style={{ display:'flex', gap:12, alignItems:'baseline', marginBottom:4 }}>
+            <span style={{ fontSize:11, color:'var(--fg-subtle)', fontWeight:600, minWidth:60 }}>{k}</span>
+            <code style={{ fontSize:11.5, color:'var(--primary-soft-fg)', fontFamily:'JetBrains Mono, monospace' }}>{v}</code>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* 시안 A */}
+    <div style={{ marginBottom:56 }}>
+      <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:12 }}>
+        <span style={{ fontSize:11, fontWeight:800, color:'var(--primary)', letterSpacing:'0.06em' }}>A</span>
+        <span style={{ fontSize:18, fontWeight:800 }}>Document Report</span>
+        <span style={{ fontSize:13, color:'var(--fg-muted)' }}>output.jsx 패턴 · 섹션별 결정·논의·작업</span>
+      </div>
+      <ReviewA/>
+      <div style={{ marginTop:12, padding:'10px 14px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)', fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.7 }}>
+        <b style={{ color:'var(--fg)' }}>특징</b> — output.jsx와 동일한 보고서 패턴. 아젠다별 섹션에 요약·결정·논의·작업을 모두 포함. 인라인 수정과 코멘트 버튼. 결정 사항은 좌측 강조선으로 표시.<br/>
+        <b style={{ color:'var(--fg)' }}>적합한 경우</b> — 회의 결과를 공유 가능한 문서로 남길 때. 외부 팀이나 나중에 참조할 때.
+      </div>
+    </div>
+
+    {/* 시안 B */}
+    <div style={{ marginBottom:56 }}>
+      <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:12 }}>
+        <span style={{ fontSize:11, fontWeight:800, color:'var(--primary)', letterSpacing:'0.06em' }}>B</span>
+        <span style={{ fontSize:18, fontWeight:800 }}>Timeline + Task Tracker</span>
+        <span style={{ fontSize:13, color:'var(--fg-muted)' }}>좌: 회의 타임라인 · 우: 작업 추적 테이블</span>
+      </div>
+      <ReviewB/>
+      <div style={{ marginTop:12, padding:'10px 14px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)', fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.7 }}>
+        <b style={{ color:'var(--fg)' }}>특징</b> — 좌측에 아젠다별 타임라인(결정+논의), 우측에 전체 작업 목록 테이블. 작업 클릭 시 상태 변경 가능.<br/>
+        <b style={{ color:'var(--fg)' }}>적합한 경우</b> — 회의 직후 작업 분배 추적이 주 목적일 때. 팀별 할당 상황을 한눈에 보고 싶을 때.
+      </div>
+    </div>
+
+    {/* 시안 C */}
+    <div style={{ marginBottom:56 }}>
+      <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:12 }}>
+        <span style={{ fontSize:11, fontWeight:800, color:'var(--primary)', letterSpacing:'0.06em' }}>C</span>
+        <span style={{ fontSize:18, fontWeight:800 }}>Collaborative Doc</span>
+        <span style={{ fontSize:13, color:'var(--fg-muted)' }}>Notion 스타일 · 접기/펼치기 · 인라인 편집 · 코멘트 스레드</span>
+      </div>
+      <ReviewC/>
+      <div style={{ marginTop:12, padding:'10px 14px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)', fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.7 }}>
+        <b style={{ color:'var(--fg)' }}>특징</b> — 아젠다 섹션을 접기/펼치기. 결정 사항은 contentEditable로 직접 편집. 우측 코멘트 패널에 스레드 형태로 코멘트 작성.<br/>
+        <b style={{ color:'var(--fg)' }}>적합한 경우</b> — 회의 중 또는 직후에 실시간으로 내용을 수정하며 협업할 때. 코멘트 스레드로 후속 논의를 이어갈 때.
+      </div>
+    </div>
+
+    {/* 반영 방법 */}
+    <div style={{ padding:'20px 24px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)' }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:12 }}>반영 방법</div>
+      <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.8 }}>
+        1. <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>collaborate.jsx</code>의 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>CBReview</code> 컴포넌트(line ~688)를 선택한 시안으로 교체<br/>
+        2. 검토 문서(<code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>CB_DOCS</code>) 목록 렌더링 제거, 보고서 데이터(<code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>REPORT_AGENDAS</code> 형태) 추가<br/>
+        3. 수정 기능은 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>onEdit</code> prop 또는 내부 상태로 관리<br/>
+        4. 코멘트는 기존 collaborate.jsx 코멘트 시스템과 연동 또는 독립 상태로 관리<br/>
+        5. 미션 진행 현황 패널은 보고서 내 "작업 분배" 섹션으로 통합
+      </div>
+    </div>
+  </div>
+);
+
+ReactDOM.createRoot(document.getElementById('root2')).render(<App2/>);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 3: MissionWorkflowAgentPanel · 에이전트 워크플로우 조정
+     ═══════════════════════════════════════════════════════════ -->
+<div id="root3"></div>
+<script type="text/babel">
+const { useState: useSt3 } = React;
+
+/* ── Mock data (workspace.jsx 기반) ─────────────────── */
+const AGENTS3 = {
+  spec:   { label: 'Spec Agent',   icon: 'S', color: '#6366f1', role: '요구사항과 에러 케이스를 정리해 구현과 QA 기준으로 넘깁니다.' },
+  design: { label: 'Design Agent', icon: 'D', color: '#B5489E', role: '선택된 시안을 상태별 UI 요구사항으로 변환해 구현 흐름에 연결합니다.' },
+  code:   { label: 'Code Agent',   icon: 'C', color: '#10b981', role: '스파이크 구현과 API 계약 검증을 진행하고 리뷰 가능한 diff로 정리합니다.' },
+  review: { label: 'Review Agent', icon: 'R', color: '#f59e0b', role: '구현 산출물을 검토하고 병합 전 리스크와 수정 포인트를 판정합니다.' },
+  qa:     { label: 'QA Agent',     icon: 'Q', color: '#3BB371', role: '에러 케이스와 결제 흐름을 테스트 시나리오로 확장합니다.' },
+};
+
+const ACTIVE_FLOW = {
+  id: 'spec-code',
+  from: 'spec', to: 'code',
+  label: 'PRD 초안 → 구현 스파이크',
+  taskMove: 'PRD §1-2 + API 계약 초안',
+  payload: 'requirements.md · payment-api-contract.yaml',
+  status: 'needs-adjust',
+  confidence: 68,
+  risk: 'PRD §3 미완성인데 Code Agent가 먼저 시작됨',
+  // 프리셋에서 적용된 설정
+  settings: {
+    triggerLimit: '승인된 이벤트만',
+    contextLimit: '최근 산출물 + 핵심 결정만',
+    maxSessionWait: '4시간',
+    maxCoordination: '3회',
+    language: '한국어',
+    outputFormat: 'Markdown + YAML',
+  },
+  contexts: [
+    { name: 'PG 문서 분석 노트', detail: '토스 SDK 위젯 방식, Stripe fallback 정책, 국내 우선 라우팅 근거', use: 'API 계약의 결제 provider 분기 기준', prior: true },
+    { name: 'PRD §1-2 범위', detail: '결제 진입점, 검증 규칙, 주문 금액/통화 정책', use: '요구사항 구현 범위 산정', prior: false },
+    { name: '시안 B 상태 매트릭스', detail: '로딩, 실패, 재시도, 결제 수단 변경 상태', use: '프론트 상태 모델과 컴포넌트 props 설계', prior: true },
+    { name: 'QA 에러 케이스 초안', detail: '타임아웃, 잔액 부족, 중복 결제, 취소/환불 기준', use: '코드 스파이크의 예외 처리 경로 검증', prior: false },
+  ],
+};
+
+const ALL_FLOWS = [
+  { id: 'spec-code',   from: 'spec',   to: 'code',   label: 'PRD 초안 → 구현 스파이크',     status: 'needs-adjust', confidence: 68 },
+  { id: 'spec-design', from: 'spec',   to: 'design', label: 'PRD 흐름 → 디자인 상태 검토',   status: 'accepted',     confidence: 88 },
+  { id: 'code-review', from: 'code',   to: 'review', label: '스파이크 → 리뷰',                status: 'planned',      confidence: 55 },
+  { id: 'review-qa',   from: 'review', to: 'qa',     label: '리뷰 판정 → QA 시나리오',        status: 'planned',      confidence: 40 },
+];
+
+const STATUS3 = {
+  'needs-adjust': { label: '조정 필요', color: 'var(--warn)' },
+  'accepted':     { label: '수락됨',    color: 'var(--success)' },
+  'planned':      { label: '계획됨',    color: 'var(--fg-subtle)' },
+};
+
+/* ── Primitives ─────────────────────────────────────── */
+const AgentIcon3 = ({ id, size=28 }) => {
+  const a = AGENTS3[id];
+  return (
+    <span style={{ width:size, height:size, borderRadius:Math.round(size*0.3), flexShrink:0, background:`${a.color}22`, border:`1px solid ${a.color}44`, color:a.color, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:size*0.4, fontWeight:800 }}>{a.icon}</span>
+  );
+};
+
+const SettingChip = ({ label, value }) => (
+  <div style={{ display:'flex', gap:6, alignItems:'center', padding:'5px 9px', borderRadius:7, border:'1px solid var(--border)', background:'var(--bg-elev-2)' }}>
+    <span style={{ fontSize:10.5, color:'var(--fg-subtle)', fontWeight:700 }}>{label}</span>
+    <span style={{ fontSize:11.5, color:'var(--fg)', fontWeight:600 }}>{value}</span>
+  </div>
+);
+
+const ConfBar = ({ value, color }) => (
+  <div style={{ display:'flex', alignItems:'center', gap:7 }}>
+    <div style={{ flex:1, height:3, borderRadius:2, background:'var(--bg-inset)' }}>
+      <div style={{ height:'100%', width:`${value}%`, borderRadius:2, background:color, transition:'width 300ms' }}/>
+    </div>
+    <span style={{ fontSize:11, fontWeight:700, color, minWidth:28, textAlign:'right' }}>{value}%</span>
+  </div>
+);
+
+/* ══════════════════════════════════════════════════════
+   VARIATION A — Structured Settings + Delegation Panel
+   에이전트 설정(프리셋) + 위임 작업 + 컨텍스트를 구조화해서 표시
+   ══════════════════════════════════════════════════════ */
+const AgentPanelA = () => {
+  const [selCtx, setSelCtx] = useSt3(null);
+  const from = AGENTS3[ACTIVE_FLOW.from];
+  const to = AGENTS3[ACTIVE_FLOW.to];
+  const st = STATUS3[ACTIVE_FLOW.status];
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+      {/* 좌: 에이전트 + 설정 */}
+      <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+        {/* 에이전트 헤더 */}
+        <div style={{ padding:'12px 14px', border:'1px solid var(--border)', borderRadius:10, background:'var(--bg-elev-1)' }}>
+          <div style={{ display:'flex', gap:10, alignItems:'flex-start', marginBottom:10 }}>
+            <AgentIcon3 id={ACTIVE_FLOW.from} size={32}/>
+            <div style={{ minWidth:0 }}>
+              <div style={{ fontSize:14, fontWeight:800 }}>{from.label}</div>
+              <div style={{ fontSize:11.5, color:st.color, fontWeight:600, marginTop:2 }}>{st.label} · 신뢰도 {ACTIVE_FLOW.confidence}%</div>
+            </div>
+          </div>
+          <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.6 }}>{from.role}</div>
+        </div>
+
+        {/* 프리셋 설정 */}
+        <div style={{ padding:'12px 14px', border:'1px solid var(--border)', borderRadius:10, background:'var(--bg-elev-1)' }}>
+          <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:10 }}>적용된 설정 (프리셋)</div>
+          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+            {Object.entries(ACTIVE_FLOW.settings).map(([k, v]) => {
+              const labels = { triggerLimit:'트리거', contextLimit:'컨텍스트 범위', maxSessionWait:'대기 제한', maxCoordination:'조정 횟수', language:'언어', outputFormat:'출력 형식' };
+              return <SettingChip key={k} label={labels[k] || k} value={v}/>;
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* 우: 위임 작업 + 컨텍스트 */}
+      <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+        {/* 위임 작업 */}
+        <div style={{ padding:'12px 14px', border:`1px solid ${st.color}`, borderRadius:10, background:'var(--bg-elev-1)' }}>
+          <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:8 }}>위임 작업</div>
+          <div style={{ display:'flex', gap:8, alignItems:'center', marginBottom:8 }}>
+            <AgentIcon3 id={ACTIVE_FLOW.from} size={22}/>
+            <div style={{ fontSize:10, color:'var(--fg-subtle)' }}>→</div>
+            <AgentIcon3 id={ACTIVE_FLOW.to} size={22}/>
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontSize:12.5, fontWeight:700, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{ACTIVE_FLOW.taskMove}</div>
+              <div style={{ fontSize:11, color:'var(--fg-subtle)', marginTop:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{ACTIVE_FLOW.payload}</div>
+            </div>
+          </div>
+          <ConfBar value={ACTIVE_FLOW.confidence} color={st.color}/>
+          {ACTIVE_FLOW.risk && (
+            <div style={{ marginTop:8, padding:'7px 9px', borderRadius:7, background:'rgba(245,158,11,0.1)', border:'1px solid rgba(245,158,11,0.25)', fontSize:11.5, color:'var(--warn)', lineHeight:1.55 }}>
+              {ACTIVE_FLOW.risk}
+            </div>
+          )}
+        </div>
+
+        {/* 컨텍스트 */}
+        <div style={{ padding:'12px 14px', border:'1px solid var(--border)', borderRadius:10, background:'var(--bg-elev-1)', flex:1 }}>
+          <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:8 }}>전달 컨텍스트 {ACTIVE_FLOW.contexts.length}개</div>
+          <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
+            {ACTIVE_FLOW.contexts.map((ctx, i) => (
+              <button key={i} onClick={() => setSelCtx(selCtx===i ? null : i)} style={{ width:'100%', textAlign:'left', padding:'8px 10px', borderRadius:8, border:`1px solid ${selCtx===i ? 'var(--primary)' : 'var(--border)'}`, background: selCtx===i ? 'var(--primary-soft)' : 'var(--bg-elev-2)', fontFamily:'Inter,sans-serif', cursor:'pointer' }}>
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8 }}>
+                  <span style={{ fontSize:12.5, fontWeight:700, color: selCtx===i ? 'var(--primary-soft-fg)' : 'var(--fg)' }}>{ctx.name}</span>
+                  {ctx.prior && <span style={{ fontSize:10, color:'var(--primary-soft-fg)', fontWeight:700, background:'var(--primary-soft)', padding:'1px 6px', borderRadius:4 }}>우선</span>}
+                </div>
+                {selCtx===i && (
+                  <div style={{ marginTop:6 }}>
+                    <div style={{ fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.55, marginBottom:4 }}>{ctx.detail}</div>
+                    <div style={{ fontSize:11, color:'var(--primary-soft-fg)', fontWeight:600 }}>사용 목적: {ctx.use}</div>
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════
+   VARIATION B — Agent Coordination Flow View
+   에이전트 간 조정 흐름을 시각적으로. 좌: 에이전트 설정, 중: 플로우, 우: 컨텍스트 카드
+   ══════════════════════════════════════════════════════ */
+const AgentPanelB = () => {
+  const [selFlow, setSelFlow] = useSt3('spec-code');
+  const activeF = ALL_FLOWS.find(f => f.id === selFlow) || ALL_FLOWS[0];
+  const st = STATUS3[activeF.status];
+  return (
+    <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden' }}>
+      {/* 플로우 선택 탭 */}
+      <div style={{ display:'flex', overflowX:'auto', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)', padding:'0 4px' }}>
+        {ALL_FLOWS.map(f => {
+          const from = AGENTS3[f.from];
+          const fst = STATUS3[f.status];
+          return (
+            <button key={f.id} onClick={() => setSelFlow(f.id)} style={{
+              display:'flex', alignItems:'center', gap:7, padding:'9px 12px', flexShrink:0,
+              border:'none', borderBottom:`2px solid ${selFlow===f.id ? 'var(--primary)' : 'transparent'}`,
+              background:'transparent', color: selFlow===f.id ? 'var(--primary-soft-fg)' : 'var(--fg-muted)',
+              fontFamily:'Inter,sans-serif', fontSize:12, fontWeight: selFlow===f.id ? 700 : 500, cursor:'pointer',
+            }}>
+              <span style={{ width:7, height:7, borderRadius:999, background:fst.color, flexShrink:0 }}/>
+              <span style={{ color:from.color, fontWeight:800 }}>{from.icon}</span>→<span style={{ color:AGENTS3[f.to].color, fontWeight:800 }}>{AGENTS3[f.to].icon}</span>
+              <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:120 }}>{f.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 메인 영역 */}
+      <div style={{ display:'grid', gridTemplateColumns:'200px 1fr 240px', background:'var(--bg-elev-1)' }}>
+        {/* 좌: 에이전트 설정 */}
+        <div style={{ padding:'14px 14px', borderRight:'1px solid var(--border)' }}>
+          <div style={{ display:'flex', gap:8, alignItems:'center', marginBottom:12 }}>
+            <AgentIcon3 id={activeF.from} size={28}/>
+            <div>
+              <div style={{ fontSize:13, fontWeight:800 }}>{AGENTS3[activeF.from].label}</div>
+              <div style={{ fontSize:11, color:st.color, fontWeight:600 }}>{st.label}</div>
+            </div>
+          </div>
+          <div style={{ fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.6, marginBottom:12 }}>{AGENTS3[activeF.from].role}</div>
+          <div style={{ fontSize:10, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:8 }}>적용 설정</div>
+          <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
+            {[
+              ['트리거', ACTIVE_FLOW.settings.triggerLimit],
+              ['컨텍스트', ACTIVE_FLOW.settings.contextLimit],
+              ['대기', ACTIVE_FLOW.settings.maxSessionWait],
+              ['조정 횟수', ACTIVE_FLOW.settings.maxCoordination],
+            ].map(([k,v]) => (
+              <div key={k} style={{ display:'flex', justifyContent:'space-between', gap:6, padding:'4px 0', borderBottom:'1px solid var(--border)' }}>
+                <span style={{ fontSize:11, color:'var(--fg-subtle)' }}>{k}</span>
+                <span style={{ fontSize:11.5, fontWeight:600, color:'var(--fg)' }}>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 중: 플로우 시각화 */}
+        <div style={{ padding:'20px 24px', display:'flex', flexDirection:'column', gap:16 }}>
+          {/* 에이전트 연결 */}
+          <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+            <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:5 }}>
+              <AgentIcon3 id={activeF.from} size={40}/>
+              <span style={{ fontSize:11.5, fontWeight:700, color:AGENTS3[activeF.from].color }}>{AGENTS3[activeF.from].label}</span>
+            </div>
+            <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:4 }}>
+              <div style={{ width:'100%', height:2, background:`linear-gradient(90deg, ${AGENTS3[activeF.from].color}, ${AGENTS3[activeF.to].color})`, borderRadius:2 }}/>
+              <span style={{ fontSize:11, color:'var(--fg-muted)', fontWeight:600 }}>{activeF.label}</span>
+              <div style={{ padding:'4px 10px', borderRadius:6, border:'1px solid var(--border)', background:'var(--bg-elev-2)', fontSize:11.5, color:'var(--fg-muted)' }}>
+                {selFlow === 'spec-code' ? ACTIVE_FLOW.taskMove : activeF.label}
+              </div>
+            </div>
+            <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:5 }}>
+              <AgentIcon3 id={activeF.to} size={40}/>
+              <span style={{ fontSize:11.5, fontWeight:700, color:AGENTS3[activeF.to].color }}>{AGENTS3[activeF.to].label}</span>
+            </div>
+          </div>
+
+          {/* 신뢰도 + 상태 */}
+          <div style={{ padding:'10px 14px', borderRadius:9, border:`1px solid ${st.color}`, background:'var(--bg-elev-2)' }}>
+            <div style={{ display:'flex', justifyContent:'space-between', marginBottom:7 }}>
+              <span style={{ fontSize:12, fontWeight:700 }}>전달 신뢰도</span>
+              <span style={{ fontSize:12, fontWeight:700, color:st.color }}>{activeF.confidence}%</span>
+            </div>
+            <ConfBar value={activeF.confidence} color={st.color}/>
+            {selFlow === 'spec-code' && ACTIVE_FLOW.risk && (
+              <div style={{ marginTop:9, fontSize:11.5, color:'var(--warn)', lineHeight:1.55 }}>{ACTIVE_FLOW.risk}</div>
+            )}
+          </div>
+
+          {/* 지침 요약 */}
+          <div style={{ padding:'10px 14px', borderRadius:9, border:'1px solid var(--border)', background:'var(--bg-elev-2)' }}>
+            <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', marginBottom:8 }}>에이전트 간 조정 지침</div>
+            {[
+              `트리거: ${ACTIVE_FLOW.settings.triggerLimit}`,
+              `컨텍스트 전달: ${ACTIVE_FLOW.settings.contextLimit}`,
+              `조정 최대 ${ACTIVE_FLOW.settings.maxCoordination}`,
+            ].map((line, i) => (
+              <div key={i} style={{ display:'flex', gap:7, alignItems:'flex-start', marginBottom:5 }}>
+                <span style={{ width:14, height:14, borderRadius:999, background:'var(--primary-soft)', color:'var(--primary-soft-fg)', display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:8.5, fontWeight:800, flexShrink:0, marginTop:1 }}>{i+1}</span>
+                <span style={{ fontSize:12, color:'var(--fg-muted)' }}>{line}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 우: 컨텍스트 카드 */}
+        <div style={{ padding:'14px 14px', borderLeft:'1px solid var(--border)' }}>
+          <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:10 }}>전달 컨텍스트</div>
+          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+            {(selFlow === 'spec-code' ? ACTIVE_FLOW.contexts : [{ name:'컨텍스트 데이터', detail:'플로우 선택 시 해당 컨텍스트 표시', use:'작업 기준', prior:false }]).map((ctx, i) => (
+              <div key={i} style={{ padding:'9px 10px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)' }}>
+                <div style={{ display:'flex', justifyContent:'space-between', gap:6, marginBottom:4 }}>
+                  <span style={{ fontSize:12, fontWeight:700, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{ctx.name}</span>
+                  {ctx.prior && <span style={{ fontSize:9.5, color:'var(--primary-soft-fg)', fontWeight:700, background:'var(--primary-soft)', padding:'1px 5px', borderRadius:3, flexShrink:0 }}>우선</span>}
+                </div>
+                <div style={{ fontSize:11, color:'var(--fg-muted)', lineHeight:1.5 }}>{ctx.use}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════
+   VARIATION C — Multi-Agent Dashboard
+   모든 에이전트를 카드로 나열. 선택 시 우측에 설정+플로우 상세.
+   ══════════════════════════════════════════════════════ */
+const AgentPanelC = () => {
+  const [sel, setSel] = useSt3('spec');
+  const selAgent = AGENTS3[sel];
+  const outFlows = ALL_FLOWS.filter(f => f.from === sel);
+  const inFlows = ALL_FLOWS.filter(f => f.to === sel);
+  const agentStatus = (id) => {
+    const flows = ALL_FLOWS.filter(f => f.from===id || f.to===id);
+    if (flows.some(f => f.status === 'needs-adjust')) return { color:'var(--warn)', label:'조정 필요' };
+    if (flows.some(f => f.status === 'accepted')) return { color:'var(--success)', label:'활성' };
+    return { color:'var(--fg-subtle)', label:'대기' };
+  };
+
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:'1fr 320px', gap:12 }}>
+      {/* 에이전트 그리드 */}
+      <div>
+        <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:10 }}>이 워크플로우의 에이전트</div>
+        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginBottom:14 }}>
+          {Object.entries(AGENTS3).map(([id, agent]) => {
+            const ast = agentStatus(id);
+            const out = ALL_FLOWS.filter(f => f.from===id).length;
+            const inp = ALL_FLOWS.filter(f => f.to===id).length;
+            return (
+              <button key={id} onClick={() => setSel(id)} style={{
+                textAlign:'left', padding:'12px 13px', borderRadius:10,
+                border:`1px solid ${sel===id ? agent.color : 'var(--border)'}`,
+                background: sel===id ? `${agent.color}18` : 'var(--bg-elev-1)',
+                cursor:'pointer', fontFamily:'Inter,sans-serif',
+              }}>
+                <div style={{ display:'flex', gap:9, alignItems:'center', marginBottom:8 }}>
+                  <AgentIcon3 id={id} size={28}/>
+                  <div style={{ minWidth:0 }}>
+                    <div style={{ fontSize:12.5, fontWeight:800, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', color: sel===id ? agent.color : 'var(--fg)' }}>{agent.label}</div>
+                    <div style={{ fontSize:11, color:ast.color, fontWeight:600, marginTop:1 }}>{ast.label}</div>
+                  </div>
+                </div>
+                <div style={{ fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.5, marginBottom:8 }}>{agent.role}</div>
+                <div style={{ display:'flex', gap:8 }}>
+                  {out > 0 && <span style={{ fontSize:10.5, color:'var(--fg-subtle)' }}>전달 {out}개</span>}
+                  {inp > 0 && <span style={{ fontSize:10.5, color:'var(--fg-subtle)' }}>수신 {inp}개</span>}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 플로우 연결 한눈에 */}
+        <div style={{ padding:'12px 14px', border:'1px solid var(--border)', borderRadius:10, background:'var(--bg-elev-1)' }}>
+          <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:9 }}>에이전트 간 작업 흐름</div>
+          <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
+            {ALL_FLOWS.map(f => {
+              const st = STATUS3[f.status];
+              const isActive = f.from===sel || f.to===sel;
+              return (
+                <div key={f.id} onClick={() => setSel(f.from)} style={{ display:'flex', gap:10, alignItems:'center', padding:'7px 10px', borderRadius:8, border:`1px solid ${isActive ? AGENTS3[f.from].color : 'var(--border)'}`, background: isActive ? `${AGENTS3[f.from].color}10` : 'var(--bg-elev-2)', cursor:'pointer' }}>
+                  <span style={{ width:7, height:7, borderRadius:999, background:st.color, flexShrink:0 }}/>
+                  <span style={{ fontSize:11.5, fontWeight:700, color:AGENTS3[f.from].color }}>{AGENTS3[f.from].label}</span>
+                  <span style={{ fontSize:11, color:'var(--fg-subtle)' }}>→</span>
+                  <span style={{ fontSize:11.5, fontWeight:700, color:AGENTS3[f.to].color }}>{AGENTS3[f.to].label}</span>
+                  <span style={{ flex:1, fontSize:11, color:'var(--fg-muted)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{f.label}</span>
+                  <span style={{ fontSize:10.5, color:st.color, fontWeight:600, flexShrink:0 }}>{f.confidence}%</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* 상세 패널 */}
+      <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+        <div style={{ padding:'13px 14px', border:`1px solid ${selAgent.color}`, borderRadius:10, background:'var(--bg-elev-1)' }}>
+          <div style={{ display:'flex', gap:9, alignItems:'center', marginBottom:10 }}>
+            <AgentIcon3 id={sel} size={32}/>
+            <div><div style={{ fontSize:14, fontWeight:800 }}>{selAgent.label}</div><div style={{ fontSize:11, color:agentStatus(sel).color, fontWeight:600, marginTop:1 }}>{agentStatus(sel).label}</div></div>
+          </div>
+          <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:8 }}>적용된 설정</div>
+          <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+            {Object.entries(ACTIVE_FLOW.settings).slice(0,4).map(([k,v]) => {
+              const labels = { triggerLimit:'트리거', contextLimit:'컨텍스트', maxSessionWait:'대기 한도', maxCoordination:'조정 횟수', language:'언어', outputFormat:'출력 형식' };
+              return (
+                <div key={k} style={{ display:'flex', justifyContent:'space-between', gap:8, padding:'5px 0', borderBottom:'1px solid var(--border)' }}>
+                  <span style={{ fontSize:11, color:'var(--fg-subtle)' }}>{labels[k]}</span>
+                  <span style={{ fontSize:11.5, fontWeight:600, color:'var(--fg)', textAlign:'right' }}>{v}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 전달 플로우 */}
+        {outFlows.length > 0 && (
+          <div style={{ padding:'13px 14px', border:'1px solid var(--border)', borderRadius:10, background:'var(--bg-elev-1)' }}>
+            <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:8 }}>전달 작업</div>
+            {outFlows.map(f => {
+              const st = STATUS3[f.status];
+              return (
+                <div key={f.id} style={{ marginBottom:8, padding:'8px 10px', borderRadius:8, border:`1px solid ${st.color}`, background:'var(--bg-elev-2)' }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:5 }}>
+                    <div style={{ display:'flex', gap:6, alignItems:'center' }}>
+                      <AgentIcon3 id={f.to} size={18}/>
+                      <span style={{ fontSize:12.5, fontWeight:700 }}>{AGENTS3[f.to].label}</span>
+                    </div>
+                    <span style={{ fontSize:11, color:st.color, fontWeight:600 }}>{st.label}</span>
+                  </div>
+                  <div style={{ fontSize:11.5, color:'var(--fg-muted)', marginBottom:5 }}>{f.label}</div>
+                  <ConfBar value={f.confidence} color={st.color}/>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* 수신 플로우 */}
+        {inFlows.length > 0 && (
+          <div style={{ padding:'13px 14px', border:'1px solid var(--border)', borderRadius:10, background:'var(--bg-elev-1)' }}>
+            <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.05em', textTransform:'uppercase', marginBottom:8 }}>수신 작업</div>
+            {inFlows.map(f => (
+              <div key={f.id} style={{ padding:'7px 9px', borderRadius:7, border:'1px solid var(--border)', background:'var(--bg-elev-2)', marginBottom:5, display:'flex', gap:7, alignItems:'center' }}>
+                <AgentIcon3 id={f.from} size={16}/>
+                <span style={{ fontSize:11.5, color:'var(--fg-muted)' }}>{f.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ── App3 ─────────────────────────────────────────────── */
+const App3 = () => (
+  <div style={{ maxWidth:1200, margin:'0 auto', padding:'0 40px 80px' }}>
+    <div style={{ borderTop:'1px solid var(--border)', marginBottom:48, paddingTop:48 }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--primary)', letterSpacing:'0.08em', textTransform:'uppercase', marginBottom:10 }}>Design Draft · Section 3</div>
+      <h1 style={{ fontSize:32, fontWeight:800, letterSpacing:'-0.02em', marginBottom:10 }}>MissionWorkflowAgentPanel · 에이전트 워크플로우 조정</h1>
+      <p style={{ fontSize:14, color:'var(--fg-muted)', lineHeight:1.7, maxWidth:720 }}>
+        설정(프리셋)에서 적용된 에이전트 설정 · 에이전트 간 위임 작업 · 컨텍스트 전달 · 조정 지침을 한눈에 보여주는 패널.
+      </p>
+      <div style={{ marginTop:20, padding:'14px 18px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)', display:'inline-block' }}>
+        <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:8 }}>적용 위치</div>
+        {[
+          ['파일', 'workspace.jsx'],
+          ['컴포넌트', 'MissionWorkflowAgentPanel (line ~566)'],
+          ['트리거', 'Workspace 우측 패널 · 에이전트 노드 클릭 시'],
+          ['위치', '워크스페이스 60/40 분할 · 우측 40% 영역'],
+        ].map(([k,v]) => (
+          <div key={k} style={{ display:'flex', gap:12, alignItems:'baseline', marginBottom:4 }}>
+            <span style={{ fontSize:11, color:'var(--fg-subtle)', fontWeight:600, minWidth:60 }}>{k}</span>
+            <code style={{ fontSize:11.5, color:'var(--primary-soft-fg)', fontFamily:'JetBrains Mono, monospace' }}>{v}</code>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {[
+      { id:'a', label:'A', title:'Structured Settings + Delegation', desc:'프리셋 설정 블록 + 위임 작업 + 컨텍스트 구조화', note:'에이전트 설정을 명시적으로 보여주고, 컨텍스트를 클릭해 상세 확인 가능. 단일 에이전트 포커스 뷰에 적합.', comp: <AgentPanelA/> },
+      { id:'b', label:'B', title:'Agent Coordination Flow View', desc:'플로우 선택 탭 · 에이전트 연결 시각화 · 조정 지침', note:'여러 플로우를 탭으로 탐색하며 에이전트 간 연결 흐름을 시각적으로 확인. 조정 지침도 함께 표시.', comp: <AgentPanelB/> },
+      { id:'c', label:'C', title:'Multi-Agent Dashboard', desc:'전체 에이전트 카드 그리드 · 선택 시 설정+플로우 상세', note:'모든 에이전트를 한눈에 보며 상태 파악. 선택 시 우측에 설정·전달·수신 플로우 상세 표시. 워크플로우 전체 조감에 적합.', comp: <AgentPanelC/> },
+    ].map(v => (
+      <div key={v.id} style={{ marginBottom:56 }}>
+        <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:12 }}>
+          <span style={{ fontSize:11, fontWeight:800, color:'var(--primary)', letterSpacing:'0.06em' }}>{v.label}</span>
+          <span style={{ fontSize:18, fontWeight:800 }}>{v.title}</span>
+          <span style={{ fontSize:13, color:'var(--fg-muted)' }}>{v.desc}</span>
+        </div>
+        {v.comp}
+        <div style={{ marginTop:12, padding:'10px 14px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)', fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.7 }}>
+          {v.note}
+        </div>
+      </div>
+    ))}
+
+    <div style={{ padding:'20px 24px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)' }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:12 }}>반영 방법</div>
+      <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.8 }}>
+        1. <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>workspace.jsx</code>의 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>MissionWorkflowAgentPanel</code>(line ~566)를 선택한 시안으로 교체<br/>
+        2. 프리셋 설정값은 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>MISSION_AGENT_WORKFLOW_INIT</code>의 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>settings</code> 필드로 전달<br/>
+        3. 에이전트 색상·아이콘은 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>WORKFLOW_AGENT_META</code> 토큰 그대로 사용<br/>
+        4. 컨텍스트 데이터는 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>flow.contexts</code> 배열로 전달
+      </div>
+    </div>
+  </div>
+);
+
+ReactDOM.createRoot(document.getElementById('root3')).render(<App3/>);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 4: 하네스 품질 지표 · MonitorMissionGraphPanel 문서 상세
+     ═══════════════════════════════════════════════════════════ -->
+<div id="root4"></div>
+<script type="text/babel">
+const { useState: useSt4 } = React;
+
+/* ── 모듈별 품질 지표 데이터 ─────────────────────────────── */
+const QUALITY_MODULES = [
+  {
+    id: 'docs', label: 'DOCS', path: 'features/document → engine/ast',
+    role: 'anchor 무결성 · sidecar 정규화',
+    color: '#6366f1',
+    metrics: [
+      { id: 'm1', label: 'compile 오류', value: 3, unit: '건', gate: 'Correctness', status: 'warn', note: 'CompiledAst.diagnostics level=error' },
+      { id: 'm2', label: 'anchor 변경 감지', value: 2, unit: '건', gate: 'Harness Behavior', status: 'info', note: 'contentHash 이전 컴파일 대비 변경' },
+      { id: 'm3', label: 'fallback ID 적용', value: 5, unit: '건', gate: 'Correctness', status: 'warn', note: 'normalizeSidecarDocument 내 카운터' },
+      { id: 'm4', label: 'compile 소요', value: 148, unit: 'ms', gate: 'Efficiency', status: 'ok', note: 'compileDocumentPair 실행 시간' },
+      { id: 'm5', label: 'sourceAnchor 누락 Mission', value: 1, unit: '건', gate: 'Correctness', status: 'warn', note: 'document-integrity diagnostic 필터' },
+    ],
+  },
+  {
+    id: 'mission', label: 'MISSION', path: 'features/mission → ui/mission',
+    role: '작업 범위 선언 · sequence edge 관리',
+    color: '#B5489E',
+    metrics: [
+      { id: 'm6', label: 'sequence cycle', value: 0, unit: '건', gate: 'Safety', status: 'ok', note: 'validateGraph edge.cycle' },
+      { id: 'm7', label: 'hierarchy 오류', value: 1, unit: '건', gate: 'Correctness', status: 'warn', note: 'validateHierarchy graph.hierarchy.*' },
+      { id: 'm8', label: 'inferred edge 비율', value: 38, unit: '%', gate: 'Correctness', status: 'warn', note: 'Edge.confidence=inferred 집계' },
+      { id: 'm9', label: '배포 전 Goal 수정', value: 4.2, unit: '회/Mission', gate: 'Harness Behavior', status: 'info', note: 'deploy 전 edit count 평균' },
+      { id: 'm10', label: 'clean 배포 비율', value: 72, unit: '%', gate: 'Correctness', status: 'warn', note: 'Graph diagnostic 0인 배포 비율' },
+    ],
+  },
+  {
+    id: 'goal', label: 'GOAL', path: 'features/goal → GoalWorkspace',
+    role: '실행 상태 정책 · 조정 요청 추적',
+    color: '#10b981',
+    metrics: [
+      { id: 'm11', label: 'waiting_feedback 진입', value: 2.1, unit: '회/Goal', gate: 'Harness Behavior', status: 'warn', note: 'GoalStatus 전이 이벤트 평균' },
+      { id: 'm12', label: 'feedback 해결 소요', value: 41, unit: 'min', gate: 'Efficiency', status: 'info', note: 'feedback_resolved 타임스탬프 차이' },
+      { id: 'm13', label: 'rejected Goal 비율', value: 8, unit: '%', gate: 'Correctness', status: 'ok', note: 'WorkSnapshot.goals 상태 집계' },
+      { id: 'm14', label: '조정 없이 완료', value: 61, unit: '%', gate: 'Harness Behavior', status: 'info', note: 'AdjustmentRequest=0 비율' },
+      { id: 'm15', label: 'Workspace materialization 실패', value: 0, unit: '건', gate: 'Correctness', status: 'ok', note: 'requireVertex 실패 시' },
+    ],
+  },
+  {
+    id: 'workflow', label: 'WORKFLOW', path: 'features/agent-workflow → engine/prompt',
+    role: 'Agent 행동 품질 · evidence 생성',
+    color: '#f59e0b',
+    metrics: [
+      { id: 'm16', label: 'needs_review 비율', value: 12, unit: '%', gate: 'Correctness', status: 'warn', note: 'json-adjustment-response-decoder 실패' },
+      { id: 'm17', label: 'step당 재실행', value: 1.8, unit: '회', gate: 'Harness Behavior', status: 'warn', note: 'StepSnapshot.promptRunIds.length 평균' },
+      { id: 'm18', label: 'evidence beforeRef 누락', value: 3, unit: '건', gate: 'Safety', status: 'warn', note: 'Evidence.beforeRef null 건수' },
+      { id: 'm19', label: '조정 없이 완료된 step', value: 54, unit: '%', gate: 'Efficiency', status: 'info', note: 'adjustmentRequestIds.length=0 비율' },
+      { id: 'm20', label: 'feedback → decision 해결률', value: 88, unit: '%', gate: 'Safety', status: 'ok', note: 'resolved_by 링크 커버리지' },
+    ],
+  },
+];
+
+const GATE_COLORS = {
+  Correctness:      '#8E97E8',
+  'Harness Behavior': '#4C8DF6',
+  Efficiency:       '#5BA86B',
+  Safety:           '#E5687F',
+};
+
+const STATUS_CFG4 = {
+  warn: { color: '#E3A53A', label: '개선 필요' },
+  info: { color: '#4C8DF6', label: '참고' },
+  ok:   { color: '#3BB371', label: '정상' },
+};
+
+/* ── Shared primitives ──────────────────────────────────── */
+const GateTag4 = ({ gate }) => (
+  <span style={{
+    display: 'inline-flex', alignItems: 'center', height: 18, padding: '0 7px',
+    borderRadius: 4, background: `${GATE_COLORS[gate]}18`,
+    border: `1px solid ${GATE_COLORS[gate]}30`,
+    fontSize: 10, fontWeight: 700, color: GATE_COLORS[gate], whiteSpace: 'nowrap',
+  }}>{gate}</span>
+);
+
+const ModuleIcon = ({ mod, size = 26 }) => (
+  <span style={{
+    width: size, height: size, borderRadius: Math.round(size * 0.3),
+    background: `${mod.color}22`, border: `1px solid ${mod.color}44`,
+    color: mod.color, display: 'inline-flex', alignItems: 'center',
+    justifyContent: 'center', fontSize: size * 0.42, fontWeight: 800, flexShrink: 0,
+  }}>{mod.label[0]}</span>
+);
+
+const MiniBar = ({ value, max = 100, color }) => (
+  <div style={{ width: 48, height: 3, borderRadius: 2, background: 'var(--bg-inset)', flexShrink: 0 }}>
+    <div style={{ height: '100%', width: `${Math.min(100, (value / max) * 100)}%`, borderRadius: 2, background: color }}/>
+  </div>
+);
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION A — Module Score Cards
+   모듈 카드 + 핵심 지표 3개만 표시. warn/ok 상태만 표시.
+   ══════════════════════════════════════════════════════════ */
+const QualityA = () => {
+  const [sel, setSel] = useSt4('docs');
+  const selMod = QUALITY_MODULES.find(m => m.id === sel);
+  // 핵심만: warn 우선, 나머지는 최대 2개
+  const keyMetrics = [
+    ...selMod.metrics.filter(m => m.status === 'warn'),
+    ...selMod.metrics.filter(m => m.status !== 'warn'),
+  ].slice(0, 4);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {/* 모듈 탭 */}
+      <div style={{ display: 'flex', gap: 6 }}>
+        {QUALITY_MODULES.map(mod => {
+          const warnCount = mod.metrics.filter(m => m.status === 'warn').length;
+          const isActive = sel === mod.id;
+          return (
+            <button key={mod.id} onClick={() => setSel(mod.id)} style={{
+              display: 'flex', alignItems: 'center', gap: 7,
+              padding: '7px 12px', borderRadius: 8, cursor: 'pointer',
+              border: `1px solid ${isActive ? mod.color : 'var(--border)'}`,
+              background: isActive ? `${mod.color}18` : 'var(--bg-elev-2)',
+              fontFamily: 'Inter,sans-serif',
+            }}>
+              <ModuleIcon mod={mod} size={20}/>
+              <span style={{ fontSize: 12.5, fontWeight: isActive ? 800 : 600, color: isActive ? mod.color : 'var(--fg-muted)' }}>{mod.label}</span>
+              {warnCount > 0 && (
+                <span style={{ width: 16, height: 16, borderRadius: 999, background: '#E3A53A', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 9.5, fontWeight: 800 }}>{warnCount}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 선택 모듈 상세 */}
+      <div style={{ border: `1px solid ${selMod.color}44`, borderRadius: 10, overflow: 'hidden' }}>
+        <div style={{ padding: '12px 16px', background: `${selMod.color}12`, borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <ModuleIcon mod={selMod} size={28}/>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: selMod.color }}>{selMod.label}</div>
+              <div style={{ fontSize: 11, color: 'var(--fg-subtle)', marginTop: 1 }}>{selMod.role}</div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {['warn', 'info', 'ok'].map(st => {
+              const cnt = selMod.metrics.filter(m => m.status === st).length;
+              if (cnt === 0) return null;
+              return (
+                <span key={st} style={{ fontSize: 11, fontWeight: 700, color: STATUS_CFG4[st].color }}>{cnt} {STATUS_CFG4[st].label}</span>
+              );
+            })}
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0 }}>
+          {keyMetrics.map((m, i) => {
+            const st = STATUS_CFG4[m.status];
+            const showDot = m.status !== 'ok';
+            return (
+              <div key={m.id} style={{
+                padding: '12px 16px',
+                borderBottom: i < keyMetrics.length - 2 ? '1px solid var(--border)' : 'none',
+                borderRight: i % 2 === 0 ? '1px solid var(--border)' : 'none',
+                background: 'var(--bg-elev-1)',
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
+                  <span style={{ fontSize: 11.5, color: 'var(--fg-subtle)', fontWeight: 600 }}>{m.label}</span>
+                  <GateTag4 gate={m.gate}/>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                  <span style={{ fontSize: 22, fontWeight: 800, color: showDot ? st.color : 'var(--fg)', lineHeight: 1 }}>{m.value}</span>
+                  <span style={{ fontSize: 11.5, color: 'var(--fg-subtle)' }}>{m.unit}</span>
+                  {showDot && <span style={{ width: 6, height: 6, borderRadius: 999, background: st.color, flexShrink: 0, marginBottom: 2 }}/>}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--fg-subtle)', marginTop: 4, lineHeight: 1.4 }}>{m.note}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION B — Gate-based Table
+   품질 게이트(Correctness·Behavior·Efficiency·Safety) 기준으로 정렬.
+   warn 항목만 표시, 정상은 접힘.
+   ══════════════════════════════════════════════════════════ */
+const QualityB = () => {
+  const [showOk, setShowOk] = useSt4(false);
+  const allMetrics = QUALITY_MODULES.flatMap(mod =>
+    mod.metrics.map(m => ({ ...m, modId: mod.id, modLabel: mod.label, modColor: mod.color }))
+  );
+  const byGate = {};
+  allMetrics.forEach(m => {
+    if (!byGate[m.gate]) byGate[m.gate] = [];
+    byGate[m.gate].push(m);
+  });
+
+  return (
+    <div style={{ border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+      <div style={{ padding: '11px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-elev-2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <div style={{ fontSize: 13.5, fontWeight: 800 }}>품질 게이트별 지표</div>
+          <div style={{ fontSize: 11.5, color: 'var(--fg-subtle)', marginTop: 1 }}>개선 필요 항목 우선 표시 · DOCS · MISSION · GOAL · WORKFLOW</div>
+        </div>
+        <button onClick={() => setShowOk(p => !p)} style={{ height: 26, padding: '0 11px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--fg-muted)', fontFamily: 'Inter,sans-serif', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}>
+          {showOk ? '정상 숨기기' : '정상 포함'}
+        </button>
+      </div>
+
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead>
+          <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-inset)' }}>
+            {['게이트', '모듈', '지표', '현재값', '상태'].map(h => (
+              <th key={h} style={{ padding: '7px 14px', textAlign: 'left', fontSize: 10, fontWeight: 700, color: 'var(--fg-subtle)', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(byGate).map(([gate, items]) => {
+            const visible = showOk ? items : items.filter(m => m.status !== 'ok');
+            if (visible.length === 0) return null;
+            return visible.map((m, i) => {
+              const st = STATUS_CFG4[m.status];
+              return (
+                <tr key={m.id} style={{ borderBottom: '1px solid var(--border)', background: m.status === 'warn' ? `${GATE_COLORS[gate]}08` : 'var(--bg-elev-1)' }}>
+                  {i === 0 ? (
+                    <td rowSpan={visible.length} style={{ padding: '9px 14px', verticalAlign: 'top' }}>
+                      <GateTag4 gate={gate}/>
+                    </td>
+                  ) : null}
+                  <td style={{ padding: '9px 14px', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: m.modColor }}>{m.modLabel}</span>
+                  </td>
+                  <td style={{ padding: '9px 14px' }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--fg)' }}>{m.label}</div>
+                    <div style={{ fontSize: 11, color: 'var(--fg-subtle)', marginTop: 1 }}>{m.note}</div>
+                  </td>
+                  <td style={{ padding: '9px 14px', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 14, fontWeight: 800, color: m.status === 'warn' ? st.color : 'var(--fg)' }}>{m.value}</span>
+                    <span style={{ fontSize: 11, color: 'var(--fg-subtle)', marginLeft: 4 }}>{m.unit}</span>
+                  </td>
+                  <td style={{ padding: '9px 14px' }}>
+                    {m.status !== 'ok' && (
+                      <span style={{ fontSize: 11, fontWeight: 700, color: st.color }}>{st.label}</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            });
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION C — Node Detail Panel (선택 노드 기준)
+   그래프에서 노드 선택 시 해당 모듈의 핵심 지표만 사이드패널로.
+   warn 2개 + 전체 스코어 바만 표시. 가장 압축된 뷰.
+   ══════════════════════════════════════════════════════════ */
+const QualityC = () => {
+  const [selMod, setSelMod] = useSt4('workflow');
+
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: 10 }}>
+      {/* 모듈 목록 */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        {QUALITY_MODULES.map(mod => {
+          const warnCount = mod.metrics.filter(m => m.status === 'warn').length;
+          const okCount = mod.metrics.filter(m => m.status === 'ok').length;
+          const total = mod.metrics.length;
+          const score = Math.round((okCount / total) * 100);
+          const isActive = selMod === mod.id;
+          return (
+            <button key={mod.id} onClick={() => setSelMod(mod.id)} style={{
+              display: 'flex', flexDirection: 'column', gap: 5, padding: '10px 11px',
+              borderRadius: 9, cursor: 'pointer', textAlign: 'left',
+              border: `1px solid ${isActive ? mod.color : 'var(--border)'}`,
+              background: isActive ? `${mod.color}15` : 'var(--bg-elev-1)',
+              fontFamily: 'Inter,sans-serif',
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 12, fontWeight: 800, color: isActive ? mod.color : 'var(--fg)' }}>{mod.label}</span>
+                {warnCount > 0 && <span style={{ fontSize: 10.5, fontWeight: 700, color: '#E3A53A' }}>{warnCount}</span>}
+              </div>
+              <div style={{ height: 3, borderRadius: 2, background: 'var(--bg-inset)' }}>
+                <div style={{ height: '100%', width: `${score}%`, borderRadius: 2, background: score >= 80 ? '#3BB371' : score >= 60 ? '#E3A53A' : '#E05C5C' }}/>
+              </div>
+              <span style={{ fontSize: 10, color: 'var(--fg-subtle)' }}>{score}% 정상</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 선택 모듈 지표 */}
+      {(() => {
+        const mod = QUALITY_MODULES.find(m => m.id === selMod);
+        const warnMetrics = mod.metrics.filter(m => m.status === 'warn');
+        const infoMetrics = mod.metrics.filter(m => m.status === 'info');
+        const topMetrics = [...warnMetrics, ...infoMetrics].slice(0, 3);
+        const okCount = mod.metrics.filter(m => m.status === 'ok').length;
+        const score = Math.round((okCount / mod.metrics.length) * 100);
+        const scoreColor = score >= 80 ? '#3BB371' : score >= 60 ? '#E3A53A' : '#E05C5C';
+
+        return (
+          <div style={{ border: `1px solid ${mod.color}44`, borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            {/* 헤더 */}
+            <div style={{ padding: '13px 16px', borderBottom: '1px solid var(--border)', background: `${mod.color}10` }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <div style={{ display: 'flex', gap: 9, alignItems: 'center' }}>
+                  <ModuleIcon mod={mod} size={26}/>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 800, color: mod.color }}>{mod.label}</div>
+                    <div style={{ fontSize: 11, color: 'var(--fg-subtle)', marginTop: 1 }}>{mod.role}</div>
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: 22, fontWeight: 800, color: scoreColor, lineHeight: 1 }}>{score}%</div>
+                  <div style={{ fontSize: 10, color: 'var(--fg-subtle)', marginTop: 2 }}>정상 비율</div>
+                </div>
+              </div>
+              <div style={{ height: 4, borderRadius: 2, background: 'var(--bg-inset)' }}>
+                <div style={{ height: '100%', width: `${score}%`, borderRadius: 2, background: scoreColor, transition: 'width 300ms' }}/>
+              </div>
+            </div>
+
+            {/* 핵심 지표 (warn/info만) */}
+            <div style={{ flex: 1, padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {topMetrics.length === 0 ? (
+                <div style={{ fontSize: 13, color: 'var(--fg-subtle)', textAlign: 'center', paddingTop: 20 }}>모든 지표 정상</div>
+              ) : topMetrics.map(m => {
+                const st = STATUS_CFG4[m.status];
+                return (
+                  <div key={m.id} style={{ display: 'flex', flexDirection: 'column', gap: 5, padding: '10px 12px', borderRadius: 8, border: `1px solid ${m.status === 'warn' ? '#E3A53A44' : 'var(--border)'}`, background: m.status === 'warn' ? 'rgba(227,165,58,0.06)' : 'var(--bg-elev-2)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 700 }}>{m.label}</span>
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                        <GateTag4 gate={m.gate}/>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: st.color }}>{st.label}</span>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+                      <span style={{ fontSize: 20, fontWeight: 800, color: st.color, lineHeight: 1 }}>{m.value}</span>
+                      <span style={{ fontSize: 11.5, color: 'var(--fg-subtle)' }}>{m.unit}</span>
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--fg-subtle)', lineHeight: 1.45 }}>{m.note}</div>
+                  </div>
+                );
+              })}
+
+              {/* 정상 항목 요약 */}
+              {mod.metrics.filter(m => m.status === 'ok').length > 0 && (
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center', paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                  <span style={{ fontSize: 11, color: '#3BB371', fontWeight: 600 }}>✓</span>
+                  <span style={{ fontSize: 11.5, color: 'var(--fg-subtle)' }}>
+                    {mod.metrics.filter(m => m.status === 'ok').map(m => m.label).join(' · ')} 정상
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+};
+
+/* ── App4 ─────────────────────────────────────────────────── */
+const App4 = () => (
+  <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 40px 80px' }}>
+    <div style={{ borderTop: '1px solid var(--border)', marginBottom: 48, paddingTop: 48 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>Design Draft · Section 4</div>
+      <h1 style={{ fontSize: 32, fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 10 }}>하네스 품질 지표 · 문서 노드 상세</h1>
+      <p style={{ fontSize: 14, color: 'var(--fg-muted)', lineHeight: 1.7, maxWidth: 720 }}>
+        MonitorMissionGraphPanel에서 노드 선택 시 해당 모듈(DOCS·MISSION·GOAL·WORKFLOW)의 품질 지표를 표시.<br/>
+        개선이 필요한 항목(warn)을 우선 노출하고, 정상 항목은 최소 표시 또는 생략.
+      </p>
+
+      {/* 적용 위치 */}
+      <div style={{ marginTop: 20, padding: '14px 18px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-elev-1)', display: 'inline-block' }}>
+        <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--fg-subtle)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 8 }}>적용 위치</div>
+        {[
+          ['파일', 'monitor.jsx'],
+          ['컴포넌트', 'MonitorMissionGraphPanel (line ~1297)'],
+          ['위치', '기존 "선택 미션 경로 타임라인" 영역 → 문서 상세 품질 지표로 교체'],
+          ['트리거', '그래프 노드 클릭 시 selectedNode 기준으로 해당 모듈 지표 렌더링'],
+          ['데이터 출처', 'MONITOR_DOC_GRAPH 노드의 harnessScore · diagnostics · riskScore'],
+        ].map(([k, v]) => (
+          <div key={k} style={{ display: 'flex', gap: 12, alignItems: 'baseline', marginBottom: 4 }}>
+            <span style={{ fontSize: 11, color: 'var(--fg-subtle)', fontWeight: 600, minWidth: 70 }}>{k}</span>
+            <code style={{ fontSize: 11.5, color: 'var(--primary-soft-fg)', fontFamily: 'JetBrains Mono, monospace' }}>{v}</code>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* 시안 A */}
+    <div style={{ marginBottom: 56 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
+        <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>A</span>
+        <span style={{ fontSize: 18, fontWeight: 800 }}>Module Score Cards</span>
+        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>모듈 탭 + 핵심 4개 지표 카드 그리드</span>
+      </div>
+      <QualityA/>
+      <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-elev-2)', fontSize: 11.5, color: 'var(--fg-muted)', lineHeight: 1.7 }}>
+        <b style={{ color: 'var(--fg)' }}>특징</b> — 모듈을 탭으로 전환하며 warn 우선 4개 지표를 2×2 카드 그리드로 확인. warn 건수를 탭에 표시해 어느 모듈에 문제가 있는지 한눈에 파악. 게이트 태그로 지표 분류 맥락 제공.<br/>
+        <b style={{ color: 'var(--fg)' }}>적합한 경우</b> — 모듈별로 집중적으로 개선 작업을 할 때. 특정 모듈의 문제를 깊이 파고들 때.
+      </div>
+    </div>
+
+    {/* 시안 B */}
+    <div style={{ marginBottom: 56 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
+        <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>B</span>
+        <span style={{ fontSize: 18, fontWeight: 800 }}>Gate-based Table</span>
+        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>품질 게이트 기준 테이블 · 개선 필요 항목 우선</span>
+      </div>
+      <QualityB/>
+      <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-elev-2)', fontSize: 11.5, color: 'var(--fg-muted)', lineHeight: 1.7 }}>
+        <b style={{ color: 'var(--fg)' }}>특징</b> — Correctness·Harness Behavior·Efficiency·Safety 게이트 기준으로 전체 모듈의 지표를 한 테이블에. 기본은 warn/info 항목만, "정상 포함" 토글로 전체 확인. 출처(note)도 함께 표시.<br/>
+        <b style={{ color: 'var(--fg)' }}>적합한 경우</b> — 전체 모듈을 가로질러 특정 게이트(Safety 등)의 이슈를 추적할 때. 엔지니어링 리뷰 기준으로 정렬된 목록이 필요할 때.
+      </div>
+    </div>
+
+    {/* 시안 C */}
+    <div style={{ marginBottom: 56 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
+        <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>C</span>
+        <span style={{ fontSize: 18, fontWeight: 800 }}>Node Detail Panel</span>
+        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>모듈 스코어 바 + warn 항목만 압축 표시</span>
+      </div>
+      <QualityC/>
+      <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-elev-2)', fontSize: 11.5, color: 'var(--fg-muted)', lineHeight: 1.7 }}>
+        <b style={{ color: 'var(--fg)' }}>특징</b> — 좌측에 모듈별 정상 비율 스코어 바, 우측에 선택 모듈의 warn/info 지표 최대 3개만 표시. 정상 항목은 한 줄 요약. 그래프 사이드패널에 가장 적합한 압축 뷰.<br/>
+        <b style={{ color: 'var(--fg)' }}>적합한 경우</b> — 그래프 노드를 탐색하며 빠르게 문제 모듈을 확인할 때. MonitorMissionGraphPanel 우측 패널 영역처럼 공간이 제한될 때.
+      </div>
+    </div>
+
+    {/* 반영 방법 */}
+    <div style={{ padding: '20px 24px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-elev-1)' }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fg-subtle)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 12 }}>반영 방법</div>
+      <div style={{ fontSize: 12.5, color: 'var(--fg-muted)', lineHeight: 1.8 }}>
+        1. <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>monitor.jsx</code> · <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>MonitorMissionGraphPanel</code>(line ~1297) 하단의 "선택 미션 경로 타임라인" 영역(이미 제거됨)에 선택 시안 컴포넌트 추가<br/>
+        2. <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>selectedNode</code>의 <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>moduleId</code> 또는 <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>missionId</code>로 해당 모듈을 판별해 지표 필터링<br/>
+        3. 지표 데이터는 <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>MONITOR_GRAPH_DATA</code> 또는 <code style={{ color: 'var(--primary-soft-fg)', fontFamily: 'monospace', fontSize: 12 }}>monitor-graph-data.js</code>에 모듈별 품질 지표 필드 추가<br/>
+        4. warn 임계값 기준: error diagnostics ≥ 1, inferred edge ≥ 30%, needs_review ≥ 10%, beforeRef 누락 ≥ 1건
+      </div>
+    </div>
+  </div>
+);
+
+ReactDOM.createRoot(document.getElementById('root4')).render(<App4/>);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 5: 하네스 엔지니어링 개선 지표 설정
+     Preset > HarnessPresetView > 에이전트 협업 플로우 하단
+     ═══════════════════════════════════════════════════════════ -->
+<div id="root5"></div>
+<script type="text/babel">
+const { useState: useSt5, useMemo: useMemo5 } = React;
+
+/* ── 지표 카탈로그 (Gate-based, Section 4 B안 기반) ──────── */
+const METRIC_CATALOG = [
+  /* Correctness */
+  { id:'c1', gate:'Correctness', mod:'DOCS',     label:'compile 오류 수',           desc:'CompiledAst.diagnostics level=error', warn: '≥ 1건이면 경고',   enabled: true,  threshold: 1  },
+  { id:'c2', gate:'Correctness', mod:'DOCS',     label:'fallback ID 적용',           desc:'normalizeSidecarDocument 카운터',     warn: '≥ 3건이면 경고',   enabled: true,  threshold: 3  },
+  { id:'c3', gate:'Correctness', mod:'DOCS',     label:'sourceAnchor 누락 Mission', desc:'document-integrity diagnostic 필터',  warn: '≥ 1건이면 경고',   enabled: false, threshold: 1  },
+  { id:'c4', gate:'Correctness', mod:'MISSION',  label:'hierarchy 오류',             desc:'validateHierarchy graph.hierarchy.*', warn: '≥ 1건이면 경고',   enabled: true,  threshold: 1  },
+  { id:'c5', gate:'Correctness', mod:'MISSION',  label:'inferred edge 비율',         desc:'Edge.confidence=inferred 집계',       warn: '≥ 30%이면 경고',   enabled: true,  threshold: 30 },
+  { id:'c6', gate:'Correctness', mod:'MISSION',  label:'clean 배포 비율',            desc:'Graph diagnostic 0인 배포 비율',      warn: '< 80%이면 경고',   enabled: true,  threshold: 80 },
+  { id:'c7', gate:'Correctness', mod:'GOAL',     label:'rejected Goal 비율',         desc:'WorkSnapshot.goals 상태 집계',        warn: '≥ 15%이면 경고',   enabled: false, threshold: 15 },
+  { id:'c8', gate:'Correctness', mod:'WORKFLOW', label:'needs_review 비율',          desc:'json-adjustment-response-decoder',    warn: '≥ 10%이면 경고',   enabled: true,  threshold: 10 },
+  /* Harness Behavior */
+  { id:'h1', gate:'Harness Behavior', mod:'DOCS',     label:'anchor contentHash 변경',   desc:'이전 컴파일 대비 anchor 내용 변경',   warn: '≥ 1건이면 참고',   enabled: true,  threshold: 1  },
+  { id:'h2', gate:'Harness Behavior', mod:'MISSION',  label:'inferred edge 비율',         desc:'Edge.confidence 분포 모니터링',       warn: '≥ 30%이면 경고',   enabled: false, threshold: 30 },
+  { id:'h3', gate:'Harness Behavior', mod:'MISSION',  label:'배포 전 Goal 수정 횟수',     desc:'deploy 전 edit count 평균',           warn: '≥ 5회이면 참고',   enabled: true,  threshold: 5  },
+  { id:'h4', gate:'Harness Behavior', mod:'GOAL',     label:'waiting_feedback 진입 횟수', desc:'GoalStatus 전이 이벤트 평균',         warn: '≥ 2회/Goal이면 경고', enabled: true, threshold: 2 },
+  { id:'h5', gate:'Harness Behavior', mod:'GOAL',     label:'조정 없이 완료된 Goal 비율', desc:'AdjustmentRequest=0 비율',            warn: '< 50%이면 참고',   enabled: true,  threshold: 50 },
+  { id:'h6', gate:'Harness Behavior', mod:'WORKFLOW', label:'step당 재실행 횟수',         desc:'StepSnapshot.promptRunIds 평균',      warn: '≥ 2회이면 경고',   enabled: true,  threshold: 2  },
+  { id:'h7', gate:'Harness Behavior', mod:'WORKFLOW', label:'interaction kind 분포',      desc:'AdjustmentInteraction.kind 집계',     warn: '—',                enabled: false, threshold: 0  },
+  /* Efficiency */
+  { id:'e1', gate:'Efficiency', mod:'DOCS',     label:'compile 소요 시간',           desc:'compileDocumentPair 실행 ms',          warn: '≥ 300ms이면 경고', enabled: true,  threshold: 300 },
+  { id:'e2', gate:'Efficiency', mod:'MISSION',  label:'lineage 탐색 깊이',           desc:'TraceGraph.derived_from 링크 체인',    warn: '≥ 5단계이면 경고', enabled: false, threshold: 5   },
+  { id:'e3', gate:'Efficiency', mod:'GOAL',     label:'feedback 해결 소요 시간',     desc:'feedback_resolved 타임스탬프 차이',    warn: '≥ 60min이면 경고', enabled: true,  threshold: 60  },
+  { id:'e4', gate:'Efficiency', mod:'WORKFLOW', label:'조정 없이 완료된 step 비율',  desc:'adjustmentRequestIds.length=0 비율',  warn: '< 50%이면 참고',   enabled: true,  threshold: 50  },
+  /* Safety */
+  { id:'s1', gate:'Safety', mod:'MISSION',  label:'sequence cycle 발생',         desc:'validateGraph edge.cycle',                warn: '1건이라도 즉시 경고', enabled: true,  threshold: 1 },
+  { id:'s2', gate:'Safety', mod:'WORKFLOW', label:'evidence beforeRef 누락',     desc:'Evidence.beforeRef null 건수',            warn: '≥ 1건이면 경고',      enabled: true,  threshold: 1 },
+  { id:'s3', gate:'Safety', mod:'WORKFLOW', label:'feedback → decision 해결률',  desc:'resolved_by 링크 커버리지',               warn: '< 85%이면 경고',      enabled: true,  threshold: 85 },
+];
+
+const GATE_COLORS5 = {
+  Correctness:        '#8E97E8',
+  'Harness Behavior': '#4C8DF6',
+  Efficiency:         '#5BA86B',
+  Safety:             '#E5687F',
+};
+const MOD_COLORS5 = { DOCS:'#6366f1', MISSION:'#B5489E', GOAL:'#10b981', WORKFLOW:'#f59e0b' };
+
+const GateTag5 = ({ gate }) => (
+  <span style={{ display:'inline-flex', alignItems:'center', height:17, padding:'0 7px', borderRadius:4, background:`${GATE_COLORS5[gate]}18`, border:`1px solid ${GATE_COLORS5[gate]}30`, fontSize:10, fontWeight:700, color:GATE_COLORS5[gate], whiteSpace:'nowrap' }}>{gate}</span>
+);
+const ModTag5 = ({ mod }) => (
+  <span style={{ display:'inline-flex', alignItems:'center', height:17, padding:'0 6px', borderRadius:4, background:`${MOD_COLORS5[mod]}18`, fontSize:10, fontWeight:700, color:MOD_COLORS5[mod], whiteSpace:'nowrap' }}>{mod}</span>
+);
+const Toggle5 = ({ on, onChange }) => (
+  <div onClick={onChange} style={{ width:30, height:17, borderRadius:999, background: on ? 'var(--primary)' : 'var(--bg-elev-2)', border:'1px solid var(--border)', position:'relative', cursor:'pointer', transition:'background 150ms', flexShrink:0 }}>
+    <div style={{ width:11, height:11, borderRadius:999, background:'#fff', position:'absolute', top:2, left: on ? 16 : 3, transition:'left 150ms', boxShadow:'0 1px 2px rgba(0,0,0,0.3)' }}/>
+  </div>
+);
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION A — Gate 섹션 + 지표 토글 (인라인 설정)
+   게이트 헤더 → 모듈·지표·임계값·토글. 가장 직접적인 설정 UX.
+   ══════════════════════════════════════════════════════════ */
+const MetricSettingA = () => {
+  const [metrics, setMetrics] = useSt5(METRIC_CATALOG);
+  const [gateOpen, setGateOpen] = useSt5({ Correctness:true, 'Harness Behavior':true, Efficiency:false, Safety:true });
+  const toggle = (id) => setMetrics(prev => prev.map(m => m.id===id ? {...m, enabled:!m.enabled} : m));
+  const toggleGate = (gate) => setGateOpen(p => ({...p, [gate]:!p[gate]}));
+  const byGate = {};
+  metrics.forEach(m => { if (!byGate[m.gate]) byGate[m.gate]=[];  byGate[m.gate].push(m); });
+  const enabledCount = metrics.filter(m => m.enabled).length;
+
+  return (
+    <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden' }}>
+      <div style={{ padding:'11px 16px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+        <div>
+          <div style={{ fontSize:13.5, fontWeight:800 }}>엔지니어링 개선 지표</div>
+          <div style={{ fontSize:11.5, color:'var(--fg-subtle)', marginTop:1 }}>하네스 품질 모니터링에 포함할 지표를 게이트별로 선택합니다.</div>
+        </div>
+        <span style={{ fontSize:11.5, color:'var(--fg-muted)', fontWeight:600 }}>{enabledCount}/{metrics.length} 활성</span>
+      </div>
+
+      {Object.entries(byGate).map(([gate, items]) => {
+        const isOpen = gateOpen[gate];
+        const enabledInGate = items.filter(m => m.enabled).length;
+        return (
+          <div key={gate} style={{ borderBottom:'1px solid var(--border)' }}>
+            {/* 게이트 헤더 */}
+            <button onClick={() => toggleGate(gate)} style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'9px 16px', background:'var(--bg-inset)', border:'none', borderBottom: isOpen ? '1px solid var(--border)' : 'none', cursor:'pointer', fontFamily:'Inter,sans-serif' }}>
+              <span style={{ fontSize:10, color:'var(--fg-subtle)', transform: isOpen ? 'rotate(90deg)' : 'none', transition:'transform 150ms' }}>▶</span>
+              <GateTag5 gate={gate}/>
+              <span style={{ flex:1, textAlign:'left', fontSize:12, color:'var(--fg-subtle)' }}>{items.length}개 지표</span>
+              <span style={{ fontSize:11, color:'var(--fg-muted)', fontWeight:600 }}>{enabledInGate} 활성</span>
+            </button>
+            {isOpen && items.map(m => (
+              <div key={m.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'9px 16px', borderBottom:'1px solid var(--border)', background: m.enabled ? 'var(--bg-elev-1)' : 'var(--bg-inset)', opacity: m.enabled ? 1 : 0.55 }}>
+                <ModTag5 mod={m.mod}/>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontSize:12.5, fontWeight: m.enabled ? 700 : 500, color:'var(--fg)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{m.label}</div>
+                  <div style={{ fontSize:11, color:'var(--fg-subtle)', marginTop:1 }}>{m.desc}</div>
+                </div>
+                <span style={{ fontSize:11, color:'var(--fg-subtle)', whiteSpace:'nowrap', minWidth:100, textAlign:'right' }}>{m.warn}</span>
+                <Toggle5 on={m.enabled} onChange={() => toggle(m.id)}/>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION B — 지표 카탈로그 + 선택 바구니 (2-Panel)
+   좌: 비활성 지표 카탈로그. 우: 활성 지표 목록. 드래그 없이 클릭으로 이동.
+   ══════════════════════════════════════════════════════════ */
+const MetricSettingB = () => {
+  const [metrics, setMetrics] = useSt5(METRIC_CATALOG);
+  const [selGate, setSelGate] = useSt5('all');
+  const toggle = (id) => setMetrics(prev => prev.map(m => m.id===id ? {...m, enabled:!m.enabled} : m));
+  const available = metrics.filter(m => !m.enabled && (selGate === 'all' || m.gate === selGate));
+  const enabled = metrics.filter(m => m.enabled);
+  const gates = ['all', ...Object.keys(GATE_COLORS5)];
+
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+      {/* 좌: 카탈로그 */}
+      <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden', display:'flex', flexDirection:'column' }}>
+        <div style={{ padding:'10px 14px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)' }}>
+          <div style={{ fontSize:12.5, fontWeight:800, marginBottom:8 }}>지표 카탈로그</div>
+          <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
+            {gates.map(g => (
+              <button key={g} onClick={() => setSelGate(g)} style={{
+                height:22, padding:'0 9px', borderRadius:5, border:'none', cursor:'pointer',
+                background: selGate===g ? (g==='all' ? 'var(--primary)' : GATE_COLORS5[g]) : 'var(--bg-elev-1)',
+                color: selGate===g ? '#fff' : 'var(--fg-subtle)',
+                fontFamily:'Inter,sans-serif', fontSize:11, fontWeight:700,
+              }}>{g === 'all' ? '전체' : g}</button>
+            ))}
+          </div>
+        </div>
+        <div style={{ flex:1, overflowY:'auto', maxHeight:280 }}>
+          {available.length === 0 ? (
+            <div style={{ padding:20, textAlign:'center', color:'var(--fg-subtle)', fontSize:12 }}>모두 활성화됨</div>
+          ) : available.map(m => (
+            <button key={m.id} onClick={() => toggle(m.id)} style={{
+              width:'100%', display:'flex', gap:9, alignItems:'flex-start', padding:'9px 14px',
+              borderBottom:'1px solid var(--border)', background:'transparent', border:'none',
+              borderBottom:'1px solid var(--border)', cursor:'pointer', fontFamily:'Inter,sans-serif', textAlign:'left',
+            }}>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ display:'flex', gap:5, marginBottom:3, flexWrap:'wrap' }}>
+                  <GateTag5 gate={m.gate}/><ModTag5 mod={m.mod}/>
+                </div>
+                <div style={{ fontSize:12.5, fontWeight:600, color:'var(--fg)' }}>{m.label}</div>
+                <div style={{ fontSize:11, color:'var(--fg-subtle)', marginTop:1 }}>{m.desc}</div>
+              </div>
+              <span style={{ fontSize:11, color:'var(--primary)', fontWeight:700, flexShrink:0, marginTop:2 }}>+ 추가</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 우: 활성 지표 */}
+      <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden', display:'flex', flexDirection:'column' }}>
+        <div style={{ padding:'10px 14px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <div style={{ fontSize:12.5, fontWeight:800 }}>활성 지표</div>
+          <span style={{ fontSize:11.5, color:'var(--fg-muted)' }}>{enabled.length}개 선택</span>
+        </div>
+        <div style={{ flex:1, overflowY:'auto', maxHeight:280 }}>
+          {enabled.length === 0 ? (
+            <div style={{ padding:20, textAlign:'center', color:'var(--fg-subtle)', fontSize:12 }}>선택된 지표 없음</div>
+          ) : enabled.map(m => (
+            <div key={m.id} style={{ display:'flex', gap:9, alignItems:'center', padding:'8px 14px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-1)' }}>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ display:'flex', gap:5, marginBottom:2, flexWrap:'wrap' }}>
+                  <GateTag5 gate={m.gate}/><ModTag5 mod={m.mod}/>
+                </div>
+                <div style={{ fontSize:12.5, fontWeight:700, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{m.label}</div>
+                <div style={{ fontSize:11, color:'var(--fg-subtle)', marginTop:1 }}>{m.warn}</div>
+              </div>
+              <button onClick={() => toggle(m.id)} style={{ background:'none', border:'none', cursor:'pointer', color:'var(--fg-subtle)', fontSize:15, lineHeight:1, padding:'0 2px' }}>×</button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION C — 그리드 토글 카드 (가장 압축)
+   지표를 카드로 나열, 클릭으로 활성/비활성. 게이트 필터 탭.
+   ══════════════════════════════════════════════════════════ */
+const MetricSettingC = () => {
+  const [metrics, setMetrics] = useSt5(METRIC_CATALOG);
+  const [selGate, setSelGate] = useSt5('all');
+  const toggle = (id) => setMetrics(prev => prev.map(m => m.id===id ? {...m, enabled:!m.enabled} : m));
+  const visible = metrics.filter(m => selGate === 'all' || m.gate === selGate);
+  const enabledCount = metrics.filter(m => m.enabled).length;
+  const gates = ['all', ...Object.keys(GATE_COLORS5)];
+
+  return (
+    <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden' }}>
+      {/* 헤더 + 필터 */}
+      <div style={{ padding:'11px 16px', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
+          <div style={{ fontSize:13.5, fontWeight:800 }}>엔지니어링 개선 지표</div>
+          <span style={{ fontSize:11.5, color:'var(--fg-muted)' }}>{enabledCount}/{metrics.length} 활성</span>
+        </div>
+        <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
+          {gates.map(g => (
+            <button key={g} onClick={() => setSelGate(g)} style={{
+              height:24, padding:'0 11px', borderRadius:6,
+              border:`1px solid ${selGate===g ? (g==='all' ? 'var(--primary)' : GATE_COLORS5[g]) : 'var(--border)'}`,
+              background: selGate===g ? (g==='all' ? 'var(--primary-soft)' : `${GATE_COLORS5[g]}18`) : 'transparent',
+              color: selGate===g ? (g==='all' ? 'var(--primary-soft-fg)' : GATE_COLORS5[g]) : 'var(--fg-subtle)',
+              fontFamily:'Inter,sans-serif', fontSize:11.5, fontWeight:700, cursor:'pointer',
+            }}>{g === 'all' ? '전체' : g}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* 카드 그리드 */}
+      <div style={{ padding:12, display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8, background:'var(--bg-elev-1)' }}>
+        {visible.map(m => (
+          <button key={m.id} onClick={() => toggle(m.id)} style={{
+            textAlign:'left', padding:'10px 11px', borderRadius:8, cursor:'pointer',
+            border:`1px solid ${m.enabled ? GATE_COLORS5[m.gate] : 'var(--border)'}`,
+            background: m.enabled ? `${GATE_COLORS5[m.gate]}10` : 'var(--bg-elev-2)',
+            fontFamily:'Inter,sans-serif',
+          }}>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:6, marginBottom:5 }}>
+              <div style={{ display:'flex', gap:4, flexWrap:'wrap' }}>
+                <ModTag5 mod={m.mod}/>
+              </div>
+              {m.enabled && <span style={{ width:7, height:7, borderRadius:999, background:GATE_COLORS5[m.gate], flexShrink:0, marginTop:2 }}/>}
+            </div>
+            <div style={{ fontSize:12, fontWeight: m.enabled ? 700 : 500, color: m.enabled ? 'var(--fg)' : 'var(--fg-muted)', lineHeight:1.35, marginBottom:4 }}>{m.label}</div>
+            <div style={{ fontSize:10.5, color:'var(--fg-subtle)', lineHeight:1.4 }}>{m.warn}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* ── App5 ─────────────────────────────────────────────────── */
+const App5 = () => (
+  <div style={{ maxWidth:1200, margin:'0 auto', padding:'0 40px 80px' }}>
+    <div style={{ borderTop:'1px solid var(--border)', marginBottom:48, paddingTop:48 }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--primary)', letterSpacing:'0.08em', textTransform:'uppercase', marginBottom:10 }}>Design Draft · Section 5</div>
+      <h1 style={{ fontSize:32, fontWeight:800, letterSpacing:'-0.02em', marginBottom:10 }}>하네스 엔지니어링 개선 지표 설정</h1>
+      <p style={{ fontSize:14, color:'var(--fg-muted)', lineHeight:1.7, maxWidth:720 }}>
+        Preset > 에이전트 협업 플로우 하단에 위치. 하네스 품질 모니터링(Section 4 B안 Gate-based Table)에 포함할 지표를 사용자가 직접 선택·설정하는 UI.
+      </p>
+      <div style={{ marginTop:20, padding:'14px 18px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)', display:'inline-block' }}>
+        <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:8 }}>적용 위치</div>
+        {[
+          ['파일', 'preset.jsx'],
+          ['컴포넌트', 'HarnessPresetView (line ~1387)'],
+          ['위치', '에이전트 협업 플로우 카드(FlowRelationshipGraph) 아래에 새 card 블록으로 추가'],
+          ['커뮤니케이션 하네스', '제거 완료 — 이 설정으로 대체'],
+          ['연동', 'Monitor > MonitorMissionGraphPanel의 Gate-based Table 지표 목록과 동기화'],
+        ].map(([k,v]) => (
+          <div key={k} style={{ display:'flex', gap:12, alignItems:'baseline', marginBottom:4 }}>
+            <span style={{ fontSize:11, color:'var(--fg-subtle)', fontWeight:600, minWidth:90 }}>{k}</span>
+            <code style={{ fontSize:11.5, color:'var(--primary-soft-fg)', fontFamily:'JetBrains Mono, monospace' }}>{v}</code>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {[
+      { label:'A', title:'Gate 섹션 + 인라인 토글',   desc:'게이트 헤더 접기/펼치기 · 모듈·임계값·토글 인라인', note:'게이트별 활성 건수가 헤더에 표시되어 전체 현황 파악이 쉬움. 임계값 기준도 함께 노출되어 엔지니어링 맥락을 유지. 세밀한 설정에 적합.', comp: <MetricSettingA/> },
+      { label:'B', title:'카탈로그 + 선택 바구니',     desc:'좌: 미활성 카탈로그(게이트 필터) · 우: 활성 목록', note:'추가/제거 흐름이 명확. 어떤 지표가 포함됐는지와 포함되지 않았는지를 동시에 비교 가능. 초기 설정이나 전체 재구성 시 유용.', comp: <MetricSettingB/> },
+      { label:'C', title:'그리드 토글 카드',            desc:'카드 클릭으로 활성/비활성 · 게이트 필터 탭', note:'가장 압축된 뷰. 게이트 필터 탭으로 분류해서 확인, 클릭 한 번으로 즉시 토글. 공간이 제한된 설정 패널이나 빠른 on/off에 적합.', comp: <MetricSettingC/> },
+    ].map(v => (
+      <div key={v.label} style={{ marginBottom:56 }}>
+        <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:12 }}>
+          <span style={{ fontSize:11, fontWeight:800, color:'var(--primary)', letterSpacing:'0.06em' }}>{v.label}</span>
+          <span style={{ fontSize:18, fontWeight:800 }}>{v.title}</span>
+          <span style={{ fontSize:13, color:'var(--fg-muted)' }}>{v.desc}</span>
+        </div>
+        {v.comp}
+        <div style={{ marginTop:12, padding:'10px 14px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)', fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.7 }}>{v.note}</div>
+      </div>
+    ))}
+
+    <div style={{ padding:'20px 24px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)' }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:12 }}>반영 방법</div>
+      <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.8 }}>
+        1. <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>preset.jsx</code> › <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>HarnessPresetView</code> 내 FlowRelationshipGraph 카드 다음 새 card 블록 추가<br/>
+        2. 지표 카탈로그 데이터는 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>METRIC_CATALOG</code> 배열로 별도 상수 선언 (gate·mod·label·threshold·enabled)<br/>
+        3. 활성화된 지표 목록은 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>harnessState</code>에 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>enabledMetrics: string[]</code> 필드로 저장<br/>
+        4. <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>Monitor</code> 페이지의 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>MonitorMissionGraphPanel</code>에서 이 설정값을 참조해 지표 필터링
+      </div>
+    </div>
+  </div>
+);
+
+ReactDOM.createRoot(document.getElementById('root5')).render(<App5/>);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 6: 팀 저장소 설정 (목적별 저장소 구성)
+     Preset > TeamPresetView > TeamRepositorySettings
+     ═══════════════════════════════════════════════════════════ -->
+<div id="root6"></div>
+<script type="text/babel">
+const { useState: useSt6 } = React;
+
+/* ── 저장소 유형 정의 ────────────────────────────────────── */
+const REPO_TYPES = [
+  {
+    id: 'docs',
+    label: '문서 저장소',
+    sublabel: 'DOCS',
+    icon: '📄',
+    color: '#8E97E8',
+    purpose: '.md · .collab.yaml · PRD · 회의록 · Output 리포트',
+    desc: '하네스가 생성하고 참조하는 문서형 산출물을 저장합니다. anchor 무결성과 sidecar 정규화의 기준이 되는 저장 위치입니다.',
+    providers: ['Notion', 'GitHub', 'Confluence', '로컬 파일시스템'],
+    fields: [
+      { id:'target', label:'연결 대상', placeholder:'예: Pebble v2 / Product Docs' },
+      { id:'path',   label:'기본 경로', placeholder:'예: PRDs · Mission Reports' },
+      { id:'sync',   label:'동기화',    placeholder:'예: 양방향 동기화' },
+    ],
+  },
+  {
+    id: 'code',
+    label: '작업물 저장소',
+    sublabel: 'CODE',
+    icon: '⌨',
+    color: '#10b981',
+    purpose: '코드 · API 스펙 · ADR · PR · diff',
+    desc: '코드 산출물과 기술 문서를 버전 관리합니다. 에이전트가 생성한 diff와 evidence가 이 저장소를 기준으로 추적됩니다.',
+    providers: ['GitHub', 'GitLab', 'Bitbucket'],
+    fields: [
+      { id:'target', label:'리포지터리',    placeholder:'예: pebble-app/spec' },
+      { id:'path',   label:'기본 브랜치/경로', placeholder:'예: main · docs/payments' },
+      { id:'sync',   label:'PR 정책',       placeholder:'예: PR 생성 · 자동 커밋' },
+    ],
+  },
+  {
+    id: 'domain',
+    label: '도메인 지식 저장소',
+    sublabel: 'DOMAIN',
+    icon: '🗂',
+    color: '#f59e0b',
+    purpose: '유비쿼터스 언어 · 아키텍처 결정 · 도메인 용어집',
+    desc: '팀의 공유 언어와 도메인 모델을 저장합니다. 에이전트가 용어 해석과 아키텍처 판단 시 이 저장소를 참조합니다.',
+    providers: ['Notion', 'Confluence', 'GitHub Wiki', 'Obsidian'],
+    fields: [
+      { id:'target', label:'연결 대상', placeholder:'예: Pebble / Domain Knowledge' },
+      { id:'path',   label:'기본 경로', placeholder:'예: Glossary · ADR · Bounded Contexts' },
+      { id:'sync',   label:'동기화',    placeholder:'예: 읽기 전용 · 수동 업데이트' },
+    ],
+  },
+];
+
+const PROVIDERS = {
+  Notion:         { color:'#8E97E8', short:'NO' },
+  GitHub:         { color:'#10b981', short:'GH' },
+  GitLab:         { color:'#E5A23A', short:'GL' },
+  Bitbucket:      { color:'#4C8DF6', short:'BB' },
+  Confluence:     { color:'#4C8DF6', short:'CF' },
+  'GitHub Wiki':  { color:'#10b981', short:'GW' },
+  Obsidian:       { color:'#B5489E', short:'OB' },
+  '로컬 파일시스템': { color:'#6B7280', short:'FS' },
+};
+
+/* ── Primitives ─────────────────────────────────────────── */
+const ProviderBadge6 = ({ name, active, onClick }) => {
+  const p = PROVIDERS[name] || { color:'#6B7280', short:'??' };
+  return (
+    <button onClick={onClick} style={{
+      display:'inline-flex', alignItems:'center', gap:5, height:24, padding:'0 9px',
+      borderRadius:6, cursor:'pointer', fontFamily:'Inter,sans-serif',
+      border:`1px solid ${active ? p.color : 'var(--border)'}`,
+      background: active ? `${p.color}22` : 'transparent',
+      color: active ? p.color : 'var(--fg-subtle)',
+      fontSize:11.5, fontWeight: active ? 700 : 500,
+    }}>
+      <span style={{ width:6, height:6, borderRadius:999, background: active ? p.color : 'var(--border)', flexShrink:0 }}/>
+      {name}
+    </button>
+  );
+};
+
+const ConnectStatusLine = ({ connected, provider }) => {
+  if (!connected) return <span style={{ fontSize:11.5, color:'var(--fg-subtle)' }}>연결 전</span>;
+  const p = PROVIDERS[provider] || { color:'#6B7280' };
+  return (
+    <span style={{ display:'inline-flex', alignItems:'center', gap:5, fontSize:11.5, color:p.color, fontWeight:600 }}>
+      <span style={{ width:6, height:6, borderRadius:999, background:p.color }}/>
+      {provider} 연결됨
+    </span>
+  );
+};
+
+const FieldInput6 = ({ label, value, onChange, placeholder }) => (
+  <div>
+    <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', marginBottom:4, letterSpacing:'0.04em' }}>{label}</div>
+    <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} style={{ width:'100%', height:30, padding:'0 10px', borderRadius:7, border:'1px solid var(--border)', background:'var(--bg-inset)', color:'var(--fg)', fontFamily:'Inter,sans-serif', fontSize:12.5, outline:'none' }}/>
+  </div>
+);
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION A — 목적별 섹션 카드 (세로 스택)
+   각 저장소 유형이 독립 카드. 제공자 선택 + 연결 설정 인라인.
+   ══════════════════════════════════════════════════════════ */
+const RepoSettingA = () => {
+  const initState = () => Object.fromEntries(REPO_TYPES.map(t => [t.id, {
+    connected: t.id === 'docs' || t.id === 'code',
+    provider: t.id === 'docs' ? 'Notion' : t.id === 'code' ? 'GitHub' : null,
+    fields: Object.fromEntries(t.fields.map(f => [f.id, ''])),
+  }]));
+  const [state, setState] = useSt6(initState);
+  const update = (typeId, patch) => setState(p => ({ ...p, [typeId]: { ...p[typeId], ...patch } }));
+  const updateField = (typeId, fieldId, val) => setState(p => ({
+    ...p, [typeId]: { ...p[typeId], fields: { ...p[typeId].fields, [fieldId]: val } }
+  }));
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+      {REPO_TYPES.map(rt => {
+        const st = state[rt.id];
+        return (
+          <div key={rt.id} style={{ border:`1px solid ${st.connected ? rt.color+'66' : 'var(--border)'}`, borderRadius:10, overflow:'hidden' }}>
+            {/* 헤더 */}
+            <div style={{ padding:'12px 16px', background: st.connected ? `${rt.color}10` : 'var(--bg-elev-2)', borderBottom:'1px solid var(--border)', display:'flex', justifyContent:'space-between', alignItems:'center', gap:12 }}>
+              <div style={{ display:'flex', alignItems:'center', gap:10, minWidth:0 }}>
+                <span style={{ fontSize:20, flexShrink:0, lineHeight:1 }}>{rt.icon}</span>
+                <div style={{ minWidth:0 }}>
+                  <div style={{ display:'flex', gap:8, alignItems:'center' }}>
+                    <span style={{ fontSize:14, fontWeight:800, color: st.connected ? rt.color : 'var(--fg)' }}>{rt.label}</span>
+                    <span style={{ fontSize:10, fontWeight:700, color:rt.color, background:`${rt.color}18`, padding:'1px 6px', borderRadius:4 }}>{rt.sublabel}</span>
+                  </div>
+                  <div style={{ fontSize:11.5, color:'var(--fg-subtle)', marginTop:1 }}>{rt.purpose}</div>
+                </div>
+              </div>
+              <div style={{ display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
+                <ConnectStatusLine connected={st.connected} provider={st.provider}/>
+                <div onClick={() => update(rt.id, { connected: !st.connected })} style={{ width:30, height:17, borderRadius:999, background: st.connected ? rt.color : 'var(--bg-elev-1)', border:'1px solid var(--border)', position:'relative', cursor:'pointer', transition:'background 150ms', flexShrink:0 }}>
+                  <div style={{ width:11, height:11, borderRadius:999, background:'#fff', position:'absolute', top:2, left: st.connected ? 16 : 3, transition:'left 150ms', boxShadow:'0 1px 2px rgba(0,0,0,0.3)' }}/>
+                </div>
+              </div>
+            </div>
+
+            {st.connected && (
+              <div style={{ padding:'12px 16px', background:'var(--bg-elev-1)', display:'flex', flexDirection:'column', gap:12 }}>
+                {/* 제공자 선택 */}
+                <div>
+                  <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', marginBottom:7, letterSpacing:'0.04em' }}>저장소 제공자</div>
+                  <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+                    {rt.providers.map(pv => (
+                      <ProviderBadge6 key={pv} name={pv} active={st.provider === pv} onClick={() => update(rt.id, { provider: pv })}/>
+                    ))}
+                  </div>
+                </div>
+                {/* 필드 */}
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8 }}>
+                  {rt.fields.map(f => (
+                    <FieldInput6 key={f.id} label={f.label} value={st.fields[f.id]} onChange={v => updateField(rt.id, f.id, v)} placeholder={f.placeholder}/>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION B — 저장소 유형 탭 + 상세 설정 패널
+   탭으로 유형 전환, 우측에 연결 설정 전체 노출.
+   ══════════════════════════════════════════════════════════ */
+const RepoSettingB = () => {
+  const initState = () => Object.fromEntries(REPO_TYPES.map(t => [t.id, {
+    connected: t.id !== 'domain',
+    provider: t.id === 'docs' ? 'Notion' : t.id === 'code' ? 'GitHub' : null,
+    fields: { target:'', path:'', sync:'' },
+  }]));
+  const [state, setState] = useSt6(initState);
+  const [selTab, setSelTab] = useSt6('docs');
+  const rt = REPO_TYPES.find(r => r.id === selTab);
+  const st = state[selTab];
+  const update = (patch) => setState(p => ({ ...p, [selTab]: { ...p[selTab], ...patch } }));
+  const updateField = (fieldId, val) => setState(p => ({
+    ...p, [selTab]: { ...p[selTab], fields: { ...p[selTab].fields, [fieldId]: val } }
+  }));
+
+  return (
+    <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden' }}>
+      {/* 탭 헤더 */}
+      <div style={{ display:'flex', borderBottom:'1px solid var(--border)', background:'var(--bg-elev-2)' }}>
+        {REPO_TYPES.map(r => {
+          const s = state[r.id];
+          const isActive = selTab === r.id;
+          return (
+            <button key={r.id} onClick={() => setSelTab(r.id)} style={{
+              flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:4,
+              padding:'12px 8px', border:'none', borderBottom:`2px solid ${isActive ? r.color : 'transparent'}`,
+              background:'transparent', cursor:'pointer', fontFamily:'Inter,sans-serif',
+            }}>
+              <span style={{ fontSize:18, lineHeight:1 }}>{r.icon}</span>
+              <span style={{ fontSize:12, fontWeight: isActive ? 800 : 500, color: isActive ? r.color : 'var(--fg-muted)' }}>{r.label}</span>
+              <span style={{ fontSize:10, color: s.connected ? r.color : 'var(--fg-subtle)', fontWeight:600 }}>{s.connected ? (s.provider || '연결됨') : '연결 전'}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 상세 패널 */}
+      <div style={{ padding:'16px', background:'var(--bg-elev-1)' }}>
+        <div style={{ marginBottom:12 }}>
+          <div style={{ fontSize:13.5, fontWeight:800, marginBottom:4 }}>{rt.label}</div>
+          <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.6 }}>{rt.desc}</div>
+        </div>
+
+        {/* 제공자 선택 */}
+        <div style={{ marginBottom:12 }}>
+          <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', marginBottom:7, letterSpacing:'0.04em' }}>저장소 제공자</div>
+          <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+            {rt.providers.map(pv => (
+              <ProviderBadge6 key={pv} name={pv} active={st.provider === pv} onClick={() => { update({ provider: pv, connected: true }); }}/>
+            ))}
+          </div>
+        </div>
+
+        {/* 연결 필드 */}
+        {st.connected && st.provider && (
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginBottom:12 }}>
+            {rt.fields.map(f => (
+              <FieldInput6 key={f.id} label={f.label} value={st.fields[f.id]} onChange={v => updateField(f.id, v)} placeholder={f.placeholder}/>
+            ))}
+          </div>
+        )}
+
+        {/* 연결 상태 + 버튼 */}
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingTop:8, borderTop:'1px solid var(--border)' }}>
+          <ConnectStatusLine connected={st.connected && !!st.provider} provider={st.provider}/>
+          <div style={{ display:'flex', gap:6 }}>
+            {st.connected && (
+              <button onClick={() => update({ connected:false, provider:null })} style={{ height:28, padding:'0 11px', borderRadius:7, border:'1px solid var(--border)', background:'transparent', color:'var(--fg-muted)', fontFamily:'Inter,sans-serif', fontSize:12, fontWeight:600, cursor:'pointer' }}>연결 해제</button>
+            )}
+            <button style={{ height:28, padding:'0 13px', borderRadius:7, border:'none', background: rt.color, color:'#fff', fontFamily:'Inter,sans-serif', fontSize:12, fontWeight:700, cursor:'pointer', opacity: st.provider ? 1 : 0.4 }}>
+              {st.connected ? '설정 저장' : '연결하기'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION C — 3-Column Grid (컴팩트)
+   세 저장소를 한눈에. 연결/미연결 상태만 표시.
+   클릭 시 인라인 확장으로 설정.
+   ══════════════════════════════════════════════════════════ */
+const RepoSettingC = () => {
+  const initState = () => Object.fromEntries(REPO_TYPES.map(t => [t.id, {
+    connected: t.id !== 'domain',
+    provider: t.id === 'docs' ? 'Notion' : t.id === 'code' ? 'GitHub' : null,
+    open: false,
+    fields: { target:'', path:'', sync:'' },
+  }]));
+  const [state, setState] = useSt6(initState);
+  const update = (id, patch) => setState(p => ({ ...p, [id]: { ...p[id], ...patch } }));
+  const updateField = (id, fieldId, val) => setState(p => ({
+    ...p, [id]: { ...p[id], fields: { ...p[id].fields, [fieldId]: val } }
+  }));
+
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:10 }}>
+      {REPO_TYPES.map(rt => {
+        const st = state[rt.id];
+        return (
+          <div key={rt.id} style={{ border:`1px solid ${st.connected ? rt.color+'55' : 'var(--border)'}`, borderRadius:10, overflow:'hidden', display:'flex', flexDirection:'column' }}>
+            {/* 카드 헤더 */}
+            <div style={{ padding:'12px 13px', background: st.connected ? `${rt.color}12` : 'var(--bg-elev-2)', display:'flex', gap:9, alignItems:'flex-start' }}>
+              <span style={{ fontSize:18, lineHeight:1.2, flexShrink:0 }}>{rt.icon}</span>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ fontSize:13, fontWeight:800, color: st.connected ? rt.color : 'var(--fg)', marginBottom:2 }}>{rt.label}</div>
+                <div style={{ fontSize:11, color:'var(--fg-subtle)', lineHeight:1.45 }}>{rt.purpose}</div>
+              </div>
+            </div>
+
+            {/* 연결 상태 / 제공자 */}
+            <div style={{ padding:'10px 13px', borderTop:'1px solid var(--border)', borderBottom: st.open ? '1px solid var(--border)' : 'none', background:'var(--bg-elev-1)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+              <ConnectStatusLine connected={st.connected} provider={st.provider}/>
+              <button onClick={() => update(rt.id, { open:!st.open })} style={{ height:24, padding:'0 9px', borderRadius:6, border:'1px solid var(--border)', background:'transparent', color:'var(--fg-subtle)', fontFamily:'Inter,sans-serif', fontSize:11.5, fontWeight:600, cursor:'pointer' }}>
+                {st.open ? '닫기' : '설정'}
+              </button>
+            </div>
+
+            {/* 인라인 확장 설정 */}
+            {st.open && (
+              <div style={{ padding:'11px 13px', background:'var(--bg-inset)', display:'flex', flexDirection:'column', gap:9 }}>
+                <div>
+                  <div style={{ fontSize:10, fontWeight:700, color:'var(--fg-subtle)', marginBottom:5, letterSpacing:'0.04em' }}>제공자</div>
+                  <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
+                    {rt.providers.map(pv => (
+                      <ProviderBadge6 key={pv} name={pv} active={st.provider===pv} onClick={() => update(rt.id, { provider:pv, connected:true })}/>
+                    ))}
+                  </div>
+                </div>
+                {rt.fields.slice(0,2).map(f => (
+                  <FieldInput6 key={f.id} label={f.label} value={st.fields[f.id]} onChange={v => updateField(rt.id, f.id, v)} placeholder={f.placeholder}/>
+                ))}
+                <button style={{ height:28, borderRadius:7, border:'none', background:rt.color, color:'#fff', fontFamily:'Inter,sans-serif', fontSize:12, fontWeight:700, cursor:'pointer' }}>저장</button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ── App6 ─────────────────────────────────────────────────── */
+const App6 = () => (
+  <div style={{ maxWidth:1200, margin:'0 auto', padding:'0 40px 80px' }}>
+    <div style={{ borderTop:'1px solid var(--border)', marginBottom:48, paddingTop:48 }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--primary)', letterSpacing:'0.08em', textTransform:'uppercase', marginBottom:10 }}>Design Draft · Section 6</div>
+      <h1 style={{ fontSize:32, fontWeight:800, letterSpacing:'-0.02em', marginBottom:10 }}>팀 저장소 설정 · 목적별 저장소 구성</h1>
+      <p style={{ fontSize:14, color:'var(--fg-muted)', lineHeight:1.7, maxWidth:720 }}>
+        문서 저장소(DOCS) · 작업물 저장소(CODE) · 도메인 지식 저장소(DOMAIN) 세 가지 목적에 맞는 외부 저장소를 연결하는 UI.<br/>
+        제공자 선택(Notion·GitHub·Confluence 등) → 연결 대상·경로·동기화 정책 설정.
+      </p>
+
+      <div style={{ marginTop:20, padding:'14px 18px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)', display:'inline-block' }}>
+        <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:8 }}>적용 위치</div>
+        {[
+          ['파일', 'preset.jsx'],
+          ['컴포넌트', 'TeamRepositorySettings (line ~632)'],
+          ['위치', 'TeamPresetView > 팀 저장소 설정 카드 전체 교체'],
+          ['데이터', 'TEAM_REPOSITORIES_INIT → REPO_TYPES 목적별 3종으로 재구성'],
+          ['연동', '하네스 DOCS 모듈의 저장소 경로 · CODE 에이전트의 PR 대상 저장소'],
+        ].map(([k,v]) => (
+          <div key={k} style={{ display:'flex', gap:12, alignItems:'baseline', marginBottom:4 }}>
+            <span style={{ fontSize:11, color:'var(--fg-subtle)', fontWeight:600, minWidth:60 }}>{k}</span>
+            <code style={{ fontSize:11.5, color:'var(--primary-soft-fg)', fontFamily:'JetBrains Mono, monospace' }}>{v}</code>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {[
+      { label:'A', title:'목적별 섹션 카드', desc:'각 저장소 유형이 독립 카드 · 토글 + 제공자 + 필드 인라인', note:'세 저장소의 연결 상태를 한 화면에서 독립적으로 관리. 제공자 선택과 경로 설정이 카드 내 인라인으로 펼쳐짐. 현재 UI를 가장 자연스럽게 개선한 형태.', comp:<RepoSettingA/> },
+      { label:'B', title:'유형 탭 + 상세 패널', desc:'탭으로 유형 전환 · 하단 패널에 설정 전체 노출', note:'각 저장소 유형의 설명과 설정을 집중해서 볼 때 적합. 탭에서 연결 상태를 미리 확인 가능. 한 번에 하나의 저장소에 집중하는 설정 흐름에 맞음.', comp:<RepoSettingB/> },
+      { label:'C', title:'3-Column Grid + 인라인 확장', desc:'세 저장소 카드 나란히 · 설정 버튼 클릭 시 인라인 확장', note:'전체 저장소 연결 상태를 가장 빠르게 파악. 상세 설정은 개별 카드에서 인라인으로 펼쳐짐. 공간 효율이 높고 이미 연결된 저장소는 최소 표시.', comp:<RepoSettingC/> },
+    ].map(v => (
+      <div key={v.label} style={{ marginBottom:56 }}>
+        <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:12 }}>
+          <span style={{ fontSize:11, fontWeight:800, color:'var(--primary)', letterSpacing:'0.06em' }}>{v.label}</span>
+          <span style={{ fontSize:18, fontWeight:800 }}>{v.title}</span>
+          <span style={{ fontSize:13, color:'var(--fg-muted)' }}>{v.desc}</span>
+        </div>
+        {v.comp}
+        <div style={{ marginTop:12, padding:'10px 14px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)', fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.7 }}>{v.note}</div>
+      </div>
+    ))}
+
+    <div style={{ padding:'20px 24px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)' }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:12 }}>반영 방법</div>
+      <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.8 }}>
+        1. <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>TEAM_REPOSITORIES_INIT</code>을 DOCS·CODE·DOMAIN 3종 구조로 재정의<br/>
+        2. <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>TeamRepositorySettings</code>(line ~632) 컴포넌트 전체를 선택 시안으로 교체<br/>
+        3. 각 유형별 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>provider</code> · <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>target</code> · <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>path</code> · <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>sync</code> 필드는 기존 구조와 호환<br/>
+        4. DOMAIN 저장소는 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>harnessState</code>에 추가 저장 후 에이전트 컨텍스트 주입 시 참조
+      </div>
+    </div>
+  </div>
+);
+
+ReactDOM.createRoot(document.getElementById('root6')).render(<App6/>);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECTION 7: AI 모델 인증 설정 · Claude · Codex · Ollama
+     Preset > PersonalPresetView > ModelLicenseSettings
+     ═══════════════════════════════════════════════════════════ -->
+<div id="root7"></div>
+<script type="text/babel">
+const { useState: useSt7 } = React;
+
+/* ── 지원 모델 정의 ─────────────────────────────────────── */
+const SUPPORTED_MODELS = [
+  {
+    id: 'claude',
+    name: 'Claude',
+    maker: 'Anthropic',
+    color: '#D97757',
+    desc: '장문 문서 검토 · 리포트 요약 · 기획 문서 정리',
+    authType: 'api_key',
+    authLabel: 'API Key',
+    authPlaceholder: 'sk-ant-api03-…',
+    authHint: 'Anthropic Console에서 발급한 API key를 입력합니다.',
+    models: ['claude-opus-4-5', 'claude-sonnet-4-5', 'claude-haiku-3-5'],
+    docsUrl: 'console.anthropic.com',
+  },
+  {
+    id: 'codex',
+    name: 'Codex',
+    maker: 'OpenAI',
+    color: '#10b981',
+    desc: '코드 작성 · 리팩터링 · 테스트 생성',
+    authType: 'api_key',
+    authLabel: 'API Key',
+    authPlaceholder: 'sk-…',
+    authHint: 'OpenAI Platform에서 발급한 API key를 입력합니다.',
+    models: ['codex-mini-latest', 'code-davinci-002'],
+    docsUrl: 'platform.openai.com',
+  },
+  {
+    id: 'ollama',
+    name: 'Ollama',
+    maker: 'Local',
+    color: '#8E97E8',
+    desc: '로컬 모델 실행 · 민감 문서 오프라인 처리',
+    authType: 'endpoint',
+    authLabel: '로컬 엔드포인트',
+    authPlaceholder: 'http://localhost:11434',
+    authHint: 'Ollama가 실행 중인 호스트 주소를 입력합니다.',
+    models: ['llama3.2', 'mistral', 'deepseek-r1'],
+    docsUrl: 'ollama.com',
+  },
+];
+
+const getInitState = () => Object.fromEntries(SUPPORTED_MODELS.map(m => [m.id, {
+  authValue: m.id === 'codex' ? 'sk-collab-managed' : m.id === 'ollama' ? 'http://localhost:11434' : '',
+  selectedModel: m.models[0],
+  verified: m.id === 'codex',
+  verifying: false,
+  defaultModel: m.id === 'codex',
+}]));
+
+/* ── Primitives ─────────────────────────────────────────── */
+const AuthStatus7 = ({ verified, authValue }) => {
+  if (!authValue) return null;
+  if (verified) return <span style={{ display:'inline-flex', alignItems:'center', gap:4, fontSize:11.5, fontWeight:600, color:'var(--success)' }}><span style={{ width:6, height:6, borderRadius:999, background:'var(--success)' }}/>인증됨</span>;
+  return <span style={{ display:'inline-flex', alignItems:'center', gap:4, fontSize:11.5, fontWeight:600, color:'var(--warn)' }}><span style={{ width:6, height:6, borderRadius:999, background:'var(--warn)' }}/>미확인</span>;
+};
+
+const ModelSelect7 = ({ models, value, onChange, color }) => (
+  <select value={value} onChange={e => onChange(e.target.value)} style={{
+    height:28, padding:'0 8px', borderRadius:7, border:`1px solid var(--border)`,
+    background:'var(--bg-inset)', color:'var(--fg)', fontFamily:'Inter,sans-serif',
+    fontSize:12, cursor:'pointer', outline:'none',
+  }}>
+    {models.map(m => <option key={m} value={m}>{m}</option>)}
+  </select>
+);
+
+const VerifyBtn7 = ({ onVerify, verifying, verified, authValue }) => (
+  <button onClick={onVerify} disabled={!authValue || verifying} style={{
+    height:28, padding:'0 12px', borderRadius:7, border:'none', cursor: authValue ? 'pointer' : 'default',
+    background: verified ? 'var(--success-soft)' : 'var(--bg-elev-2)',
+    color: verified ? 'var(--success)' : 'var(--fg-muted)',
+    fontFamily:'Inter,sans-serif', fontSize:12, fontWeight:700,
+    opacity: authValue ? 1 : 0.4,
+  }}>
+    {verifying ? '확인 중…' : verified ? '재확인' : '연결 확인'}
+  </button>
+);
+
+const obfuscate = (val) => {
+  if (!val || val.length < 8) return val;
+  return val.slice(0, 6) + '••••••••' + val.slice(-4);
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION A — 모델별 설정 카드 (세로 스택)
+   각 모델이 독립 카드. 인증 입력 + 모델 선택 + 연결 확인.
+   ══════════════════════════════════════════════════════════ */
+const ModelAuthA = () => {
+  const [state, setState] = useSt7(getInitState);
+  const [defaultId, setDefaultId] = useSt7('codex');
+  const [masked, setMasked] = useSt7({});
+  const update = (id, patch) => setState(p => ({ ...p, [id]: { ...p[id], ...patch } }));
+  const verify = (id) => {
+    update(id, { verifying:true });
+    setTimeout(() => update(id, { verifying:false, verified:true }), 800);
+  };
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+      {SUPPORTED_MODELS.map(model => {
+        const st = state[model.id];
+        const isDefault = defaultId === model.id;
+        return (
+          <div key={model.id} style={{ border:`1px solid ${st.verified ? model.color+'55' : 'var(--border)'}`, borderRadius:10, overflow:'hidden' }}>
+            {/* 헤더 */}
+            <div style={{ padding:'11px 16px', background: st.verified ? `${model.color}10` : 'var(--bg-elev-2)', borderBottom:'1px solid var(--border)', display:'flex', justifyContent:'space-between', alignItems:'center', gap:10 }}>
+              <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                <div style={{ width:30, height:30, borderRadius:8, background:`${model.color}22`, border:`1px solid ${model.color}44`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, fontWeight:800, color:model.color, flexShrink:0 }}>
+                  {model.name[0]}
+                </div>
+                <div>
+                  <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+                    <span style={{ fontSize:14, fontWeight:800, color: st.verified ? model.color : 'var(--fg)' }}>{model.name}</span>
+                    <span style={{ fontSize:10.5, color:'var(--fg-subtle)' }}>{model.maker}</span>
+                  </div>
+                  <div style={{ fontSize:11.5, color:'var(--fg-subtle)', marginTop:1 }}>{model.desc}</div>
+                </div>
+              </div>
+              <div style={{ display:'flex', alignItems:'center', gap:8, flexShrink:0 }}>
+                <AuthStatus7 verified={st.verified} authValue={st.authValue}/>
+                {isDefault && <span style={{ fontSize:10.5, fontWeight:700, color:model.color, background:`${model.color}18`, padding:'2px 8px', borderRadius:4 }}>기본 모델</span>}
+              </div>
+            </div>
+
+            {/* 설정 본문 */}
+            <div style={{ padding:'12px 16px', background:'var(--bg-elev-1)', display:'grid', gridTemplateColumns:'1fr auto', gap:10, alignItems:'end' }}>
+              <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+                {/* 인증 입력 */}
+                <div>
+                  <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', marginBottom:4, letterSpacing:'0.04em' }}>{model.authLabel}</div>
+                  <div style={{ display:'flex', gap:6 }}>
+                    <input
+                      type={masked[model.id] ? 'password' : 'text'}
+                      value={st.authValue}
+                      onChange={e => update(model.id, { authValue:e.target.value, verified:false })}
+                      placeholder={model.authPlaceholder}
+                      style={{ flex:1, height:30, padding:'0 10px', borderRadius:7, border:`1px solid ${st.verified ? model.color+'55' : 'var(--border)'}`, background:'var(--bg-inset)', color:'var(--fg)', fontFamily:'Inter,sans-serif', fontSize:12.5, outline:'none' }}
+                    />
+                    <button onClick={() => setMasked(p => ({...p, [model.id]:!p[model.id]}))} style={{ width:30, height:30, borderRadius:7, border:'1px solid var(--border)', background:'transparent', color:'var(--fg-subtle)', cursor:'pointer', fontSize:13 }}>
+                      {masked[model.id] ? '👁' : '🙈'}
+                    </button>
+                  </div>
+                  <div style={{ fontSize:10.5, color:'var(--fg-subtle)', marginTop:3 }}>{model.authHint}</div>
+                </div>
+                {/* 모델 선택 */}
+                <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                  <span style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>사용 모델</span>
+                  <ModelSelect7 models={model.models} value={st.selectedModel} onChange={v => update(model.id, { selectedModel:v })} color={model.color}/>
+                </div>
+              </div>
+              {/* 버튼 */}
+              <div style={{ display:'flex', flexDirection:'column', gap:6, alignItems:'flex-end' }}>
+                <VerifyBtn7 onVerify={() => verify(model.id)} verifying={st.verifying} verified={st.verified} authValue={st.authValue}/>
+                <button onClick={() => setDefaultId(model.id)} style={{ height:28, padding:'0 12px', borderRadius:7, border:`1px solid ${isDefault ? model.color : 'var(--border)'}`, background: isDefault ? `${model.color}22` : 'transparent', color: isDefault ? model.color : 'var(--fg-subtle)', fontFamily:'Inter,sans-serif', fontSize:12, fontWeight:700, cursor:'pointer' }}>
+                  {isDefault ? '기본 모델' : '기본으로 설정'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION B — 모델 탭 + 인증 패널
+   탭에서 모델 선택, 하단에 인증 방식 상세 설정.
+   ══════════════════════════════════════════════════════════ */
+const ModelAuthB = () => {
+  const [state, setState] = useSt7(getInitState);
+  const [sel, setSel] = useSt7('codex');
+  const [defaultId, setDefaultId] = useSt7('codex');
+  const model = SUPPORTED_MODELS.find(m => m.id === sel);
+  const st = state[sel];
+  const update = (patch) => setState(p => ({ ...p, [sel]: { ...p[sel], ...patch } }));
+  const verify = () => { update({ verifying:true }); setTimeout(() => update({ verifying:false, verified:true }), 800); };
+
+  return (
+    <div style={{ border:'1px solid var(--border)', borderRadius:10, overflow:'hidden' }}>
+      {/* 탭 */}
+      <div style={{ display:'flex', background:'var(--bg-elev-2)', borderBottom:'1px solid var(--border)' }}>
+        {SUPPORTED_MODELS.map(m => {
+          const ms = state[m.id];
+          const isActive = sel === m.id;
+          return (
+            <button key={m.id} onClick={() => setSel(m.id)} style={{
+              flex:1, padding:'11px 8px', border:'none', borderBottom:`2px solid ${isActive ? m.color : 'transparent'}`,
+              background:'transparent', cursor:'pointer', fontFamily:'Inter,sans-serif',
+              display:'flex', flexDirection:'column', alignItems:'center', gap:5,
+            }}>
+              <div style={{ width:28, height:28, borderRadius:8, background:`${m.color}22`, border:`1px solid ${m.color}44`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:800, color:m.color }}>{m.name[0]}</div>
+              <span style={{ fontSize:12.5, fontWeight: isActive ? 800 : 500, color: isActive ? m.color : 'var(--fg-muted)' }}>{m.name}</span>
+              {ms.verified
+                ? <span style={{ fontSize:10, color:'var(--success)', fontWeight:600 }}>인증됨</span>
+                : ms.authValue
+                ? <span style={{ fontSize:10, color:'var(--warn)', fontWeight:600 }}>미확인</span>
+                : <span style={{ fontSize:10, color:'var(--fg-subtle)' }}>미설정</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 패널 */}
+      <div style={{ padding:'16px', background:'var(--bg-elev-1)', display:'flex', flexDirection:'column', gap:12 }}>
+        <div>
+          <div style={{ fontSize:13.5, fontWeight:800, marginBottom:3, color:model.color }}>{model.name} <span style={{ fontSize:12, color:'var(--fg-subtle)', fontWeight:500 }}>by {model.maker}</span></div>
+          <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.6 }}>{model.desc}</div>
+        </div>
+
+        {/* 인증 입력 */}
+        <div>
+          <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', marginBottom:5, letterSpacing:'0.04em' }}>{model.authLabel}</div>
+          <div style={{ display:'flex', gap:6 }}>
+            <input
+              type="password"
+              value={st.authValue}
+              onChange={e => update({ authValue:e.target.value, verified:false })}
+              placeholder={model.authPlaceholder}
+              style={{ flex:1, height:32, padding:'0 10px', borderRadius:7, border:`1px solid ${st.verified ? model.color+'66' : 'var(--border)'}`, background:'var(--bg-inset)', color:'var(--fg)', fontFamily:'Inter,sans-serif', fontSize:12.5, outline:'none' }}
+            />
+            <VerifyBtn7 onVerify={verify} verifying={st.verifying} verified={st.verified} authValue={st.authValue}/>
+          </div>
+          <div style={{ fontSize:10.5, color:'var(--fg-subtle)', marginTop:4 }}>{model.authHint} · <a href="#" style={{ color:model.color, textDecoration:'none', fontSize:10.5 }}>{model.docsUrl} →</a></div>
+        </div>
+
+        {/* 모델 선택 */}
+        <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+          <span style={{ fontSize:11, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>사용 모델</span>
+          <ModelSelect7 models={model.models} value={st.selectedModel} onChange={v => update({ selectedModel:v })}/>
+        </div>
+
+        {/* 기본 모델 설정 */}
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingTop:8, borderTop:'1px solid var(--border)' }}>
+          <AuthStatus7 verified={st.verified} authValue={st.authValue}/>
+          <button onClick={() => setDefaultId(sel)} style={{ height:28, padding:'0 13px', borderRadius:7, border:`1px solid ${defaultId===sel ? model.color : 'var(--border)'}`, background: defaultId===sel ? `${model.color}22` : 'transparent', color: defaultId===sel ? model.color : 'var(--fg-muted)', fontFamily:'Inter,sans-serif', fontSize:12, fontWeight:700, cursor:'pointer' }}>
+            {defaultId===sel ? '기본 모델로 설정됨' : '기본 모델로 사용'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════
+   VARIATION C — 인증 상태 카드 그리드 + 인라인 입력
+   3개 카드 나란히. 미인증 카드 클릭 시 인라인 인증 폼 확장.
+   ══════════════════════════════════════════════════════════ */
+const ModelAuthC = () => {
+  const [state, setState] = useSt7(getInitState);
+  const [defaultId, setDefaultId] = useSt7('codex');
+  const [expandedId, setExpandedId] = useSt7(null);
+  const update = (id, patch) => setState(p => ({ ...p, [id]: { ...p[id], ...patch } }));
+  const verify = (id) => {
+    update(id, { verifying:true });
+    setTimeout(() => { update(id, { verifying:false, verified:true }); setExpandedId(null); }, 800);
+  };
+
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:10 }}>
+      {SUPPORTED_MODELS.map(model => {
+        const st = state[model.id];
+        const isDefault = defaultId === model.id;
+        const isExpanded = expandedId === model.id;
+
+        return (
+          <div key={model.id} style={{ border:`1px solid ${st.verified ? model.color+'55' : isExpanded ? model.color+'33' : 'var(--border)'}`, borderRadius:10, overflow:'hidden', display:'flex', flexDirection:'column' }}>
+            {/* 카드 헤더 */}
+            <div style={{ padding:'13px 14px', background: st.verified ? `${model.color}10` : 'var(--bg-elev-2)', display:'flex', flexDirection:'column', gap:6 }}>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+                <div style={{ display:'flex', gap:8, alignItems:'center' }}>
+                  <div style={{ width:26, height:26, borderRadius:7, background:`${model.color}22`, border:`1px solid ${model.color}44`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:11, fontWeight:800, color:model.color }}>{model.name[0]}</div>
+                  <div>
+                    <div style={{ fontSize:13, fontWeight:800, color: st.verified ? model.color : 'var(--fg)' }}>{model.name}</div>
+                    <div style={{ fontSize:10.5, color:'var(--fg-subtle)' }}>{model.maker}</div>
+                  </div>
+                </div>
+                {isDefault && <span style={{ fontSize:9.5, fontWeight:700, color:model.color, background:`${model.color}18`, padding:'1px 6px', borderRadius:3 }}>기본</span>}
+              </div>
+              <div style={{ fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.45 }}>{model.desc}</div>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingTop:4, borderTop:'1px solid var(--border)' }}>
+                <AuthStatus7 verified={st.verified} authValue={st.authValue}/>
+                <button onClick={() => setExpandedId(isExpanded ? null : model.id)} style={{ height:22, padding:'0 8px', borderRadius:5, border:'1px solid var(--border)', background:'transparent', color:'var(--fg-subtle)', fontFamily:'Inter,sans-serif', fontSize:11, fontWeight:600, cursor:'pointer' }}>
+                  {isExpanded ? '닫기' : st.verified ? '변경' : '설정'}
+                </button>
+              </div>
+            </div>
+
+            {/* 인라인 확장 폼 */}
+            {isExpanded && (
+              <div style={{ padding:'11px 14px', background:'var(--bg-inset)', display:'flex', flexDirection:'column', gap:8, borderTop:'1px solid var(--border)' }}>
+                <div>
+                  <div style={{ fontSize:10, fontWeight:700, color:'var(--fg-subtle)', marginBottom:4, letterSpacing:'0.04em' }}>{model.authLabel}</div>
+                  <input
+                    type="password"
+                    value={st.authValue}
+                    onChange={e => update(model.id, { authValue:e.target.value, verified:false })}
+                    placeholder={model.authPlaceholder}
+                    style={{ width:'100%', height:28, padding:'0 9px', borderRadius:6, border:'1px solid var(--border)', background:'var(--bg-elev-2)', color:'var(--fg)', fontFamily:'Inter,sans-serif', fontSize:12, outline:'none' }}
+                  />
+                </div>
+                <div>
+                  <div style={{ fontSize:10, fontWeight:700, color:'var(--fg-subtle)', marginBottom:4, letterSpacing:'0.04em' }}>사용 모델</div>
+                  <ModelSelect7 models={model.models} value={st.selectedModel} onChange={v => update(model.id, { selectedModel:v })}/>
+                </div>
+                <div style={{ display:'flex', gap:5 }}>
+                  <button onClick={() => verify(model.id)} disabled={!st.authValue} style={{ flex:1, height:28, borderRadius:6, border:'none', background:model.color, color:'#fff', fontFamily:'Inter,sans-serif', fontSize:12, fontWeight:700, cursor: st.authValue ? 'pointer' : 'default', opacity: st.authValue ? 1 : 0.4 }}>
+                    {st.verifying ? '확인 중…' : '연결 확인'}
+                  </button>
+                  <button onClick={() => setDefaultId(model.id)} style={{ flex:1, height:28, borderRadius:6, border:`1px solid ${isDefault ? model.color : 'var(--border)'}`, background: isDefault ? `${model.color}18` : 'transparent', color: isDefault ? model.color : 'var(--fg-muted)', fontFamily:'Inter,sans-serif', fontSize:11.5, fontWeight:700, cursor:'pointer' }}>
+                    {isDefault ? '기본 설정됨' : '기본으로'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/* ── App7 ─────────────────────────────────────────────────── */
+const App7 = () => (
+  <div style={{ maxWidth:1200, margin:'0 auto', padding:'0 40px 80px' }}>
+    <div style={{ borderTop:'1px solid var(--border)', marginBottom:48, paddingTop:48 }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--primary)', letterSpacing:'0.08em', textTransform:'uppercase', marginBottom:10 }}>Design Draft · Section 7</div>
+      <h1 style={{ fontSize:32, fontWeight:800, letterSpacing:'-0.02em', marginBottom:10 }}>AI 모델 인증 설정 · Claude · Codex · Ollama</h1>
+      <p style={{ fontSize:14, color:'var(--fg-muted)', lineHeight:1.7, maxWidth:720 }}>
+        개인 프리셋에서 Claude(API Key) · Codex(API Key) · Ollama(로컬 엔드포인트) 3종 모델을 인증하고 기본 모델을 지정하는 UI.<br/>
+        인증 여부에 따른 상태만 표시, 사용 모델 선택 포함.
+      </p>
+      <div style={{ marginTop:20, padding:'14px 18px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)', display:'inline-block' }}>
+        <div style={{ fontSize:10.5, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:8 }}>적용 위치</div>
+        {[
+          ['파일', 'preset.jsx'],
+          ['컴포넌트', 'ModelLicenseSettings (line ~702)'],
+          ['위치', 'PersonalPresetView > AI 모델 라이선스 카드 전체 교체'],
+          ['지원 모델', 'Claude (Anthropic) · Codex (OpenAI) · Ollama (Local) 3종 고정'],
+          ['상태', '인증됨 · 미확인 · 미설정 3가지만 표시'],
+        ].map(([k,v]) => (
+          <div key={k} style={{ display:'flex', gap:12, alignItems:'baseline', marginBottom:4 }}>
+            <span style={{ fontSize:11, color:'var(--fg-subtle)', fontWeight:600, minWidth:70 }}>{k}</span>
+            <code style={{ fontSize:11.5, color:'var(--primary-soft-fg)', fontFamily:'JetBrains Mono, monospace' }}>{v}</code>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {[
+      { label:'A', title:'모델별 설정 카드', desc:'각 모델 독립 카드 · 인증 입력 + 연결 확인 + 기본 모델 설정 인라인', note:'세 모델의 인증 상태와 설정을 한 화면에서 독립적으로 관리. 인증 입력과 연결 확인이 카드 내 인라인으로 처리됨. 처음 설정하거나 모든 모델을 동시에 확인할 때 적합.', comp:<ModelAuthA/> },
+      { label:'B', title:'모델 탭 + 인증 패널', desc:'탭으로 모델 전환 · 하단 패널에 인증 설정 전체', note:'한 번에 한 모델에 집중. 탭에서 인증 상태를 미리 파악하고 선택. 설명·인증 입력·모델 선택·기본 설정이 단일 패널로 집중되어 흐름이 깔끔함.', comp:<ModelAuthB/> },
+      { label:'C', title:'인증 상태 카드 + 인라인 확장', desc:'3개 카드 나란히 · 미설정 카드 클릭 시 인라인 폼 확장', note:'연결 상태 한눈에 파악 최우선. 이미 인증된 모델은 최소 표시, 설정/변경이 필요한 모델만 클릭해서 펼침. 공간 효율이 높고 완료된 항목이 노이즈로 느껴지지 않음.', comp:<ModelAuthC/> },
+    ].map(v => (
+      <div key={v.label} style={{ marginBottom:56 }}>
+        <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:12 }}>
+          <span style={{ fontSize:11, fontWeight:800, color:'var(--primary)', letterSpacing:'0.06em' }}>{v.label}</span>
+          <span style={{ fontSize:18, fontWeight:800 }}>{v.title}</span>
+          <span style={{ fontSize:13, color:'var(--fg-muted)' }}>{v.desc}</span>
+        </div>
+        {v.comp}
+        <div style={{ marginTop:12, padding:'10px 14px', borderRadius:8, border:'1px solid var(--border)', background:'var(--bg-elev-2)', fontSize:11.5, color:'var(--fg-muted)', lineHeight:1.7 }}>{v.note}</div>
+      </div>
+    ))}
+
+    <div style={{ padding:'20px 24px', borderRadius:10, border:'1px solid var(--border)', background:'var(--bg-elev-1)' }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'var(--fg-subtle)', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom:12 }}>반영 방법</div>
+      <div style={{ fontSize:12.5, color:'var(--fg-muted)', lineHeight:1.8 }}>
+        1. <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>MODEL_LICENSES_INIT</code>을 Claude·Codex·Ollama 3종으로 정비 (현재 구조 호환)<br/>
+        2. <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>ModelLicenseSettings</code>(line ~702) 컴포넌트를 선택 시안으로 교체<br/>
+        3. 인증값은 <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>license</code> 필드에 저장, <code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>verified</code> 상태 추가<br/>
+        4. Ollama는 엔드포인트 헬스체크(<code style={{ color:'var(--primary-soft-fg)', fontFamily:'monospace', fontSize:12 }}>/api/tags</code>)로 연결 확인, Claude·Codex는 API key 포맷 검증 + 실제 ping
+      </div>
+    </div>
+  </div>
+);
+
+ReactDOM.createRoot(document.getElementById('root7')).render(<App7/>);
+</script>
+</body>
+</html>

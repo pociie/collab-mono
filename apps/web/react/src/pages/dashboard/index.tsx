@@ -1,0 +1,48 @@
+import { DashboardBoard } from '@/pages/dashboard/dashboard-board.client';
+import { DashboardHeader } from '@/pages/dashboard/dashboard-slots';
+import {
+  MissionPoolBoard,
+  ActiveMissionBoard,
+  PendingMissionBoard,
+} from '@/pages/dashboard/components/workspace/mission-board.client';
+import { WorkloadPanel } from '@/pages/dashboard/components/team/workload-panel.client';
+import { MissionEditorModal } from '@/pages/dashboard/components/workspace/mission-editor-modal';
+import {
+  DocumentBoardSlot,
+  DocumentViewerSlot,
+} from '@/pages/dashboard/components/workspace/document-panels.rsc';
+import { DeadlineSlot } from '@/pages/dashboard/components/workspace/deadline-panel.rsc';
+import { useTeamSelection } from '@/features/team/TeamSelectionProvider';
+import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import type { Slots } from '@/features/layout';
+import styles from '@/pages/dashboard/dashboard.module.css';
+
+export default function DashboardPage() {
+  const { activeTeamId } = useTeamSelection();
+  const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
+  const activeDocId = useProjectWorkspaceStore(s => s.activeDocumentId);
+
+  const slots: Slots = {
+    'docs-board': <DocumentBoardSlot teamId={activeTeamId} />,
+    'doc-viewer': (
+      <DocumentViewerSlot
+        teamId={activeTeamId}
+        userId={currentUserId}
+        activeDocId={activeDocId}
+      />
+    ),
+    pool:     <MissionPoolBoard />,
+    mine:     <ActiveMissionBoard />,
+    others:   <PendingMissionBoard />,
+    workload: <WorkloadPanel />,
+    deadline: <DeadlineSlot teamId={activeTeamId} />,
+  };
+
+  return (
+    <div className={styles.page}>
+      <DashboardHeader />
+      <DashboardBoard slots={slots} />
+      <MissionEditorModal />
+    </div>
+  );
+}

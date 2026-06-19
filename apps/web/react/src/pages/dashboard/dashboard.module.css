@@ -1,0 +1,922 @@
+/* ─── Page shell ─────────────────────────────────────────────────────────── */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  padding: 28px 32px 40px;
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.headerMeta {}
+
+.headerTitle {
+  font-size: 22px;
+  font-weight: var(--fw-semibold);
+  margin: 0 0 4px;
+}
+
+.headerSubtitle {
+  max-width: 620px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+.headerSubtitleAccent {
+  color: var(--primary);
+  font-weight: var(--fw-medium);
+}
+
+.headerActions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ─── Action buttons ─────────────────────────────────────────────────────── */
+
+.actionBtn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: var(--text-body-sm);
+  font-family: inherit;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-1);
+  color: var(--fg);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.actionBtn:hover {
+  background: var(--bg-elev-2);
+}
+
+.actionBtnPrimary {
+  background: var(--primary);
+  color: var(--fg-on-primary);
+  border-color: transparent;
+}
+
+.actionBtnPrimary:hover {
+  background: var(--primary-hover);
+}
+
+/* ─── Panel shell (DashboardPanel) ──────────────────────────────────────── */
+
+.panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* accent variant — colored bar + uppercase label */
+.panelHeaderAccent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.panelAccentBar {
+  display: inline-block;
+  width: 3px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.panelAccentLabel {
+  flex: 1;
+}
+
+.panelHeaderRight {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 10px;
+  color: var(--fg-subtle);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* section variant — regular weight, 14px */
+.panelHeaderSection {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.panelSectionLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+  flex: 1;
+}
+
+.panelBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+
+/* ─── Section list ───────────────────────────────────────────────────────── */
+
+.sectionList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* ─── Document Board ─────────────────────────────────────────────────────── */
+
+.boardToolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.boardToolbarLabel {
+  font-size: var(--text-overline);
+  color: var(--fg-subtle);
+}
+
+.boardFilters {
+  display: flex;
+  gap: 4px;
+}
+
+.filterBtn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-family: inherit;
+  font-weight: 400;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg-muted);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.filterBtnActive {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--fg-strong);
+  font-weight: 600;
+}
+
+.categoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.categoryGroup {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  overflow: hidden;
+}
+
+.categoryHeader {
+  /* --cat-color injected per-item */
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-overline);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--cat-color, var(--fg-muted));
+}
+
+.categoryHeaderCount {
+  font-weight: var(--fw-regular);
+  opacity: 0.6;
+}
+
+.categoryCards {
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+}
+
+/* ── Board mission card ──────────────────────────────────────────────────── */
+
+.boardMissionCard {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: grab;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.boardMissionCard:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.boardMissionCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.etaLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--fg-subtle);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.boardMissionTitle {
+  display: -webkit-box;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--fg);
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.boardMissionCardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.agentRow {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.unassigned {
+  font-size: 10.5px;
+  color: var(--fg-subtle);
+}
+
+/* ─── Document Viewer ────────────────────────────────────────────────────── */
+
+.tabBar {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex-shrink: 0;
+  /* bleed to panel edges, re-add left/right padding */
+  margin: -14px -14px 12px;
+  padding: 6px 14px 0;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--fg-muted);
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.tabActive {
+  font-weight: var(--fw-bold);
+  border-bottom-color: var(--primary);
+  color: var(--fg);
+}
+
+.tabEmoji {
+  font-size: 13px;
+}
+
+.tabBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+}
+
+.tabBadgeActive {
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.extractionHint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 7px;
+  margin-bottom: 14px;
+  background: var(--primary-soft);
+  font-size: var(--text-caption);
+  flex-shrink: 0;
+}
+
+.extractionHintMain {
+  color: var(--fg-strong);
+}
+
+.extractionHintNote {
+  font-size: var(--text-overline);
+  color: var(--fg-subtle);
+}
+
+/* ── Document block list ─────────────────────────────────────────────────── */
+
+.docBlockList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Author meta row */
+.docAuthorRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.docAuthorName {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.docAuthorMeta {
+  font-size: 11.5px;
+  color: var(--fg-subtle);
+}
+
+.docCollaborators {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+/* Block types */
+.blockH1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 4px 0;
+  color: var(--fg);
+}
+
+.blockH2 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 16px 0 4px;
+  color: var(--fg);
+}
+
+.blockP {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--fg);
+  margin: 2px 0;
+}
+
+.blockBullet {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 2px 0;
+  color: var(--fg);
+}
+
+.blockBulletDot {
+  color: var(--fg-muted);
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.blockCallout {
+  display: flex;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin: 6px 0;
+}
+
+.blockCallout[data-tone='primary'] {
+  background: var(--primary-soft);
+}
+
+.blockCallout[data-tone='default'] {
+  background: var(--bg-elev-2);
+}
+
+.blockCalloutIcon {
+  font-size: 15px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.blockCalloutText {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--fg);
+}
+
+/* Todo block */
+.blockTodo {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 6px 4px 28px;
+  border-radius: 6px;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.blockTodo:hover {
+  background: var(--bg-subtle);
+}
+
+.blockCandidateMark {
+  position: absolute;
+  left: 6px;
+  top: 7px;
+  font-size: 10px;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.blockTodoCheckbox {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.blockTodoCheckMark {
+  font-size: 9px;
+  color: #fff;
+  line-height: 1;
+}
+
+.blockTodoBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.blockTodoText {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fg);
+  flex-basis: 100%;
+}
+
+.blockTodoEta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--fg-subtle);
+  background: var(--bg-inset);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.blockTodoAgents {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.blockTodoAssignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.blockCode {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+  padding: 10px 12px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: auto;
+  margin: 6px 0;
+  color: var(--fg);
+}
+
+/* ─── Mission Lane ───────────────────────────────────────────────────────── */
+
+.missionLane {
+  /* --lane-color: injected inline */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev-1);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  transition: border-color 150ms var(--ease), background 150ms var(--ease);
+  overflow: hidden;
+}
+
+.missionLane[data-is-mine='1'] {
+  border-style: solid;
+  border-color: var(--lane-color, var(--primary));
+}
+
+.laneHeaderRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.laneTitleGroup {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.laneAccentBar {
+  width: 3px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--lane-color, var(--primary));
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.laneTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lane-color, var(--primary));
+  line-height: 1.3;
+}
+
+.laneSubtitle {
+  font-size: 11px;
+  color: var(--fg-subtle);
+  margin-top: 2px;
+}
+
+.laneCountChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+  flex-shrink: 0;
+}
+
+.missionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Lane skeleton cards */
+.missionCardSkeleton {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.missionSkeletonTop {
+  height: 14px;
+  width: 55%;
+  border-radius: 4px;
+  background: var(--bg-inset);
+}
+
+.missionSkeletonTitle {
+  height: 11px;
+  width: 85%;
+  border-radius: 4px;
+  background: var(--bg-inset);
+}
+
+.missionSkeletonMeta {
+  height: 10px;
+  width: 40%;
+  border-radius: 4px;
+  background: var(--bg-inset);
+}
+
+/* ─── Workload ───────────────────────────────────────────────────────────── */
+
+.workloadCaption {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--fg-subtle);
+}
+
+.workloadList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.workloadRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workloadInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.workloadInfoTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.workloadNameGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.workloadName {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.workloadRole {
+  font-size: 11px;
+  color: var(--fg-subtle);
+}
+
+.workloadLoadGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.workloadLoadValue {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  /* color injected inline */
+}
+
+.workloadLoadCapacity {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-subtle);
+}
+
+.workloadTrack {
+  position: relative;
+  height: 5px;
+  background: var(--bg-inset);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.workloadFill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  /* width + background injected inline */
+  transition: width 200ms var(--ease);
+}
+
+.workloadOverload {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--danger),    var(--danger)    3px,
+    transparent       3px,             transparent 6px
+  );
+  /* width injected inline */
+}
+
+.workloadCount {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  min-width: 24px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* ─── Deadline ───────────────────────────────────────────────────────────── */
+
+.deadlineCountChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+}
+
+.deadlineEmpty {
+  font-size: 12px;
+  color: var(--fg-subtle);
+  padding: 14px 4px;
+  text-align: center;
+}
+
+.deadlineList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.deadlineItem {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.deadlineItem[data-urgency='warn']   { background: rgba(227, 165, 58, 0.08); }
+.deadlineItem[data-urgency='danger'] { background: rgba(226, 102, 102, 0.08); }
+
+.deadlineDueCol {
+  text-align: center;
+}
+
+.deadlineDueLabel {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  /* color injected inline */
+}
+
+.deadlineDueDate {
+  display: block;
+  font-size: 10px;
+  color: var(--fg-subtle);
+  margin-top: 1px;
+}
+
+.deadlineMissionInfo {
+  min-width: 0;
+}
+
+.deadlineMissionTitle {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deadlineMissionMeta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.deadlineSource {
+  font-size: 10.5px;
+  color: var(--fg-subtle);
+  margin-left: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90px;
+}
+
+.deadlineUnassigned {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  color: var(--fg-subtle);
+  background: var(--bg-inset);
+  white-space: nowrap;
+}
+
+/* ─── Drag ghost ─────────────────────────────────────────────────────────── */
+
+.dragGhost {
+  opacity: 0.82;
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transform: scale(0.97);
+  background: var(--bg-elev-1);
+  min-width: 80px;
+  min-height: 40px;
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@collab/web-shared",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "scripts": {
+    "build": "echo 'source-only — bundled by Vite'",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format:check": "prettier --check ."
+  }
+}

@@ -1,0 +1,54 @@
+/* =============================================================
+   Collab.AI — Component-scoped CSS variables
+   컴포넌트 치수 기본값 전체를 여기서 정의합니다.
+   컴포넌트 파일에서는 이 변수를 읽기만 합니다.
+   App(또는 테마)에서 setProperty() 로 오버라이드할 수 있습니다.
+   ============================================================= */
+
+:root {
+  /* ── Sidebar ─────────────────────────────────────────────── */
+  --sidebar-section-label-fs:      10px;
+
+  --sidebar-switcher-margin:       4px 12px 8px;
+  --sidebar-switcher-radius:       10px;
+  --sidebar-switcher-pad:          10px;
+  --sidebar-switcher-gap:          8px;
+
+  --sidebar-team-badge-size:       28px;
+  --sidebar-team-badge-radius:     7px;
+  --sidebar-team-badge-fs:         11px;
+  --sidebar-team-badge-fw:         800;
+
+  --sidebar-team-row-h:            32px;
+  --sidebar-team-row-radius:       7px;
+  --sidebar-team-row-pad:          0 7px;
+  --sidebar-team-row-gap:          8px;
+  --sidebar-team-row-fs:           12.5px;
+
+  --sidebar-team-dot-size:         7px;
+
+  --sidebar-member-fs:             12.5px;
+  --sidebar-footer-name-fs:        13px;
+  --sidebar-footer-team-fs:        11px;
+
+  /* ── Topbar ──────────────────────────────────────────────── */
+  --topbar-sub-fs:                 12px;
+  --topbar-sub-ml:                 -8px;
+
+  /* ── Panel layout (drag/resize) ──────────────────────────── */
+  --panel-resize-handle-size:      5px;
+  --panel-resize-handle-color:     var(--border);
+  --panel-resize-handle-active:    var(--primary);
+  --panel-drag-handle-h:           8px;
+  --panel-drag-handle-radius:      3px;
+
+  /* ── App frame ───────────────────────────────────────────── */
+  /* 기본: 3열 데스크톱 레이아웃 (sidebar | workspace | agent-panel) */
+  /* 반응형 breakpoint는 kit.css .frame 미디어쿼리가 직접 컨트롤 */
+  --frame-grid-cols:               var(--sidebar-w) 1fr var(--agent-panel);
+
+  /* ── z-index 레이어 ──────────────────────────────────────── */
+  --z-sidebar:   200;
+  --z-modal:     300;
+  --z-toast:     400;
+}

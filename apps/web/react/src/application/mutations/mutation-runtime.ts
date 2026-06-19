@@ -1,0 +1,43 @@
+/**
+ * MutationRuntime — injected into every MutationEffect and OptimisticMutation.
+ *
+ * Provides access to QueryClient, RSC resource cache, Zustand store dispatch,
+ * and typed service clients. Components, global window events, and hidden
+ * singletons are not valid dependency sources.
+ */
+
+import type { QueryClient } from '@tanstack/react-query';
+import type { TeamServiceClient } from '@collab/service-team';
+import type { WorkspaceServiceClient } from '@collab/service-workspace';
+import { invalidateRscGeneration, invalidateRscStorage } from '@/lib/rsc/rsc-generation-store.js';
+
+export interface MutationRuntime {
+  /** @tanstack/react-query QueryClient for cache reads and invalidations. */
+  queryClient: QueryClient;
+  /** Increment the RSC generation for a given endpoint path. */
+  invalidateRscGeneration(endpoint: string): void;
+  /** Increment the global storage generation — re-fetches every active RemoteSlot. */
+  invalidateRscStorage(): void;
+  /** Team service HTTP client. */
+  teamClient: TeamServiceClient;
+  /** Workspace service HTTP client. */
+  workspaceClient: WorkspaceServiceClient;
+}
+
+/**
+ * Build a MutationRuntime for the web application layer.
+ * Pass the QueryClient from the nearest QueryClientProvider.
+ */
+export function createWebMutationRuntime(options: {
+  queryClient: QueryClient;
+  teamClient: TeamServiceClient;
+  workspaceClient: WorkspaceServiceClient;
+}): MutationRuntime {
+  return {
+    queryClient: options.queryClient,
+    invalidateRscGeneration,
+    invalidateRscStorage,
+    teamClient: options.teamClient,
+    workspaceClient: options.workspaceClient,
+  };
+}
