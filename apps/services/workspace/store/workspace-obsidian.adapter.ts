@@ -1,0 +1,300 @@
+import { parse } from 'yaml';
+import { compileDocumentPair } from '@collab/engine';
+import { ObsidianApiClient, type ObsidianPingResult } from './obsidian-api-client.js';
+import type { ColabDoc, ColabMission, ColabGoal } from './collab-doc.js';
+import type { Doc, Mission, Goal, MissionStatus } from '@collab/engine';
+import type { MarkdownBlock } from '@collab/engine';
+import {
+  projectWorkspaceDocs,
+  type WorkspaceStoreSnapshot,
+  type WorkAreaCatalog,
+  type SyncDiagnostic,
+} from './workspace-projection.js';
+
+interface WorkAreaEntry {
+  workAreaId: string;
+  label: string;
+  color?: string;
+}
+
+interface WorkAreasFile {
+  kind: 'collab-work-areas';
+  version: number;
+  workAreas: WorkAreaEntry[];
+}
+
+/**
+ * Document-as-directory vault layout (under collab/documents/):
+ *
+ *   collab/
+ *     settings/
+ *       teams.collab.yaml
+ *       users.collab.yaml
+ *       memberships.collab.yaml
+ *       projects.collab.yaml
+ *       personal-settings.collab.yaml
+ *     documents/
+ *       {projectId}/
+ *         {workAreaId}/
+ *           {slug}/
+ *             index.md
+ *             {slug}.collab.yaml
+ *             assets/
+ *             fragments/
+ */
+
+const SETTINGS_TEAMS_TEMPLATE = `kind: collab-teams
+version: 1
+teams: []
+`;
+
+export class WorkspaceObsidianAdapter {
+  private readonly client: ObsidianApiClient;
+
+  constructor(
+    apiUrl: string,
+    apiKey: string,
+    private readonly defaultTeamId = 'product',
+  ) {
+    this.client = new ObsidianApiClient(apiUrl, apiKey);
+  }
+
+  async ping(): Promise<ObsidianPingResult> {
+    return this.client.ping();
+  }
+
+  async loadSnapshot(): Promise<WorkspaceStoreSnapshot> {
+    const lastAttemptedAt = new Date().toISOString();
+    const [{ docs, diagnostics, excluded }, catalog] = await Promise.all([
+      this.scanDocuments(),
+      this.loadWorkAreaCatalog(),
+    ]);
+    const base = projectWorkspaceDocs(docs, 'obsidian', catalog);
+    return {
+      ...base,
+      lastAttemptedAt,
+      lastSucceededAt: lastAttemptedAt,
+      excludedDocumentCount: excluded,
+      diagnostics: diagnostics.length > 0 ? diagnostics : undefined,
+    };
+  }
+
+  private async loadWorkAreaCatalog(): Promise<WorkAreaCatalog | undefined> {
+    try {
+      const raw = await this.client.readFile('collab/settings/work-areas.collab.yaml');
+      const file = parse(raw) as WorkAreasFile;
+      if (file.kind !== 'collab-work-areas' || !Array.isArray(file.workAreas)) return undefined;
+      return Object.fromEntries(
+        file.workAreas.map(wa => [wa.workAreaId, { label: wa.label, color: wa.color }]),
+      );
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Returns the top-level project folder names under collab/documents/. */
+  async listKindFolders(): Promise<string[]> {
+    return this.client.listSubdirectories('collab/documents');
+  }
+
+  /**
+   * Returns true if the vault still needs initial scaffolding.
+   * Settings file is the canonical indicator; roster.md is a legacy fallback.
+   */
+  async needsInitialization(): Promise<boolean> {
+    const hasSettings = await this.client.fileExists('collab/settings/teams.collab.yaml');
+    if (hasSettings) return false;
+    const hasRoster = await this.client.fileExists('collab/teams/roster.md');
+    return !hasRoster;
+  }
+
+  /**
+   * Creates the collab/ settings scaffold.
+   * Safe to call multiple times — skips files that already exist.
+   */
+  async initializeVaultStructure(areaIds: string[]): Promise<void> {
+    if (!(await this.client.fileExists('collab/settings/teams.collab.yaml'))) {
+      await this.client.writeFile('collab/settings/teams.collab.yaml', SETTINGS_TEAMS_TEMPLATE);
+    }
+
+    // Placeholder keep files ensure project/area folder structure is visible in Obsidian
+    for (const areaId of areaIds) {
+      const placeholder = `collab/documents/${this.defaultTeamId}-default/${areaId}/.keep`;
+      if (!(await this.client.fileExists(placeholder))) {
+        await this.client.writeFile(placeholder, '');
+      }
+    }
+  }
+
+  private async scanDocuments(): Promise<{
+    docs: ColabDoc[];
+    diagnostics: SyncDiagnostic[];
+    excluded: number;
+  }> {
+    const projectIds = await this.client.listSubdirectories('collab/documents');
+    const docs: ColabDoc[] = [];
+    const diagnostics: SyncDiagnostic[] = [];
+    let excluded = 0;
+
+    for (const projectId of projectIds) {
+      const workAreaIds = await this.client.listSubdirectories(`collab/documents/${projectId}`);
+      for (const workAreaId of workAreaIds) {
+        const slugDirs = await this.client.listSubdirectories(
+          `collab/documents/${projectId}/${workAreaId}`,
+        );
+        for (const slug of slugDirs) {
+          const result = await this.loadDocument(projectId, workAreaId, slug);
+          if (result.doc) {
+            docs.push(result.doc);
+            if (result.diagnostic) diagnostics.push(result.diagnostic);
+          } else {
+            excluded++;
+            if (result.diagnostic) diagnostics.push(result.diagnostic);
+          }
+        }
+      }
+    }
+
+    return { docs, diagnostics, excluded };
+  }
+
+  private async loadDocument(
+    projectId: string,
+    workAreaId: string,
+    slug: string,
+  ): Promise<{ doc: ColabDoc | null; diagnostic?: SyncDiagnostic }> {
+    const base = `collab/documents/${projectId}/${workAreaId}/${slug}`;
+    const bodyPath = `${base}/index.md`;
+    const sidecarPath = `${base}/${slug}.collab.yaml`;
+
+    let body = '';
+    try {
+      body = await this.client.readFile(bodyPath);
+    } catch {
+      return {
+        doc: null,
+        diagnostic: { code: 'document.missing_sidecar', path: base, detail: 'index.md not found' },
+      };
+    }
+
+    let sidecarBody = '';
+    try {
+      sidecarBody = await this.client.readFile(sidecarPath);
+    } catch {
+      return {
+        doc: null,
+        diagnostic: { code: 'document.missing_sidecar', path: base },
+      };
+    }
+
+    try {
+      const compiled = compileDocumentPair({
+        markdown: { path: bodyPath, body },
+        sidecar: { path: sidecarPath, body: sidecarBody },
+      });
+
+      const dueDateDiagnostic: SyncDiagnostic | undefined =
+        compiled.doc.dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(compiled.doc.dueDate)
+          ? { code: 'document.invalid_due_date', path: base, detail: compiled.doc.dueDate }
+          : undefined;
+
+      return {
+        doc: astToColabDoc(compiled.doc, compiled.blocks, projectId, workAreaId, this.defaultTeamId),
+        diagnostic: dueDateDiagnostic,
+      };
+    } catch {
+      return { doc: null };
+    }
+  }
+}
+
+// ── AST → ColabDoc mapping ────────────────────────────────────────────────────
+
+type ColabBlock = NonNullable<ColabDoc['blocks']>[number];
+type BlockType = ColabBlock['type'];
+
+function mapBlockType(b: MarkdownBlock): { type: BlockType; text: string } | null {
+  switch (b.type) {
+    case 'heading':
+      return { type: b.depth === 1 ? 'h1' : 'h2', text: b.text };
+    case 'paragraph':
+      return { type: 'paragraph', text: b.text };
+    case 'list':
+      return { type: 'bullet', text: b.items?.[0] ?? b.text };
+    case 'code':
+      return { type: 'code', text: b.text };
+    case 'blockquote':
+      return { type: 'callout', text: b.text };
+    default:
+      return null;
+  }
+}
+
+function mapMissionStatus(
+  status: MissionStatus | undefined,
+): ColabDoc['missions'][number]['status'] {
+  if (!status) return undefined;
+  const table: Record<MissionStatus, ColabDoc['missions'][number]['status']> = {
+    progress: 'active',
+    deployed: 'deployed',
+    discuss: 'pending',
+    paused: 'pending',
+    closed: 'deployed',
+  };
+  return table[status];
+}
+
+function mapGoal(g: Goal): ColabGoal {
+  return {
+    id: g.id,
+    title: g.title ?? g.id,
+    category: g.category ?? '',
+    order: g.order ?? 0,
+    due: g.due,
+  };
+}
+
+function mapMission(m: Mission): ColabMission {
+  return {
+    id: m.id,
+    title: m.title ?? m.id,
+    status: mapMissionStatus(m.status),
+    sourceAnchor: m.sourceAnchor,
+    previous: m.previous,
+    goals: m.goals.map(mapGoal),
+  };
+}
+
+function astToColabDoc(
+  doc: Doc,
+  blocks: MarkdownBlock[],
+  projectId: string,
+  workAreaId: string,
+  defaultTeamId: string,
+): ColabDoc {
+  let n = 0;
+  const docBlocks = blocks
+    .map(b => {
+      const mapped = mapBlockType(b);
+      if (!mapped) return null;
+      return { id: `${doc.id}:block:${n++}`, ...mapped };
+    })
+    .filter((b): b is NonNullable<typeof b> => b !== null);
+
+  return {
+    version: 1,
+    doc: {
+      id: doc.id,
+      projectId: doc.projectId || projectId,
+      title: doc.title ?? doc.id,
+      teamId: doc.team ?? defaultTeamId,
+      workAreaId: doc.workAreaId || workAreaId,
+      dueDate: doc.dueDate,
+      source: `obsidian:${projectId}/${workAreaId}`,
+      bodyFormat: doc.bodyFormat,
+      syncedAt: doc.syncedAt,
+    },
+    missions: doc.missions.map(mapMission),
+    blocks: docBlocks,
+  };
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": "."
+  },
+  "references": [
+    { "path": "../../../features/team" },
+    { "path": "../../../services/team" }
+  ],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules", "rsc"]
+}

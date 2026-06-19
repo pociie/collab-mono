@@ -1,0 +1,13 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": "."
+  },
+  "references": [
+    { "path": "../../../services/plugin-settings" }
+  ],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["vite/client", "node", "react"],
+    "verbatimModuleSyntax": false,
+    "paths": {
+      "@collab/feature-workspace/rsc":    ["../../../../features/workspace/rsc.ts"],
+      "@collab/feature-workspace/react":  ["../../../../features/workspace/react.ts"],
+      "@collab/feature-workspace":        ["../../../../features/workspace/index.ts"],
+      "@collab/service-workspace/client": ["../../../../services/workspace/client.ts"],
+      "@collab/service-workspace":        ["../../../../services/workspace/index.ts"],
+      "@collab/service-team/client":                  ["../../../../services/team/client.ts"],
+      "@collab/service-team":                         ["../../../../services/team/index.ts"],
+      "@collab/service-plugin-settings/grpc-client":  ["../../../../services/plugin-settings/client/plugin-settings-grpc-client.ts"],
+      "@collab/service-plugin-settings/engine":       ["../../../../services/plugin-settings/engine.ts"],
+      "@collab/service-plugin-settings":              ["../../../../services/plugin-settings/index.ts"],
+      "@collab/plugin-document-viewer":               ["../../../../plugins/document-viewer/index.ts"],
+      "@collab/plugin-report-viewer":                 ["../../../../plugins/report-viewer/index.ts"],
+      "@collab/plugin-design-editor":                 ["../../../../plugins/design-editor/index.ts"]
+    }
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

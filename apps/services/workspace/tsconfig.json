@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": "."
+  },
+  "references": [
+    { "path": "../../../engine" },
+    { "path": "../../../features/agent" },
+    { "path": "../../../features/workspace" },
+    { "path": "../../../services/workspace" }
+  ],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules", "rsc"]
+}

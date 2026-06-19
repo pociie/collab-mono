@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["vite/client", "node", "react"],
+    "verbatimModuleSyntax": false,
+    "paths": {
+      "@collab/service-report/client": ["../../../../services/report/client.ts"],
+      "@collab/service-report":        ["../../../../services/report/index.ts"],
+      "@collab/plugin-report-viewer":  ["../../../../plugins/report-viewer/index.ts"],
+      "@collab/plugin-design-editor":  ["../../../../plugins/design-editor/index.ts"],
+      "@grapesjs/studio-sdk":          ["../../../../plugins/design-editor/vendor/grapesjs-studio-sdk.d.ts"]
+    }
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}
