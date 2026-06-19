@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "customConditions": ["react-server"]
+  },
+  "include": [
+    "rsc.ts",
+    "server.ts",
+    "adapters/inbound/rsc/**/*.tsx"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true
+  },
+  "include": [
+    "engine.ts",
+    "composition/**/*.ts",
+    "adapters/outbound/**/*.ts",
+    "adapters/inbound/event/**/*.ts",
+    "adapters/inbound/graphql/**/*.ts"
+  ]
+}
