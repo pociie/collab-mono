@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package collab.tracker.v1;
+
+// ──────────────────────────────────────────────────────────────────────────────
+// TrackerService — Provenance 추적 (Read-only)
+// services/report 의 ReportReaderPort를 통해 리포트를 읽고
+// 그래프 기반 ProvenancePath를 계산해 반환한다
+// ──────────────────────────────────────────────────────────────────────────────
+
+service TrackerService {
+  rpc TraceEvidence   (TraceEvidenceRequest)    returns (TraceResultResponse);
+  rpc TracePublication(TracePublicationRequest) returns (TraceResultResponse);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Requests
+// ──────────────────────────────────────────────────────────────────────────────
+
+message TraceEvidenceRequest {
+  string report_id   = 1;
+  string evidence_id = 2;
+}
+
+message TracePublicationRequest {
+  string report_id      = 1;
+  string publication_id = 2;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Response
+// ──────────────────────────────────────────────────────────────────────────────
+
+// ProvenancePath와 TrackingDiagnostic은 중첩 그래프 구조이므로 JSON 직렬화로 전달한다.
+// 안정화 후 TrackingNode / TrackingLink message로 분리한다.
+message TraceResultResponse {
+  bytes paths_json       = 1; // JSON-serialized ProvenancePath[]
+  bytes diagnostics_json = 2; // JSON-serialized TrackingDiagnostic[]
+}

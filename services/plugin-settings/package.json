@@ -1,0 +1,37 @@
+{
+  "name": "@collab/service-plugin-settings",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./grpc": {
+      "import": "./dist/adapters/inbound/grpc/plugin-settings-grpc-adapter.js",
+      "types": "./dist/adapters/inbound/grpc/plugin-settings-grpc-adapter.d.ts"
+    },
+    "./grpc-client": {
+      "import": "./dist/client/plugin-settings-grpc-client.js",
+      "types": "./dist/client/plugin-settings-grpc-client.d.ts"
+    },
+    "./engine": {
+      "import": "./dist/engine.js",
+      "types": "./dist/engine.d.ts"
+    }
+  },
+  "peerDependencies": {
+    "@grpc/grpc-js": "^1.x",
+    "@grpc/proto-loader": "^0.7.x"
+  },
+  "peerDependenciesMeta": {
+    "@grpc/grpc-js": { "optional": true },
+    "@grpc/proto-loader": { "optional": true }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

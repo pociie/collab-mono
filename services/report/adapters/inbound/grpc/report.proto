@@ -1,0 +1,164 @@
+syntax = "proto3";
+
+package collab.report.v1;
+
+// ──────────────────────────────────────────────────────────────────────────────
+// ReportService — Write 커맨드 + 단일 Read
+// Report 도메인의 모든 변경은 이 서비스를 통한다 (CQRS Write-side)
+// Tracker 서비스는 이 서비스의 ReadReport를 통해 리포트를 읽는다
+// ──────────────────────────────────────────────────────────────────────────────
+
+service ReportService {
+  // ── Write commands ──────────────────────────────────────────────────────────
+  rpc Initialize             (InitializeReportRequest)          returns (ReportRecordResponse);
+  rpc CaptureOutline         (CaptureOutlineRequest)            returns (ReportRecordResponse);
+  rpc CaptureWorkflowSnapshot(CaptureWorkflowSnapshotRequest)   returns (ReportRecordResponse);
+  rpc SubmitWorkspaceResult  (SubmitWorkspaceResultRequest)     returns (ReportRecordResponse);
+  rpc OpenReviewSession      (OpenReviewSessionRequest)         returns (ReportRecordResponse);
+  rpc RecordFeedback         (RecordFeedbackRequest)            returns (ReportRecordResponse);
+  rpc ResolveFeedback        (ResolveFeedbackRequest)           returns (ReportRecordResponse);
+  rpc AcceptDecision         (AcceptDecisionRequest)            returns (ReportRecordResponse);
+  rpc AttachEvidence         (AttachEvidenceRequest)            returns (ReportRecordResponse);
+  rpc PreparePublication     (PreparePublicationRequest)        returns (ReportRecordResponse);
+  rpc CompletePublication    (CompletePublicationRequest)       returns (ReportRecordResponse);
+  // ── Read query ──────────────────────────────────────────────────────────────
+  rpc ReadReport             (ReadReportRequest)                returns (ReportRecordResponse);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// 공통
+// ──────────────────────────────────────────────────────────────────────────────
+
+message Actor {
+  string id   = 1;
+  string kind = 2; // "user" | "system" | "agent"
+}
+
+message Evidence {
+  string id                   = 1;
+  string kind                 = 2; // EvidenceKind
+  string label                = 3;
+  optional string goal_id     = 4;
+  optional string workflow_id = 5;
+  optional string step_id     = 6;
+  optional string adjustment_request_id = 7;
+  optional string ref         = 8;
+  optional string preview     = 9;
+  optional string before_ref  = 10;
+  optional string after_ref   = 11;
+}
+
+// 복잡한 중첩 타입(WorkSnapshot, ReviewSession 등)은 JSON 직렬화로 전달한다.
+// 이 필드들은 도메인 타입 변경 시 proto 재생성 없이 유연하게 처리할 수 있도록 한다.
+// 안정화 후 개별 message로 분리한다.
+message ReportRecordResponse {
+  bytes record_json = 1; // JSON-serialized ReportRecord
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Write Command Requests
+// ──────────────────────────────────────────────────────────────────────────────
+
+message InitializeReportRequest {
+  string report_id  = 1;
+  string mission_id = 2;
+  string title      = 3;
+  Actor  actor      = 4;
+}
+
+message ReportSection {
+  string id       = 1;
+  string goal_id  = 2;
+  string title    = 3;
+  string summary  = 4;
+  int32  order    = 5;
+  optional string workflow_id  = 6;
+  repeated string step_ids                  = 7;
+  repeated string adjustment_request_ids    = 8;
+  repeated string evidence_ids              = 9;
+}
+
+message CaptureOutlineRequest {
+  string                  report_id = 1;
+  repeated ReportSection  sections  = 2;
+  Actor                   actor     = 3;
+}
+
+message CaptureWorkflowSnapshotRequest {
+  string report_id      = 1;
+  bytes  snapshot_json  = 2; // JSON-serialized WorkSnapshot
+  Actor  actor          = 3;
+}
+
+message SubmitWorkspaceResultRequest {
+  string report_id = 1;
+  Actor  actor     = 2;
+}
+
+message OpenReviewSessionRequest {
+  string report_id  = 1;
+  string session_id = 2;
+  Actor  actor      = 3;
+}
+
+message RecordFeedbackRequest {
+  string          report_id              = 1;
+  string          session_id             = 2;
+  string          feedback_id            = 3;
+  string          section_id             = 4;
+  optional string goal_id                = 5;
+  optional string adjustment_request_id  = 6;
+  string          author_id              = 7;
+  optional string quote                  = 8;
+  string          body                   = 9;
+  Actor           actor                  = 10;
+}
+
+message ResolveFeedbackRequest {
+  string          report_id   = 1;
+  string          session_id  = 2;
+  string          feedback_id = 3;
+  optional string resolved_at = 4; // ISO-8601
+  Actor           actor       = 5;
+}
+
+message AcceptDecisionRequest {
+  string          report_id              = 1;
+  string          session_id             = 2;
+  string          decision_id            = 3;
+  string          section_id             = 4;
+  string          goal_id                = 5;
+  optional string adjustment_request_id  = 6;
+  repeated string selected_option_ids    = 7;
+  optional string rationale              = 8;
+  Actor           actor                  = 9;
+}
+
+message AttachEvidenceRequest {
+  string   report_id = 1;
+  Evidence evidence  = 2;
+  Actor    actor     = 3;
+}
+
+message PreparePublicationRequest {
+  string          report_id       = 1;
+  string          publication_id  = 2;
+  string          target          = 3; // PublicationTarget
+  repeated string evidence_ids    = 4;
+  Actor           actor           = 5;
+}
+
+message CompletePublicationRequest {
+  string          report_id       = 1;
+  string          publication_id  = 2;
+  optional string external_ref    = 3;
+  Actor           actor           = 4;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Read Query Request
+// ──────────────────────────────────────────────────────────────────────────────
+
+message ReadReportRequest {
+  string report_id = 1;
+}

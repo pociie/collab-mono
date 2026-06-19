@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package collab.plugin_settings.v1;
+
+// ──────────────────────────────────────────────────────────────────────────────
+// PluginSettingsService — 플러그인 설정 조회 + 데이터 변환 위임
+//
+// RSC 렌더링 도중 workspace.rsc / report.rsc 가 이 서비스를 호출해
+// (1) 사용자에게 활성화된 슬롯-플러그인 맵을 serviceId로 필터링해 받고
+// (2) 플러그인의 데이터 변환(transformOverview)을 서버 사이드에서 실행한다.
+//
+// React 컴포넌트(blockRenderers, wrapViewer)는 직렬화 불가이므로
+// RSC 프로세스 내부(WORKSPACE_PLUGIN_REGISTRY)에서 계속 실행된다.
+// ──────────────────────────────────────────────────────────────────────────────
+
+service PluginSettingsService {
+  // 사용자 + serviceId 로 필터링된 slotPluginMap 반환
+  rpc GetPluginSettings (GetPluginSettingsRequest)
+      returns (GetPluginSettingsResponse);
+
+  // 플러그인의 transformOverview를 gRPC로 위임 (데이터 플레인 분리)
+  // overview 는 JSON으로 직렬화해 bytes로 전달 (report.proto의 record_json 패턴과 동일)
+  rpc TransformDocumentOverview (TransformDocumentOverviewRequest)
+      returns (TransformDocumentOverviewResponse);
+
+  // 플러그인 카탈로그 전체 반환 (pluginId → serviceId, slotIds)
+  rpc GetPluginCatalog (GetPluginCatalogRequest)
+      returns (GetPluginCatalogResponse);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// GetPluginSettings
+// ──────────────────────────────────────────────────────────────────────────────
+
+message GetPluginSettingsRequest {
+  string user_id    = 1;
+  string service_id = 2; // 'workspace.rsc' | 'report.rsc'
+}
+
+message SlotEntry {
+  string            slot_id    = 1;
+  repeated string   plugin_ids = 2;
+}
+
+message GetPluginSettingsResponse {
+  string            user_id    = 1;
+  string            service_id = 2;
+  repeated SlotEntry slots     = 3;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// TransformDocumentOverview
+// ──────────────────────────────────────────────────────────────────────────────
+
+message TransformDocumentOverviewRequest {
+  string plugin_id     = 1;
+  string team_id       = 2;
+  bytes  overview_json = 3; // JSON-serialized WorkspaceDashboardOverviewView
+}
+
+message TransformDocumentOverviewResponse {
+  bytes overview_json = 1; // JSON-serialized WorkspaceDashboardOverviewView (변환 결과)
+  bool  changed       = 2; // 실제 변환 여부
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// GetPluginCatalog
+// ──────────────────────────────────────────────────────────────────────────────
+
+message GetPluginCatalogRequest {}
+
+message PluginCatalogEntry {
+  string          plugin_id  = 1;
+  string          service_id = 2;
+  repeated string slot_ids   = 3;
+}
+
+message GetPluginCatalogResponse {
+  repeated PluginCatalogEntry entries = 1;
+}
