@@ -1,0 +1,193 @@
+version: 1
+
+doc:
+  id: doc-api-gateway-v2
+  source: api-gateway-v2.md
+  title: API Gateway v2 설계 및 구현 계획
+  bodyFormat: markdown
+  syncedAt: "2026-05-25 09:00"
+
+missions:
+  - id: mission-gateway-design
+    title: API Gateway v2 아키텍처 설계
+    status: deployed
+    sourceAnchor: src-gateway-architecture
+    previous: []
+    goals:
+      - id: goal-gateway-arch-spec
+        title: Gateway 아키텍처 상세 설계
+        category: Spec
+        dod: "기술 스택 선정, 구성 요소 다이어그램, ADR 작성 완료."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-gateway-arch
+
+      - id: goal-gateway-adr
+        title: ADR 문서 작성
+        category: Spec
+        dod: "ADR-012, ADR-013, ADR-014 승인 완료."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-adr-writing
+
+  - id: mission-rate-limiting
+    title: 분산 Rate Limiting 구현
+    status: active
+    sourceAnchor: src-rate-limiting
+    previous: [mission-gateway-design]
+    goals:
+      - id: goal-rate-limit-impl
+        title: Sliding Window Rate Limiter 구현
+        category: Code
+        dod: "다중 인스턴스 환경에서 Rate Limit 정확도 99% 이상 달성."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-rate-limit-impl
+
+      - id: goal-rate-limit-test
+        title: Rate Limit 부하 테스트
+        category: Code
+        dod: "k6 스크립트로 1000 TPS 환경에서 Rate Limit 정확도 검증."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-rate-limit-test
+
+  - id: mission-circuit-breaker
+    title: Circuit Breaker 구현
+    status: active
+    sourceAnchor: src-circuit-breaker
+    previous: [mission-rate-limiting]
+    goals:
+      - id: goal-circuit-breaker-impl
+        title: Opossum Circuit Breaker 통합
+        category: Code
+        dod: "서비스별 Circuit Breaker 설정 및 알림 구현 완료."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-circuit-breaker
+
+  - id: mission-observability
+    title: 분산 추적 및 메트릭 구현
+    status: pending
+    sourceAnchor: src-observability
+    previous: [mission-circuit-breaker]
+    goals:
+      - id: goal-otel-setup
+        title: OpenTelemetry 설정
+        category: Code
+        dod: "모든 요청에 분산 추적 스팬이 생성되고 Jaeger에서 확인 가능."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-otel
+
+      - id: goal-metrics-dashboard
+        title: 메트릭 대시보드 구성
+        category: Code
+        dod: "Grafana 대시보드에서 TPS, 응답시간, 에러율, CB 상태 실시간 확인 가능."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-dashboard
+
+workflows:
+  - id: workflow-gateway-arch
+    goalId: goal-gateway-arch-spec
+    missionId: mission-gateway-design
+    status: done
+    primaryAgent: arch
+    steps:
+      - id: step-component-design
+        agent: arch
+        status: done
+      - id: step-tech-selection
+        agent: arch
+        status: done
+      - id: step-arch-review
+        agent: review
+        status: done
+
+  - id: workflow-adr-writing
+    goalId: goal-gateway-adr
+    missionId: mission-gateway-design
+    status: done
+    primaryAgent: spec
+    steps:
+      - id: step-adr-012
+        agent: spec
+        status: done
+      - id: step-adr-013
+        agent: spec
+        status: done
+      - id: step-adr-014
+        agent: spec
+        status: done
+
+  - id: workflow-rate-limit-impl
+    goalId: goal-rate-limit-impl
+    missionId: mission-rate-limiting
+    status: active
+    primaryAgent: code
+    steps:
+      - id: step-sliding-window
+        agent: code
+        status: done
+      - id: step-redis-pipeline
+        agent: code
+        status: active
+      - id: step-code-review
+        agent: review
+        status: pending
+
+  - id: workflow-rate-limit-test
+    goalId: goal-rate-limit-test
+    missionId: mission-rate-limiting
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-k6-script
+        agent: code
+        status: pending
+      - id: step-load-test-run
+        agent: code
+        status: pending
+
+  - id: workflow-circuit-breaker
+    goalId: goal-circuit-breaker-impl
+    missionId: mission-circuit-breaker
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-opossum-setup
+        agent: code
+        status: pending
+      - id: step-fallback-impl
+        agent: code
+        status: pending
+      - id: step-alert-impl
+        agent: code
+        status: pending
+
+  - id: workflow-otel
+    goalId: goal-otel-setup
+    missionId: mission-observability
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-sdk-init
+        agent: code
+        status: pending
+      - id: step-custom-spans
+        agent: code
+        status: pending
+
+  - id: workflow-dashboard
+    goalId: goal-metrics-dashboard
+    missionId: mission-observability
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-metrics-def
+        agent: code
+        status: pending
+      - id: step-grafana-setup
+        agent: code
+        status: pending

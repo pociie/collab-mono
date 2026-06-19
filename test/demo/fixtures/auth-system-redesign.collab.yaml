@@ -1,0 +1,244 @@
+version: 1
+
+doc:
+  id: doc-auth-redesign
+  source: auth-system-redesign.md
+  title: 인증 시스템 재설계 — OAuth 2.0 + MFA
+  bodyFormat: markdown
+  syncedAt: "2026-06-01 10:00"
+
+missions:
+  - id: mission-auth-security-fix
+    title: 기존 인증 취약점 해결
+    status: deployed
+    sourceAnchor: src-security-issues
+    previous: []
+    goals:
+      - id: goal-vuln-analysis
+        title: 보안 취약점 분석 및 우선순위 결정
+        category: Spec
+        dod: "AUTH-001~AUTH-008 취약점을 분류하고 패치 순서를 확정한다."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-vuln-analysis
+
+      - id: goal-brute-force-fix
+        title: 브루트포스 방어 구현
+        category: Code
+        dod: "10회 실패 후 계정 잠금, Rate Limiting 미들웨어 구현 완료."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-brute-force
+
+  - id: mission-oauth-upgrade
+    title: OAuth 2.0 PKCE 업그레이드
+    status: active
+    sourceAnchor: src-oauth-integration
+    previous: [mission-auth-security-fix]
+    goals:
+      - id: goal-pkce-design
+        title: PKCE 플로우 설계
+        category: Spec
+        dod: "State 파라미터, PKCE, 계정 연결 로직을 확정한다."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-pkce-design
+
+      - id: goal-oauth-implementation
+        title: OAuth PKCE 구현
+        category: Code
+        dod: "Google + GitHub PKCE 플로우 E2E 테스트 통과."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-oauth-impl
+
+  - id: mission-mfa-rollout
+    title: MFA 도입 및 롤아웃
+    status: active
+    sourceAnchor: src-mfa-implementation
+    previous: [mission-oauth-upgrade]
+    goals:
+      - id: goal-totp-impl
+        title: TOTP 구현
+        category: Code
+        dod: "TOTP 등록/검증/백업 코드 기능 구현 및 테스트."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-totp
+
+      - id: goal-webauthn-impl
+        title: WebAuthn (Passkey) 구현
+        category: Code
+        dod: "등록/인증 플로우 구현, Chrome + Safari 호환성 확인."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-webauthn
+
+      - id: goal-mfa-ux
+        title: MFA 설정 UX 설계
+        category: Design
+        dod: "등록 플로우, 백업 코드 화면, 관리 화면 설계 완료."
+        order: 3
+        agentWorkflow:
+          workflowId: workflow-mfa-ux
+
+  - id: mission-session-management
+    title: 세션 관리 고도화
+    status: pending
+    sourceAnchor: src-session-management
+    previous: [mission-mfa-rollout]
+    goals:
+      - id: goal-refresh-token-rotation
+        title: Refresh Token Rotation 구현
+        category: Code
+        dod: "토큰 재사용 감지 및 Family 무효화 시나리오 테스트 통과."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-refresh-rotation
+
+      - id: goal-session-ui
+        title: 세션 관리 UI 구현
+        category: Code
+        dod: "활성 세션 목록 조회 및 개별 세션 종료 기능 구현."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-session-ui
+
+workflows:
+  - id: workflow-vuln-analysis
+    goalId: goal-vuln-analysis
+    missionId: mission-auth-security-fix
+    status: done
+    primaryAgent: spec
+    steps:
+      - id: step-audit-review
+        agent: spec
+        status: done
+      - id: step-cvss-scoring
+        agent: spec
+        status: done
+      - id: step-priority-decision
+        agent: spec
+        status: done
+
+  - id: workflow-brute-force
+    goalId: goal-brute-force-fix
+    missionId: mission-auth-security-fix
+    status: done
+    primaryAgent: code
+    steps:
+      - id: step-rate-limit-impl
+        agent: code
+        status: done
+      - id: step-lockout-impl
+        agent: code
+        status: done
+      - id: step-security-test
+        agent: review
+        status: done
+
+  - id: workflow-pkce-design
+    goalId: goal-pkce-design
+    missionId: mission-oauth-upgrade
+    status: done
+    primaryAgent: arch
+    steps:
+      - id: step-flow-design
+        agent: arch
+        status: done
+      - id: step-state-spec
+        agent: spec
+        status: done
+
+  - id: workflow-oauth-impl
+    goalId: goal-oauth-implementation
+    missionId: mission-oauth-upgrade
+    status: active
+    primaryAgent: code
+    steps:
+      - id: step-google-pkce
+        agent: code
+        status: done
+      - id: step-github-pkce
+        agent: code
+        status: active
+      - id: step-e2e-test
+        agent: code
+        status: pending
+
+  - id: workflow-totp
+    goalId: goal-totp-impl
+    missionId: mission-mfa-rollout
+    status: active
+    primaryAgent: code
+    steps:
+      - id: step-totp-setup
+        agent: code
+        status: done
+      - id: step-backup-codes
+        agent: code
+        status: active
+      - id: step-totp-test
+        agent: code
+        status: pending
+
+  - id: workflow-webauthn
+    goalId: goal-webauthn-impl
+    missionId: mission-mfa-rollout
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-webauthn-server
+        agent: code
+        status: pending
+      - id: step-webauthn-client
+        agent: code
+        status: pending
+      - id: step-browser-compat
+        agent: code
+        status: pending
+
+  - id: workflow-mfa-ux
+    goalId: goal-mfa-ux
+    missionId: mission-mfa-rollout
+    status: pending
+    primaryAgent: spec
+    steps:
+      - id: step-wireframe
+        agent: spec
+        status: pending
+      - id: step-copy
+        agent: spec
+        status: pending
+      - id: step-design-review
+        agent: review
+        status: pending
+
+  - id: workflow-refresh-rotation
+    goalId: goal-refresh-token-rotation
+    missionId: mission-session-management
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-rotation-impl
+        agent: code
+        status: pending
+      - id: step-reuse-detection
+        agent: code
+        status: pending
+      - id: step-security-test
+        agent: review
+        status: pending
+
+  - id: workflow-session-ui
+    goalId: goal-session-ui
+    missionId: mission-session-management
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-session-list-api
+        agent: code
+        status: pending
+      - id: step-session-ui-impl
+        agent: code
+        status: pending

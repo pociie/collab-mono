@@ -1,0 +1,211 @@
+version: 1
+
+doc:
+  id: doc-security-audit
+  source: security-audit-response.md
+  title: 보안 감사 대응 계획 — 2026 Q2
+  bodyFormat: markdown
+  syncedAt: "2026-05-20 09:00"
+
+missions:
+  - id: mission-critical-patches
+    title: Critical 취약점 긴급 패치
+    status: deployed
+    sourceAnchor: src-audit-findings
+    previous: []
+    goals:
+      - id: goal-sqli-patch
+        title: SQL Injection 패치 (CVE-2026-P001)
+        category: Code
+        dod: "Admin Panel 3개 엔드포인트 파라미터화된 쿼리로 변경, 회귀 테스트 통과."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-sqli-patch
+
+      - id: goal-idor-patch
+        title: IDOR 취약점 패치 (CVE-2026-P002)
+        category: Code
+        dod: "모든 사용자 관련 API에 권한 검사 추가, 보안 테스트 통과."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-idor-patch
+
+  - id: mission-high-vulnerabilities
+    title: High 취약점 대응
+    status: active
+    sourceAnchor: src-high-vulnerabilities
+    previous: [mission-critical-patches]
+    goals:
+      - id: goal-xss-fix
+        title: XSS 취약점 수정
+        category: Code
+        dod: "DOMPurify 적용 완료, OWASP XSS 테스트 통과."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-xss-fix
+
+      - id: goal-dep-update
+        title: 취약 의존성 업데이트
+        category: Code
+        dod: "High 이상 취약점 의존성 전체 업데이트, 회귀 테스트 통과."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-dep-update
+
+  - id: mission-security-hardening
+    title: 보안 강화 조치 적용
+    status: pending
+    sourceAnchor: src-security-hardening
+    previous: [mission-high-vulnerabilities]
+    goals:
+      - id: goal-security-headers
+        title: 보안 헤더 강화
+        category: Code
+        dod: "CSP, HSTS, X-Frame-Options 설정 완료, securityheaders.com B+ 이상."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-security-headers
+
+      - id: goal-input-validation
+        title: 입력 검증 강화
+        category: Code
+        dod: "모든 API 엔드포인트에 Zod 스키마 적용 완료."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-input-validation
+
+      - id: goal-security-logging
+        title: 보안 감사 로그 구현
+        category: Code
+        dod: "모든 인증 이벤트 구조화 로깅, 의심 활동 자동 알림 구현."
+        order: 3
+        agentWorkflow:
+          workflowId: workflow-security-logging
+
+  - id: mission-security-automation
+    title: 보안 자동화 체계 구축
+    status: pending
+    sourceAnchor: src-security-process
+    previous: [mission-security-hardening]
+    goals:
+      - id: goal-ci-security-scan
+        title: CI/CD 보안 스캔 자동화
+        category: Code
+        dod: "CodeQL, Snyk, Gitleaks CI 파이프라인 구성 완료."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-ci-security
+
+workflows:
+  - id: workflow-sqli-patch
+    goalId: goal-sqli-patch
+    missionId: mission-critical-patches
+    status: done
+    primaryAgent: code
+    steps:
+      - id: step-identify-endpoints
+        agent: code
+        status: done
+      - id: step-parameterize-queries
+        agent: code
+        status: done
+      - id: step-security-test
+        agent: review
+        status: done
+
+  - id: workflow-idor-patch
+    goalId: goal-idor-patch
+    missionId: mission-critical-patches
+    status: done
+    primaryAgent: code
+    steps:
+      - id: step-auth-middleware
+        agent: code
+        status: done
+      - id: step-permission-test
+        agent: review
+        status: done
+
+  - id: workflow-xss-fix
+    goalId: goal-xss-fix
+    missionId: mission-high-vulnerabilities
+    status: active
+    primaryAgent: code
+    steps:
+      - id: step-dompurify-integration
+        agent: code
+        status: done
+      - id: step-xss-test
+        agent: review
+        status: active
+
+  - id: workflow-dep-update
+    goalId: goal-dep-update
+    missionId: mission-high-vulnerabilities
+    status: active
+    primaryAgent: code
+    steps:
+      - id: step-audit-scan
+        agent: code
+        status: done
+      - id: step-update-deps
+        agent: code
+        status: active
+      - id: step-regression-test
+        agent: code
+        status: pending
+
+  - id: workflow-security-headers
+    goalId: goal-security-headers
+    missionId: mission-security-hardening
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-helmet-config
+        agent: code
+        status: pending
+      - id: step-csp-test
+        agent: review
+        status: pending
+
+  - id: workflow-input-validation
+    goalId: goal-input-validation
+    missionId: mission-security-hardening
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-zod-schemas
+        agent: code
+        status: pending
+      - id: step-validation-test
+        agent: code
+        status: pending
+
+  - id: workflow-security-logging
+    goalId: goal-security-logging
+    missionId: mission-security-hardening
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-audit-logger
+        agent: code
+        status: pending
+      - id: step-alert-setup
+        agent: code
+        status: pending
+
+  - id: workflow-ci-security
+    goalId: goal-ci-security-scan
+    missionId: mission-security-automation
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-codeql-setup
+        agent: code
+        status: pending
+      - id: step-snyk-setup
+        agent: code
+        status: pending
+      - id: step-gitleaks-setup
+        agent: code
+        status: pending

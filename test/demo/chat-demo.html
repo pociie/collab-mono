@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Chat Module Demo</title>
+  <link rel="stylesheet" href="../../apps/web/workspace/Collab/tokens.css"/>
+  <link rel="stylesheet" href="../../apps/web/workspace/Collab/kit.css"/>
+  <link rel="stylesheet" href="../../features/chat/adapters/inbound/react/chat.css"/>
+  <style>
+    body { margin: 0; min-height: 100vh; background: var(--bg); font-family: Pretendard, Inter, system-ui, sans-serif; }
+    button { font-family: inherit; }
+    #root { min-height: 100vh; }
+
+    .demo-shell  { display: grid; min-height: 100vh; grid-template-rows: 48px minmax(0, 1fr); }
+    .demo-header {
+      display: flex; align-items: center; gap: 16px;
+      padding: 0 20px; border-bottom: 1px solid var(--border);
+      background: var(--bg-elev-1);
+    }
+    .demo-header__brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .demo-header__tag   { font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700;
+      background: var(--primary-soft); color: var(--primary-soft-fg); }
+    .demo-tabs  { display: flex; gap: 2px; margin-left: auto; }
+    .demo-tab {
+      height: 34px; padding: 0 14px; border-radius: 7px; border: none;
+      background: transparent; color: var(--fg-muted); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; transition: all 120ms;
+    }
+    .demo-tab:hover       { background: var(--bg-elev-2); color: var(--fg); }
+    .demo-tab--active     { background: var(--bg-elev-2); color: var(--fg); font-weight: 600; }
+    .demo-body {
+      display: grid; min-height: 0;
+      grid-template-columns: 230px minmax(0, 1fr) 260px;
+    }
+    .demo-sidebar {
+      min-height: 0; overflow-y: auto; padding: 14px;
+      background: var(--bg-elev-1); border-right: 1px solid var(--border);
+    }
+    .demo-main {
+      min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+      padding: 16px;
+    }
+    .demo-main__chat { flex: 1; min-height: 0; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; background: var(--bg-elev-1); }
+    .demo-inspector {
+      min-height: 0; overflow-y: auto; padding: 14px;
+      background: var(--bg-elev-1); border-left: 1px solid var(--border);
+    }
+
+    /* sidebar panels */
+    .demo-panel { margin-bottom: 12px; }
+    .demo-panel__title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--fg-subtle); margin-bottom: 7px;
+    }
+    .demo-panel__row  {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 0; border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .demo-panel__row:last-child { border-bottom: none; }
+    .demo-panel__key   { color: var(--fg-subtle); }
+    .demo-panel__value { color: var(--fg-muted); font-weight: 500; max-width: 120px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+    .demo-badge {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .demo-badge--open     { background: rgba(59,179,113,.12); color: var(--success); }
+    .demo-badge--blocked  { background: rgba(227,165,58,.12); color: var(--warn); }
+    .demo-badge--closed   { background: var(--bg-inset); color: var(--fg-subtle); }
+
+    /* inspector */
+    .demo-inspector__title { font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--fg-subtle); margin-bottom: 8px; }
+    .demo-json {
+      font-size: 10.5px; line-height: 1.6; color: var(--fg-muted);
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      white-space: pre-wrap; word-break: break-all;
+      background: var(--bg-inset); border: 1px solid var(--border);
+      border-radius: 7px; padding: 8px 10px; margin-bottom: 10px;
+    }
+    .demo-log-entry {
+      font-size: 10.5px; color: var(--fg-subtle); padding: 4px 0;
+      border-bottom: 1px solid var(--border); line-height: 1.5;
+    }
+    .demo-log-entry strong { color: var(--primary-soft-fg); }
+    .demo-log-title { font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--fg-subtle); margin: 10px 0 6px; }
+
+    /* action log button */
+    .demo-reset-btn {
+      width: 100%; height: 30px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-inset); color: var(--fg-muted); font-size: 11.5px;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .demo-reset-btn:hover { border-color: var(--primary); color: var(--primary-soft-fg); }
+
+    @media (max-width: 900px) {
+      .demo-body { grid-template-columns: minmax(0, 1fr); }
+      .demo-sidebar, .demo-inspector { display: none; }
+    }
+  </style>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"/>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- 1. Design system primitives (Icon, AgentAvatar, AGENTS, etc.) -->
+<script type="text/babel" src="../../apps/web/workspace/Collab/ds-primitives.jsx"></script>
+
+<!-- 2. Missing shared chat primitives: ChatMessage, ThreadCard, SendIcon -->
+<script type="text/babel">
+/* global React */
+const SendIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="22" y1="2" x2="11" y2="13"/>
+    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+  </svg>
+);
+
+const ChatMessage = ({ message, onComment }) => {
+  const isMine = message.mine || message.kind === 'instruction';
+  const isSystem = message.kind === 'notice';
+  const initials = (message.authorId || 'AI').slice(0, 2).toUpperCase();
+  const avatarBg = isMine ? '#6671C7' : '#3B6FA8';
+
+  if (isSystem) return (
+    <div className="chat-msg chat-msg--system" style={{ marginBottom: 8 }}>
+      <div className="chat-msg__bubble chat-msg__bubble--system">{message.content}</div>
+    </div>
+  );
+
+  if (message.kind === 'thinking') return (
+    <div className="chat-msg" style={{ marginBottom: 8 }}>
+      <div className="chat-msg__avatar" style={{ background: '#3B6FA8' }}>AI</div>
+      <div className="chat-msg__body">
+        <div className="chat-msg__bubble">
+          <div className="chat-msg__thinking">
+            {[0,1,2].map(i => <div key={i} className="chat-msg__dot" style={{ animationDelay: `${i*0.2}s` }}/>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className={`chat-msg ${isMine ? 'chat-msg--mine' : ''}`} style={{ marginBottom: 8 }}>
+      {!isMine && (
+        <div className="chat-msg__avatar" style={{ background: avatarBg }}>{initials}</div>
+      )}
+      <div className="chat-msg__body">
+        {message.exchangeId && !isMine && (
+          <span className="chat-msg__exchange-link">↳ {message.exchangeId.slice(0,6)}</span>
+        )}
+        <div className={`chat-msg__bubble ${isMine ? 'chat-msg__bubble--mine' : ''}`}>
+          {message.content}
+        </div>
+        <div className="chat-msg__meta" style={{ textAlign: isMine ? 'right' : 'left' }}>
+          {message.authorId || 'AI'} · {new Date(message.postedAt || Date.now()).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
+          {!isMine && onComment && (
+            <button onClick={() => onComment(message)} style={{
+              marginLeft: 6, fontSize: 9.5, color: 'var(--fg-subtle)', background: 'none',
+              border: 'none', cursor: 'pointer', padding: '0 3px',
+            }}>💬</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ThreadCard = ({ thread, onReply, onClose }) => {
+  const [draft, setDraft] = React.useState('');
+  const send = () => { if (!draft.trim()) return; onReply?.(draft.trim()); setDraft(''); };
+  const anchorLabel = thread.anchor
+    ? `"${(thread.anchor.excerpt || '').slice(0, 40)}${(thread.anchor.excerpt || '').length > 40 ? '...' : ''}"`
+    : '';
+
+  return (
+    <div className="chat-thread" style={{ marginBottom: 12 }}>
+      <div className="chat-thread__anchor">
+        <span className="chat-thread__anchor-badge">{thread.anchor?.target ?? 'ref'}</span>
+        <span>{anchorLabel}</span>
+        {!thread.resolved && (
+          <button onClick={onClose} style={{
+            marginLeft: 'auto', fontSize: 10, color: 'var(--fg-subtle)', background: 'none',
+            border: 'none', cursor: 'pointer', padding: '0 4px',
+          }}>해결</button>
+        )}
+      </div>
+      <div className="chat-thread__replies">
+        {(thread.replies || []).map(r => (
+          <div key={r.id} className="chat-thread__reply">
+            <div style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
+              background: '#8E7BE8', display: 'flex', alignItems: 'center',
+              justifyContent: 'center', fontSize: 9, fontWeight: 700, color: '#fff' }}>
+              {(r.authorId || '?').slice(0,2).toUpperCase()}
+            </div>
+            <div>
+              <div style={{ fontSize: 10.5, color: 'var(--fg-subtle)', marginBottom: 2 }}>{r.authorId}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--fg)', lineHeight: 1.55 }}>{r.content}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      {thread.resolved ? (
+        <div className="chat-thread__resolved">✓ 해결됨</div>
+      ) : (
+        <div className="chat-thread__input">
+          <textarea
+            className="chat-channel__textarea" rows={1} value={draft}
+            onChange={e => setDraft(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+            placeholder="댓글 달기..."
+            style={{ fontSize: 12 }}
+          />
+          <button className="chat-channel__send-btn" onClick={send} disabled={!draft.trim()}
+            style={{ width: 30, height: 30 }}>
+            <SendIcon />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+window.ChatMessage = ChatMessage;
+window.ThreadCard = ThreadCard;
+window.SendIcon = SendIcon;
+</script>
+
+<!-- 3. Chat components -->
+<script type="text/babel" src="../../features/chat/adapters/inbound/react/realtime/realtime-chat.jsx"></script>
+<script type="text/babel" src="../../features/chat/adapters/inbound/react/sequential/sequential-chat.jsx"></script>
+<script type="text/babel" src="../../features/chat/adapters/inbound/react/concurrent/coordination-cards.jsx"></script>
+<script type="text/babel" src="../../features/chat/adapters/inbound/react/concurrent/concurrent-chat.jsx"></script>
+<script type="text/babel" src="../../features/chat/adapters/inbound/react/comment/comment-thread.jsx"></script>
+
+<!-- 4. Demo App -->
+<script type="text/babel">
+/* global React, Icon, RealtimeChat, SequentialChat, ConcurrentChat, CommentThread, CoordinationCard */
+const { useState, useRef, useEffect, useCallback } = React;
+
+// ─── ID generator ─────────────────────────────────────────────────────────────
+let _seq = 0;
+const uid = (p = 'id') => `${p}-${++_seq}`;
+const now = () => new Date();
+
+// ─── Initial fixtures ─────────────────────────────────────────────────────────
+
+const REALTIME_SEED_MESSAGES = [
+  { id: 'rt-m1', kind: 'chat', authorId: 'user-1', mine: true,  content: '안녕하세요! 오늘 회의 자료 공유 부탁드려요.', postedAt: new Date(Date.now() - 9e5) },
+  { id: 'rt-m2', kind: 'chat', authorId: 'user-2', mine: false, content: '네, 바로 올릴게요. 잠깐만요.', postedAt: new Date(Date.now() - 7e5) },
+  { id: 'rt-m3', kind: 'chat', authorId: 'user-2', mine: false, content: '파일 공유 완료했어요 👍', postedAt: new Date(Date.now() - 5e5) },
+  { id: 'rt-m4', kind: 'chat', authorId: 'user-1', mine: true,  content: '감사해요! 확인해볼게요.', postedAt: new Date(Date.now() - 3e5) },
+];
+
+const mkThread = (id, excerpt, replies = []) => ({
+  id, status: 'open', resolved: false,
+  anchor: { target: 'chat-message', targetId: 'rt-m2', excerpt, capturedAt: now() },
+  replies,
+});
+
+const COMMENT_SEED_THREADS = [
+  mkThread('th-1', '파일 공유 완료했어요', [
+    { id: 'r1', authorId: 'user-1', content: '어떤 형식으로 공유하셨나요?', postedAt: now() },
+    { id: 'r2', authorId: 'user-2', content: 'PDF + Figma 링크 모두 보냈어요.', postedAt: now() },
+  ]),
+];
+
+const SEQ_REPLIES = [
+  '물론이죠! 다음과 같이 정리했습니다:\n1. 결제 타임아웃 → retryable\n2. 카드 번호 오류 → change_payment\n3. 한도 초과 → contact_support',
+  '분석 완료했습니다. 핵심 문제는 외부 PG 응답 코드가 내부 코드와 1:1로 매핑되지 않는 점입니다.',
+  '테스트 케이스 초안을 작성했습니다. 총 12개의 시나리오를 커버합니다.',
+  '코드 리뷰 완료. 주요 피드백: 에러 핸들링 미흡, 타입 안전성 개선 필요.',
+  '요청하신 내용을 검토했습니다. 추가 질문 있으시면 말씀해 주세요!',
+];
+let _replyIdx = 0;
+
+// ─── Concurrent initial state ─────────────────────────────────────────────────
+
+const mkPlanExecution = (id, channelId) => ({
+  id, kind: 'plan', channelId, status: 'conducting',
+  title: 'PRD 작성 계획', description: '사용자 요구사항 분석 → 명세 작성 → 리뷰',
+  progress: { concluded: 1, total: 3 },
+  steps: [
+    { id: `${id}-s1`, agent: 'spec', label: '요구사항 분석', status: 'concluded' },
+    { id: `${id}-s2`, agent: 'design', label: '와이어프레임 초안', status: 'conducting' },
+    { id: `${id}-s3`, agent: 'doc', label: '명세 문서 작성', status: 'pending' },
+  ],
+  riskNote: null,
+});
+
+const mkConcurrentSeed = () => {
+  const chId = 'ch-child-seed';
+  const exId = 'exec-seed';
+  const exch = {
+    id: 'exch-seed', channelId: chId, status: 'awaiting',
+    instruction: { id: 'instr-seed', content: 'PRD 초안 작성해줘', authorId: 'user-1', sentAt: now(), context: {} },
+    reply: null,
+  };
+  return {
+    childChannels: [{
+      id: chId, mode: 'concurrent', policy: 'fork', status: 'open',
+      parentChannelId: 'ch-parent', purpose: null,
+    }],
+    childConversations: {
+      [chId]: {
+        channelId: chId, messages: [
+          { id: uid('m'), kind: 'instruction', content: 'PRD 초안 작성해줘', authorId: 'user-1', postedAt: now() },
+          { id: uid('m'), kind: 'notice', content: '계획 수립 중...', authorId: 'system', postedAt: now() },
+        ],
+        exchanges: [exch],
+      },
+    },
+    childExecutions: { [chId]: [mkPlanExecution(exId, chId)] },
+    adjustments: {},
+  };
+};
+
+// ─── Demo state per mode ──────────────────────────────────────────────────────
+
+const useRealtimeState = () => {
+  const [conv, setConv] = useState({ channelId: 'ch-rt', messages: REALTIME_SEED_MESSAGES, exchanges: [] });
+  const [threads, setThreads] = useState(COMMENT_SEED_THREADS);
+  const channel = { id: 'ch-rt', mode: 'realtime', policy: 'none', status: 'open', purpose: '팀 채팅' };
+
+  const handleAction = useCallback((action) => {
+    if (action.type === 'publish_message') {
+      const msg = {
+        id: uid('rt-m'), kind: 'chat', authorId: 'user-1', mine: true,
+        content: action.content || '', postedAt: now(),
+      };
+      setConv(c => ({ ...c, messages: [...c.messages, msg] }));
+    }
+    if (action.type === 'close_discussion') {
+      setThreads(ts => ts.map(t =>
+        t.anchor.targetId === action.anchorTargetId ? { ...t, resolved: true } : t
+      ));
+    }
+  }, []);
+
+  return { channel, conv, threads, handleAction };
+};
+
+const useSequentialState = () => {
+  const [channel, setChannel] = useState({ id: 'ch-seq', mode: 'sequential', policy: 'block', status: 'open', purpose: 'AI 코드 리뷰' });
+  const [conv, setConv] = useState({ channelId: 'ch-seq', messages: [], exchanges: [] });
+  const [executions, setExecutions] = useState([]);
+  const timersRef = useRef([]);
+
+  const clearTimers = () => { timersRef.current.forEach(clearTimeout); timersRef.current = []; };
+
+  const handleAction = useCallback((action) => {
+    if (action.type === 'receive_instruction') {
+      const exId = uid('exec');
+      const msgInstrId = uid('m');
+      const msgThinkId = uid('m');
+      const exchId = uid('exch');
+
+      const instrMsg = { id: msgInstrId, kind: 'instruction', content: action.content, authorId: 'user-1', postedAt: now() };
+      const thinkMsg = { id: msgThinkId, kind: 'thinking', content: '', authorId: 'system', postedAt: now() };
+      const exchange = { id: exchId, channelId: 'ch-seq', status: 'awaiting',
+        instruction: { id: uid('instr'), content: action.content, authorId: 'user-1', sentAt: now(), context: {} } };
+      const exec = { id: exId, kind: 'single', channelId: 'ch-seq', exchangeId: exchId, status: 'conducting' };
+
+      setConv(c => ({ ...c, messages: [...c.messages, instrMsg, thinkMsg], exchanges: [...c.exchanges, exchange] }));
+      setChannel(ch => ({ ...ch, status: 'blocked' }));
+      setExecutions(es => [...es.filter(e => e.status !== 'pending' && e.status !== 'conducting'), exec]);
+
+      const replyContent = SEQ_REPLIES[_replyIdx++ % SEQ_REPLIES.length];
+      const t = setTimeout(() => {
+        const replyMsg = { id: uid('m'), kind: 'reply', content: replyContent, authorId: 'system', postedAt: now() };
+        setConv(c => ({
+          ...c,
+          messages: c.messages.filter(m => m.id !== msgThinkId).concat(replyMsg),
+          exchanges: c.exchanges.map(e => e.id === exchId ? { ...e, status: 'completed', reply: { content: replyContent, executionId: exId, receivedAt: now() } } : e),
+        }));
+        setChannel(ch => ({ ...ch, status: 'open' }));
+        setExecutions(es => es.map(e => e.id === exId ? { ...e, status: 'concluded' } : e));
+      }, 1800);
+      timersRef.current.push(t);
+    }
+
+    if (action.type === 'halt_execution') {
+      clearTimers();
+      const exec = executions.find(e => e.id === action.executionId || (e.status === 'pending' || e.status === 'conducting'));
+      if (!exec) return;
+      const noticeMsg = { id: uid('m'), kind: 'notice', content: '실행이 중단되었습니다.', authorId: 'system', postedAt: now() };
+      setConv(c => ({
+        ...c,
+        messages: c.messages.filter(m => m.kind !== 'thinking').concat(noticeMsg),
+        exchanges: c.exchanges.map(e => e.id === exec.exchangeId ? { ...e, status: 'cancelled' } : e),
+      }));
+      setChannel(ch => ({ ...ch, status: 'open' }));
+      setExecutions(es => es.map(e => e.id === exec.id ? { ...e, status: 'halted' } : e));
+    }
+  }, [executions]);
+
+  const reset = () => {
+    clearTimers();
+    setChannel({ id: 'ch-seq', mode: 'sequential', policy: 'block', status: 'open', purpose: 'AI 코드 리뷰' });
+    setConv({ channelId: 'ch-seq', messages: [], exchanges: [] });
+    setExecutions([]);
+  };
+
+  return { channel, conv, executions, handleAction, reset };
+};
+
+const useConcurrentState = () => {
+  const [parentChannel] = useState({ id: 'ch-parent', mode: 'concurrent', policy: 'fork', status: 'open', purpose: '멀티 에이전트 오케스트레이터' });
+  const seed = mkConcurrentSeed();
+  const [childChannels, setChildChannels] = useState(seed.childChannels);
+  const [childConversations, setChildConversations] = useState(seed.childConversations);
+  const [childExecutions, setChildExecutions] = useState(seed.childExecutions);
+  const [adjustments, setAdjustments] = useState(seed.adjustments);
+  const timersRef = useRef([]);
+
+  const handleAction = useCallback((action) => {
+    if (action.type === 'receive_instruction') {
+      const chId = uid('ch-child');
+      const exId = uid('exec');
+      const exchId = uid('exch');
+
+      const newChannel = {
+        id: chId, mode: 'concurrent', policy: 'fork', status: 'open',
+        parentChannelId: 'ch-parent', purpose: null,
+      };
+      const instrMsg = { id: uid('m'), kind: 'instruction', content: action.content, authorId: 'user-1', postedAt: now() };
+      const noticeMsg = { id: uid('m'), kind: 'notice', content: '계획 수립 중...', authorId: 'system', postedAt: now() };
+      const exchange = {
+        id: exchId, channelId: chId, status: 'awaiting',
+        instruction: { id: uid('instr'), content: action.content, authorId: 'user-1', sentAt: now(), context: {} },
+      };
+      const planExec = {
+        id: exId, kind: 'plan', channelId: chId, status: 'awaiting-approval',
+        title: '작업 계획 초안', description: '에이전트 작업 순서 결정',
+        progress: { concluded: 0, total: 3 },
+        steps: [
+          { id: `${exId}-s1`, agent: 'spec',   label: '요구사항 분석', status: 'pending' },
+          { id: `${exId}-s2`, agent: 'code',   label: '구현 작업',     status: 'pending' },
+          { id: `${exId}-s3`, agent: 'qa',     label: '품질 검증',     status: 'pending' },
+        ],
+        riskNote: null,
+      };
+
+      setChildChannels(cs => [...cs, newChannel]);
+      setChildConversations(m => ({ ...m, [chId]: { channelId: chId, messages: [instrMsg, noticeMsg], exchanges: [exchange] } }));
+      setChildExecutions(m => ({ ...m, [chId]: [planExec] }));
+
+      // After 2s: approve plan → conducting → step 2 needs adjustment
+      const t1 = setTimeout(() => {
+        const adjId = uid('adj');
+        const coordAdj = {
+          id: adjId, stepId: `${exId}-s2`, channelId: chId,
+          kind: 'single_select',
+          question: '구현 방식을 선택해 주세요.',
+          options: [
+            { id: 'opt-a', label: 'A. 점진적 마이그레이션', description: '기존 코드를 유지하면서 단계적으로 교체합니다.' },
+            { id: 'opt-b', label: 'B. 전체 재작성', description: '새 아키텍처로 처음부터 작성합니다.' },
+          ],
+          blocking: true,
+          authorId: 'user-1',
+        };
+        setChildExecutions(m => ({
+          ...m,
+          [chId]: [{
+            ...planExec,
+            status: 'awaiting-approval',
+            progress: { concluded: 1, total: 3 },
+            steps: [
+              { id: `${exId}-s1`, agent: 'spec', label: '요구사항 분석', status: 'concluded' },
+              { id: `${exId}-s2`, agent: 'code', label: '구현 작업', status: 'awaiting-approval' },
+              { id: `${exId}-s3`, agent: 'qa',   label: '품질 검증', status: 'pending' },
+            ],
+          }],
+        }));
+        setAdjustments(m => ({ ...m, [chId]: [coordAdj] }));
+        setChildConversations(m => {
+          const c = m[chId];
+          const noticeCoord = { id: uid('m'), kind: 'notice', content: '조정 요청이 도착했습니다.', authorId: 'system', postedAt: now() };
+          return { ...m, [chId]: { ...c, messages: [...c.messages, noticeCoord] } };
+        });
+      }, 2000);
+      timersRef.current.push(t1);
+    }
+
+    if (action.type === 'confirm_execution_plan') {
+      const exId = action.executionId;
+      setChildExecutions(m => {
+        const updated = {};
+        for (const [chId, execs] of Object.entries(m)) {
+          updated[chId] = execs.map(e => e.id === exId
+            ? { ...e, status: 'conducting',
+                steps: e.steps.map((s, i) => i === 0 ? { ...s, status: 'conducting' } : s) }
+            : e);
+        }
+        return updated;
+      });
+    }
+
+    if (action.type === 'submit_adjustment') {
+      const { adjustmentId, executionId } = action;
+      // Clear adjustment, advance execution
+      setAdjustments(m => {
+        const updated = {};
+        for (const [chId, adjs] of Object.entries(m)) {
+          updated[chId] = adjs.filter(a => a.id !== adjustmentId);
+        }
+        return updated;
+      });
+      setChildExecutions(m => {
+        const updated = {};
+        for (const [chId, execs] of Object.entries(m)) {
+          updated[chId] = execs.map(e => e.id === executionId ? {
+            ...e, status: 'conducting',
+            progress: { concluded: 1, total: 3 },
+            steps: e.steps.map(s =>
+              s.status === 'awaiting-approval' ? { ...s, status: 'conducting' }
+              : s
+            ),
+          } : e);
+        }
+        return updated;
+      });
+      const t2 = setTimeout(() => {
+        setChildExecutions(m => {
+          const updated = {};
+          for (const [chId, execs] of Object.entries(m)) {
+            updated[chId] = execs.map(e => e.id === executionId ? {
+              ...e, status: 'concluded',
+              progress: { concluded: 3, total: 3 },
+              steps: e.steps.map(s => ({ ...s, status: 'concluded' })),
+            } : e);
+          }
+          return updated;
+        });
+      }, 1500);
+      timersRef.current.push(t2);
+    }
+  }, []);
+
+  const reset = () => {
+    timersRef.current.forEach(clearTimeout); timersRef.current = [];
+    const s = mkConcurrentSeed();
+    setChildChannels(s.childChannels);
+    setChildConversations(s.childConversations);
+    setChildExecutions(s.childExecutions);
+    setAdjustments(s.adjustments);
+  };
+
+  return { parentChannel, childChannels, childConversations, childExecutions, adjustments, handleAction, reset };
+};
+
+// ─── Sidebar channel info ─────────────────────────────────────────────────────
+
+const ChannelInfo = ({ channel, executionCount, messageCount }) => {
+  const statusClass = `demo-badge demo-badge--${channel.status}`;
+  const modeColor = {
+    realtime: '#8E7BE8', comment: '#3B9AE1', sequential: '#C77700', concurrent: '#1F9D55',
+  }[channel.mode] || 'var(--fg-subtle)';
+
+  return (
+    <div className="demo-panel">
+      <div className="demo-panel__title">채널 상태</div>
+      {[
+        ['ID', channel.id],
+        ['모드', <span style={{ color: modeColor, fontWeight: 600 }}>{channel.mode}</span>],
+        ['정책', channel.policy],
+        ['상태', <span className={statusClass}>{channel.status}</span>],
+        ...(channel.purpose ? [['용도', channel.purpose]] : []),
+        ['메시지', messageCount ?? 0],
+        ...(executionCount !== undefined ? [['실행', executionCount]] : []),
+      ].map(([k, v]) => (
+        <div key={k} className="demo-panel__row">
+          <span className="demo-panel__key">{k}</span>
+          <span className="demo-panel__value">{v}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// ─── Action log ───────────────────────────────────────────────────────────────
+
+const useActionLog = () => {
+  const [log, setLog] = useState([]);
+  const record = useCallback((action) => {
+    setLog(l => [{ ...action, _at: new Date().toLocaleTimeString('ko-KR') }, ...l].slice(0, 20));
+  }, []);
+  return [log, record];
+};
+
+// ─── Mode demos ───────────────────────────────────────────────────────────────
+
+const RealtimeDemo = ({ logAction }) => {
+  const { channel, conv, threads, handleAction } = useRealtimeState();
+  const dispatch = (a) => { logAction(a); handleAction(a); };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 12 }}>
+      <div style={{ flex: '0 0 50%', minHeight: 0 }}>
+        <RealtimeChat channel={channel} conversation={conv} threads={[]} onAction={dispatch} />
+      </div>
+      <div style={{ flex: 1, minHeight: 0, border: '1px solid var(--border)',
+        borderRadius: 10, overflow: 'auto', padding: '10px 12px',
+        background: 'var(--bg-elev-1)' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fg-subtle)',
+          textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 8 }}>
+          코멘트 스레드
+        </div>
+        {threads.map(t => (
+          <ThreadCard key={t.id} thread={t}
+            onReply={(content) => dispatch({ type: 'reply_thread', threadId: t.id, content })}
+            onClose={() => dispatch({ type: 'close_discussion', channelId: channel.id, anchorTargetId: t.anchor?.targetId })}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const SequentialDemo = ({ logAction }) => {
+  const { channel, conv, executions, handleAction, reset } = useSequentialState();
+  const dispatch = (a) => { logAction(a); handleAction(a); };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <SequentialChat channel={channel} conversation={conv} executions={executions} onAction={dispatch} />
+    </div>
+  );
+};
+
+const ConcurrentDemo = ({ logAction }) => {
+  const { parentChannel, childChannels, childConversations, childExecutions, adjustments, handleAction, reset } = useConcurrentState();
+  const dispatch = (a) => { logAction(a); handleAction(a); };
+  return (
+    <ConcurrentChat
+      channel={parentChannel}
+      childChannels={childChannels}
+      childConversations={childConversations}
+      childExecutions={childExecutions}
+      adjustments={adjustments}
+      currentUserId="user-1"
+      onAction={dispatch}
+    />
+  );
+};
+
+const CommentDemo = ({ logAction }) => {
+  const [threads, setThreads] = useState(COMMENT_SEED_THREADS);
+  const [conv, setConv] = useState({ channelId: 'ch-comm', messages: REALTIME_SEED_MESSAGES, exchanges: [] });
+  const channel = { id: 'ch-comm', mode: 'comment', policy: 'none', status: 'open', purpose: '문서 리뷰' };
+
+  const dispatch = (a) => {
+    logAction(a);
+    if (a.type === 'publish_message') {
+      const msg = { id: uid('m'), kind: 'chat', authorId: 'user-1', mine: true, content: a.content, postedAt: now() };
+      setConv(c => ({ ...c, messages: [...c.messages, msg] }));
+      if (a.anchor) {
+        const newThread = {
+          id: uid('th'), status: 'open', resolved: false,
+          anchor: a.anchor, replies: [],
+        };
+        setThreads(ts => [...ts, newThread]);
+      }
+    }
+    if (a.type === 'reply_thread') {
+      setThreads(ts => ts.map(t => t.id === a.threadId
+        ? { ...t, replies: [...t.replies, { id: uid('r'), authorId: 'user-1', content: a.content, postedAt: now() }] }
+        : t));
+    }
+    if (a.type === 'close_discussion') {
+      setThreads(ts => ts.map(t =>
+        t.anchor?.targetId === a.anchorTargetId ? { ...t, status: 'resolved' } : t
+      ));
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', height: '100%', gap: 12 }}>
+      <div style={{ flex: 1, minHeight: 0, border: '1px solid var(--border)',
+        borderRadius: 10, overflow: 'hidden', background: 'var(--bg-elev-1)' }}>
+        <RealtimeChat channel={channel} conversation={conv} threads={threads} onAction={dispatch} />
+      </div>
+      <div style={{ width: 260, flexShrink: 0, minHeight: 0, overflowY: 'auto',
+        border: '1px solid var(--border)', borderRadius: 10, padding: '10px 12px',
+        background: 'var(--bg-elev-1)' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fg-subtle)',
+          textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 8 }}>
+          활성 스레드 ({threads.filter(t => !t.resolved).length})
+        </div>
+        {threads.map(t => (
+          <CommentThread key={t.id} thread={t}
+            onReply={(content) => dispatch({ type: 'reply_thread', threadId: t.id, content })}
+            onClose={() => dispatch({ type: 'close_discussion', channelId: channel.id, anchorTargetId: t.anchor?.targetId })}
+          />
+        ))}
+        {threads.length === 0 && (
+          <div style={{ fontSize: 12, color: 'var(--fg-subtle)', textAlign: 'center', padding: 16 }}>
+            메시지에서 💬 버튼으로 스레드를 시작하세요
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ─── App ──────────────────────────────────────────────────────────────────────
+
+const TABS = [
+  { id: 'sequential', label: '⚡ Sequential',  desc: 'block 정책 — AI 지시/응답 순차 처리' },
+  { id: 'concurrent', label: '🌿 Concurrent',  desc: 'fork 정책 — 멀티 에이전트 병렬 실행' },
+  { id: 'realtime',   label: '💬 Realtime',    desc: 'none 정책 — 자유 채팅' },
+  { id: 'comment',    label: '📝 Comment',     desc: 'none 정책 — 문서 코멘트 스레드' },
+];
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('sequential');
+  const [log, logAction] = useActionLog();
+
+  const tab = TABS.find(t => t.id === activeTab);
+
+  return (
+    <div className="demo-shell">
+      {/* Header */}
+      <div className="demo-header">
+        <div className="demo-header__brand">
+          <Icon name="message-square" size={16} style={{ color: 'var(--primary-soft-fg)' }} />
+          <span>Chat Module</span>
+          <span className="demo-header__tag">demo</span>
+        </div>
+        <div style={{ fontSize: 11.5, color: 'var(--fg-subtle)' }}>{tab?.desc}</div>
+        <div className="demo-tabs">
+          {TABS.map(t => (
+            <button key={t.id}
+              className={`demo-tab ${activeTab === t.id ? 'demo-tab--active' : ''}`}
+              onClick={() => setActiveTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Body */}
+      <div className="demo-body">
+        {/* Left sidebar */}
+        <div className="demo-sidebar">
+          <div className="demo-panel">
+            <div className="demo-panel__title">현재 모드</div>
+            <div className="demo-panel__row">
+              <span className="demo-panel__key">채널 모드</span>
+              <span className="demo-panel__value" style={{ fontWeight: 700 }}>{activeTab}</span>
+            </div>
+            <div className="demo-panel__row">
+              <span className="demo-panel__key">정책</span>
+              <span className="demo-panel__value">
+                {activeTab === 'sequential' ? 'block' : activeTab === 'concurrent' ? 'fork' : 'none'}
+              </span>
+            </div>
+          </div>
+
+          <div className="demo-panel">
+            <div className="demo-panel__title">채널 타입 설명</div>
+            {[
+              ['sequential', 'block', '지시 1건씩 처리. 응답 완료 전 추가 지시 불가'],
+              ['concurrent', 'fork', '지시마다 자식 채널 fork. 병렬 에이전트 실행'],
+              ['realtime', 'none', '자유로운 메시지 교환. AI 지시 없음'],
+              ['comment', 'none', '문서 코멘트 스레드. 앵커 기반 토론'],
+            ].map(([mode, policy, desc]) => (
+              <div key={mode} className="demo-panel__row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 2, padding: '6px 0' }}>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center', width: '100%' }}>
+                  <span className="demo-panel__key" style={{ fontWeight: activeTab === mode ? 700 : 400, color: activeTab === mode ? 'var(--fg)' : 'var(--fg-subtle)' }}>{mode}</span>
+                  <span style={{ fontSize: 9.5, padding: '1px 5px', borderRadius: 4, background: 'var(--bg-inset)', color: 'var(--fg-subtle)' }}>{policy}</span>
+                </div>
+                <span style={{ fontSize: 10.5, color: 'var(--fg-subtle)', lineHeight: 1.5 }}>{desc}</span>
+              </div>
+            ))}
+          </div>
+
+          {activeTab === 'sequential' && (
+            <div className="demo-panel">
+              <div className="demo-panel__title">Sequential 사용법</div>
+              <div style={{ fontSize: 11.5, color: 'var(--fg-muted)', lineHeight: 1.7 }}>
+                1. 하단 입력창에 지시를 입력<br/>
+                2. 1.8초 후 AI 응답 수신<br/>
+                3. 응답 대기 중 취소 버튼 클릭 가능
+              </div>
+            </div>
+          )}
+          {activeTab === 'concurrent' && (
+            <div className="demo-panel">
+              <div className="demo-panel__title">Concurrent 사용법</div>
+              <div style={{ fontSize: 11.5, color: 'var(--fg-muted)', lineHeight: 1.7 }}>
+                1. 좌측 입력창에 지시를 입력<br/>
+                2. 자식 채널 자동 생성<br/>
+                3. 2초 후 조정 요청 표시<br/>
+                4. 옵션 선택 후 제출
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Main chat area */}
+        <div className="demo-main">
+          <div className="demo-main__chat">
+            {activeTab === 'sequential' && <SequentialDemo logAction={logAction} />}
+            {activeTab === 'concurrent' && <ConcurrentDemo logAction={logAction} />}
+            {activeTab === 'realtime'   && <RealtimeDemo   logAction={logAction} />}
+            {activeTab === 'comment'    && <CommentDemo    logAction={logAction} />}
+          </div>
+        </div>
+
+        {/* Right inspector */}
+        <div className="demo-inspector">
+          <div className="demo-inspector__title">Action Log</div>
+          <div style={{ fontSize: 10.5, color: 'var(--fg-subtle)', marginBottom: 8, lineHeight: 1.5 }}>
+            UI → 유스케이스로 전달되는 액션
+          </div>
+          {log.length === 0 && (
+            <div style={{ fontSize: 11.5, color: 'var(--fg-subtle)', padding: '8px 0' }}>
+              아직 액션 없음
+            </div>
+          )}
+          {log.map((entry, i) => (
+            <div key={i} className="demo-log-entry">
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <strong>{entry.type}</strong>
+                <span style={{ fontSize: 9.5 }}>{entry._at}</span>
+              </div>
+              {entry.content && <div style={{ marginTop: 2 }}>"{entry.content.slice(0, 50)}"</div>}
+              {entry.executionId && <div style={{ marginTop: 2 }}>exec: {entry.executionId}</div>}
+              {entry.adjustmentId && <div style={{ marginTop: 2 }}>adj: {entry.adjustmentId}</div>}
+            </div>
+          ))}
+
+          <div className="demo-log-title" style={{ marginTop: 16 }}>도메인 타입 참조</div>
+          <div className="demo-json">{`Channel {
+  id, mode, policy, status
+  purpose?, workflowRef?
+  parentChannelId?
+}
+
+Exchange {
+  id, channelId
+  instruction: { content, authorId }
+  reply?, status
+  "awaiting" | "completed" | "cancelled"
+}
+
+Execution {
+  id, kind: "single" | "plan"
+  status: "conducting" |
+          "awaiting-approval" |
+          "concluded" | "halted"
+  steps?: PlanStep[]
+}`}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

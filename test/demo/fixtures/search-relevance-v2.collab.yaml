@@ -1,0 +1,217 @@
+version: 1
+
+doc:
+  id: doc-search-relevance-v2
+  source: search-relevance-v2.md
+  title: 검색 관련도 개선 v2 — Elasticsearch 기반 리랭킹
+  bodyFormat: markdown
+  syncedAt: "2026-06-04 10:00"
+
+missions:
+  - id: mission-elasticsearch-setup
+    title: Elasticsearch 인덱스 및 분석기 설정
+    status: active
+    sourceAnchor: src-elasticsearch-architecture
+    previous: []
+    goals:
+      - id: goal-index-design
+        title: 인덱스 스키마 설계
+        category: Spec
+        dod: "인덱스 매핑, 분석기 설정, 동의어/불용어 사전 초안 완성."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-index-design
+
+      - id: goal-nori-setup
+        title: Nori 한국어 분석기 구성
+        category: Code
+        dod: "형태소 분석 정확도 테스트 통과, 주요 도메인 용어 인식 확인."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-nori-setup
+
+  - id: mission-search-query-optimization
+    title: 검색 쿼리 최적화
+    status: active
+    sourceAnchor: src-elasticsearch-architecture
+    previous: [mission-elasticsearch-setup]
+    goals:
+      - id: goal-bm25-tuning
+        title: BM25 쿼리 파라미터 튜닝
+        category: Code
+        dod: "NDCG@10 0.65 이상, 응답시간 200ms 이하."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-bm25-tuning
+
+      - id: goal-autocomplete
+        title: 검색 자동완성 구현
+        category: Code
+        dod: "50ms 이내 자동완성, 팀 컨텍스트 필터링 동작 확인."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-autocomplete
+
+  - id: mission-ltr-model
+    title: Learning to Rank 모델 구현
+    status: pending
+    sourceAnchor: src-reranking-model
+    previous: [mission-search-query-optimization]
+    goals:
+      - id: goal-training-data
+        title: 학습 데이터 수집 및 레이블링
+        category: Code
+        dod: "클릭 로그 기반 관련도 레이블 50개 쿼리 × 20 문서 완성."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-training-data
+
+      - id: goal-ltr-training
+        title: LTR 모델 학습 및 배포
+        category: Code
+        dod: "NDCG@10 0.75 이상 달성, A/B 테스트 준비 완료."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-ltr-training
+
+  - id: mission-search-ui-upgrade
+    title: 검색 UI 개선
+    status: pending
+    sourceAnchor: src-search-ui
+    previous: [mission-ltr-model]
+    goals:
+      - id: goal-highlight-ui
+        title: 검색 결과 하이라이팅 UI 구현
+        category: Code
+        dod: "키워드 하이라이팅, 빵부스러기 경로, 문서 미리보기 구현."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-highlight-ui
+
+      - id: goal-ab-test-search
+        title: 검색 A/B 테스트 수행
+        category: Code
+        dod: "4주 테스트 완료, CTR 60% 이상 달성 확인."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-ab-test-search
+
+workflows:
+  - id: workflow-index-design
+    goalId: goal-index-design
+    missionId: mission-elasticsearch-setup
+    status: done
+    primaryAgent: arch
+    steps:
+      - id: step-mapping-design
+        agent: arch
+        status: done
+      - id: step-analyzer-config
+        agent: arch
+        status: done
+      - id: step-synonym-dict
+        agent: spec
+        status: done
+
+  - id: workflow-nori-setup
+    goalId: goal-nori-setup
+    missionId: mission-elasticsearch-setup
+    status: active
+    primaryAgent: code
+    steps:
+      - id: step-nori-install
+        agent: code
+        status: done
+      - id: step-analyze-test
+        agent: code
+        status: active
+      - id: step-domain-term-test
+        agent: code
+        status: pending
+
+  - id: workflow-bm25-tuning
+    goalId: goal-bm25-tuning
+    missionId: mission-search-query-optimization
+    status: active
+    primaryAgent: code
+    steps:
+      - id: step-query-build
+        agent: code
+        status: done
+      - id: step-weight-tuning
+        agent: code
+        status: active
+      - id: step-ndcg-eval
+        agent: code
+        status: pending
+
+  - id: workflow-autocomplete
+    goalId: goal-autocomplete
+    missionId: mission-search-query-optimization
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-suggest-index
+        agent: code
+        status: pending
+      - id: step-autocomplete-api
+        agent: code
+        status: pending
+
+  - id: workflow-training-data
+    goalId: goal-training-data
+    missionId: mission-ltr-model
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-click-log-collect
+        agent: code
+        status: pending
+      - id: step-relevance-labeling
+        agent: code
+        status: pending
+
+  - id: workflow-ltr-training
+    goalId: goal-ltr-training
+    missionId: mission-ltr-model
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-feature-engineering
+        agent: code
+        status: pending
+      - id: step-model-training
+        agent: code
+        status: pending
+      - id: step-model-deploy
+        agent: code
+        status: pending
+
+  - id: workflow-highlight-ui
+    goalId: goal-highlight-ui
+    missionId: mission-search-ui-upgrade
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-result-component
+        agent: code
+        status: pending
+      - id: step-highlight-render
+        agent: code
+        status: pending
+
+  - id: workflow-ab-test-search
+    goalId: goal-ab-test-search
+    missionId: mission-search-ui-upgrade
+    status: pending
+    primaryAgent: spec
+    steps:
+      - id: step-experiment-design
+        agent: spec
+        status: pending
+      - id: step-ab-run
+        agent: code
+        status: pending
+      - id: step-analysis
+        agent: spec
+        status: pending

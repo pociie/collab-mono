@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Collab Tracking History Demo</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, Pretendard, system-ui, sans-serif; background: #101217; color: #e5e7eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, select, textarea { font: inherit; }
+    button, select { border: 1px solid #394150; border-radius: 7px; background: #222733; color: #e5e7eb; padding: 7px 10px; cursor: pointer; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid #2b313d; background: #171a21; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 4px; font-size: 18px; }
+    h2 { font-size: 14px; }
+    h3 { margin-bottom: 7px; font-size: 12px; }
+    small, .muted { color: #9ca3af; }
+    .layout { display: grid; min-height: calc(100vh - 70px); grid-template-columns: minmax(300px, 1fr) minmax(320px, .95fr) minmax(340px, 1.05fr); }
+    .column { overflow: auto; padding: 16px; border-right: 1px solid #2b313d; }
+    .column:last-child { border-right: 0; }
+    .panel, .card { margin-bottom: 12px; padding: 12px; border: 1px solid #303744; border-radius: 9px; background: #191d25; }
+    .doc { font-size: 13px; line-height: 1.6; }
+    .doc pre { overflow: auto; padding: 10px; border-radius: 6px; background: #0d0f14; }
+    .doc table { width: 100%; border-collapse: collapse; }
+    .doc th, .doc td { padding: 5px; border: 1px solid #394150; text-align: left; }
+    .badge { display: inline-flex; margin: 2px 3px 2px 0; padding: 3px 6px; border-radius: 999px; background: #263040; color: #cbd5e1; font-size: 10px; }
+    .badge[data-status="supported"] { background: #153a30; color: #a7f3d0; }
+    .badge[data-status="flattened"] { background: #443418; color: #fde68a; }
+    .badge[data-status="browser_only"] { background: #442429; color: #fecaca; }
+    .tree { margin-left: 10px; padding-left: 11px; border-left: 1px solid #394150; }
+    .tree-item { margin: 7px 0; }
+    .kind { color: #93c5fd; font-size: 10px; text-transform: uppercase; }
+    .timeline { display: grid; gap: 0; }
+    .history-node { position: relative; padding: 8px 9px; border: 1px solid #303744; border-radius: 7px; background: #202631; }
+    .history-link { padding: 4px 0 4px 12px; color: #94a3b8; font: 10px/1.2 ui-monospace, monospace; }
+    .source { display: none; grid-column: 1 / -1; gap: 10px; padding: 12px 16px; border-top: 1px solid #2b313d; background: #14171d; }
+    .source[data-open="true"] { display: grid; grid-template-columns: 1fr 1fr; }
+    textarea { min-height: 260px; resize: vertical; border: 1px solid #394150; border-radius: 7px; background: #0d0f14; color: #cbd5e1; padding: 10px; font: 11px/1.5 ui-monospace, monospace; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    @media (max-width: 1050px) { .layout { grid-template-columns: 1fr; } .column { border-right: 0; border-bottom: 1px solid #2b313d; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+  <script src="./tracking-history-demo-runtime.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Docs → Mission → Goal → Workflow → History</h1>
+      <small>Markdown 호환성과 Report 기반 provenance 탐색을 함께 확인하는 fixture 데모</small>
+    </div>
+    <div class="actions">
+      <button id="reload" type="button">Fixture 다시 읽기</button>
+      <button id="apply" type="button">수정 내용 적용</button>
+      <button id="toggle-source" type="button">입력 보기</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="column">
+      <h2>Docs & Markdown Compatibility</h2>
+      <div class="panel">
+        <h3>Engine AST 호환성</h3>
+        <div id="syntax"></div>
+        <p class="muted" style="margin: 8px 0 0; font-size: 11px;">노란색은 AST에서 텍스트로 평탄화되고, 빨간색 GFM table은 기본 remark 파서에서 별도 table node로 보존되지 않습니다.</p>
+      </div>
+      <article id="document" class="panel doc"></article>
+    </section>
+
+    <section class="column">
+      <h2>Mission, Goal, Workflow</h2>
+      <div id="hierarchy"></div>
+    </section>
+
+    <section class="column">
+      <h2>작업 이력 추적</h2>
+      <div class="panel">
+        <h3>추적 대상</h3>
+        <select id="target"></select>
+      </div>
+      <div id="history"></div>
+    </section>
+
+    <section id="source" class="source">
+      <textarea id="markdown" aria-label="Markdown fixture"></textarea>
+      <textarea id="sidecar" aria-label="YAML sidecar fixture"></textarea>
+    </section>
+  </main>
+
+  <script>
+    const Runtime = window.CollabTrackingHistoryDemo;
+    const markdownInput = document.getElementById('markdown');
+    const sidecarInput = document.getElementById('sidecar');
+    const targetSelect = document.getElementById('target');
+    let model;
+
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+    const renderSyntax = checks => {
+      document.getElementById('syntax').innerHTML = checks
+        .map(check => `<span class="badge" data-status="${check.status}">${esc(check.label)} · ${check.status}</span>`)
+        .join('');
+    };
+
+    const renderHierarchy = missions => {
+      document.getElementById('hierarchy').innerHTML = missions.map(mission => `
+        <article class="card">
+          <div class="kind">mission</div>
+          <strong>${esc(mission.title)}</strong>
+          <p class="muted" style="font-size:11px;">${esc(mission.id)}${mission.anchor ? ` · anchor: ${esc(mission.anchor.id)}` : ''}</p>
+          <div class="tree">${mission.goals.map(goal => `
+            <div class="tree-item">
+              <div class="kind">goal</div>
+              <strong>${esc(goal.title)}</strong>
+              <div class="muted" style="font-size:11px;">${esc(goal.id)}</div>
+              ${goal.workflow ? `<div class="tree">
+                <div class="tree-item"><span class="kind">workflow</span> ${esc(goal.workflow.id)}
+                  <div class="tree">${goal.workflow.steps.map(step => `
+                    <div class="tree-item"><span class="kind">step</span> ${esc(step.id)} · ${esc(step.status)} · ${esc(step.agent)}</div>
+                  `).join('')}</div>
+                </div>
+              </div>` : ''}
+            </div>
+          `).join('')}</div>
+        </article>
+      `).join('');
+    };
+
+    const renderHistory = targetId => {
+      const paths = Runtime.traceProvenance(model.graph, targetId);
+      document.getElementById('history').innerHTML = paths.map((path, index) => `
+        <article class="panel">
+          <h3>Path ${index + 1}</h3>
+          <div class="timeline">${path.nodes.map((nodeId, nodeIndex) => {
+            const node = model.graph.nodesById[nodeId];
+            const link = path.links[nodeIndex];
+            return `<div class="history-node"><span class="kind">${esc(node.kind)}</span><br/>${esc(node.label)}</div>
+              ${link ? `<div class="history-link">↓ ${esc(link.type)}</div>` : ''}`;
+          }).join('')}</div>
+        </article>
+      `).join('') || '<div class="panel muted">연결된 이력이 없습니다.</div>';
+    };
+
+    const apply = () => {
+      model = Runtime.compileDemo({
+        markdown: markdownInput.value,
+        sidecar: window.jsyaml.load(sidecarInput.value),
+      });
+      document.getElementById('document').innerHTML = window.marked.parse(markdownInput.value);
+      renderSyntax(model.document.syntaxChecks);
+      renderHierarchy(model.missions);
+      targetSelect.innerHTML = model.targets.map(node => `<option value="${esc(node.id)}">${esc(node.kind)} · ${esc(node.label)}</option>`).join('');
+      targetSelect.value = model.targets.find(node => node.kind === 'publication')?.id || model.targets[0]?.id || '';
+      renderHistory(targetSelect.value);
+    };
+
+    const loadFixture = async () => {
+      const [markdown, sidecar] = await Promise.all([
+        fetch('./test/fixtures/tracking-history.md').then(response => response.text()),
+        fetch('./test/fixtures/tracking-history.collab.yaml').then(response => response.text()),
+      ]);
+      markdownInput.value = markdown;
+      sidecarInput.value = sidecar;
+      apply();
+    };
+
+    document.getElementById('reload').addEventListener('click', loadFixture);
+    document.getElementById('apply').addEventListener('click', apply);
+    document.getElementById('toggle-source').addEventListener('click', () => {
+      const source = document.getElementById('source');
+      source.dataset.open = source.dataset.open === 'true' ? 'false' : 'true';
+    });
+    targetSelect.addEventListener('change', event => renderHistory(event.target.value));
+    loadFixture().catch(error => {
+      document.getElementById('document').textContent = `Fixture를 읽지 못했습니다. 정적 서버로 features/demo 디렉터리를 열어주세요.\n${error.message}`;
+    });
+  </script>
+</body>
+</html>

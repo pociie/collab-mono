@@ -1,0 +1,13 @@
+{
+  "name": "agent-browser",
+  "version": "1.0.0",
+  "keywords": [],
+  "required_tools": [],
+  "capabilities": [
+    "Visual/UX",
+    "SOP-Compliant"
+  ],
+  "related_skills": [
+    "agent_global_sop.md"
+  ]
+}

@@ -1,0 +1,1 @@
+Follow the formatting defined in the original skill guidelines.

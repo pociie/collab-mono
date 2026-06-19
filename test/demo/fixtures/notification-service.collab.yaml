@@ -1,0 +1,208 @@
+version: 1
+
+doc:
+  id: doc-notification-service
+  source: notification-service.md
+  title: 알림 서비스 v2 — 멀티채널 통합 설계
+  bodyFormat: markdown
+  syncedAt: "2026-06-01 11:00"
+
+missions:
+  - id: mission-notification-design
+    title: 멀티채널 알림 아키텍처 설계
+    status: deployed
+    sourceAnchor: src-notification-architecture
+    previous: []
+    goals:
+      - id: goal-notification-arch
+        title: 알림 서비스 아키텍처 설계
+        category: Spec
+        dod: "이벤트 스키마, 채널 라우터, 템플릿 엔진 설계 확정."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-notification-arch
+
+      - id: goal-notification-schema
+        title: 알림 이벤트 스키마 정의
+        category: Spec
+        dod: "NotificationEvent, NotificationType 타입 정의 완료 및 팀 승인."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-schema-def
+
+  - id: mission-email-channel
+    title: 이메일 채널 통합
+    status: active
+    sourceAnchor: src-channel-implementation
+    previous: [mission-notification-design]
+    goals:
+      - id: goal-ses-integration
+        title: Amazon SES 통합 및 이벤트 추적
+        category: Code
+        dod: "발송, 바운스 처리, 전달률 추적 구현 완료."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-ses-integration
+
+      - id: goal-email-templates
+        title: 이메일 템플릿 작성 (20종)
+        category: Spec
+        dod: "결제, 인증, 협업, 보안 카테고리 이메일 템플릿 20종 완성."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-email-templates
+
+  - id: mission-push-channel
+    title: 푸시 알림 채널 구현
+    status: pending
+    sourceAnchor: src-channel-implementation
+    previous: [mission-email-channel]
+    goals:
+      - id: goal-fcm-integration
+        title: FCM Android 푸시 구현
+        category: Code
+        dod: "FCM 전송, 토큰 관리, 재발송 로직 구현 완료."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-fcm
+
+      - id: goal-apns-integration
+        title: APNs iOS 푸시 구현
+        category: Code
+        dod: "APNs 전송, 배지 관리, 조용한 푸시 구현 완료."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-apns
+
+  - id: mission-preference-center
+    title: 알림 설정 센터 구현
+    status: pending
+    sourceAnchor: src-notification-preferences
+    previous: [mission-push-channel]
+    goals:
+      - id: goal-preference-api
+        title: 알림 설정 API 구현
+        category: Code
+        dod: "설정 조회/수정 API 구현 및 테스트."
+        order: 1
+        agentWorkflow:
+          workflowId: workflow-preference-api
+
+      - id: goal-preference-ui
+        title: 알림 설정 UI 구현
+        category: Code
+        dod: "채널별, 유형별 설정 화면 구현 완료."
+        order: 2
+        agentWorkflow:
+          workflowId: workflow-preference-ui
+
+workflows:
+  - id: workflow-notification-arch
+    goalId: goal-notification-arch
+    missionId: mission-notification-design
+    status: done
+    primaryAgent: arch
+    steps:
+      - id: step-arch-diagram
+        agent: arch
+        status: done
+      - id: step-tech-selection
+        agent: arch
+        status: done
+
+  - id: workflow-schema-def
+    goalId: goal-notification-schema
+    missionId: mission-notification-design
+    status: done
+    primaryAgent: spec
+    steps:
+      - id: step-type-definition
+        agent: spec
+        status: done
+      - id: step-schema-review
+        agent: review
+        status: done
+
+  - id: workflow-ses-integration
+    goalId: goal-ses-integration
+    missionId: mission-email-channel
+    status: active
+    primaryAgent: code
+    steps:
+      - id: step-ses-provider
+        agent: code
+        status: done
+      - id: step-bounce-handling
+        agent: code
+        status: active
+      - id: step-delivery-tracking
+        agent: code
+        status: pending
+
+  - id: workflow-email-templates
+    goalId: goal-email-templates
+    missionId: mission-email-channel
+    status: active
+    primaryAgent: spec
+    steps:
+      - id: step-payment-templates
+        agent: spec
+        status: done
+      - id: step-auth-templates
+        agent: spec
+        status: active
+      - id: step-collab-templates
+        agent: spec
+        status: pending
+
+  - id: workflow-fcm
+    goalId: goal-fcm-integration
+    missionId: mission-push-channel
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-fcm-provider
+        agent: code
+        status: pending
+      - id: step-token-management
+        agent: code
+        status: pending
+
+  - id: workflow-apns
+    goalId: goal-apns-integration
+    missionId: mission-push-channel
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-apns-provider
+        agent: code
+        status: pending
+      - id: step-apns-test
+        agent: code
+        status: pending
+
+  - id: workflow-preference-api
+    goalId: goal-preference-api
+    missionId: mission-preference-center
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-preference-schema
+        agent: spec
+        status: pending
+      - id: step-preference-impl
+        agent: code
+        status: pending
+
+  - id: workflow-preference-ui
+    goalId: goal-preference-ui
+    missionId: mission-preference-center
+    status: pending
+    primaryAgent: code
+    steps:
+      - id: step-ui-design
+        agent: spec
+        status: pending
+      - id: step-ui-impl
+        agent: code
+        status: pending

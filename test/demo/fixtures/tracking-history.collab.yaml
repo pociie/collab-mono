@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "doc": {
+    "id": "doc-payment-release",
+    "source": "tracking-history.md",
+    "title": "Payment Release Runbook",
+    "bodyFormat": "markdown",
+    "syncedAt": "2026-06-03 09:30"
+  },
+  "missions": [
+    {
+      "id": "mission-payment-discovery",
+      "title": "결제 오류 정책 조사",
+      "status": "deployed",
+      "sourceAnchor": "src-payment-discovery",
+      "goals": []
+    },
+    {
+      "id": "mission-payment-release",
+      "title": "결제 오류 정책 릴리스",
+      "status": "deployed",
+      "sourceAnchor": "src-payment-release",
+      "previous": ["mission-payment-discovery"],
+      "goals": [
+        {
+          "id": "goal-error-policy",
+          "title": "사용자 오류 안내 정책 확정",
+          "category": "Spec",
+          "dod": "오류 유형별 후속 행동을 확정한다.",
+          "order": 1,
+          "agentWorkflow": { "workflowId": "workflow-error-policy" }
+        },
+        {
+          "id": "goal-regression",
+          "title": "회귀 테스트 결과 첨부",
+          "category": "QA",
+          "dod": "릴리스 기준 회귀 테스트 증적을 첨부한다.",
+          "order": 2,
+          "agentWorkflow": { "workflowId": "workflow-regression" }
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "workflow-error-policy",
+      "goalId": "goal-error-policy",
+      "missionId": "mission-payment-release",
+      "status": "done",
+      "primaryAgent": "spec-agent",
+      "steps": [
+        { "id": "step-analyze-errors", "agent": "spec-agent", "status": "done" },
+        { "id": "step-choose-message-policy", "agent": "spec-agent", "status": "done" },
+        { "id": "step-publish-policy", "agent": "release-agent", "status": "done" }
+      ]
+    },
+    {
+      "id": "workflow-regression",
+      "goalId": "goal-regression",
+      "missionId": "mission-payment-release",
+      "status": "done",
+      "primaryAgent": "qa-agent",
+      "steps": [
+        { "id": "step-run-regression", "agent": "qa-agent", "status": "done" },
+        { "id": "step-attach-test-report", "agent": "qa-agent", "status": "done" }
+      ]
+    }
+  ],
+  "tracking": {
+    "reportId": "report-payment-release",
+    "sourceRevision": 7,
+    "missionId": "mission-payment-release",
+    "snapshots": [
+      {
+        "id": "snapshot-payment-release-001",
+        "missionHierarchy": {
+          "rootId": "doc-payment-release",
+          "parentId": "doc-payment-release",
+          "depth": 1,
+          "path": ["doc-payment-release", "mission-payment-release"]
+        },
+        "previousMissionIds": ["mission-payment-discovery"],
+        "goals": [
+          {
+            "goalId": "goal-error-policy",
+            "hierarchy": {
+              "rootId": "doc-payment-release",
+              "parentId": "mission-payment-release",
+              "depth": 2,
+              "path": ["doc-payment-release", "mission-payment-release", "goal-error-policy"]
+            },
+            "workflow": {
+              "workflowId": "workflow-error-policy",
+              "steps": [
+                {
+                  "stepId": "step-analyze-errors",
+                  "promptRunIds": ["prompt-run-analyze-errors"],
+                  "adjustmentRequestIds": [],
+                  "evidenceIds": ["evidence-error-map"]
+                },
+                {
+                  "stepId": "step-choose-message-policy",
+                  "promptRunIds": ["prompt-run-message-policy"],
+                  "adjustmentRequestIds": ["adjustment-message-policy"],
+                  "evidenceIds": ["evidence-policy-diff"]
+                },
+                {
+                  "stepId": "step-publish-policy",
+                  "promptRunIds": [],
+                  "adjustmentRequestIds": [],
+                  "evidenceIds": ["evidence-release-note"]
+                }
+              ]
+            }
+          },
+          {
+            "goalId": "goal-regression",
+            "hierarchy": {
+              "rootId": "doc-payment-release",
+              "parentId": "mission-payment-release",
+              "depth": 2,
+              "path": ["doc-payment-release", "mission-payment-release", "goal-regression"]
+            },
+            "workflow": {
+              "workflowId": "workflow-regression",
+              "steps": [
+                {
+                  "stepId": "step-run-regression",
+                  "promptRunIds": ["prompt-run-regression"],
+                  "adjustmentRequestIds": [],
+                  "evidenceIds": ["evidence-regression-result"]
+                },
+                {
+                  "stepId": "step-attach-test-report",
+                  "promptRunIds": [],
+                  "adjustmentRequestIds": [],
+                  "evidenceIds": ["evidence-test-report"]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "reviewSessions": [
+      {
+        "feedback": [
+          { "id": "feedback-product-owner", "adjustmentRequestId": "adjustment-message-policy" }
+        ],
+        "decisions": [
+          { "id": "decision-actionable-message", "adjustmentRequestId": "adjustment-message-policy" }
+        ]
+      }
+    ],
+    "evidence": [
+      { "id": "evidence-error-map", "stepId": "step-analyze-errors" },
+      {
+        "id": "evidence-policy-diff",
+        "stepId": "step-choose-message-policy",
+        "adjustmentRequestId": "adjustment-message-policy"
+      },
+      { "id": "evidence-release-note", "stepId": "step-publish-policy" },
+      { "id": "evidence-regression-result", "stepId": "step-run-regression" },
+      { "id": "evidence-test-report", "stepId": "step-attach-test-report" }
+    ],
+    "publications": [
+      {
+        "id": "publication-payment-pr-142",
+        "evidenceIds": ["evidence-policy-diff", "evidence-regression-result", "evidence-test-report"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "planning-and-task-breakdown",
+  "version": "1.0.0",
+  "keywords": [],
+  "required_tools": [],
+  "capabilities": [
+    "Orchestration",
+    "SOP-Compliant"
+  ],
+  "related_skills": [
+    "agent_global_sop.md"
+  ]
+}

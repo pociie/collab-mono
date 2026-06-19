@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "references": [
+    { "path": "../../apps/services/workspace" }
+  ],
+  "include": ["./**/*.ts"]
+}

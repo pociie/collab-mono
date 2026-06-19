@@ -1,0 +1,143 @@
+version: 1
+kind: team-roster
+
+teams:
+  - id: product
+    name: Product Team
+    short: PT
+    accent: '#8E97E8'
+    language: 한국어
+    role: Product Designer
+    members:
+      - userId: member-lee-jisoo
+        displayName: 이지수
+        initials: JL
+        color: '#8E97E8'
+        presence: online
+        title: Product Designer
+        role: owner
+        activeMissionCount: 2
+        completedMissionCount: 18
+      - userId: member-kim-minji
+        displayName: 김민지
+        initials: MK
+        color: '#D070BC'
+        presence: away
+        title: UX Researcher
+        role: member
+        activeMissionCount: 3
+        completedMissionCount: 12
+      - userId: member-choi-yoonjae
+        displayName: 최윤재
+        initials: YC
+        color: '#E3A53A'
+        presence: offline
+        title: Frontend Engineer
+        role: member
+        activeMissionCount: 1
+        completedMissionCount: 21
+    projects:
+      - id: pebble-v2
+        name: Pebble v2
+        description: 결제 경험과 팀 협업 흐름을 개편합니다.
+        color: '#8E97E8'
+        status: active
+        repositoryCount: 3
+        activeAgentCount: 2
+        activeWorkAreaCount: 4
+      - id: mobile-app
+        name: Mobile App
+        description: 모바일 작업 검토와 승인 경험을 준비합니다.
+        color: '#D070BC'
+        status: active
+        repositoryCount: 2
+        activeAgentCount: 1
+        activeWorkAreaCount: 2
+
+  - id: platform
+    name: Platform API
+    short: PA
+    accent: '#2C7CD1'
+    language: English
+    role: API Reviewer
+    members:
+      - userId: member-park-sungho
+        displayName: 박성호
+        initials: PS
+        color: '#3BB371'
+        presence: online
+        title: Platform Lead
+        role: owner
+        activeMissionCount: 4
+        completedMissionCount: 26
+      - userId: member-kim-dohyun
+        displayName: 김도현
+        initials: KD
+        color: '#2C7CD1'
+        presence: online
+        title: Backend Engineer
+        role: member
+        activeMissionCount: 2
+        completedMissionCount: 17
+      - userId: member-alex-m
+        displayName: Alex M.
+        initials: AM
+        color: '#6FB5B2'
+        presence: offline
+        title: Developer Advocate
+        role: observer
+        activeMissionCount: 1
+        completedMissionCount: 9
+    projects:
+      - id: public-api-v3
+        name: Public API v3
+        description: 외부 통합용 계약과 호환성 검증을 진행합니다.
+        color: '#2C7CD1'
+        status: active
+        repositoryCount: 5
+        activeAgentCount: 3
+        activeWorkAreaCount: 6
+
+  - id: global
+    name: Global Launch
+    short: GL
+    accent: '#B5489E'
+    language: 日本語
+    role: Launch Liaison
+    members:
+      - userId: member-han-yuri
+        displayName: 한유리
+        initials: HY
+        color: '#A78CD6'
+        presence: online
+        title: Launch Manager
+        role: owner
+        activeMissionCount: 3
+        completedMissionCount: 14
+      - userId: member-rina-s
+        displayName: Rina S.
+        initials: RS
+        color: '#B5489E'
+        presence: offline
+        title: Localization Specialist
+        role: member
+        activeMissionCount: 2
+        completedMissionCount: 11
+      - userId: member-takumi
+        displayName: Takumi
+        initials: TK
+        color: '#C77700'
+        presence: away
+        title: Market Researcher
+        role: member
+        activeMissionCount: 2
+        completedMissionCount: 8
+    projects:
+      - id: apac-launch
+        name: APAC Launch
+        description: 한국과 일본 출시 준비 상태를 통합 관리합니다.
+        color: '#B5489E'
+        status: active
+        repositoryCount: 2
+        activeAgentCount: 2
+        activeWorkAreaCount: 5

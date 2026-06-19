@@ -1,0 +1,20 @@
+version: 1
+
+doc:
+  id: doc-sprint-w22
+  source: sprint-w22.md
+  title: Sprint Notes
+  bodyFormat: markdown
+
+missions:
+  - id: mission-error-cases
+    title: 결제 모듈 PRD 섹션 3 보강
+    sourceAnchor: src-error-cases
+    previous: [mission-toss-sdk]
+    goals: []
+
+  - id: mission-toss-sdk
+    title: 토스 SDK 하이브리드 통합 스파이크
+    sourceAnchor: src-toss-sdk
+    next: [mission-error-cases]
+    goals: []

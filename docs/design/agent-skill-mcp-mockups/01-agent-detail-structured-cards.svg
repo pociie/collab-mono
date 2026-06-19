@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="980" viewBox="0 0 1280 980" font-family="'Pretendard Variable','Pretendard','Inter',sans-serif">
+  <defs>
+    <style>
+      .fg { fill:#26282E; }
+      .fg-sub { fill:#6B7280; }
+      .fg-faint { fill:#9AA1AC; }
+      .card { fill:#FFFFFF; stroke:#E1E4EA; stroke-width:1; }
+      .inset { fill:#E8EAEF; }
+      .subtle { fill:#ECEEF2; }
+      .label { font-size:12px; fill:#6B7280; font-weight:600; letter-spacing:.2px; }
+      .title { font-size:14px; fill:#26282E; font-weight:700; }
+      .body { font-size:12.5px; fill:#26282E; }
+      .mono { font-family:'JetBrains Mono', ui-monospace, Menlo, monospace; font-size:11.5px; }
+      .pill { rx:11; }
+      .btn-primary { fill:#6671C7; }
+      .btn-primary-text { fill:#FFFFFF; font-size:12.5px; font-weight:600; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="980" fill="#F5F6F8"/>
+
+  <!-- Page header -->
+  <text x="40" y="46" class="title" font-size="20">에이전트 설정 — Code Agent</text>
+  <text x="40" y="68" class="body fg-sub">팀에서 공통으로 사용하는 에이전트의 역할, 스킬, MCP 연결을 관리합니다.</text>
+
+  <!-- Outer card -->
+  <rect x="40" y="92" width="1200" height="860" rx="14" class="card"/>
+
+  <!-- 이름/역할 row -->
+  <text x="64" y="130" class="label">이름</text>
+  <rect x="64" y="138" width="360" height="36" rx="8" class="subtle"/>
+  <text x="78" y="161" class="body">Code Agent</text>
+
+  <text x="448" y="130" class="label">역할</text>
+  <rect x="448" y="138" width="752" height="36" rx="8" class="subtle"/>
+  <text x="462" y="161" class="body">기능 구현 · 코드 작성</text>
+
+  <!-- 지침 -->
+  <text x="64" y="200" class="label">지침</text>
+  <rect x="64" y="208" width="1136" height="64" rx="8" class="subtle"/>
+  <text x="78" y="228" class="body fg-sub">TypeScript strict 모드를 기본으로 합니다. 함수는 40줄을 넘지 않도록 하며,</text>
+  <text x="78" y="246" class="body fg-sub">테스트 코드를 반드시 함께 작성합니다.</text>
+
+  <!-- Divider -->
+  <line x1="64" y1="300" x2="1176" y2="300" stroke="#E1E4EA" stroke-width="1"/>
+
+  <!-- SKILL section header -->
+  <g>
+    <rect x="64" y="320" width="22" height="22" rx="6" fill="#6671C7" opacity="0.12"/>
+    <rect x="70" y="326" width="10" height="10" rx="2" fill="#6671C7"/>
+    <text x="96" y="336" class="title">스킬 (SKILL.md)</text>
+    <text x="96" y="354" class="body fg-sub" font-size="11.5">name · description · allowed-tools 규격을 따르는 구조화된 스킬</text>
+  </g>
+  <rect x="1006" y="318" width="134" height="30" rx="8" class="btn-primary"/>
+  <text x="1024" y="338" class="btn-primary-text">+ 스킬 추가</text>
+
+  <!-- Skill card 1 -->
+  <rect x="64" y="372" width="1112" height="86" rx="10" class="card"/>
+  <rect x="80" y="388" width="34" height="34" rx="8" fill="#EEF0FB"/>
+  <text x="92" y="410" font-size="14" fill="#6671C7" font-weight="700">P</text>
+  <text x="126" y="400" class="body" font-weight="700">prd-template</text>
+  <rect x="226" y="389" width="62" height="18" rx="9" fill="#EEF0FB"/>
+  <text x="236" y="402" font-size="10.5" fill="#6671C7" font-weight="600">marketplace</text>
+  <rect x="294" y="389" width="46" height="18" rx="9" class="subtle"/>
+  <text x="303" y="402" font-size="10.5" class="fg-sub">v1.2.0</text>
+  <text x="126" y="420" class="body fg-sub" font-size="11.5">PRD 작성 시 표준 9-section 구조와 사용자 스토리 Given/When/Then 형식을 적용할 때 사용합니다.</text>
+  <text x="126" y="438" class="mono fg-faint">allowed-tools: Read, Write, Grep</text>
+  <g>
+    <rect x="1056" y="392" width="60" height="26" rx="7" class="subtle"/>
+    <text x="1068" y="409" font-size="11" class="fg-sub">편집</text>
+    <rect x="1124" y="392" width="40" height="26" rx="7" class="subtle"/>
+    <text x="1136" y="409" font-size="11" fill="#D14343">삭제</text>
+  </g>
+
+  <!-- Skill card 2 -->
+  <rect x="64" y="466" width="1112" height="86" rx="10" class="card"/>
+  <rect x="80" y="482" width="34" height="34" rx="8" fill="#EAF6EE"/>
+  <text x="92" y="504" font-size="14" fill="#1F9254" font-weight="700">T</text>
+  <text x="126" y="494" class="body" font-weight="700">test-gen</text>
+  <rect x="200" y="483" width="46" height="18" rx="9" fill="#FBEFE6"/>
+  <text x="209" y="496" font-size="10.5" fill="#B5642A" font-weight="600">custom</text>
+  <rect x="254" y="483" width="46" height="18" rx="9" class="subtle"/>
+  <text x="263" y="496" font-size="10.5" class="fg-sub">v0.3.0</text>
+  <text x="126" y="514" class="body fg-sub" font-size="11.5">변경된 함수/모듈에 대해 vitest 기반 단위 테스트 초안을 생성합니다.</text>
+  <text x="126" y="532" class="mono fg-faint">allowed-tools: Read, Write, Bash(vitest run)</text>
+  <g>
+    <rect x="1056" y="486" width="60" height="26" rx="7" class="subtle"/>
+    <text x="1068" y="503" font-size="11" class="fg-sub">편집</text>
+    <rect x="1124" y="486" width="40" height="26" rx="7" class="subtle"/>
+    <text x="1136" y="503" font-size="11" fill="#D14343">삭제</text>
+  </g>
+
+  <!-- Divider -->
+  <line x1="64" y1="582" x2="1176" y2="582" stroke="#E1E4EA" stroke-width="1"/>
+
+  <!-- MCP section header -->
+  <g>
+    <rect x="64" y="602" width="22" height="22" rx="6" fill="#1F9254" opacity="0.12"/>
+    <circle cx="75" cy="613" r="5" fill="#1F9254"/>
+    <text x="96" y="618" class="title">MCP 서버</text>
+    <text x="96" y="636" class="body fg-sub" font-size="11.5">mcpServers 규격(stdio / http / sse)을 따르는 외부 도구 연결</text>
+  </g>
+  <rect x="998" y="600" width="142" height="30" rx="8" class="btn-primary"/>
+  <text x="1014" y="620" class="btn-primary-text">+ MCP 추가</text>
+
+  <!-- MCP card 1 -->
+  <rect x="64" y="654" width="1112" height="78" rx="10" class="card"/>
+  <circle cx="92" cy="693" r="6" fill="#1F9254"/>
+  <text x="112" y="682" class="body" font-weight="700">GitHub</text>
+  <rect x="172" y="671" width="58" height="18" rx="9" fill="#EAF6EE"/>
+  <text x="182" y="684" font-size="10.5" fill="#1F9254" font-weight="600">connected</text>
+  <rect x="238" y="671" width="44" height="18" rx="9" class="subtle"/>
+  <text x="247" y="684" font-size="10.5" class="fg-sub">stdio</text>
+  <text x="112" y="702" class="mono fg-faint">command: npx · args: ["-y","@modelcontextprotocol/server-github"]</text>
+  <text x="112" y="718" class="mono fg-faint">env: GITHUB_TOKEN=•••••••• </text>
+  <g>
+    <rect x="1056" y="674" width="60" height="26" rx="7" class="subtle"/>
+    <text x="1066" y="691" font-size="11" class="fg-sub">테스트</text>
+    <rect x="1124" y="674" width="40" height="26" rx="7" class="subtle"/>
+    <text x="1136" y="691" font-size="11" fill="#D14343">삭제</text>
+  </g>
+
+  <!-- MCP card 2 -->
+  <rect x="64" y="740" width="1112" height="78" rx="10" class="card"/>
+  <circle cx="92" cy="779" r="6" fill="#D14343"/>
+  <text x="112" y="768" class="body" font-weight="700">Notion API</text>
+  <rect x="202" y="757" width="64" height="18" rx="9" fill="#FCEAEA"/>
+  <text x="211" y="770" font-size="10.5" fill="#D14343" font-weight="600">disconnected</text>
+  <rect x="274" y="757" width="40" height="18" rx="9" class="subtle"/>
+  <text x="282" y="770" font-size="10.5" class="fg-sub">http</text>
+  <text x="112" y="788" class="mono fg-faint">url: https://mcp.notion.com/v1 · headers: Authorization=Bearer •••</text>
+  <text x="112" y="804" class="body fg-sub" font-size="11">마지막 연결 시도 실패 — 토큰을 확인하세요.</text>
+  <g>
+    <rect x="1056" y="760" width="60" height="26" rx="7" class="subtle"/>
+    <text x="1066" y="777" font-size="11" class="fg-sub">테스트</text>
+    <rect x="1124" y="760" width="40" height="26" rx="7" class="subtle"/>
+    <text x="1136" y="777" font-size="11" fill="#D14343">삭제</text>
+  </g>
+
+  <text x="64" y="848" class="body fg-faint" font-size="11.5">스킬/MCP는 마켓플레이스에서 검색해 추가하거나, 직접 작성해 등록할 수 있습니다.</text>
+</svg>
