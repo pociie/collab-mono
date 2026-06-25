@@ -6,7 +6,9 @@ import {
   PendingMissionBoard,
 } from '@/pages/dashboard/components/workspace/mission-board.client';
 import { WorkloadPanel } from '@/pages/dashboard/components/team/workload-panel.client';
+import { useState } from 'react';
 import { MissionEditorModal } from '@/pages/dashboard/components/workspace/mission-editor-modal';
+import { DocumentEditorModal } from '@/pages/dashboard/components/workspace/document-editor-modal';
 import {
   DocumentBoardSlot,
   DocumentViewerSlot,
@@ -18,6 +20,7 @@ import type { Slots } from '@/features/layout';
 import styles from '@/pages/dashboard/dashboard.module.css';
 
 export default function DashboardPage() {
+  const [documentEditorOpen, setDocumentEditorOpen] = useState(false);
   const { activeTeamId } = useTeamSelection();
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
   const activeDocId = useProjectWorkspaceStore(s => s.activeDocumentId);
@@ -40,9 +43,13 @@ export default function DashboardPage() {
 
   return (
     <div className={styles.page}>
-      <DashboardHeader />
+      <DashboardHeader onOpenDocumentEditor={() => setDocumentEditorOpen(true)} />
       <DashboardBoard slots={slots} />
       <MissionEditorModal />
+      <DocumentEditorModal
+        open={documentEditorOpen}
+        onClose={() => setDocumentEditorOpen(false)}
+      />
     </div>
   );
 }

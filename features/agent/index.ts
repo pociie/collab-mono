@@ -2,6 +2,23 @@
 export type { WorkflowDeclarationImproved } from './domain/events/workflow-declaration-improved.js';
 
 export type {
+  ConfidenceDimensionId,
+  ConfidenceDimensionScore,
+  ExecutionConfidenceDecision,
+  ExecutionTaskClass,
+  ExecutionTaskProfile,
+  ExecutionConfidenceReport,
+  ConsensusDecision,
+  ConsensusQuorumStatus,
+  ConsensusReport,
+} from './domain/index.js';
+export {
+  CONFIDENCE_DIMENSION_WEIGHTS,
+  DEFAULT_CONFIDENCE_THRESHOLDS,
+  DEFAULT_SPAWN_BUDGETS,
+} from './domain/index.js';
+
+export type {
   AgentTier, AgentInstruction, AgentSkill, AgentMcp, InitScript,
   AgentDefinition,
 } from './domain/index.js';
@@ -87,6 +104,9 @@ export type {
   AutoApplyImprovement, AutoApplyOutcome,
   ApplyImprovement, ApplyImprovementOutcome,
   RollbackImprovement, RollbackOutcome,
+  ConsensusAgentOutput,
+  ValidateAgentConsensus,
+  ValidateAgentConsensusInput,
 } from './application/index.js';
 
 export type {
@@ -147,6 +167,16 @@ export type {
   ResolveExecutableModelInput,
 } from './application/index.js';
 export { resolveExecutableModel } from './application/index.js';
+
+export type {
+  AgentRuntimeModelConnection,
+  AgentRuntimePersonalOverride,
+  AgentRuntimeAgentProject,
+  AgentRuntimeArtifactManifest,
+  AgentRuntimeSkillRef,
+  AgentRuntimeMcpRef,
+  AgentRuntimeUserProfile,
+} from './application/index.js';
 export {
   createGenerateWorkflowPlanUseCase,
   buildFallbackPlan,
@@ -181,7 +211,26 @@ export {
   createAutoApplyImprovementUseCase,
   createApplyImprovementUseCase,
   createRollbackImprovementUseCase,
+  createValidateAgentConsensusUseCase,
 } from './application/index.js';
+export { InMemoryHarnessMetricConfigRepository } from './adapters/outbound/in-memory/in-memory-harness-metric-config-repository.js';
+export { InMemoryWorkflowQualityProfileRepository } from './adapters/outbound/in-memory/in-memory-workflow-quality-profile-repository.js';
+
+// ── Workspace Context Hydrator ────────────────────────────────────────────────
+export type {
+  WorkspaceRef,
+  WorkspaceFileRef,
+  WorkspaceDirectoryRef,
+  HydratedWorkspaceRef,
+  HydratedWorkspaceFileRef,
+  HydratedWorkspaceDirectoryRef,
+  DiscoveredContextFile,
+  WorkspaceContextHydratorOptions,
+  WorkspaceContextHydrator,
+} from './application/index.js';
+export {
+  nodeWorkspaceContextHydrator,
+} from './adapters/outbound/model-execution/node-workspace-context-hydrator.js';
 
 // ── Agent-side Model Execution Adapters ─────────────────────────────────────
 export {
@@ -194,6 +243,71 @@ export type {
 export {
   NodeCliCommandRunner,
 } from './adapters/outbound/model-execution/cli-command-runner.js';
+
+// ── Context Inspection (Phase 8) ─────────────────────────────────────────────
+export { createInspectContextUseCase } from './application/index.js';
+export { createEvaluateContextSufficiencyUseCase } from './application/index.js';
+export { createEvaluateExecutionConfidenceUseCase } from './application/index.js';
+export type {
+  EvaluateContextSufficiency,
+  EvaluateContextSufficiencyInput,
+  EvaluateExecutionConfidence,
+  EvaluateExecutionConfidenceInput,
+  ConfidenceAgentCandidate,
+  ConfidenceRuntimeManifest,
+  ConfidenceVerificationSignals,
+  ContextReviewer,
+  ContextReviewInput,
+  ContextReviewLoadedItem,
+  ContextSufficiencyVerdict,
+} from './application/index.js';
+export {
+  DEFAULT_CONTEXT_BUDGET,
+  CRITICAL_BUDGET_KINDS,
+  budgetKindForContextKind,
+  computeBudgetReport,
+  planBudgetCompaction,
+} from './application/index.js';
+export type {
+  InspectContext,
+  InspectContextInput,
+  InspectContextHandoff,
+  ContextAgentRole,
+  ContextRequestIntent,
+  LoadedContextItem,
+  ContextInspectionReport,
+  ContextInspectionStatus,
+  ContextFinding,
+  ContextBudgetKind,
+  BudgetReport,
+  BudgetUsageItem,
+  CompactionItem,
+  CompactionPlan,
+} from './application/index.js';
+
+// ── Local Session Store (node:sqlite) ────────────────────────────────────────
+export type {
+  SessionRunKind,
+  SessionRecallKind,
+  EnsureSessionInput,
+  AppendMessageInput,
+  AppendRunInput,
+  AppendRunOutputInput,
+  AppendTraceInput,
+  AppendManifestInput,
+  SessionRecallSearchInput,
+  SessionRecallHit,
+  RunRecallSnapshot,
+  SessionLogAppend,
+  SessionRecallQuery,
+  SessionRecallPort,
+} from './application/index.js';
+export {
+  createSqliteSessionStore,
+} from './adapters/outbound/session-store/sqlite-session-store.js';
+export type {
+  CreateSqliteSessionStoreInput,
+} from './adapters/outbound/session-store/sqlite-session-store.js';
 export type {
   CliCommand,
   CliCommandResult,

@@ -6,6 +6,7 @@
     "rootDir": "."
   },
   "references": [
+    { "path": "../../../features/agent" },
     { "path": "../../../features/team" },
     { "path": "../../../services/team" }
   ],

@@ -14,6 +14,8 @@ export type {
   ModelProvider,
   TeamAgentSettingsDto,
   LocalWorkflowDeclaration,
+  ConfidenceLowConfidenceAction,
+  ConfidencePolicy,
   PersonalAgentOverride,
   ModelAuthEntry,
   PersonalAgentSettingsDto,
@@ -37,4 +39,3 @@ export interface CollabAgentsFile {
   agents: CollabAgentEntry[];
   workflows: LocalWorkflowDeclaration[];
 }
-

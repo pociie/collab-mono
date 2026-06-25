@@ -19,6 +19,7 @@ export default defineConfig({
     proxy: {
       // Specific paths first — avoids prefix collisions (/team-admin vs /team)
       '/workspace/project-snapshot': { target: 'http://localhost:13002', changeOrigin: true },
+      '/workspace/documents':        { target: 'http://localhost:3002',  changeOrigin: true },
       '/workspace/revision':         { target: 'http://localhost:3002',  changeOrigin: true },
       '/workspace.rsc': { target: 'http://localhost:13002', changeOrigin: true },
       '/report.rsc':    { target: 'http://localhost:13004', changeOrigin: true },

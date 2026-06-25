@@ -26,7 +26,11 @@ export type HarnessMetricId =
   | 'workflow.interaction_kind_distribution'
   | 'workflow.feedback_resolution_rate'
   | 'workflow.evidence_missing_refs_ratio'
-  | 'workflow.alias_normalization_failures';
+  | 'workflow.alias_normalization_failures'
+  | 'workflow.low_confidence_ratio'
+  | 'workflow.confidence_recovery_rate'
+  | 'workflow.consensus_approval_ratio'
+  | 'workflow.consensus_dissent_count';
 
 export type MetricGate = 'Correctness' | 'Harness Behavior' | 'Safety' | 'Efficiency';
 export type MetricMod  = 'DOCS' | 'MISSION' | 'GOAL' | 'WORKFLOW';
@@ -70,4 +74,8 @@ export const DEFAULT_HARNESS_METRICS: HarnessMetricConfig[] = [
   { id: 'workflow.feedback_resolution_rate', gate: 'Safety',        mod: 'WORKFLOW', label: 'feedback 해결률',             defaultWarnThreshold: '< 0.85', enabled: true  },
   { id: 'workflow.evidence_missing_refs_ratio', gate: 'Safety',     mod: 'WORKFLOW', label: 'evidence beforeRef 누락 비율', defaultWarnThreshold: '≥ 0.3', enabled: true  },
   { id: 'workflow.alias_normalization_failures', gate: 'Correctness', mod: 'WORKFLOW', label: 'alias 정규화 실패',         defaultWarnThreshold: '≥ 1',    enabled: false },
+  { id: 'workflow.low_confidence_ratio', gate: 'Harness Behavior', mod: 'WORKFLOW', label: 'low confidence 비율', defaultWarnThreshold: '≥ 0.3', enabled: true },
+  { id: 'workflow.confidence_recovery_rate', gate: 'Efficiency', mod: 'WORKFLOW', label: 'confidence 회복률', defaultWarnThreshold: '< 0.5', enabled: true },
+  { id: 'workflow.consensus_approval_ratio', gate: 'Safety', mod: 'WORKFLOW', label: 'consensus 승인 필요 비율', defaultWarnThreshold: '≥ 0.2', enabled: true },
+  { id: 'workflow.consensus_dissent_count', gate: 'Correctness', mod: 'WORKFLOW', label: 'consensus dissent 수', defaultWarnThreshold: '≥ 1', enabled: true },
 ];

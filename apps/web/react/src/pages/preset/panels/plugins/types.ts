@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import {
   DocumentViewerIcon,
+  DocumentEditorIcon,
   ReportViewerIcon,
   DesignEditorIcon,
 } from './icons';
@@ -34,6 +35,20 @@ export const PLUGIN_CATALOG: PluginDescriptor[] = [
     keywords: ['document', 'viewer', 'mission', 'workspace', '문서', '미션'],
     Logo: DocumentViewerIcon,
     accent: '#D97748',
+  },
+  {
+    id: 'document-editor',
+    label: 'Document Editor',
+    desc: 'AI 초안 생성과 Markdown 편집으로 문서를 작성하고 저장소 메타데이터를 자동 생성합니다.',
+    status: 'available',
+    category: 'editor',
+    author: 'Collab Workspace',
+    version: '1.0.0',
+    service: 'workspace',
+    slots: ['docs-board', 'doc-viewer'],
+    keywords: ['document', 'editor', 'markdown', 'ai', '문서', '작성'],
+    Logo: DocumentEditorIcon,
+    accent: '#8B6F47',
   },
   {
     id: 'report-viewer',

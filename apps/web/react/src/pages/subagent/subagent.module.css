@@ -64,6 +64,18 @@
   background: var(--bg-elev-2);
 }
 
+.liveCursor {
+  display: inline-block;
+  margin-left: 1px;
+  color: var(--primary);
+  animation: liveCursorBlink 1s steps(2) infinite;
+}
+
+@keyframes liveCursorBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
 .scopeTrack {
   height: 5px;
   margin-top: 7px;

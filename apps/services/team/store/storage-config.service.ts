@@ -50,6 +50,10 @@ export class StorageConfigService {
     this._loadSync();
   }
 
+  get collabRoot(): string {
+    return COLLAB_ROOT;
+  }
+
   // ── 파일 영속화 ─────────────────────────────────────────────────────────────
 
   /**

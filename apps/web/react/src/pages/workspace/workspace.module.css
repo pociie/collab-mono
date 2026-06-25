@@ -688,6 +688,105 @@ button.workflowItem:hover:not(.workflowItemActive) {
   font-weight: 500;
 }
 
+/* ── 동적 워크플로 (Orchestrator 런타임) ─────────────────────────────────── */
+
+.dynFlowLiveTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--bg-elev-1));
+}
+
+.dynFlowLiveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  animation: pulseDot 1s ease-in-out infinite;
+}
+
+/* 동적 그래프 노드 enter/exit 애니메이션 (SVG 그래프 형식) */
+.dynGraphNode {
+  animation: dynNodeEnter 360ms ease;
+}
+
+.dynGraphNodeFading {
+  animation: dynNodeExit 600ms ease forwards;
+  pointer-events: none;
+}
+
+@keyframes dynNodeEnter {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes dynNodeExit {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, -54%) scale(0.92); }
+}
+
+/* 선택 노드 / Orchestrator instruction 상세 */
+.dynGraphDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-inset);
+}
+
+.dynGraphDetailRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dynGraphDetailIcon {
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dynGraphDetailText {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--fg-muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Active Agents 목록 add/remove 애니메이션 */
+.agentItemEnter {
+  animation: agentItemEnter 320ms ease;
+}
+
+.agentItemExit {
+  animation: agentItemExit 560ms ease forwards;
+  pointer-events: none;
+}
+
+@keyframes agentItemEnter {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes agentItemExit {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0.35; transform: translateX(8px); }
+}
+
 .laneGrid {
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
@@ -889,12 +988,339 @@ button.workflowItem:hover:not(.workflowItemActive) {
   height: 100%;
   min-height: 0;
   background: var(--bg);
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 12px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.runtimeFlowBoard {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(230px, 1.35fr) minmax(170px, 1fr);
+  gap: 10px;
+  width: 100%;
+  min-height: 260px;
+}
+
+.runtimeFlowSide,
+.runtimeFlowMain,
+.runtimeFlowContext {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elev-1);
+  box-shadow: var(--shadow-sm);
+}
+
+.runtimeFlowSide,
+.runtimeFlowContext {
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.runtimeFlowMain {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.runtimeFlowPanelTitle {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+.runtimeFlowMuted {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.runtimeFlowAgentCard {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+}
+
+.runtimeFlowAgentCard[data-running="true"] {
+  border-color: color-mix(in srgb, var(--primary) 44%, var(--border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.runtimeFlowAgentInitial {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--bg-elev-2));
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.runtimeFlowAgentBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.runtimeFlowAgentBody strong {
+  font-size: 12px;
+  color: var(--fg);
+}
+
+.runtimeFlowAgentBody span {
+  font-size: 10.5px;
+  color: var(--fg-muted);
+  line-height: 1.45;
+}
+
+.runtimeFlowMetaRow {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 10.5px;
+}
+
+.runtimeFlowMetaRow span {
+  color: var(--fg-subtle);
+}
+
+.runtimeFlowMetaRow strong {
+  min-width: 0;
+  color: var(--fg-muted);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runtimeFlowMiniSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.runtimeFlowMiniSection > span {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--fg-subtle);
+}
+
+.runtimeFlowPills,
+.runtimeFlowChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.runtimeFlowPills span,
+.runtimeFlowChips span {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--fg-muted);
+  font-size: 10px;
+  font-weight: 750;
+  padding: 2px 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runtimeFlowChips span[data-dynamic="true"] {
+  border-color: color-mix(in srgb, var(--primary) 36%, var(--border));
+  background: color-mix(in srgb, var(--primary) 12%, var(--bg-subtle));
+  color: var(--primary);
+}
+
+.runtimeFlowGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.runtimeFlowGroupHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.runtimeFlowGroupHeader span {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+.runtimeFlowGroupHeader strong {
+  font-size: 11.5px;
+  color: var(--fg);
+  line-height: 1.45;
+}
+
+.runtimeFlowNodeList {
+  display: grid;
+  gap: 7px;
+}
+
+.runtimeFlowNodeButton {
+  position: relative;
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-subtle);
+  color: var(--fg);
+  padding: 9px 10px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.runtimeFlowNodeButton[data-active="true"] {
+  border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+  background: color-mix(in srgb, var(--primary) 9%, var(--bg-subtle));
+}
+
+.runtimeFlowNodeButton[data-running="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 28%, transparent);
+  animation: workflowPulse 1.8s ease-in-out infinite;
+}
+
+.runtimeFlowNodeButton[data-fading="true"] {
+  opacity: 0.58;
+}
+
+.runtimeFlowNodeTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.runtimeFlowNodeTop strong {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 850;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runtimeFlowNodeTop em {
+  flex-shrink: 0;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.runtimeFlowNodePurpose,
+.runtimeFlowNodeMeta {
+  font-size: 10.5px;
+  color: var(--fg-muted);
+  line-height: 1.45;
+}
+
+.runtimeFlowNodeMeta {
+  color: var(--fg-subtle);
+  font-family: var(--font-mono, monospace);
+}
+
+.runtimeFlowHandoffBox,
+.runtimeFlowStackItem {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  padding: 9px;
+}
+
+.runtimeFlowHandoffBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.runtimeFlowHandoffBox span,
+.runtimeFlowStackItem span,
+.runtimeFlowTimeline > span {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+.runtimeFlowHandoffBox strong,
+.runtimeFlowStackItem strong {
+  font-size: 11.5px;
+  color: var(--fg);
+}
+
+.runtimeFlowHandoffBox em,
+.runtimeFlowStackItem em,
+.runtimeFlowHandoffBox small {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--fg-subtle);
+}
+
+.runtimeFlowHandoffBox p,
+.runtimeFlowStackItem p {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  color: var(--fg-muted);
+  line-height: 1.5;
+}
+
+.runtimeFlowStackList,
+.runtimeFlowTimeline {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.runtimeFlowTimeline {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 980px) {
+  .runtimeFlowBoard {
+    grid-template-columns: 1fr;
+  }
 }
 
 .flowTabBar {
@@ -922,6 +1348,60 @@ button.workflowItem:hover:not(.workflowItemActive) {
   font-weight: 500;
   color: var(--fg-muted);
   white-space: nowrap;
+}
+
+/* ── Side panel wrapper + tab bar (B design) ──────────────────────────────── */
+
+.sidePanelWrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.sidePanelTabBar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev-1);
+  gap: 2px;
+}
+
+.sidePanelTab {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 120ms, border-color 120ms;
+  white-space: nowrap;
+}
+
+.sidePanelTab:hover {
+  color: var(--fg);
+}
+
+.sidePanelTabActive {
+  color: var(--primary) !important;
+  border-bottom-color: var(--primary) !important;
+  font-weight: 600;
+}
+
+.sidePanelContent {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .flowTabBtnActive {
@@ -1540,6 +2020,79 @@ button.workflowItem:hover:not(.workflowItemActive) {
   animation: reasoningFadeIn 0.2s ease;
 }
 
+.chatTraceReasoningItem {
+  margin: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-inset) 82%, #000);
+  overflow: hidden;
+}
+
+.chatTraceReasoningItemActive {
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, var(--bg-inset));
+}
+
+.chatTraceReasoningHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.chatTraceReasoningText {
+  margin: 0;
+  padding: 0 9px 9px 9px;
+  color: var(--fg-muted);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chatTraceRuntimeSection {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0 5px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+.chatTraceRuntimeSection:first-child {
+  border-top: none;
+}
+
+.chatTraceRuntimeHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 11px 2px;
+  color: var(--fg-subtle);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.chatTraceRuntimeHeader strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+  font-size: 11px;
+}
+
+.chatTraceRuntimeHeader em {
+  margin-left: auto;
+  color: var(--fg-muted);
+  font-style: normal;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+}
+
 @keyframes reasoningFadeIn {
   from { opacity: 0.7; }
   to   { opacity: 1; }
@@ -1613,6 +2166,120 @@ button.workflowItem:hover:not(.workflowItemActive) {
   font-weight: 700;
 }
 
+.chatTerminalTrace {
+  margin: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-inset) 82%, #000);
+  overflow: hidden;
+}
+
+.chatTerminalHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.chatTerminalPrompt {
+  color: var(--success);
+  font-family: var(--font-mono, monospace);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.chatTerminalCommand {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+}
+
+.chatTerminalStatus {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-elev-1);
+  color: var(--fg-subtle);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.chatTerminalStatus[data-status="blocked"],
+.chatTerminalStatus[data-status="failed"] {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg-elev-1));
+}
+
+.chatTerminalStatus[data-status="success"] {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--bg-elev-1));
+}
+
+.chatTerminalMeta {
+  display: flex;
+  gap: 8px;
+  padding: 5px 9px 0;
+  color: var(--fg-subtle);
+  font-size: 10px;
+  font-family: var(--font-mono, monospace);
+}
+
+.chatTerminalOutput {
+  margin: 0;
+  padding: 7px 9px 9px;
+  color: var(--fg-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── git diff patch 뷰 (+/- 색상) ───────────────────────────────────────── */
+.diffPatch {
+  margin: 2px 0 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--bg-inset, #0d1117);
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.diffPatch > div {
+  white-space: pre;
+  word-break: normal;
+}
+
+.diffAdd {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+.diffDel {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.diffHunk {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.diffMeta {
+  color: var(--fg-subtle);
+}
+
 .chatTraceBullet,
 .chatTracePulse {
   width: 6px;
@@ -1658,6 +2325,68 @@ button.workflowItem:hover:not(.workflowItemActive) {
 @keyframes traceCursorBlink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
+}
+
+/* ── Runtime trace item ───────────────────────────────────────────────────── */
+
+.execStepCard {
+  margin: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-inset) 82%, #000);
+  overflow: hidden;
+}
+
+.execStepHeader {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 9px;
+  min-width: 0;
+}
+
+.execStepTypeTag {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-elev-2);
+  color: var(--fg-muted);
+  font-size: 10px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  letter-spacing: 0.03em;
+}
+
+.execStepLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+}
+
+.execStepStatus {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.execStepChevron {
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+  font-size: 10px;
+}
+
+.execStepBody {
+  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
 }
 
 .chatRefTag {
@@ -2031,6 +2760,26 @@ button.workflowItem:hover:not(.workflowItemActive) {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.workspacePathHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--bg-elev-1));
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.workspacePathHintIcon {
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .approvalCard {

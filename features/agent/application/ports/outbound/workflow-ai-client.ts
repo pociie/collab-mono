@@ -67,6 +67,16 @@ export type WorkflowAITraceEvent =
       readonly action: 'fetched' | 'rendered';
       readonly url: string;
       readonly status: string;
+    }
+  | {
+      readonly type: 'terminal';
+      readonly command: string;
+      readonly cwd?: string;
+      readonly status: 'blocked' | 'running' | 'success' | 'failed';
+      readonly stdout?: string;
+      readonly stderr?: string;
+      readonly exitCode?: number;
+      readonly policy?: 'disabled' | 'readOnly' | 'allowed';
     };
 
 export type WorkflowAIStreamEvent =

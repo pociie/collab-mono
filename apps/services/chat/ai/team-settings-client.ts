@@ -32,9 +32,50 @@ export interface ModelAuthEntryDto {
   checkedAt?: string;
 }
 
+export interface LocalAgentDefinitionDto {
+  id: string;
+  name?: string;
+  tier: 'team' | 'personal';
+  scope: string[];
+  instructions?: string;
+  skills?: string[];
+  mcps?: string[];
+  initScript?: string;
+}
+
+export interface TeamAgentPolicyDto {
+  allowModelOverride: boolean;
+  allowInstructionAppend: boolean;
+  requiresApproval: boolean;
+  preferredModel: string;
+  preferredProvider?: string;
+}
+
+export interface CollabAgentEntryDto {
+  agent: LocalAgentDefinitionDto;
+  policy: TeamAgentPolicyDto;
+}
+
+export interface LocalWorkflowDeclarationDto {
+  id: string;
+  fromAgentId: string;
+  toAgentId: string;
+  spec: { trigger: string; context: string; autoRoute: boolean };
+  policy: { maxSessionWait: string; maxCoordination: number };
+  confidencePolicy?: {
+    threshold: number;
+    spawnBudgetHint: number;
+    lowConfidenceAction: 'request_context' | 'add_review_agent' | 'request_approval' | 'stop';
+  };
+  markdown?: string;
+}
+
 export interface TeamModelSettings {
+  defaultModel?: string;
   modelProviders: ModelProviderDto[];
   modelAuth: ModelAuthEntryDto[];
+  entries: CollabAgentEntryDto[];
+  declarations: LocalWorkflowDeclarationDto[];
 }
 
 const DEFAULT_MODEL_PROVIDERS: readonly ModelProviderDto[] = [
@@ -95,12 +136,20 @@ export async function fetchTeamModelSettings(teamId: string, userId: string): Pr
   if (!agentSettingsRes.ok) throw new Error(`팀 설정 조회 실패: ${agentSettingsRes.status}`);
   if (!personalSettingsRes.ok) throw new Error(`개인 설정 조회 실패: ${personalSettingsRes.status}`);
 
-  const agentSettings = await agentSettingsRes.json() as { modelProviders?: ModelProviderDto[] };
+  const agentSettings = await agentSettingsRes.json() as {
+    defaultModel?: string;
+    modelProviders?: ModelProviderDto[];
+    entries?: CollabAgentEntryDto[];
+    declarations?: LocalWorkflowDeclarationDto[];
+  };
   const personalSettings = await personalSettingsRes.json() as { modelAuth?: ModelAuthEntryDto[] };
   const modelProviders = agentSettings.modelProviders ?? [];
 
   return {
+    defaultModel: agentSettings.defaultModel,
     modelProviders: modelProviders.length > 0 ? modelProviders : defaultModelProviders(),
     modelAuth: personalSettings.modelAuth ?? [],
+    entries: agentSettings.entries ?? [],
+    declarations: agentSettings.declarations ?? [],
   };
 }

@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { EngineeringListRow } from '../components/EngineeringList';
 import { usePresetStore } from '../../../store/preset-store';
-import { FLOW_LIMIT_OPTIONS, regenerateFlowArtifacts } from '../types';
+import {
+  FLOW_CONFIDENCE_ACTION_OPTIONS,
+  FLOW_CONFIDENCE_THRESHOLD_OPTIONS,
+  FLOW_LIMIT_OPTIONS,
+  regenerateFlowArtifacts,
+} from '../types';
 import type { HarnessFlow, HarnessFlowLimits } from '../types';
 
-type DetailTab = 'limits' | 'workflow' | 'markdown';
+type DetailTab = 'limits' | 'confidence' | 'workflow' | 'markdown';
 
 export function FlowCard({ flow }: { flow: HarnessFlow }) {
   const [expanded, setExpanded] = useState(false);
@@ -24,8 +29,8 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
 
   return (
     <EngineeringListRow
-      title={`${flow.from} → ${flow.to}`}
-      description={flow.trigger}
+      title={`${flow.from} → ${flow.to}${flow.isDynamic ? '  · 동적' : ''}`}
+      description={flow.isDynamic ? `${flow.trigger} · AI가 런타임에 동적으로 생성` : flow.trigger}
       color={flow.fromColor}
       icon={flow.fromIcon}
       meta={flow.limits.maxSessionWait}
@@ -60,14 +65,18 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
         </div>
 
         <div className="eng-detail-tabs eng-detail-field--wide">
-          {(['limits', 'workflow', 'markdown'] as DetailTab[]).map(item => (
+          {(['limits', 'confidence', 'workflow', 'markdown'] as DetailTab[]).map(item => (
             <button
               key={item}
               type="button"
               aria-selected={tab === item}
               onClick={() => setTab(item)}
             >
-              {item === 'limits' ? '실행 제한' : item === 'workflow' ? 'Workflow DSL' : 'Markdown'}
+              {item === 'limits'
+                ? '실행 제한'
+                : item === 'confidence'
+                ? '신뢰도 정책'
+                : item === 'workflow' ? 'Workflow DSL' : 'Markdown'}
             </button>
           ))}
         </div>
@@ -86,6 +95,62 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
                 </select>
               </label>
             ))}
+          </div>
+        )}
+
+        {tab === 'confidence' && (
+          <div className="eng-detail-grid eng-detail-field--wide">
+            <label className="eng-detail-field">
+              <span>실행 Threshold</span>
+              <select
+                className="eng-select"
+                value={String(flow.confidence.threshold)}
+                onChange={event => patchFlow({
+                  confidence: {
+                    ...flow.confidence,
+                    threshold: Number(event.target.value),
+                  },
+                })}
+              >
+                {FLOW_CONFIDENCE_THRESHOLD_OPTIONS.map(option => (
+                  <option key={option.value} value={String(option.value)}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="eng-detail-field">
+              <span>Spawn Budget</span>
+              <select
+                className="eng-select"
+                value={String(flow.confidence.spawnBudgetHint)}
+                onChange={event => patchFlow({
+                  confidence: {
+                    ...flow.confidence,
+                    spawnBudgetHint: Number(event.target.value),
+                  },
+                })}
+              >
+                {[1, 2, 3, 4, 5].map(value => (
+                  <option key={value} value={String(value)}>{value}개 agent까지</option>
+                ))}
+              </select>
+            </label>
+            <label className="eng-detail-field">
+              <span>낮은 신뢰도 처리</span>
+              <select
+                className="eng-select"
+                value={flow.confidence.lowConfidenceAction}
+                onChange={event => patchFlow({
+                  confidence: {
+                    ...flow.confidence,
+                    lowConfidenceAction: event.target.value as HarnessFlow['confidence']['lowConfidenceAction'],
+                  },
+                })}
+              >
+                {FLOW_CONFIDENCE_ACTION_OPTIONS.map(option => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
           </div>
         )}
 

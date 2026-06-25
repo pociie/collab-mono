@@ -9,6 +9,7 @@ import {
   initHarnessSettings,
   makeSkillFromMeta,
   makeMcpFromName,
+  regenerateFlowArtifacts,
 } from '../panels/engineering/types';
 import type {
   Agent,
@@ -24,6 +25,7 @@ import type {
   TeamAgentPolicy,
   ModelProvider,
   ModelAuthEntry,
+  LocalWorkflowDeclaration,
 } from '@collab/service-team';
 
 interface PresetStore {
@@ -85,6 +87,101 @@ function agentEntryToAgent(entry: TeamAgentSettingsDto['entries'][number]): Agen
   };
 }
 
+function parseCoordinationLimit(value: string): number {
+  const match = value.match(/\d+/);
+  return match ? Number(match[0]) : 0;
+}
+
+function agentIdForFlowName(name: string, agents: readonly Agent[]): string {
+  const normalized = name.trim().toLowerCase();
+  const agent = agents.find(candidate => (
+    candidate.id.toLowerCase() === normalized ||
+    candidate.name.trim().toLowerCase() === normalized
+  ));
+  if (agent) return agent.id;
+  if (normalized === 'orchestrator') return 'orchestrator';
+  if (normalized === 'dynamic agent') return 'dynamic-agent';
+  return normalized.replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || name;
+}
+
+function flowToDeclaration(flow: HarnessFlow, agents: readonly Agent[]): LocalWorkflowDeclaration {
+  return {
+    id: flow.id,
+    fromAgentId: agentIdForFlowName(flow.from, agents),
+    toAgentId: agentIdForFlowName(flow.to, agents),
+    spec: {
+      trigger: flow.trigger,
+      context: flow.handoff,
+      autoRoute: flow.enabled,
+    },
+    policy: {
+      maxSessionWait: flow.limits.maxSessionWait,
+      maxCoordination: parseCoordinationLimit(flow.limits.maxCoordination),
+    },
+    confidencePolicy: {
+      threshold: flow.confidence.threshold,
+      spawnBudgetHint: flow.confidence.spawnBudgetHint,
+      lowConfidenceAction: flow.confidence.lowConfidenceAction,
+    },
+    markdown: flow.markdown,
+  };
+}
+
+function agentNameForId(id: string, agents: readonly Agent[]): string {
+  if (id === 'orchestrator') return 'Orchestrator';
+  if (id === 'dynamic-agent') return 'Dynamic Agent';
+  return agents.find(agent => agent.id === id)?.name ?? id;
+}
+
+function flowFromDeclaration(
+  declaration: LocalWorkflowDeclaration,
+  agents: readonly Agent[],
+  existing: readonly HarnessFlow[],
+): HarnessFlow {
+  const previous = existing.find(flow => flow.id === declaration.id);
+  const fromAgent = agents.find(agent => agent.id === declaration.fromAgentId);
+  const toAgent = agents.find(agent => agent.id === declaration.toAgentId);
+  const base = previous ?? INITIAL_HARNESS_FLOWS[0];
+  const flow: HarnessFlow = {
+    ...base,
+    id: declaration.id,
+    from: agentNameForId(declaration.fromAgentId, agents),
+    fromIcon: fromAgent?.icon ?? base.fromIcon,
+    fromColor: fromAgent?.color ?? base.fromColor,
+    to: agentNameForId(declaration.toAgentId, agents),
+    toIcon: toAgent?.icon ?? base.toIcon,
+    toColor: toAgent?.color ?? base.toColor,
+    trigger: declaration.spec.trigger,
+    handoff: declaration.spec.context,
+    autoShare: declaration.spec.autoRoute,
+    limits: {
+      ...base.limits,
+      maxSessionWait: declaration.policy.maxSessionWait,
+      maxCoordination: declaration.policy.maxCoordination > 0
+        ? `${declaration.policy.maxCoordination}회`
+        : '제한 없음',
+    },
+    confidence: declaration.confidencePolicy ?? base.confidence,
+    markdown: declaration.markdown ?? base.markdown,
+    enabled: declaration.spec.autoRoute,
+  };
+  return regenerateFlowArtifacts(flow);
+}
+
+function mergeHarnessFlowsFromDeclarations(
+  declarations: readonly LocalWorkflowDeclaration[],
+  agents: readonly Agent[],
+  existing: readonly HarnessFlow[],
+): HarnessFlow[] {
+  if (declarations.length === 0) return [...existing];
+  const declared = declarations.map(declaration => flowFromDeclaration(declaration, agents, existing));
+  const declaredIds = new Set(declared.map(flow => flow.id));
+  return [
+    ...declared,
+    ...existing.filter(flow => !declaredIds.has(flow.id)),
+  ];
+}
+
 export const usePresetStore = create<PresetStore>()((set, get) => ({
   // Server sync
   teamAgentPolicies: new Map(),
@@ -93,9 +190,16 @@ export const usePresetStore = create<PresetStore>()((set, get) => ({
   isSaving:          false,
 
   hydrateFromServer: (team, personal) => {
-    const teamAgents    = team.entries.map(agentEntryToAgent);
+    const teamAgents    = team.entries.length > 0
+      ? team.entries.map(agentEntryToAgent)
+      : get().teamAgents;
     const policyMap     = new Map(team.entries.map(e => [e.agent.id, e.policy]));
     const modelProviders = team.modelProviders;
+    const harnessFlows = mergeHarnessFlowsFromDeclarations(
+      team.declarations,
+      teamAgents,
+      get().harnessFlows,
+    );
 
     // Map server ModelAuthEntry → local ModelAuthMap (key = providerId)
     const authFromPersonal: ModelAuthMap = { ...get().modelAuth };
@@ -115,6 +219,7 @@ export const usePresetStore = create<PresetStore>()((set, get) => ({
       teamAgents,
       teamAgentPolicies: policyMap,
       modelProviders,
+      harnessFlows,
       modelAuth:      personal.modelAuth.length > 0 ? authFromPersonal : get().modelAuth,
       settingsLoaded: true,
     });
@@ -123,14 +228,15 @@ export const usePresetStore = create<PresetStore>()((set, get) => ({
   saveTeamSettings: async (teamId, apiBase = '/team') => {
     set({ isSaving: true });
     try {
-      const { teamAgents, teamAgentPolicies, modelProviders } = get();
+      const { teamAgents, teamAgentPolicies, modelProviders, harnessFlows } = get();
       const entries = teamAgents.map(a => ({
         agent: { id: a.id, name: a.name, tier: 'team' as const, scope: a.scope, instructions: a.instructions, skills: a.skills.map(s => s.id), mcps: a.mcps.map(m => m.name), initScript: a.script },
         policy: teamAgentPolicies.get(a.id) ?? { allowModelOverride: true, allowInstructionAppend: true, requiresApproval: false, preferredModel: 'gpt-4o' },
       }));
+      const declarations = harnessFlows.map(flow => flowToDeclaration(flow, teamAgents));
       await fetch(`${apiBase}/agent-settings?teamId=${encodeURIComponent(teamId)}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ entries, modelProviders }),
+        body: JSON.stringify({ entries, modelProviders, declarations }),
       });
     } finally {
       set({ isSaving: false });

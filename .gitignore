@@ -87,3 +87,6 @@ $RECYCLE.BIN/
 # ── Logs ──────────────────────────────────────────────────────────────────────
 logs/
 *.log
+
+# ── Collab local session store (node:sqlite, 로컬 agent 소유) ──────────────────
+.collab.artifact/session/

@@ -1,4 +1,4 @@
-import { parse } from 'yaml';
+import { parse, stringify } from 'yaml';
 import { compileDocumentPair } from '@collab/engine';
 import { ObsidianApiClient, type ObsidianPingResult } from './obsidian-api-client.js';
 import type { ColabDoc, ColabMission, ColabGoal } from './collab-doc.js';
@@ -21,6 +21,20 @@ interface WorkAreasFile {
   kind: 'collab-work-areas';
   version: number;
   workAreas: WorkAreaEntry[];
+}
+
+export interface CreateObsidianDocumentInput {
+  teamId: string;
+  projectId: string;
+  workAreaId: string;
+  title: string;
+  dueDate: string;
+  markdown: string;
+}
+
+export interface CreateObsidianDocumentResult {
+  documentId: string;
+  path: string;
 }
 
 /**
@@ -126,6 +140,54 @@ export class WorkspaceObsidianAdapter {
     }
   }
 
+  async createDocument(input: CreateObsidianDocumentInput): Promise<CreateObsidianDocumentResult> {
+    const slug = await this.nextAvailableSlug(input.projectId, input.workAreaId, input.title);
+    const basePath = `collab/documents/${input.projectId}/${input.workAreaId}/${slug}`;
+    const now = new Date().toISOString();
+    const markdown = normalizeMarkdown(input.title, input.markdown);
+    const sidecar = {
+      version: 1,
+      doc: {
+        id: slug,
+        title: input.title,
+        teamId: input.teamId || this.defaultTeamId,
+        projectId: input.projectId,
+        workAreaId: input.workAreaId,
+        dueDate: input.dueDate,
+        bodyFormat: 'markdown',
+        syncedAt: now,
+      },
+      missions: [],
+      workflows: [],
+    };
+
+    await this.ensureArea(input.projectId, input.workAreaId);
+    await this.client.writeFile(`${basePath}/index.md`, markdown);
+    await this.client.writeFile(`${basePath}/${slug}.collab.yaml`, stringify(sidecar));
+
+    return { documentId: slug, path: basePath };
+  }
+
+  private async ensureArea(projectId: string, workAreaId: string): Promise<void> {
+    const keepPath = `collab/documents/${projectId}/${workAreaId}/.keep`;
+    if (await this.client.fileExists(keepPath)) return;
+    await this.client.writeFile(keepPath, '');
+  }
+
+  private async nextAvailableSlug(
+    projectId: string,
+    workAreaId: string,
+    title: string,
+  ): Promise<string> {
+    const base = slugify(title) || 'document';
+    for (let i = 0; i < 100; i += 1) {
+      const candidate = i === 0 ? base : `${base}-${i + 1}`;
+      const bodyPath = `collab/documents/${projectId}/${workAreaId}/${candidate}/index.md`;
+      if (!(await this.client.fileExists(bodyPath))) return candidate;
+    }
+    return `${base}-${Date.now().toString(36)}`;
+  }
+
   private async scanDocuments(): Promise<{
     docs: ColabDoc[];
     diagnostics: SyncDiagnostic[];
@@ -209,6 +271,23 @@ export class WorkspaceObsidianAdapter {
 }
 
 // ── AST → ColabDoc mapping ────────────────────────────────────────────────────
+
+function slugify(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/['"]/g, '')
+    .replace(/[^\p{Letter}\p{Number}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 72);
+}
+
+function normalizeMarkdown(title: string, markdown: string): string {
+  const body = markdown.trim();
+  if (body.length === 0) return `# ${title}\n`;
+  if (/^#\s+/m.test(body)) return `${body}\n`;
+  return `# ${title}\n\n${body}\n`;
+}
 
 type ColabBlock = NonNullable<ColabDoc['blocks']>[number];
 type BlockType = ColabBlock['type'];

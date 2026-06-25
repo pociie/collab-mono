@@ -15,6 +15,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@collab/feature-agent": "*",
     "@collab/feature-team": "*",
     "@collab/service-team": "*",
     "@nestjs/common": "^10.4.16",

@@ -22,6 +22,7 @@ import {
   type DevBootstrapResult,
 } from './dev-bootstrap.js';
 import type { TeamAgentSettingsDto } from '../contracts/agent-settings.js';
+import { AgentRuntimeProfileArtifactAdapter } from './agent-runtime-profile-artifact.adapter.js';
 
 @Injectable()
 export class TeamReadRepository implements OnModuleInit {
@@ -165,6 +166,7 @@ export class TeamReadRepository implements OnModuleInit {
     if (this.config.adapter !== 'obsidian') return;
     const adapter = new TeamObsidianAdapter(this.config.obsidianApiUrl, this.config.obsidianApiKey);
     await adapter.writeAgentSettings(dto.teamId, dto);
+    await new AgentRuntimeProfileArtifactAdapter(this.config).writeTeamProfile(dto);
   }
 
   findWorkspaceContext(teamId: string, userId: string): WorkspaceContextDto | undefined {

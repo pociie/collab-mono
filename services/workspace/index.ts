@@ -52,6 +52,8 @@ export type {
 } from './contracts/workspace-data.js';
 
 export type {
+  CreateWorkspaceDocumentInput,
+  CreateWorkspaceDocumentResult,
   WorkspaceServiceClient,
   WorkspaceDataScope,
 } from './client/workspace-service-client.js';

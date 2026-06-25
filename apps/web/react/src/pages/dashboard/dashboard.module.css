@@ -74,6 +74,330 @@
   background: var(--primary-hover);
 }
 
+/* ─── Document editor modal ─────────────────────────────────────────────── */
+
+.docEditorOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: color-mix(in srgb, var(--bg-overlay) 86%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.docEditorModal {
+  width: min(1280px, 96vw);
+  max-height: min(900px, 92vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--bg-elev-1);
+  box-shadow: var(--shadow-lg);
+}
+
+.docEditorHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.docEditorHeader h2 {
+  margin: 4px 0 6px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.docEditorHeader p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-body-sm);
+}
+
+.docEditorEyebrow {
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.docEditorClose {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elev-2);
+  color: var(--fg-muted);
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.docEditorGrid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(340px, 1.05fr) minmax(320px, 0.95fr);
+  gap: 1px;
+  background: var(--border);
+  overflow: auto;
+}
+
+.docEditorSide,
+.docEditorMain,
+.docEditorPreview {
+  min-height: 0;
+  background: var(--bg-elev-1);
+}
+
+.docEditorSide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.docEditorField {
+  display: grid;
+  gap: 7px;
+  font-size: var(--text-body-sm);
+  color: var(--fg-muted);
+}
+
+.docEditorField span {
+  font-weight: var(--fw-medium);
+  color: var(--fg);
+}
+
+.docEditorField input,
+.docEditorField select,
+.docEditorPrompt textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+}
+
+.docEditorField input,
+.docEditorField select {
+  height: 42px;
+  padding: 0 12px;
+}
+
+.docEditorField input:focus,
+.docEditorField select:focus,
+.docEditorPrompt textarea:focus,
+.docEditorTextarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.docEditorPrompt {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-subtle);
+}
+
+.docEditorPromptTitle {
+  font-weight: var(--fw-semibold);
+}
+
+.docEditorPrompt textarea {
+  min-height: 118px;
+  resize: vertical;
+  padding: 12px;
+  line-height: 1.5;
+}
+
+.docEditorPrompt p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fg-subtle);
+}
+
+.docEditorGenerate,
+.docEditorPrimary,
+.docEditorSecondary {
+  height: 40px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.docEditorGenerate,
+.docEditorPrimary {
+  border: 0;
+  background: var(--primary);
+  color: var(--fg-on-primary);
+}
+
+.docEditorGenerate:disabled,
+.docEditorPrimary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.docEditorSecondary {
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  color: var(--fg);
+}
+
+.docEditorError {
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+  color: var(--danger);
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+}
+
+.docEditorPaneHeader {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: var(--fw-medium);
+}
+
+.docEditorTextarea {
+  width: 100%;
+  height: calc(100% - 44px);
+  min-height: 520px;
+  padding: 22px;
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+  resize: none;
+  outline: none;
+}
+
+.docEditorPreview {
+  display: flex;
+  flex-direction: column;
+}
+
+.docEditorPreviewDoc {
+  flex: 1;
+  min-height: 520px;
+  overflow: auto;
+  padding: 30px 34px;
+  background: color-mix(in srgb, var(--bg) 88%, var(--paper, var(--bg-elev-1)));
+}
+
+.docEditorPreviewDoc h1,
+.docEditorPreviewDoc h2,
+.docEditorPreviewDoc h3 {
+  margin: 0 0 14px;
+  line-height: 1.25;
+}
+
+.docEditorPreviewDoc h1 {
+  font-size: 28px;
+}
+
+.docEditorPreviewDoc h2 {
+  margin-top: 28px;
+  font-size: 20px;
+}
+
+.docEditorPreviewDoc h3 {
+  margin-top: 22px;
+  font-size: 16px;
+}
+
+.docEditorPreviewDoc p {
+  margin: 0 0 14px;
+  color: var(--fg);
+  line-height: 1.72;
+}
+
+.docEditorPreviewBullet {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.docEditorPreviewBullet span {
+  color: var(--primary);
+  font-weight: var(--fw-bold);
+}
+
+.docEditorPreviewBullet p {
+  margin: 0;
+}
+
+.docEditorPreviewDoc blockquote {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--fg-muted);
+}
+
+.docEditorPreviewDoc pre {
+  overflow: auto;
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-inset);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.docEditorPreviewEmpty {
+  padding: 30px;
+  color: var(--fg-subtle);
+}
+
+.docEditorFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elev-1);
+}
+
+.docEditorFooter button {
+  min-width: 128px;
+}
+
+@media (max-width: 1040px) {
+  .docEditorGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .docEditorTextarea,
+  .docEditorPreviewDoc {
+    min-height: 360px;
+  }
+}
+
 /* ─── Panel shell (DashboardPanel) ──────────────────────────────────────── */
 
 .panel {

@@ -50,6 +50,36 @@ const computeRawValue = (metricId: HarnessMetricId, obs: WorkflowObservation[]):
       return obs.length > 0 ? completed / obs.length : 0;
     }
 
+    case 'workflow.low_confidence_ratio': {
+      const observed = obs.filter(o => o.confidence);
+      if (observed.length === 0) return 0;
+      const low = observed.filter(o => (
+        o.confidence && o.confidence.score < o.confidence.threshold
+      )).length;
+      return low / observed.length;
+    }
+
+    case 'workflow.confidence_recovery_rate': {
+      const low = obs.filter(o => (
+        o.confidence && o.confidence.score < o.confidence.threshold
+      ));
+      if (low.length === 0) return 1;
+      const recovered = low.filter(o => o.confidence?.recovered).length;
+      return recovered / low.length;
+    }
+
+    case 'workflow.consensus_approval_ratio': {
+      const consensus = obs.filter(o => o.consensus);
+      if (consensus.length === 0) return 0;
+      const needsApproval = consensus.filter(o => (
+        o.consensus?.decision === 'proceed_with_approval'
+      )).length;
+      return needsApproval / consensus.length;
+    }
+
+    case 'workflow.consensus_dissent_count':
+      return obs.reduce((s, o) => s + (o.consensus?.dissentCount ?? 0), 0) / obs.length;
+
     // Efficiency: 조정(handoff + guardrail) 없이 완료된 agent turn 비율
     // guideline.md §7 비용·성능 — 불필요한 도구 호출 없음
     // metrics.md WORKFLOW: adjustment 없이 완료된 step 비율

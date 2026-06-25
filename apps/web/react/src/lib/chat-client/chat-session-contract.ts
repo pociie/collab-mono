@@ -46,6 +46,21 @@ export type ChatContextRefDto =
       excerpt?: string;
     }
   | {
+      kind: 'git_diff';
+      id: string;
+      label: string;
+      excerpt?: string;
+      summary?: string;
+      files?: Array<{
+        path: string;
+        additions?: number;
+        deletions?: number;
+        binary?: boolean;
+        status?: string;
+        patch?: string;
+      }>;
+    }
+  | {
       kind: 'orchestrator_run';
       runId: string;
       label: string;
@@ -122,10 +137,21 @@ export type ChatTraceEventDto =
         deletions?: number;
         binary?: boolean;
         status?: string;
+        patch?: string;
       }>;
+    }
+  | {
+      type: 'terminal';
+      command: string;
+      cwd?: string;
+      status: 'blocked' | 'running' | 'success' | 'failed';
+      stdout?: string;
+      stderr?: string;
+      exitCode?: number;
+      policy?: 'disabled' | 'readOnly' | 'allowed';
     };
 
-export type RunStatusDto = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+export type RunStatusDto = 'queued' | 'running' | 'waiting_approval' | 'completed' | 'failed' | 'cancelled';
 
 export type ApprovalStatusDto = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
@@ -137,9 +163,38 @@ export interface RuntimeManifestSnapshotDto {
   workspacePath?: string;
   instructions?: string;
   toolPolicy?: string;
-  skills: Array<{ name: string; source: string }>;
-  mcps: Array<{ name: string; transport?: string }>;
+  skills: Array<{ name: string; source: string; path?: string; description?: string }>;
+  mcps: Array<{ name: string; transport?: string; command?: string; description?: string }>;
   initScripts: string[];
+  loadedContext?: Array<{
+    kind: ChatContextRefDto['kind'] | 'workspace_root' | 'agent_instruction' | 'session_recall';
+    label: string;
+    path?: string;
+    excerpt?: string;
+  }>;
+  handoff?: {
+    flowId: string;
+    fromAgentId?: string;
+    toAgentId?: string;
+    trigger?: string;
+    context?: string;
+    policy?: {
+      maxSessionWait?: string;
+      maxCoordination?: number;
+    };
+    confidencePolicy?: {
+      threshold: number;
+      spawnBudgetHint: number;
+      lowConfidenceAction: 'request_context' | 'add_review_agent' | 'request_approval' | 'stop';
+    };
+  };
+  agentProfile?: {
+    activeTeamId: string;
+    activeProjectId: string;
+    assignedWorkAreaIds: string[];
+    overrideCount: number;
+    authenticatedModelCount: number;
+  };
 }
 
 export interface OrchestratorRunDto {
@@ -153,6 +208,8 @@ export interface OrchestratorRunDto {
   startedAt?: number;
   completedAt?: number;
   finalAnswer?: string;
+  reasoningStream?: string;
+  boundFlowIds?: string[];
 }
 
 export interface SubAgentRunDto {
@@ -166,6 +223,7 @@ export interface SubAgentRunDto {
   providerId?: string;
   model?: string;
   manifestSnapshotId?: string;
+  flowId?: string;
   output?: {
     kind: 'text' | 'structured' | 'workspace_edit' | 'error';
     summary: string;
@@ -175,6 +233,7 @@ export interface SubAgentRunDto {
   createdAt: number;
   startedAt?: number;
   completedAt?: number;
+  reasoningStream?: string;
 }
 
 export interface RunTraceEventDto {
@@ -194,6 +253,11 @@ export interface RunTraceEventDto {
     | 'file_edit'
     | 'verification'
     | 'handoff'
+    | 'context_inspection'
+    | 'context_compaction'
+    | 'context_sufficiency'
+    | 'confidence'
+    | 'consensus'
     | 'output_created'
     | 'error';
   status?: 'running' | 'success' | 'failed';
@@ -224,17 +288,29 @@ export interface ApprovalRequestDto {
   status: ApprovalStatusDto;
   requestedAt: number;
   resolvedAt?: number;
-  files?: Array<{ path: string; action: 'create' | 'update' }>;
+  files?: Array<{ path: string; action: 'create' | 'update'; patch?: string }>;
+}
+
+export interface SessionSearchHitDto {
+  kind: 'message' | 'run_output' | 'trace' | 'manifest_context';
+  refId: string;
+  sessionId: string;
+  runId?: string;
+  excerpt: string;
+  source: string;
+  createdAt: number;
 }
 
 export type ChatInboundCommand =
   | { kind: 'open_session';                channelId: string; userId: string }
+  | { kind: 'search_session'; queryId: string; query: string; workspacePath?: string }
   | { kind: 'send_instruction';            channelId: string; content: string; authorId: string; exchangeId: string; executionId: string }
   | { kind: 'halt_execution';              channelId: string; executionId: string }
   | { kind: 'submit_adjustment';           adjustmentId: string; executionId: string; responderId: string; response: string }
   | { kind: 'parse_workflow_modification'; teamId: string; userId: string; text: string; stepContext: StepContextDto[] }
   | { kind: 'resolve_approval'; approvalId: string; approved: boolean }
   | { kind: 'cancel_run'; runId: string }
+  | { kind: 'request_run_status' }
   | {
       kind: 'send_chat_prompt';
       teamId: string;
@@ -269,7 +345,9 @@ export type ChatOutboundEvent =
   | { kind: 'sub_agent_run_started'; run: SubAgentRunDto }
   | { kind: 'sub_agent_run_updated'; run: SubAgentRunDto }
   | { kind: 'run_trace_event'; event: RunTraceEventDto }
+  | { kind: 'run_status_snapshot'; snapshot: RunStatusSnapshotDto }
   | { kind: 'runtime_manifest_snapshot'; manifest: RuntimeManifestSnapshotDto }
+  | { kind: 'session_search_results'; queryId: string; hits: SessionSearchHitDto[] }
   | { kind: 'approval_requested'; approval: ApprovalRequestDto }
   | { kind: 'approval_updated'; approval: ApprovalRequestDto }
   | { kind: 'chat_reply_started';            requestRef?: ChatRequestRefDto; taskRef?: ChatTaskRefDto; startedAt?: number }

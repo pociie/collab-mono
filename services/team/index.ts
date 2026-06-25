@@ -59,6 +59,8 @@ export type {
   WorkflowAIToolPolicy,
   TeamAgentSettingsDto,
   LocalWorkflowDeclaration,
+  ConfidenceLowConfidenceAction,
+  ConfidencePolicy,
   PersonalAgentOverride,
   ModelAuthEntry,
   PersonalAgentSettingsDto,

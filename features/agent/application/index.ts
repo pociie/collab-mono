@@ -9,6 +9,39 @@ export type { AdjustWorkflowPolicy, AdjustWorkflowPolicyOutcome } from './ports/
 export type { SyncAgentConfiguration, SyncOutcome } from './ports/inbound/sync-agent-configuration.js';
 export type { ConfigureHarnessMetrics, HarnessMetricConfigOutcome } from './ports/inbound/configure-harness-metrics.js';
 export type { RecordWorkflowObservation } from './ports/inbound/record-workflow-observation.js';
+export type {
+  InspectContext,
+  InspectContextInput,
+  InspectContextHandoff,
+  ContextAgentRole,
+  ContextRequestIntent,
+  LoadedContextItem,
+  ContextInspectionReport,
+  ContextInspectionStatus,
+  ContextFinding,
+} from './ports/inbound/inspect-context.js';
+export type {
+  EvaluateContextSufficiency,
+  EvaluateContextSufficiencyInput,
+} from './ports/inbound/evaluate-context-sufficiency.js';
+export type {
+  EvaluateExecutionConfidence,
+  EvaluateExecutionConfidenceInput,
+  ConfidenceAgentCandidate,
+  ConfidenceRuntimeManifest,
+  ConfidenceVerificationSignals,
+} from './ports/inbound/evaluate-execution-confidence.js';
+export type {
+  ConsensusAgentOutput,
+  ValidateAgentConsensus,
+  ValidateAgentConsensusInput,
+} from './ports/inbound/validate-agent-consensus.js';
+export type {
+  ContextReviewer,
+  ContextReviewInput,
+  ContextReviewLoadedItem,
+  ContextSufficiencyVerdict,
+} from './ports/outbound/context-reviewer.js';
 export type { ComputeQualityHeatmap } from './ports/inbound/compute-quality-heatmap.js';
 export type { ProposeImprovement, ImprovementProposalOutcome } from './ports/inbound/propose-improvement.js';
 export type { AutoApplyImprovement, AutoApplyOutcome } from './ports/inbound/auto-apply-improvement.js';
@@ -28,6 +61,22 @@ export type {
 } from './ports/outbound/repositories.js';
 export type { EventPublisher, DomainEvent } from './ports/outbound/event-publisher.js';
 export type {
+  SessionRunKind,
+  SessionRecallKind,
+  EnsureSessionInput,
+  AppendMessageInput,
+  AppendRunInput,
+  AppendRunOutputInput,
+  AppendTraceInput,
+  AppendManifestInput,
+  SessionRecallSearchInput,
+  SessionRecallHit,
+  RunRecallSnapshot,
+  SessionLogAppend,
+  SessionRecallQuery,
+  SessionRecallPort,
+} from './ports/outbound/session-recall-port.js';
+export type {
   WorkflowExecutionEngine,
   WorkflowExecutionContext,
   WorkflowExecutionEvent,
@@ -36,6 +85,19 @@ export type {
   WorkflowContextItem,
 } from './ports/outbound/workflow-execution-engine.js';
 export { WORKFLOW_ENGINE_TOKEN } from './ports/outbound/workflow-execution-engine.js';
+
+// ── Outbound Ports: WorkspaceContextHydrator ─────────────────────────────────
+export type {
+  WorkspaceRef,
+  WorkspaceFileRef,
+  WorkspaceDirectoryRef,
+  HydratedWorkspaceRef,
+  HydratedWorkspaceFileRef,
+  HydratedWorkspaceDirectoryRef,
+  DiscoveredContextFile,
+  WorkspaceContextHydratorOptions,
+  WorkspaceContextHydrator,
+} from './ports/outbound/workspace-context-hydrator.js';
 
 // ── Outbound Ports: WorkflowAIClient ─────────────────────────────────────────
 export type {
@@ -83,6 +145,17 @@ export type {
 } from './model-execution/index.js';
 export { resolveExecutableModel } from './model-execution/index.js';
 
+// ── Runtime Agent Profile ───────────────────────────────────────────────────
+export type {
+  AgentRuntimeAgentProject,
+  AgentRuntimeArtifactManifest,
+  AgentRuntimeMcpRef,
+  AgentRuntimeModelConnection,
+  AgentRuntimePersonalOverride,
+  AgentRuntimeSkillRef,
+  AgentRuntimeUserProfile,
+} from './runtime-agent-profile.js';
+
 // ── Use Case: GenerateWorkflowPlan ────────────────────────────────────────────
 export {
   createGenerateWorkflowPlanUseCase,
@@ -105,6 +178,40 @@ export type {
 } from './use-cases/generate-workflow-plan-use-case.js';
 
 // ── Use Case Factories ────────────────────────────────────────────────────────
+export { createInspectContextUseCase } from './use-cases/inspect-context-use-case.js';
+export { createEvaluateContextSufficiencyUseCase } from './use-cases/evaluate-context-sufficiency-use-case.js';
+export { createEvaluateExecutionConfidenceUseCase } from './use-cases/evaluate-execution-confidence-use-case.js';
+export { createValidateAgentConsensusUseCase } from './use-cases/validate-agent-consensus-use-case.js';
+export type {
+  ConfidenceDimensionId,
+  ConfidenceDimensionScore,
+  ExecutionConfidenceDecision,
+  ExecutionTaskClass,
+  ExecutionTaskProfile,
+  ExecutionConfidenceReport,
+  ConsensusDecision,
+  ConsensusQuorumStatus,
+  ConsensusReport,
+} from '../domain/index.js';
+export {
+  CONFIDENCE_DIMENSION_WEIGHTS,
+  DEFAULT_CONFIDENCE_THRESHOLDS,
+  DEFAULT_SPAWN_BUDGETS,
+} from '../domain/index.js';
+export {
+  DEFAULT_CONTEXT_BUDGET,
+  CRITICAL_BUDGET_KINDS,
+  budgetKindForContextKind,
+  computeBudgetReport,
+  planBudgetCompaction,
+} from './context-budget.js';
+export type {
+  ContextBudgetKind,
+  BudgetReport,
+  BudgetUsageItem,
+  CompactionItem,
+  CompactionPlan,
+} from './context-budget.js';
 export { createRecordExecutionTraceUseCase } from './use-cases/record-execution-trace-use-case.js';
 export { createRetrieveExecutionTraceUseCase } from './use-cases/retrieve-execution-trace-use-case.js';
 export { createDefineAgentUseCase } from './use-cases/define-agent-use-case.js';

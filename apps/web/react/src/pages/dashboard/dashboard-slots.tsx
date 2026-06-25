@@ -52,7 +52,11 @@ export function DashboardPanel({
 
 // ── DashboardHeader ────────────────────────────────────────────────────────────
 
-export function DashboardHeader() {
+export function DashboardHeader({
+  onOpenDocumentEditor,
+}: {
+  onOpenDocumentEditor?: () => void;
+}) {
   const { status, loadStatus } = useStorageStore();
 
   useEffect(() => {
@@ -79,6 +83,12 @@ export function DashboardHeader() {
         </div>
       </div>
       <div className={styles.headerActions}>
+        <button
+          className={styles.actionBtn}
+          onClick={onOpenDocumentEditor}
+        >
+          문서 작성
+        </button>
         <button
           className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
           onClick={handleOpenStorage}

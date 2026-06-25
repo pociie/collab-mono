@@ -46,7 +46,36 @@ User:
 ${input.user}
 
 Return only JSON that matches this JSON Schema:
-${JSON.stringify(input.schema, null, 2)}`;
+${JSON.stringify(input.schema, null, 2)}
+
+Strict JSON requirements:
+- Return a single valid JSON object only. Do not include Markdown fences or prose.
+- Escape every newline inside string values as \\n.
+- Escape every double quote inside string values as \\".
+- Do not use trailing commas.
+- If a file content field is long, keep it as one JSON string with escaped newlines.`;
+}
+
+function structuredRepairPrompt(input: WorkflowAIClientInput, raw: string, error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return `${input.system}
+
+The previous response was not valid JSON.
+
+JSON parse error:
+${message}
+
+Previous response:
+${raw.slice(0, 24_000)}
+
+Rewrite it as one valid JSON object matching this JSON Schema:
+${JSON.stringify(input.schema, null, 2)}
+
+Strict JSON requirements:
+- Return a single valid JSON object only. Do not include Markdown fences or prose.
+- Escape every newline inside string values as \\n.
+- Escape every double quote inside string values as \\".
+- Do not use trailing commas.`;
 }
 
 function workspaceCwdFor(input: WorkflowAIChatInput): string | undefined {
@@ -115,8 +144,14 @@ function ollamaCommand(model: string, prompt: string, input?: WorkflowAIChatInpu
 function claudeStreamCommand(prompt: string, input: WorkflowAIChatInput): CliCommand {
   const policy = normalizedToolPolicy(input.toolPolicy);
   const providerToolsAllowed = policy.providerNativeTools === 'allowed';
+  const shellBlocked = policy.shellCommand === 'disabled';
   const roots = [...new Set(policy.approvedRoots.map(root => root.trim()).filter(Boolean))];
   const cwd = workspaceCwdFor(input);
+
+  // claude CLI의 --disallowedTools 플래그로 실제 Bash 실행을 차단한다.
+  // shellCommand: 'disabled' 정책이 trace 상태 표시에만 반영되던 문제를 수정한다.
+  const disallowedTools = shellBlocked ? ['--disallowedTools', 'Bash'] : [];
+
   return {
     executable: process.env['COLLAB_CLAUDE_CLI'] ?? 'claude',
     args: [
@@ -126,7 +161,7 @@ function claudeStreamCommand(prompt: string, input: WorkflowAIChatInput): CliCom
       'stream-json',
       '--include-partial-messages',
       ...(providerToolsAllowed
-        ? ['--tools', 'default', '--permission-mode', 'auto']
+        ? ['--tools', 'default', '--permission-mode', 'auto', ...disallowedTools]
         : []),
       ...roots.flatMap(root => ['--add-dir', root]),
     ],
@@ -146,6 +181,12 @@ type CodexItem = {
   tool?: string;
   url?: string;
   name?: string;
+  command?: string;
+  cwd?: string;
+  stdout?: string;
+  stderr?: string;
+  exitCode?: number;
+  status?: string;
 };
 type CodexEvent = {
   type: string;
@@ -166,7 +207,10 @@ type ClaudeStreamJsonEvent =
   | { type: 'result'; subtype: string; result?: string; is_error?: boolean; session_id?: string }
   | { type: 'user'; message?: { content?: ClaudeContentBlock[] }; session_id?: string };
 
-function codexItemToTraceEvent(item: CodexItem): WorkflowAIStreamEvent | null {
+function codexItemToTraceEvent(
+  item: CodexItem,
+  policy = normalizedToolPolicy(undefined),
+): WorkflowAIStreamEvent | null {
   switch (item.type) {
     case 'reasoning':
       return item.content
@@ -176,7 +220,23 @@ function codexItemToTraceEvent(item: CodexItem): WorkflowAIStreamEvent | null {
       const ev: WorkflowAITraceEvent = { type: 'step', label: '계획 업데이트', content: item.summary };
       return { type: 'trace_event', event: ev };
     }
-    case 'command_execution':
+    case 'command_execution': {
+      const ev: WorkflowAITraceEvent = {
+        type: 'terminal',
+        command: item.command ?? item.summary ?? item.name ?? 'command',
+        cwd: item.cwd,
+        status: policy.shellCommand === 'disabled'
+          ? 'blocked'
+          : item.status === 'failed'
+          ? 'failed'
+          : 'success',
+        stdout: item.stdout,
+        stderr: item.stderr,
+        exitCode: item.exitCode,
+        policy: policy.shellCommand,
+      };
+      return { type: 'trace_event', event: ev };
+    }
     case 'mcp_tool_call': {
       const toolName = item.name ?? item.tool ?? 'tool';
       const ev: WorkflowAITraceEvent = { type: 'tool', toolName, status: 'success', summary: item.summary };
@@ -336,7 +396,18 @@ export class CliWorkflowAIClient implements WorkflowAIClient {
       structuredCommandFor(this.options.tool, input.model ?? this.options.model, structuredPrompt(input)),
     );
 
-    return parseJsonFromCliOutput<T>(result.stdout);
+    try {
+      return parseJsonFromCliOutput<T>(result.stdout);
+    } catch (error) {
+      const repaired = await this.options.runner.run(
+        structuredCommandFor(
+          this.options.tool,
+          input.model ?? this.options.model,
+          structuredRepairPrompt(input, result.stdout, error),
+        ),
+      );
+      return parseJsonFromCliOutput<T>(repaired.stdout);
+    }
   }
 
   async generateText(input: WorkflowAIChatInput): Promise<string> {
@@ -396,7 +467,7 @@ export class CliWorkflowAIClient implements WorkflowAIClient {
 
     // Codex: --json JSONL 이벤트 스트림 파싱
     if (this.options.tool === 'codex') {
-      yield* this.streamCodexJson(command);
+      yield* this.streamCodexJson(command, normalizedToolPolicy(inputWithContext.toolPolicy));
       return;
     }
 
@@ -503,15 +574,27 @@ export class CliWorkflowAIClient implements WorkflowAIClient {
             else if (block.type === 'tool_use') {
               if (toolNamesById.has(block.id)) continue;
               toolNamesById.set(block.id, block.name);
-              yield {
-                type: 'trace_event',
-                event: {
-                  type: 'tool',
-                  toolName: block.name,
-                  status: 'running',
-                  summary: summarizeUnknown(block.input),
-                },
-              };
+              if (/^(bash|shell|terminal)$/i.test(block.name)) {
+                yield {
+                  type: 'trace_event',
+                  event: {
+                    type: 'terminal',
+                    command: summarizeUnknown(block.input) || block.name,
+                    status: 'running',
+                    policy: 'allowed',
+                  },
+                };
+              } else {
+                yield {
+                  type: 'trace_event',
+                  event: {
+                    type: 'tool',
+                    toolName: block.name,
+                    status: 'running',
+                    summary: summarizeUnknown(block.input),
+                  },
+                };
+              }
             }
           }
 
@@ -532,15 +615,29 @@ export class CliWorkflowAIClient implements WorkflowAIClient {
             const toolName = block.tool_use_id
               ? toolNamesById.get(block.tool_use_id) ?? 'tool'
               : 'tool';
-            yield {
-              type: 'trace_event',
-              event: {
-                type: 'tool',
-                toolName,
-                status: block.is_error ? 'failed' : 'success',
-                summary: summarizeUnknown(block.content),
-              },
-            };
+            if (/^(bash|shell|terminal)$/i.test(toolName)) {
+              yield {
+                type: 'trace_event',
+                event: {
+                  type: 'terminal',
+                  command: toolName,
+                  status: block.is_error ? 'failed' : 'success',
+                  stdout: block.is_error ? undefined : summarizeUnknown(block.content),
+                  stderr: block.is_error ? summarizeUnknown(block.content) : undefined,
+                  policy: 'allowed',
+                },
+              };
+            } else {
+              yield {
+                type: 'trace_event',
+                event: {
+                  type: 'tool',
+                  toolName,
+                  status: block.is_error ? 'failed' : 'success',
+                  summary: summarizeUnknown(block.content),
+                },
+              };
+            }
           }
         } else if (parsed.type === 'result') {
           if (parsed.is_error) {
@@ -560,7 +657,7 @@ export class CliWorkflowAIClient implements WorkflowAIClient {
     yield { type: 'completed', text: finalText };
   }
 
-  private async *streamCodexJson(command: CliCommand): AsyncIterable<WorkflowAIStreamEvent> {
+  private async *streamCodexJson(command: CliCommand, policy = normalizedToolPolicy(undefined)): AsyncIterable<WorkflowAIStreamEvent> {
     let lineBuffer = '';
     let finalText = '';
 
@@ -580,7 +677,7 @@ export class CliWorkflowAIClient implements WorkflowAIClient {
         catch { continue; }
 
         if (parsed.type === 'item' && parsed.item) {
-          const event = codexItemToTraceEvent(parsed.item);
+          const event = codexItemToTraceEvent(parsed.item, policy);
           if (event) {
             if (event.type === 'text_delta') finalText += event.text ?? '';
             yield event;

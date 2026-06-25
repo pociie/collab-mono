@@ -109,6 +109,18 @@ function emitSocketCommand(
       });
       return;
 
+    case 'request_run_status':
+      socket.emit('request_run_status', {});
+      return;
+
+    case 'search_session':
+      socket.emit('search_session', {
+        queryId: command.queryId,
+        query: command.query,
+        workspacePath: command.workspacePath,
+      });
+      return;
+
     case 'send_chat_prompt':
       socket.emit('send_chat_prompt', {
         teamId: command.teamId,
@@ -160,8 +172,18 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
     nextSocket.on('run_trace_event', payload => {
       if (payload?.event) emitEvent({ kind: 'run_trace_event', event: payload.event });
     });
+    nextSocket.on('run_status_snapshot', payload => {
+      if (payload?.snapshot) emitEvent({ kind: 'run_status_snapshot', snapshot: payload.snapshot });
+    });
     nextSocket.on('runtime_manifest_snapshot', payload => {
       if (payload?.manifest) emitEvent({ kind: 'runtime_manifest_snapshot', manifest: payload.manifest });
+    });
+    nextSocket.on('session_search_results', payload => {
+      emitEvent({
+        kind: 'session_search_results',
+        queryId: String(payload?.queryId ?? ''),
+        hits: Array.isArray(payload?.hits) ? payload.hits : [],
+      });
     });
     nextSocket.on('approval_requested', payload => {
       if (payload?.approval) emitEvent({ kind: 'approval_requested', approval: payload.approval });

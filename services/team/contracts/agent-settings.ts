@@ -54,12 +54,25 @@ export interface TeamAgentSettingsDto {
   declarations: LocalWorkflowDeclaration[];
 }
 
+export type ConfidenceLowConfidenceAction =
+  | 'request_context'
+  | 'add_review_agent'
+  | 'request_approval'
+  | 'stop';
+
+export interface ConfidencePolicy {
+  threshold: number;
+  spawnBudgetHint: number;
+  lowConfidenceAction: ConfidenceLowConfidenceAction;
+}
+
 export interface LocalWorkflowDeclaration {
   id: string;
   fromAgentId: string;
   toAgentId: string;
   spec: { trigger: string; context: string; autoRoute: boolean };
   policy: { maxSessionWait: string; maxCoordination: number };
+  confidencePolicy?: ConfidencePolicy;
   markdown?: string;
 }
 

@@ -15,6 +15,7 @@ function iconFor(item: MentionItem): string {
   if (item.kind === 'mission-doc')    return '📋';
   if (item.kind === 'connect-prompt') return '🔗';
   if (item.kind === 'chat-context')    return '💬';
+  if (item.kind === 'git-diff')        return 'Δ';
   if (item.kind === 'workspace-directory') return '📁';
   if (item.kind === 'recent-file')    return '🕘';
   return '📄';

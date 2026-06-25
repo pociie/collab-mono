@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { AgentRuntimeProfileArtifactAdapter } from './agent-runtime-profile-artifact.adapter.js';
 import { LocalPersonalSettingsAdapter } from './local-personal-settings.adapter.js';
 import { StorageConfigService } from './storage-config.service.js';
 import type {
@@ -40,9 +41,11 @@ export interface UpdatePersonalAgentSettingsInput {
 @Injectable()
 export class PersonalSettingsService {
   private readonly adapter: LocalPersonalSettingsAdapter;
+  private readonly runtimeProfileArtifact: AgentRuntimeProfileArtifactAdapter;
 
   constructor(config: StorageConfigService) {
     this.adapter = new LocalPersonalSettingsAdapter(config);
+    this.runtimeProfileArtifact = new AgentRuntimeProfileArtifactAdapter(config);
   }
 
   async findByUser(userId: string): Promise<PersonalSettingsDto | undefined> {
@@ -98,6 +101,7 @@ export class PersonalSettingsService {
     }
 
     await this.adapter.writeAll(all);
+    await this.runtimeProfileArtifact.writeUserProfile(updated);
     return this.toDto(updated);
   }
 
@@ -132,6 +136,7 @@ export class PersonalSettingsService {
     }
 
     await this.adapter.writeAll(all);
+    await this.runtimeProfileArtifact.writeUserProfile(updated);
     return {
       userId: updated.userId,
       overrides: updated.workflowOverrides ?? [],

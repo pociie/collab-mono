@@ -2,6 +2,8 @@ import 'reflect-metadata';
 import {
   Controller,
   Get,
+  Post,
+  Body,
   Query,
   HttpCode,
   HttpException,
@@ -20,10 +22,16 @@ import type {
   WorkspaceDashboardOverviewDto,
   WorkspaceDashboardDeadlinesDto,
   WorkspaceDataDto,
+  CreateWorkspaceDocumentInput,
+  CreateWorkspaceDocumentResult,
 } from '@collab/service-workspace';
 import { PreparedGraphService } from './prepared-graph.service.js';
 import { WorkspaceReadRepository } from './store/workspace-read.repository.js';
 import { MissionOverlayService } from './store/mission-overlay.service.js';
+
+function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
 
 @Controller('workspace')
 export class WorkspaceController {
@@ -55,6 +63,45 @@ export class WorkspaceController {
         goals: this.missionOverlay.applyToGoals(m.goals),
       })),
     };
+  }
+
+  @Post('documents')
+  async createDocument(
+    @Body() body: Partial<CreateWorkspaceDocumentInput>,
+  ): Promise<CreateWorkspaceDocumentResult> {
+    const required: Array<keyof CreateWorkspaceDocumentInput> = [
+      'teamId',
+      'projectId',
+      'workAreaId',
+      'title',
+      'dueDate',
+      'markdown',
+    ];
+    for (const key of required) {
+      const value = body[key];
+      if (typeof value !== 'string' || value.trim().length === 0) {
+        throw new HttpException(`${key} is required`, HttpStatus.BAD_REQUEST);
+      }
+    }
+    if (!isIsoDate(body.dueDate!)) {
+      throw new HttpException('dueDate must be YYYY-MM-DD', HttpStatus.BAD_REQUEST);
+    }
+
+    try {
+      return await this.reads.createDocument({
+        teamId: body.teamId!.trim(),
+        projectId: body.projectId!.trim(),
+        workAreaId: body.workAreaId!.trim(),
+        title: body.title!.trim(),
+        dueDate: body.dueDate!.trim(),
+        markdown: body.markdown!,
+      });
+    } catch (error) {
+      throw new HttpException(
+        error instanceof Error ? error.message : String(error),
+        HttpStatus.BAD_REQUEST,
+      );
+    }
   }
 
   @Get('dashboard-overview')

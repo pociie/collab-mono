@@ -54,6 +54,7 @@
     "serve:chat":             "turbo run serve --filter=@collab/app-chat",
     "serve:web":              "turbo run serve --filter=@collab/app-web",
     "serve:plugin-settings":  "turbo run serve --filter=@collab/app-plugin-settings",
+    "smoke:mcp-chat":         "node scripts/mcp-chat-smoke.mjs --dry-run",
     "serve:backend":          "turbo run serve --filter=@collab/app-team --filter=@collab/app-workspace --filter=@collab/app-chat --filter=@collab/app-report --filter=@collab/app-tracker --filter=@collab/app-plugin-settings",
     "start:report":           "cd apps/services/report          && dapr run --app-id app-report          --app-port 5001 --app-protocol grpc --components-path ../../dapr/components -- node dist/main.js",
     "start:tracker":          "cd apps/services/tracker         && dapr run --app-id app-tracker         --app-port 5002 --app-protocol grpc --components-path ../../dapr/components -- node dist/main.js",

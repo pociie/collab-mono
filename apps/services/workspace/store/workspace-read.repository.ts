@@ -3,6 +3,8 @@ import type { OnModuleInit } from '@nestjs/common';
 import { stringify, parse as parseYaml } from 'yaml';
 import type {
   MissionWorkspaceSummaryDto,
+  CreateWorkspaceDocumentInput,
+  CreateWorkspaceDocumentResult,
   WorkspaceDashboardDeadlinesDto,
   WorkspaceDashboardOverviewDto,
   WorkspaceDataDto,
@@ -191,6 +193,30 @@ export class WorkspaceReadRepository implements OnModuleInit {
       process.env['ACTIVE_TEAM_ID'] ?? 'product',
     );
     return adapter.syncAllManifests(context);
+  }
+
+  async createDocument(
+    input: CreateWorkspaceDocumentInput,
+  ): Promise<CreateWorkspaceDocumentResult> {
+    if (this.config.adapter !== 'obsidian' || !this.config.obsidianConfigured) {
+      throw new Error('문서 작성은 현재 Obsidian 저장소가 활성화된 경우에만 지원됩니다.');
+    }
+
+    const adapter = new WorkspaceObsidianAdapter(
+      this.config.obsidianApiUrl,
+      this.config.obsidianApiKey,
+      process.env['ACTIVE_TEAM_ID'] ?? input.teamId,
+    );
+    const result = await adapter.createDocument(input);
+
+    await this.reloadFromAdapter('obsidian', true);
+
+    return {
+      documentId: result.documentId,
+      path: result.path,
+      revision: this.snapshot.revision,
+      syncedAt: this.snapshot.syncedAt || undefined,
+    };
   }
 
   findWorkspaceData(teamId: string, projectId?: string): WorkspaceDataDto {

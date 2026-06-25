@@ -15,6 +15,7 @@ import type {
   OrchestratorRunDto,
   RunTraceEventDto,
   RuntimeManifestSnapshotDto,
+  SessionSearchHitDto,
   SubAgentRunDto,
   StepContextDto,
 } from './chat-session-contract';
@@ -45,6 +46,7 @@ export interface ChatSessionState {
   runTraceEvents: Record<string, RunTraceEventDto[]>;
   manifestSnapshots: Record<string, RuntimeManifestSnapshotDto>;
   approvalRequests: Record<string, ApprovalRequestDto>;
+  sessionSearchHits: SessionSearchHitDto[];
 }
 
 export interface ChatSessionActions {
@@ -54,6 +56,7 @@ export interface ChatSessionActions {
   sendChatPrompt(content: string, history: ChatHistoryMessageDto[], options?: ChatPromptOptions): void;
   resolveApproval(approvalId: string, approved: boolean): void;
   cancelRun(runId: string): void;
+  searchSession(query: string, workspacePath?: string): void;
 }
 
 export interface ChatPromptOptions {
@@ -93,6 +96,8 @@ export function useChatSession(
   const [runTraceEvents, setRunTraceEvents] = useState<Record<string, RunTraceEventDto[]>>({});
   const [manifestSnapshots, setManifestSnapshots] = useState<Record<string, RuntimeManifestSnapshotDto>>({});
   const [approvalRequests, setApprovalRequests] = useState<Record<string, ApprovalRequestDto>>({});
+  const [sessionSearchHits, setSessionSearchHits] = useState<SessionSearchHitDto[]>([]);
+  const latestSearchQueryId = useRef<string>('');
   const replyTimeoutRefs = useRef<Record<string, number>>({});
 
   // Keep callbacks stable — updated on each render without triggering reconnect
@@ -195,15 +200,41 @@ export function useChatSession(
         useChatRuntimeStore.getState().appendRunTrace(event.event);
         break;
 
+      case 'run_status_snapshot': {
+        const snap = event.snapshot;
+        const orchestrators = [...snap.activeOrchestratorRuns, ...snap.recentCompletedOrchestratorRuns];
+        const subAgents = [...snap.activeSubAgentRuns, ...snap.recentCompletedSubAgentRuns];
+        setOrchestratorRuns(prev => {
+          const next = { ...prev };
+          for (const run of orchestrators) next[run.id] = run;
+          return next;
+        });
+        setSubAgentRuns(prev => {
+          const next = { ...prev };
+          for (const run of subAgents) next[run.id] = run;
+          return next;
+        });
+        setRunTraceEvents(prev => ({ ...prev, ...snap.tracesByRunId }));
+        setManifestSnapshots(prev => ({ ...prev, ...snap.manifestsById }));
+        useChatRuntimeStore.getState().hydrateFromSnapshot(snap);
+        break;
+      }
+
       case 'runtime_manifest_snapshot':
         setManifestSnapshots(prev => ({ ...prev, [event.manifest.id]: event.manifest }));
         useChatRuntimeStore.getState().upsertManifestSnapshot(event.manifest);
+        break;
+
+      case 'session_search_results':
+        // 최신 query의 결과만 반영(stale 응답 무시).
+        if (event.queryId === latestSearchQueryId.current) setSessionSearchHits(event.hits);
         break;
 
       case 'approval_requested':
       case 'approval_updated':
         setApprovalRequests(prev => ({ ...prev, [event.approval.id]: event.approval }));
         useChatRuntimeStore.getState().upsertApprovalRequest(event.approval);
+        if (event.kind === 'approval_requested') clearReplyTimeout(event.approval.requestRefId);
         break;
 
       case 'chat_reply':
@@ -373,6 +404,8 @@ export function useChatSession(
     const unsubStatus = client.onStatusChange((s, err) => {
       setStatus(s);
       setStatusError(err);
+      // 연결되면 현재 run registry 스냅샷을 요청해 동적 워크플로를 복원한다.
+      if (s === 'connected') client.send({ kind: 'request_run_status' });
     });
 
     if (channelId && currentUserId) {
@@ -464,6 +497,16 @@ export function useChatSession(
     });
   }, [activeTeamId, currentUserId, settleRequest]);
 
+  const searchSession = useCallback((query: string, workspacePath?: string) => {
+    const queryId = generateId();
+    latestSearchQueryId.current = queryId;
+    if (!query.trim()) {
+      setSessionSearchHits([]);
+      return;
+    }
+    clientRef.current.send({ kind: 'search_session', queryId, query, workspacePath });
+  }, []);
+
   const resolveApproval = useCallback((approvalId: string, approved: boolean) => {
     clientRef.current.send({
       kind: 'resolve_approval',
@@ -501,11 +544,13 @@ export function useChatSession(
     runTraceEvents,
     manifestSnapshots,
     approvalRequests,
+    sessionSearchHits,
     sendInstruction,
     haltExecution,
     sendParseModification,
     sendChatPrompt,
     resolveApproval,
     cancelRun,
+    searchSession,
   };
 }

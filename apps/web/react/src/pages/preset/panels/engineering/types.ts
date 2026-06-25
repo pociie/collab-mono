@@ -202,6 +202,14 @@ export interface HarnessFlowLimits {
   maxCoordination: string;
 }
 
+export type LowConfidenceAction = 'request_context' | 'add_review_agent' | 'request_approval' | 'stop';
+
+export interface HarnessConfidencePolicy {
+  threshold: number;
+  spawnBudgetHint: number;
+  lowConfidenceAction: LowConfidenceAction;
+}
+
 export const FLOW_LIMIT_DEFAULTS: HarnessFlowLimits = {
   triggerLimit:    '승인된 이벤트만',
   contextLimit:    '최근 산출물 + 핵심 결정만',
@@ -215,6 +223,29 @@ export const FLOW_LIMIT_OPTIONS: Record<keyof HarnessFlowLimits, string[]> = {
   maxSessionWait:  ['30분', '1시간', '4시간', '24시간', '없음'],
   maxCoordination: ['1회', '2회', '3회', '5회', '제한 없음'],
 };
+
+export const FLOW_CONFIDENCE_DEFAULTS: HarnessConfidencePolicy = {
+  threshold: 0.72,
+  spawnBudgetHint: 3,
+  lowConfidenceAction: 'add_review_agent',
+};
+
+export const FLOW_CONFIDENCE_THRESHOLD_OPTIONS = [
+  { label: '55% · 단순 응답', value: 0.55 },
+  { label: '60% · 문서 초안', value: 0.60 },
+  { label: '65% · UI/디자인', value: 0.65 },
+  { label: '72% · 협업 기본', value: 0.72 },
+  { label: '75% · 코드 수정', value: 0.75 },
+  { label: '80% · 저장소/스키마', value: 0.80 },
+  { label: '85% · 보안/권한', value: 0.85 },
+] as const;
+
+export const FLOW_CONFIDENCE_ACTION_OPTIONS: Array<{ label: string; value: LowConfidenceAction }> = [
+  { label: '추가 컨텍스트 요청', value: 'request_context' },
+  { label: 'Review Agent 추가', value: 'add_review_agent' },
+  { label: '사용자 승인 요청', value: 'request_approval' },
+  { label: '실행 중단', value: 'stop' },
+];
 
 export interface HarnessFlow {
   id:           string;
@@ -230,9 +261,12 @@ export interface HarnessFlow {
   conflictRule: string;
   autoShare:    boolean;
   limits:       HarnessFlowLimits;
+  confidence:   HarnessConfidencePolicy;
   workflow:     string;
   markdown:     string;
   enabled:      boolean;
+  // Orchestrator가 런타임에 동적으로 생성하는 sub-agent의 기본 협업 흐름
+  isDynamic?:   boolean;
 }
 
 function makeWorkflow(flow: Omit<HarnessFlow, 'workflow' | 'markdown'>): string {
@@ -242,12 +276,13 @@ function makeWorkflow(flow: Omit<HarnessFlow, 'workflow' | 'markdown'>): string 
 }
 
 function makeMarkdown(flow: Omit<HarnessFlow, 'workflow' | 'markdown'>): string {
-  const { limits } = flow;
-  return `# ${flow.from} -> ${flow.to}\n\n## Limits\n- 트리거 제한: ${limits.triggerLimit}\n- 컨텍스트 제한: ${limits.contextLimit}\n- 세션 대기 시간 제한: ${limits.maxSessionWait}\n- 최대 조정 제한: ${limits.maxCoordination}\n\n## Auto Share\n${flow.autoShare ? 'enabled' : 'manual'}`;
+  const { limits, confidence } = flow;
+  return `# ${flow.from} -> ${flow.to}\n\n## Limits\n- 트리거 제한: ${limits.triggerLimit}\n- 컨텍스트 제한: ${limits.contextLimit}\n- 세션 대기 시간 제한: ${limits.maxSessionWait}\n- 최대 조정 제한: ${limits.maxCoordination}\n\n## Confidence Policy\n- threshold: ${Math.round(confidence.threshold * 100)}%\n- spawn budget: ${confidence.spawnBudgetHint}\n- low confidence action: ${confidence.lowConfidenceAction}\n\n## Auto Share\n${flow.autoShare ? 'enabled' : 'manual'}`;
 }
 
 function initFlow(raw: Omit<HarnessFlow, 'workflow' | 'markdown'>): HarnessFlow {
-  return { ...raw, workflow: makeWorkflow(raw), markdown: makeMarkdown(raw) };
+  const flow = { ...raw, confidence: raw.confidence ?? { ...FLOW_CONFIDENCE_DEFAULTS } };
+  return { ...flow, workflow: makeWorkflow(flow), markdown: makeMarkdown(flow) };
 }
 
 export function regenerateFlowArtifacts(flow: HarnessFlow): HarnessFlow {
@@ -256,11 +291,22 @@ export function regenerateFlowArtifacts(flow: HarnessFlow): HarnessFlow {
 
 export const INITIAL_HARNESS_FLOWS: HarnessFlow[] = [
   initFlow({
+    id: 'orchestrator-dynamic', from: 'Orchestrator', fromIcon: 'activity', fromColor: '#8b5cf6',
+    to: 'Dynamic Agent', toIcon: 'branch', toColor: '#8b5cf6',
+    trigger: '사용자 요청 분류 시', handoff: '요청 + 컨텍스트 + 권한 정책',
+    reviewGate: '워크스페이스 수정 전 승인', conflictRule: '사용자 승인 우선', autoShare: false,
+    limits: { ...FLOW_LIMIT_DEFAULTS },
+    confidence: { threshold: 0.72, spawnBudgetHint: 3, lowConfidenceAction: 'add_review_agent' },
+    enabled: true,
+    isDynamic: true,
+  }),
+  initFlow({
     id: 'spec-code', from: 'Spec Agent', fromIcon: 'file', fromColor: '#6366f1',
     to: 'Code Agent', toIcon: 'code', toColor: '#10b981',
     trigger: 'PRD 섹션 승인 시', handoff: '요구사항 + API 계약 + 보류 결정',
     reviewGate: '코드 생성 전 확인', conflictRule: '스펙 우선', autoShare: true,
     limits: { ...FLOW_LIMIT_DEFAULTS },
+    confidence: { threshold: 0.75, spawnBudgetHint: 3, lowConfidenceAction: 'add_review_agent' },
     enabled: true,
   }),
   initFlow({
@@ -269,6 +315,7 @@ export const INITIAL_HARNESS_FLOWS: HarnessFlow[] = [
     trigger: 'diff 생성 시', handoff: '변경 요약 + 테스트 결과 + 위험 항목',
     reviewGate: 'PR 생성 전 필수', conflictRule: '리뷰 blocking 우선', autoShare: false,
     limits: { ...FLOW_LIMIT_DEFAULTS },
+    confidence: { threshold: 0.80, spawnBudgetHint: 2, lowConfidenceAction: 'request_approval' },
     enabled: true,
   }),
 ];
@@ -350,15 +397,19 @@ export const INITIAL_HARNESS_METRICS: HarnessMetric[] = [
   { id:'c4', gate:'Correctness',       mod:'MISSION', label:'hierarchy 오류',              warn:'≥ 1건',   enabled: true  },
   { id:'c5', gate:'Correctness',       mod:'MISSION', label:'inferred edge 비율',          warn:'≥ 30%',   enabled: true  },
   { id:'c8', gate:'Correctness',       mod:'WORKFLOW',label:'needs_review 비율',           warn:'≥ 10%',   enabled: true  },
+  { id:'c9', gate:'Correctness',       mod:'WORKFLOW',label:'consensus dissent 수',        warn:'≥ 1건',   enabled: true  },
   { id:'h1', gate:'Harness Behavior',  mod:'DOCS',    label:'anchor contentHash 변경',     warn:'≥ 1건',   enabled: true  },
+  { id:'h6', gate:'Harness Behavior',  mod:'WORKFLOW',label:'low confidence 비율',          warn:'≥ 30%',   enabled: true  },
   { id:'h3', gate:'Harness Behavior',  mod:'MISSION', label:'배포 전 Goal 수정 횟수',      warn:'≥ 5회',   enabled: true  },
   { id:'h4', gate:'Harness Behavior',  mod:'GOAL',    label:'waiting_feedback 진입 횟수',  warn:'≥ 2회',   enabled: true  },
   { id:'h5', gate:'Harness Behavior',  mod:'GOAL',    label:'조정 없이 완료된 Goal 비율',  warn:'< 50%',   enabled: true  },
   { id:'e1', gate:'Efficiency',        mod:'DOCS',    label:'compile 소요 시간',           warn:'≥ 300ms', enabled: true  },
   { id:'e3', gate:'Efficiency',        mod:'GOAL',    label:'feedback 해결 소요 시간',     warn:'≥ 60min', enabled: true  },
+  { id:'e4', gate:'Efficiency',        mod:'WORKFLOW',label:'confidence 회복률',            warn:'< 50%',   enabled: true  },
   { id:'s1', gate:'Safety',            mod:'MISSION', label:'sequence cycle 발생',         warn:'즉시 경고', enabled: true  },
   { id:'s2', gate:'Safety',            mod:'WORKFLOW',label:'evidence beforeRef 누락',     warn:'≥ 1건',   enabled: true  },
   { id:'s3', gate:'Safety',            mod:'WORKFLOW',label:'feedback → decision 해결률',  warn:'< 85%',   enabled: true  },
+  { id:'s4', gate:'Safety',            mod:'WORKFLOW',label:'consensus 승인 필요 비율',     warn:'≥ 20%',   enabled: true  },
 ];
 
 // ── Model Auth ────────────────────────────────────────────────────────────────

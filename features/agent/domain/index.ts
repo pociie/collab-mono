@@ -1,3 +1,25 @@
+// ── Confidence ───────────────────────────────────────────────────────────────
+export type {
+  ConfidenceDimensionId,
+  ConfidenceDimensionScore,
+} from './confidence/confidence-dimension.js';
+export { CONFIDENCE_DIMENSION_WEIGHTS } from './confidence/confidence-dimension.js';
+export type {
+  ExecutionConfidenceDecision,
+  ExecutionTaskClass,
+  ExecutionTaskProfile,
+  ExecutionConfidenceReport,
+} from './confidence/execution-confidence.js';
+export {
+  DEFAULT_CONFIDENCE_THRESHOLDS,
+  DEFAULT_SPAWN_BUDGETS,
+} from './confidence/execution-confidence.js';
+export type {
+  ConsensusDecision,
+  ConsensusQuorumStatus,
+  ConsensusReport,
+} from './confidence/consensus-report.js';
+
 // ── Agent Definition ──────────────────────────────────────────────────────────
 export type {
   AgentTier, AgentInstruction, AgentSkill, AgentMcp, InitScript,

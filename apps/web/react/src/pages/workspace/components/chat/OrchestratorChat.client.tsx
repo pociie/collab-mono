@@ -5,6 +5,7 @@ import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import { classifyIntent } from '@/application/workflows/intent-classifier';
 import { WorkflowDiffBubble } from './WorkflowDiffBubble';
+import { RuntimeTraceItem } from './RuntimeTraceItem';
 import { AiModelSelector } from './AiModelSelector';
 import type { AiModelSelection } from './AiModelSelector';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
@@ -39,12 +40,22 @@ const STATUS_LABEL: Record<string, string> = {
   closed:                 '연결 끊김',
 };
 
-const AGENT_META: Record<string, { color: string; icon: string }> = {
-  spec:   { color: '#6366f1', icon: '📄' },
-  design: { color: '#B5489E', icon: '🎨' },
-  code:   { color: '#10b981', icon: '💻' },
-  review: { color: '#f59e0b', icon: '✓'  },
-  qa:     { color: '#3BB371', icon: '⚡' },
+type WorkedRuntimeSection = {
+  id: string;
+  label: string;
+  kind: 'orchestrator' | 'sub_agent';
+  status: string;
+  reasoning?: string;
+  events: ChatTraceEventDto[];
+  active: boolean;
+};
+
+const AGENT_META: Record<string, { color: string; mark: string }> = {
+  spec:   { color: '#6366f1', mark: 'SP' },
+  design: { color: '#B5489E', mark: 'DS' },
+  code:   { color: '#10b981', mark: 'CD' },
+  review: { color: '#f59e0b', mark: 'RV' },
+  qa:     { color: '#3BB371', mark: 'QA' },
 };
 
 const OLLAMA_LIBRARY_MODELS = [
@@ -96,6 +107,21 @@ function formatDuration(startedAt?: number, completedAt?: number): string {
   return `Worked for ${minutes}m ${rest}s`;
 }
 
+// @로 명시한 디렉터리(절대 경로)와 그 상대 경로로부터 워크스페이스 루트를 역추론한다.
+// resolveAbsolutePath가 `${root}/${relPath}` 형태로 만들기 때문에 relPath 접미사를
+// 떼어내면 루트가 된다. 예: `/a/b/Collab/docs` + `docs` → `/a/b/Collab`.
+function deriveWorkspaceRoot(absolutePath: string, relPath: string): string | undefined {
+  const normalizedRel = relPath.replace(/^\/+|\/+$/g, '');
+  const normalizedAbs = absolutePath.replace(/\/+$/g, '');
+  if (!normalizedRel) return normalizedAbs || undefined;
+  const suffix = `/${normalizedRel}`;
+  if (normalizedAbs.endsWith(suffix)) {
+    const root = normalizedAbs.slice(0, normalizedAbs.length - suffix.length);
+    return root || undefined;
+  }
+  return undefined;
+}
+
 function createRequestRef(content: string): ChatRequestRefDto {
   const compact = content.replace(/\s+/g, ' ').trim();
   return {
@@ -105,27 +131,22 @@ function createRequestRef(content: string): ChatRequestRefDto {
   };
 }
 
-function traceEventLabel(event: ChatTraceEventDto): string {
-  if (event.type === 'step') return event.content ? `${event.label} · ${event.content}` : event.label;
-  if (event.type === 'tool') return `${event.toolName} ${event.status}${event.summary ? ` · ${event.summary}` : ''}`;
-  if (event.type === 'file') return `${event.action === 'explored' ? 'Explored' : 'Edited'} ${event.count} file${event.count > 1 ? 's' : ''}`;
-  if (event.type === 'web') return `${event.action === 'rendered' ? 'Rendered' : 'Fetched'} ${event.url} · ${event.status}`;
-  if (event.type === 'workspace_edit_plan') return `Edit plan · ${event.fileCount} files · ${event.summary}`;
-  if (event.type === 'workspace_file_edit') return `${event.action} ${event.path} · ${event.status}${event.summary ? ` · ${event.summary}` : ''}`;
-  if (event.type === 'git_diff') return `Git diff · ${event.summary}`;
-  return `${event.command} · ${event.status}${event.summary ? ` · ${event.summary}` : ''}`;
-}
-
 function runTraceLabel(event: RunTraceEventDto): string {
   const status = event.status ? ` · ${event.status}` : '';
   return `${event.type}${status} · ${event.summary}`;
+}
+
+function isRuntimeActiveStatus(status: string): boolean {
+  return status === 'queued' || status === 'running' || status === 'waiting_approval';
 }
 
 function isAssistantError(content: string): boolean {
   return /요청 처리 시간이 초과|요청 처리 중 문제가/.test(content);
 }
 
-function isWorkspaceWriteText(text: string): boolean {
+// 파일 작성/수정 의도로 보이는 입력인지 추정한다. 백엔드 isWorkspaceEditRequest와
+// 동일한 휴리스틱으로, 워크스페이스 경로가 없을 때 안내를 띄우기 위한 용도다.
+function looksLikeWorkspaceEdit(text: string): boolean {
   return /(?:파일|코드|문서|예제|README|readme|소프트웨어|프로젝트|워크스페이스).*(?:작성|생성|만들|구현|개발|추가|저장)|(?:작성|생성|만들|구현|개발|추가|저장).*(?:파일|코드|문서|예제|README|readme|소프트웨어|프로젝트|워크스페이스)/i.test(text);
 }
 
@@ -135,6 +156,48 @@ function compactText(text: string, max = 72): string {
     .replace(/\s+/g, ' ')
     .trim();
   return compact.length > max ? `${compact.slice(0, max)}…` : compact;
+}
+
+const RUN_TRACE_LABEL: Record<string, string> = {
+  instruction_created: '지시 생성',
+  context_resolved:    '컨텍스트 연결',
+  model_started:       '모델 실행',
+  reasoning_delta:     '추론',
+  tool_call:           '도구 호출',
+  tool_result:         '도구 결과',
+  web_fetch:           '웹 요청',
+  file_plan:           '편집 계획',
+  file_edit:           '파일 수정',
+  verification:        '검증',
+  handoff:             '핸드오프',
+  consensus:           'Agent 합의',
+  output_created:      '산출물 생성',
+  error:               '오류',
+};
+
+type GitDiffFile = Array<{
+  path: string;
+  additions?: number;
+  deletions?: number;
+  binary?: boolean;
+  status?: string;
+  patch?: string;
+}>;
+
+function runTraceToChatEvent(trace: RunTraceEventDto): ChatTraceEventDto {
+  if (trace.type === 'verification' && Array.isArray(trace.detail)) {
+    return {
+      type: 'git_diff',
+      status: trace.status === 'failed' ? 'failed' : 'success',
+      summary: trace.summary,
+      files: trace.detail as GitDiffFile,
+    };
+  }
+  return {
+    type: 'step',
+    label: RUN_TRACE_LABEL[trace.type] ?? trace.type,
+    content: trace.summary,
+  };
 }
 
 function ChatRefTag({ msg, tone = 'result' }: { msg: ChatMsg; tone?: 'request' | 'result' }) {
@@ -203,19 +266,21 @@ function RunStatusStrip({
   runTraceEvents,
   approvalRequests,
   onCancelRun,
+  onHalt,
 }: {
   orchestratorRuns: Record<string, OrchestratorRunDto>;
   subAgentRuns: Record<string, SubAgentRunDto>;
   runTraceEvents: Record<string, RunTraceEventDto[]>;
   approvalRequests: Record<string, ApprovalRequestDto>;
   onCancelRun(runId: string): void;
+  onHalt?(): void;
 }) {
   const [open, setOpen] = useState(false);
   const activeOrchestrators = Object.values(orchestratorRuns)
-    .filter(run => run.status === 'running' || run.status === 'queued')
+    .filter(run => isRuntimeActiveStatus(run.status))
     .sort((a, b) => b.createdAt - a.createdAt);
   const activeSubAgents = Object.values(subAgentRuns)
-    .filter(run => run.status === 'running' || run.status === 'queued')
+    .filter(run => isRuntimeActiveStatus(run.status))
     .sort((a, b) => b.createdAt - a.createdAt);
   const pendingApprovals = Object.values(approvalRequests)
     .filter(approval => approval.status === 'pending')
@@ -241,6 +306,16 @@ function RunStatusStrip({
           <span className={styles.runToggleBadge}>확인 대기 {pendingApprovals.length}</span>
         )}
         <span className={styles.runToggleChevron}>{open ? '⌃' : '⌄'}</span>
+        {onHalt && (
+          <button
+            type="button"
+            className={styles.haltButton}
+            style={{ marginLeft: 4 }}
+            onClick={e => { e.stopPropagation(); onHalt(); }}
+          >
+            중단
+          </button>
+        )}
       </button>
 
       {open && (
@@ -363,22 +438,49 @@ function UserBubble({ msg }: { msg: ChatMsg }) {
   );
 }
 
+function ReasoningTimelineItem({
+  text,
+  active,
+  label = '추론',
+}: {
+  text: string;
+  active: boolean;
+  label?: string;
+}) {
+  return (
+    <div className={`${styles.chatTraceReasoningItem} ${active ? styles.chatTraceReasoningItemActive : ''}`}>
+      <div className={styles.chatTraceReasoningHeader}>
+        <span>{label}</span>
+      </div>
+      <p className={styles.chatTraceReasoningText}>
+        {text}
+        {active && <span className={styles.chatTraceCursor} />}
+      </p>
+    </div>
+  );
+}
+
 function AssistantBubble({
   msg,
   requestContent,
   autoOpenTrace,
+  runtimeSections,
 }: {
   msg: ChatMsg;
   requestContent?: string;
   autoOpenTrace: boolean;
+  runtimeSections: WorkedRuntimeSection[];
 }) {
   const meta = msg.agentId ? AGENT_META[msg.agentId] : null;
   const color = meta?.color ?? 'var(--primary)';
-  const icon  = meta?.icon  ?? '🎯';
+  const mark  = meta?.mark  ?? 'AI';
   const time = formatChatTime(msg.timestamp);
   const hasError = isAssistantError(msg.content);
   const [traceOpen, setTraceOpen] = useState(false);
-  const hasTrace = Boolean(msg.reasoningSummary || msg.traceEvents?.length || msg.streamState === 'running');
+  const hasRuntimeTrace = runtimeSections.some(section => (
+    section.reasoning || section.events.length > 0 || section.active
+  ));
+  const hasTrace = Boolean(msg.reasoningSummary || msg.traceEvents?.length || hasRuntimeTrace || msg.streamState === 'running');
   const duration = formatDuration(msg.startedAt, msg.completedAt);
   const hasTraceEvents = (msg.traceEvents?.length ?? 0) > 0;
   const isReasoning = msg.streamState === 'running' && Boolean(msg.reasoningSummary) && !hasTraceEvents;
@@ -406,7 +508,7 @@ function AssistantBubble({
         className={styles.chatAvatarSmall}
         style={{ background: color + '22', color, border: `1.5px solid ${color}` }}
       >
-        {icon}
+        {mark}
       </div>
       <div className={`${styles.chatBubble} ${styles.chatBubbleAssistant} ${hasError ? styles.chatBubbleAssistantError : ''}`}>
         {msg.requestRef
@@ -439,52 +541,40 @@ function AssistantBubble({
             {traceOpen && (
               <div ref={tracePanelRef} className={styles.chatTracePanel}>
                 {msg.reasoningSummary && (
-                  <>
-                    <div className={styles.chatTraceSectionHeader}>
-                      💭 추론
-                    </div>
-                    <p className={`${styles.chatTraceReasoning} ${isReasoning ? styles.chatTraceReasoningActive : ''}`}>
-                      {msg.reasoningSummary}
-                      {isReasoning && <span className={styles.chatTraceCursor} />}
-                    </p>
-                  </>
+                  <ReasoningTimelineItem
+                    text={msg.reasoningSummary}
+                    active={isReasoning}
+                    label="응답 추론"
+                  />
                 )}
-                {hasTraceEvents && (
-                  <>
-                    <div className={styles.chatTraceSectionHeader}>
-                      🔧 실행 과정
+                {(msg.traceEvents ?? []).map((event, index) => (
+                  <RuntimeTraceItem
+                    key={`${msg.id}-trace-${index}`}
+                    event={event}
+                  />
+                ))}
+                {runtimeSections.map(section => (
+                  <div key={section.id} className={styles.chatTraceRuntimeSection}>
+                    <div className={styles.chatTraceRuntimeHeader}>
+                      <span>{section.kind === 'orchestrator' ? 'Orchestrator' : 'Subagent'}</span>
+                      <strong>{section.label}</strong>
+                      <em>{section.status}</em>
                     </div>
-                    {(msg.traceEvents ?? []).map((event, index) => (
-                      event.type === 'git_diff' ? (
-                        <div key={`${msg.id}-trace-${index}`} className={styles.chatDiffTrace}>
-                          <div className={styles.chatTraceItem}>
-                            <span className={styles.chatTraceBullet} />
-                            <span>{traceEventLabel(event)}</span>
-                          </div>
-                          <div className={styles.chatDiffFileList}>
-                            {event.files.slice(0, 8).map(file => (
-                              <div key={file.path} className={styles.chatDiffFileRow}>
-                                <span className={styles.chatDiffFilePath}>{file.path}</span>
-                                {file.binary ? (
-                                  <span className={styles.chatDiffBinary}>binary</span>
-                                ) : (
-                                  <span className={styles.chatDiffStats}>
-                                    +{file.additions ?? 0} -{file.deletions ?? 0}
-                                  </span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        <div key={`${msg.id}-trace-${index}`} className={styles.chatTraceItem}>
-                          <span className={styles.chatTraceBullet} />
-                          <span>{traceEventLabel(event)}</span>
-                        </div>
-                      )
+                    {section.reasoning && (
+                      <ReasoningTimelineItem
+                        text={section.reasoning}
+                        active={section.active}
+                        label={section.kind === 'orchestrator' ? '요청 분석' : '작업 추론'}
+                      />
+                    )}
+                    {section.events.map((event, index) => (
+                      <RuntimeTraceItem
+                        key={`${section.id}-event-${index}`}
+                        event={event}
+                      />
                     ))}
-                  </>
-                )}
+                  </div>
+                ))}
                 {msg.streamState === 'running' && (
                   <div className={styles.chatTraceItem}>
                     <span className={styles.chatTracePulse} />
@@ -502,7 +592,12 @@ function AssistantBubble({
   );
 }
 
-function renderMsg(msg: ChatMsg, allMessages: ChatMsg[], latestRunningAssistantId?: string) {
+function renderMsg(
+  msg: ChatMsg,
+  allMessages: ChatMsg[],
+  runtimeSectionsByRequest: Record<string, WorkedRuntimeSection[]>,
+  latestRunningAssistantId?: string,
+) {
   if (msg.role === 'system') return <SystemPill key={msg.id} msg={msg} />;
   if (msg.role === 'user')   return <UserBubble key={msg.id} msg={msg} />;
   const userMsg = msg.requestRef
@@ -513,6 +608,7 @@ function renderMsg(msg: ChatMsg, allMessages: ChatMsg[], latestRunningAssistantI
       key={msg.id}
       msg={msg}
       requestContent={userMsg?.content}
+      runtimeSections={msg.requestRef ? runtimeSectionsByRequest[msg.requestRef.id] ?? [] : []}
       autoOpenTrace={msg.id === latestRunningAssistantId}
     />
   );
@@ -524,8 +620,6 @@ export function OrchestratorChat() {
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
   const chatDraft    = useWorkspaceSessionStore(s => s.chatDraft);
   const setChatDraft = useWorkspaceSessionStore(s => s.setChatDraft);
-  const sideView     = useWorkspaceSessionStore(s => s.sideView);
-  const setSideView  = useWorkspaceSessionStore(s => s.setSideView);
 
   const { data: teamAgentSettings }     = useTeamAgentSettings(activeTeamId || undefined);
   const { data: personalAgentSettings } = usePersonalAgentSettings(currentUserId || undefined);
@@ -624,11 +718,13 @@ export function OrchestratorChat() {
     subAgentRuns,
     runTraceEvents,
     approvalRequests,
+    sessionSearchHits,
     haltExecution,
     sendParseModification,
     sendChatPrompt,
     resolveApproval,
     cancelRun,
+    searchSession,
   } =
     useChatSession(selectedMissionId, '/chat', {
       onWorkflowModificationProposed: onModificationProposed,
@@ -647,6 +743,49 @@ export function OrchestratorChat() {
           && Boolean(entry.msg.requestRef?.id && pendingRequests[entry.msg.requestRef.id]),
       }))
   ), [messages, localMessages, pendingRequests]);
+
+  const runtimeSectionsByRequest = useMemo<Record<string, WorkedRuntimeSection[]>>(() => {
+    const result: Record<string, WorkedRuntimeSection[]> = {};
+    const sortedOrchestrators = Object.values(orchestratorRuns)
+      .sort((a, b) => a.createdAt - b.createdAt);
+
+    for (const orchestrator of sortedOrchestrators) {
+      const sections = result[orchestrator.requestRefId] ?? [];
+      const orchestratorEvents = (runTraceEvents[orchestrator.id] ?? [])
+        .filter(trace => trace.type !== 'reasoning_delta')
+        .map(runTraceToChatEvent);
+      sections.push({
+        id: orchestrator.id,
+        label: '요청 분석',
+        kind: 'orchestrator',
+        status: orchestrator.status,
+        reasoning: orchestrator.reasoningStream,
+        events: orchestratorEvents,
+        active: isRuntimeActiveStatus(orchestrator.status),
+      });
+
+      for (const subId of orchestrator.subAgentRunIds) {
+        const sub = subAgentRuns[subId];
+        if (!sub) continue;
+        const subEvents = (runTraceEvents[sub.id] ?? [])
+          .filter(trace => trace.type !== 'reasoning_delta')
+          .map(runTraceToChatEvent);
+        sections.push({
+          id: sub.id,
+          label: sub.label,
+          kind: 'sub_agent',
+          status: sub.status,
+          reasoning: sub.reasoningStream,
+          events: subEvents,
+          active: isRuntimeActiveStatus(sub.status),
+        });
+      }
+
+      result[orchestrator.requestRefId] = sections;
+    }
+
+    return result;
+  }, [orchestratorRuns, subAgentRuns, runTraceEvents]);
 
   const [focused,      setFocused]        = useState(false);
   const [atBottom,     setAtBottom]       = useState(true);
@@ -743,7 +882,38 @@ export function OrchestratorChat() {
 
     return [...subAgentContexts, ...messageContexts];
   }, [visibleMessages, subAgentRuns]);
-  const { groups: mentionGroups, flatItems: mentionItems } = useMentionSearch(mentionQuery, chatContextMentions);
+
+  // 서버 세션 저장소(FTS) 검색 결과 → 멘션 컨텍스트. run hit는 durable recall이 가능한
+  // run ref로, message hit는 chat_message ref로 매핑한다.
+  const sessionSearchMentions = useMemo<ChatContextMention[]>(() => (
+    sessionSearchHits.map((hit): ChatContextMention => {
+      const contextRef: ChatContextRefDto = hit.kind === 'run_output'
+        ? { kind: 'sub_agent_run', runId: hit.runId ?? hit.refId, label: hit.source || '이전 작업', excerpt: hit.excerpt }
+        : { kind: 'chat_message', id: hit.refId, label: hit.source || '이전 대화', excerpt: hit.excerpt, content: hit.excerpt };
+      return {
+        id: `session-${hit.kind}-${hit.refId}`,
+        label: hit.source || (hit.kind === 'run_output' ? '이전 작업' : '이전 대화'),
+        excerpt: hit.excerpt,
+        content: hit.excerpt,
+        sourceId: hit.runId ?? hit.refId,
+        summary: hit.excerpt,
+        searchText: hit.excerpt,
+        contextRef,
+      };
+    })
+  ), [sessionSearchHits]);
+
+  // @ 입력 중 query를 디바운스해 서버 세션 저장소에 FTS 검색을 요청한다.
+  // 미연결 상태에서는 send()가 에러 이벤트를 내므로 connected일 때만 호출한다.
+  useEffect(() => {
+    if (mentionQuery === null || status !== 'connected') return;
+    const root = rootPrefixPath.trim();
+    const workspacePath = root.startsWith('/') ? root : undefined;
+    const handle = window.setTimeout(() => searchSession(mentionQuery, workspacePath), 200);
+    return () => window.clearTimeout(handle);
+  }, [mentionQuery, rootPrefixPath, searchSession, status]);
+
+  const { groups: mentionGroups, flatItems: mentionItems } = useMentionSearch(mentionQuery, chatContextMentions, sessionSearchMentions);
 
   function detectMention(value: string, caret: number) {
     const before = value.slice(0, caret);
@@ -771,7 +941,8 @@ export function OrchestratorChat() {
     const nextCaret = before.length + mentionText.length;
     setChatDraft(nextDraft);
 
-    if (item.kind === 'chat-context' && item.context) {
+    // chat-context, mission-doc 등 context를 가진 멘션은 동일 경로로 첨부한다.
+    if (item.context) {
       setContextRefs(prev => (
         prev.some(ref => ref.id === item.context!.id)
           ? prev
@@ -787,6 +958,9 @@ export function OrchestratorChat() {
     }
 
     if (item.kind === 'workspace-directory' && item.relPath) {
+      // 사용자가 @로 명시한 디렉터리는 파일 작성/수정 대상 후보다. 백엔드가
+      // 워크스페이스 루트를 알 수 있도록 rootPrefix 기반 절대 경로로 저장한다.
+      const absolutePath = resolveAbsolutePath(item.relPath);
       const directoryContext: ChatContextMention = {
         id: `dir-${item.relPath}`,
         label: item.label,
@@ -794,9 +968,9 @@ export function OrchestratorChat() {
         content: `/${item.relPath}`,
         contextRef: {
           kind: 'workspace_directory',
-          path: item.relPath,
+          path: absolutePath,
           name: item.label,
-          role: 'context',
+          role: 'target',
         },
       };
       setContextRefs(prev => (
@@ -895,12 +1069,6 @@ export function OrchestratorChat() {
         .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }));
       const requestRef = createRequestRef(text);
       const selectedContextRefs: ChatContextRefDto[] = contextRefs.map(ref => {
-        if (ref.contextRef?.kind === 'workspace_directory') {
-          return {
-            ...ref.contextRef,
-            role: isWorkspaceWriteText(text) ? 'target' : ref.contextRef.role,
-          };
-        }
         return ref.contextRef ?? {
           kind: 'chat_message',
           id: ref.id,
@@ -909,6 +1077,24 @@ export function OrchestratorChat() {
           content: ref.content,
         };
       });
+
+      // workspacePath 우선순위:
+      // 1) Preset에서 연결한 실제 워크스페이스 루트(rootPrefixPath)
+      // 2) @로 명시한 디렉터리(target)의 절대 경로에서 역추론한 루트
+      // 둘 다 없으면 백엔드는 일반 모델 응답 경로로 처리한다.
+      const targetDirRef = contextRefs.find(ref => (
+        ref.contextRef?.kind === 'workspace_directory' && ref.contextRef.role === 'target'
+      ));
+      const derivedWorkspacePath = targetDirRef?.contextRef?.kind === 'workspace_directory'
+        ? deriveWorkspaceRoot(targetDirRef.contextRef.path, targetDirRef.id.replace(/^dir-/, ''))
+        : undefined;
+      // 반드시 OS 절대 경로여야 한다. 상대 경로를 보내면 백엔드가 채팅 서비스
+      // 프로세스 cwd 기준으로 resolve해 엉뚱한 위치에 파일을 쓰게 된다.
+      const candidateWorkspacePath = rootPrefixPath.trim() || derivedWorkspacePath;
+      const workspacePath = candidateWorkspacePath && candidateWorkspacePath.startsWith('/')
+        ? candidateWorkspacePath
+        : undefined;
+
       addLocalMessage({ role: 'user', content: text, requestRef });
       sendChatPrompt(text, history, {
         providerId: modelSelection.providerId,
@@ -916,7 +1102,7 @@ export function OrchestratorChat() {
         reasoningEffort: modelSelection.reasoningEffort,
         attachments: attachments.length > 0 ? attachments : undefined,
         contextRefs: selectedContextRefs.length > 0 ? selectedContextRefs : undefined,
-        workspacePath: rootPrefixPath.trim() || undefined,
+        workspacePath,
         requestRef,
       });
       setAttachments([]);
@@ -930,6 +1116,16 @@ export function OrchestratorChat() {
     && authenticatedModelProviders.length > 0
     && Boolean(modelSelection.providerId)
     && chatDraft.trim().length > 0;
+
+  // 파일 작성 의도인데 워크스페이스 절대 경로를 알 수 없으면(루트 미연결 또는 상대
+  // 경로) 실제 파일 쓰기 대신 텍스트 제안만 돌아오므로 사용자에게 안내한다.
+  const targetDirAbsolute = contextRefs.some(ref => (
+    ref.contextRef?.kind === 'workspace_directory' &&
+    ref.contextRef.role === 'target' &&
+    ref.contextRef.path.startsWith('/')
+  ));
+  const hasResolvableWorkspacePath = rootPrefixPath.trim().startsWith('/') || targetDirAbsolute;
+  const showWorkspacePathHint = looksLikeWorkspaceEdit(chatDraft) && !hasResolvableWorkspacePath;
 
   const composerDisabledReason =
     status !== 'connected'
@@ -949,7 +1145,7 @@ export function OrchestratorChat() {
 
       {/* ── Header ── */}
       <div className={styles.chatHeader}>
-        <div className={styles.chatAvatar}>🎯</div>
+        <div className={styles.chatAvatar}>AI</div>
         <div className={styles.chatHeaderInfo}>
           <span className={styles.chatHeaderTitle}>Orchestrator</span>
           <span className={styles.chatHeaderStatus}>
@@ -959,29 +1155,6 @@ export function OrchestratorChat() {
               {statusError ? ` — ${statusError}` : ''}
             </span>
           </span>
-        </div>
-        <div className={styles.chatHeaderActions}>
-          <button
-            type="button"
-            className={`${styles.chatToggleBtn} ${sideView === 'workflow-agent' ? styles.chatToggleBtnActive : ''}`}
-            onClick={() => setSideView('workflow-agent')}
-            title="Workflow 패널 보기"
-          >
-            ⎇ Flow
-          </button>
-          <button
-            type="button"
-            className={`${styles.chatToggleBtn} ${sideView === 'active-agents' ? styles.chatToggleBtnActive : ''}`}
-            onClick={() => setSideView('active-agents')}
-            title="에이전트 패널 보기"
-          >
-            👥 Agents
-          </button>
-          {status === 'connected' && (
-            <button type="button" className={styles.haltButton} onClick={haltExecution}>
-              중단
-            </button>
-          )}
         </div>
       </div>
 
@@ -1005,7 +1178,12 @@ export function OrchestratorChat() {
             </div>
           ) : (
             <>
-              {visibleMessages.map(msg => renderMsg(msg, visibleMessages, latestRunningAssistantId))}
+              {visibleMessages.map(msg => renderMsg(
+                msg,
+                visibleMessages,
+                runtimeSectionsByRequest,
+                latestRunningAssistantId,
+              ))}
               {pendingAdjustment && (
                 <WorkflowDiffBubble
                   modification={pendingAdjustment.modification}
@@ -1041,12 +1219,23 @@ export function OrchestratorChat() {
           runTraceEvents={runTraceEvents}
           approvalRequests={approvalRequests}
           onCancelRun={cancelRun}
+          onHalt={status === 'connected' ? haltExecution : undefined}
         />
 
         <ApprovalQueue
           approvalRequests={approvalRequests}
           onResolveApproval={resolveApproval}
         />
+
+        {showWorkspacePathHint && (
+          <div className={styles.workspacePathHint}>
+            <span className={styles.workspacePathHintIcon}>📁</span>
+            <span>
+              파일을 직접 작성하려면 워크스페이스 경로가 필요합니다. <strong>@</strong>로 대상 디렉터리를
+              선택하거나 📎로 워크스페이스 루트를 연결하세요. 경로가 없으면 파일 작성 대신 제안 답변만 생성됩니다.
+            </span>
+          </div>
+        )}
 
         <form
           className={`${styles.composerBox} ${focused ? styles.composerBoxFocused : ''}`}
