@@ -9,12 +9,17 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev": "tsc -p tsconfig.json --watch",
     "lint": "eslint .",
+    "fitness": "node ast/fitness/ast-fitness.mjs && node graph/fitness/graph-fitness.mjs && node prompt/fitness/prompt-fitness.mjs",
     "format:check": "prettier --check ."
   },
   "exports": {
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./prompt/runner": {
+      "import": "./dist/prompt/runner.js",
+      "types": "./dist/prompt/runner.d.ts"
     }
   }
 }

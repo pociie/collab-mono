@@ -1,22 +1,9 @@
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const absolute = path => join(projectRoot, path);
-const exists = path => existsSync(absolute(path));
-const read = path => readFileSync(absolute(path), 'utf8');
-const filesUnder = (path) => {
-  const root = absolute(path);
-  if (!existsSync(root)) return [];
-  return readdirSync(root).flatMap((name) => {
-    const entry = join(root, name);
-    return statSync(entry).isDirectory()
-      ? filesUnder(relative(projectRoot, entry))
-      : [relative(projectRoot, entry)];
-  });
-};
-const sourceFilesUnder = path => filesUnder(path).filter(file => file.endsWith('.ts'));
+import {
+  exists,
+  moduleFile,
+  read,
+  sourceFilesUnder,
+} from '../../../features/fitness/fitness-helpers.mjs';
 
 const failures = [];
 const check = (condition, rule, detail = '') => {
@@ -60,9 +47,9 @@ const hierarchyValidator = read('engine/graph/domain/hierarchy/validate-hierarch
 const hierarchyRelation = read('engine/graph/domain/hierarchy/hierarchy-relation.ts');
 const graphEntry = read('engine/graph/index.ts');
 const engineEntry = read('engine/index.ts');
-const missionProjection = read('features/mission/adapters/outbound/engine/project-saved-mission.ts');
-const goalProjection = read('features/goal/adapters/outbound/engine/project-goal-workspace.ts');
-const reportSeed = read('services/report/adapters/inbound/engine/create-report-seed.ts');
+const missionProjection = read(moduleFile('feature-workspace-model', 'adapters/outbound/engine/project-saved-mission.ts'));
+const goalProjection = read(moduleFile('feature-workspace-model', 'adapters/outbound/engine/project-goal-workspace.ts'));
+const reportSeed = read(moduleFile('service-reporting', 'adapters/inbound/engine/create-report-seed.ts'));
 const consumerSources = [
   ...sourceFilesUnder('features'),
   ...sourceFilesUnder('services'),
@@ -96,9 +83,9 @@ check(hierarchyRelation.includes('hierarchy.relation.path_invalid'), 'hierarchy 
 check(!graphEntry.includes("domain/hierarchy/hierarchy-query"), 'graph index hides hierarchy query implementation', 'engine/graph/index.ts');
 check(!graphEntry.includes("domain/hierarchy/hierarchy-relation"), 'graph index hides hierarchy relation implementation', 'engine/graph/index.ts');
 check(!graphEntry.includes("domain/sequence/sequence-query"), 'graph index hides sequence query implementation', 'engine/graph/index.ts');
-check(missionProjection.includes('createDocumentHierarchyReader(prepared.graph)'), 'mission projection binds hierarchy reader port', 'project-saved-mission.ts');
-check(missionProjection.includes('createDocumentSequenceReader(prepared.graph)'), 'mission projection binds sequence reader port', 'project-saved-mission.ts');
-check(goalProjection.includes('createDocumentHierarchyReader(prepared.graph)'), 'goal projection binds hierarchy reader port', 'project-goal-workspace.ts');
+check(missionProjection.includes('createDocumentHierarchyReader(prepared.graph)'), 'workspace mission projection binds hierarchy reader port', 'project-saved-mission.ts');
+check(missionProjection.includes('createDocumentSequenceReader(prepared.graph)'), 'workspace mission projection binds sequence reader port', 'project-saved-mission.ts');
+check(goalProjection.includes('createDocumentHierarchyReader(prepared.graph)'), 'workspace goal projection binds hierarchy reader port', 'project-goal-workspace.ts');
 check(reportSeed.includes('createDocumentHierarchyReader(prepared.graph)'), 'report seed binds hierarchy reader port', 'create-report-seed.ts');
 check(reportSeed.includes('createDocumentSequenceReader(prepared.graph)'), 'report seed binds sequence reader port', 'create-report-seed.ts');
 check(reportSeed.includes('missionHierarchy: snapshotHierarchy(missionVertex)'), 'report seed captures Mission hierarchy snapshot', 'create-report-seed.ts');

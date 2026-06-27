@@ -329,9 +329,9 @@ engine/graph/
 | `features/document` | Graph를 만들지 않고 AST compile 결과만 사용 |
 | `features/mission` | hierarchy, sequence reader로 Mission 정점과 이전·다음 관계 조회 |
 | `features/goal` | hierarchy reader로 Mission 하위 Goal 검증 |
-| `features/agent-workflow` | `PreparedDocumentGraph`에서 workflow AST를 투영 |
-| `services/report` | hierarchy, sequence reader로 최소 hierarchy snapshot 생성 |
-| `services/tracker` | outbound engine adapter에서 snapshot relation inspector 사용 |
+| `features/agent-runtime-workflow` | `PreparedDocumentGraph`에서 workflow AST를 투영 |
+| `services/reporting` | hierarchy, sequence reader로 최소 hierarchy snapshot 생성 |
+| `services/provenance` | outbound engine adapter에서 snapshot relation inspector 사용 |
 
 ## Report Boundary
 

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": "."
+  },
+  "references": [
+    { "path": "../../engine" },
+    { "path": "../reporting" }
+  ],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

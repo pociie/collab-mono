@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import {
-  runAdjustment,
-  type AdjustmentAgent,
-  type AdjustmentPromptInput,
+import type {
+  AdjustmentAgent,
+  AdjustmentPromptInput,
 } from '../index.js';
+import { runAdjustment } from '../runner.js';
 import { decodeAdjustmentProposal } from '../response.js';
 
 const input: AdjustmentPromptInput = {

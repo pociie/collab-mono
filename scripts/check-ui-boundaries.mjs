@@ -1,6 +1,7 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import { extname, join, relative } from 'node:path';
 import process from 'node:process';
+import { moduleFile, modulePath } from './module-boundary-map.mjs';
 
 const root = process.cwd();
 const violations = [];
@@ -41,28 +42,35 @@ async function checkSources(directory, label, patterns) {
   }
 }
 
-for (const feature of ['team', 'workspace']) {
-  await checkSources(`features/${feature}/domain`, 'Domain boundary', [
+const checkedFeatures = [
+  { key: 'feature-team-collaboration', legacyName: 'team' },
+  { key: 'feature-workspace-model', legacyName: 'workspace' },
+];
+const serviceContractPattern = /@collab\/(?:service-|team-contracts|workspace-contracts)/;
+
+for (const feature of checkedFeatures) {
+  const featureRoot = modulePath(feature.key);
+  await checkSources(`${featureRoot}/domain`, 'Domain boundary', [
     [/\bfrom\s+['"]react(?:\/[^'"]*)?['"]/, 'imports React'],
-    [/@collab\/service-/, 'imports a service contract'],
+    [serviceContractPattern, 'imports a service contract'],
     [/@nestjs|@dapr|@vitejs/, 'imports a runtime framework'],
   ]);
 
-  await checkSources(`features/${feature}/application`, 'Application boundary', [
+  await checkSources(`${featureRoot}/application`, 'Application boundary', [
     [/\bfrom\s+['"]react(?:\/[^'"]*)?['"]/, 'imports React'],
-    [/@collab\/service-/, 'imports a service contract'],
+    [serviceContractPattern, 'imports a service contract'],
     [/\bfrom\s+['"][^'"]*adapters\//, 'imports an adapter'],
     [/@nestjs|@dapr|@vitejs/, 'imports a runtime framework'],
   ]);
 
-  await checkSources(`features/${feature}/adapters/inbound/rsc`, 'RSC boundary', [
-    [/@collab\/service-/, 'imports a concrete service client'],
+  await checkSources(`${featureRoot}/adapters/inbound/rsc`, 'RSC boundary', [
+    [serviceContractPattern, 'imports a concrete service client'],
     [/\bfetch\s*\(/, 'calls fetch directly instead of an injected reader'],
     [/\bprocess\.env\b/, 'reads runtime environment directly'],
   ]);
 
   const packageJson = JSON.parse(
-    await readFile(join(root, `features/${feature}/package.json`), 'utf8'),
+    await readFile(join(root, moduleFile(feature.key, 'package.json')), 'utf8'),
   );
   for (const entry of [
     '.',
@@ -74,21 +82,21 @@ for (const feature of ['team', 'workspace']) {
   ]) {
     if (!packageJson.exports?.[entry]) {
       violations.push(
-        `Package boundary: features/${feature}/package.json misses export ${entry}`,
+        `Package boundary: ${moduleFile(feature.key, 'package.json')} misses export ${entry}`,
       );
     }
   }
 
-  if (packageJson.dependencies?.[`@collab/service-${feature}`]) {
+  if (packageJson.dependencies?.[`@collab/service-${feature.legacyName}`]) {
     violations.push(
-      `Dependency boundary: @collab/feature-${feature} depends on @collab/service-${feature}`,
+      `Dependency boundary: ${packageJson.name} depends on @collab/service-${feature.legacyName}`,
     );
   }
 }
 
 for (const directory of [
-  'features/team/adapters/inbound/react',
-  'features/workspace/adapters/inbound/react',
+  moduleFile('feature-team-collaboration', 'adapters/inbound/react'),
+  moduleFile('feature-workspace-model', 'adapters/inbound/react'),
 ]) {
   for (const file of await sourceFilesUnder(join(root, directory))) {
     if (!file.endsWith('.tsx') && !file.endsWith('.ts')) {

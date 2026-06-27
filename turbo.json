@@ -80,6 +80,18 @@
         "!node_modules/**"
       ]
     },
+    "fitness": {
+      "inputs": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mjs",
+        "fitness/**",
+        "../../features/fitness/**",
+        "!dist/**",
+        "!node_modules/**",
+        "!.turbo/**"
+      ]
+    },
     "format:check": {
       "inputs": [
         "**/*.ts",

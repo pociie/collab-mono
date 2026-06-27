@@ -22,6 +22,7 @@ const check = (condition, rule, detail) => {
 
 [
   'engine/prompt/index.ts',
+  'engine/prompt/runner.ts',
   'engine/prompt/openai.ts',
   'engine/prompt/domain/adjustment-proposal.ts',
   'engine/prompt/domain/adjustment-proposal-policy.ts',
@@ -46,6 +47,8 @@ sources('engine/prompt/application').forEach(file => {
 
 const entry = read('engine/prompt/index.ts');
 check(!entry.includes('adapters/'), 'prompt index does not export adapters', 'engine/prompt/index.ts');
+check(!entry.includes('composition/'), 'prompt index does not export composition helpers', 'engine/prompt/index.ts');
+check(read('engine/prompt/runner.ts').includes('composition/create-adjustment-runner'), 'prompt runner entry exposes adjustment runner composition', 'engine/prompt/runner.ts');
 check(sources('engine/prompt/contract').length === 0, 'legacy contract shim stays removed', 'engine/prompt/contract');
 check(sources('engine/prompt/features').length === 0, 'legacy feature shim stays removed', 'engine/prompt/features');
 check(read('engine/prompt/application/use-cases/run-adjustment-use-case.ts').includes('AdjustmentResponseDecoder'), 'use case depends on decoder capability', 'run-adjustment-use-case.ts');

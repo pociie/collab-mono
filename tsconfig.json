@@ -5,18 +5,18 @@
   "files": [],
   "references": [
     { "path": "./engine" },
-    { "path": "./features/agent" },
-    { "path": "./features/chat" },
-    { "path": "./features/team" },
-    { "path": "./features/workspace" },
-    { "path": "./services/team" },
-    { "path": "./services/workspace" },
-    { "path": "./services/report" },
-    { "path": "./services/tracker" },
+    { "path": "./features/agent-runtime" },
+    { "path": "./features/conversation" },
+    { "path": "./features/team-collaboration" },
+    { "path": "./features/workspace-model" },
+    { "path": "./services/team-contracts" },
+    { "path": "./services/workspace-contracts" },
+    { "path": "./services/reporting" },
+    { "path": "./services/provenance" },
     { "path": "./apps/services/report" },
-    { "path": "./apps/services/tracker" },
-    { "path": "./apps/services/chat" },
-    { "path": "./apps/services/team" },
-    { "path": "./apps/services/workspace" }
+    { "path": "./apps/services/provenance-app" },
+    { "path": "./apps/services/chat-gateway" },
+    { "path": "./apps/services/team-api" },
+    { "path": "./apps/services/workspace-api" }
   ]
 }

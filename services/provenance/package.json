@@ -1,0 +1,37 @@
+{
+  "name": "@collab/service-provenance",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./engine": {
+      "import": "./dist/engine.js",
+      "types": "./dist/engine.d.ts"
+    },
+    "./grpc": {
+      "import": "./dist/adapters/inbound/grpc/provenance-grpc-adapter.js",
+      "types": "./dist/adapters/inbound/grpc/provenance-grpc-adapter.d.ts"
+    },
+    "./dapr": {
+      "import": "./dist/adapters/outbound/dapr/create-dapr-report-trace-reader.js",
+      "types": "./dist/adapters/outbound/dapr/create-dapr-report-trace-reader.d.ts"
+    }
+  },
+  "dependencies": {
+    "@collab/engine": "*",
+    "@collab/service-reporting": "*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsc -p tsconfig.json --watch",
+    "lint": "eslint .",
+    "fitness": "node fitness/provenance-fitness.mjs",
+    "format:check": "prettier --check ."
+  }
+}

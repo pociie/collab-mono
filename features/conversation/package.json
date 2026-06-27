@@ -1,0 +1,39 @@
+{
+  "name": "@collab/feature-conversation",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./composition": {
+      "import": "./dist/composition.js",
+      "types": "./dist/composition.d.ts"
+    },
+    "./openai": {
+      "import": "./dist/openai.js",
+      "types": "./dist/openai.d.ts"
+    },
+    "./ui": {
+      "import": "./dist/ui.js",
+      "types": "./dist/ui.d.ts"
+    }
+  },
+  "dependencies": {
+    "@collab/engine": "*",
+    "@openai/agents": "*",
+    "@collab/feature-workspace-model": "*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "vitest run --exclude 'dist/**'",
+    "lint": "eslint .",
+    "fitness": "node fitness/chat-fitness.mjs",
+    "format:check": "prettier --check ."
+  }
+}
