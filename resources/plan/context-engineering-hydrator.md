@@ -21,7 +21,7 @@
 
 ## 3. 구현
 
-### 3.1 `nodeWorkspaceContextHydrator` (features/agent)
+### 3.1 `nodeWorkspaceContextHydrator` (features/agent-runtime)
 
 - `HydratedWorkspaceDirectoryRef`에 `contextFiles?: ReadonlyArray<{ name; path; content; truncated }>` 추가.
 - 디렉터리 hydrate 시, target 디렉터리에서 **workspaceRoot까지 상위로 올라가며** 알려진 context 파일을 발견한다
@@ -59,7 +59,7 @@ cross-app 의존 없음. dapr invoke 아님.
 
 - 엔드포인트: `GET {WORKSPACE_SERVICE_URL}/workspace/dashboard-overview?teamId&activeDocId=<docId>`.
   `activeDocument.lines`(goal DoD/title 상위 5)가 "body 요약"이다. `activeDocument.id !== docId`면 사용 안 함(오탐 방지).
-- 클라이언트: `apps/services/chat/ai/workspace-document-client.ts` (`fetchDocumentBody(teamId, docId)`), 타임아웃·실패 시 null.
+- 클라이언트: `apps/services/chat-gateway/ai/workspace-document-client.ts` (`fetchDocumentBody(teamId, docId)`), 타임아웃·실패 시 null.
 - gateway `hydrateContextRefs(refs, workspacePath, store, teamId)`: `mission_doc` ref에 body 요약을 채운다.
 - **표시 보존**: body는 `mission_doc.body`(신규 필드)로 실어 `contextRefsPrompt`(모델 입력)에서만 렌더.
   manifest loadedContext의 mission_doc excerpt는 **클라이언트 메타 그대로**(디렉터리 contextFiles와 동일 원칙).

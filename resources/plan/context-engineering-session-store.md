@@ -5,7 +5,7 @@
 
 상위 문서와의 핵심 차이는 **저장소 소유권**이다.
 
-> 상위 문서 §5.2는 "SQLite는 `apps/services/chat` 내부 저장소 adapter가 관리한다"라고 적혀 있다.
+> 상위 문서 §5.2는 "SQLite는 `apps/services/chat-gateway` 내부 저장소 adapter가 관리한다"라고 적혀 있다.
 > 이는 chat 서비스가 사용자 로컬에서 도는 전제에서 나온 서술이다.
 > 실제 배포에서는 **chat 서비스가 서버 측 런타임 컴포넌트**이고,
 > 사용자 로컬에는 **agent 모듈이 별도로 배포·설치**된다.
@@ -20,7 +20,7 @@
 ┌─────────────────────────────────────┐        ┌──────────────────────────────────────────┐
 │ Server runtime                       │        │ Local runtime (사용자 머신)                 │
 │                                      │        │                                            │
-│ apps/services/chat (ChatGateway)     │        │ @collab/feature-agent (별도 배포·설치)       │
+│ apps/services/chat-gateway (ChatGateway)     │        │ @collab/feature-agent (별도 배포·설치)       │
 │  - 세션 orchestration / 라우팅        │        │  - 로컬 CLI 실행 (claude/codex/ollama)       │
 │  - approval / run 상태 emit          │        │  - 로컬 워크스페이스 파일 접근                │
 │  - WorkflowAgentPanel 관측 이벤트     │  port  │  - 로컬 컨텍스트 hydration                   │
@@ -37,7 +37,7 @@
 - **채팅 세션 원문·recall의 단일 진실 원천은 로컬 agent 모듈의 SQLite 파일**이다.
 - chat 서버는 세션 저장소를 **직접 알지 않고**, agent 모듈이 제공하는 port로만 append/recall을 요청한다.
 - 현재 chat 서비스는 `@collab/feature-agent`를 in-process로 직접 import한다
-  ([server-ai-clients.ts](../../apps/services/chat/ai/server-ai-clients.ts)).
+  ([server-ai-clients.ts](../../apps/services/chat-gateway/ai/server-ai-clients.ts)).
   이 직접 호출 경계가 향후 배포에서 **transport 경계**로 승격된다. 포트 시그니처를 지금 그 경계 기준으로 설계해두면
   배포 분리 시 어댑터만 교체하면 된다(아래 §6).
 
@@ -47,10 +47,10 @@
 
 | 항목 | 위치 | 상태 |
 |---|---|---|
-| run/trace/manifest 상태 | [chat.gateway.ts:698-706](../../apps/services/chat/chat.gateway.ts#L698-L706) | in-memory `Map`. 서버 재시작 시 소실 |
-| `@` 컨텍스트 hydration | [chat.gateway.ts:270-295](../../apps/services/chat/chat.gateway.ts#L270-L295) | 동작하나 캐시/디렉터리 context-file discovery 없음 |
-| manifest snapshot | [chat.gateway.ts:992-1070](../../apps/services/chat/chat.gateway.ts#L992-L1070) | 생성·emit 동작, 영속화 없음 |
-| 세션 저장소 | — | **없음** (`apps/services/chat/store/` 부재) |
+| run/trace/manifest 상태 | [chat.gateway.ts:698-706](../../apps/services/chat-gateway/chat.gateway.ts#L698-L706) | in-memory `Map`. 서버 재시작 시 소실 |
+| `@` 컨텍스트 hydration | [chat.gateway.ts:270-295](../../apps/services/chat-gateway/chat.gateway.ts#L270-L295) | 동작하나 캐시/디렉터리 context-file discovery 없음 |
+| manifest snapshot | [chat.gateway.ts:992-1070](../../apps/services/chat-gateway/chat.gateway.ts#L992-L1070) | 생성·emit 동작, 영속화 없음 |
+| 세션 저장소 | — | **없음** (`apps/services/chat-gateway/store/` 부재) |
 | `SessionRecallPort` | — | **없음** |
 | 컨텍스트 검사 use-case | — | **없음** |
 
@@ -65,7 +65,7 @@
 의존성 0, FTS5 포함, "로컬 설치 sqlite" 요구에 부합). 네이티브 빌드가 필요한 `better-sqlite3`는
 대체안으로만 둔다.
 
-파일 배치: `features/agent/adapters/outbound/session-store/chat-session-schema.sql`
+파일 배치: `features/agent-runtime/adapters/outbound/session-store/chat-session-schema.sql`
 
 ```sql
 -- 세션: 로컬 워크스페이스 단위. userId를 경로/키에 넣지 않는다(상위 문서 §4.3).
@@ -144,13 +144,13 @@ DB 파일 위치: 로컬 agent 런타임 데이터 디렉터리. 워크스페이
 
 ---
 
-## 4. 포트 설계 (`features/agent`)
+## 4. 포트 설계 (`features/agent-runtime`)
 
 저장소는 agent 모듈이 소유하되, 도메인/use-case는 SQLite를 알지 않는다.
 
 ### 4.1 Outbound port — `session-recall-port.ts`
 
-`features/agent/application/ports/outbound/session-recall-port.ts`
+`features/agent-runtime/application/ports/outbound/session-recall-port.ts`
 
 ```typescript
 export interface SessionLogAppend {
@@ -187,8 +187,8 @@ export type SessionRecallPort = SessionLogAppend & SessionRecallQuery;
 
 ### 4.2 Inbound port + use-case — recall 판단
 
-`features/agent/application/ports/inbound/recall-session.ts`
-`features/agent/application/use-cases/recall-session-use-case.ts`
+`features/agent-runtime/application/ports/inbound/recall-session.ts`
+`features/agent-runtime/application/use-cases/recall-session-use-case.ts`
 
 - Orchestrator가 "이전 분석 이어서" 류 요청을 받으면 recall 필요 여부를 판단하고,
   `SessionRecallPort.search()` 결과를 budget 안에서 context block으로 조립한다.
@@ -197,18 +197,18 @@ export type SessionRecallPort = SessionLogAppend & SessionRecallQuery;
 
 ### 4.3 Adapter — 로컬 SQLite 구현
 
-`features/agent/adapters/outbound/session-store/sqlite-session-store.ts`
+`features/agent-runtime/adapters/outbound/session-store/sqlite-session-store.ts`
 
 - `node:sqlite`의 `DatabaseSync` 사용. 스키마는 §3의 `.sql`을 부팅 시 `exec()`.
 - `index.ts`에서 `createSqliteSessionStore({ dbPath })` 팩토리로 export
-  (`nodeWorkspaceContextHydrator`와 동일한 노출 패턴, [index.ts:207-209](../../features/agent/index.ts#L207-L209)).
+  (`nodeWorkspaceContextHydrator`와 동일한 노출 패턴, [index.ts:207-209](../../features/agent-runtime/index.ts#L207-L209)).
 - 쓰기는 트랜잭션으로 묶고, message/run/trace 기록 시 `recall_fts`에 동시 insert.
 
 ---
 
 ## 5. Gateway 마이그레이션 (in-memory Map → port)
 
-[chat.gateway.ts:698-706](../../apps/services/chat/chat.gateway.ts#L698-L706)의 Map들을 단계적으로 교체:
+[chat.gateway.ts:698-706](../../apps/services/chat-gateway/chat.gateway.ts#L698-L706)의 Map들을 단계적으로 교체:
 
 1. `createOrchestratorRun` / `createSubAgentRun` → `appendRun`
 2. `emitRunTrace` → emit 후 `appendTrace` (이벤트 emit은 그대로 유지: WorkflowAgentPanel은 실시간 stream + 영속 log 둘 다 사용)
@@ -245,11 +245,11 @@ export type SessionRecallPort = SessionLogAppend & SessionRecallQuery;
 
 ## 7. 작업 체크리스트
 
-- [x] `features/agent/application/ports/outbound/session-recall-port.ts` 추가
-- [x] `features/agent/adapters/outbound/session-store/chat-session-schema.ts` 추가
+- [x] `features/agent-runtime/application/ports/outbound/session-recall-port.ts` 추가
+- [x] `features/agent-runtime/adapters/outbound/session-store/chat-session-schema.ts` 추가
       (tsc 단독 빌드가 `.sql`을 복사하지 않아 `.sql` → `.ts` 인라인 상수로 조정)
-- [x] `features/agent/adapters/outbound/session-store/sqlite-session-store.ts` (`node:sqlite`) 추가
-- [x] `features/agent/index.ts`에 `createSqliteSessionStore` export
+- [x] `features/agent-runtime/adapters/outbound/session-store/sqlite-session-store.ts` (`node:sqlite`) 추가
+- [x] `features/agent-runtime/index.ts`에 `createSqliteSessionStore` export
 - [x] `node:sqlite` 가용성 가드 (`createRequire`로 로드 실패 시 no-op 저장소 폴백)
 - [x] append + FTS search 스모크 테스트 통과 (한/영 혼합, kind 필터, 세션 스코프)
 - [x] `appendRunOutput` 포트/어댑터 추가 (subagent 산출물 recall 인덱싱)

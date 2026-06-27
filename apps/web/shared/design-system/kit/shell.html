@@ -1,0 +1,49 @@
+<!-- @dsCard group="Kit" name="App shell" subtitle="Sidebar nav · workspace pill · topbar search" width="900" height="460" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <link rel="stylesheet" href="../_assets/styles/kit.css" />
+  <style>
+    html, body, #root { height: auto; }
+    body { overflow: auto; padding: 16px; background: var(--bg-inset); }
+    .frame { height: 420px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-md); grid-template-columns: var(--sidebar-w) 1fr; }
+    svg { width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span class="accent">◆</span> Collab<span class="accent">.AI</span></div>
+      <div class="workspace-pill"><span class="glyph">AS</span><div><div style="font-size:var(--text-body-sm);font-weight:var(--fw-semibold)">Auth System</div><div style="font-size:var(--text-overline);color:var(--fg-subtle)">workspace</div></div></div>
+      <div class="sidebar-section">Workspace</div>
+      <div class="nav-item is-active">▣ Dashboard<span class="count">3</span></div>
+      <div class="nav-item">◷ Missions<span class="count">12</span></div>
+      <div class="nav-item">◧ Documents<span class="count">8</span></div>
+      <div class="sidebar-section">Team</div>
+      <div class="nav-item">◑ Agents<span class="count">4</span></div>
+      <div class="nav-item">◐ Presets</div>
+      <div class="sidebar-footer">⚙ Settings</div>
+    </aside>
+    <main class="workspace">
+      <div class="topbar">
+        <div class="crumb">Auth System<span class="sep">/</span><span class="here">Dashboard</span></div>
+        <div class="search">⌕ Search missions…<kbd>⌘K</kbd></div>
+        <button class="icon-btn">◔</button>
+      </div>
+      <div class="workspace-body">
+        <div class="panel">
+          <div class="panel-title">Active missions</div>
+          <div class="col">
+            <div class="row"><span style="font-size:var(--text-body-sm)">OAuth2 토큰 갱신 흐름 구현</span></div>
+            <div class="divider"></div>
+            <div class="row"><span style="font-size:var(--text-body-sm)">세션 스토어 SQLite 마이그레이션</span></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

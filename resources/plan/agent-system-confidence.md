@@ -8,9 +8,9 @@
 - Building AI Systems: RAG to Agents — https://blakecrosley.com/ko/blog/building-ai-systems-rag-to-agents
 - `resources/plan/context-engineering.md`
 - `resources/plan/develop-chat-prompting.md`
-- `features/agent/README.md`
-- `features/agent/domain/quality/`
-- `features/agent/domain/preset/harness-metric-config.ts`
+- `features/agent-runtime/README.md`
+- `features/agent-runtime/domain/quality/`
+- `features/agent-runtime/domain/preset/harness-metric-config.ts`
 - `apps/web/react/src/pages/preset/`
 
 ---
@@ -179,12 +179,12 @@ ConsensusReport
 
 ---
 
-## 7. features/agent 구조
+## 7. features/agent-runtime 구조
 
-신뢰도 산정은 `features/agent`의 application capability로 둔다.
+신뢰도 산정은 `features/agent-runtime`의 application capability로 둔다.
 
 ```text
-features/agent/
+features/agent-runtime/
   domain/
     confidence/
       execution-confidence.ts
@@ -305,13 +305,13 @@ Confidence는 Chat Gateway 안에서 독립적으로 계산되는 값이 아니�
 |---|---|---|
 | React UI | 컨텍스트 참조 선택, 진행 상태 표시, Worked timeline 렌더 | 파일 전문 hydration, `.collab.artifact` 직접 쓰기, session DB 접근 |
 | Chat Gateway | request/run/session 생성, hydration 조합, manifest 생성, trace emit, orchestration decision | confidence 규칙 자체 소유, 저장소 schema 직접 해석 |
-| `features/agent` | context inspection, sufficiency 판단, confidence 산정, consensus 검증, workflow 정책 | React 상태 참조, 특정 transport/DB 구현 의존 |
+| `features/agent-runtime` | context inspection, sufficiency 판단, confidence 산정, consensus 검증, workflow 정책 | React 상태 참조, 특정 transport/DB 구현 의존 |
 | Workspace Service | 문서/미션/프로젝트 컨텍스트 조회와 저장 | agent 실행 정책 판단 |
 | Team Service | Preset, 개인/팀 agent 설정, harness 설정 저장 | chat run 상태 소유 |
 | MCP | 기존 서비스 기능을 호출하는 얇은 inbound adapter | 비즈니스 로직 보유, 애플리케이션 기능의 필수 의존성 |
 
 이 경계를 지켜야 서버 Chat Gateway와 로컬 Agent Runtime을 나중에 transport로 분리해도
-`features/agent`의 판단 use-case와 React UI projection을 재사용할 수 있다.
+`features/agent-runtime`의 판단 use-case와 React UI projection을 재사용할 수 있다.
 
 ### 8.2 RuntimeManifestSnapshot과 연결
 
@@ -437,7 +437,7 @@ workflow.consensus_validation_failures
 
 ## 10. 엔지니어링 품질 향상 루프
 
-현재 `features/agent`에는 품질 관찰과 개선 루프가 이미 있다.
+현재 `features/agent-runtime`에는 품질 관찰과 개선 루프가 이미 있다.
 
 ```text
 WorkflowObservation
@@ -480,21 +480,21 @@ After Run
 
 ### Phase 1 — Confidence 타입과 규칙 기반 evaluator
 
-- `features/agent/domain/confidence/`에 confidence report와 dimension 타입 정의
-- `features/agent/application/ports/inbound/evaluate-execution-confidence.ts` 추가
+- `features/agent-runtime/domain/confidence/`에 confidence report와 dimension 타입 정의
+- `features/agent-runtime/application/ports/inbound/evaluate-execution-confidence.ts` 추가
 - `evaluate-execution-confidence-use-case.ts`에서 6개 dimension score 계산
 - task profile / toolPolicy / contextInspection / sufficiency / verificationSignals 기반 규칙 작성
 - Chat Gateway는 후속 증분에서 use-case를 호출하고 `confidence` trace event로 표시
 
 구현 상태:
 
-- `features/agent/domain/confidence/*`와 `evaluate-execution-confidence-use-case.ts`가 추가되었다.
+- `features/agent-runtime/domain/confidence/*`와 `evaluate-execution-confidence-use-case.ts`가 추가되었다.
 - Chat Gateway는 `context_inspection` 직후 `confidence` trace를 생성한다.
 - WorkflowAgentPanel은 최신 `confidence` trace를 읽어 실행 신뢰도, decision, spawn budget, approval gate를 표시한다.
 
 완료 기준:
 
-- `features/agent` 단독 빌드가 통과한다.
+- `features/agent-runtime` 단독 빌드가 통과한다.
 - 동일 입력에서 동일 confidence report가 생성된다(LLM 호출 없음).
 - Gateway는 이 use-case를 호출할 수 있는 public export를 갖는다.
 - 후속 Gateway 배선 후 모든 요청에 confidence score와 decision이 생성된다.
@@ -549,7 +549,7 @@ After Run
 
 구현 상태:
 
-- `features/agent/application/use-cases/validate-agent-consensus-use-case.ts`를 추가했다.
+- `features/agent-runtime/application/use-cases/validate-agent-consensus-use-case.ts`를 추가했다.
 - consensus는 agent output 간 keyword overlap 기반의 결정론적 agreement score를 계산한다.
 - quorum, dissent count, unresolved risks, decision, recommendations를 `ConsensusReport`로 반환한다.
 - Chat Gateway는 같은 Orchestrator run 안에 완료된 sub-agent output이 2개 이상 있을 때만 `consensus` trace를 생성한다.
@@ -604,7 +604,7 @@ After Run
 
 ## 13. 우선순위
 
-1. `features/agent`에 confidence domain/use-case 추가
+1. `features/agent-runtime`에 confidence domain/use-case 추가
 2. Chat Gateway에서 confidence report 생성
 3. `Worked for` timeline과 WorkflowAgentPanel에 confidence 표시
 4. Preset Harness Flow에 threshold/spawn budget 설정 추가

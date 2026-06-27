@@ -25,10 +25,10 @@ Collab 플러그인 시스템의 전체 설계와 실행 모델을 설명합니�
 │                  features/*                         │
 │   도메인 로직 + 플러그인 계약(contract) 정의           │
 │                                                     │
-│   features/workspace  → DocumentViewerPlugin 계약   │
-│   features/agent      → AgentPlugin 계약 (예정)      │
-│   features/chat       → ChatPlugin 계약 (예정)       │
-│   features/team       → TeamPlugin 계약 (예정)       │
+│   features/workspace-model  → DocumentViewerPlugin 계약   │
+│   features/agent-runtime      → AgentPlugin 계약 (예정)      │
+│   features/conversation       → ChatPlugin 계약 (예정)       │
+│   features/team-collaboration       → TeamPlugin 계약 (예정)       │
 └─────────────────────┬───────────────────────────────┘
                       ↓
 ┌─────────────────────────────────────────────────────┐

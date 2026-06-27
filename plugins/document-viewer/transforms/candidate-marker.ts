@@ -1,7 +1,7 @@
 import type {
   WorkspaceDashboardOverviewView,
-} from '@collab/feature-workspace/rsc';
-import type { PluginContext } from '@collab/feature-workspace/rsc';
+} from '@collab/feature-workspace-model/rsc';
+import type { PluginContext } from '@collab/feature-workspace-model/rsc';
 
 export async function candidateMarkerTransform(
   overview: WorkspaceDashboardOverviewView,

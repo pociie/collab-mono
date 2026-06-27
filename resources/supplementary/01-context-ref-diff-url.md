@@ -15,10 +15,10 @@ mission_doc/orchestrator_run/sub_agent_run)에 2종을 추가한다.
 
 - `ChatContextRefDto`는 `git_diff`까지 확장됨. `@url`은 아직 없음.
   - 계약: `apps/web/react/src/lib/chat-client/chat-session-contract.ts:22-59`
-  - gateway 미러 타입: `apps/services/chat/chat.gateway.ts` (ChatContextRefDto union)
+  - gateway 미러 타입: `apps/services/chat-gateway/chat.gateway.ts` (ChatContextRefDto union)
 - **빌딩 블록은 이미 있음**:
   - git diff: gateway `summarizeGitDiff()` / `filePatch()` (`chat.gateway.ts:538` 부근), trace type `git_diff` 존재.
-  - web fetch: `features/agent/adapters/outbound/model-execution/browser-fetch.ts`, toolPolicy `browserFetch`.
+  - web fetch: `features/agent-runtime/adapters/outbound/model-execution/browser-fetch.ts`, toolPolicy `browserFetch`.
 
 ## 진행 방법
 
@@ -53,10 +53,10 @@ mission_doc/orchestrator_run/sub_agent_run)에 2종을 추가한다.
 ## 참조 파일
 
 - 계약: `apps/web/react/src/lib/chat-client/chat-session-contract.ts`
-- gateway: `apps/services/chat/chat.gateway.ts` (ChatContextRefDto, hydrateContextRefs, contextRefsPrompt, refPrimaryContentLength, applyCompaction, budgetItemsFromContext)
+- gateway: `apps/services/chat-gateway/chat.gateway.ts` (ChatContextRefDto, hydrateContextRefs, contextRefsPrompt, refPrimaryContentLength, applyCompaction, budgetItemsFromContext)
 - git diff: `summarizeGitDiff`/`filePatch` (동 파일)
-- web fetch: `features/agent/adapters/outbound/model-execution/browser-fetch.ts`
-- budget: `features/agent/application/context-budget.ts` (`budgetKindForContextKind`)
+- web fetch: `features/agent-runtime/adapters/outbound/model-execution/browser-fetch.ts`
+- budget: `features/agent-runtime/application/context-budget.ts` (`budgetKindForContextKind`)
 - 멘션: `apps/web/react/src/pages/workspace/components/chat/use-mention-search.ts`, `OrchestratorChat.client.tsx`
 
 ## 완료 기준

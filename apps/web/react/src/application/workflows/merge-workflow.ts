@@ -1,11 +1,11 @@
-import type { WorkflowPlan } from '@collab/feature-agent';
+import type { WorkflowPlan } from '@collab/feature-agent-runtime';
 import type {
   TeamAgentSettingsDto,
   PersonalAgentSettingsDto,
   MergedWorkflowStep,
   WorkflowValidationStatus,
-} from '@collab/service-team';
-import { BUILT_IN_WORK_AREAS } from '@collab/feature-agent';
+} from '@collab/team-contracts';
+import { BUILT_IN_WORK_AREAS } from '@collab/feature-agent-runtime';
 
 interface GoalWorkspaceSummaryDto {
   id: string;

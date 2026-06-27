@@ -22,7 +22,7 @@ UI 렌더링 레이어에 도메인별 표현 확장을 부착하는 방법을 �
 코멘트 앵커가 붙은 리포트 레이아웃으로 표현되어야 한다.
 
 둘째, **표현 확장이 도메인 핵심 로직(features/)을 오염시켜서는 안 된다.**
-`features/workspace`는 문서 블록 구조를 알지만, 그것이 어떻게 렌더링될지는
+`features/workspace-model`는 문서 블록 구조를 알지만, 그것이 어떻게 렌더링될지는
 도메인 관심사가 아니다.
 
 ### 해결 방향
@@ -460,7 +460,7 @@ activePluginIds: ['report-viewer', 'design-editor']
 `viewerSettingsReader`는 outbound port로 정의되며, 구현체는 composition root에서 주입된다.
 
 ```
-features/workspace/application/ports/outbound/viewer-settings-reader.ts
+features/workspace-model/application/ports/outbound/viewer-settings-reader.ts
 
 WorkspaceViewerSettings {
   teamId: string
@@ -497,7 +497,7 @@ stub 어댑터를 실제 HTTP 호출로 교체한다.
 `features/*`와 `plugins/*`는 레지스트리의 존재를 모른다.
 
 ```
-apps/services/workspace/rsc/plugin-registry.ts
+apps/services/workspace-api/rsc/plugin-registry.ts
   → WORKSPACE_PLUGIN_REGISTRY: Map<string, DocumentViewerPlugin>
   → 'document-viewer' → documentViewerPlugin
 
@@ -574,14 +574,14 @@ grep -rn "DesignEditorBlock" \
         ├── MetaBlock.tsx
         └── CodeBlock.tsx
 
-  features/workspace/application/ports/outbound/
+  features/workspace-model/application/ports/outbound/
     └── viewer-settings-reader.ts                   신규 포트
 
-  features/workspace/adapters/inbound/rsc/index.tsx
+  features/workspace-model/adapters/inbound/rsc/index.tsx
     └── WorkspaceRscDependencies에 viewerSettingsReader + viewerPluginRegistry 추가
     └── DashboardDocumentViewerServer 3단계 파이프라인 적용
 
-  apps/services/workspace/rsc/
+  apps/services/workspace-api/rsc/
     ├── plugin-registry.ts                          신규: document-viewer 등록
     └── entry.rsc.tsx                               viewerSettingsReader stub + 레지스트리 주입
 ```
@@ -648,7 +648,7 @@ grep -rn "DesignEditorBlock" \
   engine/plugin-manifest.ts                         신규: PluginManifest, ConfigSchema, PluginServiceInterface 타입
   engine/service-contract.ts                        신규: ServiceContract, ServiceViewContract 타입
 
-  apps/services/workspace/rsc/service-contract.ts   신규: workspace.rsc 서비스 계약 구현체
+  apps/services/workspace-api/rsc/service-contract.ts   신규: workspace.rsc 서비스 계약 구현체
   apps/services/report/rsc/service-contract.ts      신규: report.rsc 서비스 계약 구현체 (예정)
 
   plugins/document-viewer/manifest.ts               신규
@@ -1449,7 +1449,7 @@ export interface ServiceContract {
 ### 15-3. workspace.rsc 서비스 계약
 
 ```typescript
-// apps/services/workspace/rsc/service-contract.ts
+// apps/services/workspace-api/rsc/service-contract.ts
 
 import type { ServiceContract } from '@collab/engine/service-contract';
 
@@ -1573,7 +1573,7 @@ export function validatePluginInterface(
 `plugin-registry.ts`는 플러그인 등록 시점에 이 함수를 호출한다:
 
 ```typescript
-// apps/services/workspace/rsc/plugin-registry.ts
+// apps/services/workspace-api/rsc/plugin-registry.ts
 
 import { registerServiceContract, validatePluginInterface }
   from '@collab/plugin-sdk/server/service-registry';

@@ -32,8 +32,8 @@ UI 레이어 계층 분리:
   features/*                    — 헥사고날 도메인 로직 (UI 무관)
 ```
 
-**페이지가 마이크로서비스 경계 역할을 한다.** `features/chat`,
-`features/workspace` 등의 도메인 서비스는 `pages/` 밖에서 관리되고, UI 레이어에서는
+**페이지가 마이크로서비스 경계 역할을 한다.** `features/conversation`,
+`features/workspace-model` 등의 도메인 서비스는 `pages/` 밖에서 관리되고, UI 레이어에서는
 각 페이지가 어느 서비스의 RSC를 조합할지 결정하는 단위가 된다.
 
 ---
@@ -476,16 +476,16 @@ Shared Component       *.tsx (no suffix)    서버 or 클라이언트  순수 �
 
 | 페이지 | 주요 서비스 | 설명 |
 |---|---|---|
-| `dashboard` | `features/workspace`, `features/team` | 문서·Mission·Goal 현황과 팀 작업량. `team`은 현재 설계 문서만 존재하므로 구현 전까지 선택 의존성으로 취급 |
-| `workspace` | `features/workspace`, `features/chat` | 문서 편집, Mission/Goal 실행 + AI 채팅 |
-| `collaborate` | `features/chat` | 팀 채팅 채널, 조정 UI |
-| `subagent` | `features/agent`, `features/workspace` | 에이전트 정의와 workspace 실행 상태 모니터 |
-| `history` | `services/tracker` | 작업 이력, TraceEvidence |
-| `share` | `features/workspace`, `services/report` | Goal 산출물 공유 + 피드백 |
-| `output` | `services/report` | 보고서 (Read side) |
-| `preset` | `features/agent` | WorkflowDeclaration 편집 |
+| `dashboard` | `features/workspace-model`, `features/team-collaboration` | 문서·Mission·Goal 현황과 팀 작업량. `team`은 현재 설계 문서만 존재하므로 구현 전까지 선택 의존성으로 취급 |
+| `workspace` | `features/workspace-model`, `features/conversation` | 문서 편집, Mission/Goal 실행 + AI 채팅 |
+| `collaborate` | `features/conversation` | 팀 채팅 채널, 조정 UI |
+| `subagent` | `features/agent-runtime`, `features/workspace-model` | 에이전트 정의와 workspace 실행 상태 모니터 |
+| `history` | `services/provenance` | 작업 이력, TraceEvidence |
+| `share` | `features/workspace-model`, `services/reporting` | Goal 산출물 공유 + 피드백 |
+| `output` | `services/reporting` | 보고서 (Read side) |
+| `preset` | `features/agent-runtime` | WorkflowDeclaration 편집 |
 
-`features/workspace`는 기존 document, mission, goal 관심사를 통합한 실제 package다.
+`features/workspace-model`는 기존 document, mission, goal 관심사를 통합한 실제 package다.
 Web에서 과거 package 이름인 `features/document`, `features/mission`,
 `features/goal`을 새 의존성으로 추가하지 않는다.
 
@@ -526,7 +526,7 @@ Dashboard RSC 경계는 슬롯 콘텐츠와 레이아웃 인터랙션을 분리�
 DashboardPage.server
 ├── Slot Server Components
 │   └── @collab/service-workspace/client
-│       └── apps/services/workspace
+│       └── apps/services/workspace-api
 │           └── @collab/feature-workspace/engine
 └── DashboardBoard.client
     ├── usePanelBoard
@@ -537,7 +537,7 @@ DashboardPage.server
 
 `createMissionGoalsWorkspace`는 현재 하나의 Mission projection을 반환한다. 여러 문서와
 Mission을 동시에 보여주는 Dashboard overview는 별도의 workspace application query로
-추가해야 하며, Web에서 `features/workspace/test/fixture.ts`를 데이터 공급자로 사용하지
+추가해야 하며, Web에서 `features/workspace-model/test/fixture.ts`를 데이터 공급자로 사용하지
 않는다.
 
 ### UI 계약과 React 구현 소유권
@@ -566,14 +566,14 @@ React 렌더링 구현을 소유하지 않으므로 다른 UI adapter도 같은 
 프로세스 간 조회 계약은 제공 서비스가 소유한다.
 
 ```text
-services/workspace/
+services/workspace-contracts/
 ├── contracts/                 # MissionWorkspaceSummaryDto
 ├── client/                    # WorkspaceServiceClient
 ├── index.ts
 └── client.ts
 ```
 
-Web은 `apps/services/workspace`의 controller나 feature adapter를 직접 import하지 않고
+Web은 `apps/services/workspace-api`의 controller나 feature adapter를 직접 import하지 않고
 `@collab/service-workspace/client`만 소비한다.
 
 ### RSC payload와 슬롯 오류 격리
@@ -1379,4 +1379,4 @@ rg 'font-size:\s*[0-9]' \
 | WD-17 | UI inbound 계약 | `features/*/adapters/inbound/ui`는 React 비의존 action/state 계약만 소유하고 실제 React 구현은 `apps/web/react`가 소유 | ✅ 구현 |
 | WD-18 | Runtime service 조회 계약 | DTO와 transport client는 `services/{service}`가 소유하고 Web RSC는 공개 client 진입점만 소비 | ✅ 구현 |
 | WD-19 | RSC 슬롯 장애 격리 | 페이지 payload는 `withRscPayload`, async 슬롯은 `withRscSlotBoundary`로 loading/error를 국소화 | ✅ 구현 |
-| WD-20 | Workspace 실행 모듈 | port 3002의 활성 실행 모듈은 `apps/services/workspace`; `apps/services/goal`은 비활성 레거시 | ✅ 확정 |
+| WD-20 | Workspace 실행 모듈 | port 3002의 활성 실행 모듈은 `apps/services/workspace-api`; `apps/services/goal`은 비활성 레거시 | ✅ 확정 |

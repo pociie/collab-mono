@@ -7,8 +7,8 @@
 대상 범위는 다음과 같다.
 
 - `engine/ast`의 `Doc` 및 `.collab.yaml` 계약
-- `apps/services/workspace`의 Notion·Obsidian 저장소 adapter
-- `features/team`의 작업 범주와 Project 활성 범주
+- `apps/services/workspace-api`의 Notion·Obsidian 저장소 adapter
+- `features/team-collaboration`의 작업 범주와 Project 활성 범주
 - Team·Project·User·Team Membership의 최소 저장소 계약
 - Workspace snapshot 동기화 및 오류 격리
 - Dashboard RSC와 React Query의 재조회
@@ -353,7 +353,7 @@ active Project를 선택한다. Project가 하나도 없으면 빈 Dashboard와 
 
 ### 기준 데이터
 
-작업 범주의 canonical source는 `features/team`이 되어야 한다.
+작업 범주의 canonical source는 `features/team-collaboration`이 되어야 한다.
 
 Workspace가 필요한 조회 결과는 다음 의미를 가진다.
 
@@ -1635,7 +1635,7 @@ Dashboard의 category, deadline, source, search, sort 변경은 Zustand selector
 
 ## 11. API 및 모듈 변경 범위
 
-### `features/team`
+### `features/team-collaboration`
 
 - User·Team·Membership·Project 최소 조회 port
 - Personal Settings 조회·변경 port
@@ -1646,7 +1646,7 @@ Dashboard의 category, deadline, source, search, sort 변경은 Zustand selector
 - WorkArea 활성·비활성 command schema
 - 저장소 adapter가 사용할 직렬화 가능한 WorkArea DTO
 
-### `apps/services/team`
+### `apps/services/team-api`
 
 - User·Team·Membership·Project와 Personal Settings 영속화
 - `ACTIVE_USER_ID`, `ACTIVE_TEAM_ID`를 검증하는 개발 bootstrap provider
@@ -1656,7 +1656,7 @@ Dashboard의 category, deadline, source, search, sort 변경은 Zustand selector
 - Workspace가 사용할 service client 계약
 - 작업 범주 변경 event 발행
 
-### `apps/services/workspace`
+### `apps/services/workspace-api`
 
 - adapter 입력에 `teamId`, `projectId`, `effectiveWorkAreaIds` 추가
 - Team 공개 client를 통해 Membership을 읽고 Project workload를 집계
@@ -1674,7 +1674,7 @@ Dashboard의 category, deadline, source, search, sort 변경은 Zustand selector
 - 현재 Team·Project와 개인 담당 범주 변경 event 처리
 - 선택적 Notion Webhook endpoint
 
-### `services/workspace`
+### `services/workspace-contracts`
 
 - storage sync request·response DTO
 - `teamId`, `projectId`, `workAreaIds`가 포함된 Dashboard 조회 DTO
@@ -1763,7 +1763,7 @@ interaction adapter만 소유한다.
 
 ### Phase 2. Team·Project·개인 설정 서버화
 
-1. ✅ `features/team`의 최소 Personal Settings port 정의 (`PersonalSettingsReader`, `PersonalSettingsWriter` outbound port → `features/team/application/ports/outbound/`)
+1. ✅ `features/team-collaboration`의 최소 Personal Settings port 정의 (`PersonalSettingsReader`, `PersonalSettingsWriter` outbound port → `features/team-collaboration/application/ports/outbound/`)
 2. ✅ Team 실행 모듈에 Personal Settings 저장소 구현 (`PersonalSettingsService` — Obsidian `personal-settings.collab.yaml` 읽기·쓰기, Team 관계 검증)
 3. ✅ 개발 bootstrap provider에서 현재 User·Team 환경변수 검증 (`dev-bootstrap.ts`: `parseDevBootstrapEnv()` + `validateDevBootstrap()`, `GET /admin/bootstrap`)
 4. ✅ 현재 Team·Project 선택과 담당 WorkArea command 추가 (`GET /team/personal-settings`, `PATCH /team/personal-settings` — Team 관계 자동 검증 포함)
@@ -1802,7 +1802,7 @@ Obsidian을 먼저 구현하면 로컬 개발 환경에서 외부 API 없이 전
 1. ✅ File Upload create·send·attach 구현 (`WorkspaceNotionAdapter.uploadManifest(pageId, yamlContent)` — POST `/v1/file-uploads` (`filename: '.collab.yaml'`, `content_type: 'text/yaml'`) → `{ id, upload_url }`; PUT `upload_url` with YAML content; PATCH page `manifest.files: [{ type: 'file_upload', file_upload: { id } }]` via `notion.pages.update`; `@notionhq/client` v2.x에 `file_upload` 타입 미등록 → `as unknown as` 이중 캐스팅)
 2. ✅ 첨부 manifest retrieve·download 구현 (`fetchManifestWithRetry(pageId, initialUrl)` — manifest URL 시도 → 403/410(만료) 또는 네트워크 에러 시 페이지 재조회로 신선한 URL 획득 후 1회 재시도; YAML 코드 블록 fallback 완전 제거 — 문서 본문은 마크다운 콘텐츠만 포함; `extractPageContent` → `extractPageBlocks`로 단순화 (yaml 반환 필드 제거, YAML 코드 블록 추출 로직 제거))
 3. ✅ manifest와 페이지 metadata 병합 (속성 기반 ColabDoc 구성으로 전환 — 페이지 속성이 canonical source; `SidecarWriteScope = 'full' | 'missions-only' | 'doc-only'` 타입; `SidecarSyncContext { scope, triggeredBy }` 인터페이스; `buildScopedYaml`·`isScopeUnchanged`·`syncDocManifest`·`syncAllManifests`; manifest 미첨부 페이지 → 속성 기반 ColabDoc 즉시 구성 + 초기 `.collab.yaml` 비동기(fire-and-forget) 업로드; 업로드 완료 후 Notion 페이지 last_edited_time 변경 → 다음 server reload 시 revision 변경 → 클라이언트 30s revision polling 감지 → 쿼리 무효화 → 최신 데이터 로드 (eventually consistent); Notion File Upload API `2022-06-28` 미지원 시 silent fail — 다음 manual sync에서 재시도; `WorkspaceReadRepository.syncNotionManifests(context)` 추가; `POST /admin/storage/reload` — Notion adapter 시 `scope:'full', triggeredBy:'manual-sync'` 동기화, 응답에 `manifestSync: { synced, skipped, errors }` 포함)
-4. ✅ fixture 기반 idempotent seed 구현 (Notion "Collab Documents" DB — 기존 8개 + 신규 7개 = 총 15개 문서; 7건 신규: Sprint계획v2.3(plan/collab-app), REST API설계가이드(back/collab-app), 컴포넌트라이브러리체계(front/design-system), CI-CD파이프라인구성(devops/infra-core), QA테스트체크리스트(test/collab-app), 데이터파이프라인아키텍처(data/data-platform), UI디자인시스템가이드(design/design-system); 각 문서 마크다운 블록 본문(heading/paragraph/bulleted_list_item) + 모든 필수 속성 설정; `features/workspace/test/fixture.ts` — `Doc.projectId` 필수 필드 누락 수정 → `@collab/feature-workspace` 빌드 복구 → 전체 빌드 15/15 성공)
+4. ✅ fixture 기반 idempotent seed 구현 (Notion "Collab Documents" DB — 기존 8개 + 신규 7개 = 총 15개 문서; 7건 신규: Sprint계획v2.3(plan/collab-app), REST API설계가이드(back/collab-app), 컴포넌트라이브러리체계(front/design-system), CI-CD파이프라인구성(devops/infra-core), QA테스트체크리스트(test/collab-app), 데이터파이프라인아키텍처(data/data-platform), UI디자인시스템가이드(design/design-system); 각 문서 마크다운 블록 본문(heading/paragraph/bulleted_list_item) + 모든 필수 속성 설정; `features/workspace-model/test/fixture.ts` — `Doc.projectId` 필수 필드 누락 수정 → `@collab/feature-workspace` 빌드 복구 → 전체 빌드 15/15 성공)
 5. 파일 URL 만료와 부분 실패 테스트
 
 ### Phase 6. Project Workspace snapshot과 Zustand
@@ -1834,7 +1834,7 @@ Obsidian을 먼저 구현하면 로컬 개발 환경에서 외부 API 없이 전
 2. ✅ Mission Pool·내 작업·팀원 작업을 assignee selector로 구현 (`computeMissionBoardProjection()` — `pool`: `goal.assigneeId === undefined`, `mine`: `goal.assigneeId === currentUserId`, `others`: `goal.assigneeId` 있고 타 사용자; `mission-board.client.tsx` 전면 교체 — `useMissionBoardProjection()` hook 사용, 레인 분류 status 기반 → assignee 기반으로 전환; `MissionPoolBoard`·`ActiveMissionBoard`·`PendingMissionBoard` export 유지)
 3. ✅ Mission status filter를 lane 분류와 분리 (`useProjectWorkspaceStore` — `missionStatusFilter: GoalStatusDto[] | null` 추가 (null = 모든 활성 상태); `setMissionStatusFilter()` action 추가; `computeMissionBoardProjection`에서 lane 분류 이전에 status filter 적용; fulfilled·rejected는 항상 제외)
 4. ✅ 검색·작업 범주·출처·정렬 상태 추가 (`useProjectWorkspaceStore` — `missionSearch`·`missionStatusFilter`·`selectedMissionWorkAreaIds`·`selectedMissionSources`(`'doc'|'manual'`[]로 타입 정교화)·`missionSort`; `computeMissionBoardProjection` 8단계 필터 파이프라인: scope → deployed 제외 → effectiveWorkAreaIds → selectedWorkAreaIds → source → status → terminal 제외 → 검색; `goalToView()` `useMissionBoardProjection()` hook 완성)
-5. ✅ `assignMission`·`unassignMission`·`updateMission` command 추가 (서버: `apps/services/workspace/store/mission-overlay.service.ts` — `MissionOverlayService` NestJS injectable (`assign`·`unassign`·`updateGoal`·`applyToGoals`); `admin.controller.ts` — `POST /admin/mission/assign`·`POST /admin/mission/unassign`·`PATCH /admin/mission/goal` 3개 엔드포인트 추가; `app.module.ts` — `MissionOverlayService` provider 등록; 클라이언트: `application/workflows/mission-commands.ts` — `assignMissionWorkflow`·`unassignMissionWorkflow`·`updateMissionWorkflow` (`defineMutation` 사용); 각 workflow에 `optimistic` 포함 — `apply`는 Zustand `missionsById[missionId].goals`를 직접 패치, `rollback`은 checkpoint에서 이전 값 복원; `/workspace-admin/mission/*` 프록시로 서버 호출; `afterCommit` 체인은 Phase 7 items 12-13에서 추가)
+5. ✅ `assignMission`·`unassignMission`·`updateMission` command 추가 (서버: `apps/services/workspace-api/store/mission-overlay.service.ts` — `MissionOverlayService` NestJS injectable (`assign`·`unassign`·`updateGoal`·`applyToGoals`); `admin.controller.ts` — `POST /admin/mission/assign`·`POST /admin/mission/unassign`·`PATCH /admin/mission/goal` 3개 엔드포인트 추가; `app.module.ts` — `MissionOverlayService` provider 등록; 클라이언트: `application/workflows/mission-commands.ts` — `assignMissionWorkflow`·`unassignMissionWorkflow`·`updateMissionWorkflow` (`defineMutation` 사용); 각 workflow에 `optimistic` 포함 — `apply`는 Zustand `missionsById[missionId].goals`를 직접 패치, `rollback`은 checkpoint에서 이전 값 복원; `/workspace-admin/mission/*` 프록시로 서버 호출; `afterCommit` 체인은 Phase 7 items 12-13에서 추가)
 6. ✅ `DashboardDndSurface`와 구조적 capability registry 구현 (`mission-dnd-surface.tsx` 신규 — `MissionDndSurface`: 별도 `DndContext` (LayoutBoard DndContext와 중첩, 상호 독립); `MissionLaneId = 'pool'|'mine'|'others'`; `MissionDndState` context (`draggingGoalId`·`draggingFromLane`·`overLaneId`); `useMissionDndState()` hook; `GoalDragPreview` — 드래그 중인 goal 제목 미리보기; `handleDragEnd`: pool→mine → `assignMissionWorkflow`, mine→pool → `unassignMissionWorkflow`; `DashboardBoard.client.tsx` — missions 섹션을 `MissionDndSurface`로 래핑)
 7. ✅ 기존 layout drag 처리를 `LayoutDragCapability`로 이동 (중첩 `DndContext` 방식으로 대체 — `LayoutBoard` + `PanelLayout`의 HoC 패턴이 section·panel drag를 자체적으로 처리하므로 별도 이동 불필요; mission card DndContext는 별도 `MissionDndSurface`로 분리하여 충돌 없음)
 8. ✅ 기존 section·panel drag·resize·collapse·persistence 회귀 검증 (`LayoutBoard` 코드 무변경; `withSortableSection`·`withPanelLayout`·`PanelLayout` 수정 없음으로 기존 동작 유지)
@@ -1842,14 +1842,14 @@ Obsidian을 먼저 구현하면 로컬 개발 환경에서 외부 API 없이 전
 10. ✅ 초기 범위로 `pool`과 `mine` 간 drag 적용 (`MissionDndSurface.handleDragEnd` — `fromLane=pool, toLane=mine` → `assignMissionWorkflow`; `fromLane=mine, toLane=pool` → `unassignMissionWorkflow`; 같은 레인 drop은 no-op)
 11. ✅ `others` lane은 조회 전용으로 유지 (`PendingMissionBoard` — `useDroppable` 없음, `DraggableGoalCard` 없음, 기존 `GoalWorkspaceList` 그대로 사용; `handleDragEnd`에서 `toLane === 'others'` 일 때 early return)
 12. ✅ optimistic update와 rollback 구현 (Phase 7 item 5에서 완성 — `assignMissionWorkflow`·`unassignMissionWorkflow`·`updateMissionWorkflow` 모두 `optimistic.apply`/`rollback` 포함; `apply`는 `useProjectWorkspaceStore.setState`로 `missionsById` 직접 패치; `rollback`은 checkpoint에서 이전 `assigneeId` 복원)
-13. ✅ mutation 성공 후 Project Workspace revision 재검증 (RSC 서버 경유 구성 — `services/workspace/contracts/workspace-data.ts` `WorkspaceDataDto`·`WorkspaceDataMissionDto`·`WorkspaceDataGoalDto` (`assigneeName` 포함) 신규; `services/team/contracts/workspace-context.ts` `WorkspaceContextDto` 신규; 각 패키지 index에서 export; `workspace-projection.ts` `projectWorkspaceData()` 함수 추가 — 오버레이 미적용 raw data 반환; `WorkspaceReadRepository.findWorkspaceData(teamId, projectId?)` 추가; `WorkspaceController.getWorkspaceData` `GET /workspace/workspace-data` 엔드포인트 — `MissionOverlayService.applyToGoals()` 적용; `WorkspaceServiceClient.getWorkspaceData` 추가; `TeamReadRepository.findWorkspaceContext(teamId, userId)` — raw members·projects·workAreas 조회, default personalContext 반환; `TeamController.getWorkspaceContext` `GET /team/workspace-context` 엔드포인트 — `PersonalSettingsService.findByUser`로 personalContext 보정; `TeamServiceClient.getWorkspaceContext` 추가; RSC `entry.rsc.tsx` `/workspace/project-snapshot` JSON 핸들러 추가 — 양 서비스 병렬 호출, `assigneeName → assigneeId` 이름 해석 후 `ProjectWorkspaceSnapshotDto` 구성 반환; RSC `vite.config.ts` `/workspace/project-snapshot` 미들웨어 추가, `@collab/service-team/client` alias 추가; 웹앱 `vite.config.ts` `/workspace/project-snapshot` → 13002 프록시 추가; `mission-commands.ts` 세 workflow에 `afterCommit: [refresh(projectWorkspaceResource, () => workspaceScope())]` 추가)
+13. ✅ mutation 성공 후 Project Workspace revision 재검증 (RSC 서버 경유 구성 — `services/workspace-contracts/contracts/workspace-data.ts` `WorkspaceDataDto`·`WorkspaceDataMissionDto`·`WorkspaceDataGoalDto` (`assigneeName` 포함) 신규; `services/team-contracts/contracts/workspace-context.ts` `WorkspaceContextDto` 신규; 각 패키지 index에서 export; `workspace-projection.ts` `projectWorkspaceData()` 함수 추가 — 오버레이 미적용 raw data 반환; `WorkspaceReadRepository.findWorkspaceData(teamId, projectId?)` 추가; `WorkspaceController.getWorkspaceData` `GET /workspace/workspace-data` 엔드포인트 — `MissionOverlayService.applyToGoals()` 적용; `WorkspaceServiceClient.getWorkspaceData` 추가; `TeamReadRepository.findWorkspaceContext(teamId, userId)` — raw members·projects·workAreas 조회, default personalContext 반환; `TeamController.getWorkspaceContext` `GET /team/workspace-context` 엔드포인트 — `PersonalSettingsService.findByUser`로 personalContext 보정; `TeamServiceClient.getWorkspaceContext` 추가; RSC `entry.rsc.tsx` `/workspace/project-snapshot` JSON 핸들러 추가 — 양 서비스 병렬 호출, `assigneeName → assigneeId` 이름 해석 후 `ProjectWorkspaceSnapshotDto` 구성 반환; RSC `vite.config.ts` `/workspace/project-snapshot` 미들웨어 추가, `@collab/service-team/client` alias 추가; 웹앱 `vite.config.ts` `/workspace/project-snapshot` → 13002 프록시 추가; `mission-commands.ts` 세 workflow에 `afterCommit: [refresh(projectWorkspaceResource, () => workspaceScope())]` 추가)
 14. ✅ Mission editor와 Store 상태 연결 (`mission-editor-modal.tsx` 신규 — backdrop + 960px 모달, `position: fixed top:50% left:50%`, `zIndex: 201`; 좌측 nav (220px, `var(--bg)`): 미션 제목·assignee 아바타(첫 번째 goal의 `assigneeId`)·진행률 바 (`fulfilledCount/totalGoals`)·탭 목록; 탭: `개요` (mission status pill 읽기 전용, 출처 문서 링크), `목표 & 분류` (workArea 태그, goal 별 status pill + progress range input); `GoalRow` — `useMutationExecutor().run(updateMissionWorkflow, …)` 로 goal status/progress 업데이트; `dashboard/index.tsx` — `MissionEditorModal` 추가; `mission-board.client.tsx` — `DraggableGoalCard` 클릭 시 `selectMission(goal.missionId) + setMissionEditorOpen(true)`)
 15. ✅ 빈 Dashboard `DragOverlay`를 capability overlay로 교체 (`dashboard-board.client.tsx` — `DragOverlay` import 및 `<DragOverlay>…</DragOverlay>` 블록 제거; Phase 9 삭제 예정 ghost 사전 정리)
 
 ### Phase 8. document-viewer Mission 추출
 
 1. ✅ plugin transform에서 후보 anchor와 표시 metadata 계산 (`dashboard-overview-reader.ts` `DashboardActiveDocumentView`에 `candidateAnchorIds?: string[]` 추가; dist declaration 동기화; `candidateMarkerTransform` — `candidates = blocks.filter(todo && candidate)`, `candidateAnchorIds = candidates.map(b => b.id)` 함께 반환; `DocumentShell.tsx` — `candidateAnchorIds` → `ExtractionBar`에 전달; `ExtractionBar` — `anchorIds?: string[]` prop 추가, `collab:extract-missions` CustomEvent detail에 `anchorIds` 포함)
-2. ✅ RSC renderer와 wrapper의 fail-safe 동작 검증 (`features/workspace/adapters/inbound/rsc/index.tsx` `DashboardDocumentViewerServer` — plugin pipeline 전체를 `try/catch`로 감싸 예외 시 기본 `DashboardDocumentViewer overview={overview}` fallback 반환; 플러그인 미등록·빈 목록 경우는 기존 early-return 유지)
+2. ✅ RSC renderer와 wrapper의 fail-safe 동작 검증 (`features/workspace-model/adapters/inbound/rsc/index.tsx` `DashboardDocumentViewerServer` — plugin pipeline 전체를 `try/catch`로 감싸 예외 시 기본 `DashboardDocumentViewer overview={overview}` fallback 반환; 플러그인 미등록·빈 목록 경우는 기존 early-return 유지)
 3. ✅ `extractDocumentMissions` command와 idempotency 구현 (백엔드: `MissionOverlayService` — `extractedAnchors: Set<string>` 추가, `recordExtraction(documentId, anchorIds)` → 신규 anchor만 Set에 기록 후 `extracted[]` 반환(중복 `skipped[]`); `admin.controller.ts` `POST /admin/mission/extract` — `documentId`·`sourceAnchorIds` 필수, `extracted/skipped` 분리 응답; 프론트: `extractDocumentMissionsWorkflow` (`defineMutation`) — `postJson /workspace-admin/mission/extract` + `afterCommit: [refresh(projectWorkspaceResource, () => workspaceScope())]`)
 4. ✅ Web `MissionExtractionActions` typed workflow 연결 (`mission-extraction-actions.tsx` 신규 — `useProjectWorkspaceStore`의 `documentsById[activeDocumentId].candidateAnchorIds`를 읽어 count 표시; 추출 버튼 클릭 시 `extractDocumentMissionsWorkflow` 실행; running 상태로 중복 실행 방지; count=0이면 null 렌더; `dashboard/index.tsx`에 `<MissionExtractionActions />` 추가)
 5. ✅ 성공 후 Project Workspace resource와 viewer generation refresh (`extractDocumentMissionsWorkflow.afterCommit` — `refresh(projectWorkspaceResource)` + 커스텀 effect로 `runtime.invalidateRscGeneration(/workspace.rsc?view=viewer&teamId=…&userId=…&docId=…)` 호출; `WorkspaceDocumentSnapshotDto`에 `candidateAnchorIds: string[]` 추가; `workspace-projection.ts` `projectWorkspaceData()` — doc.blocks 존재 시 `filter(todo && candidate).map(b.id)`, 없으면 goal 기반 `${docId}:${goalId}:todo` 목록 계산; `useProjectWorkspaceStore.hydrateFromSnapshot` — `slotPluginMap` 수화 추가)

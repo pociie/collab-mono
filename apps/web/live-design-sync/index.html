@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko" data-theme="dark" data-color-theme="midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collab.AI — live preview</title>
+    <script>
+      try {
+        var p = JSON.parse(localStorage.getItem('collab:prefs') || '{}');
+        if (p.theme) document.documentElement.dataset.theme = p.theme;
+        if (p.colorTheme) document.documentElement.dataset.colorTheme = p.colorTheme;
+      } catch (e) {}
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.preview.tsx"></script>
+  </body>
+</html>

@@ -4,16 +4,16 @@
 
 Phase 5의 **artifact 작성은 이미 구현**되어 있다. 미완은 **gateway가 그 compiled 결과를 실제로 소비**하는 부분이다.
 
-- 작성(완료): `apps/services/team/store/agent-runtime-profile-artifact.adapter.ts`
+- 작성(완료): `apps/services/team-api/store/agent-runtime-profile-artifact.adapter.ts`
   - `writeUserProfile(settings)`가 호출되면 `.collab.artifact/agents/personal/active-profile.json` +
     per-agent `agents/{personal|team}/{id}/{agent.json,instructions.md,skills/manifest.json,mcps/manifest.json,scripts/init.mjs}` +
     `manifest.json`을 작성한다(personal·team 둘 다).
-  - 트리거: `apps/services/team/store/personal-settings.service.ts:104,139` — 개인 설정 저장 시 `writeUserProfile` 호출.
+  - 트리거: `apps/services/team-api/store/personal-settings.service.ts:104,139` — 개인 설정 저장 시 `writeUserProfile` 호출.
   - 디스크에 `.collab.artifact/agents/`가 없던 이유 = 이 환경에서 설정 저장이 일어나지 않은 것뿐(코드 갭 아님).
 
 - 소비(미완): chat gateway는
   - 개인 런타임 프로필만 읽음: `readAgentRuntimeProfile()` → `agents/personal/active-profile.json`
-    (`apps/services/chat/chat.gateway.ts:1188-1197`). manifest의 `agentProfile` 요약에만 사용.
+    (`apps/services/chat-gateway/chat.gateway.ts:1188-1197`). manifest의 `agentProfile` 요약에만 사용.
   - **팀 agent claim/instructions/skills/mcps는 여전히 HTTP `fetchTeamModelSettings`**로 가져옴
     (`chat.gateway.ts:1651,2147`, `ai/team-settings-client.ts`). 즉 compiled team artifact를 읽지 않음.
   - 상위 문서 Phase 5 완료 기준 "Chat Gateway는 compiled profile을 읽어 agent claim에 사용한다"가 **부분 미충족**.
@@ -38,11 +38,11 @@ gateway의 agent claim/manifest가 **compiled team agent artifact**(`.collab.art
 
 ## 참조 파일
 
-- artifact 작성: `apps/services/team/store/agent-runtime-profile-artifact.adapter.ts`
-- 트리거: `apps/services/team/store/personal-settings.service.ts`
-- gateway 소비: `apps/services/chat/chat.gateway.ts` (`readAgentRuntimeProfile`, `selectRuntimeAgentClaim`, `createManifestSnapshot`)
-- HTTP fallback: `apps/services/chat/ai/team-settings-client.ts`
-- 런타임 프로필 타입: `features/agent/application/runtime-agent-profile.ts` (`AgentRuntimeUserProfile`, `AgentRuntimeArtifactManifest`)
+- artifact 작성: `apps/services/team-api/store/agent-runtime-profile-artifact.adapter.ts`
+- 트리거: `apps/services/team-api/store/personal-settings.service.ts`
+- gateway 소비: `apps/services/chat-gateway/chat.gateway.ts` (`readAgentRuntimeProfile`, `selectRuntimeAgentClaim`, `createManifestSnapshot`)
+- HTTP fallback: `apps/services/chat-gateway/ai/team-settings-client.ts`
+- 런타임 프로필 타입: `features/agent-runtime/application/runtime-agent-profile.ts` (`AgentRuntimeUserProfile`, `AgentRuntimeArtifactManifest`)
 - 구조 규약: `resources/plan/context-engineering.md` §4.3
 
 ## 완료 기준

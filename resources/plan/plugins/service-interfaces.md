@@ -27,7 +27,7 @@ import type {
 ### 플러그인 계약 인터페이스
 
 ```typescript
-// @collab/plugin-sdk → features/workspace/rsc.ts 에서 re-export
+// @collab/plugin-sdk → features/workspace-model/rsc.ts 에서 re-export
 
 interface DocumentViewerPlugin {
   id: string;
@@ -232,7 +232,7 @@ interface CommentView {
 **대상 슬롯:** `docs-board`
 
 > 현재 `document-editor` 플러그인이 사용 중인 서비스입니다.
-> 플러그인 계약 인터페이스는 Phase 4에서 `features/workspace`에 공식 추가 예정.
+> 플러그인 계약 인터페이스는 Phase 4에서 `features/workspace-model`에 공식 추가 예정.
 > 현재는 `WorkspaceDocument` 타입을 주요 데이터 타입으로 사용합니다.
 
 ---

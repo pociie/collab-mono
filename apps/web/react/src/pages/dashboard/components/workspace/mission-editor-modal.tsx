@@ -10,7 +10,7 @@ import { setMissionActiveWorkflow } from '@/application/workflows/mission-comman
 import { LocalFileFinderModal } from '@/pages/workspace/components/chat/LocalFileFinderModal';
 import { resolveAbsolutePath } from '@/pages/workspace/components/chat/local-fs-store';
 import { MissionReportButton } from '../../../../../../../../plugins/report-viewer/client/MissionReportButton';
-import type { GoalStatusDto, MissionStatusDto } from '@collab/service-workspace';
+import type { GoalStatusDto, MissionStatusDto } from '@collab/workspace-contracts';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -144,32 +144,13 @@ function formatReportDate(value: string): string {
   return date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-function initSteps(goals: import('@collab/service-workspace').WorkspaceGoalSnapshotDto[]): StepDraft[] {
+function initSteps(goals: import('@collab/workspace-contracts').WorkspaceGoalSnapshotDto[]): StepDraft[] {
   return [...goals].sort((a, b) => a.order - b.order).map(g => ({
     id: g.id, goalId: g.id,
     goal: g.title, description: '',
     category: '기타', agentKind: null, agentInstruction: '',
     attachments: [], goalStatus: g.status, goalProgress: g.progress,
   }));
-}
-
-// ── AgentBadge ────────────────────────────────────────────────────────────────
-
-function AgentBadge({ kind, active, onClick }: { kind: AgentKind; active: boolean; onClick?: () => void }) {
-  const m = AGENT_META[kind];
-  return (
-    <button type="button" onClick={onClick} style={{
-      display: 'inline-flex', alignItems: 'center', gap: 4,
-      height: 24, padding: '0 8px', borderRadius: 999, cursor: 'pointer',
-      fontSize: 11, fontWeight: active ? 700 : 500, fontFamily: 'inherit',
-      background: active ? m.color + '22' : 'transparent',
-      border: `1px solid ${active ? m.color : 'var(--border)'}`,
-      color: active ? m.color : 'var(--fg-muted)', transition: 'all 80ms',
-    }}>
-      <span style={{ width: 6, height: 6, borderRadius: '50%', background: m.color, flexShrink: 0 }} />
-      {m.name}
-    </button>
-  );
 }
 
 // ── MissionEditorModal ────────────────────────────────────────────────────────
@@ -208,7 +189,6 @@ export function MissionEditorModal() {
   const [approvals, setApprovals]         = useState<Record<string, boolean>>({});
   const [activeStep, setActiveStep]       = useState(0);
   const [highlightedStep, setHighlightedStep] = useState<number | null>(null);
-  const [openAgentStep, setOpenAgentStep] = useState<string | null>(null);
   const [addingAttType, setAddingAttType] = useState<'link' | 'code' | null>(null);
   const [attStepIdx, setAttStepIdx]       = useState<number | null>(null);
   const [fileFinderStepIdx, setFileFinderStepIdx] = useState<number | null>(null);
@@ -241,7 +221,6 @@ export function MissionEditorModal() {
     setApprovals({});
     setDueDate('');
     setActiveStep(0);
-    setOpenAgentStep(null);
     setAddingAttType(null);
     setAttStepIdx(null);
     setDeployedReportId(mission.reportId ?? null);
@@ -935,16 +914,6 @@ export function MissionEditorModal() {
                           </div>
                         </div>
 
-                        {/* 목표 상태 배지 */}
-                        {s.goalStatus && (
-                          <div style={{ paddingLeft: 40, marginBottom: 6 }}>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontSize: 10.5, fontWeight: 600, color: GOAL_STATUS_COLOR[s.goalStatus], background: GOAL_STATUS_COLOR[s.goalStatus] + '18', border: `1px solid ${GOAL_STATUS_COLOR[s.goalStatus]}35` }}>
-                              <span style={{ width: 5, height: 5, borderRadius: '50%', background: GOAL_STATUS_COLOR[s.goalStatus], flexShrink: 0 }} />
-                              {GOAL_STATUS_LABEL[s.goalStatus]}{s.goalProgress !== undefined ? ` · ${s.goalProgress}%` : ''}
-                            </span>
-                          </div>
-                        )}
-
                         {/* 상세 설명 */}
                         <div style={{ paddingLeft: 40 }}>
                           <textarea value={s.description}
@@ -954,40 +923,6 @@ export function MissionEditorModal() {
                             placeholder="이 단계에 대한 상세 설명을 자유롭게 서술하세요. 목표 달성 방법, 고려사항, 제약 조건 등."
                             rows={3}
                             style={{ display: 'block', width: '100%', border: 'none', outline: 'none', resize: 'none', background: 'transparent', fontFamily: 'inherit', boxSizing: 'border-box', fontSize: 13.5, lineHeight: 1.82, color: 'var(--fg)', minHeight: 72, caretColor: 'var(--primary)', cursor: isLocked ? 'default' : undefined }} />
-
-                          {/* 에이전트 workflow 지침 */}
-                          {openAgentStep !== s.id && !s.agentKind && !s.agentInstruction ? (
-                            <button type="button" onClick={() => setOpenAgentStep(s.id)}
-                              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--primary)'; (e.currentTarget as HTMLElement).style.color = 'var(--primary-soft-fg)'; }}
-                              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--border)'; (e.currentTarget as HTMLElement).style.color = 'var(--fg-subtle)'; }}
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 26, padding: '0 9px', borderRadius: 6, fontSize: 11, fontWeight: 500, background: 'transparent', border: '1px dashed var(--border)', cursor: 'pointer', fontFamily: 'inherit', color: 'var(--fg-subtle)', marginBottom: 10, transition: 'all 100ms' }}>
-                              ✨ 에이전트 workflow 지침
-                            </button>
-                          ) : (
-                            <div style={{ marginBottom: 12, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--bg-inset)', overflow: 'hidden' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 11px', borderBottom: '1px solid var(--border)', background: 'var(--bg-elev-1)', flexWrap: 'wrap' }}>
-                                <span style={{ fontSize: 11, color: 'var(--primary)' }}>✨</span>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--fg)' }}>에이전트 workflow 지침</span>
-                                <span style={{ fontSize: 10.5, color: 'var(--fg-subtle)' }}>이 목표를 처리할 에이전트와 세부 작업 지침</span>
-                                <div style={{ flex: 1 }} />
-                                <button type="button" onClick={() => { updateStep(i, { agentKind: null, agentInstruction: '' }); setOpenAgentStep(null); }} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'flex', color: 'var(--fg-subtle)' }}>✕</button>
-                              </div>
-                              <div style={{ padding: '10px 11px' }}>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginBottom: 9 }}>
-                                  {AGENT_KINDS.map(k => (
-                                    <AgentBadge key={k} kind={k} active={s.agentKind === k} onClick={() => updateStep(i, { agentKind: s.agentKind === k ? null : k })} />
-                                  ))}
-                                </div>
-                                <textarea value={s.agentInstruction}
-                                  onChange={e => { updateStep(i, { agentInstruction: e.target.value }); e.target.style.height = 'auto'; e.target.style.height = Math.max(54, e.target.scrollHeight) + 'px'; }}
-                                  onPaste={e => handleStepPaste(e, i)}
-                                  disabled={!s.agentKind}
-                                  placeholder={s.agentKind ? `${AGENT_META[s.agentKind].name} 에이전트가 이 목표를 처리할 때 따라야 할 workflow · 규칙 · 산출물 형식을 지시하세요.` : '먼저 위에서 담당 에이전트를 선택하세요.'}
-                                  rows={2}
-                                  style={{ display: 'block', width: '100%', border: '1px solid var(--border)', outline: 'none', borderRadius: 8, resize: 'none', background: s.agentKind ? 'var(--bg)' : 'var(--bg-subtle)', fontFamily: 'inherit', boxSizing: 'border-box', fontSize: 12.5, lineHeight: 1.7, padding: '8px 10px', color: 'var(--fg)', minHeight: 54, caretColor: 'var(--primary)', opacity: s.agentKind ? 1 : 0.6 }} />
-                              </div>
-                            </div>
-                          )}
 
                           {/* 첨부 칩 */}
                           {s.attachments.length > 0 && (

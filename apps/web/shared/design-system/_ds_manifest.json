@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "path": "components/goal-card.html",
+      "name": "GoalCard",
+      "group": "Components",
+      "subtitle": "progress · agents · mission status",
+      "width": 420,
+      "height": 300
+    },
+    {
+      "path": "components/mission-card.html",
+      "name": "MissionCard",
+      "group": "Components",
+      "subtitle": "status dot · meta badges · status",
+      "width": 420,
+      "height": 240
+    },
+    {
+      "path": "components/project-card.html",
+      "name": "ProjectCard",
+      "group": "Components",
+      "subtitle": "default · archived",
+      "width": 420,
+      "height": 280
+    },
+    {
+      "path": "components/team-member-card.html",
+      "name": "TeamMemberCard",
+      "group": "Components",
+      "subtitle": "WorkloadPanel row · normal / overloaded",
+      "width": 420,
+      "height": 240
+    },
+    {
+      "path": "foundations/colors.html",
+      "name": "Colors",
+      "group": "Foundations",
+      "subtitle": "Brand · Surfaces · Foreground · Semantic · Agent roles",
+      "width": 760,
+      "height": 520
+    },
+    {
+      "path": "foundations/elevation.html",
+      "name": "Elevation",
+      "group": "Foundations",
+      "subtitle": "Shadow scale (light / dark)",
+      "width": 640,
+      "height": 320
+    },
+    {
+      "path": "foundations/spacing-radius.html",
+      "name": "Spacing & Radius",
+      "group": "Foundations",
+      "subtitle": "4px grid · radius scale",
+      "width": 640,
+      "height": 420
+    },
+    {
+      "path": "foundations/typography.html",
+      "name": "Typography",
+      "group": "Foundations",
+      "subtitle": "Type scale · weights · roles",
+      "width": 640,
+      "height": 520
+    },
+    {
+      "path": "kit/chat.html",
+      "name": "Agent panel",
+      "group": "Kit",
+      "subtitle": "Orchestrator header · chat bubbles · composer",
+      "width": 420,
+      "height": 520
+    },
+    {
+      "path": "kit/shell.html",
+      "name": "App shell",
+      "group": "Kit",
+      "subtitle": "Sidebar nav · workspace pill · topbar search",
+      "width": 900,
+      "height": 460
+    },
+    {
+      "path": "patterns/dashboard.html",
+      "name": "Dashboard",
+      "group": "Patterns",
+      "subtitle": "Goals + workload composed from kit & components",
+      "width": 760,
+      "height": 560
+    }
+  ]
+}

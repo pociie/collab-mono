@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { WorkAreaDto } from '@collab/service-team';
+import type { WorkAreaDto } from '@collab/team-contracts';
 import { usePresetStore } from '../../../store/preset-store';
 import { EngineeringSection } from '../components/EngineeringList';
 import { WorkAreaAddForm, WorkAreaList } from './WorkAreaList';

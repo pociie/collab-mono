@@ -16,7 +16,7 @@
 | 8+. Sufficiency Reviewer (LLM) | ✅ | `resources/plan/context-engineering-sufficiency.md` |
 | @ 멘션 확장 (@document/@mission, @session FTS) | ✅ | `resources/plan/context-engineering-mention.md` |
 | 2. Hydrator (dir context-file, @document body) | ✅ 부분 | `resources/plan/context-engineering-hydrator.md` |
-| 5. Agent Artifact 작성 | ✅ (작성은 됨) | — `apps/services/team/store/agent-runtime-profile-artifact.adapter.ts` |
+| 5. Agent Artifact 작성 | ✅ (작성은 됨) | — `apps/services/team-api/store/agent-runtime-profile-artifact.adapter.ts` |
 
 ## 미완 항목 (이 디렉터리 문서)
 
@@ -43,6 +43,6 @@
 1. **모호하면 멈추고 상의** — 설계 문서를 먼저 갱신/작성한 뒤 코드 착수.
 2. **UI 노출 내용 보존 우선** — 프론트 표시 디자인/내용/스타일은 그대로. 필요한 부분에 한해서만 수정.
    새 정보는 기존 trace/loadedContext 렌더 경로에 additive로 얹는다(새 trace type + `TRACE_TYPE_META` 라벨 1줄 패턴).
-3. **판단 로직은 features/agent, gateway는 호출만** (MCP 아님). LLM 호출은 outbound port 어댑터 뒤에.
-4. **검증** — features/agent 빌드 / chat typecheck / React 0 에러 + standalone 스모크.
+3. **판단 로직은 features/agent-runtime, gateway는 호출만** (MCP 아님). LLM 호출은 outbound port 어댑터 뒤에.
+4. **검증** — features/agent-runtime 빌드 / chat typecheck / React 0 에러 + standalone 스모크.
 5. 증분마다 설계 문서 + 메모리(`context-engineering-roadmap-progress.md`) 갱신.

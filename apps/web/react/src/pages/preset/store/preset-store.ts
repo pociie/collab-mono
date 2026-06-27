@@ -26,7 +26,7 @@ import type {
   ModelProvider,
   ModelAuthEntry,
   LocalWorkflowDeclaration,
-} from '@collab/service-team';
+} from '@collab/team-contracts';
 
 interface PresetStore {
   // ── Server sync ─────────────────────────────────────────────────

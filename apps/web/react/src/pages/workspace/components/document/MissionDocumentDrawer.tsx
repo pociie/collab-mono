@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { connectWorkspaceRoot, useLocalFsStore } from '@/pages/workspace/components/chat/local-fs-store';
-import type { WorkspaceGoalSnapshotDto } from '@collab/service-workspace';
+import type { WorkspaceGoalSnapshotDto } from '@collab/workspace-contracts';
 import styles from '@/pages/workspace/workspace.module.css';
 
 // ── Constants ─────────────────────────────────────────────────────────────────

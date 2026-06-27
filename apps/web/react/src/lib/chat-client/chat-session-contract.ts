@@ -1,4 +1,4 @@
-import type { StepContextDto } from '@collab/service-team';
+import type { StepContextDto } from '@collab/team-contracts';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
 
 export type { StepContextDto };

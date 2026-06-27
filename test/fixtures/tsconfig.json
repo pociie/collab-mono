@@ -5,7 +5,7 @@
     "rootDir": "."
   },
   "references": [
-    { "path": "../../apps/services/workspace" }
+    { "path": "../../apps/services/workspace-api" }
   ],
   "include": ["./**/*.ts"]
 }

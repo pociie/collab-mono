@@ -1,0 +1,57 @@
+<!-- @dsCard group="Components" name="ProjectCard" subtitle="default · archived" width="420" height="280" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <!-- snapshot of react/src/pages/dashboard/components/team/project-card.module.css -->
+  <style>
+    body { padding: 20px; background: var(--bg); display: flex; flex-direction: column; gap: 12px; }
+    .root { display: flex; gap: 10px; padding: 10px; border-radius: 6px; background: var(--bg-elev-1); border: 1px solid var(--border); transition: border-color .15s; }
+    .root[data-status='archived'] { opacity: .55; }
+    .colorBar { flex-shrink: 0; width: 3px; border-radius: 2px; background: var(--project-color, var(--fg-subtle)); align-self: stretch; }
+    .body { flex: 1; min-width: 0; }
+    .header { display: flex; align-items: center; gap: 6px; }
+    .name { flex: 1; font-size: 12px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .statusBadge { flex-shrink: 0; font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 3px; background: var(--bg-elev-2); color: var(--fg-subtle); }
+    .description { font-size: 11px; color: var(--fg-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .statList { display: flex; gap: 12px; margin-top: 7px; }
+    .statItem { display: flex; align-items: baseline; gap: 3px; }
+    .statValue { font-size: 12px; font-weight: 700; color: var(--fg); }
+    .statLabel { font-size: 10px; color: var(--fg-subtle); }
+  </style>
+</head>
+<body>
+  <div class="root" data-status="active" style="--project-color:#6671C7">
+    <div class="colorBar"></div>
+    <div class="body">
+      <div class="header">
+        <div class="name">Auth System Redesign</div>
+        <div class="statusBadge">ACTIVE</div>
+      </div>
+      <div class="description">OAuth2 마이그레이션 및 세션 스토어 리팩터링</div>
+      <div class="statList">
+        <div class="statItem"><span class="statValue">12</span><span class="statLabel">missions</span></div>
+        <div class="statItem"><span class="statValue">4</span><span class="statLabel">agents</span></div>
+        <div class="statItem"><span class="statValue">86%</span><span class="statLabel">done</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="root" data-status="archived" style="--project-color:#6E7682">
+    <div class="colorBar"></div>
+    <div class="body">
+      <div class="header">
+        <div class="name">Legacy Report Exporter</div>
+        <div class="statusBadge">ARCHIVED</div>
+      </div>
+      <div class="description">PDF 내보내기 파이프라인 (보관됨)</div>
+      <div class="statList">
+        <div class="statItem"><span class="statValue">8</span><span class="statLabel">missions</span></div>
+        <div class="statItem"><span class="statValue">2</span><span class="statLabel">agents</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

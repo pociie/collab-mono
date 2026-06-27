@@ -1,0 +1,60 @@
+<!-- @dsCard group="Patterns" name="Dashboard" subtitle="Goals + workload composed from kit & components" width="760" height="560" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <link rel="stylesheet" href="../_assets/styles/kit.css" />
+  <style>
+    html, body, #root { height: auto; }
+    body { overflow: auto; padding: 20px; background: var(--bg); }
+    .grid2 { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+    /* goal-card snapshot */
+    .gc { padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-elev-2); display: flex; flex-direction: column; gap: 5px; }
+    .gc .h { display: flex; justify-content: space-between; gap: 8px; }
+    .gc .t { font-size: 13px; font-weight: 500; }
+    .gc .b { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--status-color, var(--fg-subtle)); }
+    .gc .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-color, var(--fg-subtle)); }
+    .gc .pw { display: flex; align-items: center; gap: 7px; }
+    .gc .pf { flex: 1; height: 3px; background: var(--bg-inset); border-radius: 999px; position: relative; overflow: hidden; }
+    .gc .pf::after { content: ''; position: absolute; inset: 0; width: var(--progress, 0%); background: var(--status-color); border-radius: 999px; }
+    .gc .pl { font-size: 10.5px; color: var(--fg-subtle); }
+    /* team-member snapshot */
+    .tm { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .tm .av { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+    .tm .nm { font-size: 12.5px; font-weight: 500; }
+    .tm .ti { font-size: 11px; color: var(--fg-subtle); margin-left: 6px; }
+    .tm .tr { margin-top: 5px; height: 5px; background: var(--bg-inset); border-radius: 999px; overflow: hidden; position: relative; }
+    .tm .fl { position: absolute; inset: 0; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-title">Active goals</div>
+      <div class="col">
+        <div class="gc" style="--status-color:var(--info)">
+          <div class="h"><div class="t">OAuth2 토큰 갱신 흐름 구현</div><div class="b"><span class="dot"></span>진행 중</div></div>
+          <div class="pw"><div class="pf" style="--progress:64%"></div><div class="pl">64%</div></div>
+        </div>
+        <div class="gc" style="--status-color:var(--success)">
+          <div class="h"><div class="t">세션 스토어 SQLite 마이그레이션</div><div class="b"><span class="dot"></span>배포됨</div></div>
+          <div class="pw"><div class="pf" style="--progress:100%"></div><div class="pl">100%</div></div>
+        </div>
+        <div class="gc" style="--status-color:var(--warn)">
+          <div class="h"><div class="t">감사 로그 보존 정책 정의</div><div class="b"><span class="dot"></span>대기</div></div>
+          <div class="pw"><div class="pf" style="--progress:20%"></div><div class="pl">20%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Workload</div>
+      <div class="tm"><div class="av" style="background:var(--agent-code)">SY</div><div class="grow"><div><span class="nm">서연</span><span class="ti">Code</span></div><div class="tr"><div class="fl" style="width:62%;background:var(--success)"></div></div></div></div>
+      <div class="tm"><div class="av" style="background:var(--agent-design)">JH</div><div class="grow"><div><span class="nm">지훈</span><span class="ti">Design</span></div><div class="tr"><div class="fl" style="width:100%;background:var(--warn)"></div></div></div></div>
+      <div class="tm"><div class="av" style="background:var(--agent-qa)">MK</div><div class="grow"><div><span class="nm">민경</span><span class="ti">QA</span></div><div class="tr"><div class="fl" style="width:48%;background:var(--success)"></div></div></div></div>
+    </div>
+  </div>
+</body>
+</html>

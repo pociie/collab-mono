@@ -13,7 +13,7 @@
 
 ### 1. Confidence 도메인 기반
 
-`features/agent`에 실행 신뢰도를 계산하기 위한 도메인과 use-case가 추가되었다.
+`features/agent-runtime`에 실행 신뢰도를 계산하기 위한 도메인과 use-case가 추가되었다.
 
 완료 범위:
 
@@ -46,7 +46,7 @@
 
 ### 3. Chat Gateway 통합 v1
 
-`apps/services/chat`의 Gateway 실행 흐름에 confidence / consensus trace가 연결되었다.
+`apps/services/chat-gateway`의 Gateway 실행 흐름에 confidence / consensus trace가 연결되었다.
 
 완료 범위:
 
@@ -166,7 +166,7 @@ npm run build --workspace @collab/app-web
 
 보강 방향:
 
-- `features/agent`에는 저장소 port만 둔다.
+- `features/agent-runtime`에는 저장소 port만 둔다.
 - 실제 저장은 service adapter가 담당한다.
 - 저장 대상은 `.collab.artifact`, SQLite, 또는 이후 서비스 저장소 중 하나로 분리한다.
 
@@ -264,8 +264,8 @@ confidence, consensus, shell 실행, 파일 탐색, diff, subagent handoff가 �
 
 ## 설계 원칙
 
-- `features/agent`는 판단 모델과 use-case를 소유한다.
-- `apps/services/chat`은 실행 흐름의 composition root 역할만 한다.
+- `features/agent-runtime`는 판단 모델과 use-case를 소유한다.
+- `apps/services/chat-gateway`은 실행 흐름의 composition root 역할만 한다.
 - `apps/web/react`는 상태와 trace를 표현하며, confidence 정책을 직접 계산하지 않는다.
 - MCP는 빠른 개발과 외부 agent 호출 표면일 뿐, 핵심 비즈니스 로직을 소유하지 않는다.
 - 낮은 confidence는 실패가 아니라 “추가 context, 승인, review, specialist agent가 필요하다”는 전환 신호로 다룬다.

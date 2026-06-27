@@ -1,0 +1,74 @@
+<!-- @dsCard group="Foundations" name="Colors" subtitle="Brand · Surfaces · Foreground · Semantic · Agent roles" width="760" height="520" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <style>
+    body { padding: 24px; background: var(--bg); }
+    h4 { margin: 0 0 10px; font-size: var(--text-overline); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--fg-subtle); }
+    section { margin-bottom: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .swatch { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-elev-1); }
+    .chip { height: 46px; }
+    .label { padding: 7px 9px; font-size: var(--text-overline); line-height: 1.35; }
+    .token { font-family: var(--font-mono); color: var(--fg); }
+    .val { color: var(--fg-subtle); }
+  </style>
+</head>
+<body>
+  <section>
+    <h4>Brand</h4>
+    <div class="grid">
+      <div class="swatch"><div class="chip" style="background:var(--primary)"></div><div class="label"><div class="token">--primary</div><div class="val">#6671C7</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--primary-hover)"></div><div class="label"><div class="token">--primary-hover</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--primary-press)"></div><div class="label"><div class="token">--primary-press</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--primary-soft)"></div><div class="label"><div class="token">--primary-soft</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--gradient-orchestrator)"></div><div class="label"><div class="token">--gradient-orchestrator</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h4>Surfaces</h4>
+    <div class="grid">
+      <div class="swatch"><div class="chip" style="background:var(--bg)"></div><div class="label"><div class="token">--bg</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--bg-elev-1)"></div><div class="label"><div class="token">--bg-elev-1</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--bg-subtle)"></div><div class="label"><div class="token">--bg-subtle</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--bg-inset)"></div><div class="label"><div class="token">--bg-inset</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h4>Foreground</h4>
+    <div class="grid">
+      <div class="swatch"><div class="chip" style="background:var(--fg-strong)"></div><div class="label"><div class="token">--fg-strong</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--fg)"></div><div class="label"><div class="token">--fg</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--fg-muted)"></div><div class="label"><div class="token">--fg-muted</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--fg-subtle)"></div><div class="label"><div class="token">--fg-subtle</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h4>Semantic</h4>
+    <div class="grid">
+      <div class="swatch"><div class="chip" style="background:var(--success)"></div><div class="label"><div class="token">--success</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--warn)"></div><div class="label"><div class="token">--warn</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--danger)"></div><div class="label"><div class="token">--danger</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--info)"></div><div class="label"><div class="token">--info</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h4>Agent roles</h4>
+    <div class="grid">
+      <div class="swatch"><div class="chip" style="background:var(--agent-spec)"></div><div class="label"><div class="token">--agent-spec</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--agent-code)"></div><div class="label"><div class="token">--agent-code</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--agent-design)"></div><div class="label"><div class="token">--agent-design</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--agent-qa)"></div><div class="label"><div class="token">--agent-qa</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--agent-doc)"></div><div class="label"><div class="token">--agent-doc</div></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--agent-report)"></div><div class="label"><div class="token">--agent-report</div></div></div>
+    </div>
+  </section>
+</body>
+</html>

@@ -16,7 +16,7 @@ Collab 프로젝트에 적용할 기준과 단계별 계획을 정리한다.
 - AWS Tech Blog — Context Engineering from Deep Insight: https://aws.amazon.com/ko/blogs/tech/context-engineering-from-deep-insight/
 - Collab 계획: `resources/plan/develop-chat-prompting.md`
 - Collab 계획: `resources/plan/agent-chatting-structure.md`
-- Collab 구조: `features/agent/README.md`
+- Collab 구조: `features/agent-runtime/README.md`
 
 ---
 
@@ -155,19 +155,19 @@ Chat Gateway
   → runtime manifest snapshot 생성
   → stream / trace / approval event emit
 
-features/agent
+features/agent-runtime
   → AgentDefinition, WorkflowDeclaration, HandoffSpec, ExecutionPolicy
   → context budget, tool policy, workflow runtime contract
   → context inspection / sufficiency evaluation port
 
-apps/services/team
+apps/services/team-api
   → team/personal agent settings 저장
   → .collab.artifact/agents/{team|personal}/{agent}/ 아티팩트 작성
 
-apps/services/workspace
+apps/services/workspace-api
   → document, mission, workspace file context 제공
 
-apps/services/chat
+apps/services/chat-gateway
   → chat session append log 저장
   → SQLite FTS session search
   → requestRef/runRef 기반 recall query 제공
@@ -344,8 +344,8 @@ FTS 대상:
 
 설계 규칙:
 
-- SQLite는 `apps/services/chat` 내부 저장소 adapter가 관리한다.
-- `features/agent`는 SQLite 구현을 알지 않고 `SessionRecallPort` 같은 outbound port만 사용한다.
+- SQLite는 `apps/services/chat-gateway` 내부 저장소 adapter가 관리한다.
+- `features/agent-runtime`는 SQLite 구현을 알지 않고 `SessionRecallPort` 같은 outbound port만 사용한다.
 - 검색 결과는 LLM 요약만 반환하지 않고 원문 message와 주변 run metadata를 함께 반환한다.
 - UI의 현재 message state는 projection이고, 장기 recall의 원천은 SQLite append log다.
 - 민감 정보와 첨부 파일 전문은 정책에 따라 저장하지 않거나 redact한다.
@@ -354,13 +354,13 @@ FTS 대상:
 초기 파일 배치:
 
 ```text
-apps/services/chat/
+apps/services/chat-gateway/
   store/
     chat-session-store.ts
     sqlite-chat-session-store.ts
     chat-session-schema.sql
 
-features/agent/
+features/agent-runtime/
   application/
     ports/outbound/
       session-recall-port.ts
@@ -498,13 +498,13 @@ Subagent에게 다음은 기본으로 넘기지 않는다.
 
 ## 8. Agent Context Inspection
 
-Context inspection은 MCP 도구의 책임이 아니라 `features/agent`의 application capability로 둔다.
+Context inspection은 MCP 도구의 책임이 아니라 `features/agent-runtime`의 application capability로 둔다.
 MCP는 외부 agent가 이 기능을 호출할 필요가 있을 때 얇은 adapter로 노출할 수 있지만,
 검사 규칙과 판단 로직은 agent 모듈 안에 있어야 한다.
 
 ### 8.1 책임
 
-`features/agent`가 제공해야 할 기능:
+`features/agent-runtime`가 제공해야 할 기능:
 
 - 현재 request에 들어간 context manifest를 검사한다.
 - context source별 budget 사용량을 계산한다.
@@ -516,7 +516,7 @@ MCP는 외부 agent가 이 기능을 호출할 필요가 있을 때 얇은 adapt
 예상 포트:
 
 ```text
-features/agent/application/
+features/agent-runtime/application/
   ports/inbound/
     inspect-context.ts
     evaluate-context-sufficiency.ts
@@ -561,13 +561,13 @@ ContextInspectionReport
 ### 8.2 Chat Gateway와의 관계
 
 Chat Gateway는 context를 조립하고 manifest snapshot을 만든다. 그 다음 필요하면
-`features/agent`의 inspection use-case를 호출해 결과를 trace로 남긴다.
+`features/agent-runtime`의 inspection use-case를 호출해 결과를 trace로 남긴다.
 
 ```text
 Chat Gateway
   → context hydrate
   → RuntimeManifestSnapshot 생성
-  → features/agent InspectContext
+  → features/agent-runtime InspectContext
   → RunTraceEvent(context_inspection)
   → WorkflowAgentPanel 표시
 ```
@@ -628,7 +628,7 @@ MCP는 inspection 로직을 갖지 않는다.
 
 - MCP는 서비스 API 호출 adapter로만 둔다.
 - 필요한 동작은 service endpoint 또는 feature use-case를 먼저 만든다.
-- context inspection이 필요하면 MCP가 직접 판단하지 않고 `features/agent`의 inspection use-case를 호출한다.
+- context inspection이 필요하면 MCP가 직접 판단하지 않고 `features/agent-runtime`의 inspection use-case를 호출한다.
 
 ### 9.4 Orchestrator와 Subagent context가 섞이는 문제
 
@@ -683,7 +683,7 @@ MCP는 inspection 로직을 갖지 않는다.
 
 작업:
 
-- `features/agent/application/ports/outbound/workspace-context-hydrator.ts` 확장
+- `features/agent-runtime/application/ports/outbound/workspace-context-hydrator.ts` 확장
 - `nodeWorkspaceContextHydrator`에 directory context file discovery 추가
 - Workspace service document/mission context 조회 추가
 - request-local cache 추가
@@ -701,11 +701,11 @@ MCP는 inspection 로직을 갖지 않는다.
 
 작업:
 
-- `apps/services/chat/store/chat-session-schema.sql` 작성
-- `apps/services/chat/store/sqlite-chat-session-store.ts` 작성
+- `apps/services/chat-gateway/store/chat-session-schema.sql` 작성
+- `apps/services/chat-gateway/store/sqlite-chat-session-store.ts` 작성
 - message, run, trace, manifest snapshot append 저장
 - FTS index 구성
-- `features/agent/application/ports/outbound/session-recall-port.ts` 추가
+- `features/agent-runtime/application/ports/outbound/session-recall-port.ts` 추가
 - Chat Gateway에서 recall query 결과를 context block으로 조립
 
 완료 기준:
@@ -793,7 +793,7 @@ MCP는 inspection 로직을 갖지 않는다.
 
 작업:
 
-- `features/agent`에 context inspection inbound port와 use-case 추가
+- `features/agent-runtime`에 context inspection inbound port와 use-case 추가
 - 실행 후 trace에 context source와 outcome 기록
 - 실패 시 누락 context 후보를 남김
 - Review Agent가 context sufficiency를 평가
@@ -814,7 +814,7 @@ MCP는 inspection 로직을 갖지 않는다.
 - Subagent 실행마다 runtime manifest snapshot이 생성된다.
 - Chat session message/run/trace는 SQLite append log로 저장되고 FTS 검색이 가능하다.
 - Session Search는 memory와 분리된 on-demand recall로 사용된다.
-- Context inspection 판단은 MCP가 아니라 `features/agent` use-case가 수행한다.
+- Context inspection 판단은 MCP가 아니라 `features/agent-runtime` use-case가 수행한다.
 - WorkflowAgentPanel은 runtime snapshot과 trace만 보여준다.
 - Preset workflow와 Orchestrator dynamic workflow가 UI에서 구분된다.
 - Context budget 초과 시 truncation 또는 summary가 명시된다.
@@ -839,7 +839,7 @@ MCP는 inspection 로직을 갖지 않는다.
 1. context budget과 compaction
 2. session recall / previous answer references
 3. active memory 또는 context sufficiency reviewer
-4. `features/agent`의 context inspection use-case 제공
+4. `features/agent-runtime`의 context inspection use-case 제공
 5. 필요 시 MCP는 agent inspection API를 호출하는 thin tool만 제공
 
 ---

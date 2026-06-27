@@ -1,0 +1,65 @@
+<!-- @dsCard group="Components" name="GoalCard" subtitle="progress · agents · mission status" width="420" height="300" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <!-- snapshot of react/src/pages/dashboard/components/workspace/goal-card.module.css -->
+  <style>
+    body { padding: 20px; background: var(--bg); display: flex; flex-direction: column; gap: 12px; }
+    .root { padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-elev-2); display: flex; flex-direction: column; gap: 5px; }
+    .root[data-mission-status='deployed'] { border-color: #22c55e; }
+    .root[data-mission-status='active'] { border-color: #3b82f6; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .title { font-size: 13px; font-weight: 500; line-height: 1.4; flex: 1; min-width: 0; }
+    .statusBadge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; color: var(--status-color, var(--fg-subtle)); flex-shrink: 0; }
+    .statusDot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-color, var(--fg-subtle)); }
+    .progressWrap { display: flex; align-items: center; gap: 7px; }
+    .progressFill { flex: 1; height: 3px; background: var(--bg-inset); border-radius: 999px; overflow: hidden; position: relative; }
+    .progressFill::after { content: ''; position: absolute; inset: 0; width: var(--progress, 0%); background: var(--status-color, var(--fg-subtle)); border-radius: 999px; }
+    .progressLabel { font-size: 10.5px; color: var(--fg-subtle); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .eta { margin-top: 3px; color: var(--fg-subtle); font: 10px/1 var(--font-mono); }
+    .footer { display: flex; align-items: center; justify-content: space-between; margin-top: 3px; }
+    .owner { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); font-size: 10.5px; }
+    .ownerAvatar { display: grid; width: 16px; height: 16px; place-items: center; border-radius: 50%; color: #fff; font-size: 7px; font-weight: 700; }
+    .agentList { display: flex; gap: 3px; }
+    .agentBadge { display: grid; width: 15px; height: 15px; place-items: center; border-radius: 50%; background: var(--agent-spec); color: #fff; font-size: 8px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="root" data-mission-status="active" style="--status-color:var(--info)">
+    <div class="header">
+      <div class="title">OAuth2 토큰 갱신 흐름 구현</div>
+      <div class="statusBadge"><span class="statusDot"></span>진행 중</div>
+    </div>
+    <div class="progressWrap">
+      <div class="progressFill" style="--progress:64%"></div>
+      <div class="progressLabel">64%</div>
+    </div>
+    <div class="eta">ETA · 2026-06-29</div>
+    <div class="footer">
+      <span class="owner"><span class="ownerAvatar" style="background:var(--agent-code)">SY</span>서연</span>
+      <div class="agentList">
+        <span class="agentBadge" style="background:var(--agent-code)">C</span>
+        <span class="agentBadge" style="background:var(--agent-qa)">Q</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="root" data-mission-status="deployed" style="--status-color:var(--success)">
+    <div class="header">
+      <div class="title">세션 스토어 SQLite 마이그레이션</div>
+      <div class="statusBadge"><span class="statusDot"></span>배포됨</div>
+    </div>
+    <div class="progressWrap">
+      <div class="progressFill" style="--progress:100%"></div>
+      <div class="progressLabel">100%</div>
+    </div>
+    <div class="footer">
+      <span class="owner"><span class="ownerAvatar" style="background:var(--agent-spec)">DH</span>도현</span>
+      <div class="agentList"><span class="agentBadge">S</span></div>
+    </div>
+  </div>
+</body>
+</html>

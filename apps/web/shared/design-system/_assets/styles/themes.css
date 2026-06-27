@@ -1,0 +1,441 @@
+/**
+ * Collab.AI — Color Themes
+ *
+ * @layer themes-light  — 라이트 모드 팔레트 (base 레이어보다 우선)
+ * @layer themes-dark   — 다크 모드 팔레트 (모든 레이어보다 최우선)
+ *
+ * 레이어 선언은 design-system.css 에서 이루어짐:
+ *   @layer base, dark, themes-light, themes-dark
+ */
+
+/* =============================================================
+   themes-light — 라이트 모드 팔레트
+   [data-theme="light"] qualifier로 다크 모드에 fg 값이 누출되지 않도록 한다.
+   ============================================================= */
+@layer themes-light {
+
+  /* ── Midnight ─────────────────────────────────────────────── */
+  [data-theme="light"][data-color-theme="midnight"] {
+    /* design-system.css base 값 그대로. 사이드바만 별도 서피스. */
+    --sidebar-surface: #EEEEF8;
+  }
+
+  /* ── Ivory ────────────────────────────────────────────────── */
+  [data-theme="light"][data-color-theme="ivory"] {
+    --bg:              #FAF8F3;
+    --bg-elev-1:       #FFFDF7;
+    --bg-elev-2:       #FFFEF9;
+    --bg-subtle:       #F2EFE6;
+    --bg-inset:        #EAE6DC;
+
+    --fg:              #2E2A23;
+    --fg-muted:        #7A7062;
+    --fg-subtle:       #A89E8C;
+
+    --border:          #E8E2D5;
+    --border-strong:   #D4CBBE;
+
+    --primary:         #8B7355;
+    --primary-hover:   #9E8464;
+    --primary-press:   #745F42;
+    --primary-soft:    #F0E8DC;
+    --primary-soft-fg: #6B5540;
+
+    --sidebar-surface: #F5F1E8;
+  }
+
+  /* ── Sage ─────────────────────────────────────────────────── */
+  [data-theme="light"][data-color-theme="sage"] {
+    --bg:              #F4F6F2;
+    --bg-elev-1:       #FAFBF8;
+    --bg-elev-2:       #FDFEFC;
+    --bg-subtle:       #ECF0E8;
+    --bg-inset:        #E4E9E0;
+
+    --fg:              #252E22;
+    --fg-muted:        #687060;
+    --fg-subtle:       #96A08C;
+
+    --border:          #D8DDD2;
+    --border-strong:   #C4CBC0;
+
+    --primary:         #4D7A5F;
+    --primary-hover:   #5A8D6E;
+    --primary-press:   #3D6550;
+    --primary-soft:    #E2EFEA;
+    --primary-soft-fg: #305040;
+
+    --sidebar-surface: #EDF1EA;
+  }
+
+  /* ── Rose ─────────────────────────────────────────────────── */
+  [data-theme="light"][data-color-theme="rose"] {
+    --bg:              #F7F4F5;
+    --bg-elev-1:       #FDF9FA;
+    --bg-elev-2:       #FFFBFC;
+    --bg-subtle:       #EFE8EA;
+    --bg-inset:        #E6DCE0;
+
+    --fg:              #2C2224;
+    --fg-muted:        #7A6668;
+    --fg-subtle:       #A89092;
+
+    --border:          #E0D5D8;
+    --border-strong:   #CDBEC2;
+
+    --primary:         #9B6878;
+    --primary-hover:   #AE7889;
+    --primary-press:   #855566;
+    --primary-soft:    #F0E4E8;
+    --primary-soft-fg: #704055;
+
+    --sidebar-surface: #F1EAED;
+  }
+}
+
+/* =============================================================
+   themes-dark — 다크 모드 팔레트 (최우선 레이어)
+   dark + themes-light 를 모두 오버라이드. 특이도 무관하게 항상 승리.
+   ============================================================= */
+@layer themes-dark {
+
+  /* ── Midnight dark — vivid blue-violet on deep near-black ─── */
+  [data-theme="dark"][data-color-theme="midnight"] {
+    --bg:              #0F1117;
+    --bg-elev-1:       #161922;
+    --bg-elev-2:       #1D212C;
+    --bg-subtle:       #131620;
+    --bg-inset:        #0B0D13;
+    --bg-overlay:      rgba(6, 7, 11, 0.66);
+    --sidebar-surface: #0C0E16;
+    --topbar-surface:  #11141C;
+
+    --fg-on-primary:   #10131C;
+
+    --border:          rgba(255, 255, 255, 0.07);
+    --border-strong:   rgba(255, 255, 255, 0.14);
+    --border-focus:    var(--primary);
+
+    --primary:         #9BA5F0;
+    --primary-hover:   #ADB6F5;
+    --primary-press:   #8893E8;
+    --primary-soft:    rgba(155, 165, 240, 0.18);
+    --primary-soft-fg: var(--fg-strong);
+    --secondary:       #8B93A4;
+
+    --gradient-orchestrator: linear-gradient(90deg, #9BA5F0 0%, #B89CE8 100%);
+
+    --success:      #55C88A;
+    --success-soft: rgba(85, 200, 138, 0.16);
+    --warn:         #E7B454;
+    --warn-soft:    rgba(231, 180, 84, 0.16);
+    --danger:       #EB7A82;
+    --danger-soft:  rgba(235, 122, 130, 0.16);
+    --info:         #68A9EE;
+    --info-soft:    rgba(104, 169, 238, 0.16);
+
+    --agent-spec:   #9BA5F0;
+    --agent-code:   #68A9EE;
+    --agent-design: #D493D4;
+    --agent-qa:     #55C88A;
+    --agent-doc:    #98A1B2;
+    --agent-report: #E7B454;
+  }
+
+  /* ── Ivory dark — honey and terracotta on chromatic umber ── */
+  [data-theme="dark"][data-color-theme="ivory"] {
+    --bg:              #34220F;
+    --bg-elev-1:       #49331A;
+    --bg-elev-2:       #604728;
+    --bg-subtle:       #2C1D0D;
+    --bg-inset:        #241706;
+    --bg-overlay:      rgba(52, 34, 15, 0.72);
+    --sidebar-surface: #2A1B0B;
+    --topbar-surface:  #3D2812;
+
+    --fg-on-primary:   #241405;
+
+    --border:          rgba(239, 186, 105, 0.15);
+    --border-strong:   rgba(239, 186, 105, 0.29);
+    --border-focus:    var(--primary);
+
+    --primary:         #E4A63A;
+    --primary-hover:   #F1B950;
+    --primary-press:   #C68524;
+    --primary-soft:    rgba(228, 166, 58, 0.20);
+    --primary-soft-fg: var(--fg-strong);
+    --secondary:       #B89463;
+
+    --gradient-orchestrator: linear-gradient(90deg, #E4A63A 0%, #D9824E 100%);
+
+    --success:      #7EC58B;
+    --success-soft: rgba(126, 197, 139, 0.16);
+    --warn:         #E4A63A;
+    --warn-soft:    rgba(228, 166, 58, 0.18);
+    --danger:       #E47B69;
+    --danger-soft:  rgba(228, 123, 105, 0.17);
+    --info:         #70B7B1;
+    --info-soft:    rgba(112, 183, 177, 0.16);
+
+    --agent-spec:   #E4A63A;
+    --agent-code:   #70B7B1;
+    --agent-design: #D98262;
+    --agent-qa:     #7EC58B;
+    --agent-doc:    #B89A70;
+    --agent-report: #F0BD62;
+
+    --shadow-sm: 0 1px 2px rgba(76, 45, 10, 0.34), 0 1px 1px rgba(36, 23, 6, 0.26);
+    --shadow-md: 0 4px 14px rgba(76, 45, 10, 0.38), 0 2px 5px rgba(36, 23, 6, 0.28);
+    --shadow-lg: 0 18px 44px rgba(76, 45, 10, 0.44), 0 5px 14px rgba(36, 23, 6, 0.30);
+  }
+
+  /* ── Sage dark — moss and mint on chromatic forest green ──── */
+  [data-theme="dark"][data-color-theme="sage"] {
+    --bg:              #183321;
+    --bg-elev-1:       #24472F;
+    --bg-elev-2:       #325C3F;
+    --bg-subtle:       #142A1B;
+    --bg-inset:        #102217;
+    --bg-overlay:      rgba(24, 51, 33, 0.72);
+    --sidebar-surface: #12291A;
+    --topbar-surface:  #1E3B27;
+
+    --fg-on-primary:   #0D2115;
+
+    --border:          rgba(158, 210, 166, 0.13);
+    --border-strong:   rgba(158, 210, 166, 0.25);
+    --border-focus:    var(--primary);
+
+    --primary:         #58C184;
+    --primary-hover:   #70D197;
+    --primary-press:   #3FA96D;
+    --primary-soft:    rgba(88, 193, 132, 0.19);
+    --primary-soft-fg: var(--fg-strong);
+    --secondary:       #86A07C;
+
+    --gradient-orchestrator: linear-gradient(90deg, #58C184 0%, #8DC66C 100%);
+
+    --success:      #65C78A;
+    --success-soft: rgba(101, 199, 138, 0.16);
+    --warn:         #D5B75E;
+    --warn-soft:    rgba(213, 183, 94, 0.16);
+    --danger:       #DF7C76;
+    --danger-soft:  rgba(223, 124, 118, 0.16);
+    --info:         #70B8A9;
+    --info-soft:    rgba(112, 184, 169, 0.16);
+
+    --agent-spec:   #8CCB78;
+    --agent-code:   #70B8A9;
+    --agent-design: #B99AC5;
+    --agent-qa:     #65C78A;
+    --agent-doc:    #91A68A;
+    --agent-report: #D5B75E;
+
+    --shadow-sm: 0 1px 2px rgba(12, 50, 27, 0.34), 0 1px 1px rgba(8, 34, 20, 0.26);
+    --shadow-md: 0 4px 14px rgba(12, 50, 27, 0.38), 0 2px 5px rgba(8, 34, 20, 0.28);
+    --shadow-lg: 0 18px 44px rgba(12, 50, 27, 0.44), 0 5px 14px rgba(8, 34, 20, 0.30);
+  }
+
+  /* ── Aurora dark — vivid cyan-teal on chromatic deep teal ── */
+  [data-theme="dark"][data-color-theme="aurora"] {
+    --bg:              #071B1A;
+    --bg-elev-1:       #0E2927;
+    --bg-elev-2:       #153733;
+    --bg-subtle:       #0A201E;
+    --bg-inset:        #051514;
+    --bg-overlay:      rgba(7, 27, 26, 0.72);
+    --sidebar-surface: #061917;
+    --topbar-surface:  #0C2422;
+
+    --fg:              #F7F7F8;
+    --fg-strong:       #FFFFFF;
+    --fg-muted:        #D9DBDF;
+    --fg-subtle:       #C5C8CD;
+    --fg-disabled:     #9CA1A9;
+    --fg-on-primary:   #041512;
+
+    --border:          rgba(61, 212, 197, 0.13);
+    --border-strong:   rgba(61, 212, 197, 0.25);
+    --border-focus:    var(--primary);
+
+    --primary:         #3DD4C5;
+    --primary-hover:   #55DED0;
+    --primary-press:   #28B8AA;
+    --primary-soft:    rgba(61, 212, 197, 0.18);
+    --primary-soft-fg: var(--fg-strong);
+    --secondary:       #7AADA8;
+
+    --gradient-orchestrator: linear-gradient(90deg, #3DD4C5 0%, #61C9F8 100%);
+
+    --success:      #56C987;
+    --success-soft: rgba(86, 201, 135, 0.16);
+    --warn:         #E0B056;
+    --warn-soft:    rgba(224, 176, 86, 0.16);
+    --danger:       #E87070;
+    --danger-soft:  rgba(232, 112, 112, 0.17);
+    --info:         #61C9F8;
+    --info-soft:    rgba(97, 201, 248, 0.16);
+
+    --agent-spec:   #3DD4C5;
+    --agent-code:   #61C9F8;
+    --agent-design: #B87FD4;
+    --agent-qa:     #56C987;
+    --agent-doc:    #8AABB0;
+    --agent-report: #E0B056;
+
+    --shadow-sm: 0 1px 2px rgba(4, 20, 18, 0.4),  0 1px 1px rgba(4, 14, 13, 0.3);
+    --shadow-md: 0 4px 14px rgba(4, 20, 18, 0.5),  0 2px 5px rgba(4, 14, 13, 0.3);
+    --shadow-lg: 0 18px 44px rgba(4, 20, 18, 0.6), 0 5px 14px rgba(4, 14, 13, 0.35);
+  }
+
+  /* ── Ember dark — vivid orange on chromatic warm charcoal ─── */
+  [data-theme="dark"][data-color-theme="ember"] {
+    --bg:              #1A0D06;
+    --bg-elev-1:       #28160A;
+    --bg-elev-2:       #371F0F;
+    --bg-subtle:       #140A04;
+    --bg-inset:        #100702;
+    --bg-overlay:      rgba(26, 13, 6, 0.72);
+    --sidebar-surface: #120804;
+    --topbar-surface:  #221009;
+
+    --fg:              #F7F7F8;
+    --fg-strong:       #FFFFFF;
+    --fg-muted:        #D9DBDF;
+    --fg-subtle:       #C5C8CD;
+    --fg-disabled:     #9CA1A9;
+    --fg-on-primary:   #1A0700;
+
+    --border:          rgba(255, 128, 64, 0.15);
+    --border-strong:   rgba(255, 128, 64, 0.28);
+    --border-focus:    var(--primary);
+
+    --primary:         #FF8040;
+    --primary-hover:   #FF9359;
+    --primary-press:   #E06628;
+    --primary-soft:    rgba(255, 128, 64, 0.18);
+    --primary-soft-fg: var(--fg-strong);
+    --secondary:       #B07A58;
+
+    --gradient-orchestrator: linear-gradient(90deg, #FF8040 0%, #F0B94A 100%);
+
+    --success:      #62C98A;
+    --success-soft: rgba(98, 201, 138, 0.16);
+    --warn:         #F0B94A;
+    --warn-soft:    rgba(240, 185, 74, 0.16);
+    --danger:       #EB6B72;
+    --danger-soft:  rgba(235, 107, 114, 0.17);
+    --info:         #6CA8E8;
+    --info-soft:    rgba(108, 168, 232, 0.16);
+
+    --agent-spec:   #FF8040;
+    --agent-code:   #6CA8E8;
+    --agent-design: #D47BAA;
+    --agent-qa:     #62C98A;
+    --agent-doc:    #B08060;
+    --agent-report: #F0B94A;
+
+    --shadow-sm: 0 1px 2px rgba(80, 30, 5, 0.4),   0 1px 1px rgba(50, 18, 3, 0.3);
+    --shadow-md: 0 4px 14px rgba(80, 30, 5, 0.5),   0 2px 5px rgba(50, 18, 3, 0.3);
+    --shadow-lg: 0 18px 44px rgba(80, 30, 5, 0.6),  0 5px 14px rgba(50, 18, 3, 0.35);
+  }
+
+  /* ── Cobalt dark — vivid royal blue on chromatic deep navy ── */
+  [data-theme="dark"][data-color-theme="cobalt"] {
+    --bg:              #080E1C;
+    --bg-elev-1:       #0F1828;
+    --bg-elev-2:       #162135;
+    --bg-subtle:       #0B1120;
+    --bg-inset:        #060A16;
+    --bg-overlay:      rgba(8, 14, 28, 0.72);
+    --sidebar-surface: #060C1A;
+    --topbar-surface:  #0D1624;
+
+    --fg:              #F7F7F8;
+    --fg-strong:       #FFFFFF;
+    --fg-muted:        #D9DBDF;
+    --fg-subtle:       #C5C8CD;
+    --fg-disabled:     #9CA1A9;
+    --fg-on-primary:   #050A18;
+
+    --border:          rgba(74, 154, 255, 0.14);
+    --border-strong:   rgba(74, 154, 255, 0.26);
+    --border-focus:    var(--primary);
+
+    --primary:         #4A9AFF;
+    --primary-hover:   #63AAFF;
+    --primary-press:   #3284EE;
+    --primary-soft:    rgba(74, 154, 255, 0.18);
+    --primary-soft-fg: var(--fg-strong);
+    --secondary:       #7A96BC;
+
+    --gradient-orchestrator: linear-gradient(90deg, #4A9AFF 0%, #9A78F0 100%);
+
+    --success:      #4EC88A;
+    --success-soft: rgba(78, 200, 138, 0.16);
+    --warn:         #E8B450;
+    --warn-soft:    rgba(232, 180, 80, 0.16);
+    --danger:       #E8717A;
+    --danger-soft:  rgba(232, 113, 122, 0.17);
+    --info:         #68C0F8;
+    --info-soft:    rgba(104, 192, 248, 0.16);
+
+    --agent-spec:   #4A9AFF;
+    --agent-code:   #68C0F8;
+    --agent-design: #C87AD8;
+    --agent-qa:     #4EC88A;
+    --agent-doc:    #8899B8;
+    --agent-report: #E8B450;
+
+    --shadow-sm: 0 1px 2px rgba(4, 8, 22, 0.4),   0 1px 1px rgba(3, 6, 18, 0.3);
+    --shadow-md: 0 4px 14px rgba(4, 8, 22, 0.5),   0 2px 5px rgba(3, 6, 18, 0.3);
+    --shadow-lg: 0 18px 44px rgba(4, 8, 22, 0.6),  0 5px 14px rgba(3, 6, 18, 0.35);
+  }
+
+  /* ── Rose dark — berry, blush and plum on chromatic wine ─── */
+  [data-theme="dark"][data-color-theme="rose"] {
+    --bg:              #3A1825;
+    --bg-elev-1:       #512235;
+    --bg-elev-2:       #6A3048;
+    --bg-subtle:       #31131F;
+    --bg-inset:        #281019;
+    --bg-overlay:      rgba(58, 24, 37, 0.72);
+    --sidebar-surface: #30121D;
+    --topbar-surface:  #451C2C;
+
+    --fg-on-primary:   #2A0E18;
+
+    --border:          rgba(237, 174, 197, 0.13);
+    --border-strong:   rgba(237, 174, 197, 0.25);
+    --border-focus:    var(--primary);
+
+    --primary:         #D37798;
+    --primary-hover:   #E28BAA;
+    --primary-press:   #B95E80;
+    --primary-soft:    rgba(211, 119, 152, 0.19);
+    --primary-soft-fg: var(--fg-strong);
+    --secondary:       #A98A94;
+
+    --gradient-orchestrator: linear-gradient(90deg, #D37798 0%, #B987CF 100%);
+
+    --success:      #79BF91;
+    --success-soft: rgba(121, 191, 145, 0.16);
+    --warn:         #D9AD63;
+    --warn-soft:    rgba(217, 173, 99, 0.16);
+    --danger:       #E47686;
+    --danger-soft:  rgba(228, 118, 134, 0.17);
+    --info:         #AE98D5;
+    --info-soft:    rgba(174, 152, 213, 0.17);
+
+    --agent-spec:   #D37798;
+    --agent-code:   #AE98D5;
+    --agent-design: #E090B1;
+    --agent-qa:     #79BF91;
+    --agent-doc:    #AA9199;
+    --agent-report: #D9AD63;
+
+    --shadow-sm: 0 1px 2px rgba(83, 18, 45, 0.34), 0 1px 1px rgba(40, 16, 25, 0.26);
+    --shadow-md: 0 4px 14px rgba(83, 18, 45, 0.38), 0 2px 5px rgba(40, 16, 25, 0.28);
+    --shadow-lg: 0 18px 44px rgba(83, 18, 45, 0.44), 0 5px 14px rgba(40, 16, 25, 0.30);
+  }
+}

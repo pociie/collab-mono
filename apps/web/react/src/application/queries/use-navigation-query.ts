@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { TeamNavigationDto } from '@collab/service-team';
+import type { TeamNavigationDto } from '@collab/team-contracts';
 
 const TEAM_BASE = '/team' as const;
 

@@ -2,12 +2,12 @@
  * Collab 전체 통합 데모 런타임
  *
  * 포함 모듈:
- *   A. features/agent   — AgentDefinition, WorkflowDeclaration
+ *   A. features/agent-runtime   — AgentDefinition, WorkflowDeclaration
  *   B. features/mission — 미션 배포 (fixture 기반)
- *   C. features/chat    — 채팅 채널 + AI 실행 (실제 OpenAI API)
+ *   C. features/conversation    — 채팅 채널 + AI 실행 (실제 OpenAI API)
  *   D. features/goal    — GoalWorkspace 상태 투영
- *   E. services/report  — 이벤트 소싱 보고서 (append-only)
- *   F. services/tracker — 보고서 → provenance 추적
+ *   E. services/reporting  — 이벤트 소싱 보고서 (append-only)
+ *   F. services/provenance — 보고서 → provenance 추적
  *   G. 이력 트레이스     — history.jsx 형태의 Doc→Mission→Goal 연결
  *
  * 번들러 없는 브라우저 환경:

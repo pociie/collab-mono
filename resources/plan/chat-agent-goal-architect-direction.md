@@ -1,6 +1,6 @@
 # chat · agent · goal 아키텍처 방향
 
-`features/chat`, `features/agent`, `features/goal` 세 모듈이 단일 레포지토리 안에서 어떻게 협력하고, 어떤 구조로 배치되어야 하는지 방향을 정리한다.
+`features/conversation`, `features/agent-runtime`, `features/goal` 세 모듈이 단일 레포지토리 안에서 어떻게 협력하고, 어떤 구조로 배치되어야 하는지 방향을 정리한다.
 
 각 모듈을 **라이브러리(import 대상)가 아닌 서비스 컴포넌트(독립 런타임 + 계약 + 프로토콜)**로 바라본다. 지금은 단일 프로세스(브라우저)에서 동작하지만, 계약을 명확히 정의하면 런타임 환경이 분리되더라도 소비자 코드를 변경할 필요가 없다.
 
@@ -21,7 +21,7 @@ TypeScript 타입 공유               메시지 스키마 (계약)
 
 ### 각 모듈의 런타임 환경
 
-**features/agent — 이중 런타임**
+**features/agent-runtime — 이중 런타임**
 
 ```
 런타임 A: 브라우저 (설정 UI)
@@ -40,7 +40,7 @@ TypeScript 타입 공유               메시지 스키마 (계약)
         worker.onmessage = ({ data }) => handleImprovementProposed(data)
 ```
 
-**features/chat — 브라우저 단일 런타임**
+**features/conversation — 브라우저 단일 런타임**
 
 ```
 런타임: 브라우저 (채팅 UI + AI 실행)
@@ -64,7 +64,7 @@ TypeScript 타입 공유               메시지 스키마 (계약)
 
 계약은 세 가지로 구성된다: **Command API** (무엇을 요청할 수 있는가), **Query API** (무엇을 물어볼 수 있는가), **Event Schema** (무엇을 발행하는가).
 
-### features/agent 계약
+### features/agent-runtime 계약
 
 ```typescript
 // Command API — 상태를 변경하는 요청
@@ -100,7 +100,7 @@ UrgentSignalRaised       { metricId, gate, status: 'fail' }
 
 ---
 
-### features/chat 계약
+### features/conversation 계약
 
 ```typescript
 // Command API
@@ -166,17 +166,17 @@ GetMissionGoalsWorkspace(input: {
 ### 현재 프로토타입 선택
 
 ```
-features/agent (런타임 A) ←→ features/chat: In-process
+features/agent-runtime (런타임 A) ←→ features/conversation: In-process
   이유: 설정 UI와 채팅 UI는 같은 브라우저 탭에서 동작
 
-features/agent (런타임 B) ←→ features/agent (런타임 A): Worker Thread
+features/agent-runtime (런타임 B) ←→ features/agent-runtime (런타임 A): Worker Thread
   이유: 품질 향상 루프가 UI를 블로킹하면 안 됨
   프로토콜: postMessage / onmessage (MessageChannel)
   메시지 스키마 예시:
     → worker: { kind: 'record_observation', declarationId, observation }
     ← worker: { kind: 'improvement_proposed', declarationId, proposalId }
 
-features/chat ←→ features/goal: In-process (ACL 어댑터 경유)
+features/conversation ←→ features/goal: In-process (ACL 어댑터 경유)
   이유: 같은 브라우저 탭, chat이 goal 타입을 ACL에서 변환
 
 features/goal ←→ engine: In-process (GoalWorkspaceReader 포트 경유)
@@ -246,10 +246,10 @@ features/goal ←→ engine: In-process (GoalWorkspaceReader 포트 경유)
 
 ---
 
-### features/agent 캡슐화
+### features/agent-runtime 캡슐화
 
 ```
-         features/agent 모듈 경계
+         features/agent-runtime 모듈 경계
 ┌────────────────────────────────────────────────────────────────────┐
 │                                                                    │
 │  인바운드 어댑터        인바운드 포트    Application Core           │
@@ -318,10 +318,10 @@ Worker Thread 내부에서도 같은 헥사고날 구조를 유지한다.
 
 ---
 
-### features/chat 캡슐화
+### features/conversation 캡슐화
 
 ```
-         features/chat 모듈 경계
+         features/conversation 모듈 경계
 ┌────────────────────────────────────────────────────────────────────┐
 │                                                                    │
 │  인바운드 어댑터         인바운드 포트   Application Core           │
@@ -374,12 +374,12 @@ Worker Thread 내부에서도 같은 헥사고날 구조를 유지한다.
 ### 의존 방향과 허용 경계
 
 ```
-features/agent
+features/agent-runtime
   런타임 A: 브라우저 (설정 UI)
   런타임 B: Worker Thread (품질 루프)
   ↓ (WorkflowDeclaration → compiled runtime 제공)
 
-features/chat
+features/conversation
   InstructionProcessor: agent.engine.ts의 compiled runtime 사용
   WorkflowRegistry: goal.index.ts의 GoalWorkflowExecution → ACL 변환
   AdjustmentResolver: engine ShareSession 기록
@@ -408,12 +408,12 @@ engine
 ### 모듈별 공개 진입점
 
 ```
-features/agent/
+features/agent-runtime/
   index.ts    ← 도메인 타입 + use case 팩토리 (SDK 미노출)
   engine.ts   ← Composition Root + createOpenAIWorkflowEngine() (SDK 포함)
   worker.ts   ← Worker Thread 진입점 + MessageChannel 핸들러
 
-features/chat/
+features/conversation/
   index.ts    ← 도메인 타입 + use case 팩토리 (SDK 미노출)
   engine.ts   ← engine adapter 공개 (createEngineChatProjection)
   openai.ts   ← Composition Root + createOpenAIInstructionProcessor()
@@ -434,14 +434,14 @@ Mission이 배포되고 AI 실행이 일어나 Goal이 완료되기까지의 전
   features/mission → engine AST (Mission → Goal → Workflow 노드 생성)
 
 [2] 에이전트·워크플로우 선언 (배포 전/후 독립적)
-  features/agent (런타임 A)
+  features/agent-runtime (런타임 A)
     DeclareWorkflow → WorkflowDeclaration → artifactsFor() → workflowScript
     DefineAgent     → AgentDefinition
   engine.ts: createOpenAIWorkflowEngine(declarations, agents, context)
     → compiled SDK runner (AgentDefinition → SDK Agent, WorkflowDeclaration → handoff)
 
 [3] 채팅 채널 개설 + 지시 수신
-  features/chat
+  features/conversation
     OpenChatSession → Channel (concurrent 모드)
     ReceiveInstruction:
       WorkflowRegistry.findDefinition(workflowRef) ← goal ACL 어댑터
@@ -449,7 +449,7 @@ Mission이 배포되고 AI 실행이 일어나 Goal이 완료되기까지의 전
     → InstructionAccepted | InstructionForked
 
 [4] AI 실행 (multi-agent)
-  features/chat
+  features/conversation
     InstructionProcessor.conductPlan()
       → compiled SDK runner (agent 모듈 제공) 실행
       → WorkflowStreamEvent 스트리밍:
@@ -457,7 +457,7 @@ Mission이 배포되고 AI 실행이 일어나 Goal이 완료되기까지의 전
           approval_required → AdjustmentRequest 생성 필요
           workflow_completed → Exchange 완결
 
-  features/agent (런타임 B, Worker Thread — 동시 진행)
+  features/agent-runtime (런타임 B, Worker Thread — 동시 진행)
     WorkflowObservation 수집 (SDK TracingProcessor)
     → Worker: { kind: 'record_observation', declarationId, observation }
     RecordWorkflowObservation → WorkflowQualityProfile 갱신
@@ -465,11 +465,11 @@ Mission이 배포되고 AI 실행이 일어나 Goal이 완료되기까지의 전
 
 [5] 조정 요청 (human-in-the-loop)
   engine/prompt → AdjustmentRequest 생성 → engine AST 기록
-  features/chat
+  features/conversation
     AdjustmentSurface 투영 → ExecutionEvent { coordination_requested }
     coordinationCardPosted → coordination-card 채널 삽입
   사용자 응답 →
-  features/chat
+  features/conversation
     SubmitAdjustment → AdjustmentResolver → engine ShareSession 기록
     ExecutionEvent { step_resumed } → 실행 재개
 
@@ -483,7 +483,7 @@ Mission이 배포되고 AI 실행이 일어나 Goal이 완료되기까지의 전
     → GoalWorkspace { status, progress, executionHistory, pendingDecisions }
 
 [7] 품질 진단 + 개선 순환 (Worker Thread)
-  features/agent (런타임 B)
+  features/agent-runtime (런타임 B)
     ComputeQualityHeatmap: assessQuality() → QualitySignal[]
     HarnessSignalGateway: GOAL 게이트 신호 (goal.waiting_feedback_count 등)
     ProposeImprovement → ImprovementProposal
@@ -501,12 +501,12 @@ Mission이 배포되고 AI 실행이 일어나 Goal이 완료되기까지의 전
 ### 연결 지점 지도
 
 ```
-features/agent ─────────────────────────────────────────────────────┐
+features/agent-runtime ─────────────────────────────────────────────────────┐
   WorkflowDeclaration (workflowScript)                               │
   AgentDefinition (instructions, skills, mcps)                       │
          │ [A] compiled runtime 제공                                 │
          ↓                                                           │
-features/chat                                                        │
+features/conversation                                                        │
   WorkflowRegistry ──── [B] goal ACL 어댑터                         │
   InstructionProcessor                                               │
   AdjustmentResolver ── [C] engine ShareSession 기록                 │
@@ -516,7 +516,7 @@ features/chat                                                        │
 features/goal                                                        │
   GoalWorkspaceReader ── [D] engine PreparedDocumentGraph 읽기       │
                                                                      │
-features/agent ←─── [F] HarnessSignalGateway (GOAL 게이트 읽기) ───┘
+features/agent-runtime ←─── [F] HarnessSignalGateway (GOAL 게이트 읽기) ───┘
 ```
 
 ### 연결 지점별 계약
@@ -577,7 +577,7 @@ import 경로: goal/index.ts (GoalWorkflowExecution 타입)
 
 ```
 agent 아웃바운드 포트: HarnessSignalGateway.fetchSignals({ modules, metricIds, since })
-현재 상태: 포트 정의됨, 구현체 없음 (services/tracker 연동 필요)
+현재 상태: 포트 정의됨, 구현체 없음 (services/provenance 연동 필요)
 ```
 
 ---
@@ -780,7 +780,7 @@ R4: 프로토타입 단계에서 추가 인프라 없이 동작해야 한다
 | SQLite (WASM) | 브라우저 유지 | 제한 없음 | 높음 | 완전한 SQL | 번들러 |
 | 서버 DB (Prisma/TypeORM) | 영구 | 제한 없음 | 높음 | 완전한 SQL | Node.js 서버 |
 
-**features/agent 모듈**
+**features/agent-runtime 모듈**
 
 ```
 데이터                       성격           쓰기 빈도   읽기 빈도   현재 선택      전환 조건
@@ -795,7 +795,7 @@ HarnessQualityDashboard      집계 뷰(자동)  중간        낮음        In-
   번들러 도입 후 관찰을 세션 간 유지해야 한다면 IndexedDB로 전환
 ```
 
-**features/chat 모듈**
+**features/conversation 모듈**
 
 ```
 데이터         성격               쓰기 빈도   읽기 빈도   현재 선택      전환 조건
@@ -839,7 +839,7 @@ engine AST (PreparedDocumentGraph) + InMemoryShareSessionStore에서 읽기만 �
       → engine ShareSession 기록 API 연결
 
   (4) HarnessSignalGateway 구현
-      → services/tracker 파이프라인 연결
+      → services/provenance 파이프라인 연결
 
 [설계만 됨, 구현 없음]
   (5) WorkflowRegistry ACL 어댑터 구현
@@ -898,18 +898,18 @@ resources/skills/project/architecture/  # 이 문서 포함
 
 ```bash
 # 모듈 간 금지 의존
-grep -rn "from.*features/chat\|from.*features/agent" features/goal/domain features/goal/application
-grep -rn "from.*features/goal\|from.*features/chat" features/agent/domain features/agent/application
-grep -rn "from.*features/goal\|from.*features/agent" features/chat/domain features/chat/application
+grep -rn "from.*features/conversation\|from.*features/agent-runtime" features/goal/domain features/goal/application
+grep -rn "from.*features/goal\|from.*features/conversation" features/agent-runtime/domain features/agent-runtime/application
+grep -rn "from.*features/goal\|from.*features/agent-runtime" features/conversation/domain features/conversation/application
 
 # ACL 어댑터 위치 확인 (chat → goal 참조는 adapters/outbound/goal/에서만)
-grep -rn "from.*features/goal" features/chat --include="*.ts" | grep -v "adapters/outbound/goal"
+grep -rn "from.*features/goal" features/conversation --include="*.ts" | grep -v "adapters/outbound/goal"
 
 # Composition Root 격리 (engine.ts 외부에서 adapter 직접 생성 금지)
 grep -rn "createEngine\|createOpenAI\|createInMemory" features/*/domain features/*/application --include="*.ts"
 
 # Worker Thread 경계 (worker.ts 외부에서 Worker 직접 생성 금지)
-grep -rn "new Worker" features/agent --include="*.ts" | grep -v "engine.ts\|worker.ts"
+grep -rn "new Worker" features/agent-runtime --include="*.ts" | grep -v "engine.ts\|worker.ts"
 ```
 
 ### 미결 결정 목록

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { createGenerateWorkflowPlanUseCase } from '@collab/feature-agent';
-import type { GoalSummaryItem, AgentEntryItem, PersonalOverrideItem, HarnessContextItem } from '@collab/feature-agent';
+import { createGenerateWorkflowPlanUseCase } from '@collab/feature-agent-runtime';
+import type { GoalSummaryItem, AgentEntryItem, PersonalOverrideItem, HarnessContextItem } from '@collab/feature-agent-runtime';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import { useTeamAgentSettings, usePersonalAgentSettings } from '@/application/queries/use-agent-settings';
@@ -113,7 +113,7 @@ export function useWorkflowContext() {
 // ── Builders ──────────────────────────────────────────────────────────────────
 
 function buildGoalSummaries(
-  goals: import('@collab/service-workspace').WorkspaceGoalSnapshotDto[],
+  goals: import('@collab/workspace-contracts').WorkspaceGoalSnapshotDto[],
 ): GoalSummaryItem[] {
   return [...goals].sort((a, b) => a.order - b.order).map(g => ({
     goalId:              g.id,

@@ -11,11 +11,11 @@ Phase 2 Hydrator 강화의 남은 두 가지:
 
 ## 현재 상태 (근거)
 
-- Hydrator: `features/agent/adapters/outbound/model-execution/node-workspace-context-hydrator.ts`
+- Hydrator: `features/agent-runtime/adapters/outbound/model-execution/node-workspace-context-hydrator.ts`
   - `seen` set으로 **한 hydrate() 콜 내** 중복만 방지(요청 간 캐시 없음).
-- `@document` body: `apps/services/chat/ai/workspace-document-client.ts` — `lines`만 사용.
+- `@document` body: `apps/services/chat-gateway/ai/workspace-document-client.ts` — `lines`만 사용.
   - workspace 엔드포인트 `dashboard-overview`의 `activeDocument.blocks`는 미사용.
-  - 정의: `apps/services/workspace/store/workspace-projection.ts:311` 부근(activeDocument).
+  - 정의: `apps/services/workspace-api/store/workspace-projection.ts:311` 부근(activeDocument).
 - 설계: `resources/plan/context-engineering-hydrator.md` §6(연기 항목).
 
 ## 진행 방법
@@ -38,9 +38,9 @@ Phase 2 Hydrator 강화의 남은 두 가지:
 
 ## 참조 파일
 
-- Hydrator: `features/agent/adapters/outbound/model-execution/node-workspace-context-hydrator.ts`
-- 문서 클라이언트: `apps/services/chat/ai/workspace-document-client.ts`
-- workspace 투영: `apps/services/workspace/store/workspace-projection.ts` (activeDocument/blocks 구조)
+- Hydrator: `features/agent-runtime/adapters/outbound/model-execution/node-workspace-context-hydrator.ts`
+- 문서 클라이언트: `apps/services/chat-gateway/ai/workspace-document-client.ts`
+- workspace 투영: `apps/services/workspace-api/store/workspace-projection.ts` (activeDocument/blocks 구조)
 - 설계: `resources/plan/context-engineering-hydrator.md`
 
 ## 완료 기준

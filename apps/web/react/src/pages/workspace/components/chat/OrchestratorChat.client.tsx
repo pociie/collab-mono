@@ -9,7 +9,7 @@ import { RuntimeTraceItem } from './RuntimeTraceItem';
 import { AiModelSelector } from './AiModelSelector';
 import type { AiModelSelection } from './AiModelSelector';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
-import { defaultModelProviders } from '@collab/service-team';
+import { defaultModelProviders } from '@collab/team-contracts';
 import type {
   StepContextDto,
   ChatHistoryMessageDto,

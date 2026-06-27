@@ -1,0 +1,1 @@
+import{n as e}from"./react.js";import{n as t,t as n}from"./index.js";var r=e();function i({prefs:e,setPref:i}){return(0,r.jsx)(`main`,{className:t.page,children:(0,r.jsx)(n,{prefs:e,onPrefChange:i})})}export{n as PresetSettingsBoard,i as default};

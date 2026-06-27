@@ -11,7 +11,7 @@
 import {
   parseTeamNavigation,
   type TeamNavigationDto,
-} from '@collab/service-team';
+} from '@collab/team-contracts';
 import { defineResource } from './refreshable-resource.js';
 
 export interface TeamNavigationScope {

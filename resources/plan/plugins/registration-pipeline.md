@@ -163,7 +163,7 @@ import type { DocumentViewerPlugin } from '@collab/plugin-sdk';
 ### 현재 내부 플러그인 등록 방식 (참고)
 
 ```typescript
-// apps/services/workspace/rsc/index.tsx (Collab 내부)
+// apps/services/workspace-api/rsc/index.tsx (Collab 내부)
 
 import { documentViewerPlugin } from '@collab/plugin-document-viewer';
 import { documentEditorPlugin } from '@collab/plugin-document-editor';
@@ -182,7 +182,7 @@ const registry: DocumentViewerPluginRegistry = {
 ### 외부 플러그인 동적 주입 (설계)
 
 ```typescript
-// apps/services/workspace/rsc/plugin-loader.ts (Phase 4 설계)
+// apps/services/workspace-api/rsc/plugin-loader.ts (Phase 4 설계)
 
 import type { DocumentViewerPluginRegistry } from '@collab/plugin-sdk';
 import { loadPluginCatalog } from '@collab/plugin-pipeline';
@@ -296,7 +296,7 @@ cd /path/to/Collab
 npm link @collab-plugins/my-plugin
 
 # 3. 내부 플러그인처럼 레지스트리에 수동 등록
-# apps/services/workspace/rsc/index.tsx 에 임시로 추가
+# apps/services/workspace-api/rsc/index.tsx 에 임시로 추가
 ```
 
 또는 `plugins/` 디렉토리에 직접 추가하여 내부 플러그인처럼 테스트할 수 있습니다.

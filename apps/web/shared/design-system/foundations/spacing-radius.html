@@ -1,0 +1,40 @@
+<!-- @dsCard group="Foundations" name="Spacing & Radius" subtitle="4px grid · radius scale" width="640" height="420" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <style>
+    body { padding: 24px; background: var(--bg); }
+    h4 { margin: 0 0 12px; font-size: var(--text-overline); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--fg-subtle); }
+    section { margin-bottom: 24px; }
+    .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: var(--text-caption); color: var(--fg-muted); }
+    .bar .swatch { height: 14px; background: var(--primary); border-radius: 2px; }
+    .tag { width: 96px; font-family: var(--font-mono); font-size: var(--text-overline); color: var(--fg-subtle); }
+    .radii { display: flex; gap: 16px; }
+    .radii .box { width: 72px; height: 72px; background: var(--primary-soft); border: 1px solid var(--border); display: grid; place-items: end center; padding-bottom: 6px; font-family: var(--font-mono); font-size: var(--text-overline); color: var(--primary-soft-fg); }
+  </style>
+</head>
+<body>
+  <section>
+    <h4>Spacing scale (4px grid)</h4>
+    <div class="bar"><span class="tag">--space-2</span><div class="swatch" style="width:4px"></div><span>4px</span></div>
+    <div class="bar"><span class="tag">--space-3</span><div class="swatch" style="width:8px"></div><span>8px</span></div>
+    <div class="bar"><span class="tag">--space-4</span><div class="swatch" style="width:12px"></div><span>12px</span></div>
+    <div class="bar"><span class="tag">--space-5</span><div class="swatch" style="width:16px"></div><span>16px</span></div>
+    <div class="bar"><span class="tag">--space-7</span><div class="swatch" style="width:24px"></div><span>24px</span></div>
+    <div class="bar"><span class="tag">--space-8</span><div class="swatch" style="width:32px"></div><span>32px</span></div>
+    <div class="bar"><span class="tag">--space-9</span><div class="swatch" style="width:40px"></div><span>40px</span></div>
+  </section>
+  <section>
+    <h4>Radius</h4>
+    <div class="radii">
+      <div class="box" style="border-radius:var(--radius-sm)">sm 6</div>
+      <div class="box" style="border-radius:var(--radius-md)">md 10</div>
+      <div class="box" style="border-radius:var(--radius-lg)">lg 14</div>
+      <div class="box" style="border-radius:var(--radius-pill)">pill</div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "@collab/live-design-sync",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Builds the real apps/web/react app (live backend) as a static, interactive preview for the claude.ai/design workspace.",
+  "scripts": {
+    "check:routes": "node check-routes.mjs",
+    "build": "npm run check:routes && vite build",
+    "build:preview": "npm run build",
+    "sync": "node build-and-sync.mjs",
+    "comment-sink": "node comment-sink.mjs",
+    "comments": "node list-comments.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.0.2",
+    "@vitejs/plugin-rsc": "^0.5.27",
+    "typescript": "^5.6.2",
+    "vite": "8.0.16"
+  }
+}

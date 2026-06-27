@@ -9,7 +9,7 @@
 import {
   parseProjectWorkspaceSnapshot,
   type ProjectWorkspaceSnapshotDto,
-} from '@collab/service-workspace';
+} from '@collab/workspace-contracts';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
 import { defineResource } from './refreshable-resource.js';
 

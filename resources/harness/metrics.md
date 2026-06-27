@@ -66,7 +66,7 @@ Workspace materialization 실패 (Goal 수 불일치)	requireVertex 실패 시	C
 Goal 완료까지 평균 step 실행 횟수	StepSnapshot count per Goal	Harness Behavior
 왜 이 데이터인가: waiting_feedback이 많은 Goal은 Agent가 스스로 결정을 내리지 못하고 있는 신호입니다. guideline.md의 "recovery success" 지표에 해당하며, feedback 해결 소요 시간은 사람과 Agent 사이의 협력 효율을 측정합니다. Workspace materialization 실패는 Graph hierarchy와 AST 선언이 어긋났다는 신호이므로 즉각적인 Correctness 경고입니다.
 
-WORKFLOW (features/agent-workflow → engine/prompt → services/report)
+WORKFLOW (features/agent-runtime-workflow → engine/prompt → services/reporting)
 역할: Agent workflow 실행, prompt 실행, AdjustmentRequest materialization, evidence 생성
 
 이 모듈은 Agent 행동 품질의 직접 측정 지점입니다. guideline.md의 "도구 사용 품질", "실행 경로", "안전성" 지표가 여기 집중됩니다.
@@ -93,7 +93,7 @@ evidence에 beforeRef / afterRef 없는 비율	Evidence 필드 null 체크	Safet
 interaction alias 정규화 실패 (alias → canonical 변환 실패)	InteractionNormalizerRegistry	Correctness
 왜 이 데이터인가: needs_review는 AI가 파싱 불가능한 응답을 반환한 것으로, Prompt adapter의 alias 정규화 커버리지나 프롬프트 자체의 문제를 의미합니다. step당 promptRunIds 수가 많으면 Agent가 같은 step을 반복 실행하고 있다는 신호(guideline.md의 "retry count"와 동일)입니다. beforeRef/afterRef 누락은 Tracker의 비교 기능 자체를 무력화하므로 Safety 게이트에 해당합니다.
 
-통합 관점: services/report와 services/tracker를 활용한 품질 루프
+통합 관점: services/reporting와 services/provenance를 활용한 품질 루프
 현재 Report의 append-only 이벤트 저장과 TraceGraph는 품질 지표를 소급해서 계산할 수 있는 구조를 이미 갖추고 있습니다. 추가 작업 없이 다음 처리 흐름을 만들 수 있습니다.
 
 
@@ -206,7 +206,7 @@ GOAL은 **실행 상태와 블로킹 조건의 가시성 게이트**다. `goal-w
 
 ---
 
-### WORKFLOW (`features/agent-workflow` → `engine/prompt` → `services/report`)
+### WORKFLOW (`features/agent-runtime-workflow` → `engine/prompt` → `services/reporting`)
 
 역할: Agent workflow 실행, prompt 실행, AdjustmentRequest materialization, evidence 생성.
 WORKFLOW는 **Agent 행동 품질의 직접 측정 지점**이다. guideline.md의 "도구 사용 품질", "실행 경로", "안전성" 지표가 여기 집중된다.
@@ -531,12 +531,12 @@ WORKFLOW
     -> PromptRun provenance
           |
           v
-services/report
+services/reporting
   createReportSeed()  → Harness 스냅샷
   buildTraceGraph()   → TraceGraph 링크 집계
           |
           v
-services/tracker
+services/provenance
   aggregateQualityMetrics()
     -> QualityCard (guideline.md JSON 형식)
     -> 각 feature UI 지표 공급

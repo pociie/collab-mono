@@ -28,7 +28,7 @@ hydrateContextRefs  →  compactContextRefs(refs)  →  { refs(축약본), compa
 
 ## 3. 분담
 
-- `features/agent/application/context-budget.ts`: `planBudgetCompaction(items, budget)` — 순수 예산 수학(테스트 대상).
+- `features/agent-runtime/application/context-budget.ts`: `planBudgetCompaction(items, budget)` — 순수 예산 수학(테스트 대상).
   입력 `{ id, kind, chars }[]`, 출력 `{ keepCharsById, compactedKinds }`. 비례 배분 + 최소 보장.
 - `chat.gateway.ts`: `compactContextRefs(refs)` — plan을 받아 ref별 1차 content 필드를 keepChars로 truncate + 마커.
   kind→1차 필드: file.content / dir.tree / chat.content / orch.finalAnswer|userInstruction / sub.outputContent|instruction / mission.body|excerpt.
@@ -40,11 +40,11 @@ hydrateContextRefs  →  compactContextRefs(refs)  →  { refs(축약본), compa
 
 ## 5. 작업 체크리스트
 
-- [x] `planBudgetCompaction` (features/agent) + export — 비례 배분 + 최소 보장(MIN_KEEP_CHARS 400)
+- [x] `planBudgetCompaction` (features/agent-runtime) + export — 비례 배분 + 최소 보장(MIN_KEEP_CHARS 400)
 - [x] standalone 스모크: 80k 파일 3개 → 40k 예산 비례 축약(15k/15k/10k), under-budget 유지
 - [x] gateway `compactContextRefs`/`applyCompaction` + `refPrimaryContentLength` 공유 + handler 배선(hydrate 직후, trace emit)
 - [x] `context_compaction` trace type(계약+gateway) + 패널 '컨텍스트 축약' 라벨(기존 RuntimeTraceItem 재사용)
-- [x] features/agent 빌드 / chat 빌드 / React 0 에러
+- [x] features/agent-runtime 빌드 / chat 빌드 / React 0 에러
 
 ## 6. 완료 기준 (§11)
 

@@ -1,0 +1,35 @@
+<!-- @dsCard group="Foundations" name="Typography" subtitle="Type scale · weights · roles" width="640" height="520" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <style>
+    body { padding: 24px; background: var(--bg); }
+    .row { display: flex; align-items: baseline; gap: 14px; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+    .tag { width: 130px; flex-shrink: 0; font-family: var(--font-mono); font-size: var(--text-overline); color: var(--fg-subtle); }
+    .sample { color: var(--fg-strong); }
+  </style>
+</head>
+<body>
+  <div class="row"><div class="tag">--text-display</div><div class="sample" style="font-size:var(--text-display);font-weight:var(--fw-bold)">오케스트레이션</div></div>
+  <div class="row"><div class="tag">--text-title</div><div class="sample" style="font-size:var(--text-title);font-weight:var(--fw-semibold)">Mission Workspace</div></div>
+  <div class="row"><div class="tag">--text-title-md</div><div class="sample" style="font-size:var(--text-title-md);font-weight:var(--fw-semibold)">Team Collaboration</div></div>
+  <div class="row"><div class="tag">--text-title-sm</div><div class="sample" style="font-size:var(--text-title-sm);font-weight:var(--fw-medium)">Section heading</div></div>
+  <div class="row"><div class="tag">--text-body</div><div class="sample" style="font-size:var(--text-body)">에이전트가 미션을 분해하고 실행합니다. The quick brown fox.</div></div>
+  <div class="row"><div class="tag">--text-body-sm</div><div class="sample" style="font-size:var(--text-body-sm);color:var(--fg-muted)">보조 본문 텍스트 — secondary body copy.</div></div>
+  <div class="row"><div class="tag">--text-caption</div><div class="sample" style="font-size:var(--text-caption);color:var(--fg-muted)">Caption / helper text</div></div>
+  <div class="row"><div class="tag">--text-overline</div><div class="sample" style="font-size:var(--text-overline);text-transform:uppercase;letter-spacing:var(--tracking-label);color:var(--fg-subtle)">Overline label</div></div>
+  <div class="row"><div class="tag">--font-mono</div><div class="sample" style="font-family:var(--font-mono);font-size:var(--text-body-sm)">const agent = spawn(profile);</div></div>
+  <div class="row" style="border:none;padding-top:14px">
+    <div class="tag">weights</div>
+    <div class="sample" style="display:flex;gap:18px;font-size:var(--text-body)">
+      <span style="font-weight:var(--fw-regular)">Regular 400</span>
+      <span style="font-weight:var(--fw-medium)">Medium 500</span>
+      <span style="font-weight:var(--fw-semibold)">Semibold 600</span>
+      <span style="font-weight:var(--fw-bold)">Bold 700</span>
+    </div>
+  </div>
+</body>
+</html>

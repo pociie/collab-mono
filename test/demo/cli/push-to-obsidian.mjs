@@ -100,5 +100,5 @@ for (const file of files) {
 }
 
 console.log(`\n✨  완료! 서비스 시작 방법:\n`);
-console.log(`  STORAGE_ADAPTER=obsidian VAULT_PATH=${VAULT_PATH} node apps/services/team/dist/main.js`);
-console.log(`  STORAGE_ADAPTER=obsidian VAULT_PATH=${VAULT_PATH} node apps/services/workspace/dist/main.js\n`);
+console.log(`  STORAGE_ADAPTER=obsidian VAULT_PATH=${VAULT_PATH} node apps/services/team-api/dist/main.js`);
+console.log(`  STORAGE_ADAPTER=obsidian VAULT_PATH=${VAULT_PATH} node apps/services/workspace-api/dist/main.js\n`);

@@ -1,0 +1,48 @@
+<!-- @dsCard group="Components" name="MissionCard" subtitle="status dot · meta badges · status" width="420" height="240" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <!-- snapshot of react/src/pages/dashboard/components/workspace/mission-card.module.css -->
+  <style>
+    body { padding: 20px; background: var(--bg); display: flex; flex-direction: column; gap: 12px; }
+    .root { padding: 10px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-elev-2); display: grid; grid-template-columns: 8px 1fr auto; gap: 0 10px; align-items: start; box-shadow: var(--urgent-shadow, inset 3px 0 0 transparent); }
+    .statusDot { width: 8px; height: 8px; border-radius: 50%; background: var(--mission-tone, var(--fg-subtle)); margin-top: 4px; flex-shrink: 0; }
+    .body { min-width: 0; }
+    .title { font-size: 13px; font-weight: 500; line-height: 1.4; }
+    .meta { display: flex; gap: 6px; margin-top: 4px; align-items: center; flex-wrap: wrap; }
+    .metaBadge { font-size: 10.5px; color: var(--fg-subtle); }
+    .metaBadge[data-variant="warn"] { color: var(--warn); font-weight: 600; }
+    .metaBadge[data-variant="muted"] { color: var(--fg-muted); }
+    .statusBadge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; color: var(--mission-tone, var(--fg-subtle)); flex-shrink: 0; margin-top: 2px; }
+    .statusBadgeDot { width: 6px; height: 6px; border-radius: 50%; background: var(--mission-tone, var(--fg-subtle)); }
+  </style>
+</head>
+<body>
+  <div class="root" style="--mission-tone:var(--info);--urgent-shadow:inset 3px 0 0 var(--warn)">
+    <div class="statusDot"></div>
+    <div class="body">
+      <div class="title">리프레시 토큰 회전 로직 검증</div>
+      <div class="meta">
+        <span class="metaBadge" data-variant="warn">D-2</span>
+        <span class="metaBadge">·</span>
+        <span class="metaBadge" data-variant="muted">QA Agent</span>
+      </div>
+    </div>
+    <div class="statusBadge"><span class="statusBadgeDot"></span>리뷰</div>
+  </div>
+
+  <div class="root" style="--mission-tone:var(--success)">
+    <div class="statusDot"></div>
+    <div class="body">
+      <div class="title">로그인 폼 접근성 점검</div>
+      <div class="meta">
+        <span class="metaBadge" data-variant="muted">Design Agent</span>
+      </div>
+    </div>
+    <div class="statusBadge"><span class="statusBadgeDot"></span>완료</div>
+  </div>
+</body>
+</html>

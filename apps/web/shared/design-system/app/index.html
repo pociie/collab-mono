@@ -1,0 +1,29 @@
+<!-- @dsCard group="App" name="Live app" subtitle="real apps/web/react build · live backend (localhost)" width="1400" height="900" -->
+<!doctype html>
+<html lang="ko" data-theme="dark" data-color-theme="midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collab.AI — live preview</title>
+    <script>
+      try {
+        var p = JSON.parse(localStorage.getItem('collab:prefs') || '{}');
+        if (p.theme) document.documentElement.dataset.theme = p.theme;
+        if (p.colorTheme) document.documentElement.dataset.colorTheme = p.colorTheme;
+      } catch (e) {}
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <script type="module" crossorigin src="./assets/index.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/react.js">
+    <link rel="modulepreload" crossorigin href="./assets/refreshable-resource.js">
+    <link rel="modulepreload" crossorigin href="./assets/useProjectWorkspaceStore.js">
+    <link rel="modulepreload" crossorigin href="./assets/useQuery.js">
+    <link rel="stylesheet" crossorigin href="./assets/index.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -21,9 +21,9 @@ import type {
   WorkspaceDocumentSnapshotDto,
   WorkspaceMissionSnapshotDto,
   WorkspaceSyncDiagnosticDto,
-} from '@collab/service-workspace';
-import type { PersonalSettingsDto } from '@collab/service-team';
-import type { GoalStatusDto } from '@collab/service-workspace';
+} from '@collab/workspace-contracts';
+import type { PersonalSettingsDto } from '@collab/team-contracts';
+import type { GoalStatusDto } from '@collab/workspace-contracts';
 
 // ── Sync state ────────────────────────────────────────────────────────────────
 

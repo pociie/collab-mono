@@ -18,11 +18,11 @@
 infrastructure
   ✅ EventBus (Dapr pubsub) — chat ↔ workspace 이벤트 동기화
   ✅ feature-workspace 단일 헥사고날 모듈 (@collab/feature-workspace)
-  ✅ apps/services/workspace — NestJS REST (port 3002)
-  ✅ apps/services/team — NestJS REST (team YAML 읽기/개인 설정 YAML 저장)
+  ✅ apps/services/workspace-api — NestJS REST (port 3002)
+  ✅ apps/services/team-api — NestJS REST (team YAML 읽기/개인 설정 YAML 저장)
   ✅ Mission/Goal DTO 계약 정의 (WorkspaceDataMissionDto, WorkspaceDataGoalDto)
 
-features/agent 도메인 (이미 구현됨, 수정 없음)
+features/agent-runtime 도메인 (이미 구현됨, 수정 없음)
   ✅ AgentDefinition (tier: 'team'|'personal', role, scope[], instructions, skills, mcps)
   ✅ WorkflowDeclaration (fromAgentId, toAgentId, spec, policy, handoff, artifacts)
   ✅ ExecutionPolicy (maxSessionWait, maxCoordination)
@@ -34,7 +34,7 @@ features/agent 도메인 (이미 구현됨, 수정 없음)
   ✅ BUILT_IN_WORK_AREAS (plan|design|front|back|data|devops|review|doc)
   ✅ 14개 use-case (declare-workflow, define-agent, apply-improvement, execute-workflow 등)
 
-features/chat 도메인 (이미 구현됨, 수정 없음)
+features/conversation 도메인 (이미 구현됨, 수정 없음)
   ✅ Channel (mode: realtime|comment|sequential|concurrent)
   ✅ WorkflowDefinition (steps: WorkflowStep[], agentKind, instructions, dependsOn)
   ✅ PlanExecution (lifecycle: proposed→confirmed→conducting→concluded)
@@ -59,7 +59,7 @@ preset 페이지 (이미 구현됨, 서버 연동만 필요)
   ✅ preset-store.ts — teamAgents, personalAgents, harnessFlows, modelAuth (메모리 전용)
   ✅ HarnessFlow.markdown — .md 형식 워크플로 표현 생성 (makeMarkdown 함수)
   ✅ HarnessFlow.limits — maxSessionWait, maxCoordination, triggerLimit, contextLimit
-  ✅ BUILT_IN_WORK_AREAS — features/agent 도메인과 동일 정의
+  ✅ BUILT_IN_WORK_AREAS — features/agent-runtime 도메인과 동일 정의
 
 data
   ✅ 팀 설정: Obsidian vault collab/settings/{teams,users,memberships,projects,work-areas}.collab.yaml
@@ -76,9 +76,9 @@ agent settings 영속화
   ❌ 팀 에이전트 정책 (allowModelOverride, allowInstructionAppend) 미저장
   ❌ 개인 에이전트 오버라이드 미저장
 
-workflow 생성 (features/agent use-case)
-  ❌ GenerateWorkflowPlan use-case 미구현 — features/agent에 없음
-  ❌ WorkflowAIClient 아웃바운드 포트 미구현 — features/agent/application/ports/outbound/에 없음
+workflow 생성 (features/agent-runtime use-case)
+  ❌ GenerateWorkflowPlan use-case 미구현 — features/agent-runtime에 없음
+  ❌ WorkflowAIClient 아웃바운드 포트 미구현 — features/agent-runtime/application/ports/outbound/에 없음
   ❌ WorkflowPlannerPrompt 미구현 — 설정 전체 → structured LLM output 경로 없음
 
 AI 클라이언트 계층 (apps/web/react)
@@ -88,7 +88,7 @@ AI 클라이언트 계층 (apps/web/react)
 workflow 병합/검증 (apps/web/react)
   ❌ WorkflowMerger (WorkflowPlan + settings → MergedWorkflowStep[]) 미구현
   ❌ WorkflowValidator (DAG + scope + HarnessMetrics) 미구현
-  ❌ MissionWorkflowRegistry 어댑터 미구현 (features/chat WorkflowRegistry 포트 구현)
+  ❌ MissionWorkflowRegistry 어댑터 미구현 (features/conversation WorkflowRegistry 포트 구현)
   ❌ to-workflow-definition.ts 미구현 (MergedWorkflowStep → WorkflowDefinition)
 
 React 상태 관리
@@ -113,18 +113,18 @@ workspace live 연결
 ### 핵심 원칙
 
 ```
-features/agent          WorkflowPlan 생성 책임 소유 (GenerateWorkflowPlan use-case)
+features/agent-runtime          WorkflowPlan 생성 책임 소유 (GenerateWorkflowPlan use-case)
                         WorkflowAIClient 아웃바운드 포트 정의
                         AgentDefinition / WorkflowDeclaration 관리
 
-features/chat           실행 채널 + 지시 처리 책임 소유
+features/conversation           실행 채널 + 지시 처리 책임 소유
                         WorkflowRegistry 포트 정의 (findDefinition만 알고 있음)
                         MergedWorkflowStep / WorkflowPlan을 절대 알지 못함
 
-apps/web/react          features/agent + features/chat를 조합하는 컴포지션 루트
+apps/web/react          features/agent-runtime + features/conversation를 조합하는 컴포지션 루트
   lib/ai/               WorkflowAIClient 포트 구현 (Anthropic/OpenAI/Ollama)
   application/workflows/ WorkflowMerger, WorkflowValidator
-                         MissionWorkflowRegistry (features/chat 포트 구현, 웹 앱 레이어)
+                         MissionWorkflowRegistry (features/conversation 포트 구현, 웹 앱 레이어)
                          to-workflow-definition.ts (MergedWorkflowStep → WorkflowDefinition 변환)
   stores/               useWorkflowStore (React 클라이언트 상태)
   pages/preset/         기존 UI 유지, 서버 동기화 추가
@@ -133,7 +133,7 @@ apps/web/react          features/agent + features/chat를 조합하는 컴포지
 ### 계층별 파일 배치
 
 ```
-features/agent/
+features/agent-runtime/
   application/
     use-cases/
       generate-workflow-plan-use-case.ts  ← 신규: WorkflowPlan 생성 (C-1)
@@ -143,7 +143,7 @@ features/agent/
       workflow-ai-client.ts               ← 신규: WorkflowAIClient 포트 (C-1)
       workflow-ai-client-schema.ts        ← 신규: WorkflowPlan JSON Schema (LLM 구조화 출력)
 
-apps/services/team/                       ← NestJS REST (port 3001)
+apps/services/team-api/                       ← NestJS REST (port 3001)
   store/
     team-obsidian.adapter.ts              ← 수정: agents.collab.yaml 읽기/쓰기 추가
     personal-settings.service.ts          ← 수정: workflowOverrides 추가
@@ -185,23 +185,23 @@ apps/web/react/src/
 ### 의존 방향 — 허용 경계
 
 ```
-features/agent/domain, application
+features/agent-runtime/domain, application
   → WorkflowAIClient 포트만 정의 (어댑터 구현 모름)
   ← apps/web/react/lib/ai/ 어댑터가 포트를 구현 (역방향 주입)
 
-features/chat/domain, application
+features/conversation/domain, application
   → WorkflowRegistry 포트만 정의 (MissionWorkflowRegistry 구현 모름)
   ← apps/web/react/application/workflows/mission-workflow-registry.ts 구현
 
 apps/web/react/application/workflows/
-  → features/agent 포트 (GenerateWorkflowPlan 인바운드 포트) 호출
-  → features/chat 포트 (WorkflowRegistry, WorkflowDefinition 타입) 참조
+  → features/agent-runtime 포트 (GenerateWorkflowPlan 인바운드 포트) 호출
+  → features/conversation 포트 (WorkflowRegistry, WorkflowDefinition 타입) 참조
   ← WorkflowAIClient 구현체를 lib/ai/ 에서 주입받음
 
 금지 방향:
-  features/chat/domain or application → MergedWorkflowStep, WorkflowPlan 참조 금지
-  features/agent/domain or application → features/chat 타입 참조 금지
-  features/chat/adapters/outbound/goal/ 기존 ACL 어댑터 수정 금지 (goal 경로 유지)
+  features/conversation/domain or application → MergedWorkflowStep, WorkflowPlan 참조 금지
+  features/agent-runtime/domain or application → features/conversation 타입 참조 금지
+  features/conversation/adapters/outbound/goal/ 기존 ACL 어댑터 수정 금지 (goal 경로 유지)
 ```
 
 ### WorkAreaRole — 정렬 기준
@@ -212,7 +212,7 @@ BUILT_IN_WORK_AREAS.id (WorkAreaRole) — workflow 생성/병합의 기준
 
 SCOPE_META 주의: spec, test, refactor → UI 전용 (agents.collab.yaml 저장 불가)
 
-WorkAreaRole → features/chat AgentKind 매핑 (to-workflow-definition.ts):
+WorkAreaRole → features/conversation AgentKind 매핑 (to-workflow-definition.ts):
   plan         → 'spec'
   design       → 'design'
   front, back  → 'code'
@@ -278,7 +278,7 @@ workflows:
       - 세션 대기 시간 제한: 4시간
 ```
 
-### 3-2. TypeScript 계약 (`services/team/contracts/agent-settings.ts`)
+### 3-2. TypeScript 계약 (`services/team-contracts/contracts/agent-settings.ts`)
 
 ```typescript
 import type { AgentDefinition, WorkflowDeclaration } from '@collab/feature-agent';
@@ -335,7 +335,7 @@ export interface PersonalAgentSettingsDto {
 }
 
 // ── WorkflowAIClient 포트 타입 ────────────────────────────────────────
-// features/agent/application/ports/outbound/workflow-ai-client.ts 에서 정의
+// features/agent-runtime/application/ports/outbound/workflow-ai-client.ts 에서 정의
 // 여기서는 참조용으로만 기술
 
 export interface WorkflowAIClientInput {
@@ -495,11 +495,11 @@ settings:
 
 ## 4. Phase A — 에이전트 설정 서비스 계층
 
-**목표**: `features/agent` 포트를 구현해 팀/개인 에이전트 설정과 WorkflowDeclaration을 Obsidian vault에서 읽고 쓰는 경로 완성
+**목표**: `features/agent-runtime` 포트를 구현해 팀/개인 에이전트 설정과 WorkflowDeclaration을 Obsidian vault에서 읽고 쓰는 경로 완성
 
 ### 수정 파일 목록
 
-**`apps/services/team/store/team-obsidian.adapter.ts`** 수정
+**`apps/services/team-api/store/team-obsidian.adapter.ts`** 수정
 
 기존 5개 YAML에 `agents.collab.yaml` 추가:
 
@@ -533,7 +533,7 @@ async writeAgentSettings(dto: TeamAgentSettingsDto): Promise<void> {
 }
 ```
 
-**`apps/services/team/store/personal-settings.service.ts`** 수정
+**`apps/services/team-api/store/personal-settings.service.ts`** 수정
 
 ```typescript
 interface CollabPersonalSettings {
@@ -547,7 +547,7 @@ interface CollabPersonalSettings {
 }
 ```
 
-**`apps/services/team/team.controller.ts`** — 4개 엔드포인트 추가:
+**`apps/services/team-api/team.controller.ts`** — 4개 엔드포인트 추가:
 
 ```typescript
 @Get('agent-settings')
@@ -572,7 +572,7 @@ updatePersonalAgentSettings(@Query('userId') u: string, @Body() body: Partial<Pe
 ### preset-store 기존 타입 ↔ 서버 타입 매핑
 
 ```
-preset-store.ts (UI)                   services/team/contracts (전송)
+preset-store.ts (UI)                   services/team-contracts/contracts (전송)
 ─────────────────────────────          ─────────────────────────────────────
 Agent { id, name, color, icon,    ↔   CollabAgentEntry {
   role, scope[], instructions,           agent: AgentDefinition,
@@ -613,18 +613,18 @@ useEffect(() => {
 
 ---
 
-## 6. Phase C — features/agent WorkflowGenerator + 웹 앱 병합 레이어
+## 6. Phase C — features/agent-runtime WorkflowGenerator + 웹 앱 병합 레이어
 
-**목표**: WorkflowPlan 생성 책임은 `features/agent`가 갖는다. 병합/검증은 웹 앱 레이어에서 처리한다.
+**목표**: WorkflowPlan 생성 책임은 `features/agent-runtime`가 갖는다. 병합/검증은 웹 앱 레이어에서 처리한다.
 
-### C-1: GenerateWorkflowPlan — features/agent use-case
+### C-1: GenerateWorkflowPlan — features/agent-runtime use-case
 
-WorkflowPlan 생성은 에이전트 도메인의 책임이다. `features/agent/application/` 내에 새 use-case와 포트를 추가한다.
+WorkflowPlan 생성은 에이전트 도메인의 책임이다. `features/agent-runtime/application/` 내에 새 use-case와 포트를 추가한다.
 
-**신규 아웃바운드 포트: `features/agent/application/ports/outbound/workflow-ai-client.ts`**
+**신규 아웃바운드 포트: `features/agent-runtime/application/ports/outbound/workflow-ai-client.ts`**
 
 ```typescript
-// features/agent는 구체 AI SDK를 모른다 — 포트만 정의
+// features/agent-runtime는 구체 AI SDK를 모른다 — 포트만 정의
 
 export interface WorkflowAIClientInput {
   system: string;
@@ -639,7 +639,7 @@ export interface WorkflowAIClient {
 }
 ```
 
-**신규 use-case: `features/agent/application/use-cases/generate-workflow-plan-use-case.ts`**
+**신규 use-case: `features/agent-runtime/application/use-cases/generate-workflow-plan-use-case.ts`**
 
 ```typescript
 import type { WorkflowAIClient } from '../ports/outbound/workflow-ai-client';
@@ -813,7 +813,7 @@ export function buildFallbackPlan(
 }
 ```
 
-> `features/agent`는 `WorkflowAIClient` 포트만 알고 있고, 어떤 AI 제공자인지 모른다.
+> `features/agent-runtime`는 `WorkflowAIClient` 포트만 알고 있고, 어떤 AI 제공자인지 모른다.
 > 어댑터(Anthropic/OpenAI/Ollama)는 **웹 앱 레이어**에서 구현해서 주입한다 — Phase I 참조.
 
 ### C-2: WorkflowMerger — 웹 앱 레이어
@@ -926,7 +926,7 @@ export function validateWorkflowPlan(
 ### C 신규 파일 목록
 
 ```
-features/agent/application/
+features/agent-runtime/application/
   use-cases/generate-workflow-plan-use-case.ts   GenerateWorkflowPlan use-case + 프롬프트 빌더
   ports/outbound/workflow-ai-client.ts           WorkflowAIClient 포트 인터페이스
   ports/outbound/workflow-ai-client-schema.ts    WORKFLOW_PLAN_SCHEMA (JSON Schema)
@@ -934,7 +934,7 @@ features/agent/application/
 apps/web/react/src/application/workflows/
   merge-workflow.ts          WorkflowMerger (C-2)
   workflow-validator.ts      WorkflowValidator (C-3)
-  mission-workflow-registry.ts  MissionWorkflowRegistry (features/chat 포트 구현)
+  mission-workflow-registry.ts  MissionWorkflowRegistry (features/conversation 포트 구현)
   to-workflow-definition.ts     MergedWorkflowStep[] → WorkflowDefinition
   workflow-modification.ts      WorkflowModification 타입 + applyModification
   intent-classifier.ts          classifyIntent() 패턴 매칭 (LLM 불필요)
@@ -1060,15 +1060,15 @@ workflowError: string | undefined;
 
 ---
 
-## 9. Phase F — features/chat + features/agent 실행 연결
+## 9. Phase F — features/conversation + features/agent-runtime 실행 연결
 
-**목표**: `MergedWorkflowStep[]` → `WorkflowDefinition` → features/chat 실행 채널 연결
+**목표**: `MergedWorkflowStep[]` → `WorkflowDefinition` → features/conversation 실행 채널 연결
 
 ### MissionWorkflowRegistry — 웹 앱 레이어 어댑터
 
 ```typescript
 // apps/web/react/src/application/workflows/mission-workflow-registry.ts
-// features/chat의 WorkflowRegistry 포트를 웹 앱 레이어에서 구현
+// features/conversation의 WorkflowRegistry 포트를 웹 앱 레이어에서 구현
 // chat 도메인은 이 어댑터의 존재를 모름
 
 import type { WorkflowRegistry, WorkflowDefinition } from '@collab/feature-chat';
@@ -1128,9 +1128,9 @@ WorkflowDefinition
     ↓
 MissionWorkflowRegistry.register(missionId, def)
     ↓ (web app이 registry를 chat에 주입)
-features/chat: WorkflowRegistry.findDefinition(missionId)
+features/conversation: WorkflowRegistry.findDefinition(missionId)
     ↓ bindWorkflowToChannel(channel, workflowDefinition)
-features/chat: InstructionProcessor.conductPlan()
+features/conversation: InstructionProcessor.conductPlan()
     ↓ ExecuteWorkflow.stream()
 WorkflowExecutionEvent → useWorkflowStore.setGoalStatus() (실시간 업데이트)
 ```
@@ -1493,7 +1493,7 @@ confirmAdjustment() 호출 시:
 
 ```
 apps/web/react/src/lib/ai/
-  workflow-ai-client.ts          WorkflowAIClient 인터페이스 (features/agent 포트 재수출)
+  workflow-ai-client.ts          WorkflowAIClient 인터페이스 (features/agent-runtime 포트 재수출)
   model-provider.config.ts       ModelProvider[] 설정 + useWorkflowAIClient() 훅
   providers/
     anthropic.client.ts          AnthropicWorkflowAIClient
@@ -1656,10 +1656,10 @@ export function useWorkflowAIClient(): WorkflowAIClient {
 
 ### WebSocket 서버 측 AI 클라이언트 (parse_workflow_modification)
 
-채팅 WebSocket 게이트웨이가 `parse_workflow_modification` 메시지를 처리할 때도 동일한 `WorkflowAIClient` 포트를 사용한다. 서버 측 구현체는 `apps/services/team` 또는 `apps/services/workspace`에 동일한 포트를 구현해 주입한다.
+채팅 WebSocket 게이트웨이가 `parse_workflow_modification` 메시지를 처리할 때도 동일한 `WorkflowAIClient` 포트를 사용한다. 서버 측 구현체는 `apps/services/team-api` 또는 `apps/services/workspace-api`에 동일한 포트를 구현해 주입한다.
 
 ```typescript
-// apps/services/chat/ai/workflow-modification-parser.ts (서버 측)
+// apps/services/chat-gateway/ai/workflow-modification-parser.ts (서버 측)
 // WorkflowAIClient 포트를 서버에서 구현 (API 키 서버 보관)
 
 async function parseWorkflowModification(
@@ -1703,7 +1703,7 @@ null을 반환하면 수정 불가로 처리됩니다.`,
     createWorkflowAIClient(modelProviders, modelAuth, preferredProviderId)
     → AnthropicWorkflowAIClient | OpenAIWorkflowAIClient | OllamaWorkflowAIClient
 
-[Phase C-1: GenerateWorkflowPlan — features/agent use-case]
+[Phase C-1: GenerateWorkflowPlan — features/agent-runtime use-case]
   createGenerateWorkflowPlanUseCase(aiClient).execute(input)
   → buildWorkflowPlannerPrompt(goals, teamEntries, harnessContext, personalOverrides)
   → aiClient.generateStructured(system, user, WORKFLOW_PLAN_SCHEMA)
@@ -1784,22 +1784,22 @@ ModelProvider 설정 (Preset 페이지 개인 탭)
 ## 15. 피트니스 함수 (아키텍처 경계 검증)
 
 ```bash
-# ── features/agent 경계 ──────────────────────────────────────────────
-# features/agent가 features/chat 타입 참조 금지
-grep -rn "from.*features/chat" features/agent/domain features/agent/application --include="*.ts"
+# ── features/agent-runtime 경계 ──────────────────────────────────────────────
+# features/agent-runtime가 features/conversation 타입 참조 금지
+grep -rn "from.*features/conversation" features/agent-runtime/domain features/agent-runtime/application --include="*.ts"
 
-# ── features/chat 경계 ───────────────────────────────────────────────
+# ── features/conversation 경계 ───────────────────────────────────────────────
 # MergedWorkflowStep / WorkflowPlan이 chat domain/application에 없어야 함
 grep -rn "MergedWorkflowStep\|WorkflowPlan\|WorkflowGenerator" \
-  features/chat/domain features/chat/application --include="*.ts"
+  features/conversation/domain features/conversation/application --include="*.ts"
 
 # ── WorkflowRegistry 포트 구현 위치 ──────────────────────────────────
 # implements WorkflowRegistry는 adapters/ 또는 apps/web/react/ 에만 있어야 함
-grep -rn "implements WorkflowRegistry" features/chat/domain features/chat/application --include="*.ts"
+grep -rn "implements WorkflowRegistry" features/conversation/domain features/conversation/application --include="*.ts"
 
 # ── WorkflowAIClient 포트 구현 위치 ──────────────────────────────────
 # implements WorkflowAIClient는 apps/web/react/lib/ai/ 에만 있어야 함
-grep -rn "implements WorkflowAIClient" features/agent/domain features/agent/application --include="*.ts"
+grep -rn "implements WorkflowAIClient" features/agent-runtime/domain features/agent-runtime/application --include="*.ts"
 
 # ── STATIC 하드코딩 제거 확인 ─────────────────────────────────────────
 grep -rn "STATIC_FLOWS\|AGENT_META.*const" \
@@ -1825,17 +1825,17 @@ grep -rn "from 'openai'\|from '@anthropic-ai/sdk'\|from 'ollama'" \
 
 | # | Phase | 파일 | 작업 종류 | 비고 |
 |---|-------|------|---------|------|
-| 1 | A | `services/team/contracts/agent-settings.ts` | 신규 | DTO + WorkflowPlan + ModelProvider |
-| 2 | A | `apps/services/team/store/team-obsidian.adapter.ts` | 수정 | agents.collab.yaml + modelProviders |
-| 3 | A | `apps/services/team/store/personal-settings.service.ts` | 수정 | workflowOverrides + modelAuth |
-| 4 | A | `apps/services/team/store/team-read.repository.ts` | 수정 | findAgentSettings / update |
-| 5 | A | `apps/services/team/team.controller.ts` | 수정 | 4개 엔드포인트 |
+| 1 | A | `services/team-contracts/contracts/agent-settings.ts` | 신규 | DTO + WorkflowPlan + ModelProvider |
+| 2 | A | `apps/services/team-api/store/team-obsidian.adapter.ts` | 수정 | agents.collab.yaml + modelProviders |
+| 3 | A | `apps/services/team-api/store/personal-settings.service.ts` | 수정 | workflowOverrides + modelAuth |
+| 4 | A | `apps/services/team-api/store/team-read.repository.ts` | 수정 | findAgentSettings / update |
+| 5 | A | `apps/services/team-api/team.controller.ts` | 수정 | 4개 엔드포인트 |
 | 6 | B | `apps/web/react/src/application/queries/use-agent-settings.ts` | 신규 | React Query 훅 |
 | 7 | B | `apps/web/react/src/pages/preset/store/preset-store.ts` | 수정 | teamAgentPolicies + modelProviders + hydrateFromServer |
 | 8 | B | `apps/web/react/src/pages/preset/preset-slots.tsx` | 수정 | 마운트 시 hydrate |
-| 9 | C | `features/agent/application/ports/outbound/workflow-ai-client.ts` | 신규 | WorkflowAIClient 포트 |
-| 10 | C | `features/agent/application/ports/outbound/workflow-ai-client-schema.ts` | 신규 | WORKFLOW_PLAN_SCHEMA |
-| 11 | C | `features/agent/application/use-cases/generate-workflow-plan-use-case.ts` | 신규 | GenerateWorkflowPlan use-case + 프롬프트 빌더 + 폴백 |
+| 9 | C | `features/agent-runtime/application/ports/outbound/workflow-ai-client.ts` | 신규 | WorkflowAIClient 포트 |
+| 10 | C | `features/agent-runtime/application/ports/outbound/workflow-ai-client-schema.ts` | 신규 | WORKFLOW_PLAN_SCHEMA |
+| 11 | C | `features/agent-runtime/application/use-cases/generate-workflow-plan-use-case.ts` | 신규 | GenerateWorkflowPlan use-case + 프롬프트 빌더 + 폴백 |
 | 12 | I | `apps/web/react/src/lib/ai/providers/anthropic.client.ts` | 신규 | AnthropicWorkflowAIClient |
 | 13 | I | `apps/web/react/src/lib/ai/providers/openai.client.ts` | 신규 | OpenAIWorkflowAIClient |
 | 14 | I | `apps/web/react/src/lib/ai/providers/ollama.client.ts` | 신규 | OllamaWorkflowAIClient |
@@ -1871,10 +1871,10 @@ grep -rn "from 'openai'\|from '@anthropic-ai/sdk'\|from 'ollama'" \
 | AC-3 | modelAuth 저장 위치 | 개인 설정 YAML. team service 경유 | ✅ 확정 |
 | AC-4 | mergeWorkflow 순수성 | 순수 함수. DTO 타입만 의존. store·API·React 금지 | ✅ 확정 |
 | AC-5 | 오케스트레이터 진입점 | `launchOrchestratorOnEnter` 플래그 | ✅ 확정 |
-| AC-6 | AdjustmentSurface 재사용 | 기존 `features/chat` AdjustmentSurface 재사용 | ✅ 확정 |
+| AC-6 | AdjustmentSurface 재사용 | 기존 `features/conversation` AdjustmentSurface 재사용 | ✅ 확정 |
 | AC-7 | modelAuth 암호화 | 프로토타입 평문 허용. 서버 이전 시 AES-256 또는 OS keychain | 🔜 보류 |
 | AC-8 | Notion team adapter | Obsidian adapter 먼저. Notion은 스키마 확정 후 | 🔜 보류 |
-| AC-9 | AgentDefinition 재사용 | features/agent 도메인 타입 재수출. 독립 정의 금지 | ✅ 확정 |
+| AC-9 | AgentDefinition 재사용 | features/agent-runtime 도메인 타입 재수출. 독립 정의 금지 | ✅ 확정 |
 | AC-10 | WorkAreaRole = BUILT_IN_WORK_AREAS.id | AgentKind 독립 enum 금지 | ✅ 확정 |
 | AC-11 | activeMissionId 불추가 | useProjectWorkspaceStore.selectedMissionId 사용 | ✅ 확정 |
 | AC-12 | Phase E = 정적 데이터 교체 | 컴포넌트 신규 생성 없음. STATIC_FLOWS 교체 | ✅ 확정 |
@@ -1885,18 +1885,18 @@ grep -rn "from 'openai'\|from '@anthropic-ai/sdk'\|from 'ollama'" \
 | AC-17 | Preset 페이지 UI 불추가 | 기존 preset/ 유지. 새 탭/컴포넌트 미생성 | ✅ 확정 |
 | AC-18 | concurrent 채널 전용 | bindWorkflowToChannel은 concurrent 채널에서만 호출 | ✅ 확정 |
 | AC-19 | chat systemContext 프로토콜 | sendSystemContext WebSocket 타입. chat service 확인 후 결정 | 🔜 검토 |
-| AC-20 | WorkflowGenerator 책임 위치 | features/agent use-case에 위치. 도메인 책임 적합. WorkflowAIClient 포트로 AI 제공자 추상화 | ✅ 확정 |
+| AC-20 | WorkflowGenerator 책임 위치 | features/agent-runtime use-case에 위치. 도메인 책임 적합. WorkflowAIClient 포트로 AI 제공자 추상화 | ✅ 확정 |
 | AC-21 | useWorkflowStore — 클라이언트 상태 소유 | WorkflowPlan, goalStatusMap, adjustmentHistory는 useWorkflowStore 소유. React Query는 읽기 전용 | ✅ 확정 |
 | AC-22 | 채팅 조정 확인 필수 | WorkflowModification은 WorkflowDiffBubble 확인 후 적용. 즉시 적용 없음 | ✅ 확정 |
 | AC-23 | 실행 중 step 조정 | 현재 executing step 변경 시 다음 step부터 반영. 실행 중단 없음 | ✅ 확정 |
 | AC-24 | HarnessContext → WorkflowGenerator 입력 | HarnessFlow.markdown이 LLM 프롬프트의 에이전트 핸드오프 컨텍스트로 사용 | ✅ 확정 |
 | AC-25 | WorkflowRegistry 실시간 재등록 | workflowSteps 변경 시 MissionWorkflowRegistry.register() 재호출 | ✅ 확정 |
-| AC-26 | MissionWorkflowRegistry 위치 | apps/web/react/src/application/workflows/ — 웹 앱 컴포지션 루트. features/chat 포트를 구현하지만 chat 도메인/애플리케이션은 모름 | ✅ 확정 |
-| AC-27 | to-workflow-definition.ts 위치 | apps/web/react/src/application/workflows/ — 웹 앱 레이어. features/agent/application에 없음 (chat 타입 의존 방향 문제 방지) | ✅ 확정 |
+| AC-26 | MissionWorkflowRegistry 위치 | apps/web/react/src/application/workflows/ — 웹 앱 컴포지션 루트. features/conversation 포트를 구현하지만 chat 도메인/애플리케이션은 모름 | ✅ 확정 |
+| AC-27 | to-workflow-definition.ts 위치 | apps/web/react/src/application/workflows/ — 웹 앱 레이어. features/agent-runtime/application에 없음 (chat 타입 의존 방향 문제 방지) | ✅ 확정 |
 | AC-28 | WorkflowAIClient 어댑터 위치 | apps/web/react/src/lib/ai/providers/ — 프로토타입에서 브라우저 직접 호출 허용. 포트/어댑터 구조로 추후 서버 이전 시 어댑터만 교체 | ✅ 확정 |
 | AC-29 | 채팅 조정 파싱 — WebSocket | classifyIntent는 브라우저 (패턴 매칭, LLM 불필요). WorkflowModification 파싱은 `parse_workflow_modification` WebSocket 메시지로 서버 위임 | ✅ 확정 |
 | AC-30 | Ollama HTTP 인증 | 로컬: apiKey='ollama' (임의값). 원격: nginx 프록시 + Authorization Bearer 토큰. baseUrl 오버라이드로 처리 | ✅ 확정 |
-| AC-31 | goal ACL 어댑터 유지 | features/chat/adapters/outbound/goal/create-goal-workflow-registry.ts 수정 없음. MissionWorkflowRegistry와 별개로 유지 | ✅ 확정 |
+| AC-31 | goal ACL 어댑터 유지 | features/conversation/adapters/outbound/goal/create-goal-workflow-registry.ts 수정 없음. MissionWorkflowRegistry와 별개로 유지 | ✅ 확정 |
 | AC-32 | WorkflowGenerator 재시도 전략 | 최대 3회, 지수 백오프 (즉시 → 1초 → 2초). 모두 소진 시 WorkflowGenerationError 던짐 — buildFallbackPlan 자동 호출 없음. retryGeneration()으로 사용자가 수동 재시도 | ✅ 확정 |
 | AC-33 | 재시도 에러 UI 위치 | WorkflowAgentPanel 내부 배너만 사용. 채팅 시스템 메시지 없음. 배너에 "다시 시도" + "Preset 설정으로 이동" 두 버튼 제공 | ✅ 확정 |
 | AC-34 | retryGeneration 트리거 방식 | useWorkflowStore.retryGeneration()이 generationStatus를 'idle'로 리셋 → use-workflow-context useEffect가 자동 감지해 새 3회 사이클 시작. 별도 ref/flag 없음 | ✅ 확정 |

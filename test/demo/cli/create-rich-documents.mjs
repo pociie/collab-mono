@@ -5,7 +5,7 @@
  * 실행: node test/demo/cli/create-rich-documents.mjs
  */
 
-import { Client } from '/Users/judangs/project/personal/Collab/apps/services/workspace/node_modules/@notionhq/client/build/src/index.js';
+import { Client } from '/Users/judangs/project/personal/Collab/apps/services/workspace-api/node_modules/@notionhq/client/build/src/index.js';
 import { parse, stringify } from '/Users/judangs/project/personal/Collab/node_modules/yaml/dist/index.js';
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

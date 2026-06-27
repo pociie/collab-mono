@@ -3,8 +3,8 @@
 단일 레포지토리 안에서 3개 도메인 서비스 컴포넌트(`workspace`, `agent`, `chat`) + 2개 사이드카 서비스(`report`, `tracker`)가 어떻게 경계를 갖고 협력하는지, 그리고 현재 in-process 구조에서 런타임 서비스 분리를 어떻게 고도화할지 방향을 정리한다.
 
 > **모듈 통합 이력:**
-> - `features/agent-workflow` → `features/goal` 흡수 완료 (AgentWorkflow 뷰 모델·projection)
-> - `features/document` + `features/mission` + `features/goal` → `features/workspace` 통합 완료 (`@collab/feature-workspace`)
+> - `features/agent-runtime-workflow` → `features/goal` 흡수 완료 (AgentWorkflow 뷰 모델·projection)
+> - `features/document` + `features/mission` + `features/goal` → `features/workspace-model` 통합 완료 (`@collab/feature-workspace`)
 
 `chat-agent-goal-architect-direction.md`에서 결정한 헥사고날 캡슐화 원칙과 계약 정의를 기반으로, 이 문서는 **서비스 컴포넌트 분류 · 데이터 소유권 · 이벤트 버스 · 통신 프로토콜 · 빌드 파이프라인**에 집중한다.
 
@@ -79,15 +79,15 @@ engine/               ← 공유 라이브러리
 `report`와 `tracker`는 동일 저장소에 대한 CQRS 패턴으로 구성된 한 쌍이다.
 
 ```
-services/report   ← Write side + 내부 Reader
+services/reporting   ← Write side + 내부 Reader
   역할:
     - 문서 그래프 정보 전처리 (engine AST → Report 도메인 투영)
     - 이벤트 소싱 저장소(ReportEventJournal)에 기록
     - ReportCommandPort: 외부 공개 (쓰기 계약)
     - ReportReaderPort: 내부 전용 — 외부에 노출하지 않음
-    - services/tracker가 로컬 브리지로만 접근 가능
+    - services/provenance가 로컬 브리지로만 접근 가능
 
-services/tracker  ← Read/Trace side
+services/provenance  ← Read/Trace side
   역할:
     - 이증(provenance) 경로 추적 (TraceEvidence, TracePublication)
     - 읽기는 report의 내부 ReportReaderPort 브리지만 사용
@@ -332,9 +332,9 @@ export const fetchMissionWorkspace = cache(
 );
 
 // 원칙:
-//   apps/services/workspace가 feature Composition Root를 호출한다
+//   apps/services/workspace-api가 feature Composition Root를 호출한다
 //   Web RSC는 @collab/service-workspace/client만 호출한다
-//   DTO/transport 계약은 services/workspace가 소유한다
+//   DTO/transport 계약은 services/workspace-contracts가 소유한다
 //   React 렌더링과 Suspense/Error Boundary는 apps/web/react가 소유한다
 ```
 
@@ -373,9 +373,9 @@ services/
 apps/
   web/react/       의존: @collab/service-workspace/client, feature별 ./ui 계약
   services/chat/   → @collab/app-chat    (NestJS WebSocket, port 3001)
-  services/workspace/ → @collab/app-workspace (NestJS REST + Dapr, port 3002)
-  services/report/ → @collab/app-report  (NestJS gRPC, port 5001)
-  services/tracker/→ @collab/app-tracker (NestJS gRPC, port 5002)
+  services/workspace-contracts/ → @collab/app-workspace (NestJS REST + Dapr, port 3002)
+  services/reporting/ → @collab/app-report  (NestJS gRPC, port 5001)
+  services/provenance/→ @collab/app-tracker (NestJS gRPC, port 5002)
 ```
 
 ---
@@ -407,35 +407,35 @@ grep -rn "from '@collab/feature-workspace/adapters\|from '@collab/feature-worksp
 
 # ── CQRS 경계 (report/tracker) ──────────────────────────────────────
 
-# ReportReaderPort가 services/report 외부로 노출되지 않는지 확인
+# ReportReaderPort가 services/reporting 외부로 노출되지 않는지 확인
 grep -rn "ReportReaderPort\|ReportReader" \
-  features/ apps/ --include="*.ts" | grep -v "services/tracker"
+  features/ apps/ --include="*.ts" | grep -v "services/provenance"
 
-# tracker가 services/report의 내부를 adapters 경유 없이 직접 import 금지
-grep -rn "from.*services/report/domain\|from.*services/report/application" \
-  services/tracker --include="*.ts"
+# tracker가 services/reporting의 내부를 adapters 경유 없이 직접 import 금지
+grep -rn "from.*services/reporting/domain\|from.*services/reporting/application" \
+  services/provenance --include="*.ts"
 
 # ── 저장소 경계 (chat ↔ workspace 독립) ─────────────────────────────
 
 # workspace가 chat의 저장소(share-session-store)를 직접 import 금지
-grep -rn "from.*features/chat/adapters/outbound/in-memory" \
-  features/workspace --include="*.ts"
+grep -rn "from.*features/conversation/adapters/outbound/in-memory" \
+  features/workspace-model --include="*.ts"
 
 # chat이 workspace의 저장소를 직접 import 금지 (ACL 어댑터 경유만 허용)
 grep -rn "from '@collab/feature-workspace/adapters/outbound" \
-  features/chat --include="*.ts" | grep -v "create-goal-workflow-registry"
+  features/conversation --include="*.ts" | grep -v "create-goal-workflow-registry"
 
 # ── 이벤트 버스 경계 ─────────────────────────────────────────────────
 
 # chat이 workspace의 domain/application을 직접 import 금지
 # (이벤트 발행 후 workspace는 자체적으로 처리해야 함)
 grep -rn "from '@collab/feature-workspace/domain\|from '@collab/feature-workspace/application" \
-  features/chat --include="*.ts"
+  features/conversation --include="*.ts"
 
 # ── Worker Thread 경계 ───────────────────────────────────────────────
 
 # Worker 직접 생성은 engine.ts에서만
-grep -rn "new Worker" features/agent --include="*.ts" \
+grep -rn "new Worker" features/agent-runtime --include="*.ts" \
   | grep -v "engine.ts\|worker.ts"
 ```
 
@@ -460,7 +460,7 @@ grep -rn "new Worker" features/agent --include="*.ts" \
 | AD-13 | 워크플로우 이벤트 소싱 범위 | agent-workflow 변경(WorkflowAdjustmentSettled 포함)마다 이벤트 소싱 적용. 모든 작업 완료(goalFulfilled) 시 이벤트 스트림을 영속성 저장소(Report)에 부가 자료로 저장 | ✅ 확정 |
 | AD-14 | gRPC 전환 순서 | report·tracker 먼저 독립 서버 분리 → 이후 agent 분리. 나머지 features는 서버 런타임 도입 결정 후 | ✅ 확정 |
 | AD-15 | chat 저장소 = Dapr statestore | chat 실시간 저장소로 Dapr statestore(Redis) 채택. `DaprShareSessionStore` 어댑터 구현 완료. 포트(`ShareSessionRecorder`)는 무변경 | ✅ 완료 |
-| AD-16 | agent-workflow → goal 흡수 | `features/agent-workflow` 삭제. AgentWorkflow 뷰 모델·projection·테스트·fitness가 `features/goal`로 통합 | ✅ 완료 |
+| AD-16 | agent-workflow → goal 흡수 | `features/agent-runtime-workflow` 삭제. AgentWorkflow 뷰 모델·projection·테스트·fitness가 `features/goal`로 통합 | ✅ 완료 |
 | AD-17 | feature-workspace 단일 헥사고날 모듈 | `features/document` + `features/mission` + `features/goal` → `@collab/feature-workspace` 단일 패키지로 통합. domain/application/adapters 하나의 헥사고날 구조 안에서 세 도메인을 표현. entry point: `.`(도메인 타입+포트), `./engine`(Composition Root), `./react`(UI 타입+GraphQL) | ✅ 완료 |
 | AD-18 | EventBus = Dapr pubsub | In-Process EventBus 대신 Dapr pubsub(Redis) 채택. `DaprEventPublisher`(chat 발행), `DaprSubscriptionController`(goal 구독) 구현 완료. Phase 2~3 목표 달성 | ✅ 완료 |
 
@@ -476,17 +476,17 @@ grep -rn "new Worker" features/agent --include="*.ts" \
 
 ```
 완료 파일:
-  features/chat/application/ports/outbound/event-publisher.ts
+  features/conversation/application/ports/outbound/event-publisher.ts
     EventPublisher { publish(event: DomainEvent): Promise<unknown> }
 
-  features/chat/domain/events/workflow-adjustment-settled.ts
+  features/conversation/domain/events/workflow-adjustment-settled.ts
     WorkflowAdjustmentSettled { adjustmentRequestId, goalId, workflowId, stepId?,
                                  response, responderId, settledAt }
 
-  features/workspace/application/ports/inbound/workflow-event-listener.ts
+  features/workspace-model/application/ports/inbound/workflow-event-listener.ts
     WorkflowEventListener { onAdjustmentSettled(event): void }
 
-  features/workspace/application/ports/outbound/workflow-event-journal.ts
+  features/workspace-model/application/ports/outbound/workflow-event-journal.ts
     WorkflowEventJournal { append, getAll, flush }
 ```
 
@@ -496,11 +496,11 @@ grep -rn "new Worker" features/agent --include="*.ts" \
 
 ```
 완료 파일:
-  features/chat/adapters/outbound/event/dapr-event-publisher.ts
+  features/conversation/adapters/outbound/event/dapr-event-publisher.ts
     → DaprEventPublisher: EventPublisher 구현체 (Dapr pubsub 발행)
     → DaprPubSubClientLike 타입으로 DaprClient 추상화
 
-  apps/services/chat/  → @collab/app-chat NestJS WebSocket 서버 (port 3001)
+  apps/services/chat-gateway/  → @collab/app-chat NestJS WebSocket 서버 (port 3001)
     → DaprEventPublisher 주입 + socket.io Gateway
 ```
 
@@ -510,13 +510,13 @@ grep -rn "new Worker" features/agent --include="*.ts" \
 
 ```
 완료 파일:
-  features/workspace/adapters/inbound/event/workflow-adjustment-listener.ts
+  features/workspace-model/adapters/inbound/event/workflow-adjustment-listener.ts
     → createWorkflowAdjustmentListener: GoalWorkspaceCache.invalidate(goalId)
 
-  features/workspace/application/workspace-cache.ts
+  features/workspace-model/application/workspace-cache.ts
     → GoalWorkspaceCache: Map<goalId, GoalWorkspace> + feedback 캐시
 
-  apps/services/workspace/  → @collab/app-workspace NestJS REST 서버 (port 3002)
+  apps/services/workspace-api/  → @collab/app-workspace NestJS REST 서버 (port 3002)
     → DaprSubscriptionController: POST /workflow-events (Dapr pubsub 구독)
     → WorkspaceController: GET /workspace/goal, /workspace/mission,
       /workspace/mission-summary
@@ -528,9 +528,9 @@ grep -rn "new Worker" features/agent --include="*.ts" \
 
 ```
 완료 파일:
-  features/workspace/adapters/outbound/memory/in-memory-workflow-event-journal.ts
-  features/workspace/adapters/outbound/report/report-evidence-flusher.ts
-  features/workspace/domain/events/goal-fulfilled.ts
+  features/workspace-model/adapters/outbound/memory/in-memory-workflow-event-journal.ts
+  features/workspace-model/adapters/outbound/report/report-evidence-flusher.ts
+  features/workspace-model/domain/events/goal-fulfilled.ts
 
 이벤트 흐름:
   WorkflowAdjustmentSettled → WorkflowEventJournal.append()
@@ -544,11 +544,11 @@ grep -rn "new Worker" features/agent --include="*.ts" \
 
 ```
 ✅ 완료:
-  features/document + features/mission + features/goal → features/workspace
+  features/document + features/mission + features/goal → features/workspace-model
     → @collab/feature-workspace (단일 헥사고날 모듈, AD-17)
-  apps/services/chat  (@collab/app-chat)  ← NestJS WebSocket
-  apps/services/workspace  (@collab/app-workspace)  ← NestJS REST + Dapr
-  services/workspace  (@collab/service-workspace)
+  apps/services/chat-gateway  (@collab/app-chat)  ← NestJS WebSocket
+  apps/services/workspace-api  (@collab/app-workspace)  ← NestJS REST + Dapr
+  services/workspace-contracts  (@collab/service-workspace)
     ← 직렬화 DTO + Web RSC용 transport client
   apps/services/goal
     ← root workspace에서 제외된 비활성 레거시 소스
@@ -556,7 +556,7 @@ grep -rn "new Worker" features/agent --include="*.ts" \
 다음 단계:
   workspace Dashboard overview query 확장
     → 다중 Mission/Document projection을 명시적 DTO로 제공
-  features/agent 런타임 분리 (apps/services/agent)
+  features/agent-runtime 런타임 분리 (apps/services/agent)
     → Worker Thread → gRPC 서버로 전환
 ```
 
@@ -586,6 +586,6 @@ Next     workspace overview/agent 런타임 확장   미정 (요구사항 확정
 |---|---|---|
 | D-1 | RxJS Subject (EventBus 구현체) | workflow/saga 스트림 처리 요구가 명확해질 때. 현재 Dapr pubsub으로 충분 |
 | D-2 | @nestjs/cqrs EventBus | Command/Query/Event Handler 규약을 공식 아키텍처로 채택할 때 |
-| D-3 | workspace Document DB 전환 | 서버 런타임(apps/services/workspace) 도입 또는 조정 이력 영속화 필요 시 |
+| D-3 | workspace Document DB 전환 | 서버 런타임(apps/services/workspace-api) 도입 또는 조정 이력 영속화 필요 시 |
 | D-4 | workspace Dashboard overview | 다중 Mission/Document를 한 요청에서 조회할 필요가 생길 때 |
 | D-5 | apps/services/agent 분리 | Worker Thread 병렬 실행 한계 도달 또는 gRPC 품질 루프 분리 요구 시 |

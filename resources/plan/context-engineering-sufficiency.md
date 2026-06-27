@@ -1,7 +1,7 @@
 # Context Engineering — Context Sufficiency Reviewer 설계 (Phase 8 확장)
 
 상위 문서 §8의 **evaluate-context-sufficiency** — context가 작업에 충분했는지 LLM이 평가하는 reviewer.
-결정론적 `inspect-context`(Phase 8)를 보완한다. 판단 use-case는 features/agent, LLM 호출은 outbound port.
+결정론적 `inspect-context`(Phase 8)를 보완한다. 판단 use-case는 features/agent-runtime, LLM 호출은 outbound port.
 
 ## 1. 결정
 
@@ -10,9 +10,9 @@
     `warning`/`insufficient`일 때만 LLM reviewer 호출.
   - **비블로킹**: gateway에서 **백그라운드 fire-and-forget**로 실행. 메인 응답 스트림을 지연시키지 않는다.
     완료되면 `context_sufficiency` trace를 emit(관측면).
-- 판단·게이팅·매핑은 features/agent use-case가, 실제 모델 호출은 `ContextReviewer` outbound port 어댑터가 담당(§8 원칙).
+- 판단·게이팅·매핑은 features/agent-runtime use-case가, 실제 모델 호출은 `ContextReviewer` outbound port 어댑터가 담당(§8 원칙).
 
-## 2. features/agent
+## 2. features/agent-runtime
 
 ```text
 application/ports/outbound/context-reviewer.ts
@@ -28,7 +28,7 @@ application/use-cases/evaluate-context-sufficiency-use-case.ts
 
 ContextSufficiencyVerdict: `{ status:'sufficient'|'insufficient'; missingContextCandidates:string[]; rationale:string; reviewed:boolean }`.
 
-## 3. apps/services/chat
+## 3. apps/services/chat-gateway
 
 - `ai/context-reviewer-client.ts`: `createChatContextReviewer(aiClient, model?, provider?)` →
   `WorkflowAIClient.generateStructured`로 verdict 스키마 JSON 산출. 실패 시 throw(use-case가 fire-and-forget catch).
@@ -51,9 +51,9 @@ ContextSufficiencyVerdict: `{ status:'sufficient'|'insufficient'; missingContext
 
 ## 6. 체크리스트
 
-- [x] features/agent: `context-reviewer.ts`(outbound), `evaluate-context-sufficiency.ts`(inbound) + use-case + exports
+- [x] features/agent-runtime: `context-reviewer.ts`(outbound), `evaluate-context-sufficiency.ts`(inbound) + use-case + exports
 - [x] gateway: `ai/context-reviewer-client.ts`(generateStructured + verdict 스키마)
 - [x] gateway: 핸들러 reviewer/use-case 생성 + 3개 createManifestSnapshot 배경 호출 + `context_sufficiency` trace
 - [x] `context_sufficiency` trace type(계약+gateway) + 패널 '컨텍스트 충분성' 라벨
-- [x] features/agent 빌드 / chat 빌드 / React 0 에러
+- [x] features/agent-runtime 빌드 / chat 빌드 / React 0 에러
 - [x] 게이팅 스모크: sufficient→LLM 0회, warning/insufficient→reviewer 호출(reviewed=true, candidates 반환)

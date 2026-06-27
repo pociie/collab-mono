@@ -1,6 +1,6 @@
 import { usePresetStore } from '../../../../store/preset-store';
 import type { ModelProviderId } from '../model-provider-config';
-import type { WorkflowAIToolPolicy } from '@collab/service-team';
+import type { WorkflowAIToolPolicy } from '@collab/team-contracts';
 
 type ToolProfile = NonNullable<WorkflowAIToolPolicy['executionProfile']>;
 type SelectableToolPolicyKey =

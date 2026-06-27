@@ -1,7 +1,7 @@
 import {
   parseMissionWorkspaceSummary,
   type MissionWorkspaceSummaryDto,
-} from '@collab/service-workspace';
+} from '@collab/workspace-contracts';
 import { defineResource } from './refreshable-resource.js';
 
 export interface MissionExecutionScope {

@@ -19,7 +19,7 @@ import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
 import { projectWorkspaceResource } from '../resources/project-workspace-resource.js';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
-import type { GoalStatusDto } from '@collab/service-workspace';
+import type { GoalStatusDto } from '@collab/workspace-contracts';
 
 const WORKSPACE_ADMIN = '/workspace-admin' as const;
 

@@ -5,7 +5,7 @@
  * and refreshes the workspace snapshot to reflect the new effective work area set.
  */
 
-import { parsePersonalSettings, type PersonalSettingsDto } from '@collab/service-team';
+import { parsePersonalSettings, type PersonalSettingsDto } from '@collab/team-contracts';
 import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
 import { revalidateRsc } from '../mutations/effects/revalidate-rsc.js';

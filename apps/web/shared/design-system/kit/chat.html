@@ -1,0 +1,34 @@
+<!-- @dsCard group="Kit" name="Agent panel" subtitle="Orchestrator header · chat bubbles · composer" width="420" height="520" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <link rel="stylesheet" href="../_assets/styles/kit.css" />
+  <style>
+    html, body, #root { height: auto; }
+    body { overflow: auto; padding: 16px; background: var(--bg-inset); }
+    .agent-panel { height: 480px; width: 360px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-md); }
+  </style>
+</head>
+<body>
+  <aside class="agent-panel">
+    <div class="agent-panel-header">
+      <div class="agent-panel-title">◆ Orchestrator</div>
+    </div>
+    <div class="agent-chat">
+      <div class="msg"><div class="av">O</div><div><div class="bubble">미션을 4개 하위 작업으로 분해했습니다. Code·QA 에이전트에 배정합니다.</div><div class="meta">orchestrator · 09:24</div></div></div>
+      <div class="msg user"><div class="av" style="background:var(--agent-code)">SY</div><div><div class="bubble">토큰 회전 주기를 15분으로 맞춰주세요.</div><div class="meta">서연 · 09:25</div></div></div>
+      <div class="msg"><div class="av" style="background:var(--agent-qa)">Q</div><div><div class="bubble">회전 주기 반영 완료. 회귀 테스트 12건 통과했습니다.</div><div class="meta">qa-agent · 09:31</div></div></div>
+      <div class="msg"><div class="av" style="background:transparent;color:var(--fg-subtle)">i</div><div><div class="bubble system">미션 상태가 "리뷰"로 전환되었습니다.</div></div></div>
+    </div>
+    <div class="composer">
+      <div class="composer-box">
+        <textarea placeholder="오케스트레이터에게 지시…">리뷰 승인하고 배포 준비해줘</textarea>
+        <div class="composer-row"><button class="icon-btn">▤</button><button class="icon-btn">↑</button></div>
+      </div>
+    </div>
+  </aside>
+</body>
+</html>

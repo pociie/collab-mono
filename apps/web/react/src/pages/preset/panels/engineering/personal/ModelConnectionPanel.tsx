@@ -8,7 +8,7 @@ import { CodexConnectionDetail }  from './connection/CodexConnectionDetail';
 import { OllamaConnectionDetail } from './connection/OllamaConnectionDetail';
 import { usePresetStore } from '../../../store/preset-store';
 import { MODEL_PROVIDER_CONFIGS } from './model-provider-config';
-import type { ModelAuthEntry } from '@collab/service-team';
+import type { ModelAuthEntry } from '@collab/team-contracts';
 
 export function ModelConnectionPanel() {
   const {

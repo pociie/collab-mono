@@ -8,7 +8,7 @@
  * and auto-select the first valid project via hydrateFromSnapshot.
  */
 
-import { parsePersonalSettings, type PersonalSettingsDto } from '@collab/service-team';
+import { parsePersonalSettings, type PersonalSettingsDto } from '@collab/team-contracts';
 import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
 import { revalidateRsc } from '../mutations/effects/revalidate-rsc.js';

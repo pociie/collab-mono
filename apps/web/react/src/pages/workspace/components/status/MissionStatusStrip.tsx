@@ -1,7 +1,7 @@
 import { LayoutAction } from '@/features/display/ui';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
-import type { WorkspaceGoalSnapshotDto } from '@collab/service-workspace';
+import type { WorkspaceGoalSnapshotDto } from '@collab/workspace-contracts';
 import styles from '@/pages/workspace/workspace.module.css';
 
 const GOAL_STATUS_LABEL: Record<string, string> = {

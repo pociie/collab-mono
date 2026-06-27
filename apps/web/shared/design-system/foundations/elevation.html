@@ -1,0 +1,21 @@
+<!-- @dsCard group="Foundations" name="Elevation" subtitle="Shadow scale (light / dark)" width="640" height="320" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <style>
+    body { padding: 28px; background: var(--bg); }
+    .row { display: flex; gap: 28px; }
+    .box { width: 150px; height: 96px; background: var(--bg-elev-1); border: 1px solid var(--border); border-radius: var(--radius-md); display: grid; place-items: center; font-family: var(--font-mono); font-size: var(--text-overline); color: var(--fg-muted); }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <div class="box" style="box-shadow:var(--shadow-sm)">--shadow-sm</div>
+    <div class="box" style="box-shadow:var(--shadow-md)">--shadow-md</div>
+    <div class="box" style="box-shadow:var(--shadow-lg)">--shadow-lg</div>
+  </div>
+</body>
+</html>

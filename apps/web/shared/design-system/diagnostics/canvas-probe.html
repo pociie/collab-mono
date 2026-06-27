@@ -1,0 +1,114 @@
+<!-- @dsCard group="Diagnostics" name="Backend reachability probe" subtitle="Can a workspace card reach YOUR backend? CORS / mixed-content / CSP test" width="720" height="640" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <style>
+    body { padding: 22px; background: var(--bg); }
+    h3 { font-size: var(--text-title-sm); margin-bottom: 4px; }
+    p.sub { color: var(--fg-muted); font-size: var(--text-body-sm); margin-bottom: 16px; }
+    .ctl { display: flex; gap: 8px; margin-bottom: 14px; }
+    input { flex: 1; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev-1); color: var(--fg); }
+    button { height: 34px; padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--primary); color: var(--fg-on-primary); font-weight: var(--fw-medium); cursor: pointer; }
+    .row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev-1); margin-bottom: 7px; font-size: var(--text-body-sm); }
+    .url { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--fg-muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--fg-subtle); flex-shrink: 0; }
+    .dot.ok { background: var(--success); }
+    .dot.bad { background: var(--danger); }
+    .dot.run { background: var(--warn); }
+    .verdict { font-weight: var(--fw-semibold); flex-shrink: 0; }
+    .detail { font-family: var(--font-mono); font-size: var(--text-micro); color: var(--fg-subtle); }
+    .note { margin-top: 16px; padding: 12px; border: 1px dashed var(--border); border-radius: var(--radius-sm); font-size: var(--text-caption); color: var(--fg-muted); line-height: var(--lh-body); }
+    code { font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h3>Backend reachability probe</h3>
+  <p class="sub">이 카드는 claude.ai/design 캔버스(샌드박스 iframe) 안에서 실행됩니다. 아래 목표들에 실제로 닿는지 측정합니다 — 성공/실패뿐 아니라 <b>실패 이유</b>(CORS · mixed-content · connection)가 곧 진단입니다.</p>
+
+  <div class="ctl">
+    <input id="custom" placeholder="https://your-backend.example.com/health 또는 http://localhost:13002" />
+    <button onclick="addCustom()">+ 테스트 추가</button>
+  </div>
+  <div class="ctl">
+    <button onclick="runAll()" style="width:100%">전체 재실행</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="note">
+    <b>읽는 법</b><br/>
+    · <b>Control (GitHub API, https+CORS)</b> 가 <span style="color:var(--success)">OK</span> = 캔버스가 외부 HTTPS 요청을 실행함(정상).<br/>
+    · 당신의 백엔드가 <span style="color:var(--danger)">FAIL</span> 인데 control은 OK 라면 → 문제는 캔버스가 아니라 <b>그 백엔드의 전송 조건</b>: <code>https→http localhost(mixed-content)</code>, <code>CORS 헤더 부재(Access-Control-Allow-Origin)</code>, 혹은 <code>연결 거부(서버 미기동)</code>.<br/>
+    · 브라우저 콘솔(이 카드 우클릭 → 검사)에서 정확한 에러 문구를 함께 확인하세요. fetch 는 CORS 차단 사유를 JS 에 노출하지 않으므로(불투명 실패), 콘솔이 유일한 출처입니다.
+  </div>
+
+  <script>
+    var TARGETS = [
+      { label: 'Control · GitHub API (https, CORS)', url: 'https://api.github.com/zen' },
+      { label: 'workspace.rsc service', url: 'http://localhost:13002/' },
+      { label: 'team service', url: 'http://localhost:3003/' },
+      { label: 'report.rsc service', url: 'http://localhost:13004/' },
+      { label: 'socket gateway', url: 'http://localhost:3001/socket.io/?EIO=4&transport=polling' },
+    ];
+
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+    function render() {
+      var list = document.getElementById('list');
+      list.innerHTML = '';
+      TARGETS.forEach(function (t, i) {
+        var row = el('div', 'row');
+        row.id = 'row-' + i;
+        var dot = el('span', 'dot', '');
+        var label = el('div', null, t.label); label.style.flexShrink = '0';
+        var url = el('div', 'url', t.url);
+        var verdict = el('span', 'verdict', '—'); verdict.style.color = 'var(--fg-subtle)';
+        row.appendChild(dot); row.appendChild(label); row.appendChild(url); row.appendChild(verdict);
+        var det = el('div', 'detail', ''); det.id = 'det-' + i;
+        var wrap = el('div'); wrap.appendChild(row); wrap.appendChild(det);
+        list.appendChild(wrap);
+      });
+    }
+
+    function setState(i, state, verdictTxt, detailTxt) {
+      var dot = document.querySelector('#row-' + i + ' .dot');
+      var verdict = document.querySelector('#row-' + i + ' .verdict');
+      dot.className = 'dot ' + state;
+      verdict.textContent = verdictTxt;
+      verdict.style.color = state === 'ok' ? 'var(--success)' : state === 'bad' ? 'var(--danger)' : 'var(--warn)';
+      document.getElementById('det-' + i).textContent = detailTxt || '';
+    }
+
+    async function probe(i) {
+      var t = TARGETS[i];
+      setState(i, 'run', '…', t.url);
+      var started = performance.now();
+      try {
+        // 'cors' 모드: 응답을 읽으려 시도 → CORS 헤더 없으면 throw (불투명 실패)
+        var res = await fetch(t.url, { mode: 'cors', cache: 'no-store' });
+        var ms = Math.round(performance.now() - started);
+        setState(i, 'ok', 'OK ' + res.status, 'status=' + res.status + ' · type=' + res.type + ' · ' + ms + 'ms');
+      } catch (e) {
+        var ms = Math.round(performance.now() - started);
+        setState(i, 'bad', 'FAIL', (e && e.message ? e.message : 'fetch error') + ' · ' + ms + 'ms (CORS/mixed-content/연결 중 하나 — 콘솔 확인)');
+      }
+    }
+
+    async function runAll() { for (var i = 0; i < TARGETS.length; i++) await probe(i); }
+
+    function addCustom() {
+      var v = document.getElementById('custom').value.trim();
+      if (!v) return;
+      TARGETS.push({ label: 'Custom', url: v });
+      render();
+      runAll();
+    }
+
+    render();
+    runAll();
+  </script>
+</body>
+</html>

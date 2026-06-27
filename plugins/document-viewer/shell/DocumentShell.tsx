@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { WorkspaceDashboardOverviewView } from '@collab/feature-workspace/rsc';
+import type { WorkspaceDashboardOverviewView } from '@collab/feature-workspace-model/rsc';
 
 export function wrapWithDocumentShell(
   node: ReactNode,

@@ -7,15 +7,15 @@
 기준으로 한다.
 
 - `resources/plan/web-structure-design.md`
-- `features/workspace/README.md`
-- `features/chat/README.md`
-- `features/agent/README.md`
+- `features/workspace-model/README.md`
+- `features/conversation/README.md`
+- `features/agent-runtime/README.md`
 - `engine/README.md`
 - `engine/ast/README.md`
 - `engine/graph/README.md`
 - `engine/prompt/README.md`
-- `services/report/README.md`
-- `services/tracker/README.md`
+- `services/reporting/README.md`
+- `services/provenance/README.md`
 
 이 문서는 Prototype의 임시 데이터나 전역 변수를 그대로 이식하는 계획이 아니다.
 Prototype의 화면 구조와 사용자 흐름을 보존하되, 실제 Mission, Goal, Workflow,
@@ -48,7 +48,7 @@ Chat, Output 계약을 이용해 구현하는 것을 목표로 한다.
 ### 제외 범위
 
 - Prototype의 하드코딩된 Mission, Agent, 메시지, Output 데이터 복사
-- `features/workspace`에 React 화면 구현 추가
+- `features/workspace-model`에 React 화면 구현 추가
 - Workspace 페이지 전용 도메인 feature 신설
 - Agent 실행 엔진 또는 AI processor 자체 구현
 - Layout DnD와 Mission DnD의 결합
@@ -102,14 +102,14 @@ Workspace 페이지는 별도의 도메인 모델을 소유하지 않는다. 다
 
 | 모듈 | Workspace UI에서 사용하는 책임 |
 |---|---|
-| `features/workspace` | Mission, Goal, Workflow execution, pending decision, output projection |
-| `features/chat` | Session, instruction, halt, plan confirmation, adjustment response |
-| `features/agent` | Agent 정의와 Workflow declaration의 표시 정보 |
+| `features/workspace-model` | Mission, Goal, Workflow execution, pending decision, output projection |
+| `features/conversation` | Session, instruction, halt, plan confirmation, adjustment response |
+| `features/agent-runtime` | Agent 정의와 Workflow declaration의 표시 정보 |
 | `engine/*` | 서비스 내부 문서 AST, graph, prompt 처리 |
-| `services/workspace` | Project Workspace snapshot과 Mission 실행 조회 |
+| `services/workspace-contracts` | Project Workspace snapshot과 Mission 실행 조회 |
 | `services/chat` | 실시간 대화 및 실행 command transport |
-| `services/report` | 완료된 Output과 보고서 조회 및 생성 |
-| `services/tracker` | 실행 이력과 provenance 조회 |
+| `services/reporting` | 완료된 Output과 보고서 조회 및 생성 |
+| `services/provenance` | 실행 이력과 provenance 조회 |
 
 Web은 위 모듈의 공개 DTO와 service client만 사용한다. 다음 의존은 금지한다.
 
@@ -320,12 +320,12 @@ WorkspaceExecutionDto
 | Agent | ID, 표시 이름, 역할, 실행 상태, 현재 step |
 | Document | ID, title, work area, due date |
 
-`features/workspace`의 `GoalWorkspace.executionHistory`, `outputs`,
+`features/workspace-model`의 `GoalWorkspace.executionHistory`, `outputs`,
 `pendingDecisions`를 canonical source로 사용한다. UI가 status를 추측해 만들지 않는다.
 
 ### 6.3 Agent 표시 정보
 
-`features/agent`는 Agent 정의와 Workflow preset을 소유하지만, 현재 실행 상태의
+`features/agent-runtime`는 Agent 정의와 Workflow preset을 소유하지만, 현재 실행 상태의
 소유자는 Workspace execution이다.
 
 따라서 화면에서는 다음을 조합한다.
@@ -601,7 +601,7 @@ GET /workspace/execution?missionId={missionId}
 권장 책임:
 
 1. Mission과 Goal 조회
-2. `features/workspace` Composition Root를 통해 실행 projection 생성
+2. `features/workspace-model` Composition Root를 통해 실행 projection 생성
 3. Agent 표시 정보 연결
 4. 관련 Document와 Output 연결
 5. serializable DTO 반환

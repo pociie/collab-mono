@@ -11,9 +11,9 @@
 - `resources/plan/chat-agent-goal-architect-direction.md`
 - `resources/plan/web-structure-design.md`
 - `artifacts/mcp/collab-agent-mcp/README.md`
-- `features/chat/README.md`
-- `features/agent/README.md`
-- `apps/services/chat/`
+- `features/conversation/README.md`
+- `features/agent-runtime/README.md`
+- `apps/services/chat-gateway/`
 - `apps/web/react/src/pages/workspace/`
 
 외부 설계 참고:
@@ -43,8 +43,8 @@
 
 - Chat UI는 실행 상태와 입력 상태를 분리한다.
 - Chat Service는 Orchestrator Gateway로서 요청, 권한, context hydration, stream event를 조율한다.
-- `features/agent`는 모델 실행과 도구 실행 추상화를 제공한다.
-- `features/chat`은 대화 session, 병렬 요청, stream event, workflow coordination을 표현한다.
+- `features/agent-runtime`는 모델 실행과 도구 실행 추상화를 제공한다.
+- `features/conversation`은 대화 session, 병렬 요청, stream event, workflow coordination을 표현한다.
 - MCP는 개발 보조 및 외부 agent 호출 표면으로만 사용한다.
 - 애플리케이션 기능의 핵심 비즈니스 로직은 MCP 내부에 작성하지 않는다.
 
@@ -515,7 +515,7 @@ docs 안에 간단한 문법으로 작성한 프로그램을 만들고,
 - React는 `.collab.artifact`를 직접 쓰지 않는다.
 - Preset UI는 서비스 API만 호출한다.
 - Team agent 설정은 저장소 동기화 대상 설정으로 관리한다.
-- Personal agent 설정은 `features/agent`가 로드할 수 있는 runtime profile artifact로 서비스 레이어에서 작성한다.
+- Personal agent 설정은 `features/agent-runtime`가 로드할 수 있는 runtime profile artifact로 서비스 레이어에서 작성한다.
 - 개인 artifact는 `.collab.yaml` 문서가 아니라 agent runtime 전용 구조로 둔다.
 - Chat Gateway는 Team agent entries/declarations와 개인 runtime profile을 읽어 요청별 sub-agent claim을 만든다.
 - claim은 요청에서 추론한 작업 범주, 개인 담당 범주, team agent scope, workflow declaration을 기준으로 결정한다.
@@ -538,7 +538,7 @@ docs 안에 간단한 문법으로 작성한 프로그램을 만들고,
 ```
 
 이 artifact는 사람이 직접 편집하는 설정 문서가 아니라, Team service가 개인 설정과 활성 작업 범주를 해석해
-`features/agent` 런타임이 바로 사용할 수 있도록 쓰는 compiled profile이다.
+`features/agent-runtime` 런타임이 바로 사용할 수 있도록 쓰는 compiled profile이다.
 
 ### Phase 7 — MCP 보조 호출면 정리
 

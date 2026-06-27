@@ -4,4 +4,4 @@ export type {
   WorkflowAIChatInput,
   WorkflowAIChatMessage,
   WorkflowAIReasoningEffort,
-} from '@collab/feature-agent';
+} from '@collab/feature-agent-runtime';

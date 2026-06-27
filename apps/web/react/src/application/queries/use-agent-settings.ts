@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   TeamAgentSettingsDto,
   PersonalAgentSettingsDto,
-} from '@collab/service-team';
+} from '@collab/team-contracts';
 
 const TEAM_BASE = '/team' as const;
 const AGENT_SETTINGS_POLL_MS = 5_000;

@@ -199,5 +199,5 @@ if (!DRY_RUN) {
   console.log('  NOTION_API_KEY=$NOTION_API_KEY \\');
   console.log('  NOTION_DOCUMENTS_DB_ID=$NOTION_DOCUMENTS_DB_ID \\');
   console.log('  NOTION_TEAMS_DB_ID=$NOTION_TEAMS_DB_ID \\');
-  console.log('  node apps/services/team/dist/main.js\n');
+  console.log('  node apps/services/team-api/dist/main.js\n');
 }

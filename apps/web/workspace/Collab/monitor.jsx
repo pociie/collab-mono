@@ -1337,7 +1337,7 @@ const MonitorMissionGraphPanel = ({
     {
       id: 'WORKFLOW', label: 'WORKFLOW', color: '#f59e0b',
       brief: `${selectedNode.agent || 'agent'} — Agent 행동 품질 및 evidence 생성`,
-      phase: 'features/agent-workflow → engine/prompt',
+      phase: 'features/agent-runtime-workflow → engine/prompt',
     },
   ];
 

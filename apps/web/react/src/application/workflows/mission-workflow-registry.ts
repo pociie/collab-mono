@@ -1,4 +1,4 @@
-import type { WorkflowRegistry, WorkflowDefinition } from '@collab/feature-chat';
+import type { WorkflowRegistry, WorkflowDefinition } from '@collab/feature-conversation';
 
 export class MissionWorkflowRegistry implements WorkflowRegistry {
   private readonly definitions = new Map<string, WorkflowDefinition>();

@@ -1,8 +1,8 @@
-import type { WorkflowPlan } from '@collab/feature-agent';
+import type { WorkflowPlan } from '@collab/feature-agent-runtime';
 import type {
   MergedWorkflowStep,
   TeamAgentSettingsDto,
-} from '@collab/service-team';
+} from '@collab/team-contracts';
 
 export interface WorkflowWarning {
   kind: 'scope_gap' | 'no_harness_flow' | 'low_confidence' | 'cycle_detected';

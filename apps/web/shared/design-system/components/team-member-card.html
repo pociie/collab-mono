@@ -1,0 +1,46 @@
+<!-- @dsCard group="Components" name="TeamMemberCard" subtitle="WorkloadPanel row · normal / overloaded" width="420" height="240" -->
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../_assets/styles/design-system.css" />
+  <link rel="stylesheet" href="../_assets/styles/themes.css" />
+  <!-- snapshot of react/src/pages/dashboard/components/team/team-member-card.module.css -->
+  <style>
+    body { padding: 20px; background: var(--bg); display: flex; flex-direction: column; gap: 14px; }
+    .root { display: flex; align-items: center; gap: 10px; }
+    .avatar { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--member-color, var(--fg-subtle)); color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; user-select: none; }
+    .body { flex: 1; min-width: 0; }
+    .name { font-size: 12.5px; font-weight: 500; color: var(--fg); }
+    .title { display: inline; font-size: 11px; color: var(--fg-subtle); margin-left: 6px; }
+    .meta { margin-top: 5px; }
+    .statList { position: relative; height: 5px; background: var(--bg-inset); border-radius: 999px; overflow: hidden; }
+    .statItem { position: absolute; inset: 0; border-radius: 999px; transition: width 200ms var(--ease); background: var(--member-load-tone, var(--fg-subtle)); }
+    .statValue { position: absolute; right: 0; top: 0; height: 100%; background: repeating-linear-gradient(45deg, var(--danger), var(--danger) 3px, transparent 3px, transparent 6px); }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="avatar" style="--member-color:#2C7CD1">SY</div>
+    <div class="body">
+      <div><span class="name">서연</span><span class="title">Code Agent</span></div>
+      <div class="meta">
+        <div class="statList"><div class="statItem" style="width:62%;--member-load-tone:var(--success)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="root">
+    <div class="avatar" style="--member-color:#B5489E">JH</div>
+    <div class="body">
+      <div><span class="name">지훈</span><span class="title">Design Agent</span></div>
+      <div class="meta">
+        <div class="statList">
+          <div class="statItem" style="width:100%;--member-load-tone:var(--warn)"></div>
+          <div class="statValue" style="width:22%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

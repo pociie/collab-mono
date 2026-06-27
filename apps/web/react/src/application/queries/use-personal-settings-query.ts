@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { PersonalSettingsDto, UpdatePersonalSettingsDto } from '@collab/service-team';
+import type { PersonalSettingsDto, UpdatePersonalSettingsDto } from '@collab/team-contracts';
 
 const TEAM_BASE = '/team' as const;
 

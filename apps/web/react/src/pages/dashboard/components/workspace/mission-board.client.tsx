@@ -19,8 +19,8 @@ import { useMissionBoardProjection } from '@/application/selectors/mission-board
 import { useCallback } from 'react';
 import { useMissionDndState } from './mission-dnd-surface';
 import { MissionLaneSlot } from '@/pages/dashboard/dashboard-slots';
-import { GoalWorkspaceList } from '@collab/feature-workspace/react';
-import type { GoalView, GoalCardClassNames } from '@collab/feature-workspace/react';
+import { GoalWorkspaceList } from '@collab/feature-workspace-model/react';
+import type { GoalView, GoalCardClassNames } from '@collab/feature-workspace-model/react';
 import type { DashboardMissionLane } from '@/pages/dashboard/dashboard-view-model';
 import goalCardStyles from '@/pages/dashboard/components/workspace/goal-card.module.css';
 
@@ -132,13 +132,6 @@ function DraggableGoalCard({ goal, lane, classNames }: DraggableGoalCardProps) {
           {goal.eta && <span className={classNames.eta}>{goal.eta}</span>}
         </div>
         <div className={classNames.progressWrap}>
-          <div className={classNames.agentList}>
-            {(goal.suggestedAgentKinds ?? []).map(kind => (
-              <span key={kind} className={classNames.agentBadge} data-kind={kind}>
-                {kind.slice(0, 1).toUpperCase()}
-              </span>
-            ))}
-          </div>
           {goal.owner ? (
             <span className={classNames.owner}>
               {goal.ownerInitials && (

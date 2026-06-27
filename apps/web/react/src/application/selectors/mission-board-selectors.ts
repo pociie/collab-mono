@@ -32,11 +32,11 @@ import type {
   WorkspaceMissionSnapshotDto,
   WorkspaceGoalSnapshotDto,
   WorkspaceDocumentSnapshotDto,
-} from '@collab/service-workspace';
-import type { GoalStatusDto } from '@collab/service-workspace';
+} from '@collab/workspace-contracts';
+import type { GoalStatusDto } from '@collab/workspace-contracts';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import type { MissionSort } from '@/stores/useProjectWorkspaceStore';
-import type { GoalView } from '@collab/feature-workspace/react';
+import type { GoalView } from '@collab/feature-workspace-model/react';
 
 // ── Avatar helpers (shared with WorkloadPanel) ────────────────────────────────
 

@@ -4,7 +4,7 @@
 현재 코드 상태에 맞춰 구체화한 구현 설계다. 세션 저장소
 (`resources/plan/context-engineering-session-store.md`)가 `SessionRecallPort`를 제공하면서 이 단계의 전제가 갖춰졌다.
 
-핵심: **context 품질 판단은 MCP가 아니라 `features/agent`의 application capability가 수행한다**(상위 문서 §8).
+핵심: **context 품질 판단은 MCP가 아니라 `features/agent-runtime`의 application capability가 수행한다**(상위 문서 §8).
 Chat Gateway는 manifest를 만든 뒤 이 use-case를 호출해 결과를 trace로 남긴다.
 
 ---
@@ -14,17 +14,17 @@ Chat Gateway는 manifest를 만든 뒤 이 use-case를 호출해 결과를 trace
 ```text
 Chat Gateway (서버)
   → context hydrate → RuntimeManifestSnapshot 생성
-  → features/agent InspectContext use-case 호출 (in-process port; 향후 transport)
+  → features/agent-runtime InspectContext use-case 호출 (in-process port; 향후 transport)
   → ContextInspectionReport 수신
   → RunTraceEvent(context_inspection) emit
   → WorkflowAgentPanel이 기존 trace 렌더로 관측
 
-features/agent
+features/agent-runtime
   → InspectContext use-case: 결정론적 규칙으로 budget/누락/위험/경계오염 판단
   → LLM 호출 없음 (재현 가능, 비용 0)
 ```
 
-- 판단 로직은 `features/agent` 안에만 둔다. MCP/Gateway는 호출만 한다.
+- 판단 로직은 `features/agent-runtime` 안에만 둔다. MCP/Gateway는 호출만 한다.
 - LLM이 아니라 **결정론적 규칙**으로 1차 판단한다(재현성·비용). LLM 기반 sufficiency reviewer는 후속.
 
 ---
@@ -86,7 +86,7 @@ interface ContextFinding {
 상위 문서 §5.4의 초기 예산을 char 단위로 둔다. budget은 **full content가 있는 gateway hydration 시점**에
 계산하는 것이 정확하다(manifest의 excerpt는 ~160자로 잘려 있어 근사값). 따라서:
 
-- `features/agent`는 budget **상수 + 계산 헬퍼**(`computeBudgetReport`)를 제공한다.
+- `features/agent-runtime`는 budget **상수 + 계산 헬퍼**(`computeBudgetReport`)를 제공한다.
 - Gateway가 hydrated full content 크기로 `computeBudgetReport`를 호출해 `budgetReport`를 만들고
   manifest와 inspection 입력에 넣는다.
 - budgetReport가 없으면 inspection은 loadedContext excerpt 길이로 근사 계산한다(불완전함을 status에 반영하지 않음).
@@ -144,7 +144,7 @@ loadedContext.kind → budget kind 매핑:
 ## 5. 파일 배치
 
 ```text
-features/agent/application/
+features/agent-runtime/application/
   context-budget.ts                         # ContextBudgetKind, DEFAULT_CONTEXT_BUDGET, computeBudgetReport
   ports/inbound/
     inspect-context.ts                      # InspectContext, 입력/출력 타입
@@ -153,7 +153,7 @@ features/agent/application/
 ```
 
 - `evaluate-context-sufficiency`(LLM 기반)는 이번 증분에서 제외, 후속.
-- 검증은 standalone 스모크(세션 저장소와 동일 방식). features/agent에 vitest 스크립트가 없어 새 인프라는 도입하지 않는다.
+- 검증은 standalone 스모크(세션 저장소와 동일 방식). features/agent-runtime에 vitest 스크립트가 없어 새 인프라는 도입하지 않는다.
 
 ---
 
@@ -183,9 +183,9 @@ createManifestSnapshot(...)
 
 ## 7. 작업 체크리스트
 
-- [x] `features/agent/application/context-budget.ts`
-- [x] `features/agent/application/ports/inbound/inspect-context.ts`
-- [x] `features/agent/application/use-cases/inspect-context-use-case.ts`
+- [x] `features/agent-runtime/application/context-budget.ts`
+- [x] `features/agent-runtime/application/ports/inbound/inspect-context.ts`
+- [x] `features/agent-runtime/application/use-cases/inspect-context-use-case.ts`
 - [x] exports (`application/index.ts`, `index.ts`)
 - [x] standalone 스모크 (insufficient/warning/sufficient 케이스) 통과
 - [x] gateway: `computeBudgetReport`(hydrated full content) + `inspectContext` 호출 + `context_inspection` trace emit
@@ -203,7 +203,7 @@ createManifestSnapshot(...)
 
 ## 8. 완료 기준 (상위 문서 §8, §11)
 
-- context inspection 판단이 MCP가 아니라 `features/agent` use-case에서 수행된다.
+- context inspection 판단이 MCP가 아니라 `features/agent-runtime` use-case에서 수행된다.
 - 실행 시 budget 초과/누락/경계오염이 `context_inspection` trace로 남는다.
 - 실패 원인이 "context 부족/권한/경계오염" 등으로 1차 분류된다.
 - WorkflowAgentPanel이 추가 코드 없이(또는 라벨 1줄) 기존 trace 렌더로 결과를 관측한다.
