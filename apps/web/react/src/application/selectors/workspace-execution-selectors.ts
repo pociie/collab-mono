@@ -5,6 +5,7 @@ import type {
 } from '@collab/workspace-contracts';
 import type { MissionWorkspaceSummaryDto } from '@collab/workspace-contracts';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useMissionExecutionQuery } from '@/application/queries/use-mission-execution-query';
 
 // ── Goal progress from snapshot ───────────────────────────────────────────────
@@ -33,7 +34,7 @@ export interface SelectedMissionSummary {
 }
 
 export function useSelectedMissionSummary(): SelectedMissionSummary | undefined {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   const missionsById = useProjectWorkspaceStore(s => s.missionsById);
 
   return useMemo(() => {

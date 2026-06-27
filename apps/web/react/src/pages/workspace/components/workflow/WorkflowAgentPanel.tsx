@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import type { GoalStatus } from '@/stores/useWorkflowStore';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { LayoutPlaceholder } from '@/features/display/ui';
 import { useChatRuntimeStore, selectDynamicWorkflow } from '@/lib/chat-client/chat-runtime-store';
 import type { DynamicWorkflowNode } from '@/lib/chat-client/chat-runtime-store';
@@ -576,7 +576,7 @@ function RuntimeWorkflowNodes() {
 // ── WorkflowAgentPanel ────────────────────────────────────────────────────────
 
 export function WorkflowAgentPanel() {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
 
   const {
     generationStatus,

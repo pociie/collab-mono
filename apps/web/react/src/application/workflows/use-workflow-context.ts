@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { createGenerateWorkflowPlanUseCase } from '@collab/feature-agent-runtime';
 import type { GoalSummaryItem, AgentEntryItem, PersonalOverrideItem, HarnessContextItem } from '@collab/feature-agent-runtime';
+import type { WorkspaceGoalSnapshotDto } from '@collab/workspace-contracts';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import { useTeamAgentSettings, usePersonalAgentSettings } from '@/application/queries/use-agent-settings';
 import { createWorkflowAIClient } from '@/lib/ai/model-provider.config';
@@ -11,7 +13,7 @@ import { missionWorkflowRegistry } from './mission-workflow-registry';
 import { toWorkflowDefinition } from './to-workflow-definition';
 
 export function useWorkflowContext() {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   const missionsById      = useProjectWorkspaceStore(s => s.missionsById);
   const activeTeamId      = useProjectWorkspaceStore(s => s.activeTeamId);
   const currentUserId     = useProjectWorkspaceStore(s => s.currentUserId);
@@ -113,7 +115,7 @@ export function useWorkflowContext() {
 // ── Builders ──────────────────────────────────────────────────────────────────
 
 function buildGoalSummaries(
-  goals: import('@collab/workspace-contracts').WorkspaceGoalSnapshotDto[],
+  goals: WorkspaceGoalSnapshotDto[],
 ): GoalSummaryItem[] {
   return [...goals].sort((a, b) => a.order - b.order).map(g => ({
     goalId:              g.id,

@@ -39,7 +39,9 @@ function loadState(key: string, fallback: BoardState): BoardState {
         parsed.slots.every(s => allPanels.has(s.panelId) && allSections.has(s.sectionId));
       if (ok) return parsed;
     }
-  } catch {}
+  } catch (error) {
+    void error;
+  }
   return fallback;
 }
 
@@ -70,7 +72,11 @@ export function usePanelBoard(
       const to   = prev.sectionOrder.indexOf(toId);
       if (from === -1 || to === -1) return prev;
       const next = { ...prev, sectionOrder: arrayMove(prev.sectionOrder, from, to) };
-      try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch (error) {
+        void error;
+      }
       return next;
     });
   }, [storageKey]);
@@ -93,7 +99,11 @@ export function usePanelBoard(
           return s;
         }),
       };
-      try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch (error) {
+        void error;
+      }
       return next;
     });
   }, [storageKey]);

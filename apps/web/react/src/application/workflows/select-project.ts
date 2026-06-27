@@ -9,6 +9,7 @@
  */
 
 import { parsePersonalSettings, type PersonalSettingsDto } from '@collab/team-contracts';
+import { httpJson } from '@/application/http/http-client.js';
 import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
 import { revalidateRsc } from '../mutations/effects/revalidate-rsc.js';
@@ -30,14 +31,13 @@ function scopeOf(input: SelectProjectInput): ProjectWorkspaceScope {
 
 export const selectProjectWorkflow = defineMutation<SelectProjectInput, PersonalSettingsDto>({
   async execute({ userId, activeTeamId, activeProjectId }) {
-    const res = await fetch('/team/personal-settings', {
+    return parsePersonalSettings(await httpJson<unknown>('/team/personal-settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, activeTeamId, activeProjectId }),
       cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`Select project failed: ${res.status}`);
-    return parsePersonalSettings(await res.json());
+      errorMessage: '프로젝트 선택을 저장하지 못했습니다.',
+    }));
   },
 
   afterCommit: [
@@ -56,14 +56,13 @@ export interface SelectTeamInput {
 
 export const selectTeamWorkflow = defineMutation<SelectTeamInput, PersonalSettingsDto>({
   async execute({ userId, activeTeamId }) {
-    const res = await fetch('/team/personal-settings', {
+    return parsePersonalSettings(await httpJson<unknown>('/team/personal-settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, activeTeamId }),
       cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`Select team failed: ${res.status}`);
-    return parsePersonalSettings(await res.json());
+      errorMessage: '팀 선택을 저장하지 못했습니다.',
+    }));
   },
 
   afterCommit: [

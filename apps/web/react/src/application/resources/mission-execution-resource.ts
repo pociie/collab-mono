@@ -2,6 +2,7 @@ import {
   parseMissionWorkspaceSummary,
   type MissionWorkspaceSummaryDto,
 } from '@collab/workspace-contracts';
+import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 
 export interface MissionExecutionScope {
@@ -19,11 +20,10 @@ export const missionExecutionResource = defineResource<
 
   async load({ missionId }) {
     const params = new URLSearchParams({ missionId });
-    const res = await fetch(`/workspace/mission-summary?${params.toString()}`, {
-      cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`Mission execution fetch failed: ${res.status}`);
-    return parseMissionWorkspaceSummary(await res.json());
+    return parseMissionWorkspaceSummary(await httpJson<unknown>(
+      `/workspace/mission-summary?${params.toString()}`,
+      { cache: 'no-store', errorMessage: '미션 실행 상태를 불러오지 못했습니다.' },
+    ));
   },
 
   apply(_dto, _scope) {

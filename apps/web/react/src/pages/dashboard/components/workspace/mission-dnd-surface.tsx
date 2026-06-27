@@ -15,7 +15,7 @@
  * Optimistic updates are applied inside the workflow (Phase 7 item 5).
  */
 
-import { createContext, useContext, useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import {
   DndContext,
@@ -33,31 +33,7 @@ import {
   assignMissionWorkflow,
   unassignMissionWorkflow,
 } from '@/application/workflows/mission-commands';
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-export type MissionLaneId = 'pool' | 'mine' | 'others';
-
-export interface MissionDndState {
-  /** Goal ID currently being dragged, null if nothing is dragging */
-  draggingGoalId: string | null;
-  /** Lane the drag originated from */
-  draggingFromLane: MissionLaneId | null;
-  /** Lane currently hovered over, null if not over a valid drop target */
-  overLaneId: MissionLaneId | null;
-}
-
-// ── Context ───────────────────────────────────────────────────────────────────
-
-const MissionDndContext = createContext<MissionDndState>({
-  draggingGoalId: null,
-  draggingFromLane: null,
-  overLaneId: null,
-});
-
-export function useMissionDndState(): MissionDndState {
-  return useContext(MissionDndContext);
-}
+import { MissionDndContext, type MissionLaneId } from './mission-dnd-context';
 
 // ── DragPreview ───────────────────────────────────────────────────────────────
 
@@ -150,13 +126,13 @@ export function MissionDndSurface({ children }: MissionDndSurfaceProps) {
     if (!mission) return;
 
     if (fromLane === 'pool' && toLane === 'mine') {
-      void executor.run(assignMissionWorkflow, {
+      void executor.runSettled(assignMissionWorkflow, {
         goalId,
         missionId: mission.id,
         assigneeId: currentUserId,
       });
     } else if (fromLane === 'mine' && toLane === 'pool') {
-      void executor.run(unassignMissionWorkflow, {
+      void executor.runSettled(unassignMissionWorkflow, {
         goalId,
         missionId: mission.id,
       });

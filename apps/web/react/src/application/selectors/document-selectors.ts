@@ -22,10 +22,13 @@ import type {
 } from '@collab/workspace-contracts';
 import {
   useProjectWorkspaceStore,
+} from '@/stores/useProjectWorkspaceStore';
+import {
+  useWorkspaceDocumentUiStore,
   type DocumentViewMode,
   type DeadlineRange,
   type DocumentSort,
-} from '@/stores/useProjectWorkspaceStore';
+} from '@/stores/workspace-document-ui-store';
 
 // ── Display types ─────────────────────────────────────────────────────────────
 
@@ -312,12 +315,12 @@ export function useDocumentGroups(enabledWorkAreaIds: string[] = []): DocumentSe
   const assignedWorkAreaIds = useProjectWorkspaceStore(s => s.assignedWorkAreaIds);
   const projectsById = useProjectWorkspaceStore(s => s.projectsById);
   const revision = useProjectWorkspaceStore(s => s.revision);
-  const documentViewMode = useProjectWorkspaceStore(s => s.documentViewMode);
-  const selectedWorkAreaIds = useProjectWorkspaceStore(s => s.selectedWorkAreaIds);
-  const selectedSources = useProjectWorkspaceStore(s => s.selectedSources);
-  const deadlineRange = useProjectWorkspaceStore(s => s.deadlineRange);
-  const documentSearch = useProjectWorkspaceStore(s => s.documentSearch);
-  const documentSort = useProjectWorkspaceStore(s => s.documentSort);
+  const documentViewMode = useWorkspaceDocumentUiStore(s => s.documentViewMode);
+  const selectedWorkAreaIds = useWorkspaceDocumentUiStore(s => s.selectedWorkAreaIds);
+  const selectedSources = useWorkspaceDocumentUiStore(s => s.selectedSources);
+  const deadlineRange = useWorkspaceDocumentUiStore(s => s.deadlineRange);
+  const documentSearch = useWorkspaceDocumentUiStore(s => s.documentSearch);
+  const documentSort = useWorkspaceDocumentUiStore(s => s.documentSort);
 
   const effectiveWorkAreaIds = useMemo(() => {
     const project = projectsById[activeProjectId];

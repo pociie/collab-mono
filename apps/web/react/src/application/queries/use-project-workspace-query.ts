@@ -14,6 +14,7 @@ import { useBootstrapQuery } from './use-bootstrap-query.js';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
 import { projectWorkspaceResource } from '@/application/resources/project-workspace-resource.js';
 import { personalSettingsResource } from '@/application/resources/personal-settings-resource.js';
+import { syncTeamIdToUrl } from '@/stores/workspace-url-state.js';
 
 export function useWorkspaceLoader(): void {
   // ── Step 1: bootstrap → userId ─────────────────────────────────────────────
@@ -39,6 +40,11 @@ export function useWorkspaceLoader(): void {
   // Read IDs from store; they are populated after hydratePersonalSettings runs.
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
+
+  useEffect(() => {
+    if (!activeTeamId) return;
+    syncTeamIdToUrl(activeTeamId);
+  }, [activeTeamId]);
 
   const workspaceScope = useMemo(
     () => ({ teamId: activeTeamId, projectId: activeProjectId, userId }),

@@ -11,6 +11,7 @@ import {
   type ProjectWorkspaceSnapshotDto,
 } from '@collab/workspace-contracts';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
+import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 
 export interface ProjectWorkspaceScope {
@@ -28,11 +29,10 @@ export const projectWorkspaceResource = defineResource<
 
   async load({ teamId, projectId, userId }) {
     const params = new URLSearchParams({ teamId, projectId, userId });
-    const res = await fetch(`/workspace/project-snapshot?${params.toString()}`, {
-      cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`Project workspace snapshot fetch failed: ${res.status}`);
-    return parseProjectWorkspaceSnapshot(await res.json());
+    return parseProjectWorkspaceSnapshot(await httpJson<unknown>(
+      `/workspace/project-snapshot?${params.toString()}`,
+      { cache: 'no-store', errorMessage: '프로젝트 워크스페이스를 불러오지 못했습니다.' },
+    ));
   },
 
   apply(snapshot, _scope) {

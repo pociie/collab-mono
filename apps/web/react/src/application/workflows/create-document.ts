@@ -6,7 +6,7 @@ import {
 import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
 import { projectWorkspaceResource } from '../resources/project-workspace-resource.js';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
+import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store.js';
 
 const workspaceClient = createWorkspaceServiceClient({ baseUrl: '' });
 
@@ -31,7 +31,7 @@ export const createDocumentWorkflow = defineMutation<
     refresh(projectWorkspaceResource, ({ input }) => workspaceScope(input)),
     {
       async run({ input, output, runtime }) {
-        useProjectWorkspaceStore.getState().setActiveDocument(output.documentId);
+        useWorkspaceDocumentUiStore.getState().setActiveDocument(output.documentId);
         runtime.invalidateRscStorage();
 
         const team = encodeURIComponent(input.teamId);

@@ -49,7 +49,9 @@ function loadPrefs(): DisplayPrefs {
         fontScale,
       };
     }
-  } catch {}
+  } catch (error) {
+    void error;
+  }
   return { ...DISPLAY_DEFAULTS };
 }
 
@@ -73,7 +75,11 @@ export function useDisplayPrefs() {
           colorTheme: sanitizeColorTheme(prev.colorTheme, value as DisplayPrefs['theme']),
         };
       }
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch (error) {
+        void error;
+      }
       return next;
     });
   }, []);

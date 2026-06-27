@@ -1,6 +1,7 @@
 import { LIGHT_COLOR_THEMES, DARK_COLOR_THEMES } from '@shared/display/themes';
 import type { ColorThemeName } from '@shared/display/themes';
-import { SettingsRow, isLight, CheckMark } from '@/features/layout/frame/SettingsPanel';
+import { SettingsRow, CheckMark } from '@/features/layout/frame/SettingsPanelPrimitives';
+import { isLight } from '@/features/layout/frame/settings-color-utils';
 
 interface ThemeControlProps {
   value:    ColorThemeName;

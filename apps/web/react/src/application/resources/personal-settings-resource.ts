@@ -14,6 +14,7 @@ import {
   type PersonalSettingsDto,
 } from '@collab/team-contracts';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
+import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 
 export interface PersonalSettingsScope {
@@ -27,12 +28,10 @@ export const personalSettingsResource = defineResource<
   queryKey: ({ userId }) => ['personal-settings', userId] as const,
 
   async load({ userId }) {
-    const res = await fetch(
+    return parsePersonalSettings(await httpJson<unknown>(
       `/team/personal-settings?userId=${encodeURIComponent(userId)}`,
-      { cache: 'no-store' },
-    );
-    if (!res.ok) throw new Error(`Personal settings fetch failed: ${res.status}`);
-    return parsePersonalSettings(await res.json());
+      { cache: 'no-store', errorMessage: '개인 설정을 불러오지 못했습니다.' },
+    ));
   },
 
   apply(settings, _scope) {

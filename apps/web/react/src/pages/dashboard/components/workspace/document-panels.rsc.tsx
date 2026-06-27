@@ -6,6 +6,7 @@ import { useMutationExecutor } from '@/application/mutations/use-mutation-execut
 import { extractDocumentMissionsWorkflow } from '@/application/workflows/mission-commands';
 import { DocumentBoard } from './document-board.client.js';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store';
 
 function DocumentBoardRscInner({ teamId }: { teamId: string }) {
   return (
@@ -24,8 +25,8 @@ function DocumentViewerRscInner({
   userId: string;
   activeDocId?: string | null;
 }) {
-  const setActiveDocument = useProjectWorkspaceStore(s => s.setActiveDocument);
-  const activeDocumentId  = useProjectWorkspaceStore(s => s.activeDocumentId);
+  const setActiveDocument = useWorkspaceDocumentUiStore(s => s.setActiveDocument);
+  const activeDocumentId  = useWorkspaceDocumentUiStore(s => s.activeDocumentId);
   const activeProjectId   = useProjectWorkspaceStore(s => s.activeProjectId);
   const executor          = useMutationExecutor();
 
@@ -48,7 +49,7 @@ function DocumentViewerRscInner({
       extractButton.textContent = '추출 중…';
 
       void executor
-        .run(extractDocumentMissionsWorkflow, {
+        .runSettled(extractDocumentMissionsWorkflow, {
           documentId,
           projectId: activeProjectId,
           sourceAnchorIds: [anchorId],

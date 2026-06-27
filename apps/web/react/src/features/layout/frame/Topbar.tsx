@@ -6,7 +6,6 @@ interface TopbarProps {
   onOpenSettings?: () => void;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const Topbar = ({ onOpenSettings: _ }: TopbarProps) => {
   const { view } = useNavigator();
   const [crumb] = TOPBAR_TITLES[view] ?? [''];

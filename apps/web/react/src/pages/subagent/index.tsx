@@ -13,7 +13,7 @@ import {
 import { useChatRuntimeStore } from '@/lib/chat-client/chat-runtime-store';
 import { DiffPatchView, RuntimeTraceItem } from '@/pages/workspace/components/chat/RuntimeTraceItem';
 import { useChatSession } from '@/lib/chat-client';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import type {
   ApprovalRequestDto,
   SubAgentRunDto,
@@ -403,7 +403,7 @@ function RuntimeHarnessInspectionContent() {
 }
 
 export default function SubagentPage(_: PageProps) {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   useChatSession(selectedMissionId, '/chat');
   const activeSubAgentCount = useChatRuntimeStore(s => (
     Object.values(s.subAgentRuns).filter(run => isActiveRuntimeStatus(run.status)).length

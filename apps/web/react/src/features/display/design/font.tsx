@@ -6,7 +6,7 @@ import type {
   FontFamilyName,
   FontScaleName,
 } from '@shared/display/fonts';
-import { SettingsRadio } from '@/features/layout/frame/SettingsPanel';
+import { SettingsRadio } from '@/features/layout/frame/SettingsPanelPrimitives';
 
 interface FontControlProps {
   family: FontFamilyName;

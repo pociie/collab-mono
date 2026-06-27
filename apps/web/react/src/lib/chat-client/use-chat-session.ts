@@ -22,6 +22,7 @@ import type {
 import { useChatRuntimeStore } from './chat-runtime-store';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 
 function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -83,7 +84,7 @@ export function useChatSession(
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
 
   const clientRef = useRef(createChatServiceClient(wsUrl));
   const [status, setStatus] = useState<ChatConnectionStatus>('idle');

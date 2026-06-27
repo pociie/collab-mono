@@ -14,8 +14,9 @@ import {
   DocumentViewerSlot,
 } from '@/pages/dashboard/components/workspace/document-panels.rsc';
 import { DeadlineSlot } from '@/pages/dashboard/components/workspace/deadline-panel.rsc';
-import { useTeamSelection } from '@/features/team/TeamSelectionProvider';
+import { useTeamSelection } from '@/features/team/useTeamSelection';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store';
 import type { Slots } from '@/features/layout';
 import styles from '@/pages/dashboard/dashboard.module.css';
 
@@ -23,7 +24,7 @@ export default function DashboardPage() {
   const [documentEditorOpen, setDocumentEditorOpen] = useState(false);
   const { activeTeamId } = useTeamSelection();
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
-  const activeDocId = useProjectWorkspaceStore(s => s.activeDocumentId);
+  const activeDocId = useWorkspaceDocumentUiStore(s => s.activeDocumentId);
 
   const slots: Slots = {
     'docs-board': <DocumentBoardSlot teamId={activeTeamId} />,

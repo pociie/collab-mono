@@ -12,6 +12,7 @@ import {
   parseTeamNavigation,
   type TeamNavigationDto,
 } from '@collab/team-contracts';
+import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 
 export interface TeamNavigationScope {
@@ -29,9 +30,10 @@ export const teamNavigationResource = defineResource<
     const query = activeTeamId
       ? `?activeTeamId=${encodeURIComponent(activeTeamId)}`
       : '';
-    const res = await fetch(`/team/navigation${query}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`Team navigation fetch failed: ${res.status}`);
-    return parseTeamNavigation(await res.json());
+    return parseTeamNavigation(await httpJson<unknown>(
+      `/team/navigation${query}`,
+      { cache: 'no-store', errorMessage: '팀 내비게이션을 불러오지 못했습니다.' },
+    ));
   },
 
   // TeamNavigationDto is for the sidebar team switcher only; entity tables are

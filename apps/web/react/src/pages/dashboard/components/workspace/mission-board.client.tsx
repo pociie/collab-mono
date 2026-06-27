@@ -15,9 +15,10 @@
 import type { CSSProperties } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useMissionBoardProjection } from '@/application/selectors/mission-board-selectors';
 import { useCallback } from 'react';
-import { useMissionDndState } from './mission-dnd-surface';
+import { useMissionDndState } from './mission-dnd-context';
 import { MissionLaneSlot } from '@/pages/dashboard/dashboard-slots';
 import { GoalWorkspaceList } from '@collab/feature-workspace-model/react';
 import type { GoalView, GoalCardClassNames } from '@collab/feature-workspace-model/react';
@@ -68,8 +69,8 @@ interface DraggableGoalCardProps {
 }
 
 function DraggableGoalCard({ goal, lane, classNames }: DraggableGoalCardProps) {
-  const selectMission        = useProjectWorkspaceStore(s => s.selectMission);
-  const setMissionEditorOpen = useProjectWorkspaceStore(s => s.setMissionEditorOpen);
+  const selectMission        = useWorkspaceMissionUiStore(s => s.selectMission);
+  const setMissionEditorOpen = useWorkspaceMissionUiStore(s => s.setMissionEditorOpen);
   const missionStatus        = goal.missionStatus;
 
   const openEditor = useCallback(() => {

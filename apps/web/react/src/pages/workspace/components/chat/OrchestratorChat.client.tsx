@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useChatSession } from '@/lib/chat-client';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import { classifyIntent } from '@/application/workflows/intent-classifier';
 import { WorkflowDiffBubble } from './WorkflowDiffBubble';
@@ -10,6 +11,7 @@ import { AiModelSelector } from './AiModelSelector';
 import type { AiModelSelection } from './AiModelSelector';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
 import { defaultModelProviders } from '@collab/team-contracts';
+import type { ModelAuthEntry } from '@collab/team-contracts';
 import type {
   StepContextDto,
   ChatHistoryMessageDto,
@@ -61,6 +63,8 @@ const AGENT_META: Record<string, { color: string; mark: string }> = {
 const OLLAMA_LIBRARY_MODELS = [
   'gemma4:31b-cloud',
 ] as const;
+
+const EMPTY_MODEL_AUTH: ModelAuthEntry[] = [];
 
 interface ChatMsg {
   id: string;
@@ -615,7 +619,7 @@ function renderMsg(
 }
 
 export function OrchestratorChat() {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   const activeTeamId  = useProjectWorkspaceStore(s => s.activeTeamId);
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
   const chatDraft    = useWorkspaceSessionStore(s => s.chatDraft);
@@ -623,7 +627,7 @@ export function OrchestratorChat() {
 
   const { data: teamAgentSettings }     = useTeamAgentSettings(activeTeamId || undefined);
   const { data: personalAgentSettings } = usePersonalAgentSettings(currentUserId || undefined);
-  const modelAuth       = personalAgentSettings?.modelAuth ?? [];
+  const modelAuth       = personalAgentSettings?.modelAuth ?? EMPTY_MODEL_AUTH;
   const modelProviders = useMemo(() => {
     const configured = teamAgentSettings?.modelProviders ?? [];
     const providers = configured.length > 0 ? configured : defaultModelProviders();

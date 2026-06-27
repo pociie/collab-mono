@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { connectWorkspaceRoot, useLocalFsStore } from '@/pages/workspace/components/chat/local-fs-store';
 import type { WorkspaceGoalSnapshotDto } from '@collab/workspace-contracts';
 import styles from '@/pages/workspace/workspace.module.css';
@@ -180,7 +181,7 @@ function AdjCard({ goal, agentKind, adjSel, setAdjSel, adjActions, setAdjActions
 
 export function MissionDocumentDrawer() {
   const closeDocDrawer    = useWorkspaceSessionStore(s => s.closeDocDrawer);
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   const missionsById      = useProjectWorkspaceStore(s => s.missionsById);
   const usersById         = useProjectWorkspaceStore(s => s.usersById);
   const documentsById     = useProjectWorkspaceStore(s => s.documentsById);

@@ -5,6 +5,7 @@ import {
   projectWorkspaceResource,
   type ProjectWorkspaceScope,
 } from '../resources/project-workspace-resource.js';
+import { httpJson } from '@/application/http/http-client.js';
 
 export interface ConfirmDeployGoal {
   id: string;
@@ -70,18 +71,13 @@ export const confirmDeployMissionWorkflow = defineMutation<ConfirmDeployInput, C
       },
     };
 
-    const res = await fetch('/workspace-admin/mission/confirm-deploy', {
+    return httpJson<ConfirmDeployOutput>('/workspace-admin/mission/confirm-deploy', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
       cache: 'no-store',
+      errorMessage: '배포 확정에 실패했습니다.',
     });
-
-    if (!res.ok) {
-      throw new Error(`배포 확정에 실패했습니다: ${res.status}`);
-    }
-
-    return res.json() as Promise<ConfirmDeployOutput>;
   },
 
   afterCommit: [

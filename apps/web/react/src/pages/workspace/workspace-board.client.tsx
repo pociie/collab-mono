@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import { WorkspaceExecutionSection } from '@/pages/workspace/sections';
-import { buildWorkspaceSlots } from '@/pages/workspace/workspace-slots';
+import { useWorkspaceSlots } from '@/pages/workspace/workspace-slots';
 import { MissionStatusStrip } from '@/pages/workspace/components/status/MissionStatusStrip';
 import { MissionWorkflowNavigator } from '@/pages/workspace/components/workflow/MissionWorkflowNavigator';
 import { MissionDocumentDrawer } from '@/pages/workspace/components/document/MissionDocumentDrawer';
@@ -14,11 +14,11 @@ export function WorkspaceBoard() {
   const docDrawerOpen   = useWorkspaceSessionStore(s => s.docDrawerOpen);
   const submitModalOpen = useWorkspaceSessionStore(s => s.submitModalOpen);
   const openDocDrawer   = useWorkspaceSessionStore(s => s.openDocDrawer);
-  const selectedMissionId              = useProjectWorkspaceStore(s => s.selectedMissionId);
-  const missionFromEditor              = useProjectWorkspaceStore(s => s.missionFromEditor);
-  const setMissionFromEditor           = useProjectWorkspaceStore(s => s.setMissionFromEditor);
-  const launchOrchestratorOnEnter      = useProjectWorkspaceStore(s => s.launchOrchestratorOnEnter);
-  const setLaunchOrchestratorOnEnter   = useProjectWorkspaceStore(s => s.setLaunchOrchestratorOnEnter);
+  const selectedMissionId              = useWorkspaceMissionUiStore(s => s.selectedMissionId);
+  const missionFromEditor              = useWorkspaceMissionUiStore(s => s.missionFromEditor);
+  const setMissionFromEditor           = useWorkspaceMissionUiStore(s => s.setMissionFromEditor);
+  const launchOrchestratorOnEnter      = useWorkspaceMissionUiStore(s => s.launchOrchestratorOnEnter);
+  const setLaunchOrchestratorOnEnter   = useWorkspaceMissionUiStore(s => s.setLaunchOrchestratorOnEnter);
   const resetWorkflow                  = useWorkflowStore(s => s.reset);
   const generationStatus               = useWorkflowStore(s => s.generationStatus);
   const generationError                = useWorkflowStore(s => s.generationError);
@@ -47,7 +47,7 @@ export function WorkspaceBoard() {
     }
   }, [launchOrchestratorOnEnter, selectedMissionId, resetWorkflow, setLaunchOrchestratorOnEnter]);
 
-  const slots = buildWorkspaceSlots();
+  const slots = useWorkspaceSlots();
 
   return (
     <div className={styles.page}>

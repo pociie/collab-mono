@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useLocalFsStore } from './local-fs-store';
 import type { LocalFsEntry } from './local-fs';
 import type { ChatContextRefDto } from '@/lib/chat-client/chat-session-contract';
@@ -62,7 +63,7 @@ export function useMentionSearch(
   chatContexts: readonly ChatContextMention[] = [],
   sessionMentions: readonly ChatContextMention[] = [],
 ) {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   const missionsById  = useProjectWorkspaceStore(s => s.missionsById);
   const documentsById = useProjectWorkspaceStore(s => s.documentsById);
   const rootHandle  = useLocalFsStore(s => s.rootHandle);

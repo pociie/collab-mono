@@ -3,7 +3,7 @@ import { Icon } from '@/features/display/ui/Icon';
 import { NAV } from '@shared/navigation/nav';
 import type { RouteId } from '@shared/navigation/routes';
 import { useNavigator } from '@/features/route/navigator';
-import { useTeamSelection } from '@/features/team/TeamSelectionProvider';
+import { useTeamSelection } from '@/features/team/useTeamSelection';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { RemoteSlot, withSlotBoundary } from '@/lib/rsc';
 

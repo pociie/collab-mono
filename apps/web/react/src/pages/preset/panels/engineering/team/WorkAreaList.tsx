@@ -4,7 +4,7 @@ import { useBootstrapQuery } from '@/application/queries/use-bootstrap-query';
 import { useNavigationQuery } from '@/application/queries/use-navigation-query';
 import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-catalog-query';
 import { useEnabledWorkAreas } from '@/application/queries/use-enabled-work-areas';
-import { useStorageStore } from '@/pages/preset/store/storage-store';
+import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
 import { EngineeringEmpty, EngineeringListRow } from '../components/EngineeringList';
 import { SCOPE_META } from '../types';
 
@@ -21,7 +21,7 @@ export function WorkAreaList({ localAreas = [] }: WorkAreaListProps) {
   const { data: catalog, isLoading } = useWorkAreaCatalogQuery(teamId);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const storageStatus = useStorageStore(s => s.status);
+  const { data: storageStatus } = useStorageStatusQuery();
   const adapter = storageStatus?.current ?? 'default';
 
   const serverAreas = catalog?.workAreas ?? [];

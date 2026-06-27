@@ -8,7 +8,9 @@
  */
 
 import { defineMutation } from '../mutations/application-mutation.js';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
+import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store.js';
+import { getWorkspaceDocumentSnapshot } from '@/stores/project-workspace-updates.js';
+import { httpJson } from '@/application/http/http-client.js';
 
 const REPORT_SERVICE_URL = '/report-api' as const;
 
@@ -40,13 +42,10 @@ function generateReportId(missionId: string): string {
 
 export const deployMissionWorkflow = defineMutation<DeployMissionInput, DeployMissionOutput>({
   async execute({ missionId, missionTitle, sections, userId, sourceDocumentId }) {
-    const store = useProjectWorkspaceStore.getState();
-
     const reportId = generateReportId(missionId);
 
-    const activeDocId   = sourceDocumentId ?? store.activeDocumentId;
-    const documentsById = store.documentsById;
-    const activeDoc     = activeDocId ? documentsById[activeDocId] : undefined;
+    const activeDocId   = sourceDocumentId ?? useWorkspaceDocumentUiStore.getState().activeDocumentId;
+    const activeDoc     = getWorkspaceDocumentSnapshot(activeDocId);
 
     const body = {
       reportId,
@@ -71,18 +70,13 @@ export const deployMissionWorkflow = defineMutation<DeployMissionInput, DeployMi
         : undefined,
     };
 
-    const res = await fetch(`${REPORT_SERVICE_URL}/report/deploy`, {
+    return httpJson<DeployMissionOutput>(`${REPORT_SERVICE_URL}/report/deploy`, {
       method:  'POST',
       headers: { 'content-type': 'application/json' },
       body:    JSON.stringify(body),
       cache:   'no-store',
+      errorMessage: '미션 리포트를 배포하지 못했습니다.',
     });
-
-    if (!res.ok) {
-      throw new Error(`deployMission failed: ${res.status}`);
-    }
-
-    return res.json() as Promise<DeployMissionOutput>;
   },
 
   afterCommit: [],

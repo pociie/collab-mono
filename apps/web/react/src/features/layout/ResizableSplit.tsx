@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import type { ReactNode, CSSProperties } from 'react';
 
 // ─── ResizableSplit ───────────────────────────────────────────────────────────
@@ -31,7 +31,10 @@ export const ResizableSplit = ({
 }: ResizableSplitProps) => {
   const count   = children.length;
   const isH     = direction === 'horizontal';
-  const defaultSizes = initialSizes ?? Array(count).fill(1);
+  const defaultSizes = useMemo(
+    () => initialSizes ?? Array(count).fill(1),
+    [count, initialSizes],
+  );
 
   const [sizes, setSizes] = useState<number[]>(defaultSizes);
 
@@ -46,7 +49,7 @@ export const ResizableSplit = ({
     } catch {
       setSizes(defaultSizes);
     }
-  }, [storageKey]);
+  }, [defaultSizes, storageKey]);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -75,7 +78,11 @@ export const ResizableSplit = ({
 
       setSizes(next);
       if (storageKey) {
-        try { localStorage.setItem(`rsplit:${storageKey}`, JSON.stringify(next)); } catch {}
+        try {
+          localStorage.setItem(`rsplit:${storageKey}`, JSON.stringify(next));
+        } catch (error) {
+          void error;
+        }
       }
     };
 

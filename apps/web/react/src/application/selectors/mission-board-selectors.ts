@@ -35,7 +35,10 @@ import type {
 } from '@collab/workspace-contracts';
 import type { GoalStatusDto } from '@collab/workspace-contracts';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
-import type { MissionSort } from '@/stores/useProjectWorkspaceStore';
+import {
+  useWorkspaceMissionUiStore,
+  type MissionSort,
+} from '@/stores/workspace-mission-ui-store';
 import type { GoalView } from '@collab/feature-workspace-model/react';
 
 // ── Avatar helpers (shared with WorkloadPanel) ────────────────────────────────
@@ -268,11 +271,11 @@ export function useMissionBoardProjection(): MissionBoardProjection {
   const documentsById       = useProjectWorkspaceStore(s => s.documentsById);
   const projectsById        = useProjectWorkspaceStore(s => s.projectsById);
   const assignedWorkAreaIds = useProjectWorkspaceStore(s => s.assignedWorkAreaIds);
-  const missionSearch               = useProjectWorkspaceStore(s => s.missionSearch);
-  const missionStatusFilter         = useProjectWorkspaceStore(s => s.missionStatusFilter);
-  const selectedMissionWorkAreaIds  = useProjectWorkspaceStore(s => s.selectedMissionWorkAreaIds);
-  const selectedMissionSources      = useProjectWorkspaceStore(s => s.selectedMissionSources);
-  const missionSort                 = useProjectWorkspaceStore(s => s.missionSort);
+  const missionSearch               = useWorkspaceMissionUiStore(s => s.missionSearch);
+  const missionStatusFilter         = useWorkspaceMissionUiStore(s => s.missionStatusFilter);
+  const selectedMissionWorkAreaIds  = useWorkspaceMissionUiStore(s => s.selectedMissionWorkAreaIds);
+  const selectedMissionSources      = useWorkspaceMissionUiStore(s => s.selectedMissionSources);
+  const missionSort                 = useWorkspaceMissionUiStore(s => s.missionSort);
 
   const effectiveWorkAreaIds = useMemo(() => {
     const project = projectsById[activeProjectId];

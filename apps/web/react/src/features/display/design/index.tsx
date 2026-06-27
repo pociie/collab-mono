@@ -6,7 +6,8 @@
  * App.tsx는 이 컴포넌트만 import하면 됨.
  */
 
-import { SettingsPanel, SettingsSection } from '@/features/layout/frame/SettingsPanel';
+import { SettingsPanel } from '@/features/layout/frame/SettingsPanel';
+import { SettingsSection } from '@/features/layout/frame/SettingsPanelPrimitives';
 import { ModeControl }    from '@/features/display/design/mode';
 import { ThemeControl }   from '@/features/display/design/color-theme';
 import { SidebarControl } from '@/features/display/design/side-control';
