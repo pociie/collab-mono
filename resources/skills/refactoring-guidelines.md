@@ -19,7 +19,7 @@
 | `apps/services/*` | 평면 구조. `*.gateway.ts` / `*.controller.ts`만 존재 (6개 서비스 전부 domain/application 디렉터리 0개) | **미적용** | inbound port → use-case → outbound port 로 분해 대상 |
 | `apps/web/react/*` | `application/`(queries·mutations·selectors·workflows) 레이어는 존재하나 page 컴포넌트가 비대 | **부분 적용** | 이미 있는 `application/` 레이어로 파생·조정 로직 이동 |
 
-**원칙 1 — 기준점을 발명하지 않는다.** 목표 구조가 불명확하면 `features/chat`의 동등한 구조를 본다.
+**원칙 1 — 기준점을 발명하지 않는다.** 목표 구조가 불명확하면 `features/conversation`의 동등한 구조를 본다.
 
 ---
 
@@ -37,7 +37,7 @@
 grep -rnE 'switch ?\((\w+\.)?(kind|type|status|variant)\)' <area> --include='*.ts' --include='*.tsx'
 # 또는 같은 discriminator에 대한 if (x.kind === ...) 체인이 2곳 이상에 흩어져 있음
 ```
-- 대표 위치: [chat.gateway.ts:1299](../../apps/services/chat/chat.gateway.ts#L1299), [:1338](../../apps/services/chat/chat.gateway.ts#L1338) (`switch (ref.kind)`),
+- 대표 위치: [chat.gateway.ts:1299](../../apps/services/chat-gateway/chat.gateway.ts#L1299), [:1338](../../apps/services/chat-gateway/chat.gateway.ts#L1338) (`switch (ref.kind)`),
   [OrchestratorChat.client.tsx](../../apps/web/react/src/pages/workspace/components/chat/OrchestratorChat.client.tsx) (`item.kind` / `intent.kind` / `trace.type` 분기)
 
 **진단 질문**
@@ -59,7 +59,7 @@ grep -rnE 'switch ?\((\w+\.)?(kind|type|status|variant)\)' <area> --include='*.t
 ### 패턴 B — God Gateway / Controller (서비스의 도메인 경계 부재)
 
 > `apps/services/*` 6개 서비스 **전부** domain/application 디렉터리가 없다.
-> [chat.gateway.ts](../../apps/services/chat/chat.gateway.ts)는 **2869 LOC**, 14개 `@SubscribeMessage` 핸들러 + private 헬퍼 + 도메인 분기가 한 파일에 응집.
+> [chat.gateway.ts](../../apps/services/chat-gateway/chat.gateway.ts)는 **2869 LOC**, 14개 `@SubscribeMessage` 핸들러 + private 헬퍼 + 도메인 분기가 한 파일에 응집.
 
 **탐지 신호**
 - 단일 `*.gateway.ts` / `*.controller.ts`가 **>400 LOC** 이고 핸들러가 5개 이상
@@ -70,9 +70,9 @@ grep -rnE 'switch ?\((\w+\.)?(kind|type|status|variant)\)' <area> --include='*.t
 - 새 이벤트/엔드포인트 추가 = 이 한 파일에 +1 메서드인가? (god object 신호)
 - concept-modeling §2(헥사고날 레이어), §10 실수 2(Repository가 도메인 로직 실행)를 위반하는가?
 
-**목표 구조** (concept-modeling §2 헥사고날, `features/chat` 동형)
+**목표 구조** (concept-modeling §2 헥사고날, `features/conversation` 동형)
 ```
-apps/services/chat/
+apps/services/chat-gateway/
   application/
     ports/inbound/   — receive-instruction.ts 등 (동사형, conduct 메서드)
     ports/outbound/  — repositories.ts, event-publisher.ts
@@ -86,7 +86,7 @@ apps/services/chat/
 1. 한 핸들러(`handleReceiveInstruction` 등)의 도메인 로직을 use-case 함수로 추출
 2. 외부 호출(DB·broadcast)을 outbound port 인터페이스 뒤로
 3. gateway 메서드는 use-case 호출만 남도록 축소 → 핸들러 단위 PR로 점진 이행
-4. `features/chat`에 이미 동일 도메인이 있으면 **중복 구현 대신 그 use-case를 재사용**할 수 있는지 먼저 확인
+4. `features/conversation`에 이미 동일 도메인이 있으면 **중복 구현 대신 그 use-case를 재사용**할 수 있는지 먼저 확인
 
 ---
 
@@ -120,8 +120,8 @@ apps/services/chat/
 ### 패턴 D — 레이어 이디엄 분기 (같은 도메인, 다른 표현)
 
 **탐지 신호**
-- 같은 도메인 개념(예: chat의 instruction/exchange)이 `features/chat`에서는 도메인 함수·이벤트로,
-  `apps/services/chat`에서는 gateway 메서드·기술 용어로 표현됨
+- 같은 도메인 개념(예: chat의 instruction/exchange)이 `features/conversation`에서는 도메인 함수·이벤트로,
+  `apps/services/chat-gateway`에서는 gateway 메서드·기술 용어로 표현됨
 - concept-modeling §3 어휘 변환 테이블의 ❌ 용어(`callback`, `store`, `input/result`, `run`, `cancel`)가 서비스/web 경계에서 다시 등장
 
 **진단 질문**
@@ -146,7 +146,7 @@ apps/services/chat/
 
 | 위치 | 비대해도 되는가 | 이유 |
 |---|---|---|
-| `features/*/adapters/outbound/*` | ✅ 허용 | 외부 통합(CLI·HTTP·SDK)은 본질적으로 길다. (예: [cli-workflow-ai-client.ts](../../features/agent/adapters/outbound/model-execution/cli-workflow-ai-client.ts) 693 LOC — 정상) |
+| `features/*/adapters/outbound/*` | ✅ 허용 | 외부 통합(CLI·HTTP·SDK)은 본질적으로 길다. (예: [cli-workflow-ai-client.ts](../../features/agent-runtime/adapters/outbound/model-execution/cli-workflow-ai-client.ts) 693 LOC — 정상) |
 | `*/domain/*`, `*/application/*` | ❌ 위험 | 도메인/유스케이스가 길면 책임이 섞인 것 (패턴 B) |
 | 단일 `*.gateway.ts` / `*.controller.ts` | ❌ 위험 | 트랜스포트 어댑터는 얇아야 함 (패턴 B) |
 | page/component `*.tsx` | ❌ 위험 | 파생·fetch가 섞인 것 (패턴 C) |
@@ -198,7 +198,7 @@ score = (레이어 가중 LOC)
 - **동작 보존이 최우선.** 구조 변경과 동작 변경을 같은 PR에 섞지 않는다.
 - **한 번에 한 패턴, 한 핸들러/컴포넌트.** god object는 점진적으로만 분해한다.
 - **중복 구현 금지.** services/web에서 도메인 로직을 새로 짜기 전에 `features/*`에 이미 있는지 확인 (패턴 D).
-- **기준점 확인.** 목표 구조가 모호하면 `features/chat`의 동등 구조를 먼저 본다.
+- **기준점 확인.** 목표 구조가 모호하면 `features/conversation`의 동등 구조를 먼저 본다.
 - concept-modeling §8 설계 검토 체크리스트를 리팩토링 완료 기준으로 재사용한다.
 
 ---
@@ -227,29 +227,29 @@ Part I(§1~6)이 "흩어진 안티패턴을 사후 탐지·교정"한다면, Par
 | 모듈 | domain | app | adapt | comp | index | fitness | README | 성숙도 |
 |---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|---|
 | `engine` (ast·graph·prompt) | — | — | — | — | ✓ | ✓(서브) | ✓ | **공유 커널** |
-| `features/agent` | ✓ | ✓ | ✓ | — | ✓ | ⚠빈 | ✓ | 헥사고날, 강제 공백 |
-| `features/chat` | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | 헥사고날, 강제 공백 |
-| `features/team` | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | **완전 (기준점)** |
-| `features/workspace` | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | 헥사고날, 강제 공백 |
-| `services/report` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **완전** |
-| `services/tracker` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **완전** |
-| `services/plugin-settings` | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | 헥사고날, 문서·강제 공백 |
-| `services/team` · `services/workspace` | — | — | — | — | ✓ | — | — | contract/client (의도적 thin) |
+| `features/agent-runtime` | ✓ | ✓ | ✓ | — | ✓ | ⚠빈 | ✓ | 헥사고날, 강제 공백 |
+| `features/conversation` | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | 헥사고날, 강제 공백 |
+| `features/team-collaboration` | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | **완전 (기준점)** |
+| `features/workspace-model` | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | 헥사고날, 강제 공백 |
+| `services/reporting` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **완전** |
+| `services/provenance` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **완전** |
+| `services/plugin-catalog` | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | 헥사고날, 문서·강제 공백 |
+| `services/team-contracts` · `services/workspace-contracts` | — | — | — | — | ✓ | — | — | contract/client (의도적 thin) |
 | `apps/services/*` (6개 전부) | — | — | — | — | — | — | — | **평면 / 무거버넌스** |
 | `apps/web/shared` | — | — | — | — | — | — | — | 평면 UI 공유 |
 | `apps/web/react` | — | ✓ | — | — | — | — | — | 부분 (application만) |
 
 **성숙도 4계층 (거버넌스 대상):**
-1. **완전** — features/team, services/report, services/tracker, engine: 표준 형태 + fitness 보유 → *기준점*
-2. **헥사고날 / 강제 공백** — features/agent·chat·workspace, services/plugin-settings: 구조는 맞으나 fitness 없음(또는 빈)
-3. **contract/client (의도적 thin)** — services/team·workspace: 도메인 없이 계약·클라이언트만. **규칙으로 명문화 필요** (§8)
+1. **완전** — features/team-collaboration, services/reporting, services/provenance, engine: 표준 형태 + fitness 보유 → *기준점*
+2. **헥사고날 / 강제 공백** — features/agent-runtime·chat·workspace, services/plugin-catalog: 구조는 맞으나 fitness 없음(또는 빈)
+3. **contract/client (의도적 thin)** — services/team-contracts·workspace: 도메인 없이 계약·클라이언트만. **규칙으로 명문화 필요** (§8)
 4. **평면 / 무거버넌스** — apps/services/*, apps/web/shared, (부분)apps/web/react: 표준 형태 미적용 → 이행 대상
 
 ---
 
 ## 8. 모듈 표준 형태 (Canonical Module Shape)
 
-새 모듈·리팩토링이 비교할 **단일 기준 형태**. 모호하면 `features/team`을 본다.
+새 모듈·리팩토링이 비교할 **단일 기준 형태**. 모호하면 `features/team-collaboration`을 본다.
 
 ### 8-1. 모듈의 세 가지 역할 — 형태가 역할을 따른다
 
@@ -257,9 +257,9 @@ Part I(§1~6)이 "흩어진 안티패턴을 사후 탐지·교정"한다면, Par
 
 | 역할 | 위치 | 표준 형태 | 예시 |
 |---|---|---|---|
-| **도메인 모듈** | `features/*`, `services/{report,tracker,plugin-settings}` | 풀 헥사고날 (domain/application/adapters/composition + 공개 API + fitness) | features/team |
+| **도메인 모듈** | `features/*`, `services/{report,tracker,plugin-settings}` | 풀 헥사고날 (domain/application/adapters/composition + 공개 API + fitness) | features/team-collaboration |
 | **공유 커널** | `engine`, `apps/web/shared` | 안정적 leaf, 외부 의존 없음, 하위 단위별 fitness | engine/ast |
-| **계약·클라이언트** | `services/team`, `services/workspace` | 도메인 없음. contracts + client만 (다른 앱이 소비하는 안정 표면) | services/team |
+| **계약·클라이언트** | `services/team-contracts`, `services/workspace-contracts` | 도메인 없음. contracts + client만 (다른 앱이 소비하는 안정 표면) | services/team-contracts |
 | **배포 앱(조립)** | `apps/services/*`, `apps/web/react` | 도메인 로직 금지. inbound 어댑터(gateway/controller/page)가 도메인 모듈의 use-case를 **호출만** | — |
 
 **원칙 3 — 배포 앱은 조립만 한다.** `apps/services/*`·`apps/web/react`에 도메인 규칙이 있으면 그것은 도메인 모듈(`features/*`, `services/*`)로 가야 한다 (패턴 B·C·D의 근본 처방).
@@ -291,7 +291,7 @@ Part I(§1~6)이 "흩어진 안티패턴을 사후 탐지·교정"한다면, Par
   engine (커널) ← features/* ← services/* (도메인) ← apps/services/* (앱)
                                                   apps/web/shared ← apps/web/react
   ```
-- **ACL 위치 고정** — 다른 도메인 모듈 참조는 지정 디렉터리(`*-acl/` 또는 `composition/`)에서만. (features/team의 `agent-acl/`가 유일하게 `@collab/feature-agent`를 import하는 규칙을 일반 규칙으로 승격)
+- **ACL 위치 고정** — 다른 도메인 모듈 참조는 지정 디렉터리(`*-acl/` 또는 `composition/`)에서만. (features/team-collaboration의 `agent-acl/`가 유일하게 `@collab/feature-agent`를 import하는 규칙을 일반 규칙으로 승격)
 - **레이어 import 규칙** (concept-modeling §2): `domain`은 외부 라이브러리 import 금지, `application`은 `adapters` import 금지, `domain/application`은 SDK import 금지.
 
 ---
@@ -315,7 +315,7 @@ SOLID를 추상 구호가 아니라 이 프로젝트의 패턴·도메인 어휘
 
 ## 11. 거버넌스 강제 사다리 (Enforcement Ladder)
 
-> **이 프로젝트의 #1 거버넌스 문제**: `*-fitness.mjs`가 8개 존재하나(engine ast·graph·prompt, services/report·tracker, features/team) **어떤 package.json script·turbo task에도 연결되어 있지 않다.** 강제되지 않는 규칙은 거버넌스가 아니다.
+> **이 프로젝트의 #1 거버넌스 문제**: `*-fitness.mjs`가 8개 존재하나(engine ast·graph·prompt, services/reporting·tracker, features/team-collaboration) **어떤 package.json script·turbo task에도 연결되어 있지 않다.** 강제되지 않는 규칙은 거버넌스가 아니다.
 
 규칙은 강제 수준이 다르다. 약→강 사다리로 정렬하고, 각 규칙을 **가능한 한 위쪽(자동 강제)으로 끌어올린다.**
 
@@ -367,7 +367,7 @@ SOLID를 추상 구호가 아니라 이 프로젝트의 패턴·도메인 어휘
 |---|---|---|
 | 1 | **fitness 연결** — 8개 orphaned fitness를 `turbo run fitness` + CI 게이트로 연결 | 자산은 있으나 실행 안 됨 (#1 문제) |
 | 2 | **규칙 단일화** — team/report/tracker의 중복 grep 로직을 공유 헬퍼로 통합 | 모듈마다 규칙 표류 |
-| 3 | **강제 공백 메우기** — features/agent(빈)·chat·workspace·plugin-settings에 fitness 추가 | 헥사고날이나 미검사 |
+| 3 | **강제 공백 메우기** — features/agent-runtime(빈)·chat·workspace·plugin-settings에 fitness 추가 | 헥사고날이나 미검사 |
 | 4 | **앱 경계 도입** — `apps/services/*`에 eslint/dependency-cruiser 경계 (도메인 로직 반입 차단) | 평면·무거버넌스 |
 | 5 | **선언적 의존 규칙** — dependency-cruiser로 §9 DAG·deep import 전역 강제 | 의존 방향 미강제 |
 | 6 | **앱 분해** — apps/services god-gateway를 use-case 호출로 축소 (Part I 패턴 B 적용) | 평면 앱에 도메인 응집 |
@@ -537,7 +537,7 @@ const handle = (k: CoordinationKind) => coordinationHandlers[k];
 
 ### 16-1. 런타임 승격 사다리 (feature → service → app)
 
-`services/report`·`services/tracker`가 이미 도달한 형태를 표준 경로로 문서화한다.
+`services/reporting`·`services/provenance`가 이미 도달한 형태를 표준 경로로 문서화한다.
 
 | 단계 | 패키지 | 책임 | 비고 |
 |---|---|---|---|
@@ -549,8 +549,8 @@ const handle = (k: CoordinationKind) => coordinationHandlers[k];
 
 ### 16-2. 플러그인 조립 (비즈니스 포트 + UI 슬롯)
 
-`features/workspace`가 이미 구현한 패턴을 일반 규칙으로 승격한다:
-- feature가 **플러그인 포트**를 outbound port로 정의 — [document-viewer-plugin.ts](../../features/workspace/application/ports/outbound/document-viewer-plugin.ts)의 `DocumentViewerPlugin` + `DocumentViewerPluginRegistry`
+`features/workspace-model`가 이미 구현한 패턴을 일반 규칙으로 승격한다:
+- feature가 **플러그인 포트**를 outbound port로 정의 — [document-viewer-plugin.ts](../../features/workspace-model/application/ports/outbound/document-viewer-plugin.ts)의 `DocumentViewerPlugin` + `DocumentViewerPluginRegistry`
 - 외부(플러그인)는 그 포트를 구현해 **비즈니스 로직을 조립**하고, 웹은 `PLUGIN_CATALOG`의 `slots`로 **UI를 구성**
 
 **플러그인 확장 표준 (모든 feature 적용 목표):**
@@ -567,7 +567,7 @@ const handle = (k: CoordinationKind) => coordinationHandlers[k];
 
 ### 17-1. 현황과 한계
 
-NestJS는 이미 composition root로 쓰인다 — [app.module.ts](../../apps/services/chat/app.module.ts)가 `createChatComposition()`을 호출해 use-case를 provider로 주입. 그러나 **얕다**:
+NestJS는 이미 composition root로 쓰인다 — [app.module.ts](../../apps/services/chat-gateway/app.module.ts)가 `createChatComposition()`을 호출해 use-case를 provider로 주입. 그러나 **얕다**:
 - 모듈 최상단에서 `new DaprEventPublisher(dapr)`를 **직접 생성** (DI 미사용)
 - 문자열 토큰(`'OPEN_CHAT_SESSION'`)
 - env가 `process.env['CHAT_PORT']`로 산재 (앱 전역 57곳)
@@ -599,7 +599,7 @@ Turbo와 Nest config는 **서로 다른 책임**이며 함께 써야 한다.
 
 ### 18-1. 현황 — "작성됐으나 안 돌아감"
 
-- 러너는 **Vitest** (테스트 파일 11개, `.js` ESM import). 단 **`vitest.config` 없음**, `features/chat`은 **테스트 파일은 있는데 `test` script가 없음** → `turbo run test`가 안 잡음.
+- 러너는 **Vitest** (테스트 파일 11개, `.js` ESM import). 단 **`vitest.config` 없음**, `features/conversation`은 **테스트 파일은 있는데 `test` script가 없음** → `turbo run test`가 안 잡음.
 - `fitness` script·turbo task **없음** (§11).
 
 ### 18-2. 레이어별 테스트 피라미드

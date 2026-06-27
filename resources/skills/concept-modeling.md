@@ -1,7 +1,7 @@
 # Concept Modeling — 개념 모델 설계 가이드
 
 이 문서는 Collab 프로젝트의 도메인 모델 설계 방법론과 설계 과정에서 얻은 지침을 기록한다.  
-`features/chat` 모듈 설계 과정을 기반으로 작성되었으며, 이후 모든 feature 설계에 참고할 수 있다.
+`features/conversation` 모듈 설계 과정을 기반으로 작성되었으며, 이후 모든 feature 설계에 참고할 수 있다.
 
 ---
 
@@ -459,9 +459,9 @@ engine/prompt/      — AI 응답 → AdjustmentRequest materialization
 
 features/document   — Document view-model (leaf, 의존 없음)
 features/mission    — Mission draft + saved 조회, Document와 composition
-features/agent-workflow — AgentWorkflow view-model (leaf, 의존 없음)
+features/agent-runtime-workflow — AgentWorkflow view-model (leaf, 의존 없음)
 features/goal       — GoalWorkspace = Mission + AgentWorkflow 조합
-features/chat       — 채팅 상호작용 + AI 실행 흐름 (agent-workflow를 ACL로 참조)
+features/conversation       — 채팅 상호작용 + AI 실행 흐름 (agent-workflow를 ACL로 참조)
 ```
 
 **의존 방향 (단방향):**
@@ -547,7 +547,7 @@ AI SDK(OpenAI Agents SDK, LangGraph 등)를 feature에 통합할 때 도메인�
 도메인은 SDK를 알지 못한다. SDK 개념은 adapter 레이어에서만 다룬다.
 
 ```
-도메인 개념 (features/agent/domain)
+도메인 개념 (features/agent-runtime/domain)
   WorkflowSpec.trigger: TriggerCondition   ← "비즈니스에서 언제 시작되는가"
   WorkflowSpec.context: ContextStrategy    ← "얼마나 많은 맥락을 전달하는가"
   ExecutionPolicy.maxCoordination          ← "몇 번까지 재협의할 수 있는가"
@@ -663,7 +663,7 @@ type ImprovementPolicy = {
 
 ### 외부 파이프라인 신호를 도메인으로 읽는 패턴
 
-이미 다른 파이프라인(`services/tracker`)이 수집하는 신호를 feature 도메인에서 활용할 때, 직접 import하지 않고 outbound port로 읽는다.
+이미 다른 파이프라인(`services/provenance`)이 수집하는 신호를 feature 도메인에서 활용할 때, 직접 import하지 않고 outbound port로 읽는다.
 
 ```typescript
 // ✅ outbound port — feature는 인터페이스만 안다
@@ -676,7 +676,7 @@ interface HarnessSignalGateway {
 }
 
 // ❌ 직접 import — 파이프라인 구현에 결합됨
-import { tracker } from 'services/tracker';
+import { tracker } from 'services/provenance';
 const signals = tracker.getMetrics(...);
 ```
 
