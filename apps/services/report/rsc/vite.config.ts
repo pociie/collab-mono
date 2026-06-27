@@ -73,8 +73,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@collab/service-report/client':    path.resolve(SERVICES, 'report/client.ts'),
-      '@collab/service-report':           path.resolve(SERVICES, 'report/index.ts'),
+      '@collab/service-reporting/client':    path.resolve(SERVICES, 'reporting/client.ts'),
+      '@collab/service-reporting':           path.resolve(SERVICES, 'reporting/index.ts'),
       '@collab/plugin-report-viewer':     path.resolve(PLUGINS, 'report-viewer/index.ts'),
       '@collab/plugin-design-editor':     path.resolve(PLUGINS, 'design-editor/index.ts'),
     },

@@ -20,7 +20,7 @@ async function bootstrap() {
     options: {
       url:       grpcUrl,
       package:   'collab.report.v1',
-      protoPath: join(COLLAB_ROOT, 'services/report/adapters/inbound/grpc/report.proto'),
+      protoPath: join(COLLAB_ROOT, 'services/reporting/adapters/inbound/grpc/report.proto'),
     },
   });
 

@@ -1,0 +1,15 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": "."
+  },
+  "references": [
+    { "path": "../../../features/agent-runtime" },
+    { "path": "../../../features/workspace-model" },
+    { "path": "../../../features/conversation" }
+  ],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

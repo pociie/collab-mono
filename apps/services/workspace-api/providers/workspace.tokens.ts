@@ -1,0 +1,2 @@
+export const WORKSPACE_CACHE = Symbol('WORKSPACE_CACHE');
+export const WORKSPACE_JOURNAL = Symbol('WORKSPACE_JOURNAL');

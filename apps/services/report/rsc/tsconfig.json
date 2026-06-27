@@ -9,8 +9,8 @@
     "types": ["vite/client", "node", "react"],
     "verbatimModuleSyntax": false,
     "paths": {
-      "@collab/service-report/client": ["../../../../services/report/client.ts"],
-      "@collab/service-report":        ["../../../../services/report/index.ts"],
+      "@collab/service-reporting/client": ["../../../../services/reporting/client.ts"],
+      "@collab/service-reporting":        ["../../../../services/reporting/index.ts"],
       "@collab/plugin-report-viewer":  ["../../../../plugins/report-viewer/index.ts"],
       "@collab/plugin-design-editor":  ["../../../../plugins/design-editor/index.ts"],
       "@grapesjs/studio-sdk":          ["../../../../plugins/design-editor/vendor/grapesjs-studio-sdk.d.ts"]

@@ -1,0 +1,4 @@
+export const REPORT_COMPOSITION = Symbol('REPORT_COMPOSITION');
+export const REPORT_COMMANDS = Symbol('REPORT_COMMANDS');
+export const REPORT_READER = Symbol('REPORT_READER');
+export const REPORT_DEPLOY_MISSION = Symbol('REPORT_DEPLOY_MISSION');

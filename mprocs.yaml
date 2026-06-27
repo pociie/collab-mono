@@ -21,19 +21,19 @@ procs:
 
   # ── 백엔드 서비스 (nodemon → dist/ 변경 감지 후 재시작) ───────────────────────
   workspace:
-    shell: npx turbo run serve --filter=@collab/app-workspace
+    shell: npx turbo run serve --filter=@collab/app-workspace-api
 
   workspace-rsc:
-    shell: npx turbo run dev:rsc --filter=@collab/app-workspace
+    shell: npx turbo run dev:rsc --filter=@collab/app-workspace-api
 
   team:
-    shell: npx turbo run serve --filter=@collab/app-team
+    shell: npx turbo run serve --filter=@collab/app-team-api
 
   team-rsc:
-    shell: npx turbo run dev:rsc --filter=@collab/app-team
+    shell: npx turbo run dev:rsc --filter=@collab/app-team-api
 
   chat:
-    shell: npx turbo run serve --filter=@collab/app-chat
+    shell: npx turbo run serve --filter=@collab/app-chat-gateway
 
   report:
     shell: npx turbo run serve --filter=@collab/app-report
@@ -42,10 +42,10 @@ procs:
     shell: npx turbo run dev:rsc --filter=@collab/app-report
 
   tracker:
-    shell: npx turbo run serve --filter=@collab/app-tracker
+    shell: npx turbo run serve --filter=@collab/app-provenance
 
   plugin-settings:
-    shell: npx turbo run serve --filter=@collab/app-plugin-settings
+    shell: npx turbo run serve --filter=@collab/app-plugin-catalog
 
   # ── 프론트엔드 ────────────────────────────────────────────────────────────────
   web:

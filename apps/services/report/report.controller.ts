@@ -1,16 +1,17 @@
 import 'reflect-metadata';
 import { Controller, Inject } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
-import { createReportGrpcAdapter, type ReportGrpcHandler } from '@collab/service-report/grpc';
-import type { ReportCommandPort, ReportReaderPort } from '@collab/service-report';
+import { createReportGrpcAdapter, type ReportGrpcHandler } from '@collab/service-reporting/grpc';
+import type { ReportCommandPort, ReportReaderPort } from '@collab/service-reporting';
+import { REPORT_COMMANDS, REPORT_READER } from './providers/report.tokens.js';
 
 @Controller()
 export class ReportController {
   private readonly handler: ReportGrpcHandler;
 
   constructor(
-    @Inject('REPORT_COMMANDS') commands: ReportCommandPort,
-    @Inject('REPORT_READER') reader: ReportReaderPort,
+    @Inject(REPORT_COMMANDS) commands: ReportCommandPort,
+    @Inject(REPORT_READER) reader: ReportReaderPort,
   ) {
     this.handler = createReportGrpcAdapter(commands, reader);
   }

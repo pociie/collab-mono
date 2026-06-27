@@ -1,4 +1,4 @@
-import type { ReportRecord } from '@collab/service-report';
+import type { ReportRecord } from '@collab/service-reporting';
 import type {
   ReportShareView,
   ReportSectionView,
