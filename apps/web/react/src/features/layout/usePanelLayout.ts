@@ -11,7 +11,7 @@
  *  - resetSizes  : 초기 크기로 리셋
  */
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { PanelDef, PanelState } from '@shared/workspace/panel-layout';
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
@@ -34,7 +34,9 @@ function loadStates(defs: readonly PanelDef[], storageKey?: string): PanelState[
     ) {
       return parsed;
     }
-  } catch {}
+  } catch (error) {
+    void error;
+  }
   return fallback;
 }
 
@@ -43,20 +45,23 @@ export function usePanelLayout(
   direction: 'horizontal' | 'vertical' = 'horizontal',
   storageKey?: string,
 ) {
-  const [panels, setPanels] = useState<PanelState[]>(() => initStates(defs));
+  const stableDefs = useMemo(() => defs, [defs]);
+  const [panels, setPanels] = useState<PanelState[]>(() => initStates(stableDefs));
   const [storageRestored, setStorageRestored] = useState(false);
   const containerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    setPanels(loadStates(defs, storageKey));
+    setPanels(loadStates(stableDefs, storageKey));
     setStorageRestored(true);
-  }, [storageKey]);
+  }, [stableDefs, storageKey]);
 
   useEffect(() => {
     if (!storageKey || !storageRestored) return;
     try {
       localStorage.setItem(`panel-layout:${storageKey}`, JSON.stringify(panels));
-    } catch {}
+    } catch (error) {
+      void error;
+    }
   }, [panels, storageKey, storageRestored]);
 
   // ── 리사이즈 핸들 ──────────────────────────────────────────────────────────
@@ -73,8 +78,8 @@ export function usePanelLayout(
 
       // 리사이즈 시작 시점의 크기 스냅샷
       const sortedSnapshot = [...panels].sort((a, b) => a.order - b.order);
-      const leftDef  = defs.find(d => d.id === sortedSnapshot[idx].id)!;
-      const rightDef = defs.find(d => d.id === sortedSnapshot[idx + 1].id)!;
+      const leftDef  = stableDefs.find(d => d.id === sortedSnapshot[idx].id)!;
+      const rightDef = stableDefs.find(d => d.id === sortedSnapshot[idx + 1].id)!;
       const leftSize0  = sortedSnapshot[idx].size;
       const rightSize0 = sortedSnapshot[idx + 1].size;
       const combined   = leftSize0 + rightSize0;
@@ -106,7 +111,7 @@ export function usePanelLayout(
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup',   onUp);
     },
-    [panels, defs, direction],
+    [panels, stableDefs, direction],
   );
 
   // ── 드래그 재배치 (@dnd-kit onDragEnd 에서 호출) ─────────────────────────
@@ -123,8 +128,8 @@ export function usePanelLayout(
 
   // ── 초기 크기로 리셋 ───────────────────────────────────────────────────────
   const resetSizes = useCallback(() => {
-    setPanels(initStates(defs));
-  }, [defs]);
+    setPanels(initStates(stableDefs));
+  }, [stableDefs]);
 
   // 현재 순서로 정렬된 패널 배열 반환
   const sorted = [...panels].sort((a, b) => a.order - b.order);

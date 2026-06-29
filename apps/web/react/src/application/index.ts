@@ -10,6 +10,15 @@ export type { MutationRuntime } from './mutations/mutation-runtime.js';
 export type { MutationExecutor } from './mutations/mutation-executor.js';
 export { createMutationExecutor } from './mutations/mutation-executor.js';
 export { useMutationExecutor } from './mutations/use-mutation-executor.js';
+export { useMutationStatusStore } from './mutations/mutation-status-store.js';
+export type {
+  MutationFailurePhase,
+  MutationFailureRecord,
+} from './mutations/mutation-status-store.js';
+
+export { AppError, toAppError, errorMessage } from './errors/app-error.js';
+export type { AppErrorKind } from './errors/app-error.js';
+export { httpJson, httpVoid } from './http/http-client.js';
 
 export { refresh } from './mutations/effects/refresh.js';
 export { revalidateRsc } from './mutations/effects/revalidate-rsc.js';
@@ -28,3 +37,43 @@ export type { PersonalSettingsScope } from './resources/personal-settings-resour
 
 export { teamNavigationResource } from './resources/team-navigation-resource.js';
 export type { TeamNavigationScope } from './resources/team-navigation-resource.js';
+
+export {
+  personalAgentSettingsResource,
+  teamAgentSettingsResource,
+} from './resources/agent-settings-resource.js';
+export type {
+  PersonalAgentSettingsScope,
+  TeamAgentSettingsScope,
+} from './resources/agent-settings-resource.js';
+
+export {
+  fetchStorageStatus,
+  storageStatusResource,
+} from './resources/storage-status-resource.js';
+export type {
+  AdapterKind,
+  MergedStorageStatus,
+  ServiceStorageStatus,
+  StorageStatusScope,
+} from './resources/storage-status-resource.js';
+
+export {
+  MODEL_CONNECTION_PROVIDER_IDS,
+  cliLoginMethod,
+  connectionErrorMessage,
+  initialConnection,
+  ollamaModelPatch,
+  readCliLoginInfo,
+  readCliStatus,
+  readOllamaCloudModels,
+  startCliLogin,
+  submitCliCode,
+} from './services/model-connection-service.js';
+export type {
+  CliInfo,
+  CliLoginInfo,
+  ConnMethod,
+  ConnectionStatus,
+  ProviderConnection,
+} from './services/model-connection-service.js';

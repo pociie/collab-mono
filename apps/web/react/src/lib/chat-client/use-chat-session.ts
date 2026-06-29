@@ -9,9 +9,11 @@ import type {
   ChatMessage,
   ChatOutboundEvent,
   ApprovalRequestDto,
+  CoordinationRequestDto,
   ChatReasoningEffort,
   ChatRequestRefDto,
   ChatTaskRefDto,
+  NegotiationSessionDto,
   OrchestratorRunDto,
   RunTraceEventDto,
   RuntimeManifestSnapshotDto,
@@ -22,6 +24,7 @@ import type {
 import { useChatRuntimeStore } from './chat-runtime-store';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 
 function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -46,6 +49,8 @@ export interface ChatSessionState {
   runTraceEvents: Record<string, RunTraceEventDto[]>;
   manifestSnapshots: Record<string, RuntimeManifestSnapshotDto>;
   approvalRequests: Record<string, ApprovalRequestDto>;
+  coordinationRequests: Record<string, CoordinationRequestDto>;
+  negotiationSessions: Record<string, NegotiationSessionDto>;
   sessionSearchHits: SessionSearchHitDto[];
 }
 
@@ -55,7 +60,11 @@ export interface ChatSessionActions {
   sendParseModification(text: string, stepContext: StepContextDto[]): void;
   sendChatPrompt(content: string, history: ChatHistoryMessageDto[], options?: ChatPromptOptions): void;
   resolveApproval(approvalId: string, approved: boolean): void;
+  resolveNegotiation(sessionId: string, approved: boolean): void;
+  resolveCoordination(coordinationId: string, approved: boolean, action?: CoordinationRequestDto['recommendedAction']): void;
+  submitCoordinationResponse(coordinationId: string, response: unknown): void;
   cancelRun(runId: string): void;
+  settleRoutingRecommendation(id: string, status: 'accepted' | 'dismissed'): void;
   searchSession(query: string, workspacePath?: string): void;
 }
 
@@ -83,7 +92,7 @@ export function useChatSession(
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
 
   const clientRef = useRef(createChatServiceClient(wsUrl));
   const [status, setStatus] = useState<ChatConnectionStatus>('idle');
@@ -96,7 +105,10 @@ export function useChatSession(
   const [runTraceEvents, setRunTraceEvents] = useState<Record<string, RunTraceEventDto[]>>({});
   const [manifestSnapshots, setManifestSnapshots] = useState<Record<string, RuntimeManifestSnapshotDto>>({});
   const [approvalRequests, setApprovalRequests] = useState<Record<string, ApprovalRequestDto>>({});
+  const [coordinationRequests, setCoordinationRequests] = useState<Record<string, CoordinationRequestDto>>({});
+  const [negotiationSessions, setNegotiationSessions] = useState<Record<string, NegotiationSessionDto>>({});
   const [sessionSearchHits, setSessionSearchHits] = useState<SessionSearchHitDto[]>([]);
+  const pendingRequestsRef = useRef<Record<string, ChatRequestRefDto>>({});
   const latestSearchQueryId = useRef<string>('');
   const replyTimeoutRefs = useRef<Record<string, number>>({});
 
@@ -129,6 +141,32 @@ export function useChatSession(
   }, [clearReplyTimeout]);
 
   const handleEvent = useCallback((event: ChatOutboundEvent) => {
+    const ensureAssistantStream = (
+      requestRef: ChatRequestRefDto | undefined,
+      taskRef: ChatTaskRefDto | undefined,
+      startedAt?: number,
+    ) => {
+      if (!requestRef) return;
+      setMessages(prev => {
+        const streamId = `stream-${requestRef.id}`;
+        if (prev.some(message => message.id === streamId)) return prev;
+        return [
+          ...prev,
+          {
+            id: streamId,
+            role: 'assistant',
+            content: '',
+            requestRef,
+            taskRef,
+            streamState: 'running',
+            startedAt: startedAt ?? Date.now(),
+            traceEvents: [],
+            timestamp: Date.now(),
+          },
+        ];
+      });
+    };
+
     switch (event.kind) {
       case 'instruction_accepted':
         setCurrentExecutionId(event.executionId);
@@ -180,7 +218,17 @@ export function useChatSession(
         callbacksRef.current.onWorkflowModificationProposed?.(event.modification);
         break;
 
-      case 'orchestrator_run_started':
+      case 'orchestrator_run_started': {
+        const requestRef = pendingRequestsRef.current[event.run.requestRefId] ?? {
+          id: event.run.requestRefId,
+          label: '요청',
+          excerpt: event.run.userInstruction.replace(/\s+/g, ' ').trim().slice(0, 96),
+        };
+        ensureAssistantStream(requestRef, event.run.taskRef, event.run.startedAt ?? event.run.createdAt);
+        setOrchestratorRuns(prev => ({ ...prev, [event.run.id]: event.run }));
+        useChatRuntimeStore.getState().upsertOrchestratorRun(event.run);
+        break;
+      }
       case 'orchestrator_run_updated':
         setOrchestratorRuns(prev => ({ ...prev, [event.run.id]: event.run }));
         useChatRuntimeStore.getState().upsertOrchestratorRun(event.run);
@@ -216,6 +264,19 @@ export function useChatSession(
         });
         setRunTraceEvents(prev => ({ ...prev, ...snap.tracesByRunId }));
         setManifestSnapshots(prev => ({ ...prev, ...snap.manifestsById }));
+        setNegotiationSessions(prev => {
+          const next = { ...prev };
+          for (const session of snap.activeNegotiationSessions ?? []) next[session.id] = session;
+          for (const session of snap.recentResolvedNegotiationSessions ?? []) next[session.id] = session;
+          return next;
+        });
+        setCoordinationRequests(prev => {
+          const next = { ...prev };
+          for (const coordination of snap.activeCoordinations ?? []) next[coordination.id] = coordination;
+          for (const coordination of snap.recentResolvedCoordinations ?? []) next[coordination.id] = coordination;
+          return next;
+        });
+        if (snap.quality) useChatRuntimeStore.getState().upsertQualitySnapshot(snap.quality);
         useChatRuntimeStore.getState().hydrateFromSnapshot(snap);
         break;
       }
@@ -235,6 +296,20 @@ export function useChatSession(
         setApprovalRequests(prev => ({ ...prev, [event.approval.id]: event.approval }));
         useChatRuntimeStore.getState().upsertApprovalRequest(event.approval);
         if (event.kind === 'approval_requested') clearReplyTimeout(event.approval.requestRefId);
+        break;
+
+      case 'coordination_requested':
+      case 'coordination_updated':
+      case 'coordination_resolved':
+        setCoordinationRequests(prev => ({ ...prev, [event.coordination.id]: event.coordination }));
+        useChatRuntimeStore.getState().upsertCoordinationRequest(event.coordination);
+        if (event.kind === 'coordination_requested') clearReplyTimeout(event.coordination.requestRefId);
+        break;
+
+      case 'negotiation_session_started':
+      case 'negotiation_session_updated':
+        setNegotiationSessions(prev => ({ ...prev, [event.session.id]: event.session }));
+        useChatRuntimeStore.getState().upsertNegotiationSession(event.session);
         break;
 
       case 'chat_reply':
@@ -273,24 +348,7 @@ export function useChatSession(
 
       case 'chat_reply_started': {
         if (!event.requestRef) break;
-        setMessages(prev => {
-          const streamId = `stream-${event.requestRef?.id}`;
-          if (prev.some(message => message.id === streamId)) return prev;
-          return [
-            ...prev,
-            {
-              id: streamId,
-              role: 'assistant',
-              content: '',
-              requestRef: event.requestRef,
-              taskRef: event.taskRef,
-              streamState: 'running',
-              startedAt: event.startedAt ?? Date.now(),
-              traceEvents: [],
-              timestamp: Date.now(),
-            },
-          ];
-        });
+        ensureAssistantStream(event.requestRef, event.taskRef, event.startedAt);
         break;
       }
 
@@ -395,6 +453,10 @@ export function useChatSession(
         break;
     }
   }, [queryClient, activeTeamId, activeProjectId, selectedMissionId, clearReplyTimeout, settleRequest]);
+
+  useEffect(() => {
+    pendingRequestsRef.current = pendingRequests;
+  }, [pendingRequests]);
 
   // Connect when channelId is available
   useEffect(() => {
@@ -515,6 +577,37 @@ export function useChatSession(
     });
   }, []);
 
+  const resolveNegotiation = useCallback((sessionId: string, approved: boolean) => {
+    clientRef.current.send({
+      kind: 'resolve_negotiation',
+      sessionId,
+      approved,
+    });
+  }, []);
+
+  const resolveCoordination = useCallback((
+    coordinationId: string,
+    approved: boolean,
+    action?: CoordinationRequestDto['recommendedAction'],
+  ) => {
+    clientRef.current.send({
+      kind: 'resolve_coordination',
+      coordinationId,
+      approved,
+      action,
+    });
+  }, []);
+
+  const submitCoordinationResponse = useCallback((coordinationId: string, response: unknown) => {
+    if (!currentUserId) return;
+    clientRef.current.send({
+      kind: 'submit_coordination_response',
+      sessionId: coordinationId,
+      responderId: currentUserId,
+      response,
+    });
+  }, [currentUserId]);
+
   const cancelRun = useCallback((runId: string) => {
     clientRef.current.send({
       kind: 'cancel_run',
@@ -522,15 +615,41 @@ export function useChatSession(
     });
   }, []);
 
+  const settleRoutingRecommendation = useCallback((id: string, status: 'accepted' | 'dismissed') => {
+    clientRef.current.send({
+      kind: 'settle_routing_recommendation',
+      id,
+      status,
+    });
+  }, []);
+
   useEffect(() => {
-    useChatRuntimeStore.getState().setRuntimeActions({ resolveApproval, cancelRun });
+    useChatRuntimeStore.getState().setRuntimeActions({
+      resolveApproval,
+      resolveNegotiation,
+      resolveCoordination,
+      submitCoordinationResponse,
+      cancelRun,
+      settleRoutingRecommendation,
+    });
     return () => {
       useChatRuntimeStore.getState().setRuntimeActions({
         resolveApproval: undefined,
+        resolveNegotiation: undefined,
+        resolveCoordination: undefined,
+        submitCoordinationResponse: undefined,
         cancelRun: undefined,
+        settleRoutingRecommendation: undefined,
       });
     };
-  }, [resolveApproval, cancelRun]);
+  }, [
+    resolveApproval,
+    resolveNegotiation,
+    resolveCoordination,
+    submitCoordinationResponse,
+    cancelRun,
+    settleRoutingRecommendation,
+  ]);
 
   return {
     status,
@@ -544,13 +663,19 @@ export function useChatSession(
     runTraceEvents,
     manifestSnapshots,
     approvalRequests,
+    coordinationRequests,
+    negotiationSessions,
     sessionSearchHits,
     sendInstruction,
     haltExecution,
     sendParseModification,
     sendChatPrompt,
     resolveApproval,
+    resolveNegotiation,
+    resolveCoordination,
+    submitCoordinationResponse,
     cancelRun,
+    settleRoutingRecommendation,
     searchSession,
   };
 }

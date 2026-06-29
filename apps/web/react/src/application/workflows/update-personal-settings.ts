@@ -6,6 +6,7 @@
  */
 
 import { parsePersonalSettings, type PersonalSettingsDto } from '@collab/team-contracts';
+import { httpJson } from '@/application/http/http-client.js';
 import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
 import { revalidateRsc } from '../mutations/effects/revalidate-rsc.js';
@@ -28,14 +29,13 @@ export const updatePersonalSettingsWorkflow = defineMutation<
   PersonalSettingsDto
 >({
   async execute({ userId, assignedWorkAreaIds, role }) {
-    const res = await fetch('/team/personal-settings', {
+    return parsePersonalSettings(await httpJson<unknown>('/team/personal-settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, assignedWorkAreaIds, role }),
       cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`Update personal settings failed: ${res.status}`);
-    return parsePersonalSettings(await res.json());
+      errorMessage: '개인 설정을 저장하지 못했습니다.',
+    }));
   },
 
   afterCommit: [

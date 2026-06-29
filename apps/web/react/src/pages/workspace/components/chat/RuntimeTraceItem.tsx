@@ -81,6 +81,23 @@ function eventLabel(event: ChatTraceEventDto): string {
   }
 }
 
+function hasStructuredDetail(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'object') return Object.keys(value).length > 0;
+  return true;
+}
+
+function compactDetail(value: unknown): string {
+  if (typeof value === 'string') return value;
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return String(value);
+  }
+}
+
 function StatusBadge({ meta }: { meta: BadgeMeta }) {
   const color = TONE_VAR[meta.tone];
   return (
@@ -157,8 +174,75 @@ function GitDiffBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'git
 }
 
 function VerificationBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'verification' }> }) {
-  if (!event.summary) return null;
-  return <pre className={styles.chatTerminalOutput}>{event.summary}</pre>;
+  const content = [event.summary, hasStructuredDetail(event.detail) ? compactDetail(event.detail) : undefined]
+    .filter(Boolean)
+    .join('\n\n');
+  if (!content) return null;
+  return <pre className={styles.chatTerminalOutput}>{content}</pre>;
+}
+
+function DetailBody({ detail }: { detail: unknown }) {
+  if (!hasStructuredDetail(detail)) return null;
+  return <pre className={styles.chatTerminalOutput}>{compactDetail(detail)}</pre>;
+}
+
+function FileListBody({ paths }: { paths?: readonly string[] }) {
+  if (!paths?.length) return null;
+  return (
+    <div className={styles.chatDiffFileList} style={{ margin: '4px 10px 8px' }}>
+      {paths.slice(0, 12).map(path => (
+        <div key={path} className={styles.chatDiffFileRow}>
+          <span className={styles.chatDiffFilePath}>{path}</span>
+        </div>
+      ))}
+      {paths.length > 12 && (
+        <span style={{ fontSize: 10, color: 'var(--fg-subtle)', paddingLeft: 2 }}>
+          외 {paths.length - 12}개...
+        </span>
+      )}
+    </div>
+  );
+}
+
+function ToolBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'tool' }> }) {
+  return <DetailBody detail={event.detail ?? event.summary} />;
+}
+
+function WebBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'web' }> }) {
+  return (
+    <>
+      {event.summary && <pre className={styles.chatTerminalOutput}>{event.summary}</pre>}
+      <DetailBody detail={event.detail} />
+    </>
+  );
+}
+
+function WorkspaceEditPlanBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'workspace_edit_plan' }> }) {
+  return (
+    <>
+      <FileListBody paths={event.paths} />
+      <DetailBody detail={event.detail} />
+    </>
+  );
+}
+
+function WorkspaceFileEditBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'workspace_file_edit' }> }) {
+  return (
+    <>
+      {event.patch && <DiffPatchView patch={event.patch} />}
+      {!event.patch && event.summary && <pre className={styles.chatTerminalOutput}>{event.summary}</pre>}
+      <DetailBody detail={event.detail} />
+    </>
+  );
+}
+
+function FileBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'file' }> }) {
+  return (
+    <>
+      <FileListBody paths={event.paths} />
+      <DetailBody detail={event.detail ?? event.summary} />
+    </>
+  );
 }
 
 export function RuntimeTraceItem({
@@ -173,7 +257,12 @@ export function RuntimeTraceItem({
   const hasBody = (
     (event.type === 'terminal' && (event.stdout || event.stderr || event.cwd || event.policy)) ||
     (event.type === 'git_diff' && event.files.length > 0) ||
-    (event.type === 'verification' && Boolean(event.summary))
+    (event.type === 'verification' && (Boolean(event.summary) || hasStructuredDetail(event.detail))) ||
+    (event.type === 'tool' && (Boolean(event.summary) || hasStructuredDetail(event.detail))) ||
+    (event.type === 'web' && (Boolean(event.summary) || hasStructuredDetail(event.detail))) ||
+    (event.type === 'workspace_edit_plan' && (Boolean(event.paths?.length) || hasStructuredDetail(event.detail))) ||
+    (event.type === 'workspace_file_edit' && (Boolean(event.patch || event.summary) || hasStructuredDetail(event.detail))) ||
+    (event.type === 'file' && (Boolean(event.paths?.length || event.summary) || hasStructuredDetail(event.detail)))
   );
 
   if (event.type === 'step') {
@@ -204,6 +293,11 @@ export function RuntimeTraceItem({
           {event.type === 'terminal' && <TerminalBody event={event} />}
           {event.type === 'git_diff' && <GitDiffBody event={event} />}
           {event.type === 'verification' && <VerificationBody event={event} />}
+          {event.type === 'tool' && <ToolBody event={event} />}
+          {event.type === 'web' && <WebBody event={event} />}
+          {event.type === 'workspace_edit_plan' && <WorkspaceEditPlanBody event={event} />}
+          {event.type === 'workspace_file_edit' && <WorkspaceFileEditBody event={event} />}
+          {event.type === 'file' && <FileBody event={event} />}
         </div>
       )}
     </div>

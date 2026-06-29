@@ -5,6 +5,7 @@ import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-cat
 import { useMutationExecutor } from '@/application/mutations/use-mutation-executor';
 import { updatePersonalSettingsWorkflow } from '@/application/workflows/update-personal-settings';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { updateWorkspaceAssignedWorkAreas } from '@/stores/project-workspace-updates';
 import { EngineeringSection } from '../components/EngineeringList';
 import { SCOPE_META } from '../types';
 import { AgentList } from '../team/AgentList';
@@ -44,9 +45,11 @@ export function PersonalEngineeringSettings() {
     if (!userId) return;
     const serverRole = settings?.role ?? '';
     if (localRole === serverRole) return;
-    executor
-      .run(updatePersonalSettingsWorkflow, { userId, scope: buildScope(), role: localRole })
-      .catch(() => {});
+    void executor.runSettled(updatePersonalSettingsWorkflow, {
+      userId,
+      scope: buildScope(),
+      role: localRole,
+    });
   }
 
   function handleToggleArea(workAreaId: string) {
@@ -56,7 +59,7 @@ export function PersonalEngineeringSettings() {
       ? current.filter(id => id !== workAreaId)
       : [...current, workAreaId];
     // Optimistic: update store immediately for responsive UI
-    useProjectWorkspaceStore.getState().updateAssignedWorkAreas(next);
+    updateWorkspaceAssignedWorkAreas(next);
     executor
       .run(updatePersonalSettingsWorkflow, {
         userId,
@@ -65,7 +68,7 @@ export function PersonalEngineeringSettings() {
       })
       .catch(() => {
         // Rollback optimistic update on failure
-        useProjectWorkspaceStore.getState().updateAssignedWorkAreas(current);
+        updateWorkspaceAssignedWorkAreas(current);
       });
   }
 

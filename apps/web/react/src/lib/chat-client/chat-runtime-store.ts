@@ -1,8 +1,11 @@
 import { create } from 'zustand';
 import type {
   ApprovalRequestDto,
+  CoordinationRequestDto,
+  NegotiationSessionDto,
   OrchestratorRunDto,
   RunStatusDto,
+  RunStatusSnapshotDto,
   RunTraceEventDto,
   RuntimeManifestSnapshotDto,
   SubAgentRunDto,
@@ -26,20 +29,34 @@ interface ChatRuntimeState {
   runTraceEvents: Record<string, RunTraceEventDto[]>;
   manifestSnapshots: Record<string, RuntimeManifestSnapshotDto>;
   approvalRequests: Record<string, ApprovalRequestDto>;
+  coordinationRequests: Record<string, CoordinationRequestDto>;
+  negotiationSessions: Record<string, NegotiationSessionDto>;
+  qualitySnapshot?: RunStatusSnapshotDto['quality'];
   // 완료 직후 fade-out으로 잠시 노출되는 run id → 완료 시각
   fadingRunIds: Record<string, number>;
   resolveApproval?: (approvalId: string, approved: boolean) => void;
   cancelRun?: (runId: string) => void;
+  settleRoutingRecommendation?: (id: string, status: 'accepted' | 'dismissed') => void;
+  resolveNegotiation?: (sessionId: string, approved: boolean) => void;
+  resolveCoordination?: (coordinationId: string, approved: boolean, action?: CoordinationRequestDto['recommendedAction']) => void;
+  submitCoordinationResponse?: (coordinationId: string, response: unknown) => void;
 
   upsertOrchestratorRun(run: OrchestratorRunDto): void;
   upsertSubAgentRun(run: SubAgentRunDto): void;
   appendRunTrace(event: RunTraceEventDto): void;
   upsertManifestSnapshot(manifest: RuntimeManifestSnapshotDto): void;
   upsertApprovalRequest(approval: ApprovalRequestDto): void;
+  upsertCoordinationRequest(coordination: CoordinationRequestDto): void;
+  upsertNegotiationSession(session: NegotiationSessionDto): void;
+  upsertQualitySnapshot(snapshot: RunStatusSnapshotDto['quality']): void;
   hydrateFromSnapshot(snapshot: RuntimeSnapshotInput): void;
   setRuntimeActions(actions: {
     resolveApproval?: (approvalId: string, approved: boolean) => void;
     cancelRun?: (runId: string) => void;
+    settleRoutingRecommendation?: (id: string, status: 'accepted' | 'dismissed') => void;
+    resolveNegotiation?: (sessionId: string, approved: boolean) => void;
+    resolveCoordination?: (coordinationId: string, approved: boolean, action?: CoordinationRequestDto['recommendedAction']) => void;
+    submitCoordinationResponse?: (coordinationId: string, response: unknown) => void;
   }): void;
   resetRuntime(): void;
 }
@@ -53,6 +70,11 @@ export interface RuntimeSnapshotInput {
   recentFailedRuns?: Array<OrchestratorRunDto | SubAgentRunDto>;
   tracesByRunId?: Record<string, RunTraceEventDto[]>;
   manifestsById?: Record<string, RuntimeManifestSnapshotDto>;
+  activeNegotiationSessions?: NegotiationSessionDto[];
+  recentResolvedNegotiationSessions?: NegotiationSessionDto[];
+  activeCoordinations?: CoordinationRequestDto[];
+  recentResolvedCoordinations?: CoordinationRequestDto[];
+  quality?: RunStatusSnapshotDto['quality'];
 }
 
 function isSubAgentRun(run: OrchestratorRunDto | SubAgentRunDto): run is SubAgentRunDto {
@@ -65,9 +87,16 @@ export const useChatRuntimeStore = create<ChatRuntimeState>()((set, get) => ({
   runTraceEvents: {},
   manifestSnapshots: {},
   approvalRequests: {},
+  coordinationRequests: {},
+  negotiationSessions: {},
+  qualitySnapshot: undefined,
   fadingRunIds: {},
   resolveApproval: undefined,
   cancelRun: undefined,
+  settleRoutingRecommendation: undefined,
+  resolveNegotiation: undefined,
+  resolveCoordination: undefined,
+  submitCoordinationResponse: undefined,
 
   upsertOrchestratorRun: run => set(state => ({
     orchestratorRuns: { ...state.orchestratorRuns, [run.id]: run },
@@ -110,6 +139,16 @@ export const useChatRuntimeStore = create<ChatRuntimeState>()((set, get) => ({
     approvalRequests: { ...state.approvalRequests, [approval.id]: approval },
   })),
 
+  upsertCoordinationRequest: coordination => set(state => ({
+    coordinationRequests: { ...state.coordinationRequests, [coordination.id]: coordination },
+  })),
+
+  upsertNegotiationSession: session => set(state => ({
+    negotiationSessions: { ...state.negotiationSessions, [session.id]: session },
+  })),
+
+  upsertQualitySnapshot: snapshot => set({ qualitySnapshot: snapshot }),
+
   hydrateFromSnapshot: snapshot => set(state => {
     const orchestratorRuns = { ...state.orchestratorRuns };
     const subAgentRuns = { ...state.subAgentRuns };
@@ -121,11 +160,20 @@ export const useChatRuntimeStore = create<ChatRuntimeState>()((set, get) => ({
       if (isSubAgentRun(run)) subAgentRuns[run.id] = run;
       else orchestratorRuns[run.id] = run;
     }
+    const negotiationSessions = { ...state.negotiationSessions };
+    for (const session of snapshot.activeNegotiationSessions ?? []) negotiationSessions[session.id] = session;
+    for (const session of snapshot.recentResolvedNegotiationSessions ?? []) negotiationSessions[session.id] = session;
+    const coordinationRequests = { ...state.coordinationRequests };
+    for (const coordination of snapshot.activeCoordinations ?? []) coordinationRequests[coordination.id] = coordination;
+    for (const coordination of snapshot.recentResolvedCoordinations ?? []) coordinationRequests[coordination.id] = coordination;
     return {
       orchestratorRuns,
       subAgentRuns,
       runTraceEvents: { ...state.runTraceEvents, ...(snapshot.tracesByRunId ?? {}) },
       manifestSnapshots: { ...state.manifestSnapshots, ...(snapshot.manifestsById ?? {}) },
+      coordinationRequests,
+      negotiationSessions,
+      qualitySnapshot: snapshot.quality ?? state.qualitySnapshot,
     };
   }),
 
@@ -137,9 +185,16 @@ export const useChatRuntimeStore = create<ChatRuntimeState>()((set, get) => ({
     runTraceEvents: {},
     manifestSnapshots: {},
     approvalRequests: {},
+    coordinationRequests: {},
+    negotiationSessions: {},
+    qualitySnapshot: undefined,
     fadingRunIds: {},
     resolveApproval: undefined,
     cancelRun: undefined,
+    settleRoutingRecommendation: undefined,
+    resolveNegotiation: undefined,
+    resolveCoordination: undefined,
+    submitCoordinationResponse: undefined,
   }),
 }));
 

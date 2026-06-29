@@ -1,5 +1,6 @@
 import { LayoutAction } from '@/features/display/ui';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
 import type { WorkspaceGoalSnapshotDto } from '@collab/workspace-contracts';
 import styles from '@/pages/workspace/workspace.module.css';
@@ -140,7 +141,7 @@ function EmptyMissionState() {
 }
 
 export function MissionStatusStrip() {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   const missionsById      = useProjectWorkspaceStore(s => s.missionsById);
   const openDocDrawer     = useWorkspaceSessionStore(s => s.openDocDrawer);
   const openSubmitModal   = useWorkspaceSessionStore(s => s.openSubmitModal);

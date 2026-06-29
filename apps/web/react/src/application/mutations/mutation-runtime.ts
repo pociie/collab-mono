@@ -10,6 +10,11 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { TeamServiceClient } from '@collab/team-contracts';
 import type { WorkspaceServiceClient } from '@collab/workspace-contracts';
 import { invalidateRscGeneration, invalidateRscStorage } from '@/lib/rsc/rsc-generation-store.js';
+import {
+  useMutationStatusStore,
+  type MutationFailurePhase,
+  type MutationFailureRecord,
+} from './mutation-status-store.js';
 
 export interface MutationRuntime {
   /** @tanstack/react-query QueryClient for cache reads and invalidations. */
@@ -22,6 +27,8 @@ export interface MutationRuntime {
   teamClient: TeamServiceClient;
   /** Workspace service HTTP client. */
   workspaceClient: WorkspaceServiceClient;
+  /** Record command/effect failures for shared UI and diagnostics. */
+  recordMutationFailure(phase: MutationFailurePhase, error: unknown): MutationFailureRecord;
 }
 
 /**
@@ -39,5 +46,7 @@ export function createWebMutationRuntime(options: {
     invalidateRscStorage,
     teamClient: options.teamClient,
     workspaceClient: options.workspaceClient,
+    recordMutationFailure: (phase, error) =>
+      useMutationStatusStore.getState().recordFailure(phase, error),
   };
 }

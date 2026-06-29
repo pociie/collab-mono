@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { PanelLayout } from '@/features/layout/PanelLayout';
 import type { PanelContent } from '@/features/layout/PanelLayout';
 import type { PanelLayoutDef } from '@shared/workspace/panel-layout';
-import { useBoardSection, useBoardDrag } from '@/features/layout/LayoutBoard';
+import { useBoardSection, useBoardDrag } from '@/features/layout/layout-board-context';
 
 export type Slots = Record<string, ReactNode>;
 

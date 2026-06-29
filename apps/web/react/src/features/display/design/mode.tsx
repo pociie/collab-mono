@@ -1,4 +1,4 @@
-import { SettingsRadio } from '@/features/layout/frame/SettingsPanel';
+import { SettingsRadio } from '@/features/layout/frame/SettingsPanelPrimitives';
 import type { ThemeMode } from '@shared/display/prefs';
 
 interface ModeControlProps {

@@ -24,7 +24,6 @@ import type {
   PersonalAgentSettingsDto,
   TeamAgentPolicy,
   ModelProvider,
-  ModelAuthEntry,
   LocalWorkflowDeclaration,
 } from '@collab/team-contracts';
 
@@ -33,10 +32,7 @@ interface PresetStore {
   teamAgentPolicies: Map<string, TeamAgentPolicy>;
   modelProviders:    ModelProvider[];
   settingsLoaded:    boolean;
-  isSaving:          boolean;
   hydrateFromServer(team: TeamAgentSettingsDto, personal: PersonalAgentSettingsDto): void;
-  saveTeamSettings(teamId: string, apiBase?: string): Promise<void>;
-  savePersonalSettings(userId: string, apiBase?: string): Promise<void>;
   // ── Navigation ──────────────────────────────────────────────────
   activeCategory:  CategoryId;
   engineeringTier: PresetTier;
@@ -84,46 +80,6 @@ function agentEntryToAgent(entry: TeamAgentSettingsDto['entries'][number]): Agen
     mcps:         (agent.mcps ?? []).map(name => makeMcpFromName(name)),
     script:       agent.initScript ?? '',
     enabled:      true,
-  };
-}
-
-function parseCoordinationLimit(value: string): number {
-  const match = value.match(/\d+/);
-  return match ? Number(match[0]) : 0;
-}
-
-function agentIdForFlowName(name: string, agents: readonly Agent[]): string {
-  const normalized = name.trim().toLowerCase();
-  const agent = agents.find(candidate => (
-    candidate.id.toLowerCase() === normalized ||
-    candidate.name.trim().toLowerCase() === normalized
-  ));
-  if (agent) return agent.id;
-  if (normalized === 'orchestrator') return 'orchestrator';
-  if (normalized === 'dynamic agent') return 'dynamic-agent';
-  return normalized.replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || name;
-}
-
-function flowToDeclaration(flow: HarnessFlow, agents: readonly Agent[]): LocalWorkflowDeclaration {
-  return {
-    id: flow.id,
-    fromAgentId: agentIdForFlowName(flow.from, agents),
-    toAgentId: agentIdForFlowName(flow.to, agents),
-    spec: {
-      trigger: flow.trigger,
-      context: flow.handoff,
-      autoRoute: flow.enabled,
-    },
-    policy: {
-      maxSessionWait: flow.limits.maxSessionWait,
-      maxCoordination: parseCoordinationLimit(flow.limits.maxCoordination),
-    },
-    confidencePolicy: {
-      threshold: flow.confidence.threshold,
-      spawnBudgetHint: flow.confidence.spawnBudgetHint,
-      lowConfidenceAction: flow.confidence.lowConfidenceAction,
-    },
-    markdown: flow.markdown,
   };
 }
 
@@ -187,7 +143,6 @@ export const usePresetStore = create<PresetStore>()((set, get) => ({
   teamAgentPolicies: new Map(),
   modelProviders:    [],
   settingsLoaded:    false,
-  isSaving:          false,
 
   hydrateFromServer: (team, personal) => {
     const teamAgents    = team.entries.length > 0
@@ -223,59 +178,6 @@ export const usePresetStore = create<PresetStore>()((set, get) => ({
       modelAuth:      personal.modelAuth.length > 0 ? authFromPersonal : get().modelAuth,
       settingsLoaded: true,
     });
-  },
-
-  saveTeamSettings: async (teamId, apiBase = '/team') => {
-    set({ isSaving: true });
-    try {
-      const { teamAgents, teamAgentPolicies, modelProviders, harnessFlows } = get();
-      const entries = teamAgents.map(a => ({
-        agent: { id: a.id, name: a.name, tier: 'team' as const, scope: a.scope, instructions: a.instructions, skills: a.skills.map(s => s.id), mcps: a.mcps.map(m => m.name), initScript: a.script },
-        policy: teamAgentPolicies.get(a.id) ?? { allowModelOverride: true, allowInstructionAppend: true, requiresApproval: false, preferredModel: 'gpt-4o' },
-      }));
-      const declarations = harnessFlows.map(flow => flowToDeclaration(flow, teamAgents));
-      await fetch(`${apiBase}/agent-settings?teamId=${encodeURIComponent(teamId)}`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ entries, modelProviders, declarations }),
-      });
-    } finally {
-      set({ isSaving: false });
-    }
-  },
-
-  savePersonalSettings: async (userId, apiBase = '/team') => {
-    set({ isSaving: true });
-    try {
-      const { modelAuth, modelProviders } = get();
-      const modelAuthEntries = Object.entries(modelAuth).map(([providerId, auth]): ModelAuthEntry => {
-        const providerKind = modelProviders.find(p => p.id === providerId)?.kind;
-        const connectionMethod = auth.connectionMethod
-          ?? (providerKind === 'ollama' ? 'cloudSignin' : 'cli');
-        const base = {
-          providerId,
-          selectedModel: auth.selectedModel,
-          toolPolicy: auth.toolPolicy,
-          connectionMethod,
-          authenticated: auth.verified,
-          checkedAt: auth.checkedAt,
-        } satisfies ModelAuthEntry;
-
-        if (connectionMethod === 'apiKey') return { ...base, apiKey: auth.value };
-        if (connectionMethod === 'localHttp') return { ...base, baseUrl: auth.value };
-        return base;
-      }).filter(entry => Boolean(
-        entry.authenticated ||
-        entry.apiKey ||
-        entry.baseUrl ||
-        entry.selectedModel,
-      ));
-      await fetch(`${apiBase}/personal-agent-settings?userId=${encodeURIComponent(userId)}`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ modelAuth: modelAuthEntries }),
-      });
-    } finally {
-      set({ isSaving: false });
-    }
   },
 
   // Navigation

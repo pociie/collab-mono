@@ -1,63 +1,26 @@
 import { create } from 'zustand';
+import {
+  MODEL_CONNECTION_PROVIDER_IDS,
+  cliLoginMethod,
+  connectionErrorMessage,
+  initialConnection,
+  ollamaModelPatch,
+  openAuthPopup,
+  readCliLoginInfo,
+  readCliStatus,
+  readOllamaCloudModels,
+  sleep,
+  startCliLogin,
+  submitCliCode as submitCliCodeRequest,
+  type ProviderConnection,
+} from '@/application/services/model-connection-service.js';
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-export type ConnectionStatus =
-  | 'disconnected'
-  | 'detecting'
-  | 'connected'
-  | 'error';
-
-export type ConnMethod = 'cli' | 'local' | 'signin';
-
-export interface CliInfo {
-  found:            boolean;
-  version?:         string;
-  authenticated:    boolean;
-  user?:            string;
-  loginInProgress?: boolean;
-}
-
-export interface ProviderConnection {
-  status:          ConnectionStatus;
-  connMethod:      ConnMethod;
-  cliInfo?:        CliInfo;
-  selectedModel:   string;
-  availableModels: string[];
-  error?:          string;
-  /** Auth URL captured from the CLI's stdout while a login is in progress. */
-  authUrl?:        string;
-  /** True while the CLI is blocked waiting for a pasted authorization code (Claude). */
-  awaitingCode?:   boolean;
-  checkedAt?:      number;
-}
-
-interface OllamaCliModel {
-  name: string;
-  paramSize?: string;
-  sizeGb?: string;
-}
-
-const DEFAULT_MODELS: Record<string, string[]> = {
-  claude: ['claude-sonnet-4-6', 'claude-opus-4-8', 'claude-haiku-4-5-20251001'],
-  codex:  ['codex-mini-latest', 'o3', 'o4-mini'],
-  ollama: ['gemma4:31b-cloud'],
-};
-
-const DEFAULT_CONN_METHOD: Record<string, ConnMethod> = {
-  claude: 'cli',
-  codex:  'cli',
-  ollama: 'signin',
-};
-
-function initialConnection(providerId: string): ProviderConnection {
-  return {
-    status:          'disconnected',
-    connMethod:      DEFAULT_CONN_METHOD[providerId] ?? 'cli',
-    selectedModel:   DEFAULT_MODELS[providerId]?.[0] ?? '',
-    availableModels: DEFAULT_MODELS[providerId] ?? [],
-  };
-}
+export type {
+  CliInfo,
+  ConnMethod,
+  ConnectionStatus,
+  ProviderConnection,
+} from '@/application/services/model-connection-service.js';
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
@@ -98,47 +61,6 @@ function patchProvider(
   };
 }
 
-function openAuthPopup(authUrl: string): Window | null {
-  const w = 520, h = 660;
-  const left = Math.max(0, (screen.width  - w) / 2);
-  const top  = Math.max(0, (screen.height - h) / 2);
-  return window.open(
-    authUrl,
-    'collab-cli-auth',
-    `width=${w},height=${h},left=${left},top=${top},scrollbars=yes,resizable=yes`,
-  );
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise(r => setTimeout(r, ms));
-}
-
-function cliLoginMethod(providerId: string): ConnMethod {
-  return providerId === 'ollama' ? 'signin' : 'cli';
-}
-
-async function readCliStatus(providerId: string): Promise<CliInfo> {
-  const res = await fetch(`/local-tools/cli/${providerId}/status`, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`감지 실패 (${res.status})`);
-  return res.json() as Promise<CliInfo>;
-}
-
-async function readOllamaCloudModels(): Promise<string[]> {
-  const res = await fetch('/local-tools/ollama/models?cloudOnly=true', { cache: 'no-store' });
-  if (!res.ok) throw new Error(`Ollama 모델 조회 실패 (${res.status})`);
-  const data = await res.json() as { ok: boolean; models?: OllamaCliModel[]; error?: string };
-  if (!data.ok) throw new Error(data.error ?? 'Ollama 모델 조회 실패');
-  return [...new Set((data.models ?? []).map(model => model.name).filter(Boolean))];
-}
-
-function ollamaModelPatch(current: ProviderConnection | undefined, models: string[]): Partial<ProviderConnection> {
-  if (models.length === 0) return { availableModels: DEFAULT_MODELS.ollama };
-  const selectedModel = current?.selectedModel && models.includes(current.selectedModel)
-    ? current.selectedModel
-    : models[0];
-  return { availableModels: models, selectedModel };
-}
-
 // ── Store factory ─────────────────────────────────────────────────────────────
 
 export const useModelConnectionStore = create<ModelConnectionStore>()((set, get) => ({
@@ -149,7 +71,7 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
   },
 
   detectAll: async () => {
-    for (const id of ['claude', 'codex', 'ollama']) {
+    for (const id of MODEL_CONNECTION_PROVIDER_IDS) {
       try {
         const cliInfo = await readCliStatus(id);
         const modelPatch = id === 'ollama'
@@ -192,7 +114,7 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
       }));
     } catch (err) {
       set(s => patchProvider(s, providerId, {
-        error: err instanceof Error ? err.message : String(err),
+        error: connectionErrorMessage(err),
       }));
     }
   },
@@ -207,7 +129,7 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
       }));
     } catch (err) {
       set(s => patchProvider(s, 'ollama', {
-        error: err instanceof Error ? err.message : String(err),
+        error: connectionErrorMessage(err),
       }));
     }
   },
@@ -239,34 +161,34 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
         return;
       }
 
-      const startRes = await fetch(`/local-tools/cli/${providerId}/login`, { method: 'POST' });
-      if (!startRes.ok) {
-        const err = await startRes.json().catch(() => ({})) as { message?: string };
-        throw new Error(err.message ?? `CLI 실행 실패 (${startRes.status})`);
-      }
+      await startCliLogin(providerId);
 
       const deadline = Date.now() + 5 * 60 * 1000;
       while (Date.now() < deadline) {
         await sleep(1500);
 
-        const [statusRes, loginInfoRes] = await Promise.all([
-          fetch(`/local-tools/cli/${providerId}/status`, { cache: 'no-store' }),
-          fetch(`/local-tools/cli/${providerId}/login-info`, { cache: 'no-store' }),
+        const [statusResult, loginInfo] = await Promise.all([
+          readCliStatus(providerId).then(
+            cliInfo => ({ ok: true as const, cliInfo }),
+            () => ({ ok: false as const }),
+          ),
+          readCliLoginInfo(providerId),
         ]);
 
-        if (loginInfoRes.ok) {
-          const info = await loginInfoRes.json() as { running: boolean; authUrl?: string; awaitingCode: boolean };
-          set(s => patchProvider(s, providerId, { authUrl: info.authUrl, awaitingCode: info.awaitingCode }));
+        if (loginInfo) {
+          set(s => patchProvider(s, providerId, {
+            authUrl: loginInfo.authUrl,
+            awaitingCode: loginInfo.awaitingCode,
+          }));
 
-          if (info.authUrl && !popupOpened) {
+          if (loginInfo.authUrl && !popupOpened) {
             popupOpened = true;
-            openAuthPopup(info.authUrl);
+            openAuthPopup(loginInfo.authUrl);
           }
         }
 
-        if (!statusRes.ok) continue;
-
-        const cliInfo = await statusRes.json() as CliInfo;
+        if (!statusResult.ok) continue;
+        const { cliInfo } = statusResult;
         set(s => patchProvider(s, providerId, { cliInfo, checkedAt: Date.now() }));
 
         if (cliInfo.authenticated) {
@@ -284,7 +206,7 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
     } catch (err) {
       set(s => patchProvider(s, providerId, {
         status: 'error',
-        error:  err instanceof Error ? err.message : String(err),
+        error:  connectionErrorMessage(err),
       }));
     }
   },
@@ -292,19 +214,11 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
   submitCliCode: async (providerId, code) => {
     if (!code.trim()) return;
     try {
-      const res = await fetch(`/local-tools/cli/${providerId}/submit-code`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ code: code.trim() }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({})) as { message?: string };
-        throw new Error(err.message ?? `코드 제출 실패 (${res.status})`);
-      }
+      await submitCliCodeRequest(providerId, code);
       set(s => patchProvider(s, providerId, { awaitingCode: false }));
     } catch (err) {
       set(s => patchProvider(s, providerId, {
-        error: err instanceof Error ? err.message : String(err),
+        error: connectionErrorMessage(err),
       }));
     }
   },

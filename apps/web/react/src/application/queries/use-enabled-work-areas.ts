@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 const storageKey = (teamId: string, adapter: string) =>
   `collab:enabled-areas:${adapter}:${teamId}`;
@@ -17,13 +17,17 @@ function readIds(teamId: string, adapter: string): string[] | null {
 function writeIds(teamId: string, adapter: string, ids: string[]): void {
   try {
     localStorage.setItem(storageKey(teamId, adapter), JSON.stringify(ids));
-  } catch {}
+  } catch (error) {
+    void error;
+  }
 }
 
 function clearIds(teamId: string, adapter: string): void {
   try {
     localStorage.removeItem(storageKey(teamId, adapter));
-  } catch {}
+  } catch (error) {
+    void error;
+  }
 }
 
 export interface EnabledWorkAreasState {
@@ -51,7 +55,7 @@ export function useEnabledWorkAreas(
     setStored(teamId ? readIds(teamId, adapter) : null);
   }, [teamId, adapter]);
 
-  const enabledIds = stored ?? [];
+  const enabledIds = useMemo(() => stored ?? [], [stored]);
   const hasCustomSelection = stored !== null;
 
   const isEnabled = useCallback(

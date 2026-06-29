@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { httpJson } from '@/application/http/http-client.js';
 
 const TEAM_ADMIN_BASE = '/team-admin' as const;
 
@@ -18,9 +19,10 @@ export type BootstrapResult =
   | { ok: false; diagnostics: BootstrapDiagnostic[] };
 
 async function fetchBootstrap(): Promise<BootstrapResult> {
-  const res = await fetch(`${TEAM_ADMIN_BASE}/bootstrap`, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`Bootstrap fetch failed: ${res.status}`);
-  return res.json() as Promise<BootstrapResult>;
+  return httpJson<BootstrapResult>(
+    `${TEAM_ADMIN_BASE}/bootstrap`,
+    { cache: 'no-store', errorMessage: '앱 초기화 정보를 불러오지 못했습니다.' },
+  );
 }
 
 export function useBootstrapQuery() {

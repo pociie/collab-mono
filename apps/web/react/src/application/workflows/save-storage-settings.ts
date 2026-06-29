@@ -19,13 +19,14 @@ import {
 } from '../resources/project-workspace-resource.js';
 import { teamNavigationResource } from '../resources/team-navigation-resource.js';
 import { workAreaCatalogResource } from '../resources/work-area-catalog-resource.js';
-import { useStorageStore } from '@/pages/preset/store/storage-store.js';
+import { storageStatusResource } from '../resources/storage-status-resource.js';
+import { httpVoid } from '@/application/http/http-client.js';
 
 // ── 공유 이펙트 ────────────────────────────────────────────────────────────────
 
 /**
  * 저장소 설정 변경 후 team / workspace 관련 React Query 캐시를
- * 무효화하고 storage-store Zustand 상태를 갱신한다.
+ * 무효화하고 storage status query를 갱신한다.
  *
  * invalidateQueries prefix 범위:
  *   ['bootstrap']          — 어댑터 변경 시 bootstrap 재검증
@@ -42,7 +43,7 @@ function invalidateStorageState<I, O>(): MutationEffect<I, O> {
       await runtime.queryClient.invalidateQueries({ queryKey: ['personal-settings'] });
       // storageGeneration 증가 → 모든 RemoteSlot이 새 query key로 재요청
       runtime.invalidateRscStorage();
-      await useStorageStore.getState().loadStatus();
+      await runtime.queryClient.invalidateQueries({ queryKey: storageStatusResource.queryKey({ scope: 'global' }) });
     },
   };
 }
@@ -50,12 +51,13 @@ function invalidateStorageState<I, O>(): MutationEffect<I, O> {
 const TEAM_API = '/team-admin' as const;
 const WORKSPACE_API = '/workspace-admin' as const;
 
-async function postJson(url: string, body: object): Promise<Response> {
-  return fetch(url, {
+async function postJson(url: string, body: object, errorMessage: string): Promise<void> {
+  await httpVoid(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
     cache: 'no-store',
+    errorMessage,
   });
 }
 
@@ -73,26 +75,23 @@ export interface SaveObsidianInput {
 export const saveObsidianSettingsWorkflow = defineMutation<SaveObsidianInput, void>({
   async execute({ apiUrl, apiKey, activate }) {
     const body = { adapter: 'obsidian', obsidianApiUrl: apiUrl, obsidianApiKey: apiKey };
-    const [teamRes, wsRes] = await Promise.all([
-      postJson(`${TEAM_API}/storage/configure`, body),
-      postJson(`${WORKSPACE_API}/storage/configure`, body),
+    await Promise.all([
+      postJson(`${TEAM_API}/storage/configure`, body, '팀 저장소 설정을 저장하지 못했습니다.'),
+      postJson(`${WORKSPACE_API}/storage/configure`, body, '워크스페이스 저장소 설정을 저장하지 못했습니다.'),
     ]);
-    if (!teamRes.ok) throw new Error(`Team storage configure failed: ${teamRes.status}`);
-    if (!wsRes.ok) throw new Error(`Workspace storage configure failed: ${wsRes.status}`);
 
     if (activate) {
-      const [swTeam, swWs] = await Promise.all([
-        postJson(`${TEAM_API}/storage`, { adapter: 'obsidian' }),
-        postJson(`${WORKSPACE_API}/storage`, { adapter: 'obsidian' }),
+      await Promise.all([
+        postJson(`${TEAM_API}/storage`, { adapter: 'obsidian' }, '팀 저장소 어댑터를 전환하지 못했습니다.'),
+        postJson(`${WORKSPACE_API}/storage`, { adapter: 'obsidian' }, '워크스페이스 저장소 어댑터를 전환하지 못했습니다.'),
       ]);
-      if (!swTeam.ok) throw new Error(`Team adapter switch failed: ${swTeam.status}`);
-      if (!swWs.ok) throw new Error(`Workspace adapter switch failed: ${swWs.status}`);
     }
   },
 
   afterCommit: [
     synchronize('team', () => ({})),
     synchronize('workspace', () => ({})),
+    refresh(storageStatusResource, () => ({ scope: 'global' })),
     refresh(teamNavigationResource, ({ input }) => ({ activeTeamId: input.scope.teamId })),
     refresh(workAreaCatalogResource, ({ input }) => ({ teamId: input.scope.teamId ?? '' })),
     refresh(projectWorkspaceResource, ({ input }) => input.scope),
@@ -114,35 +113,32 @@ export interface SaveNotionInput {
 
 export const saveNotionSettingsWorkflow = defineMutation<SaveNotionInput, void>({
   async execute({ notionToken, notionTeamsDbId, notionDocumentsDbId, activate }) {
-    const [teamRes, wsRes] = await Promise.all([
+    await Promise.all([
       postJson(`${TEAM_API}/storage/configure`, {
         adapter: 'notion',
         notionToken,
         // 빈 문자열이면 전송하지 않아 기존 설정값(env 포함)을 보존
         ...(notionTeamsDbId ? { notionTeamsDbId } : {}),
-      }),
+      }, '팀 Notion 설정을 저장하지 못했습니다.'),
       postJson(`${WORKSPACE_API}/storage/configure`, {
         adapter: 'notion',
         notionToken,
         ...(notionDocumentsDbId ? { notionDocumentsDbId } : {}),
-      }),
+      }, '워크스페이스 Notion 설정을 저장하지 못했습니다.'),
     ]);
-    if (!teamRes.ok) throw new Error(`Team storage configure failed: ${teamRes.status}`);
-    if (!wsRes.ok) throw new Error(`Workspace storage configure failed: ${wsRes.status}`);
 
     if (activate) {
-      const [swTeam, swWs] = await Promise.all([
-        postJson(`${TEAM_API}/storage`, { adapter: 'notion' }),
-        postJson(`${WORKSPACE_API}/storage`, { adapter: 'notion' }),
+      await Promise.all([
+        postJson(`${TEAM_API}/storage`, { adapter: 'notion' }, '팀 저장소 어댑터를 전환하지 못했습니다.'),
+        postJson(`${WORKSPACE_API}/storage`, { adapter: 'notion' }, '워크스페이스 저장소 어댑터를 전환하지 못했습니다.'),
       ]);
-      if (!swTeam.ok) throw new Error(`Team adapter switch failed: ${swTeam.status}`);
-      if (!swWs.ok) throw new Error(`Workspace adapter switch failed: ${swWs.status}`);
     }
   },
 
   afterCommit: [
     synchronize('team', () => ({})),
     synchronize('workspace', () => ({})),
+    refresh(storageStatusResource, () => ({ scope: 'global' })),
     refresh(teamNavigationResource, ({ input }) => ({ activeTeamId: input.scope.teamId })),
     refresh(workAreaCatalogResource, ({ input }) => ({ teamId: input.scope.teamId ?? '' })),
     refresh(projectWorkspaceResource, ({ input }) => input.scope),

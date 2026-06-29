@@ -1,6 +1,6 @@
-import { type CSSProperties, type ReactNode, useEffect } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { DashboardMissionLane } from '@/pages/dashboard/dashboard-view-model';
-import { useStorageStore } from '@/pages/preset/store/storage-store';
+import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
 import styles from '@/pages/dashboard/dashboard.module.css';
 
 const PANEL_COLORS = [
@@ -57,11 +57,7 @@ export function DashboardHeader({
 }: {
   onOpenDocumentEditor?: () => void;
 }) {
-  const { status, loadStatus } = useStorageStore();
-
-  useEffect(() => {
-    if (!status) loadStatus();
-  }, [status, loadStatus]);
+  const { data: status } = useStorageStatusQuery();
 
   function handleOpenStorage() {
     if (!status) return;

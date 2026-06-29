@@ -8,7 +8,13 @@
  */
 
 import { defineMutation } from '../mutations/application-mutation.js';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
+import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store.js';
+import {
+  getWorkspaceScopeSnapshot,
+  getWorkspaceSlotPluginMap,
+  patchWorkspaceSlotPluginMap,
+} from '@/stores/project-workspace-updates.js';
+import { httpVoid } from '@/application/http/http-client.js';
 
 export interface UpdatePluginSettingsInput {
   userId: string;
@@ -41,53 +47,51 @@ export const updatePluginSettingsWorkflow = defineMutation<
 >({
   optimistic: {
     apply({ slotId, pluginId, activate }): SlotPluginCheckpoint {
-      const store = useProjectWorkspaceStore.getState();
-      const prevMap = store.slotPluginMap;
+      const prevMap = getWorkspaceSlotPluginMap();
       const prevIds = prevMap[slotId] ?? [];
       const nextIds = activate
         ? [...new Set([...prevIds, pluginId])]
         : prevIds.filter(id => id !== pluginId);
-      store.patchSlotPluginMap({ ...prevMap, [slotId]: nextIds });
+      patchWorkspaceSlotPluginMap({ ...prevMap, [slotId]: nextIds });
       return { prevMap };
     },
     rollback({ prevMap }): void {
-      useProjectWorkspaceStore.getState().patchSlotPluginMap(prevMap);
+      patchWorkspaceSlotPluginMap(prevMap);
     },
   },
 
   async execute({ userId, slotId, pluginId, activate }) {
-    const store = useProjectWorkspaceStore.getState();
-    const currentMap = store.slotPluginMap;
+    const currentMap = getWorkspaceSlotPluginMap();
     const currentIds = currentMap[slotId] ?? [];
     const nextIds = activate
       ? [...new Set([...currentIds, pluginId])]
       : currentIds.filter(id => id !== pluginId);
     const newMap = { ...currentMap, [slotId]: nextIds };
 
-    const res = await fetch('/team/personal-settings', {
+    await httpVoid('/team/personal-settings', {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ userId, slotPluginMap: newMap }),
       cache: 'no-store',
+      errorMessage: '플러그인 설정을 저장하지 못했습니다.',
     });
-    if (!res.ok) throw new Error(`updatePluginSettings failed: ${res.status}`);
   },
 
   afterCommit: [
     {
       async run({ runtime, input }) {
-        const { activeTeamId, currentUserId, activeDocumentId } =
-          useProjectWorkspaceStore.getState();
+        const { teamId, userId } = getWorkspaceScopeSnapshot();
+        const { activeDocumentId } = useWorkspaceDocumentUiStore.getState();
 
         // workspace.rsc 슬롯 무효화 (document-viewer 등)
         runtime.invalidateRscGeneration(
-          buildViewerEndpoint(activeTeamId, currentUserId, activeDocumentId),
+          buildViewerEndpoint(teamId, userId, activeDocumentId),
         );
 
         // report-viewer 플러그인은 report.rsc도 함께 무효화
         if (input.pluginId === 'report-viewer') {
           runtime.invalidateRscGeneration(
-            buildReportEndpoint(activeTeamId, currentUserId),
+            buildReportEndpoint(teamId, userId),
           );
         }
       },

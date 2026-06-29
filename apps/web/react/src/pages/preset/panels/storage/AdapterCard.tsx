@@ -1,25 +1,6 @@
 import { Icon } from '@/features/display/ui/Icon';
-import type { IconName } from '@/features/display/ui/Icon';
 import type { AdapterKind, AdapterConnectionState } from './types';
-
-interface AdapterMeta {
-  label: string;
-  desc:  string;
-  icon:  IconName;
-}
-
-export const ADAPTER_META: Record<AdapterKind, AdapterMeta> = {
-  obsidian: {
-    label: 'Obsidian Vault',
-    desc:  'Obsidian 데이터베이스를 읽습니다.',
-    icon:  'folder',
-  },
-  notion: {
-    label: 'Notion',
-    desc:  'Notion 데이터베이스를 읽습니다.',
-    icon:  'folder',
-  },
-};
+import { ADAPTER_META } from '@/pages/preset/panels/storage/adapter-meta';
 
 interface AdapterCardProps {
   adapter:  AdapterKind;

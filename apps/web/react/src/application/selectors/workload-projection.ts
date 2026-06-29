@@ -205,7 +205,6 @@ export function useWorkloadProjection(): WorkloadRowDto[] {
         revision,
         capacityDays,
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       activeTeamId,
       activeProjectId,

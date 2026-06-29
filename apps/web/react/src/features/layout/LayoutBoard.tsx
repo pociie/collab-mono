@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import {
   DndContext,
@@ -11,30 +11,8 @@ import {
   type DragOverEvent,
   type CollisionDetection,
 } from '@dnd-kit/core';
-
-// ─── Board signal (내부 전용 — 이름에 Context 노출하지 않음) ────────────────
-
-type DragState = { draggingId: string | null; overId: string | null };
-type BoardSignal = DragState & {
-  getPanelsForSection: (sectionId: string) => string[];
-};
-
-const boardSignal = createContext<BoardSignal>({
-  draggingId: null,
-  overId: null,
-  getPanelsForSection: () => [],
-});
-
-/** 현재 drag 상태 읽기 */
-export function useBoardDrag(): DragState {
-  const { draggingId, overId } = useContext(boardSignal);
-  return { draggingId, overId };
-}
-
-/** 특정 섹션의 현재 패널 목록 읽기 */
-export function useBoardSection(sectionId: string): string[] {
-  return useContext(boardSignal).getPanelsForSection(sectionId);
-}
+import { LayoutBoardSignalContext } from '@/features/layout/layout-board-context';
+import type { BoardSignal } from '@/features/layout/layout-board-context';
 
 // ─── LayoutBoard ──────────────────────────────────────────────────────────────
 
@@ -96,7 +74,11 @@ export function LayoutBoard({
     setDraggingId(null);
     setOverId(null);
     if (!oId || aId === oId) return;
-    sectionSet.has(aId) ? onSectionReorder(aId, oId) : onPanelSwap(aId, oId);
+    if (sectionSet.has(aId)) {
+      onSectionReorder(aId, oId);
+    } else {
+      onPanelSwap(aId, oId);
+    }
   }
 
   const signal: BoardSignal = useMemo(
@@ -105,7 +87,7 @@ export function LayoutBoard({
   );
 
   return (
-    <boardSignal.Provider value={signal}>
+    <LayoutBoardSignalContext.Provider value={signal}>
       <DndContext
         sensors={sensors}
         collisionDetection={collisionDetection}
@@ -115,6 +97,6 @@ export function LayoutBoard({
       >
         {children}
       </DndContext>
-    </boardSignal.Provider>
+    </LayoutBoardSignalContext.Provider>
   );
 }

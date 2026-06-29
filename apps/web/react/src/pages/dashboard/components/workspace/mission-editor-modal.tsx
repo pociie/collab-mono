@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useNavigator } from '@/features/route/navigator';
 import { useMutationExecutor } from '@/application/mutations/use-mutation-executor';
 import { deployMissionWorkflow } from '@/application/workflows/deploy-mission';
@@ -10,7 +11,11 @@ import { setMissionActiveWorkflow } from '@/application/workflows/mission-comman
 import { LocalFileFinderModal } from '@/pages/workspace/components/chat/LocalFileFinderModal';
 import { resolveAbsolutePath } from '@/pages/workspace/components/chat/local-fs-store';
 import { MissionReportButton } from '../../../../../../../../plugins/report-viewer/client/MissionReportButton';
-import type { GoalStatusDto, MissionStatusDto } from '@collab/workspace-contracts';
+import type {
+  GoalStatusDto,
+  MissionStatusDto,
+  WorkspaceGoalSnapshotDto,
+} from '@collab/workspace-contracts';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -24,8 +29,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   '기타': '#8E9BB3',
 };
 
-const AGENT_KINDS = ['spec', 'code', 'design', 'qa', 'doc', 'report'] as const;
-type AgentKind = typeof AGENT_KINDS[number];
+type AgentKind = 'spec' | 'code' | 'design' | 'qa' | 'doc' | 'report';
 
 const AGENT_META: Record<AgentKind, { name: string; color: string }> = {
   spec:   { name: 'Spec',   color: '#6366f1' },
@@ -144,7 +148,7 @@ function formatReportDate(value: string): string {
   return date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-function initSteps(goals: import('@collab/workspace-contracts').WorkspaceGoalSnapshotDto[]): StepDraft[] {
+function initSteps(goals: WorkspaceGoalSnapshotDto[]): StepDraft[] {
   return [...goals].sort((a, b) => a.order - b.order).map(g => ({
     id: g.id, goalId: g.id,
     goal: g.title, description: '',
@@ -157,12 +161,12 @@ function initSteps(goals: import('@collab/workspace-contracts').WorkspaceGoalSna
 
 export function MissionEditorModal() {
   const { navigate } = useNavigator();
-  const selectedMissionId    = useProjectWorkspaceStore(s => s.selectedMissionId);
-  const missionEditorOpen    = useProjectWorkspaceStore(s => s.missionEditorOpen);
-  const setMissionEditorOpen = useProjectWorkspaceStore(s => s.setMissionEditorOpen);
-  const selectMission        = useProjectWorkspaceStore(s => s.selectMission);
-  const setMissionFromEditor          = useProjectWorkspaceStore(s => s.setMissionFromEditor);
-  const setLaunchOrchestratorOnEnter  = useProjectWorkspaceStore(s => s.setLaunchOrchestratorOnEnter);
+  const selectedMissionId    = useWorkspaceMissionUiStore(s => s.selectedMissionId);
+  const missionEditorOpen    = useWorkspaceMissionUiStore(s => s.missionEditorOpen);
+  const setMissionEditorOpen = useWorkspaceMissionUiStore(s => s.setMissionEditorOpen);
+  const selectMission        = useWorkspaceMissionUiStore(s => s.selectMission);
+  const setMissionFromEditor          = useWorkspaceMissionUiStore(s => s.setMissionFromEditor);
+  const setLaunchOrchestratorOnEnter  = useWorkspaceMissionUiStore(s => s.setLaunchOrchestratorOnEnter);
   const missionsById         = useProjectWorkspaceStore(s => s.missionsById);
   const usersById            = useProjectWorkspaceStore(s => s.usersById);
   const workAreasById        = useProjectWorkspaceStore(s => s.workAreasById);
@@ -341,10 +345,10 @@ export function MissionEditorModal() {
   function handleGoToWorkspace() {
     setLcPhase('progress');
     setReportModalOpen(false);
-    void executor.run(setMissionActiveWorkflow, {
+    void executor.runSettled(setMissionActiveWorkflow, {
       missionId:  activeMission.id,
       documentId: activeMission.fromDocId,
-    }).catch(err => console.warn('[handleGoToWorkspace] set-active 실패:', err));
+    });
     setMissionFromEditor(true);
     setLaunchOrchestratorOnEnter(true);
     setMissionEditorOpen(false);

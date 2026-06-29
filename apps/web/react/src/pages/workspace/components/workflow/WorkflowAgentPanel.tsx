@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import type { GoalStatus } from '@/stores/useWorkflowStore';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { LayoutPlaceholder } from '@/features/display/ui';
 import { useChatRuntimeStore, selectDynamicWorkflow } from '@/lib/chat-client/chat-runtime-store';
 import type { DynamicWorkflowNode } from '@/lib/chat-client/chat-runtime-store';
@@ -10,8 +10,10 @@ import { RuntimeTraceItem } from '@/pages/workspace/components/chat/RuntimeTrace
 import type { MergedWorkflowStep } from '@collab/team-contracts';
 import type { WorkflowValidationResult } from '@/application/workflows/workflow-validator';
 import type {
+  AgentWorkflowRouteContractDto,
   ChatTraceEventDto,
   RuntimeManifestSnapshotDto,
+  RunStatusSnapshotDto,
   RunTraceEventDto,
 } from '@/lib/chat-client/chat-session-contract';
 import styles from '@/pages/workspace/workspace.module.css';
@@ -228,11 +230,23 @@ const TRACE_TYPE_META: Record<string, { label: string; isWorkspaceOp: boolean }>
   web_fetch:   { label: '웹 요청',   isWorkspaceOp: false },
   verification:{ label: '검증',      isWorkspaceOp: false },
   handoff:     { label: '핸드오프',  isWorkspaceOp: false },
+  continuation_loaded: { label: '이어받기 상태', isWorkspaceOp: false },
+  handoff_package_created: { label: '핸드오프 패키지', isWorkspaceOp: false },
+  handoff_context_filtered: { label: '핸드오프 컨텍스트 필터', isWorkspaceOp: false },
+  handoff_revision_recorded: { label: '핸드오프 리비전', isWorkspaceOp: false },
+  handoff_reload_loaded: { label: '핸드오프 리로드 적용', isWorkspaceOp: false },
+  handoff_reload_deferred: { label: '핸드오프 리로드 보류', isWorkspaceOp: false },
+  handoff_reload_requested: { label: '핸드오프 리로드 요청', isWorkspaceOp: false },
+  guardrail: { label: '가드레일', isWorkspaceOp: false },
+  context_assembly: { label: '컨텍스트 조립', isWorkspaceOp: false },
+  runtime_tools_projected: { label: '런타임 도구 투영', isWorkspaceOp: false },
   context_inspection: { label: '컨텍스트 점검', isWorkspaceOp: false },
   context_compaction: { label: '컨텍스트 축약', isWorkspaceOp: false },
   context_sufficiency: { label: '컨텍스트 충분성', isWorkspaceOp: false },
   confidence: { label: '실행 신뢰도', isWorkspaceOp: false },
+  dynamic_workflow_plan: { label: '동적 워크플로 계획', isWorkspaceOp: false },
   consensus: { label: 'Agent 합의', isWorkspaceOp: false },
+  routing_decision: { label: '라우팅 결정', isWorkspaceOp: false },
 };
 
 function traceToStepEvent(event: { type: string; status?: string; summary: string }): ChatTraceEventDto {
@@ -243,6 +257,11 @@ function trimText(value: string | undefined, max = 120): string {
   const compact = (value ?? '').replace(/\s+/g, ' ').trim();
   if (!compact) return '';
   return compact.length > max ? `${compact.slice(0, max - 1)}…` : compact;
+}
+
+function percentageLabel(value: number): string {
+  const normalized = value <= 1 ? value * 100 : value;
+  return `${Math.round(normalized)}%`;
 }
 
 function flowLabel(flowId: string, flowsById: ReadonlyMap<string, { from: string; to: string; isDynamic?: boolean }>): string {
@@ -314,14 +333,204 @@ function lowConfidenceActionLabel(action: string | undefined): string {
   return '';
 }
 
+function routingDecisionFromTrace(trace: RunTraceEventDto | undefined): {
+  route?: string;
+  runtimeRoute?: string;
+  summary: string;
+  contract?: AgentWorkflowRouteContractDto;
+  routingContextSummary?: {
+    agentCount: number;
+    topologyCount: number;
+    toolCount: number;
+    qualitySignalCount: number;
+    contextRefKinds: readonly string[];
+    activeTaskStatus?: string;
+  };
+} | null {
+  if (!trace?.detail || typeof trace.detail !== 'object') return null;
+  const detail = trace.detail as {
+    route?: unknown;
+    runtimeRoute?: unknown;
+    routeContract?: unknown;
+    routingContextSummary?: unknown;
+  };
+  const contract = detail.routeContract && typeof detail.routeContract === 'object'
+    ? detail.routeContract as AgentWorkflowRouteContractDto
+    : undefined;
+  const routingContextSummary = detail.routingContextSummary && typeof detail.routingContextSummary === 'object'
+    ? detail.routingContextSummary as {
+      agentCount: number;
+      topologyCount: number;
+      toolCount: number;
+      qualitySignalCount: number;
+      contextRefKinds: readonly string[];
+      activeTaskStatus?: string;
+    }
+    : undefined;
+  return {
+    route: typeof detail.route === 'string' ? detail.route : contract?.routeKind,
+    runtimeRoute: typeof detail.runtimeRoute === 'string' ? detail.runtimeRoute : undefined,
+    summary: trace.summary,
+    contract,
+    routingContextSummary,
+  };
+}
+
+function RoutingDecisionInspector({
+  trace,
+}: {
+  trace?: RunTraceEventDto;
+}) {
+  const decision = routingDecisionFromTrace(trace);
+  if (!decision) {
+    return (
+      <div className={styles.runtimeFlowHandoffBox}>
+        <span>Routing Decision</span>
+        <strong>아직 라우팅 trace가 없습니다.</strong>
+        <p>요청이 시작되면 route contract와 policy adjustment가 이곳에 표시됩니다.</p>
+      </div>
+    );
+  }
+  const contract = decision.contract;
+  const selectedAgents = contract?.selectedAgents ?? [];
+  const missingKinds = contract?.contextPlan.missingKinds ?? [];
+  const policyRules = contract?.trace.policyRuleIds ?? [];
+  return (
+    <div className={styles.runtimeFlowHandoffBox}>
+      <span>Routing Decision</span>
+      <strong>
+        {[decision.route, contract?.topology].filter(Boolean).join(' · ') || decision.summary}
+      </strong>
+      <em>
+        {[
+          contract?.trace.classifier,
+          contract?.modelSelection.tier ? `model ${contract.modelSelection.tier}` : undefined,
+          decision.runtimeRoute && decision.runtimeRoute !== decision.route ? `runtime ${decision.runtimeRoute}` : undefined,
+        ].filter(Boolean).join(' · ')}
+      </em>
+      {contract?.trace.reasoning && <p>{trimText(contract.trace.reasoning, 180)}</p>}
+      <div className={styles.runtimeFlowPills}>
+        {selectedAgents.length > 0
+          ? selectedAgents.map(agent => (
+            <span key={agent.agentId} title={agent.reason}>{agent.agentId}</span>
+          ))
+          : <span>runtime-dynamic</span>}
+      </div>
+      <small>
+        {[
+          `context ${contract?.contextPlan.requiredKinds.length ?? 0}/${missingKinds.length} missing`,
+          `policy ${policyRules.length}`,
+          decision.routingContextSummary ? `agents ${decision.routingContextSummary.agentCount}` : undefined,
+          decision.routingContextSummary ? `tools ${decision.routingContextSummary.toolCount}` : undefined,
+        ].filter(Boolean).join(' · ')}
+      </small>
+    </div>
+  );
+}
+
+function RoutingRecommendationSummary({
+  quality,
+}: {
+  quality?: RunStatusSnapshotDto['quality'];
+}) {
+  const settleRoutingRecommendation = useChatRuntimeStore(s => s.settleRoutingRecommendation);
+  const routeSummaries = (quality?.profiles ?? []).flatMap(profile => profile.routeSummaries);
+  const routeRecommendations = (quality?.profiles ?? []).flatMap(profile => profile.routeRecommendations);
+  const reloadRequests = quality?.handoffReloadRequests ?? [];
+  const proposals = (quality?.profiles ?? []).flatMap(profile => (
+    profile.pendingProposals.map(proposal => ({ ...proposal, declarationId: profile.declarationId }))
+  ));
+  if (!quality || (
+    routeSummaries.length === 0 &&
+    proposals.length === 0 &&
+    routeRecommendations.length === 0 &&
+    reloadRequests.length === 0
+  )) return null;
+  return (
+    <div className={styles.runtimeFlowMiniSection}>
+      <span>Routing Recommendations</span>
+      {reloadRequests.slice(0, 3).map(request => (
+        <div key={request.id} className={styles.runtimeFlowStackItem}>
+          <span>handoff reload · {request.severity}</span>
+          <strong>{request.reason}</strong>
+          <p>{trimText(request.summary, 150)}</p>
+          <small>
+            {[
+              request.missingEvidence.length ? `missing ${request.missingEvidence.join(', ')}` : undefined,
+              request.reloadPlan.requiredContextKinds.length ? `reload ${request.reloadPlan.requiredContextKinds.join(', ')}` : undefined,
+              request.reloadPlan.excludeRefs.length ? `exclude ${request.reloadPlan.excludeRefs.length}` : undefined,
+              request.reloadPlan.requireOperatorReview ? 'operator review' : undefined,
+            ].filter(Boolean).join(' · ')}
+          </small>
+        </div>
+      ))}
+      {routeRecommendations.slice(0, 3).map(recommendation => (
+        <div key={recommendation.id} className={styles.runtimeFlowStackItem}>
+          <span>{recommendation.targetKind}</span>
+          <strong>{percentageLabel(recommendation.confidence)} · {recommendation.scope}</strong>
+          <p>{trimText(recommendation.rationale, 150)}</p>
+          {settleRoutingRecommendation && (
+            <div className={styles.runtimeFlowInlineActions}>
+              <button
+                type="button"
+                onClick={() => settleRoutingRecommendation(recommendation.id, 'accepted')}
+              >
+                수락
+              </button>
+              <button
+                type="button"
+                onClick={() => settleRoutingRecommendation(recommendation.id, 'dismissed')}
+              >
+                무시
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+      {routeSummaries.slice(0, 3).map(summary => (
+        <div key={`${summary.routeKind}-${summary.topology ?? 'topology'}`} className={styles.runtimeFlowStackItem}>
+          <span>{summary.routeKind}</span>
+          <strong>
+            {[
+              summary.topology,
+              summary.classifier,
+              `${summary.observationCount} runs`,
+            ].filter(Boolean).join(' · ')}
+          </strong>
+          <p>
+            {[
+              summary.completedCount ? `완료 ${summary.completedCount}` : undefined,
+              summary.errorCount ? `오류 ${summary.errorCount}` : undefined,
+              summary.approvalRequiredCount ? `승인 ${summary.approvalRequiredCount}` : undefined,
+              summary.missingContextCount ? `컨텍스트 부족 ${summary.missingContextCount}` : undefined,
+              summary.policyAdjustmentCount ? `정책 조정 ${summary.policyAdjustmentCount}` : undefined,
+            ].filter(Boolean).join(' · ') || 'route observation recorded'}
+          </p>
+        </div>
+      ))}
+      {proposals.slice(0, 3).map(proposal => (
+        <div key={proposal.id} className={styles.runtimeFlowStackItem}>
+          <span>{proposal.targetKind}</span>
+          <strong>{percentageLabel(proposal.confidence)} · {proposal.declarationId}</strong>
+          {proposal.rationale && <p>{trimText(proposal.rationale, 150)}</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function RuntimeProfileSummary({
   node,
   manifest,
   traces,
+  routingTrace,
+  quality,
 }: {
   node?: DynamicWorkflowNode;
   manifest?: RuntimeManifestSnapshotDto;
   traces: RunTraceEventDto[];
+  routingTrace?: RunTraceEventDto;
+  quality?: RunStatusSnapshotDto['quality'];
 }) {
   const status = node ? runtimeStatusMeta(node.status) : null;
   const contextCount = (manifest?.loadedContext?.length ?? 0) || (node?.instruction ? 1 : 0);
@@ -333,6 +542,7 @@ function RuntimeProfileSummary({
         <p className={styles.runtimeFlowMuted}>실행 중인 sub-agent를 선택하면 로드된 런타임 컨텍스트가 표시됩니다.</p>
       ) : (
         <>
+          <RoutingDecisionInspector trace={routingTrace} />
           <div className={styles.runtimeFlowAgentCard} data-running={node.isActive ? 'true' : 'false'}>
             <div className={styles.runtimeFlowAgentInitial}>
               {(node.label || 'AG').slice(0, 2).toUpperCase()}
@@ -373,6 +583,8 @@ function RuntimeProfileSummary({
           {(confidence?.approvals?.length ?? 0) > 0 && (
             <RuntimeMetaRow label="승인 게이트" value={confidence!.approvals!.join(', ')} />
           )}
+
+          <RoutingRecommendationSummary quality={quality} />
 
           {(manifest?.skills.length ?? 0) > 0 && (
             <div className={styles.runtimeFlowMiniSection}>
@@ -434,6 +646,23 @@ function RuntimeContextStack({
               )}
             </div>
           )}
+          {manifest?.handoffPackage && (
+            <div className={styles.runtimeFlowHandoffBox}>
+              <span>Handoff Package</span>
+              <strong>{manifest.handoffPackage.status}</strong>
+              {manifest.handoffPackage.continuationStateId && (
+                <em>continuation · {manifest.handoffPackage.continuationStateId}</em>
+              )}
+              {manifest.handoffPackage.diagnosis?.currentUnderstanding && (
+                <p>{trimText(manifest.handoffPackage.diagnosis.currentUnderstanding, 180)}</p>
+              )}
+              <small>
+                reusable {manifest.handoffPackage.context?.reusable?.length ?? 0}
+                {' · '}stale/excluded {manifest.handoffPackage.context?.neverPropagate?.length ?? 0}
+                {' · '}next {manifest.handoffPackage.summary.next.length}
+              </small>
+            </div>
+          )}
 
           <div className={styles.runtimeFlowStackList}>
             {(manifest?.loadedContext ?? []).map((item, index) => (
@@ -475,6 +704,7 @@ function RuntimeWorkflowNodes() {
   const fadingRunIds     = useChatRuntimeStore(s => s.fadingRunIds);
   const runTraceEvents   = useChatRuntimeStore(s => s.runTraceEvents);
   const manifestSnapshots = useChatRuntimeStore(s => s.manifestSnapshots);
+  const qualitySnapshot  = useChatRuntimeStore(s => s.qualitySnapshot);
   const harnessFlows     = usePresetStore(s => s.harnessFlows);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
 
@@ -499,6 +729,9 @@ function RuntimeWorkflowNodes() {
     ? manifestSnapshots[selectedRun.manifestSnapshotId]
     : undefined;
   const selectedTraces = selectedNode ? (runTraceEvents[selectedNode.id] ?? []) : [];
+  const selectedRoutingTrace = selectedNode
+    ? [...(runTraceEvents[selectedNode.orchestratorRunId] ?? [])].reverse().find(trace => trace.type === 'routing_decision')
+    : undefined;
 
   return (
     <div className={styles.runtimeFlowBoard}>
@@ -506,6 +739,8 @@ function RuntimeWorkflowNodes() {
         node={selectedNode}
         manifest={selectedManifest}
         traces={selectedTraces}
+        routingTrace={selectedRoutingTrace}
+        quality={qualitySnapshot}
       />
 
       <section className={styles.runtimeFlowMain}>
@@ -576,7 +811,7 @@ function RuntimeWorkflowNodes() {
 // ── WorkflowAgentPanel ────────────────────────────────────────────────────────
 
 export function WorkflowAgentPanel() {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
 
   const {
     generationStatus,

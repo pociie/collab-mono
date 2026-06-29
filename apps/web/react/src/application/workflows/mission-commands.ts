@@ -18,53 +18,49 @@
 import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
 import { projectWorkspaceResource } from '../resources/project-workspace-resource.js';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
+import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store.js';
+import {
+  getWorkspaceGoalSnapshot,
+  getWorkspaceScopeSnapshot,
+  patchWorkspaceMissionGoal,
+  patchWorkspaceMissionStatus,
+} from '@/stores/project-workspace-updates.js';
+import { httpJson, httpVoid } from '@/application/http/http-client.js';
 import type { GoalStatusDto } from '@collab/workspace-contracts';
 
 const WORKSPACE_ADMIN = '/workspace-admin' as const;
 
 function workspaceScope() {
-  const { activeTeamId, activeProjectId, currentUserId } = useProjectWorkspaceStore.getState();
-  return { teamId: activeTeamId, projectId: activeProjectId, userId: currentUserId };
+  return getWorkspaceScopeSnapshot();
 }
 
-async function postJson(url: string, body: object): Promise<Response> {
-  return fetch(url, {
+async function postJson(url: string, body: object, errorMessage: string): Promise<void> {
+  await httpVoid(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
     cache: 'no-store',
+    errorMessage,
   });
 }
 
-async function patchJson(url: string, body: object): Promise<Response> {
-  return fetch(url, {
+async function postJsonResult<T>(url: string, body: object, errorMessage: string): Promise<T> {
+  return httpJson<T>(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+    errorMessage,
+  });
+}
+
+async function patchJson(url: string, body: object, errorMessage: string): Promise<void> {
+  await httpVoid(url, {
     method: 'PATCH',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
     cache: 'no-store',
-  });
-}
-
-// ── Zustand goal patcher ───────────────────────────────────────────────────────
-
-function patchGoalInStore(
-  missionId: string,
-  goalId: string,
-  patch: Partial<{ assigneeId: string | undefined; status: GoalStatusDto; progress: number }>,
-): void {
-  useProjectWorkspaceStore.setState(s => {
-    const mission = s.missionsById[missionId];
-    if (!mission) return s;
-    return {
-      missionsById: {
-        ...s.missionsById,
-        [missionId]: {
-          ...mission,
-          goals: mission.goals.map(g => (g.id === goalId ? { ...g, ...patch } : g)),
-        },
-      },
-    };
+    errorMessage,
   });
 }
 
@@ -85,24 +81,26 @@ interface AssignCheckpoint {
 export const assignMissionWorkflow = defineMutation<AssignMissionInput, void, AssignCheckpoint>({
   optimistic: {
     apply({ missionId, goalId, assigneeId }, _runtime): AssignCheckpoint {
-      const store = useProjectWorkspaceStore.getState();
-      const goal = store.missionsById[missionId]?.goals.find(g => g.id === goalId);
+      const goal = getWorkspaceGoalSnapshot(missionId, goalId);
       const checkpoint: AssignCheckpoint = {
         missionId,
         goalId,
         prevAssigneeId: goal?.assigneeId,
       };
-      patchGoalInStore(missionId, goalId, { assigneeId });
+      patchWorkspaceMissionGoal(missionId, goalId, { assigneeId });
       return checkpoint;
     },
     rollback({ missionId, goalId, prevAssigneeId }, _runtime): void {
-      patchGoalInStore(missionId, goalId, { assigneeId: prevAssigneeId });
+      patchWorkspaceMissionGoal(missionId, goalId, { assigneeId: prevAssigneeId });
     },
   },
 
   async execute({ goalId, missionId, assigneeId }) {
-    const res = await postJson(`${WORKSPACE_ADMIN}/mission/assign`, { goalId, missionId, assigneeId });
-    if (!res.ok) throw new Error(`assignMission failed: ${res.status}`);
+    await postJson(
+      `${WORKSPACE_ADMIN}/mission/assign`,
+      { goalId, missionId, assigneeId },
+      '미션 담당자를 지정하지 못했습니다.',
+    );
   },
 
   afterCommit: [
@@ -126,24 +124,26 @@ interface UnassignCheckpoint {
 export const unassignMissionWorkflow = defineMutation<UnassignMissionInput, void, UnassignCheckpoint>({
   optimistic: {
     apply({ missionId, goalId }, _runtime): UnassignCheckpoint {
-      const store = useProjectWorkspaceStore.getState();
-      const goal = store.missionsById[missionId]?.goals.find(g => g.id === goalId);
+      const goal = getWorkspaceGoalSnapshot(missionId, goalId);
       const checkpoint: UnassignCheckpoint = {
         missionId,
         goalId,
         prevAssigneeId: goal?.assigneeId,
       };
-      patchGoalInStore(missionId, goalId, { assigneeId: undefined });
+      patchWorkspaceMissionGoal(missionId, goalId, { assigneeId: undefined });
       return checkpoint;
     },
     rollback({ missionId, goalId, prevAssigneeId }, _runtime): void {
-      patchGoalInStore(missionId, goalId, { assigneeId: prevAssigneeId });
+      patchWorkspaceMissionGoal(missionId, goalId, { assigneeId: prevAssigneeId });
     },
   },
 
   async execute({ goalId, missionId }) {
-    const res = await postJson(`${WORKSPACE_ADMIN}/mission/unassign`, { goalId, missionId });
-    if (!res.ok) throw new Error(`unassignMission failed: ${res.status}`);
+    await postJson(
+      `${WORKSPACE_ADMIN}/mission/unassign`,
+      { goalId, missionId },
+      '미션 담당자 지정을 해제하지 못했습니다.',
+    );
   },
 
   afterCommit: [
@@ -171,26 +171,28 @@ export const extractDocumentMissionsWorkflow = defineMutation<
   ExtractDocumentMissionsOutput
 >({
   async execute({ documentId, projectId, sourceAnchorIds, expectedRevision }) {
-    const res = await postJson(`${WORKSPACE_ADMIN}/mission/extract`, {
-      documentId,
-      projectId,
-      sourceAnchorIds,
-      expectedRevision,
-    });
-    if (!res.ok) throw new Error(`extractDocumentMissions failed: ${res.status}`);
-    return res.json() as Promise<ExtractDocumentMissionsOutput>;
+    return postJsonResult<ExtractDocumentMissionsOutput>(
+      `${WORKSPACE_ADMIN}/mission/extract`,
+      {
+        documentId,
+        projectId,
+        sourceAnchorIds,
+        expectedRevision,
+      },
+      '문서에서 미션을 추출하지 못했습니다.',
+    );
   },
 
   afterCommit: [
     refresh(projectWorkspaceResource, () => workspaceScope()),
     {
       async run({ runtime }) {
-        const { activeTeamId, currentUserId, activeDocumentId } =
-          useProjectWorkspaceStore.getState();
-        const userParam = currentUserId ? `&userId=${encodeURIComponent(currentUserId)}` : '';
+        const { teamId, userId } = getWorkspaceScopeSnapshot();
+        const { activeDocumentId } = useWorkspaceDocumentUiStore.getState();
+        const userParam = userId ? `&userId=${encodeURIComponent(userId)}` : '';
         const docParam = activeDocumentId ? `&docId=${encodeURIComponent(activeDocumentId)}` : '';
         runtime.invalidateRscGeneration(
-          `/workspace.rsc?view=viewer&teamId=${encodeURIComponent(activeTeamId)}${userParam}${docParam}`,
+          `/workspace.rsc?view=viewer&teamId=${encodeURIComponent(teamId)}${userParam}${docParam}`,
         );
       },
     },
@@ -215,35 +217,20 @@ export const setMissionActiveWorkflow = defineMutation<
 >({
   optimistic: {
     apply({ missionId }, _runtime): SetMissionActiveCheckpoint {
-      useProjectWorkspaceStore.setState(s => {
-        const mission = s.missionsById[missionId];
-        if (!mission) return s;
-        return {
-          missionsById: {
-            ...s.missionsById,
-            [missionId]: { ...mission, status: 'active' },
-          },
-        };
-      });
+      patchWorkspaceMissionStatus(missionId, 'active');
       return { missionId };
     },
     rollback({ missionId }, _runtime): void {
-      useProjectWorkspaceStore.setState(s => {
-        const mission = s.missionsById[missionId];
-        if (!mission) return s;
-        return {
-          missionsById: {
-            ...s.missionsById,
-            [missionId]: { ...mission, status: 'deployed' },
-          },
-        };
-      });
+      patchWorkspaceMissionStatus(missionId, 'deployed');
     },
   },
 
   async execute({ missionId, documentId }) {
-    const res = await postJson(`${WORKSPACE_ADMIN}/mission/set-active`, { missionId, documentId });
-    if (!res.ok) throw new Error(`setMissionActive failed: ${res.status}`);
+    await postJson(
+      `${WORKSPACE_ADMIN}/mission/set-active`,
+      { missionId, documentId },
+      '미션을 활성화하지 못했습니다.',
+    );
   },
 
   afterCommit: [
@@ -270,8 +257,7 @@ interface UpdateCheckpoint {
 export const updateMissionWorkflow = defineMutation<UpdateMissionInput, void, UpdateCheckpoint>({
   optimistic: {
     apply({ missionId, goalId, status, progress }, _runtime): UpdateCheckpoint {
-      const store = useProjectWorkspaceStore.getState();
-      const goal = store.missionsById[missionId]?.goals.find(g => g.id === goalId);
+      const goal = getWorkspaceGoalSnapshot(missionId, goalId);
       const checkpoint: UpdateCheckpoint = {
         missionId,
         goalId,
@@ -281,17 +267,20 @@ export const updateMissionWorkflow = defineMutation<UpdateMissionInput, void, Up
       const patch: Partial<{ status: GoalStatusDto; progress: number }> = {};
       if (status !== undefined) patch.status = status;
       if (progress !== undefined) patch.progress = progress;
-      if (Object.keys(patch).length > 0) patchGoalInStore(missionId, goalId, patch);
+      if (Object.keys(patch).length > 0) patchWorkspaceMissionGoal(missionId, goalId, patch);
       return checkpoint;
     },
     rollback({ missionId, goalId, prevStatus, prevProgress }, _runtime): void {
-      patchGoalInStore(missionId, goalId, { status: prevStatus, progress: prevProgress });
+      patchWorkspaceMissionGoal(missionId, goalId, { status: prevStatus, progress: prevProgress });
     },
   },
 
   async execute({ goalId, missionId, status, progress }) {
-    const res = await patchJson(`${WORKSPACE_ADMIN}/mission/goal`, { goalId, missionId, status, progress });
-    if (!res.ok) throw new Error(`updateMission failed: ${res.status}`);
+    await patchJson(
+      `${WORKSPACE_ADMIN}/mission/goal`,
+      { goalId, missionId, status, progress },
+      '미션 목표 상태를 업데이트하지 못했습니다.',
+    );
   },
 
   afterCommit: [

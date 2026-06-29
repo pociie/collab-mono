@@ -13,20 +13,22 @@ import {
 import { useChatRuntimeStore } from '@/lib/chat-client/chat-runtime-store';
 import { DiffPatchView, RuntimeTraceItem } from '@/pages/workspace/components/chat/RuntimeTraceItem';
 import { useChatSession } from '@/lib/chat-client';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { CoordinationQueue } from '@/pages/subagent/components/CoordinationQueue';
 import type {
   ApprovalRequestDto,
+  CoordinationRequestDto,
+  CoordinationResolutionActionDto,
   SubAgentRunDto,
   OrchestratorRunDto,
-  RunTraceEventDto,
-  ChatTraceEventDto,
 } from '@/lib/chat-client/chat-session-contract';
+import {
+  isRuntimeActiveStatus,
+  runTraceToChatEvent,
+} from '@/lib/chat-client/runtime-activity';
 import pageStyles from '@/pages/page-layout.module.css';
 import styles from '@/pages/subagent/subagent.module.css';
-
-function isActiveRuntimeStatus(status: string): boolean {
-  return status === 'queued' || status === 'running' || status === 'waiting_approval';
-}
 
 function statusLabel(status: string): string {
   if (status === 'waiting_approval') return '승인 대기';
@@ -156,85 +158,196 @@ function RequestCell({
   );
 }
 
-// run-level trace를 채팅과 동일한 runtime trace item 이벤트로 변환한다.
-const RUN_TRACE_LABEL: Record<string, string> = {
-  instruction_created: '지시 생성',
-  context_resolved:    '컨텍스트 연결',
-  model_started:       '모델 실행',
-  reasoning_delta:     '추론',
-  tool_call:           '도구 호출',
-  tool_result:         '도구 결과',
-  web_fetch:           '웹 요청',
-  file_plan:           '편집 계획',
-  file_edit:           '파일 수정',
-  verification:        '검증',
-  handoff:             '핸드오프',
-  output_created:      '산출물 생성',
-  error:               '오류',
-};
-
-type GitDiffFile = Array<{ path: string; additions?: number; deletions?: number; binary?: boolean; status?: string; patch?: string }>;
-
-function runTraceToChatEvent(trace: RunTraceEventDto): ChatTraceEventDto {
-  // git diff 상세(파일 목록 + patch)가 있으면 diff 카드로 표현
-  if (trace.type === 'verification' && Array.isArray(trace.detail)) {
-    return {
-      type: 'git_diff',
-      status: trace.status === 'failed' ? 'failed' : 'success',
-      summary: trace.summary,
-      files: trace.detail as GitDiffFile,
-    };
-  }
-  return { type: 'step', label: RUN_TRACE_LABEL[trace.type] ?? trace.type, content: trace.summary };
-}
-
-function RunLiveTimeline({ run }: { run: SubAgentRunDto }) {
+function RunLiveTimeline({
+  run,
+  kind,
+}: {
+  run: SubAgentRunDto | OrchestratorRunDto;
+  kind: 'Orchestrator' | 'Sub-agent';
+}) {
   const traceEvents = useChatRuntimeStore(s => s.runTraceEvents[run.id]);
-  const recent = (traceEvents ?? []).slice(-6);
+  const manifest = useChatRuntimeStore(s => (
+    'manifestSnapshotId' in run && run.manifestSnapshotId
+      ? s.manifestSnapshots[run.manifestSnapshotId]
+      : undefined
+  ));
+  const recent = (traceEvents ?? []).filter(trace => trace.type !== 'reasoning_delta').slice(-8);
   const reasoning = run.reasoningStream?.trim();
+  const toolSurfaces = useMemo(() => {
+    if (!manifest) return [];
+    return [
+      ...manifest.mcps.map(mcp => ({ kind: 'MCP', name: mcp.name, detail: mcp.description ?? mcp.command ?? mcp.transport })),
+      ...manifest.skills.map(skill => ({ kind: 'Skill', name: skill.name, detail: skill.description ?? skill.source })),
+      ...manifest.initScripts.map(script => ({ kind: 'Init', name: script, detail: 'startup script' })),
+    ].slice(0, 8);
+  }, [manifest]);
 
-  if (!reasoning && recent.length === 0) return null;
+  if (!reasoning && recent.length === 0 && toolSurfaces.length === 0) return null;
 
   return (
-    <div className={styles.scopeMetric}>
-      <strong>{run.label}</strong>
+    <div className={styles.liveCard}>
+      <div className={styles.liveCardHeader}>
+        <strong>{'label' in run ? run.label : kind}</strong>
+        <span>{kind} · {statusLabel(run.status)}</span>
+      </div>
       {reasoning && (
-        <div style={{
-          marginTop: 4, padding: '6px 8px', borderRadius: 6,
-          background: 'var(--bg-inset)', border: '1px solid var(--border)',
-          fontSize: 11, lineHeight: 1.5, color: 'var(--fg-muted)',
-          whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-          maxHeight: 160, overflowY: 'auto',
-        }}>
-          <span style={{ fontWeight: 700, color: 'var(--fg-subtle)' }}>추론 </span>
+        <div className={styles.reasoningBox}>
+          <span>추론 </span>
           {reasoning}
           {run.status === 'running' && <span className={styles.liveCursor}>▋</span>}
         </div>
       )}
-      <div style={{ display: 'flex', flexDirection: 'column', marginTop: 4 }}>
-        {recent.map((trace, i) => (
-          <RuntimeTraceItem key={`${run.id}-rt-${i}`} event={runTraceToChatEvent(trace)} />
-        ))}
+      {toolSurfaces.length > 0 && (
+        <div className={styles.toolSurfaceList}>
+          {toolSurfaces.map(surface => (
+            <span key={`${run.id}-${surface.kind}-${surface.name}`} className={styles.toolSurfacePill}>
+              <strong>{surface.kind}</strong>
+              {surface.name}
+              {surface.detail && <em>{surface.detail}</em>}
+            </span>
+          ))}
+        </div>
+      )}
+      <div className={styles.traceStack}>
+        {recent.map((trace, i) => {
+          const shouldOpen = trace.status === 'running' || trace.type === 'tool_call' || trace.type === 'file_edit';
+          return (
+            <RuntimeTraceItem
+              key={`${run.id}-rt-${i}`}
+              event={runTraceToChatEvent(trace)}
+              defaultOpen={shouldOpen}
+            />
+          );
+        })}
       </div>
     </div>
   );
 }
 
+function ApprovalDecisionList({ approval }: { approval: ApprovalRequestDto }) {
+  const decisions = approval.detail?.decisions ?? [];
+  if (decisions.length === 0) return null;
+  return (
+    <div className={styles.decisionList}>
+      {decisions.slice(0, 8).map((decision, index) => (
+        <span key={`${approval.id}-decision-${index}`} data-status={decision.status}>
+          {decision.kind}:{decision.name}
+        </span>
+      ))}
+      {decisions.length > 8 && <span>+{decisions.length - 8}</span>}
+    </div>
+  );
+}
+
+function PendingApprovalQueue({
+  approvals,
+  onResolveApproval,
+}: {
+  approvals: ApprovalRequestDto[];
+  onResolveApproval?: (approvalId: string, approved: boolean) => void;
+}) {
+  const pending = approvals
+    .filter(approval => approval.status === 'pending')
+    .sort((a, b) => b.requestedAt - a.requestedAt);
+  if (pending.length === 0) return null;
+
+  return (
+    <div className={styles.approvalQueue}>
+      <div className={styles.scopeHeader}>
+        <strong>승인 대기</strong>
+        <span>파일 쓰기와 도구 권한을 여기서 수락하거나 거절합니다.</span>
+      </div>
+      {pending.map(approval => (
+        <div key={approval.id} className={styles.approvalCard}>
+          <div className={styles.approvalMain}>
+            <span>{approval.action}</span>
+            <strong>{approval.title}</strong>
+            <p>{approval.summary}</p>
+            <ApprovalDecisionList approval={approval} />
+          </div>
+          <div className={styles.approvalFiles}>
+            {(approval.files ?? []).slice(0, 3).map(file => {
+              const meta = FILE_ACTION_LABEL[file.action] ?? { label: file.action, color: 'var(--fg-muted)' };
+              return (
+                <div key={`${approval.id}-${file.path}`} className={styles.approvalFile}>
+                  <span style={{ color: meta.color }}>{meta.label}</span>
+                  <strong>{file.path}</strong>
+                  {file.patch && <DiffPatchView patch={file.patch} />}
+                </div>
+              );
+            })}
+          </div>
+          <div className={styles.approvalActions}>
+            <button
+              type="button"
+              className={styles.rejectButton}
+              onClick={() => onResolveApproval?.(approval.id, false)}
+              disabled={!onResolveApproval}
+            >
+              거절
+            </button>
+            <button
+              type="button"
+              className={styles.acceptButton}
+              onClick={() => onResolveApproval?.(approval.id, true)}
+              disabled={!onResolveApproval}
+            >
+              수락 후 실행
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function RuntimeScopeTelemetry() {
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   const subAgentRuns = useChatRuntimeStore(s => s.subAgentRuns);
   const orchestratorRuns = useChatRuntimeStore(s => s.orchestratorRuns);
   const approvalsById = useChatRuntimeStore(s => s.approvalRequests);
+  const coordinationsById = useChatRuntimeStore(s => s.coordinationRequests);
   const resolveApproval = useChatRuntimeStore(s => s.resolveApproval);
+  const resolveCoordination = useChatRuntimeStore(s => s.resolveCoordination);
+  const submitCoordinationResponse = useChatRuntimeStore(s => s.submitCoordinationResponse);
   const cancelRun = useChatRuntimeStore(s => s.cancelRun);
 
-  const approvals = useMemo(() => Object.values(approvalsById), [approvalsById]);
-  const activeRuns = useMemo(() => (
+  const scopedOrchestratorRuns = useMemo(() => (
+    Object.values(orchestratorRuns)
+      .filter(run => !selectedMissionId || !run.taskRef || run.taskRef.id === selectedMissionId)
+  ), [orchestratorRuns, selectedMissionId]);
+  const scopedOrchestratorById = useMemo(() => (
+    scopedOrchestratorRuns.reduce<Record<string, OrchestratorRunDto>>((acc, run) => {
+      acc[run.id] = run;
+      return acc;
+    }, {})
+  ), [scopedOrchestratorRuns]);
+  const scopedSubAgentRuns = useMemo(() => (
     Object.values(subAgentRuns)
-      .filter(run => isActiveRuntimeStatus(run.status))
+      .filter(run => scopedOrchestratorById[run.orchestratorRunId])
+  ), [subAgentRuns, scopedOrchestratorById]);
+  const approvals = useMemo(() => (
+    Object.values(approvalsById)
+      .filter(approval => !selectedMissionId || scopedOrchestratorById[approval.orchestratorRunId])
+  ), [approvalsById, scopedOrchestratorById, selectedMissionId]);
+  const coordinations = useMemo(() => (
+    Object.values(coordinationsById)
+      .filter((coordination): coordination is CoordinationRequestDto => (
+        !selectedMissionId || Boolean(scopedOrchestratorById[coordination.orchestratorRunId])
+      ))
+  ), [coordinationsById, scopedOrchestratorById, selectedMissionId]);
+  const activeRuns = useMemo(() => (
+    scopedSubAgentRuns
+      .filter(run => isRuntimeActiveStatus(run.status))
       .sort((a, b) => b.createdAt - a.createdAt)
-  ), [subAgentRuns]);
+  ), [scopedSubAgentRuns]);
+  const activeOrchestrators = useMemo(() => (
+    scopedOrchestratorRuns
+      .filter(run => isRuntimeActiveStatus(run.status))
+      .sort((a, b) => b.createdAt - a.createdAt)
+  ), [scopedOrchestratorRuns]);
 
-  if (activeRuns.length === 0) {
+  if (activeRuns.length === 0 && activeOrchestrators.length === 0 && approvals.length === 0 && coordinations.length === 0) {
     return (
       <LayoutPlaceholder
         slotId="agent-scope-telemetry"
@@ -246,15 +359,28 @@ function RuntimeScopeTelemetry() {
   }
 
   const pendingCount = approvals.filter(a => a.status === 'pending').length;
+  const coordinationCount = coordinations.filter(coordination => coordination.status === 'open').length;
+  const handleResolveCoordination = resolveCoordination
+    ? (coordinationId: string, approved: boolean, action: CoordinationResolutionActionDto) => {
+        resolveCoordination(coordinationId, approved, action);
+      }
+    : undefined;
 
   return (
     <LayoutPlaceholder
       slotId="agent-scope-telemetry"
       title="Sub-agent Runtime"
-      description={`${activeRuns.length}개 실행 중 · ${pendingCount}개 승인 대기`}
+      description={`${activeRuns.length}개 실행 중 · ${coordinationCount}개 조정 대기 · ${pendingCount}개 승인 대기`}
       icon="activity"
     >
-      <div className={styles.scopeGrid}>
+      <div className={styles.runtimeShell}>
+        <CoordinationQueue
+          coordinations={coordinations}
+          onResolve={handleResolveCoordination}
+          onSubmitResponse={submitCoordinationResponse}
+        />
+        <PendingApprovalQueue approvals={approvals} onResolveApproval={resolveApproval} />
+        <div className={styles.scopeGrid}>
         {/* ── Agent rail ── */}
         <div className={styles.agentRail}>
           {activeRuns.map(run => {
@@ -321,10 +447,13 @@ function RuntimeScopeTelemetry() {
         <div className={styles.scopeColumn}>
           <div className={styles.scopeHeader}>
             <strong>Live</strong>
-            <span>위임받은 작업의 실시간 추론과 진행</span>
+            <span>Orchestrator와 sub-agent의 실시간 추론과 도구 실행</span>
           </div>
+          {activeOrchestrators.map(run => (
+            <RunLiveTimeline key={`${run.id}-live`} run={run} kind="Orchestrator" />
+          ))}
           {activeRuns.map(run => (
-            <RunLiveTimeline key={`${run.id}-live`} run={run} />
+            <RunLiveTimeline key={`${run.id}-live`} run={run} kind="Sub-agent" />
           ))}
         </div>
 
@@ -335,23 +464,12 @@ function RuntimeScopeTelemetry() {
             <span>중단하거나 승인 후 이어서 실행</span>
           </div>
           {activeRuns.map(run => {
-            const approval = approvalForRun(approvals, run);
-            const parent = orchestratorRuns[run.orchestratorRunId] as OrchestratorRunDto | undefined;
+            const parent = scopedOrchestratorById[run.orchestratorRunId] as OrchestratorRunDto | undefined;
             return (
               <div key={`${run.id}-control`} className={styles.scopeMetric}>
                 <strong>{parent?.userInstruction.slice(0, 80) ?? run.label}</strong>
                 <span>{statusLabel(run.status)}</span>
                 <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-                  {approval && (
-                    <>
-                      <button type="button" onClick={() => resolveApproval?.(approval.id, false)} disabled={!resolveApproval}>
-                        거부
-                      </button>
-                      <button type="button" onClick={() => resolveApproval?.(approval.id, true)} disabled={!resolveApproval}>
-                        승인 후 계속
-                      </button>
-                    </>
-                  )}
                   <button type="button" onClick={() => cancelRun?.(run.id)} disabled={!cancelRun}>
                     중단
                   </button>
@@ -361,13 +479,14 @@ function RuntimeScopeTelemetry() {
           })}
         </div>
       </div>
+      </div>
     </LayoutPlaceholder>
   );
 }
 
 function RuntimeHarnessInspectionContent() {
   const activeSubAgentCount = useChatRuntimeStore(s => (
-    Object.values(s.subAgentRuns).filter(run => isActiveRuntimeStatus(run.status)).length
+    Object.values(s.subAgentRuns).filter(run => isRuntimeActiveStatus(run.status)).length
   ));
   const pendingApprovalCount = useChatRuntimeStore(s => (
     Object.values(s.approvalRequests).filter(approval => approval.status === 'pending').length
@@ -403,10 +522,16 @@ function RuntimeHarnessInspectionContent() {
 }
 
 export default function SubagentPage(_: PageProps) {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
-  useChatSession(selectedMissionId, '/chat');
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
+  const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
+  const runtimeChannelId = selectedMissionId
+    ?? (activeTeamId && activeProjectId ? `runtime:${activeTeamId}:${activeProjectId}` : undefined)
+    ?? (currentUserId ? `runtime:${currentUserId}` : undefined);
+  useChatSession(runtimeChannelId, '/chat');
   const activeSubAgentCount = useChatRuntimeStore(s => (
-    Object.values(s.subAgentRuns).filter(run => isActiveRuntimeStatus(run.status)).length
+    Object.values(s.subAgentRuns).filter(run => isRuntimeActiveStatus(run.status)).length
   ));
   const pendingApprovalCount = useChatRuntimeStore(s => (
     Object.values(s.approvalRequests).filter(approval => approval.status === 'pending').length

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutationExecutor } from '@/application/mutations/use-mutation-executor.js';
 import { useChatSession } from '@/lib/chat-client/use-chat-session.js';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
+import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store';
 import { createDocumentWorkflow } from '@/application/workflows/create-document.js';
 import styles from '@/pages/dashboard/dashboard.module.css';
 
@@ -135,7 +136,7 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
   const projectsById = useProjectWorkspaceStore(s => s.projectsById);
   const workAreasById = useProjectWorkspaceStore(s => s.workAreasById);
   const assignedWorkAreaIds = useProjectWorkspaceStore(s => s.assignedWorkAreaIds);
-  const setActiveDocument = useProjectWorkspaceStore(s => s.setActiveDocument);
+  const setActiveDocument = useWorkspaceDocumentUiStore(s => s.setActiveDocument);
 
   const [title, setTitle] = useState('새 문서');
   const [workAreaId, setWorkAreaId] = useState('');

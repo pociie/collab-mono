@@ -1,22 +1,27 @@
-import { useQuery } from '@tanstack/react-query';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { missionExecutionResource } from '@/application/resources/mission-execution-resource';
+import { useResourceQuery } from './use-resource-query.js';
 
 export function useMissionExecutionQuery() {
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
 
-  const scope = {
-    teamId: activeTeamId,
-    projectId: activeProjectId,
-    missionId: selectedMissionId ?? '',
-  };
+  const scope = activeTeamId && activeProjectId && selectedMissionId
+    ? { teamId: activeTeamId, projectId: activeProjectId, missionId: selectedMissionId }
+    : undefined;
 
-  return useQuery({
-    queryKey: missionExecutionResource.queryKey(scope),
-    queryFn: () => missionExecutionResource.load(scope),
-    enabled: Boolean(activeTeamId && activeProjectId && selectedMissionId),
-    staleTime: 30_000,
-  });
+  return useResourceQuery(
+    missionExecutionResource,
+    scope,
+    {
+      disabledKey: missionExecutionResource.queryKey({
+        teamId: activeTeamId,
+        projectId: activeProjectId,
+        missionId: selectedMissionId ?? '',
+      }),
+      staleTime: 30_000,
+    },
+  );
 }

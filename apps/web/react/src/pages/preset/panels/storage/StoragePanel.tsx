@@ -1,7 +1,8 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useMemo } from 'react';
 import { Icon } from '@/features/display/ui/Icon';
 import { useBootstrapQuery } from '@/application/queries/use-bootstrap-query';
 import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-catalog-query';
+import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useMutationExecutor } from '@/application/mutations/use-mutation-executor';
 import {
@@ -125,16 +126,14 @@ async function testObsidian(
 
 export function StoragePanel() {
   const {
-    status,
-    fetchError,
     expandedFor,
     setExpandedFor,
-    loadStatus,
     verifiedNotionToken,
     verifiedObsidianKey,
     setVerifiedNotionToken,
     setVerifiedObsidianKey,
   } = useStorageStore();
+  const { data: status, error: fetchError, isLoading } = useStorageStatusQuery();
 
   const { data: bootstrap } = useBootstrapQuery();
   const teamId = bootstrap?.ok ? bootstrap.context.activeTeamId : undefined;
@@ -144,14 +143,16 @@ export function StoragePanel() {
   const activeTeamId    = useProjectWorkspaceStore(s => s.activeTeamId);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
   const currentUserId   = useProjectWorkspaceStore(s => s.currentUserId);
-  const scope = { teamId: activeTeamId, projectId: activeProjectId, userId: currentUserId ?? '' };
+  const scope = useMemo(
+    () => ({ teamId: activeTeamId, projectId: activeProjectId, userId: currentUserId ?? '' }),
+    [activeTeamId, activeProjectId, currentUserId],
+  );
 
   const executor = useMutationExecutor();
 
   useEffect(() => {
-    loadStatus();
     setExpandedFor(null);
-  }, []);
+  }, [setExpandedFor]);
 
   const handleObsidianSave = useCallback(async (creds: ObsidianCreds, activate: boolean) => {
     await executor.run(saveObsidianSettingsWorkflow, {
@@ -161,9 +162,8 @@ export function StoragePanel() {
       activate,
       scope,
     });
-    await loadStatus();
     setExpandedFor(null);
-  }, [executor, scope, loadStatus, setExpandedFor]);
+  }, [executor, scope, setExpandedFor]);
 
   const handleNotionSave = useCallback(async (creds: NotionCredentials, activate: boolean) => {
     await executor.run(saveNotionSettingsWorkflow, {
@@ -174,9 +174,8 @@ export function StoragePanel() {
       activate,
       scope,
     });
-    await loadStatus();
     setExpandedFor(null);
-  }, [executor, scope, loadStatus, setExpandedFor]);
+  }, [executor, scope, setExpandedFor]);
 
   function onSelect(adapter: AdapterKind) {
     setExpandedFor(expandedFor === adapter ? null : adapter);
@@ -186,12 +185,12 @@ export function StoragePanel() {
     return (
       <div className="stm-status-bar error">
         <Icon name="alert-triangle" size={14} />
-        서비스에 연결할 수 없습니다: {fetchError}
+        서비스에 연결할 수 없습니다: {fetchError.message}
       </div>
     );
   }
 
-  if (!status) {
+  if (isLoading || !status) {
     return (
       <div className="stm-loading">
         <span className="cs-spinner" />

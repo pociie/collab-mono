@@ -1,10 +1,12 @@
 'use client';
-import { type CSSProperties } from 'react';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import type { CSSProperties } from 'react';
 import { useDocumentGroups } from '@/application/selectors/document-selectors';
 import { useEnabledWorkAreas } from '@/application/queries/use-enabled-work-areas';
-import { useStorageStore } from '@/pages/preset/store/storage-store';
-import type { DocumentViewMode } from '@/stores/useProjectWorkspaceStore';
+import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
+import {
+  useWorkspaceDocumentUiStore,
+  type DocumentViewMode,
+} from '@/stores/workspace-document-ui-store';
 
 const DEFAULT_DOC_ICON = '📄';
 
@@ -23,12 +25,13 @@ const VIEW_LABELS: Record<DocumentViewMode, string> = {
 const VIEW_MODES: DocumentViewMode[] = ['all', 'by-work-area', 'by-deadline', 'by-source'];
 
 function DocumentBoardInner({ teamId }: DocumentBoardProps) {
-  const activeDocumentId = useProjectWorkspaceStore(s => s.activeDocumentId);
-  const documentViewMode = useProjectWorkspaceStore(s => s.documentViewMode);
-  const setDocumentViewMode = useProjectWorkspaceStore(s => s.setDocumentViewMode);
-  const setActiveDocument = useProjectWorkspaceStore(s => s.setActiveDocument);
+  const activeDocumentId = useWorkspaceDocumentUiStore(s => s.activeDocumentId);
+  const documentViewMode = useWorkspaceDocumentUiStore(s => s.documentViewMode);
+  const setDocumentViewMode = useWorkspaceDocumentUiStore(s => s.setDocumentViewMode);
+  const setActiveDocument = useWorkspaceDocumentUiStore(s => s.setActiveDocument);
 
-  const adapter = useStorageStore(s => s.status?.current ?? 'default');
+  const { data: storageStatus } = useStorageStatusQuery();
+  const adapter = storageStatus?.current ?? 'default';
   const { enabledIds } = useEnabledWorkAreas(teamId, adapter);
 
   const { groups, totalCount } = useDocumentGroups(enabledIds);

@@ -2,6 +2,7 @@ import {
   parseWorkAreaCatalog,
   type WorkAreaCatalogDto,
 } from '@collab/team-contracts';
+import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 
 export interface WorkAreaCatalogScope {
@@ -15,12 +16,10 @@ export const workAreaCatalogResource = defineResource<
   queryKey: ({ teamId }) => ['work-area-catalog', teamId] as const,
 
   async load({ teamId }) {
-    const res = await fetch(
+    return parseWorkAreaCatalog(await httpJson<unknown>(
       `/team/work-areas?teamId=${encodeURIComponent(teamId)}`,
-      { cache: 'no-store' },
-    );
-    if (!res.ok) throw new Error(`Work area catalog fetch failed: ${res.status}`);
-    return parseWorkAreaCatalog(await res.json());
+      { cache: 'no-store', errorMessage: '작업 범주를 불러오지 못했습니다.' },
+    ));
   },
 
   apply(_snapshot, _scope) {},

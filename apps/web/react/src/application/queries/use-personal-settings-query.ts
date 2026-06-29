@@ -1,38 +1,36 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { PersonalSettingsDto, UpdatePersonalSettingsDto } from '@collab/team-contracts';
+import { parsePersonalSettings } from '@collab/team-contracts';
+import { httpJson } from '@/application/http/http-client.js';
+import { personalSettingsResource } from '@/application/resources/personal-settings-resource.js';
+import { useResourceQuery } from './use-resource-query.js';
 
 const TEAM_BASE = '/team' as const;
 
-async function fetchPersonalSettings(userId: string): Promise<PersonalSettingsDto> {
-  const res = await fetch(`${TEAM_BASE}/personal-settings?userId=${encodeURIComponent(userId)}`, {
-    cache: 'no-store',
-  });
-  if (!res.ok) throw new Error(`Personal settings fetch failed: ${res.status}`);
-  return res.json() as Promise<PersonalSettingsDto>;
-}
-
 async function patchPersonalSettings(dto: UpdatePersonalSettingsDto): Promise<PersonalSettingsDto> {
-  const res = await fetch(`${TEAM_BASE}/personal-settings`, {
+  return parsePersonalSettings(await httpJson<unknown>(`${TEAM_BASE}/personal-settings`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dto),
     cache: 'no-store',
-  });
-  if (!res.ok) throw new Error(`Personal settings update failed: ${res.status}`);
-  return res.json() as Promise<PersonalSettingsDto>;
+    errorMessage: '개인 설정을 저장하지 못했습니다.',
+  }));
 }
 
 export function personalSettingsQueryKey(userId: string) {
-  return ['personal-settings', userId] as const;
+  return personalSettingsResource.queryKey({ userId });
 }
 
 export function usePersonalSettingsQuery(userId: string | undefined) {
-  return useQuery({
-    queryKey: personalSettingsQueryKey(userId ?? ''),
-    queryFn: () => fetchPersonalSettings(userId!),
-    enabled: Boolean(userId),
-    staleTime: 5 * 60 * 1000,
-  });
+  return useResourceQuery(
+    personalSettingsResource,
+    userId ? { userId } : undefined,
+    {
+      disabledKey: personalSettingsQueryKey(''),
+      enabled: Boolean(userId),
+      staleTime: 5 * 60 * 1000,
+    },
+  );
 }
 
 export function useUpdatePersonalSettings(userId: string) {

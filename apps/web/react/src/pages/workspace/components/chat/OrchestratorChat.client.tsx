@@ -2,14 +2,18 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useChatSession } from '@/lib/chat-client';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import { classifyIntent } from '@/application/workflows/intent-classifier';
+import { workspaceRuntimeSummary } from '@/application/selectors/workspace-runtime-view-model';
 import { WorkflowDiffBubble } from './WorkflowDiffBubble';
 import { RuntimeTraceItem } from './RuntimeTraceItem';
 import { AiModelSelector } from './AiModelSelector';
 import type { AiModelSelection } from './AiModelSelector';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
+import { CoordinationQueue } from '@/pages/subagent/components/CoordinationQueue';
 import { defaultModelProviders } from '@collab/team-contracts';
+import type { ModelAuthEntry } from '@collab/team-contracts';
 import type {
   StepContextDto,
   ChatHistoryMessageDto,
@@ -21,8 +25,14 @@ import type {
   OrchestratorRunDto,
   SubAgentRunDto,
   ApprovalRequestDto,
+  CoordinationRequestDto,
   RunTraceEventDto,
 } from '@/lib/chat-client/chat-session-contract';
+import {
+  runTraceLabel,
+  runtimeSectionsForRequest,
+  type RuntimeActivitySection,
+} from '@/lib/chat-client/runtime-activity';
 import { useTeamAgentSettings, usePersonalAgentSettings } from '@/application/queries/use-agent-settings';
 import { LocalFileFinderModal } from './LocalFileFinderModal';
 import { MentionFileFinder } from './MentionFileFinder';
@@ -40,15 +50,22 @@ const STATUS_LABEL: Record<string, string> = {
   closed:                 '연결 끊김',
 };
 
-type WorkedRuntimeSection = {
-  id: string;
-  label: string;
-  kind: 'orchestrator' | 'sub_agent';
-  status: string;
-  reasoning?: string;
-  events: ChatTraceEventDto[];
-  active: boolean;
-};
+function approvalDecisionSummary(approval: ApprovalRequestDto): string | undefined {
+  const decisions = approval.detail?.decisions ?? [];
+  if (!decisions.length && !approval.detail?.consensus) return undefined;
+  const consensus = approval.detail?.consensus
+    ? `consensus ${approval.detail.consensus.decision} ${Math.round(approval.detail.consensus.agreementScore * 100)}%`
+    : undefined;
+  const runtimeHooks = decisions.filter(decision => decision.kind === 'runtime_policy_hook').length;
+  const capabilityCount = decisions.filter(decision => decision.kind !== 'context' && decision.kind !== 'consensus').length;
+  return [
+    consensus,
+    runtimeHooks ? `${runtimeHooks} hooks` : undefined,
+    capabilityCount ? `${capabilityCount} capabilities` : undefined,
+  ].filter(Boolean).join(' · ') || undefined;
+}
+
+type WorkedRuntimeSection = RuntimeActivitySection;
 
 const AGENT_META: Record<string, { color: string; mark: string }> = {
   spec:   { color: '#6366f1', mark: 'SP' },
@@ -61,6 +78,15 @@ const AGENT_META: Record<string, { color: string; mark: string }> = {
 const OLLAMA_LIBRARY_MODELS = [
   'gemma4:31b-cloud',
 ] as const;
+
+const EMPTY_MODEL_AUTH: ModelAuthEntry[] = [];
+
+function missionStatusToTaskStatus(status: string | undefined): ChatTaskRefDto['status'] {
+  if (status === 'pending') return 'queued';
+  if (status === 'deployed') return 'completed';
+  if (status === 'active') return 'running';
+  return 'running';
+}
 
 interface ChatMsg {
   id: string;
@@ -131,15 +157,6 @@ function createRequestRef(content: string): ChatRequestRefDto {
   };
 }
 
-function runTraceLabel(event: RunTraceEventDto): string {
-  const status = event.status ? ` · ${event.status}` : '';
-  return `${event.type}${status} · ${event.summary}`;
-}
-
-function isRuntimeActiveStatus(status: string): boolean {
-  return status === 'queued' || status === 'running' || status === 'waiting_approval';
-}
-
 function isAssistantError(content: string): boolean {
   return /요청 처리 시간이 초과|요청 처리 중 문제가/.test(content);
 }
@@ -156,48 +173,6 @@ function compactText(text: string, max = 72): string {
     .replace(/\s+/g, ' ')
     .trim();
   return compact.length > max ? `${compact.slice(0, max)}…` : compact;
-}
-
-const RUN_TRACE_LABEL: Record<string, string> = {
-  instruction_created: '지시 생성',
-  context_resolved:    '컨텍스트 연결',
-  model_started:       '모델 실행',
-  reasoning_delta:     '추론',
-  tool_call:           '도구 호출',
-  tool_result:         '도구 결과',
-  web_fetch:           '웹 요청',
-  file_plan:           '편집 계획',
-  file_edit:           '파일 수정',
-  verification:        '검증',
-  handoff:             '핸드오프',
-  consensus:           'Agent 합의',
-  output_created:      '산출물 생성',
-  error:               '오류',
-};
-
-type GitDiffFile = Array<{
-  path: string;
-  additions?: number;
-  deletions?: number;
-  binary?: boolean;
-  status?: string;
-  patch?: string;
-}>;
-
-function runTraceToChatEvent(trace: RunTraceEventDto): ChatTraceEventDto {
-  if (trace.type === 'verification' && Array.isArray(trace.detail)) {
-    return {
-      type: 'git_diff',
-      status: trace.status === 'failed' ? 'failed' : 'success',
-      summary: trace.summary,
-      files: trace.detail as GitDiffFile,
-    };
-  }
-  return {
-    type: 'step',
-    label: RUN_TRACE_LABEL[trace.type] ?? trace.type,
-    content: trace.summary,
-  };
 }
 
 function ChatRefTag({ msg, tone = 'result' }: { msg: ChatMsg; tone?: 'request' | 'result' }) {
@@ -265,6 +240,7 @@ function RunStatusStrip({
   subAgentRuns,
   runTraceEvents,
   approvalRequests,
+  coordinationRequests,
   onCancelRun,
   onHalt,
 }: {
@@ -272,20 +248,23 @@ function RunStatusStrip({
   subAgentRuns: Record<string, SubAgentRunDto>;
   runTraceEvents: Record<string, RunTraceEventDto[]>;
   approvalRequests: Record<string, ApprovalRequestDto>;
+  coordinationRequests: Record<string, CoordinationRequestDto>;
   onCancelRun(runId: string): void;
   onHalt?(): void;
 }) {
   const [open, setOpen] = useState(false);
-  const activeOrchestrators = Object.values(orchestratorRuns)
-    .filter(run => isRuntimeActiveStatus(run.status))
-    .sort((a, b) => b.createdAt - a.createdAt);
-  const activeSubAgents = Object.values(subAgentRuns)
-    .filter(run => isRuntimeActiveStatus(run.status))
-    .sort((a, b) => b.createdAt - a.createdAt);
-  const pendingApprovals = Object.values(approvalRequests)
-    .filter(approval => approval.status === 'pending')
-    .sort((a, b) => b.requestedAt - a.requestedAt);
-  const visibleCount = activeOrchestrators.length + activeSubAgents.length + pendingApprovals.length;
+  const {
+    activeOrchestrators,
+    activeSubAgents,
+    pendingApprovals,
+    pendingCoordinations,
+    visibleCount,
+  } = workspaceRuntimeSummary({
+    orchestratorRuns,
+    subAgentRuns,
+    approvalRequests,
+    coordinationRequests,
+  });
 
   if (visibleCount === 0) {
     return null;
@@ -304,6 +283,9 @@ function RunStatusStrip({
         <span className={styles.runToggleCount}>{visibleCount}</span>
         {pendingApprovals.length > 0 && (
           <span className={styles.runToggleBadge}>확인 대기 {pendingApprovals.length}</span>
+        )}
+        {pendingCoordinations.length > 0 && (
+          <span className={styles.runToggleBadge}>조정 대기 {pendingCoordinations.length}</span>
         )}
         <span className={styles.runToggleChevron}>{open ? '⌃' : '⌄'}</span>
         {onHalt && (
@@ -326,8 +308,25 @@ function RunStatusStrip({
                 <span className={styles.runTaskKicker}>권한 확인</span>
                 <strong>{approval.title}</strong>
                 <span>{approval.summary}</span>
+                {approvalDecisionSummary(approval) && <span>{approvalDecisionSummary(approval)}</span>}
               </div>
               <span className={styles.runTaskMeta}>{approval.files?.length ?? 0} files</span>
+            </div>
+          ))}
+
+          {pendingCoordinations.map(coordination => (
+            <div key={coordination.id} className={styles.runTaskCard} data-tone="coordination">
+              <div className={styles.runTaskMain}>
+                <span className={styles.runTaskKicker}>Coordination</span>
+                <strong>{coordination.title}</strong>
+                <span>{coordination.summary}</span>
+                <span>
+                  {coordination.recommendedAction}
+                  {coordination.proposals.length ? ` · ${coordination.proposals.length} proposals` : ''}
+                  {coordination.responses.length ? ` · ${coordination.responses.length} responses` : ''}
+                </span>
+              </div>
+              <span className={styles.runTaskMeta}>{coordination.kind}</span>
             </div>
           ))}
 
@@ -404,6 +403,9 @@ function ApprovalQueue({
               {approval.summary}
               {approval.files?.length ? ` · ${approval.files.length}개 파일` : ''}
             </span>
+            {approvalDecisionSummary(approval) && (
+              <span className={styles.approvalCardSummary}>{approvalDecisionSummary(approval)}</span>
+            )}
           </div>
           <div className={styles.approvalCardActions}>
             <button type="button" className={styles.approvalRejectBtn} onClick={() => onResolveApproval(approval.id, false)}>
@@ -615,15 +617,18 @@ function renderMsg(
 }
 
 export function OrchestratorChat() {
-  const selectedMissionId = useProjectWorkspaceStore(s => s.selectedMissionId);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
   const activeTeamId  = useProjectWorkspaceStore(s => s.activeTeamId);
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
+  const selectedMission = useProjectWorkspaceStore(s => (
+    selectedMissionId ? s.missionsById[selectedMissionId] : undefined
+  ));
   const chatDraft    = useWorkspaceSessionStore(s => s.chatDraft);
   const setChatDraft = useWorkspaceSessionStore(s => s.setChatDraft);
 
   const { data: teamAgentSettings }     = useTeamAgentSettings(activeTeamId || undefined);
   const { data: personalAgentSettings } = usePersonalAgentSettings(currentUserId || undefined);
-  const modelAuth       = personalAgentSettings?.modelAuth ?? [];
+  const modelAuth       = personalAgentSettings?.modelAuth ?? EMPTY_MODEL_AUTH;
   const modelProviders = useMemo(() => {
     const configured = teamAgentSettings?.modelProviders ?? [];
     const providers = configured.length > 0 ? configured : defaultModelProviders();
@@ -718,11 +723,14 @@ export function OrchestratorChat() {
     subAgentRuns,
     runTraceEvents,
     approvalRequests,
+    coordinationRequests,
     sessionSearchHits,
     haltExecution,
     sendParseModification,
     sendChatPrompt,
     resolveApproval,
+    resolveCoordination,
+    submitCoordinationResponse,
     cancelRun,
     searchSession,
   } =
@@ -745,46 +753,7 @@ export function OrchestratorChat() {
   ), [messages, localMessages, pendingRequests]);
 
   const runtimeSectionsByRequest = useMemo<Record<string, WorkedRuntimeSection[]>>(() => {
-    const result: Record<string, WorkedRuntimeSection[]> = {};
-    const sortedOrchestrators = Object.values(orchestratorRuns)
-      .sort((a, b) => a.createdAt - b.createdAt);
-
-    for (const orchestrator of sortedOrchestrators) {
-      const sections = result[orchestrator.requestRefId] ?? [];
-      const orchestratorEvents = (runTraceEvents[orchestrator.id] ?? [])
-        .filter(trace => trace.type !== 'reasoning_delta')
-        .map(runTraceToChatEvent);
-      sections.push({
-        id: orchestrator.id,
-        label: '요청 분석',
-        kind: 'orchestrator',
-        status: orchestrator.status,
-        reasoning: orchestrator.reasoningStream,
-        events: orchestratorEvents,
-        active: isRuntimeActiveStatus(orchestrator.status),
-      });
-
-      for (const subId of orchestrator.subAgentRunIds) {
-        const sub = subAgentRuns[subId];
-        if (!sub) continue;
-        const subEvents = (runTraceEvents[sub.id] ?? [])
-          .filter(trace => trace.type !== 'reasoning_delta')
-          .map(runTraceToChatEvent);
-        sections.push({
-          id: sub.id,
-          label: sub.label,
-          kind: 'sub_agent',
-          status: sub.status,
-          reasoning: sub.reasoningStream,
-          events: subEvents,
-          active: isRuntimeActiveStatus(sub.status),
-        });
-      }
-
-      result[orchestrator.requestRefId] = sections;
-    }
-
-    return result;
+    return runtimeSectionsForRequest({ orchestratorRuns, subAgentRuns, runTraceEvents });
   }, [orchestratorRuns, subAgentRuns, runTraceEvents]);
 
   const [focused,      setFocused]        = useState(false);
@@ -1104,6 +1073,13 @@ export function OrchestratorChat() {
         contextRefs: selectedContextRefs.length > 0 ? selectedContextRefs : undefined,
         workspacePath,
         requestRef,
+        taskRef: selectedMissionId
+          ? {
+              id: selectedMissionId,
+              label: selectedMission?.title ?? '선택한 미션',
+              status: missionStatusToTaskStatus(selectedMission?.status),
+            }
+          : undefined,
       });
       setAttachments([]);
       setContextRefs([]);
@@ -1218,9 +1194,18 @@ export function OrchestratorChat() {
           subAgentRuns={subAgentRuns}
           runTraceEvents={runTraceEvents}
           approvalRequests={approvalRequests}
+          coordinationRequests={coordinationRequests}
           onCancelRun={cancelRun}
           onHalt={status === 'connected' ? haltExecution : undefined}
         />
+
+        <div className={styles.workspaceCoordinationQueue}>
+          <CoordinationQueue
+            coordinations={Object.values(coordinationRequests)}
+            onResolve={resolveCoordination}
+            onSubmitResponse={submitCoordinationResponse}
+          />
+        </div>
 
         <ApprovalQueue
           approvalRequests={approvalRequests}

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { AppFrame } from '@/features/layout/frame/AppFrame';
-import { Sidebar, Topbar } from '@/features/layout/frame';
+import { MutationErrorToast, Sidebar, Topbar } from '@/features/layout/frame';
 import { useDisplayPrefs } from '@/features/display/design/useDisplayPrefs';
 import { DesignSystemPanel } from '@/features/display/design';
-import { NavigatorProvider, useNavigator } from '@/features/route/navigator';
+import { NavigatorProvider } from '@/features/route/NavigatorProvider';
+import { useNavigator } from '@/features/route/navigator';
 import { CurrentRoute } from '@/features/route/routes';
 import { ROUTES } from '@shared/navigation/routes';
 import { TeamSelectionProvider } from '@/features/team/TeamSelectionProvider';
@@ -86,6 +87,7 @@ const AppBody = () => {
         prefs={prefs}
         onPrefChange={setPref}
       />
+      <MutationErrorToast />
     </>
   );
 };
