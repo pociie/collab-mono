@@ -87,6 +87,22 @@ function emitSocketCommand(
       });
       return;
 
+    case 'submit_coordination_response':
+      socket.emit('submit_coordination_response', {
+        sessionId: command.sessionId,
+        responderId: command.responderId,
+        response: command.response,
+      });
+      return;
+
+    case 'resolve_coordination':
+      socket.emit('resolve_coordination', {
+        coordinationId: command.coordinationId,
+        approved: command.approved,
+        resolution: command.action ? { action: command.action } : undefined,
+      });
+      return;
+
     case 'parse_workflow_modification':
       socket.emit('parse_workflow_modification', {
         teamId: command.teamId,
@@ -103,6 +119,13 @@ function emitSocketCommand(
       });
       return;
 
+    case 'resolve_negotiation':
+      socket.emit('resolve_negotiation', {
+        sessionId: command.sessionId,
+        approved: command.approved,
+      });
+      return;
+
     case 'cancel_run':
       socket.emit('cancel_run', {
         runId: command.runId,
@@ -111,6 +134,13 @@ function emitSocketCommand(
 
     case 'request_run_status':
       socket.emit('request_run_status', {});
+      return;
+
+    case 'settle_routing_recommendation':
+      socket.emit('settle_routing_recommendation', {
+        id: command.id,
+        status: command.status,
+      });
       return;
 
     case 'search_session':
@@ -190,6 +220,21 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
     });
     nextSocket.on('approval_updated', payload => {
       if (payload?.approval) emitEvent({ kind: 'approval_updated', approval: payload.approval });
+    });
+    nextSocket.on('coordination_requested', payload => {
+      if (payload?.coordination) emitEvent({ kind: 'coordination_requested', coordination: payload.coordination });
+    });
+    nextSocket.on('coordination_updated', payload => {
+      if (payload?.coordination) emitEvent({ kind: 'coordination_updated', coordination: payload.coordination });
+    });
+    nextSocket.on('coordination_resolved', payload => {
+      if (payload?.coordination) emitEvent({ kind: 'coordination_resolved', coordination: payload.coordination });
+    });
+    nextSocket.on('negotiation_session_started', payload => {
+      if (payload?.session) emitEvent({ kind: 'negotiation_session_started', session: payload.session });
+    });
+    nextSocket.on('negotiation_session_updated', payload => {
+      if (payload?.session) emitEvent({ kind: 'negotiation_session_updated', session: payload.session });
     });
     nextSocket.on('workflow_modification_proposed', payload => {
       emitEvent({ kind: 'workflow_modification_proposed', modification: payload?.modification ?? null });

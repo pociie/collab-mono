@@ -1305,6 +1305,30 @@ button.workflowItem:hover:not(.workflowItemActive) {
   line-height: 1.5;
 }
 
+.runtimeFlowInlineActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.runtimeFlowInlineActions button {
+  min-height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-1);
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  font-weight: 750;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.runtimeFlowInlineActions button:hover {
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  color: var(--fg);
+}
+
 .runtimeFlowStackList,
 .runtimeFlowTimeline {
   display: flex;
@@ -2708,6 +2732,11 @@ button.workflowItem:hover:not(.workflowItemActive) {
   background: color-mix(in srgb, var(--warn) 8%, var(--bg));
 }
 
+.runTaskCard[data-tone="coordination"] {
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, var(--bg));
+}
+
 .runTaskMain {
   flex: 1;
   min-width: 0;
@@ -2760,6 +2789,16 @@ button.workflowItem:hover:not(.workflowItemActive) {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.workspaceCoordinationQueue {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workspaceCoordinationQueue:empty {
+  display: none;
 }
 
 .workspacePathHint {

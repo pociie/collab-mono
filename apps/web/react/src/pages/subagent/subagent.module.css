@@ -1,8 +1,17 @@
-.scopeGrid {
+.runtimeShell {
   height: 100%;
-  min-width: 660px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scopeGrid {
+  flex: 1;
+  min-height: 0;
+  min-width: 940px;
   display: grid;
-  grid-template-columns: 180px repeat(4, minmax(112px, 1fr));
+  grid-template-columns: 180px repeat(5, minmax(128px, 1fr));
   gap: 8px;
 }
 
@@ -64,6 +73,789 @@
   background: var(--bg-elev-2);
 }
 
+.approvalQueue {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 8px;
+  max-height: 280px;
+  overflow: auto;
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warn) 7%, var(--bg));
+}
+
+.negotiationQueue {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 8px;
+  max-height: 300px;
+  overflow: auto;
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, var(--primary) 34%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--bg));
+}
+
+.coordinationQueue {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 8px;
+  max-height: 340px;
+  overflow: auto;
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, var(--primary) 34%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--bg));
+}
+
+.negotiationQueue > .scopeHeader {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.coordinationQueue > .scopeHeader {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.negotiationCard {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.9fr) minmax(260px, 1.5fr) auto;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-elev-1);
+}
+
+.coordinationCard {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.9fr) minmax(260px, 1.5fr) auto;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-elev-1);
+}
+
+.negotiationMain,
+.negotiationProposals,
+.negotiationActions,
+.negotiationProposal {
+  min-width: 0;
+}
+
+.coordinationMain,
+.coordinationProposals,
+.coordinationActions,
+.coordinationProposal {
+  min-width: 0;
+}
+
+.negotiationMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coordinationMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.negotiationMain > span {
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.coordinationMain > span {
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.negotiationMain strong {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coordinationMain strong {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.negotiationMain p,
+.negotiationProposal p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.coordinationMain p,
+.coordinationProposal p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.negotiationMain em {
+  color: var(--fg-subtle);
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 750;
+}
+
+.coordinationMain em {
+  color: var(--fg-subtle);
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 750;
+}
+
+.negotiationProposals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coordinationProposals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.negotiationProposal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 2px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+  padding-left: 7px;
+}
+
+.coordinationProposal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 2px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+  padding-left: 7px;
+}
+
+.negotiationProposal > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.coordinationProposal > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.negotiationProposal strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coordinationProposal strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.negotiationProposal span {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: var(--bg);
+  color: var(--fg-subtle);
+  font-size: 9px;
+  font-weight: 850;
+}
+
+.coordinationProposal span {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: var(--bg);
+  color: var(--fg-subtle);
+  font-size: 9px;
+  font-weight: 850;
+}
+
+.negotiationProposal span[data-stance="approve"] {
+  color: var(--success);
+}
+
+.coordinationProposal span[data-stance="approve"] {
+  color: var(--success);
+}
+
+.negotiationProposal span[data-stance="reject"] {
+  color: var(--danger);
+}
+
+.coordinationProposal span[data-stance="reject"] {
+  color: var(--danger);
+}
+
+.negotiationProposal span[data-stance="request_context"],
+.negotiationProposal span[data-stance="modify_scope"],
+.negotiationProposal span[data-stance="defer"] {
+  color: var(--warn);
+}
+
+.coordinationProposal span[data-stance="request_context"],
+.coordinationProposal span[data-stance="modify_scope"],
+.coordinationProposal span[data-stance="defer"] {
+  color: var(--warn);
+}
+
+.negotiationProposal small {
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: 9.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coordinationProposal small {
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+  font-size: 9.5px;
+}
+
+.coordinationProposal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coordinationProposal li {
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: var(--bg);
+  color: var(--fg-subtle);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coordinationEmpty {
+  padding: 8px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  color: var(--fg-subtle);
+  font-size: 10.5px;
+}
+
+.coordinationAdjustment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--primary) 4%, var(--bg));
+}
+
+.coordinationAdjustment > strong {
+  color: var(--fg);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.coordinationOptionList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 5px;
+}
+
+.coordinationOptionList button {
+  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+}
+
+.coordinationOptionList button span {
+  color: var(--fg);
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.coordinationOptionList button small {
+  color: var(--fg-subtle);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.designGallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 7px;
+}
+
+.designOptionCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+}
+
+.designOptionCard[data-selected="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 36%, transparent);
+}
+
+.designOptionCard img,
+.designImageFallback {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: 6px;
+  background: var(--bg-elev-2);
+  object-fit: cover;
+}
+
+.designImageFallback {
+  display: grid;
+  place-items: center;
+  color: var(--fg-subtle);
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.designOptionCard span {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 10.5px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.designOptionCard small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: 9px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.designOptionCard:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.coordinationForm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coordinationForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--fg-muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.coordinationForm textarea,
+.coordinationForm input,
+.coordinationForm select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 10.5px;
+}
+
+.coordinationForm textarea {
+  min-height: 58px;
+  resize: vertical;
+}
+
+.coordinationForm > button {
+  align-self: flex-start;
+  min-height: 28px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  padding: 0 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.coordinationForm > button:disabled,
+.coordinationOptionList button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.coordinationReviewList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coordinationReviewList li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 2px solid var(--border);
+  padding-left: 6px;
+}
+
+.coordinationReviewList span {
+  color: var(--fg);
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.coordinationReviewList small {
+  color: var(--fg-subtle);
+  font-size: 9px;
+}
+
+.negotiationActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coordinationActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.negotiationActions button {
+  min-width: 88px;
+  min-height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.coordinationActions button {
+  min-width: 108px;
+  min-height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.negotiationActions button:last-child {
+  background: var(--primary);
+  color: #fff;
+}
+
+.coordinationActions button[data-tone="primary"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.coordinationActions button[data-tone="danger"] {
+  border-color: color-mix(in srgb, var(--danger) 48%, var(--border));
+  color: var(--danger);
+}
+
+.coordinationActions button[data-tone="warning"] {
+  border-color: color-mix(in srgb, var(--warn) 48%, var(--border));
+  color: var(--warn);
+}
+
+.negotiationActions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.coordinationActions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.approvalQueue > .scopeHeader {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.approvalCard {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.9fr) minmax(220px, 1.4fr) auto;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-elev-1);
+}
+
+.approvalMain,
+.approvalFiles,
+.approvalActions,
+.approvalFile {
+  min-width: 0;
+}
+
+.approvalMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.approvalMain > span {
+  color: var(--warn);
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.approvalMain strong,
+.approvalFile strong {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.approvalMain p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.decisionList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.decisionList span {
+  max-width: 140px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 6px;
+  color: var(--fg-subtle);
+  font-size: 9px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.decisionList span[data-status="requires_approval"] {
+  border-color: color-mix(in srgb, var(--warn) 50%, var(--border));
+  color: var(--warn);
+}
+
+.approvalFiles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.approvalFile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.approvalFile > span {
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.approvalActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+.acceptButton,
+.rejectButton {
+  min-width: 88px;
+  min-height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.acceptButton {
+  background: var(--primary);
+  color: #fff;
+}
+
+.rejectButton {
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg-elev-1));
+  color: var(--danger);
+}
+
+.acceptButton:disabled,
+.rejectButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.liveCard {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-elev-2);
+}
+
+.liveCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.liveCardHeader strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reasoningBox {
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.reasoningBox span:first-child {
+  color: var(--fg-subtle);
+  font-weight: 800;
+}
+
+.toolSurfaceList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.toolSurfacePill {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 6px;
+  background: var(--bg);
+  color: var(--fg-muted);
+  font-size: 9.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.toolSurfacePill strong {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.toolSurfacePill em {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+
+.traceStack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .liveCursor {
   display: inline-block;
   margin-left: 1px;
@@ -98,6 +890,22 @@
 
 @media (max-width: 900px) {
   .scopeGrid {
-    min-width: 760px;
+    min-width: 980px;
+  }
+
+  .approvalQueue {
+    grid-template-columns: 1fr;
+  }
+
+  .negotiationQueue {
+    grid-template-columns: 1fr;
+  }
+
+  .approvalCard {
+    grid-template-columns: 1fr;
+  }
+
+  .negotiationCard {
+    grid-template-columns: 1fr;
   }
 }

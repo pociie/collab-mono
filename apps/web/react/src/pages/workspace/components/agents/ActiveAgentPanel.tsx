@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useChatRuntimeStore, selectDynamicWorkflow } from '@/lib/chat-client/chat-runtime-store';
 import type { DynamicWorkflowNode } from '@/lib/chat-client/chat-runtime-store';
-import type { ChatTraceEventDto } from '@/lib/chat-client/chat-session-contract';
+import type { ApprovalRequestDto, ChatTraceEventDto } from '@/lib/chat-client/chat-session-contract';
 import { DiffPatchView, RuntimeTraceItem } from '@/pages/workspace/components/chat/RuntimeTraceItem';
 import styles from '@/pages/workspace/workspace.module.css';
 
@@ -20,6 +20,21 @@ function statusMeta(status: string): { label: string; color: string } {
   return STATUS_META[status] ?? STATUS_META.running;
 }
 
+function approvalDecisionSummary(approval: ApprovalRequestDto): string | undefined {
+  const decisions = approval.detail?.decisions ?? [];
+  if (!decisions.length && !approval.detail?.consensus) return undefined;
+  const consensus = approval.detail?.consensus
+    ? `consensus ${approval.detail.consensus.decision} ${Math.round(approval.detail.consensus.agreementScore * 100)}%`
+    : undefined;
+  const runtimeHooks = decisions.filter(decision => decision.kind === 'runtime_policy_hook').length;
+  const capabilityCount = decisions.filter(decision => decision.kind !== 'context' && decision.kind !== 'consensus').length;
+  return [
+    consensus,
+    runtimeHooks ? `${runtimeHooks} hooks` : undefined,
+    capabilityCount ? `${capabilityCount} capabilities` : undefined,
+  ].filter(Boolean).join(' · ') || undefined;
+}
+
 const TRACE_TYPE_META: Record<string, string> = {
   file_plan:    '편집 계획',
   file_edit:    '파일 수정',
@@ -28,10 +43,27 @@ const TRACE_TYPE_META: Record<string, string> = {
   web_fetch:    '웹 요청',
   verification: '검증',
   handoff:      '핸드오프',
+  continuation_loaded: '이어받기 상태',
+  handoff_package_created: '핸드오프 패키지',
+  handoff_context_filtered: '핸드오프 컨텍스트 필터',
+  handoff_revision_recorded: '핸드오프 리비전',
+  handoff_reload_loaded: '핸드오프 리로드 적용',
+  handoff_reload_deferred: '핸드오프 리로드 보류',
+  handoff_reload_requested: '핸드오프 리로드 요청',
+  guardrail:    '가드레일',
+  context_assembly: '컨텍스트 조립',
+  runtime_tools_projected: '런타임 도구 투영',
+  context_inspection: '컨텍스트 점검',
+  context_compaction: '컨텍스트 축약',
+  context_sufficiency: '컨텍스트 충분성',
+  confidence: '실행 신뢰도',
+  dynamic_workflow_plan: '동적 워크플로 계획',
+  consensus: 'Agent 합의',
   model_started:'모델 실행',
   reasoning_delta: '추론',
   output_created:  '산출물 생성',
   instruction_created: '지시 생성',
+  routing_decision: '라우팅 결정',
   context_resolved: '컨텍스트 연결',
   error:        '오류',
 };
@@ -118,6 +150,9 @@ function AgentDetailView({ node }: { node: DynamicWorkflowNode | undefined }) {
                 {approval.summary}
                 {approval.files?.length ? ` · ${approval.files.length}개 파일` : ''}
               </span>
+              {approvalDecisionSummary(approval) && (
+                <span className={styles.approvalCardSummary}>{approvalDecisionSummary(approval)}</span>
+              )}
             </div>
             <div className={styles.approvalCardActions}>
               <button
