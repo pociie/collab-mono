@@ -1,0 +1,58 @@
+{
+  "componentsPath": "apps/infra/dapr/middleware",
+  "envFile": ".env",
+  "env": {
+    "COLLAB_INFRA_PROFILE": "local-dev",
+    "TEAM_PORT": "3003",
+    "WORKSPACE_PORT": "3002",
+    "TEAM_RSC_PORT": "13003",
+    "WORKSPACE_RSC_PORT": "13002",
+    "TEAM_SERVICE_URL": "http://localhost:3503/v1.0/invoke/team-api/method",
+    "WORKSPACE_SERVICE_URL": "http://localhost:3502/v1.0/invoke/workspace-api/method",
+    "TEAM_RSC_SERVICE_URL": "http://localhost:3513/v1.0/invoke/team-rsc/method",
+    "WORKSPACE_RSC_SERVICE_URL": "http://localhost:3512/v1.0/invoke/workspace-rsc/method"
+  },
+  "services": [
+    {
+      "name": "team-api",
+      "appId": "team-api",
+      "appPort": 3003,
+      "appProtocol": "http",
+      "daprHttpPort": 3503,
+      "daprGrpcPort": 50003,
+      "healthPath": "/team/health",
+      "command": ["node", "--env-file=.env", "apps/components/team-api/dist/main.js"]
+    },
+    {
+      "name": "workspace-api",
+      "appId": "workspace-api",
+      "appPort": 3002,
+      "appProtocol": "http",
+      "daprHttpPort": 3502,
+      "daprGrpcPort": 50002,
+      "healthPath": "/workspace/health",
+      "subscriptionPath": "/dapr/subscribe",
+      "command": ["node", "--env-file=.env", "apps/components/workspace-api/dist/main.js"]
+    },
+    {
+      "name": "team-rsc",
+      "appId": "team-rsc",
+      "appPort": 13003,
+      "appProtocol": "http",
+      "daprHttpPort": 3513,
+      "daprGrpcPort": 50103,
+      "healthPath": "/health",
+      "command": ["npm", "--workspace", "@collab/app-team-api", "run", "dev:rsc"]
+    },
+    {
+      "name": "workspace-rsc",
+      "appId": "workspace-rsc",
+      "appPort": 13002,
+      "appProtocol": "http",
+      "daprHttpPort": 3512,
+      "daprGrpcPort": 50102,
+      "healthPath": "/health",
+      "command": ["npm", "--workspace", "@collab/app-workspace-api", "run", "dev:rsc"]
+    }
+  ]
+}

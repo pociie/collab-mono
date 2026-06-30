@@ -1,0 +1,21 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client", "react"],
+    "paths": {
+      "@/*": ["../../web/react/src/*"]
+    }
+  },
+  "references": [
+    { "path": "../../../shared" },
+    { "path": "../../../core/agent-runtime" },
+    { "path": "../../../core/workspace-model" }
+  ],
+  "include": ["./**/*.ts", "./**/*.tsx"],
+  "exclude": ["dist", "node_modules", "vite.rsc.config.ts"]
+}
