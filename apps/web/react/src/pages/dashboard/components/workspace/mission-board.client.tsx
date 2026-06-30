@@ -16,14 +16,34 @@ import type { CSSProperties } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
-import { useMissionBoardProjection } from '@/application/selectors/mission-board-selectors';
+import {
+  useMissionBoardProjection,
+  type GoalView,
+} from '@/application/selectors/mission-board-selectors';
 import { useCallback } from 'react';
 import { useMissionDndState } from './mission-dnd-context';
 import { MissionLaneSlot } from '@/pages/dashboard/dashboard-slots';
-import { GoalWorkspaceList } from '@collab/feature-workspace-model/react';
-import type { GoalView, GoalCardClassNames } from '@collab/feature-workspace-model/react';
 import type { DashboardMissionLane } from '@/pages/dashboard/dashboard-view-model';
 import goalCardStyles from '@/pages/dashboard/components/workspace/goal-card.module.css';
+
+type GoalCardClassNames = {
+  root?: string;
+  header?: string;
+  title?: string;
+  statusBadge?: string;
+  statusDot?: string;
+  meta?: string;
+  progressWrap?: string;
+  progressFill?: string;
+  progressLabel?: string;
+  eta?: string;
+  agentList?: string;
+  agentBadge?: string;
+  owner?: string;
+  ownerAvatar?: string;
+  list?: string;
+  empty?: string;
+};
 
 // ── Shared CSS class names ────────────────────────────────────────────────────
 
@@ -170,6 +190,56 @@ function DraggableGoalList({ goals, lane, classNames }: DraggableGoalListProps) 
     <div className={classNames.list}>
       {goals.map(goal => (
         <DraggableGoalCard key={goal.id} goal={goal} lane={lane} classNames={classNames} />
+      ))}
+    </div>
+  );
+}
+
+function GoalWorkspaceList({
+  goals,
+  classNames,
+}: {
+  goals: GoalView[];
+  classNames: GoalCardClassNames;
+}) {
+  if (goals.length === 0) {
+    return <div className={classNames.empty}>목표 없음</div>;
+  }
+  return (
+    <div className={classNames.list}>
+      {goals.map(goal => (
+        <div
+          key={goal.id}
+          className={classNames.root}
+          style={{
+            '--status-color': goal.progress === 100 ? 'var(--success)' : 'var(--fg-subtle)',
+            '--progress': `${goal.progress}%`,
+          } as CSSProperties}
+          data-status={goal.status}
+          data-mission-status={goal.missionStatus}
+        >
+          <div className={classNames.header}>
+            <span className={classNames.title}>{goal.title}</span>
+            {goal.eta && <span className={classNames.eta}>{goal.eta}</span>}
+          </div>
+          <div className={classNames.progressWrap}>
+            {goal.owner ? (
+              <span className={classNames.owner}>
+                {goal.ownerInitials && (
+                  <span className={classNames.ownerAvatar} style={{ background: goal.ownerColor }}>
+                    {goal.ownerInitials}
+                  </span>
+                )}
+                {goal.owner}
+              </span>
+            ) : (
+              <span className={classNames.statusBadge}>
+                <span className={classNames.statusDot} />
+                {goal.status}
+              </span>
+            )}
+          </div>
+        </div>
       ))}
     </div>
   );

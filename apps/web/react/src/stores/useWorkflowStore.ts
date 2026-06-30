@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { WorkflowPlan } from '@collab/feature-agent-runtime';
-import type { MergedWorkflowStep } from '@collab/team-contracts';
+import type { MergedWorkflowStep } from '@collab/app-team-api';
 import { applyModification } from '@/application/workflows/workflow-modification';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
 import type { WorkflowValidationResult } from '@/application/workflows/workflow-validator';

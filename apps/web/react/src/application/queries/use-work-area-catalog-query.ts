@@ -1,4 +1,4 @@
-import type { WorkAreaDto } from '@collab/team-contracts';
+import type { WorkAreaDto } from '@collab/app-team-api';
 import { workAreaCatalogResource } from '@/application/resources/work-area-catalog-resource.js';
 import { useResourceQuery } from './use-resource-query.js';
 

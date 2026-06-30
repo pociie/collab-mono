@@ -1,8 +1,10 @@
 export type {
   AdapterKind,
-  ServiceStorageStatus,
   MergedStorageStatus,
 } from '@/application/resources/storage-status-resource.js';
+export type {
+  StorageCombinedTestResultDto,
+} from '@collab/app-team-api';
 export {
   TEAM_STORAGE_STATUS_API as TEAM_API,
   WORKSPACE_STORAGE_STATUS_API as WORKSPACE_API,
@@ -12,24 +14,9 @@ export {
 export type AdapterConnectionState =
   | 'active'        // 현재 사용 중
   | 'ready'         // 설정 완료, 전환 가능
+  | 'partial'       // 한쪽 서비스만 설정됨
+  | 'error'         // 선택된 어댑터 관련 오류
   | 'unconfigured'; // 자격증명 없음
-
-export interface StorageTestResult {
-  ok:                  boolean;
-  teamCount?:          number;
-  documentCount?:      number;
-  error?:              string;
-  // Notion schema validation
-  notionTypeOptions?:  string[];
-  missingProperties?:  string[];
-  teamsDbId?:          string;   // Teams DB found during test
-  foundDbId?:          string;   // DB found/created — save as notionDocumentsDbId
-  isNewDb?:            boolean;  // true if a new DB was created
-  // Obsidian connection info
-  obsidianVersion?:    string;
-  obsidianKindFolders?: string[];
-  needsInit?:          boolean;  // true if vault structure was missing (no areaIds passed)
-}
 
 // ── Document-as-directory structure (Obsidian vault) ─────────────────────────
 //

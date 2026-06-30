@@ -15,7 +15,7 @@ import type {
   GoalStatusDto,
   MissionStatusDto,
   WorkspaceGoalSnapshotDto,
-} from '@collab/workspace-contracts';
+} from '@collab/app-workspace-api';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

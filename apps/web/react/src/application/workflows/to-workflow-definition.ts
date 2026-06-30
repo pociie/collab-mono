@@ -1,5 +1,5 @@
 import type { WorkflowDefinition, WorkflowStep, AgentKind } from '@collab/feature-conversation';
-import type { MergedWorkflowStep } from '@collab/team-contracts';
+import type { MergedWorkflowStep } from '@collab/app-team-api';
 import type { WorkAreaRole } from '@collab/feature-agent-runtime';
 
 const WORK_AREA_TO_AGENT_KIND: Record<WorkAreaRole, AgentKind> = {

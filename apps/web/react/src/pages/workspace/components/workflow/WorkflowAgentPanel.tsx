@@ -7,7 +7,7 @@ import { useChatRuntimeStore, selectDynamicWorkflow } from '@/lib/chat-client/ch
 import type { DynamicWorkflowNode } from '@/lib/chat-client/chat-runtime-store';
 import { usePresetStore } from '@/pages/preset/store/preset-store';
 import { RuntimeTraceItem } from '@/pages/workspace/components/chat/RuntimeTraceItem';
-import type { MergedWorkflowStep } from '@collab/team-contracts';
+import type { MergedWorkflowStep } from '@collab/app-team-api';
 import type { WorkflowValidationResult } from '@/application/workflows/workflow-validator';
 import type {
   AgentWorkflowRouteContractDto,

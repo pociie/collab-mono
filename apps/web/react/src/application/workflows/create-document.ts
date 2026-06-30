@@ -2,7 +2,7 @@ import {
   createWorkspaceServiceClient,
   type CreateWorkspaceDocumentInput,
   type CreateWorkspaceDocumentResult,
-} from '@collab/workspace-contracts/client';
+} from '@collab/app-workspace-api';
 import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
 import { projectWorkspaceResource } from '../resources/project-workspace-resource.js';

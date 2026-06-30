@@ -1,7 +1,7 @@
 import {
   parseMissionWorkspaceSummary,
   type MissionWorkspaceSummaryDto,
-} from '@collab/workspace-contracts';
+} from '@collab/app-workspace-api';
 import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 

@@ -20,6 +20,8 @@ export function AdapterCard({
   const stateLabel: Record<AdapterConnectionState, string> = {
     active:       '활성',
     ready:        '전환 가능',
+    partial:      '부분 설정',
+    error:        '확인 필요',
     unconfigured: '미설정',
   };
 

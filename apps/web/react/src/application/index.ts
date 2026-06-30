@@ -54,7 +54,6 @@ export {
 export type {
   AdapterKind,
   MergedStorageStatus,
-  ServiceStorageStatus,
   StorageStatusScope,
 } from './resources/storage-status-resource.js';
 

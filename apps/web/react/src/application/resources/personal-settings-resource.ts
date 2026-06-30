@@ -12,7 +12,7 @@
 import {
   parsePersonalSettings,
   type PersonalSettingsDto,
-} from '@collab/team-contracts';
+} from '@collab/app-team-api';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
 import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
