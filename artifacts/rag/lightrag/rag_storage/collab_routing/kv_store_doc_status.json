@@ -1,0 +1,86 @@
+{
+  "doc-51a48b4b5277ffb69cb5c015a2cbcf2b": {
+    "status": "processed",
+    "content_summary": "# Frontend design alternatives as three images\n\n## Routing Knowledge Metadata\n\n- id: scenario.frontend-design-three-images\n- kind: routing_scenario\n- sourcePath: resources/fixtures/routing/routing-scenarios.json\n- scenarioId: frontend-design-three-im...",
+    "content_length": 1843,
+    "created_at": "2026-06-28T19:27:13.940109+00:00",
+    "updated_at": "2026-06-28T19:27:22.378714+00:00",
+    "file_path": "scenario.frontend-design-three-images.md",
+    "track_id": "scan_20260629_042713_686b6540",
+    "content_hash": "b444b9ed558f1a1ef8aaaa2f94efa4b9",
+    "metadata": {
+      "process_options": "teP",
+      "source_file": "scenario.frontend-design-three-images.md",
+      "parse_start_time": 1782674833,
+      "parse_end_time": 1782674834,
+      "parse_format": "lightrag",
+      "parse_engine": "native",
+      "analyzing_start_time": 1782674834,
+      "analyzing_end_time": 1782674834,
+      "process_start_time": 1782674834,
+      "process_end_time": 1782674842,
+      "chunk_method": "paragraph_semantic",
+      "chunk_opts": "size=2000, overlap=100"
+    },
+    "chunks_count": 1,
+    "chunks_list": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ]
+  },
+  "doc-814f1bd1abd534820e81952a1405914e": {
+    "status": "processed",
+    "content_summary": "# Ask for additional planning details\n\n## Routing Knowledge Metadata\n\n- id: scenario.planning-info-request\n- kind: routing_scenario\n- sourcePath: resources/fixtures/routing/routing-scenarios.json\n- scenarioId: planning-info-request\n- tags: approval, ...",
+    "content_length": 1588,
+    "created_at": "2026-06-28T19:27:13.943724+00:00",
+    "updated_at": "2026-06-28T19:28:08.757805+00:00",
+    "file_path": "scenario.planning-info-request.md",
+    "track_id": "scan_20260629_042713_686b6540",
+    "content_hash": "b22a7aa52e53acf8d92704475ec24d12",
+    "metadata": {
+      "process_options": "teP",
+      "source_file": "scenario.planning-info-request.md",
+      "parse_start_time": 1782674880,
+      "parse_stage_skipped": true,
+      "parse_format": "lightrag",
+      "parse_engine": "native",
+      "analyzing_start_time": 1782674880,
+      "analyzing_end_time": 1782674880,
+      "process_start_time": 1782674880,
+      "process_end_time": 1782674888,
+      "chunk_method": "paragraph_semantic",
+      "chunk_opts": "size=2000, overlap=100"
+    },
+    "chunks_count": 1,
+    "chunks_list": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ]
+  },
+  "doc-aec44b307df336342958372fbc6956e0": {
+    "status": "processed",
+    "content_summary": "# Subagent permission accept or reject\n\n## Routing Knowledge Metadata\n\n- id: scenario.subagent-permission-accept-reject\n- kind: routing_scenario\n- sourcePath: resources/fixtures/routing/routing-scenarios.json\n- scenarioId: subagent-permission-accept-...",
+    "content_length": 761,
+    "created_at": "2026-06-28T19:27:13.946168+00:00",
+    "updated_at": "2026-06-28T19:27:31.563719+00:00",
+    "file_path": "scenario.subagent-permission-accept-reject.md",
+    "track_id": "scan_20260629_042713_686b6540",
+    "content_hash": "7d37f4135abc3c7d9b580cab737698ae",
+    "metadata": {
+      "process_options": "teP",
+      "source_file": "scenario.subagent-permission-accept-reject.md",
+      "parse_start_time": 1782674834,
+      "parse_end_time": 1782674834,
+      "parse_format": "lightrag",
+      "parse_engine": "native",
+      "analyzing_start_time": 1782674834,
+      "analyzing_end_time": 1782674834,
+      "process_start_time": 1782674844,
+      "process_end_time": 1782674851,
+      "chunk_method": "paragraph_semantic",
+      "chunk_opts": "size=2000, overlap=100"
+    },
+    "chunks_count": 1,
+    "chunks_list": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ]
+  }
+}

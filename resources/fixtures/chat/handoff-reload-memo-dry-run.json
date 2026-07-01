@@ -1,0 +1,121 @@
+{
+  "ok": false,
+  "summary": "claude 모델 연결 방식을 실행할 수 없습니다.",
+  "data": {
+    "ok": false,
+    "mode": "dry-run",
+    "route": "status_query",
+    "routeDecision": {
+      "kind": "status_requested",
+      "confidence": 0.9,
+      "reason": "상태 또는 진행 상황을 묻는 표현이 감지되었습니다.",
+      "writePermission": "not_applicable",
+      "targetType": "document",
+      "targetRefs": [
+        "memo.md"
+      ],
+      "evidence": {
+        "asksForStatus": 1,
+        "asksForExplanation": 0,
+        "asksForPlan": 0,
+        "asksForReview": 0,
+        "asksForConfirmation": 0,
+        "asksForCancel": 0,
+        "asksForContext": 0,
+        "asksForAgentConfiguration": 0,
+        "asksForWorkflowManagement": 0,
+        "asksForFailureRecovery": 0,
+        "hasHighRiskAction": 0,
+        "authorizesWrite": 0,
+        "deniesWrite": 0,
+        "asksBeforeWrite": 0,
+        "hasWorkspaceTarget": 0,
+        "hasCodeTarget": 0,
+        "hasDocumentTarget": 0,
+        "hasUiTarget": 0,
+        "hasConfigTarget": 0,
+        "hasConcreteTarget": true
+      }
+    },
+    "continuationSignal": {
+      "present": false,
+      "phrases": [],
+      "scopeHint": "unknown",
+      "confidence": 0,
+      "shouldRequireStateMatch": false
+    },
+    "routeContract": {
+      "id": "route-mcp-req-mqxii4y5-ltpb",
+      "requestRefId": "mcp-req-mqxii4y5-ltpb",
+      "routeKind": "status_query",
+      "topology": "direct",
+      "selectedAgents": [
+        {
+          "agentId": "runtime-dynamic",
+          "role": "dynamic-fallback",
+          "reason": "사용 가능한 agent capability가 없어 runtime 동적 계획으로 위임합니다."
+        }
+      ],
+      "modelSelection": {
+        "tier": "small"
+      },
+      "contextPlan": {
+        "requiredKinds": [],
+        "optionalKinds": [
+          "target_files",
+          "session_recall"
+        ],
+        "missingKinds": []
+      },
+      "toolPolicy": {
+        "workspaceEdit": "disabled",
+        "webSearch": "disabled",
+        "localTools": "guided"
+      },
+      "approvalPolicy": {
+        "required": false
+      },
+      "trace": {
+        "classifier": "deterministic",
+        "confidence": 0.9,
+        "reasoning": "상태 또는 진행 상황을 묻는 표현이 감지되었습니다.",
+        "evidenceIds": [
+          "asksForStatus",
+          "hasConcreteTarget"
+        ],
+        "policyRuleIds": []
+      }
+    },
+    "routingContextSummary": {
+      "agentCount": 0,
+      "topologyCount": 7,
+      "toolCount": 2,
+      "contextRefKinds": [],
+      "qualitySignalCount": 0
+    },
+    "requestRef": {
+      "id": "mcp-req-mqxii4y5-ltpb",
+      "label": "MCP prompt",
+      "excerpt": "memo.md 기준으로 현재 handoff reload smoke 상태를 점검해줘"
+    },
+    "error": "claude 모델 연결 방식을 실행할 수 없습니다.",
+    "expectedEvents": [
+      "chat_reply_started",
+      "orchestrator_run_started",
+      "sub_agent_run_started",
+      "runtime_manifest_snapshot",
+      "run_trace_event:context_inspection",
+      "run_trace_event:confidence",
+      "run_trace_event:model_started",
+      "chat_reply_delta",
+      "chat_reply"
+    ],
+    "notes": [
+      "dry-run은 실제 AI 모델을 호출하지 않습니다.",
+      "상태 조회 요청으로 분류되었습니다. 실제 실행에서는 RunStatusSnapshot 기반 응답을 생성합니다."
+    ]
+  },
+  "nextActions": [
+    "chat.prompt"
+  ]
+}

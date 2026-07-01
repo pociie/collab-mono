@@ -1,0 +1,314 @@
+{
+  "doc-51a48b4b5277ffb69cb5c015a2cbcf2b": {
+    "relation_pairs": [
+      [
+        "Workspace Edit Plan",
+        "Workspace Path"
+      ],
+      [
+        "Coordination",
+        "Frontend Design Alternatives"
+      ],
+      [
+        "Frontend Design Alternatives",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Design Alternative Gallery",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Workspace Edit Plan",
+        "true"
+      ],
+      [
+        "Frontend Design Alternatives",
+        "Image"
+      ],
+      [
+        "Frontend Design Alternatives",
+        "Workspace Write"
+      ],
+      [
+        "Design.Generate.Alternatives",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Artifact.Preview",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Design-Subagent",
+        "Permission Gate"
+      ],
+      [
+        "Strong",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Orchestrator Worker",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Human Interrupt",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Workspace Edit Plan",
+        "Write After Approval"
+      ],
+      [
+        "Permission Gate",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Design Artifact",
+        "Frontend Design Alternatives"
+      ],
+      [
+        "Compound",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Frontend Design Alternatives",
+        "Permission Gate"
+      ],
+      [
+        "Medium",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Design-Subagent",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Approval",
+        "Frontend Design Alternatives"
+      ],
+      [
+        "Edit Workspace",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Frontend Design Alternatives",
+        "Routing"
+      ],
+      [
+        "Frontend Design Alternatives",
+        "Plan Inspection"
+      ],
+      [
+        "Image",
+        "Workspace Edit Plan"
+      ],
+      [
+        "Permission Gate",
+        "Workspace Write"
+      ]
+    ],
+    "count": 26,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "doc-51a48b4b5277ffb69cb5c015a2cbcf2b"
+  },
+  "doc-aec44b307df336342958372fbc6956e0": {
+    "relation_pairs": [
+      [
+        "Approval",
+        "Subagent"
+      ],
+      [
+        "Subagent Permission Accept Or Reject",
+        "Topology"
+      ],
+      [
+        "Authority",
+        "Subagent Permission Accept Or Reject"
+      ],
+      [
+        "Policy Hints",
+        "Subagent Permission Accept Or Reject"
+      ],
+      [
+        "Subagent Permission Accept Or Reject",
+        "Task"
+      ],
+      [
+        "Coordination",
+        "Subagent"
+      ],
+      [
+        "Coordination Surface",
+        "Subagent Permission Decision"
+      ],
+      [
+        "Human Interrupt",
+        "Permission Gate"
+      ],
+      [
+        "Subagent Permission Accept Or Reject",
+        "Surface Kinds"
+      ],
+      [
+        "Policy Hints",
+        "Routing Knowledge Metadata"
+      ],
+      [
+        "Routing Knowledge Metadata",
+        "Tags"
+      ],
+      [
+        "Routing Scenario",
+        "Subagent Permission Accept Or Reject"
+      ],
+      [
+        "Routing Knowledge Metadata",
+        "Source Path"
+      ],
+      [
+        "Kind",
+        "Routing Scenario"
+      ],
+      [
+        "Subagent",
+        "Task"
+      ],
+      [
+        "Subagent Permission Accept Or Reject",
+        "Tags"
+      ],
+      [
+        "Authority",
+        "Subagent"
+      ],
+      [
+        "Kind",
+        "Routing Knowledge Metadata"
+      ],
+      [
+        "Permission Gate",
+        "Subagent Permission Accept Or Reject"
+      ],
+      [
+        "Policy Hints",
+        "Subagent Permission Decision"
+      ],
+      [
+        "Authority",
+        "Task"
+      ],
+      [
+        "Routing Knowledge Metadata",
+        "Scenario ID"
+      ],
+      [
+        "Subagent",
+        "Subagent Permission Accept Or Reject"
+      ]
+    ],
+    "count": 23,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "doc-aec44b307df336342958372fbc6956e0"
+  },
+  "doc-814f1bd1abd534820e81952a1405914e": {
+    "relation_pairs": [
+      [
+        "Scenario Planning Info Request",
+        "The user wants a planning conversation that can request missing information through a template."
+      ],
+      [
+        "Low",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Routing Knowledge Metadata",
+        "Routing Scenarios"
+      ],
+      [
+        "Needs Human Decision",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Default",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Clarification Request",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Scenario Planning Info Request",
+        "Template Prompt"
+      ],
+      [
+        "Routing",
+        "Routing Knowledge Metadata"
+      ],
+      [
+        "Conversation Respond",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Open Ended",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Orchestrator",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Model Response",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Resources",
+        "Routing Knowledge Metadata"
+      ],
+      [
+        "Human Interrupt",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Design Artifact",
+        "Routing Knowledge Metadata"
+      ],
+      [
+        "Approval",
+        "Routing Knowledge Metadata"
+      ],
+      [
+        "Needs More Context",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Plan Inspection",
+        "Routing Knowledge Metadata"
+      ],
+      [
+        "Design Artifact Requests Should Preserve Artifact Expectations",
+        "Routing Knowledge Metadata"
+      ],
+      [
+        "Plan Only",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Plan",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Planning Preferences",
+        "Scenario Planning Info Request"
+      ],
+      [
+        "Coordination",
+        "Routing Knowledge Metadata"
+      ]
+    ],
+    "count": 23,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "doc-814f1bd1abd534820e81952a1405914e"
+  }
+}

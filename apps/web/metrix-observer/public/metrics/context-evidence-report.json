@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-06-29T04:56:10.099Z",
+  "generatedAt": "2026-07-01T09:08:56.776Z",
   "sourceFixtures": {
     "prompt": "resources/fixtures/chat/metrix-observer-refactor-prompt.json",
     "coordinationResponse": "resources/fixtures/chat/metrix-observer-refactor-coordination-response.json",

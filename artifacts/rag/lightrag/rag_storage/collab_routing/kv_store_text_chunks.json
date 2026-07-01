@@ -1,0 +1,137 @@
+{
+  "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000": {
+    "tokens": 403,
+    "content": "# Frontend design alternatives as three images\n\n## Routing Knowledge Metadata\n- id: scenario.frontend-design-three-images\n- kind: routing_scenario\n- sourcePath: resources/fixtures/routing/routing-scenarios.json\n- scenarioId: frontend-design-three-images\n- tags: approval, coordination, design-artifact, permission-gate, plan-inspection, routing, workspace-write\n- policyHints: design_artifact_requests_should_preserve_artifact_expectations, subagent_permission_decision_should_create_coordination_surface, workspace_write_should_surface_permission_gate\n\n## Headings\n- none\n\n## Excerpt\nFrontend design alternatives as three images 프론트엔드의 작업 승인 패널 디자인 시안 3가지를 이미지 형태로 제공해줘. Expected: {\"routeKind\":\"workspace_edit_plan\",\"topology\":\"human_interrupt\",\"approvalRequired\":true,\"surfaceKinds\":[\"design_alternative_gallery\",\"permission_gate\"],\"artifactKinds\":[\"image\"]} Structured judgement: {\"primaryIntent\":\"edit_workspace\",\"workflowTopology\":\"orchestrator_worker\",\"actionAuthority\":\"write_after_approval\",\"compl\n\n## Search Text\nFrontend design alternatives as three images 프론트엔드의 작업 승인 패널 디자인 시안 3가지를 이미지 형태로 제공해줘. Expected: {\"routeKind\":\"workspace_edit_plan\",\"topology\":\"human_interrupt\",\"approvalRequired\":true,\"surfaceKinds\":[\"design_alternative_gallery\",\"permission_gate\"],\"artifactKinds\":[\"image\"]} Structured judgement: {\"primaryIntent\":\"edit_workspace\",\"workflowTopology\":\"orchestrator_worker\",\"actionAuthority\":\"write_after_approval\",\"complexity\":\"compound\",\"risk\":\"medium\",\"needsHumanDecision\":true,\"needsMoreContext\":false,\"selectedAgentIds\":[\"design-subagent\"],\"requiredCapabilities\":[\"design.generate.alternatives\",\"artifact.preview\"],\"requiredContextKinds\":[\"workspace_path\"],\"recommendedModelTier\":\"strong\",\"confidence\":0.91,\"reasoning\":\"The user asks a subagent to provide three visual design alternatives before implementation.\"}",
+    "chunk_order_index": 0,
+    "heading": {
+      "level": 1,
+      "heading": "Frontend design alternatives as three images",
+      "parent_headings": []
+    },
+    "sidecar": {
+      "type": "block",
+      "id": "851e3e80d6d1da515fcb37572d77b291",
+      "refs": [
+        {
+          "type": "block",
+          "id": "851e3e80d6d1da515fcb37572d77b291"
+        },
+        {
+          "type": "block",
+          "id": "4cd59f2eee601001fd80e3bfd1198bd6"
+        },
+        {
+          "type": "block",
+          "id": "fb8e8885bb2bbf719879280607916f7f"
+        },
+        {
+          "type": "block",
+          "id": "fb11818a2491c4c587902fef513dae75"
+        },
+        {
+          "type": "block",
+          "id": "6d02c34bd8dd436fcab06e9fa7a912d5"
+        }
+      ]
+    },
+    "full_doc_id": "doc-51a48b4b5277ffb69cb5c015a2cbcf2b",
+    "file_path": "scenario.frontend-design-three-images.md",
+    "llm_cache_list": [
+      "default:extract:b8018a9533889c32c5010a2e3cb7d908",
+      "default:extract:c876a51b8b9849373b74b27737153a72"
+    ],
+    "create_time": 1782674834,
+    "update_time": 1782674842,
+    "_id": "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+  },
+  "doc-aec44b307df336342958372fbc6956e0-chunk-000": {
+    "tokens": 193,
+    "content": "# Subagent permission accept or reject\n\n## Routing Knowledge Metadata\n- id: scenario.subagent-permission-accept-reject\n- kind: routing_scenario\n- sourcePath: resources/fixtures/routing/routing-scenarios.json\n- scenarioId: subagent-permission-accept-reject\n- tags: approval, coordination, permission-gate, routing\n- policyHints: subagent_permission_decision_should_create_coordination_surface\n\n## Headings\n- none\n\n## Excerpt\nSubagent permission accept or reject subagent가 권한에 따라 작업 수락 또는 거절 여부를 선택할 수 있어야 해. Expected: {\"topology\":\"human_interrupt\",\"surfaceKinds\":[\"permission_gate\"]}\n\n## Search Text\nSubagent permission accept or reject subagent가 권한에 따라 작업 수락 또는 거절 여부를 선택할 수 있어야 해. Expected: {\"topology\":\"human_interrupt\",\"surfaceKinds\":[\"permission_gate\"]}",
+    "chunk_order_index": 0,
+    "heading": {
+      "level": 1,
+      "heading": "Subagent permission accept or reject",
+      "parent_headings": []
+    },
+    "sidecar": {
+      "type": "block",
+      "id": "35a423950a518357301d3722034ffb83",
+      "refs": [
+        {
+          "type": "block",
+          "id": "35a423950a518357301d3722034ffb83"
+        },
+        {
+          "type": "block",
+          "id": "7b14915dd71588521c2f737cc49941ad"
+        },
+        {
+          "type": "block",
+          "id": "485fdc5ab4a99e052b21c87a87982015"
+        },
+        {
+          "type": "block",
+          "id": "07f7cb41d92fd7a7d70e14c4e841c805"
+        },
+        {
+          "type": "block",
+          "id": "ec9308d421507bb6cdc1c6ba13ff925a"
+        }
+      ]
+    },
+    "full_doc_id": "doc-aec44b307df336342958372fbc6956e0",
+    "file_path": "scenario.subagent-permission-accept-reject.md",
+    "llm_cache_list": [
+      "default:extract:4dae22c3698c21b64ba0cde0353c0441",
+      "default:extract:37ed0289d6a9071e554f58a021347974"
+    ],
+    "create_time": 1782674844,
+    "update_time": 1782674851,
+    "_id": "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+  },
+  "doc-814f1bd1abd534820e81952a1405914e-chunk-000": {
+    "tokens": 364,
+    "content": "# Ask for additional planning details\n\n## Routing Knowledge Metadata\n- id: scenario.planning-info-request\n- kind: routing_scenario\n- sourcePath: resources/fixtures/routing/routing-scenarios.json\n- scenarioId: planning-info-request\n- tags: approval, coordination, design-artifact, plan-inspection, routing\n- policyHints: design_artifact_requests_should_preserve_artifact_expectations\n\n## Headings\n- none\n\n## Excerpt\nAsk for additional planning details 구체적인 계획을 수립하고 싶은데 필요한 정보가 있으면 템플릿을 통해 먼저 질문해줘. Expected: {\"routeKind\":\"model_response\",\"topology\":\"human_interrupt\",\"approvalRequired\":false,\"surfaceKinds\":[\"clarification_request\"]} Structured judgement: {\"primaryIntent\":\"plan\",\"workflowTopology\":\"human_interrupt\",\"actionAuthority\":\"plan_only\",\"complexity\":\"open_ended\",\"risk\":\"low\",\"needsHumanDecision\":true,\"needsMoreContext\":true\n\n## Search Text\nAsk for additional planning details 구체적인 계획을 수립하고 싶은데 필요한 정보가 있으면 템플릿을 통해 먼저 질문해줘. Expected: {\"routeKind\":\"model_response\",\"topology\":\"human_interrupt\",\"approvalRequired\":false,\"surfaceKinds\":[\"clarification_request\"]} Structured judgement: {\"primaryIntent\":\"plan\",\"workflowTopology\":\"human_interrupt\",\"actionAuthority\":\"plan_only\",\"complexity\":\"open_ended\",\"risk\":\"low\",\"needsHumanDecision\":true,\"needsMoreContext\":true,\"selectedAgentIds\":[\"orchestrator\"],\"requiredCapabilities\":[\"conversation.respond\",\"template.prompt\"],\"requiredContextKinds\":[\"planning_preferences\"],\"recommendedModelTier\":\"default\",\"confidence\":0.88,\"reasoning\":\"The user wants a planning conversation that can request missing information through a template.\"}",
+    "chunk_order_index": 0,
+    "heading": {
+      "level": 1,
+      "heading": "Ask for additional planning details",
+      "parent_headings": []
+    },
+    "sidecar": {
+      "type": "block",
+      "id": "4e6e1643b8c5a6d0820314c4ed2c510e",
+      "refs": [
+        {
+          "type": "block",
+          "id": "4e6e1643b8c5a6d0820314c4ed2c510e"
+        },
+        {
+          "type": "block",
+          "id": "840e2695e53a0613b24e0ec4349967d1"
+        },
+        {
+          "type": "block",
+          "id": "9199585226a4e5691ad4605670ba4c98"
+        },
+        {
+          "type": "block",
+          "id": "6d4952d3cffc4cd67afdbebf531a95ae"
+        },
+        {
+          "type": "block",
+          "id": "ed6fac21e88dc962e5ab08afa773d5a3"
+        }
+      ]
+    },
+    "full_doc_id": "doc-814f1bd1abd534820e81952a1405914e",
+    "file_path": "scenario.planning-info-request.md",
+    "llm_cache_list": [
+      "default:extract:5dfcf734d072866c6f4a906e229bdc0d",
+      "default:extract:38495932f9964014b37d2ad35d8f1a41"
+    ],
+    "create_time": 1782674880,
+    "update_time": 1782674888,
+    "_id": "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+  }
+}

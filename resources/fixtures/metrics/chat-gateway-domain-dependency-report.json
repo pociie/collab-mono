@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-06-30T04:39:58.115Z",
+  "summary": {
+    "fileCount": 65,
+    "dependencyCount": 22,
+    "byFeature": {
+      "conversation/read-model": 13,
+      "agent-runtime/read-model": 9
+    },
+    "byDomainConcept": {
+      "coordination": 1,
+      "prompt-run": 16,
+      "run-quality": 5
+    }
+  },
+  "dependencies": [
+    {
+      "file": "apps/services/chat-gateway/domain/coordination/coordination-request-projection.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-route.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-continuation-recovery-settlement.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-continuation-recovery-settlement.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-continuation-state-projection.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-continuation-state-projection.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-orchestration-trace-plan.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-routing-context.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-routing-decision-projection.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-runtime-claim-projection.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-runtime-collaboration.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-structured-route-judgement.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/prompt-run-structured-routing-settlement.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/route-coordination-plan.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/route-execution-authority-assessment.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/route-execution-authority-assessment.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/prompt-run/workspace-edit-approval-request-projection.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/run-quality/handoff-reload-request-ledger.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/run-quality/handoff-reload-request-resolution.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/run-quality/run-quality-observation-projection.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/run-quality/run-quality-snapshot-projection.ts",
+      "feature": "conversation",
+      "surface": "read-model",
+      "specifier": "@collab/feature-conversation/read-model"
+    },
+    {
+      "file": "apps/services/chat-gateway/domain/run-quality/run-quality-snapshot-projection.ts",
+      "feature": "agent-runtime",
+      "surface": "read-model",
+      "specifier": "@collab/feature-agent-runtime/read-model"
+    }
+  ],
+  "migrationGuidance": [
+    "Prefer chat-gateway local domain snapshots when a feature read-model starts driving prompt-run decisions.",
+    "Keep feature inbound/composition imports outside chat-gateway domain; use application ports and composition providers instead.",
+    "Move repeated feature read-model interpretation into prompt-run or coordination value objects before splitting use-cases further."
+  ]
+}

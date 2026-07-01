@@ -1,0 +1,1743 @@
+{
+  "ok": true,
+  "summary": "Collab Chat prompt가 사용자 승인 대기 상태에서 멈췄습니다. 승인 요청 처리 후 Chat 실행이 완료되었습니다.",
+  "data": {
+    "prompt": {
+      "status": "waiting_approval",
+      "requestRef": {
+        "id": "mcp-req-mqxg6z65-e15x",
+        "label": "MCP prompt",
+        "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+      },
+      "approvals": [
+        {
+          "id": "approval-mqxga0kk-88p2j",
+          "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+          "subAgentRunId": "sub-mqxg7f1l-l8wus",
+          "requestRefId": "mcp-req-mqxg6z65-e15x",
+          "title": "워크스페이스 파일 작성 승인",
+          "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+          "reason": "현재 모델 권한이 제안 모드이므로, 파일 적용 전 사용자 승인이 필요합니다.",
+          "action": "workspace_edit",
+          "status": "pending",
+          "requestedAt": 1782630675812,
+          "files": [
+            {
+              "path": "docs/collab-overview-smoke.md",
+              "action": "create",
+              "patch": "--- /dev/null\n+++ b/docs/collab-overview-smoke.md\n+# Collab 개요 스모크 README\n+\n+Collab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n+\n+## 빠른 실행\n+\n+저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n+\n+```bash\n+npm install\n+npm run dev:web\n+npm run dev:backend\n+```\n+\n+개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n+\n+```bash\n+npm run dev:chat\n+npm run dev:workspace\n+npm run dev:team\n+npm run dev:report\n+npm run dev:tracker\n+npm run dev:plugin-settings\n+```\n+\n+## 주요 화면\n+\n+### 1. 대시보드\n+\n+대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n+\n+핵심 영역은 다음과 같습니다.\n+\n+- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n+- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n+- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n+- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n+- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n+- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n+\n+대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n+\n+### 2. 실시간 협업 회의실\n+\n+협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n+\n+준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n+- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n+- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n+- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n+- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n+- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n+- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n+\n+### 3. 에이전트 실행과 승인 화면\n+\n+Subagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n+\n+핵심 영역은 다음과 같습니다.\n+\n+- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n+- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n+- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n+- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n+- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n+\n+### 4. 공유 및 피드백\n+\n+공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n+- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n+- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n+- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n+\n+### 5. 작업 이력\n+\n+작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n+- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n+- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n+\n+## 채팅 기반 문서 작성 흐름\n+\n+Collab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n+\n+### 1. 사용자가 문서 작성 의도를 입력한다\n+\n+사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n+\n+예시 요청은 다음과 같습니다.\n+\n+```text\n+회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n+```\n+\n+또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n+\n+```text\n+@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n+```\n+\n+### 2. 오케스트레이터가 컨텍스트를 수집한다\n+\n+Chat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n+\n+### 3. 실행 라우팅이 결정된다\n+\n+요청 의도에 따라 실행 경로가 나뉩니다.\n+\n+- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n+- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n+- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n+- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n+- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n+\n+### 4. 하위 에이전트가 문서 생성 계획을 만든다\n+\n+문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n+\n+이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n+\n+```text\n+summary: 어떤 문서를 왜 만드는지 설명\n+files: 생성 또는 수정할 파일 목록\n+verification: 사용자가 확인할 수 있는 검증 절차\n+```\n+\n+중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n+\n+### 5. 사용자가 승인한다\n+\n+파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n+\n+승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n+\n+### 6. 파일이 워크스페이스에 반영된다\n+\n+승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n+\n+```text\n+docs/collab-overview-smoke.md\n+```\n+\n+### 7. 결과와 근거가 추적된다\n+\n+실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n+\n+## 스모크 체크리스트\n+\n+Collab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n+\n+1. 웹 앱을 실행하고 대시보드에 진입합니다.\n+2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n+3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n+4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n+5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n+6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n+7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n+8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n+9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n+10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n+\n+## 관련 코드 위치\n+\n+- 웹 대시보드: apps/web/react/src/pages/dashboard\n+- 협업 회의실: apps/web/react/src/pages/collaborate\n+- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n+- 공유 및 피드백: apps/web/react/src/pages/share\n+- 작업 이력: apps/web/react/src/pages/history\n+- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n+- Chat Gateway: apps/services/chat-gateway\n+- Conversation 도메인: features/conversation\n+- Workspace 모델: features/workspace-model\n+- Workspace 계약: services/workspace-contracts\n+\n+## 성공 기준\n+\n+이 문서의 스모크 기준은 다음과 같습니다.\n+\n+- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n+- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n+- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n+- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다.\n+"
+            }
+          ],
+          "detail": {
+            "route": "workspace_edit_plan",
+            "manifestSnapshotId": "manifest-mqxg7f1u-otog7",
+            "handoffPackageIds": [],
+            "contextRefCount": 0,
+            "toolPolicy": {
+              "executionProfile": "guided",
+              "webSearch": "allowed",
+              "browserFetch": "allowed",
+              "fileRead": "workspaceOnly",
+              "shellCommand": "disabled",
+              "workspaceEdit": "proposalOnly",
+              "providerNativeTools": "disabled",
+              "approvedRoots": [
+                "/Users/judangs/project/personal/Collab"
+              ]
+            },
+            "requiredApprovals": [
+              "workspace.edit",
+              "workspace.edit"
+            ],
+            "decisions": [
+              {
+                "kind": "context",
+                "name": "연결된 워크스페이스 루트",
+                "status": "selected",
+                "source": "workspace_root",
+                "reason": "/Users/judangs/project/personal/Collab"
+              },
+              {
+                "kind": "context",
+                "name": "Backend Agent 지침",
+                "status": "selected",
+                "source": "agent_instruction"
+              },
+              {
+                "kind": "runtime_policy_hook",
+                "name": "validateWorkspaceRoot",
+                "status": "selected",
+                "source": "runtime-builtin",
+                "reason": "runtime guardrail hook"
+              },
+              {
+                "kind": "runtime_policy_hook",
+                "name": "validateToolInput",
+                "status": "selected",
+                "source": "runtime-builtin",
+                "reason": "runtime guardrail hook"
+              },
+              {
+                "kind": "runtime_policy_hook",
+                "name": "validateToolResult",
+                "status": "selected",
+                "source": "runtime-builtin",
+                "reason": "runtime guardrail hook"
+              },
+              {
+                "kind": "runtime_policy_hook",
+                "name": "validateWorkspaceEditApproval",
+                "status": "selected",
+                "source": "runtime-builtin",
+                "reason": "runtime guardrail hook"
+              },
+              {
+                "kind": "runtime_policy_hook",
+                "name": "validateOutputContract",
+                "status": "selected",
+                "source": "runtime-builtin",
+                "reason": "runtime guardrail hook"
+              },
+              {
+                "kind": "tool",
+                "name": "workspace.edit",
+                "status": "requires_approval",
+                "source": "tool_policy",
+                "reason": "파일 쓰기 전 사용자 승인이 필요합니다."
+              }
+            ]
+          }
+        }
+      ],
+      "negotiations": [
+        {
+          "id": "nego-mqxga0kf-1kq7e",
+          "requestRefId": "mcp-req-mqxg6z65-e15x",
+          "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+          "subAgentRunIds": [
+            "sub-mqxg7f1l-l8wus"
+          ],
+          "kind": "permission_gate",
+          "status": "open",
+          "title": "워크스페이스 파일 작성 권한 조정",
+          "summary": "consensus 결과가 없어 primary output으로 진행합니다.",
+          "decisionOwner": "user",
+          "participants": [
+            {
+              "runId": "orch-mqxg7f0u-5p8v4",
+              "label": "Orchestrator",
+              "role": "orchestrator"
+            },
+            {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "label": "Backend Agent",
+              "role": "sub_agent"
+            }
+          ],
+          "rounds": [
+            {
+              "id": "nego-mqxga0kf-1kq7e-round-0",
+              "index": 0,
+              "status": "ready",
+              "proposals": [
+                {
+                  "id": "nego-mqxga0kf-1kq7e-proposal-0",
+                  "participantRunId": "sub-mqxg7f1l-l8wus",
+                  "participantLabel": "Backend Agent",
+                  "stance": "approve",
+                  "confidence": 0.72,
+                  "rationale": "워크스페이스 파일 작성 계획을 생성하고 동적 워크플로 검토를 준비했습니다.",
+                  "requestedPermissions": [
+                    "workspace.edit",
+                    "workspace.edit"
+                  ],
+                  "suggestedChanges": {
+                    "policyMode": "proposalOnly",
+                    "plan": {
+                      "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                      "files": [
+                        {
+                          "path": "docs/collab-overview-smoke.md",
+                          "action": "create",
+                          "content": "# Collab 개요 스모크 README\n\nCollab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n\n## 빠른 실행\n\n저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n\n```bash\nnpm install\nnpm run dev:web\nnpm run dev:backend\n```\n\n개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n\n```bash\nnpm run dev:chat\nnpm run dev:workspace\nnpm run dev:team\nnpm run dev:report\nnpm run dev:tracker\nnpm run dev:plugin-settings\n```\n\n## 주요 화면\n\n### 1. 대시보드\n\n대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n\n핵심 영역은 다음과 같습니다.\n\n- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n\n대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n\n### 2. 실시간 협업 회의실\n\n협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n\n준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n\n### 3. 에이전트 실행과 승인 화면\n\nSubagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n\n핵심 영역은 다음과 같습니다.\n\n- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n\n### 4. 공유 및 피드백\n\n공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n\n### 5. 작업 이력\n\n작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n\n## 채팅 기반 문서 작성 흐름\n\nCollab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n\n### 1. 사용자가 문서 작성 의도를 입력한다\n\n사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n\n예시 요청은 다음과 같습니다.\n\n```text\n회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n```\n\n또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n\n```text\n@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n```\n\n### 2. 오케스트레이터가 컨텍스트를 수집한다\n\nChat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n\n### 3. 실행 라우팅이 결정된다\n\n요청 의도에 따라 실행 경로가 나뉩니다.\n\n- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n\n### 4. 하위 에이전트가 문서 생성 계획을 만든다\n\n문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n\n이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n\n```text\nsummary: 어떤 문서를 왜 만드는지 설명\nfiles: 생성 또는 수정할 파일 목록\nverification: 사용자가 확인할 수 있는 검증 절차\n```\n\n중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n\n### 5. 사용자가 승인한다\n\n파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n\n승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n\n### 6. 파일이 워크스페이스에 반영된다\n\n승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n\n```text\ndocs/collab-overview-smoke.md\n```\n\n### 7. 결과와 근거가 추적된다\n\n실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n\n## 스모크 체크리스트\n\nCollab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n\n1. 웹 앱을 실행하고 대시보드에 진입합니다.\n2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n\n## 관련 코드 위치\n\n- 웹 대시보드: apps/web/react/src/pages/dashboard\n- 협업 회의실: apps/web/react/src/pages/collaborate\n- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n- 공유 및 피드백: apps/web/react/src/pages/share\n- 작업 이력: apps/web/react/src/pages/history\n- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n- Chat Gateway: apps/services/chat-gateway\n- Conversation 도메인: features/conversation\n- Workspace 모델: features/workspace-model\n- Workspace 계약: services/workspace-contracts\n\n## 성공 기준\n\n이 문서의 스모크 기준은 다음과 같습니다.\n\n- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다.\n"
+                        }
+                      ],
+                      "verification": [
+                        "docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.",
+                        "신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다."
+                      ]
+                    }
+                  },
+                  "risks": [],
+                  "traceEventIds": [],
+                  "createdAt": 1782630675808
+                }
+              ],
+              "summary": "1개 agent 의견을 수집했습니다.",
+              "createdAt": 1782630675808
+            }
+          ],
+          "responses": [],
+          "recommendedAction": "promote_to_approval",
+          "createdAt": 1782630675808,
+          "updatedAt": 1782630675808
+        }
+      ],
+      "events": [
+        {
+          "kind": "orchestrator_run_started",
+          "payload": {
+            "run": {
+              "id": "orch-mqxg7f0u-5p8v4",
+              "requestRefId": "mcp-req-mqxg6z65-e15x",
+              "userInstruction": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "subAgentRunIds": [],
+              "createdAt": 1782630554574,
+              "startedAt": 1782630554574
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "orch-mqxg7f0u-5p8v4",
+              "runKind": "orchestrator",
+              "type": "instruction_created",
+              "status": "success",
+              "summary": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "id": "trace-mqxg7f16-sqwrb",
+              "ts": 1782630554586
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "orch-mqxg7f0u-5p8v4",
+              "runKind": "orchestrator",
+              "type": "routing_decision",
+              "status": "success",
+              "summary": "LLM structured router selected workspace_edit_plan via direct.",
+              "detail": {
+                "judgement": {
+                  "primaryIntent": "edit_workspace",
+                  "workflowTopology": "direct",
+                  "actionAuthority": "write_granted",
+                  "complexity": "simple",
+                  "risk": "low",
+                  "needsHumanDecision": false,
+                  "needsMoreContext": false,
+                  "selectedAgentIds": [
+                    "plan"
+                  ],
+                  "requiredCapabilities": [
+                    "workspace.read",
+                    "workspace.edit.proposal",
+                    "conversation.respond"
+                  ],
+                  "requiredContextKinds": [
+                    "plan"
+                  ],
+                  "recommendedModelTier": "default",
+                  "confidence": 0.93,
+                  "reasoning": "사용자는 명시적으로 새 문서 파일 생성을 요청했고 workspace.hasWriteAccess가 true이며 no-write 또는 plan-only 제약이 없다. 작업은 docs/collab-overview-smoke.md 단일 파일을 생성해 Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 작성하는 낮은 위험의 문서 편집 작업이므로 direct 토폴로지와 write_granted 권한이 적합하다."
+                },
+                "routeContract": {
+                  "id": "route-mcp-req-mqxg6z65-e15x",
+                  "requestRefId": "mcp-req-mqxg6z65-e15x",
+                  "routeKind": "workspace_edit_plan",
+                  "topology": "direct",
+                  "selectedAgents": [
+                    {
+                      "agentId": "plan",
+                      "role": "plan",
+                      "reason": "Plan Agent capability가 요청과 일치합니다."
+                    }
+                  ],
+                  "modelSelection": {
+                    "tier": "default",
+                    "providerId": "codex",
+                    "modelId": "gpt-5.5"
+                  },
+                  "contextPlan": {
+                    "requiredKinds": [
+                      "plan"
+                    ],
+                    "optionalKinds": [
+                      "target_files",
+                      "session_recall"
+                    ],
+                    "missingKinds": [
+                      "plan"
+                    ]
+                  },
+                  "toolPolicy": {
+                    "workspaceEdit": "enabled",
+                    "webSearch": "disabled",
+                    "localTools": "allowed"
+                  },
+                  "approvalPolicy": {
+                    "required": false
+                  },
+                  "trace": {
+                    "classifier": "llm_structured",
+                    "confidence": 0.93,
+                    "reasoning": "사용자는 명시적으로 새 문서 파일 생성을 요청했고 workspace.hasWriteAccess가 true이며 no-write 또는 plan-only 제약이 없다. 작업은 docs/collab-overview-smoke.md 단일 파일을 생성해 Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 작성하는 낮은 위험의 문서 편집 작업이므로 direct 토폴로지와 write_granted 권한이 적합하다.",
+                    "evidenceIds": [
+                      "authorizesWrite",
+                      "hasWorkspaceTarget",
+                      "hasDocumentTarget",
+                      "hasUiTarget",
+                      "hasConcreteTarget"
+                    ],
+                    "policyRuleIds": []
+                  }
+                }
+              },
+              "id": "trace-mqxg7f1d-lrvki",
+              "ts": 1782630554593
+            }
+          }
+        },
+        {
+          "kind": "orchestrator_run_updated",
+          "payload": {
+            "run": {
+              "id": "orch-mqxg7f0u-5p8v4",
+              "requestRefId": "mcp-req-mqxg6z65-e15x",
+              "userInstruction": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "subAgentRunIds": [],
+              "createdAt": 1782630554574,
+              "startedAt": 1782630554574,
+              "boundFlowIds": [
+                "orchestrator-dynamic"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "orchestrator_run_updated",
+          "payload": {
+            "run": {
+              "id": "orch-mqxg7f0u-5p8v4",
+              "requestRefId": "mcp-req-mqxg6z65-e15x",
+              "userInstruction": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "subAgentRunIds": [],
+              "createdAt": 1782630554574,
+              "startedAt": 1782630554574,
+              "boundFlowIds": [
+                "orchestrator-dynamic"
+              ],
+              "reasoningStream": "요청을 분석했습니다. 처리 경로: 워크스페이스 파일 작성.\n묶을 협업 흐름: orchestrator-dynamic.\n담당 agent claim: Backend Agent가 plan, design, front, back 범주를 담당합니다.\n개인 에이전트 런타임 프로필을 로드했습니다. 활성 팀/프로젝트: product / collab-app. 담당 범주: back, front, plan, test, data, design, devops. 개인 override 0개, 인증 모델 2개를 참고합니다.\n동적 sub-agent에게 작업을 위임합니다."
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "orch-mqxg7f0u-5p8v4",
+              "runKind": "orchestrator",
+              "type": "reasoning_delta",
+              "status": "running",
+              "summary": "처리 경로 판단: 워크스페이스 파일 작성 · 협업 흐름 1개 적용",
+              "detail": {
+                "route": "workspace_edit_plan",
+                "runtimeRoute": "workspace_edit_plan",
+                "routeContract": {
+                  "id": "route-mcp-req-mqxg6z65-e15x",
+                  "requestRefId": "mcp-req-mqxg6z65-e15x",
+                  "routeKind": "workspace_edit_plan",
+                  "topology": "direct",
+                  "selectedAgents": [
+                    {
+                      "agentId": "plan",
+                      "role": "plan",
+                      "reason": "Plan Agent capability가 요청과 일치합니다."
+                    }
+                  ],
+                  "modelSelection": {
+                    "tier": "default",
+                    "providerId": "codex",
+                    "modelId": "gpt-5.5"
+                  },
+                  "contextPlan": {
+                    "requiredKinds": [
+                      "plan"
+                    ],
+                    "optionalKinds": [
+                      "target_files",
+                      "session_recall"
+                    ],
+                    "missingKinds": [
+                      "plan"
+                    ]
+                  },
+                  "toolPolicy": {
+                    "workspaceEdit": "enabled",
+                    "webSearch": "disabled",
+                    "localTools": "allowed"
+                  },
+                  "approvalPolicy": {
+                    "required": false
+                  },
+                  "trace": {
+                    "classifier": "llm_structured",
+                    "confidence": 0.93,
+                    "reasoning": "사용자는 명시적으로 새 문서 파일 생성을 요청했고 workspace.hasWriteAccess가 true이며 no-write 또는 plan-only 제약이 없다. 작업은 docs/collab-overview-smoke.md 단일 파일을 생성해 Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 작성하는 낮은 위험의 문서 편집 작업이므로 direct 토폴로지와 write_granted 권한이 적합하다.",
+                    "evidenceIds": [
+                      "authorizesWrite",
+                      "hasWorkspaceTarget",
+                      "hasDocumentTarget",
+                      "hasUiTarget",
+                      "hasConcreteTarget"
+                    ],
+                    "policyRuleIds": []
+                  }
+                },
+                "routingContextSummary": {
+                  "agentCount": 7,
+                  "topologyCount": 7,
+                  "toolCount": 2,
+                  "contextRefKinds": [],
+                  "qualitySignalCount": 0
+                },
+                "boundFlowIds": [
+                  "orchestrator-dynamic"
+                ],
+                "claimedAgentId": "back",
+                "claimedWorkAreaIds": [
+                  "plan",
+                  "design",
+                  "front",
+                  "back"
+                ]
+              },
+              "id": "trace-mqxg7f1i-irtu1",
+              "ts": 1782630554598
+            }
+          }
+        },
+        {
+          "kind": "chat_reply_started",
+          "payload": {
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            },
+            "startedAt": 1782630554599
+          }
+        },
+        {
+          "kind": "sub_agent_run_started",
+          "payload": {
+            "run": {
+              "id": "sub-mqxg7f1l-l8wus",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "label": "Backend Agent",
+              "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+              "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "flowId": "orchestrator-dynamic",
+              "createdAt": 1782630554601,
+              "startedAt": 1782630554601
+            }
+          }
+        },
+        {
+          "kind": "orchestrator_run_updated",
+          "payload": {
+            "run": {
+              "id": "orch-mqxg7f0u-5p8v4",
+              "requestRefId": "mcp-req-mqxg6z65-e15x",
+              "userInstruction": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "subAgentRunIds": [
+                "sub-mqxg7f1l-l8wus"
+              ],
+              "createdAt": 1782630554574,
+              "startedAt": 1782630554574,
+              "boundFlowIds": [
+                "orchestrator-dynamic"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "orch-mqxg7f0u-5p8v4",
+              "runKind": "orchestrator",
+              "type": "handoff",
+              "status": "success",
+              "summary": "Backend Agent sub-agent run을 시작했습니다.",
+              "detail": {
+                "subAgentRunId": "sub-mqxg7f1l-l8wus",
+                "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘."
+              },
+              "id": "trace-mqxg7f1p-q0atj",
+              "ts": 1782630554605
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "instruction_created",
+              "status": "success",
+              "summary": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "id": "trace-mqxg7f1r-pamil",
+              "ts": 1782630554607
+            }
+          }
+        },
+        {
+          "kind": "runtime_manifest_snapshot",
+          "payload": {
+            "manifest": {
+              "id": "manifest-mqxg7f1u-otog7",
+              "runId": "sub-mqxg7f1l-l8wus",
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "workspacePath": "/Users/judangs/project/personal/Collab",
+              "instructions": "당신은 Collab 워크스페이스의 오케스트레이터 AI입니다. 사용자의 미션 진행을 돕습니다.\n실행 환경은 사용자의 로컬에서 인증된 AI CLI/SDK를 통해 제공됩니다.\n첨부된 로컬 파일 컨텍스트가 있으면 해당 내용을 우선 참고합니다.\n도구 사용 여부는 사용자 개인 모델 설정의 Tool 정책을 따릅니다.\n응답은 한국어로 작성해주세요. 추론 과정도 가능하면 한국어로 작성해주세요.\n\n현재 사용자가 연결한 로컬 워크스페이스 루트는 /Users/judangs/project/personal/Collab 입니다.\n파일 탐색이나 문서 확인이 필요하면 이 워크스페이스 루트 안에서 CLI 내장 도구를 사용해 확인하세요.",
+              "toolPolicy": "{\"executionProfile\":\"guided\",\"webSearch\":\"allowed\",\"browserFetch\":\"allowed\",\"fileRead\":\"workspaceOnly\",\"shellCommand\":\"disabled\",\"workspaceEdit\":\"proposalOnly\",\"providerNativeTools\":\"disabled\",\"approvedRoots\":[\"/Users/judangs/project/personal/Collab\"]}",
+              "skills": [],
+              "mcps": [],
+              "assistantHooks": [],
+              "initScripts": [
+                "compiled-artifact:initScript"
+              ],
+              "loadedContext": [
+                {
+                  "kind": "workspace_root",
+                  "label": "연결된 워크스페이스 루트",
+                  "path": "/Users/judangs/project/personal/Collab"
+                },
+                {
+                  "kind": "agent_instruction",
+                  "label": "Backend Agent 지침",
+                  "excerpt": "# Backend Agent 이 에이전트 프로젝트는 Collab 서비스 레이어가 생성한 런타임 아티팩트입니다. Hermes 계열 skill 구조처럼 필요한 지침, skill, MCP, 초기화 스크립트를 단계적으로 로드할 수 있도록 구성합니다. - Tier: personal - Scope"
+                }
+              ],
+              "agentProfile": {
+                "activeTeamId": "product",
+                "activeProjectId": "collab-app",
+                "assignedWorkAreaIds": [
+                  "back",
+                  "front",
+                  "plan",
+                  "test",
+                  "data",
+                  "design",
+                  "devops"
+                ],
+                "overrideCount": 0,
+                "authenticatedModelCount": 2
+              },
+              "assembly": {
+                "planId": "rtprep-mqxg7f1u-el66x-assembly",
+                "artifactSource": "compiled-artifact",
+                "selectedSkillNames": [],
+                "selectedMcpNames": [],
+                "selectedAssistantHookNames": [],
+                "selectedRuntimePolicyHookNames": [
+                  "validateWorkspaceRoot",
+                  "validateToolInput",
+                  "validateToolResult",
+                  "validateWorkspaceEditApproval",
+                  "validateOutputContract"
+                ],
+                "blockedToolCapabilities": [],
+                "requiredApprovals": [
+                  "workspace.edit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "context_assembly",
+              "status": "success",
+              "summary": "context 2개 · skill 0개 · MCP 0개 · assistant hook 0개 · runtime policy hook 5개",
+              "detail": {
+                "id": "rtprep-mqxg7f1u-el66x-assembly",
+                "requestRefId": "mcp-req-mqxg6z65-e15x",
+                "route": "workspace_edit_plan",
+                "workspacePath": "/Users/judangs/project/personal/Collab",
+                "orchestrator": {
+                  "workAreaIds": [
+                    "plan",
+                    "design",
+                    "front",
+                    "back"
+                  ],
+                  "boundFlowIds": [
+                    "orchestrator-dynamic"
+                  ],
+                  "primaryFlowId": "orchestrator-dynamic"
+                },
+                "agentClaim": {
+                  "agentId": "back",
+                  "name": "Backend Agent",
+                  "tier": "personal",
+                  "scope": [
+                    "back"
+                  ],
+                  "source": "compiled-artifact"
+                },
+                "contextLoads": [
+                  {
+                    "id": "context-workspace-root",
+                    "kind": "workspace_root",
+                    "source": "hydrator",
+                    "label": "연결된 워크스페이스 루트",
+                    "path": "/Users/judangs/project/personal/Collab",
+                    "reason": "workspace-bound 작업의 파일/도구 경계를 정합니다.",
+                    "required": true,
+                    "propagateTo": "orchestrator",
+                    "status": "loaded"
+                  },
+                  {
+                    "id": "context-agent-back",
+                    "kind": "agent_instruction",
+                    "source": "artifact",
+                    "label": "Backend Agent agent instruction",
+                    "reason": "선택된 agent의 역할과 작업 원칙을 subagent 실행에 반영합니다.",
+                    "budgetKind": "agentInstructions",
+                    "required": true,
+                    "propagateTo": "claimed_subagent",
+                    "status": "planned"
+                  }
+                ],
+                "toolLoads": [
+                  {
+                    "id": "tool-web-fetch",
+                    "name": "web.fetch",
+                    "capability": "web.fetch",
+                    "source": "runtime-builtin",
+                    "reason": "public URL context가 필요할 때 사용할 수 있는 runtime tool입니다.",
+                    "status": "selected"
+                  },
+                  {
+                    "id": "tool-browser-fetch",
+                    "name": "browser.fetch",
+                    "capability": "browser.fetch",
+                    "source": "runtime-builtin",
+                    "reason": "동적 페이지 확인이 필요할 때 사용할 수 있는 runtime tool입니다.",
+                    "status": "selected"
+                  },
+                  {
+                    "id": "tool-workspace-edit",
+                    "name": "workspace.edit",
+                    "capability": "workspace.edit",
+                    "source": "runtime-builtin",
+                    "reason": "workspace edit plan 승인 이후 파일 변경을 적용할 수 있습니다.",
+                    "status": "requires_approval"
+                  }
+                ],
+                "skillLoads": [],
+                "mcpLoads": [],
+                "assistantHookLoads": [],
+                "runtimePolicyHookLoads": [
+                  {
+                    "id": "hook-before-context-assembly",
+                    "name": "validateWorkspaceRoot",
+                    "source": "runtime-builtin",
+                    "event": "before_context_assembly",
+                    "reason": "context assembly 전에 workspace root와 요청 위험도를 점검합니다.",
+                    "status": "selected"
+                  },
+                  {
+                    "id": "hook-before-tool-use",
+                    "name": "validateToolInput",
+                    "source": "runtime-builtin",
+                    "event": "before_tool_use",
+                    "reason": "tool/MCP 호출 전에 URL, path, shell 성격의 입력을 검증합니다.",
+                    "status": "selected"
+                  },
+                  {
+                    "id": "hook-after-tool-result",
+                    "name": "validateToolResult",
+                    "source": "runtime-builtin",
+                    "event": "after_tool_result",
+                    "reason": "tool 결과가 context로 들어가기 전 injection/secret/size를 점검합니다.",
+                    "status": "selected"
+                  },
+                  {
+                    "id": "hook-before-workspace-edit",
+                    "name": "validateWorkspaceEditApproval",
+                    "source": "runtime-builtin",
+                    "event": "before_workspace_edit",
+                    "reason": "workspace edit 적용 전 approval과 대상 경로를 검증합니다.",
+                    "status": "selected"
+                  },
+                  {
+                    "id": "hook-before-response-commit",
+                    "name": "validateOutputContract",
+                    "source": "runtime-builtin",
+                    "event": "before_response_commit",
+                    "reason": "최종 응답이 route별 output contract를 만족하는지 점검합니다.",
+                    "status": "selected"
+                  }
+                ],
+                "budget": {
+                  "limits": {},
+                  "expectedUsage": {
+                    "agentInstructions": 365
+                  }
+                },
+                "outputContract": {
+                  "kind": "workspace_edit_plan",
+                  "schemaName": "WORKSPACE_EDIT_PLAN_SCHEMA",
+                  "requiresVerification": true
+                },
+                "policy": {
+                  "toolPolicy": {
+                    "executionProfile": "guided",
+                    "webSearch": "allowed",
+                    "browserFetch": "allowed",
+                    "fileRead": "workspaceOnly",
+                    "shellCommand": "disabled",
+                    "workspaceEdit": "proposalOnly",
+                    "providerNativeTools": "disabled",
+                    "approvedRoots": [
+                      "/Users/judangs/project/personal/Collab"
+                    ]
+                  }
+                }
+              },
+              "id": "trace-mqxg7f28-jd9mo",
+              "ts": 1782630554624
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "guardrail",
+              "status": "success",
+              "summary": "before_subagent_start:validateHandoffPackage -> allow",
+              "detail": {
+                "hookName": "validateHandoffPackage",
+                "event": "before_subagent_start",
+                "decision": "allow",
+                "reason": "handoff가 필요하지 않은 단일 agent 실행입니다.",
+                "traceLabels": [
+                  "handoff:optional"
+                ]
+              },
+              "id": "trace-mqxg7f2c-xqxe2",
+              "ts": 1782630554628
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "guardrail",
+              "status": "success",
+              "summary": "before_subagent_start dispatch · hooks=1 · block=0 · warn=0 · modify=0 · durationMs=0",
+              "detail": {
+                "event": "before_subagent_start",
+                "hookCount": 1,
+                "durationMs": 0,
+                "decisions": {
+                  "allow": 1,
+                  "block": 0,
+                  "modify": 0,
+                  "warn": 0
+                },
+                "blocked": 0,
+                "warnings": 0,
+                "modified": 0
+              },
+              "id": "trace-mqxg7f2h-3ewl5",
+              "ts": 1782630554633
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "context_inspection",
+              "status": "failed",
+              "summary": "Context insufficient: 누락 1",
+              "detail": {
+                "status": "insufficient",
+                "budget": {
+                  "usedByKind": {
+                    "agentInstructions": 365
+                  },
+                  "exceededKinds": []
+                },
+                "missingContext": [
+                  {
+                    "code": "edit_without_target_dir",
+                    "message": "워크스페이스 편집 요청인데 대상 디렉터리(workspace_directory) 컨텍스트가 없습니다."
+                  }
+                ],
+                "riskyContext": [],
+                "misplacedContext": [],
+                "recommendations": [
+                  "누락: 워크스페이스 편집 요청인데 대상 디렉터리(workspace_directory) 컨텍스트가 없습니다."
+                ],
+                "traceSummary": "Context insufficient: 누락 1"
+              },
+              "id": "trace-mqxg7f2j-u1515",
+              "ts": 1782630554635
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "confidence",
+              "status": "failed",
+              "summary": "Confidence 0.78 / threshold 0.75 → request_context",
+              "detail": {
+                "score": 0.78,
+                "threshold": 0.75,
+                "decision": "request_context",
+                "dimensions": {
+                  "ambiguity": {
+                    "id": "ambiguity",
+                    "score": 0.92,
+                    "weight": 0.2,
+                    "reasons": []
+                  },
+                  "domainComplexity": {
+                    "id": "domainComplexity",
+                    "score": 0.8,
+                    "weight": 0.15,
+                    "reasons": [
+                      "후보 agent가 많아 역할 분리가 필요할 수 있습니다."
+                    ]
+                  },
+                  "risk": {
+                    "id": "risk",
+                    "score": 0.9,
+                    "weight": 0.2,
+                    "reasons": []
+                  },
+                  "contextSufficiency": {
+                    "id": "contextSufficiency",
+                    "score": 0.5,
+                    "weight": 0.25,
+                    "reasons": [
+                      "Context insufficient: 누락 1"
+                    ]
+                  },
+                  "executionReadiness": {
+                    "id": "executionReadiness",
+                    "score": 0.86,
+                    "weight": 0.1,
+                    "reasons": []
+                  },
+                  "verifiability": {
+                    "id": "verifiability",
+                    "score": 0.8,
+                    "weight": 0.1,
+                    "reasons": [
+                      "변경 diff를 검증할 수 있습니다.",
+                      "리뷰 기준이 있습니다."
+                    ]
+                  }
+                },
+                "spawnBudget": 3,
+                "recommendedAgents": [],
+                "requiredApprovals": [],
+                "missingContext": [
+                  "워크스페이스 편집 요청인데 대상 디렉터리(workspace_directory) 컨텍스트가 없습니다."
+                ],
+                "risks": [],
+                "traceSummary": "Confidence 0.78 / threshold 0.75 → request_context"
+              },
+              "id": "trace-mqxg7f2k-ce67a",
+              "ts": 1782630554636
+            }
+          }
+        },
+        {
+          "kind": "sub_agent_run_updated",
+          "payload": {
+            "run": {
+              "id": "sub-mqxg7f1l-l8wus",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "label": "Backend Agent",
+              "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+              "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "flowId": "orchestrator-dynamic",
+              "createdAt": 1782630554601,
+              "startedAt": 1782630554601,
+              "manifestSnapshotId": "manifest-mqxg7f1u-otog7"
+            }
+          }
+        },
+        {
+          "kind": "chat_trace_event",
+          "payload": {
+            "event": {
+              "type": "step",
+              "label": "워크스페이스 파일 작성 계획을 생성하는 중",
+              "content": "/Users/judangs/project/personal/Collab"
+            },
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "file_plan",
+              "status": "running",
+              "summary": "워크스페이스 파일 작성 계획을 생성하는 중입니다.",
+              "id": "trace-mqxg7f2s-o8m6y",
+              "ts": 1782630554644
+            }
+          }
+        },
+        {
+          "kind": "chat_reasoning_delta",
+          "payload": {
+            "delta": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다.",
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "sub_agent_run_updated",
+          "payload": {
+            "run": {
+              "id": "sub-mqxg7f1l-l8wus",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "label": "Backend Agent",
+              "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+              "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "flowId": "orchestrator-dynamic",
+              "createdAt": 1782630554601,
+              "startedAt": 1782630554601,
+              "reasoningStream": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다."
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "context_sufficiency",
+              "status": "failed",
+              "summary": "컨텍스트 부족 후보 4개: 새 파일 생성 자체에는 워크스페이스 위치와 docs 디렉터리 확인이 필요합니다. 또한 요청은 단순 템플릿 문서가 아니라 Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 정리하는 작업이므로, 현재 로드된 컨텍스트만으로는 제품 화면과 실제 흐름을 근거 있게 작성하기에 부족합니다.",
+              "detail": {
+                "status": "insufficient",
+                "missingContextCandidates": [
+                  "대상 워크스페이스 디렉터리 경로와 현재 작업 디렉터리 정보",
+                  "docs 디렉터리 존재 여부 및 문서 작성 규칙을 확인할 수 있는 디렉터리 목록",
+                  "Collab 애플리케이션의 주요 화면을 파악할 수 있는 기존 README, docs 문서, 라우트/페이지 파일 또는 화면 구성 문서",
+                  "채팅 기반 문서 작성 흐름을 설명하는 기존 기획 문서, 사용자 플로우 문서, 관련 API/서비스 설명 또는 구현 파일"
+                ],
+                "rationale": "새 파일 생성 자체에는 워크스페이스 위치와 docs 디렉터리 확인이 필요합니다. 또한 요청은 단순 템플릿 문서가 아니라 Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 정리하는 작업이므로, 현재 로드된 컨텍스트만으로는 제품 화면과 실제 흐름을 근거 있게 작성하기에 부족합니다.",
+                "reviewed": true
+              },
+              "id": "trace-mqxg7yyh-mxgp2",
+              "ts": 1782630580409
+            }
+          }
+        },
+        {
+          "kind": "chat_reasoning_delta",
+          "payload": {
+            "delta": "\n계획: docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n대상 파일: 신규 docs/collab-overview-smoke.md",
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "sub_agent_run_updated",
+          "payload": {
+            "run": {
+              "id": "sub-mqxg7f1l-l8wus",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "label": "Backend Agent",
+              "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+              "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "flowId": "orchestrator-dynamic",
+              "createdAt": 1782630554601,
+              "startedAt": 1782630554601,
+              "reasoningStream": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다.\n계획: docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n대상 파일: 신규 docs/collab-overview-smoke.md"
+            }
+          }
+        },
+        {
+          "kind": "chat_trace_event",
+          "payload": {
+            "event": {
+              "type": "workspace_edit_plan",
+              "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+              "fileCount": 1
+            },
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "file_plan",
+              "status": "success",
+              "summary": "1개 파일 작성 계획을 생성했습니다.",
+              "detail": [
+                {
+                  "path": "docs/collab-overview-smoke.md",
+                  "action": "create"
+                }
+              ],
+              "id": "trace-mqxga0ju-ocr2w",
+              "ts": 1782630675786
+            }
+          }
+        },
+        {
+          "kind": "sub_agent_run_updated",
+          "payload": {
+            "run": {
+              "id": "sub-mqxg7f1l-l8wus",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "label": "Backend Agent",
+              "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+              "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "flowId": "orchestrator-dynamic",
+              "createdAt": 1782630554601,
+              "startedAt": 1782630554601,
+              "reasoningStream": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다.\n계획: docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n대상 파일: 신규 docs/collab-overview-smoke.md",
+              "output": {
+                "kind": "structured",
+                "summary": "워크스페이스 파일 작성 계획을 생성하고 동적 워크플로 검토를 준비했습니다.",
+                "data": {
+                  "policyMode": "proposalOnly",
+                  "plan": {
+                    "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                    "files": [
+                      {
+                        "path": "docs/collab-overview-smoke.md",
+                        "action": "create",
+                        "content": "# Collab 개요 스모크 README\n\nCollab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n\n## 빠른 실행\n\n저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n\n```bash\nnpm install\nnpm run dev:web\nnpm run dev:backend\n```\n\n개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n\n```bash\nnpm run dev:chat\nnpm run dev:workspace\nnpm run dev:team\nnpm run dev:report\nnpm run dev:tracker\nnpm run dev:plugin-settings\n```\n\n## 주요 화면\n\n### 1. 대시보드\n\n대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n\n핵심 영역은 다음과 같습니다.\n\n- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n\n대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n\n### 2. 실시간 협업 회의실\n\n협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n\n준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n\n### 3. 에이전트 실행과 승인 화면\n\nSubagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n\n핵심 영역은 다음과 같습니다.\n\n- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n\n### 4. 공유 및 피드백\n\n공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n\n### 5. 작업 이력\n\n작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n\n## 채팅 기반 문서 작성 흐름\n\nCollab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n\n### 1. 사용자가 문서 작성 의도를 입력한다\n\n사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n\n예시 요청은 다음과 같습니다.\n\n```text\n회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n```\n\n또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n\n```text\n@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n```\n\n### 2. 오케스트레이터가 컨텍스트를 수집한다\n\nChat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n\n### 3. 실행 라우팅이 결정된다\n\n요청 의도에 따라 실행 경로가 나뉩니다.\n\n- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n\n### 4. 하위 에이전트가 문서 생성 계획을 만든다\n\n문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n\n이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n\n```text\nsummary: 어떤 문서를 왜 만드는지 설명\nfiles: 생성 또는 수정할 파일 목록\nverification: 사용자가 확인할 수 있는 검증 절차\n```\n\n중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n\n### 5. 사용자가 승인한다\n\n파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n\n승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n\n### 6. 파일이 워크스페이스에 반영된다\n\n승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n\n```text\ndocs/collab-overview-smoke.md\n```\n\n### 7. 결과와 근거가 추적된다\n\n실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n\n## 스모크 체크리스트\n\nCollab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n\n1. 웹 앱을 실행하고 대시보드에 진입합니다.\n2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n\n## 관련 코드 위치\n\n- 웹 대시보드: apps/web/react/src/pages/dashboard\n- 협업 회의실: apps/web/react/src/pages/collaborate\n- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n- 공유 및 피드백: apps/web/react/src/pages/share\n- 작업 이력: apps/web/react/src/pages/history\n- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n- Chat Gateway: apps/services/chat-gateway\n- Conversation 도메인: features/conversation\n- Workspace 모델: features/workspace-model\n- Workspace 계약: services/workspace-contracts\n\n## 성공 기준\n\n이 문서의 스모크 기준은 다음과 같습니다.\n\n- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다.\n"
+                      }
+                    ],
+                    "verification": [
+                      "docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.",
+                      "신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "guardrail",
+              "status": "success",
+              "summary": "워크스페이스 파일 작성 게이트: consensus 결과가 없어 primary output으로 진행합니다.",
+              "detail": {
+                "decision": {
+                  "action": "proceed",
+                  "finalAnswer": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                  "summary": "consensus 결과가 없어 primary output으로 진행합니다.",
+                  "requiresApproval": false,
+                  "shouldStop": false,
+                  "shouldRequestContext": false
+                }
+              },
+              "id": "trace-mqxga0k9-rc78e",
+              "ts": 1782630675801
+            }
+          }
+        },
+        {
+          "kind": "negotiation_session_started",
+          "payload": {
+            "session": {
+              "id": "nego-mqxga0kf-1kq7e",
+              "requestRefId": "mcp-req-mqxg6z65-e15x",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "subAgentRunIds": [
+                "sub-mqxg7f1l-l8wus"
+              ],
+              "kind": "permission_gate",
+              "status": "open",
+              "title": "워크스페이스 파일 작성 권한 조정",
+              "summary": "consensus 결과가 없어 primary output으로 진행합니다.",
+              "decisionOwner": "user",
+              "participants": [
+                {
+                  "runId": "orch-mqxg7f0u-5p8v4",
+                  "label": "Orchestrator",
+                  "role": "orchestrator"
+                },
+                {
+                  "runId": "sub-mqxg7f1l-l8wus",
+                  "label": "Backend Agent",
+                  "role": "sub_agent"
+                }
+              ],
+              "rounds": [
+                {
+                  "id": "nego-mqxga0kf-1kq7e-round-0",
+                  "index": 0,
+                  "status": "ready",
+                  "proposals": [
+                    {
+                      "id": "nego-mqxga0kf-1kq7e-proposal-0",
+                      "participantRunId": "sub-mqxg7f1l-l8wus",
+                      "participantLabel": "Backend Agent",
+                      "stance": "approve",
+                      "confidence": 0.72,
+                      "rationale": "워크스페이스 파일 작성 계획을 생성하고 동적 워크플로 검토를 준비했습니다.",
+                      "requestedPermissions": [
+                        "workspace.edit",
+                        "workspace.edit"
+                      ],
+                      "suggestedChanges": {
+                        "policyMode": "proposalOnly",
+                        "plan": {
+                          "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                          "files": [
+                            {
+                              "path": "docs/collab-overview-smoke.md",
+                              "action": "create",
+                              "content": "# Collab 개요 스모크 README\n\nCollab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n\n## 빠른 실행\n\n저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n\n```bash\nnpm install\nnpm run dev:web\nnpm run dev:backend\n```\n\n개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n\n```bash\nnpm run dev:chat\nnpm run dev:workspace\nnpm run dev:team\nnpm run dev:report\nnpm run dev:tracker\nnpm run dev:plugin-settings\n```\n\n## 주요 화면\n\n### 1. 대시보드\n\n대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n\n핵심 영역은 다음과 같습니다.\n\n- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n\n대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n\n### 2. 실시간 협업 회의실\n\n협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n\n준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n\n### 3. 에이전트 실행과 승인 화면\n\nSubagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n\n핵심 영역은 다음과 같습니다.\n\n- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n\n### 4. 공유 및 피드백\n\n공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n\n### 5. 작업 이력\n\n작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n\n## 채팅 기반 문서 작성 흐름\n\nCollab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n\n### 1. 사용자가 문서 작성 의도를 입력한다\n\n사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n\n예시 요청은 다음과 같습니다.\n\n```text\n회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n```\n\n또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n\n```text\n@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n```\n\n### 2. 오케스트레이터가 컨텍스트를 수집한다\n\nChat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n\n### 3. 실행 라우팅이 결정된다\n\n요청 의도에 따라 실행 경로가 나뉩니다.\n\n- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n\n### 4. 하위 에이전트가 문서 생성 계획을 만든다\n\n문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n\n이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n\n```text\nsummary: 어떤 문서를 왜 만드는지 설명\nfiles: 생성 또는 수정할 파일 목록\nverification: 사용자가 확인할 수 있는 검증 절차\n```\n\n중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n\n### 5. 사용자가 승인한다\n\n파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n\n승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n\n### 6. 파일이 워크스페이스에 반영된다\n\n승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n\n```text\ndocs/collab-overview-smoke.md\n```\n\n### 7. 결과와 근거가 추적된다\n\n실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n\n## 스모크 체크리스트\n\nCollab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n\n1. 웹 앱을 실행하고 대시보드에 진입합니다.\n2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n\n## 관련 코드 위치\n\n- 웹 대시보드: apps/web/react/src/pages/dashboard\n- 협업 회의실: apps/web/react/src/pages/collaborate\n- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n- 공유 및 피드백: apps/web/react/src/pages/share\n- 작업 이력: apps/web/react/src/pages/history\n- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n- Chat Gateway: apps/services/chat-gateway\n- Conversation 도메인: features/conversation\n- Workspace 모델: features/workspace-model\n- Workspace 계약: services/workspace-contracts\n\n## 성공 기준\n\n이 문서의 스모크 기준은 다음과 같습니다.\n\n- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다.\n"
+                            }
+                          ],
+                          "verification": [
+                            "docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.",
+                            "신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다."
+                          ]
+                        }
+                      },
+                      "risks": [],
+                      "traceEventIds": [],
+                      "createdAt": 1782630675808
+                    }
+                  ],
+                  "summary": "1개 agent 의견을 수집했습니다.",
+                  "createdAt": 1782630675808
+                }
+              ],
+              "responses": [],
+              "recommendedAction": "promote_to_approval",
+              "createdAt": 1782630675808,
+              "updatedAt": 1782630675808
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "guardrail",
+              "status": "running",
+              "summary": "Agent negotiation opened: 워크스페이스 파일 작성 권한 조정 · promote_to_approval",
+              "detail": {
+                "id": "nego-mqxga0kf-1kq7e",
+                "requestRefId": "mcp-req-mqxg6z65-e15x",
+                "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+                "subAgentRunIds": [
+                  "sub-mqxg7f1l-l8wus"
+                ],
+                "kind": "permission_gate",
+                "status": "open",
+                "title": "워크스페이스 파일 작성 권한 조정",
+                "summary": "consensus 결과가 없어 primary output으로 진행합니다.",
+                "decisionOwner": "user",
+                "participants": [
+                  {
+                    "runId": "orch-mqxg7f0u-5p8v4",
+                    "label": "Orchestrator",
+                    "role": "orchestrator"
+                  },
+                  {
+                    "runId": "sub-mqxg7f1l-l8wus",
+                    "label": "Backend Agent",
+                    "role": "sub_agent"
+                  }
+                ],
+                "rounds": [
+                  {
+                    "id": "nego-mqxga0kf-1kq7e-round-0",
+                    "index": 0,
+                    "status": "ready",
+                    "proposals": [
+                      {
+                        "id": "nego-mqxga0kf-1kq7e-proposal-0",
+                        "participantRunId": "sub-mqxg7f1l-l8wus",
+                        "participantLabel": "Backend Agent",
+                        "stance": "approve",
+                        "confidence": 0.72,
+                        "rationale": "워크스페이스 파일 작성 계획을 생성하고 동적 워크플로 검토를 준비했습니다.",
+                        "requestedPermissions": [
+                          "workspace.edit",
+                          "workspace.edit"
+                        ],
+                        "suggestedChanges": {
+                          "policyMode": "proposalOnly",
+                          "plan": {
+                            "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                            "files": [
+                              {
+                                "path": "docs/collab-overview-smoke.md",
+                                "action": "create",
+                                "content": "# Collab 개요 스모크 README\n\nCollab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n\n## 빠른 실행\n\n저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n\n```bash\nnpm install\nnpm run dev:web\nnpm run dev:backend\n```\n\n개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n\n```bash\nnpm run dev:chat\nnpm run dev:workspace\nnpm run dev:team\nnpm run dev:report\nnpm run dev:tracker\nnpm run dev:plugin-settings\n```\n\n## 주요 화면\n\n### 1. 대시보드\n\n대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n\n핵심 영역은 다음과 같습니다.\n\n- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n\n대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n\n### 2. 실시간 협업 회의실\n\n협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n\n준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n\n### 3. 에이전트 실행과 승인 화면\n\nSubagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n\n핵심 영역은 다음과 같습니다.\n\n- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n\n### 4. 공유 및 피드백\n\n공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n\n### 5. 작업 이력\n\n작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n\n## 채팅 기반 문서 작성 흐름\n\nCollab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n\n### 1. 사용자가 문서 작성 의도를 입력한다\n\n사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n\n예시 요청은 다음과 같습니다.\n\n```text\n회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n```\n\n또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n\n```text\n@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n```\n\n### 2. 오케스트레이터가 컨텍스트를 수집한다\n\nChat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n\n### 3. 실행 라우팅이 결정된다\n\n요청 의도에 따라 실행 경로가 나뉩니다.\n\n- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n\n### 4. 하위 에이전트가 문서 생성 계획을 만든다\n\n문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n\n이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n\n```text\nsummary: 어떤 문서를 왜 만드는지 설명\nfiles: 생성 또는 수정할 파일 목록\nverification: 사용자가 확인할 수 있는 검증 절차\n```\n\n중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n\n### 5. 사용자가 승인한다\n\n파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n\n승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n\n### 6. 파일이 워크스페이스에 반영된다\n\n승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n\n```text\ndocs/collab-overview-smoke.md\n```\n\n### 7. 결과와 근거가 추적된다\n\n실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n\n## 스모크 체크리스트\n\nCollab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n\n1. 웹 앱을 실행하고 대시보드에 진입합니다.\n2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n\n## 관련 코드 위치\n\n- 웹 대시보드: apps/web/react/src/pages/dashboard\n- 협업 회의실: apps/web/react/src/pages/collaborate\n- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n- 공유 및 피드백: apps/web/react/src/pages/share\n- 작업 이력: apps/web/react/src/pages/history\n- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n- Chat Gateway: apps/services/chat-gateway\n- Conversation 도메인: features/conversation\n- Workspace 모델: features/workspace-model\n- Workspace 계약: services/workspace-contracts\n\n## 성공 기준\n\n이 문서의 스모크 기준은 다음과 같습니다.\n\n- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다.\n"
+                              }
+                            ],
+                            "verification": [
+                              "docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.",
+                              "신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다."
+                            ]
+                          }
+                        },
+                        "risks": [],
+                        "traceEventIds": [],
+                        "createdAt": 1782630675808
+                      }
+                    ],
+                    "summary": "1개 agent 의견을 수집했습니다.",
+                    "createdAt": 1782630675808
+                  }
+                ],
+                "responses": [],
+                "recommendedAction": "promote_to_approval",
+                "createdAt": 1782630675808,
+                "updatedAt": 1782630675808
+              },
+              "id": "trace-mqxga0kh-1nm83",
+              "ts": 1782630675809
+            }
+          }
+        },
+        {
+          "kind": "sub_agent_run_updated",
+          "payload": {
+            "run": {
+              "id": "sub-mqxg7f1l-l8wus",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "label": "Backend Agent",
+              "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+              "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "waiting_approval",
+              "contextRefs": [],
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "flowId": "orchestrator-dynamic",
+              "createdAt": 1782630554601,
+              "startedAt": 1782630554601,
+              "reasoningStream": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다.\n계획: docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n대상 파일: 신규 docs/collab-overview-smoke.md",
+              "output": {
+                "kind": "structured",
+                "summary": "워크스페이스 파일 작성 계획을 보존하고 사용자 승인/조정을 기다립니다.",
+                "data": {
+                  "policyMode": "proposalOnly",
+                  "plan": {
+                    "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                    "files": [
+                      {
+                        "path": "docs/collab-overview-smoke.md",
+                        "action": "create",
+                        "content": "# Collab 개요 스모크 README\n\nCollab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n\n## 빠른 실행\n\n저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n\n```bash\nnpm install\nnpm run dev:web\nnpm run dev:backend\n```\n\n개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n\n```bash\nnpm run dev:chat\nnpm run dev:workspace\nnpm run dev:team\nnpm run dev:report\nnpm run dev:tracker\nnpm run dev:plugin-settings\n```\n\n## 주요 화면\n\n### 1. 대시보드\n\n대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n\n핵심 영역은 다음과 같습니다.\n\n- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n\n대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n\n### 2. 실시간 협업 회의실\n\n협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n\n준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n\n### 3. 에이전트 실행과 승인 화면\n\nSubagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n\n핵심 영역은 다음과 같습니다.\n\n- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n\n### 4. 공유 및 피드백\n\n공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n\n### 5. 작업 이력\n\n작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n\n## 채팅 기반 문서 작성 흐름\n\nCollab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n\n### 1. 사용자가 문서 작성 의도를 입력한다\n\n사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n\n예시 요청은 다음과 같습니다.\n\n```text\n회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n```\n\n또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n\n```text\n@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n```\n\n### 2. 오케스트레이터가 컨텍스트를 수집한다\n\nChat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n\n### 3. 실행 라우팅이 결정된다\n\n요청 의도에 따라 실행 경로가 나뉩니다.\n\n- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n\n### 4. 하위 에이전트가 문서 생성 계획을 만든다\n\n문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n\n이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n\n```text\nsummary: 어떤 문서를 왜 만드는지 설명\nfiles: 생성 또는 수정할 파일 목록\nverification: 사용자가 확인할 수 있는 검증 절차\n```\n\n중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n\n### 5. 사용자가 승인한다\n\n파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n\n승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n\n### 6. 파일이 워크스페이스에 반영된다\n\n승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n\n```text\ndocs/collab-overview-smoke.md\n```\n\n### 7. 결과와 근거가 추적된다\n\n실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n\n## 스모크 체크리스트\n\nCollab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n\n1. 웹 앱을 실행하고 대시보드에 진입합니다.\n2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n\n## 관련 코드 위치\n\n- 웹 대시보드: apps/web/react/src/pages/dashboard\n- 협업 회의실: apps/web/react/src/pages/collaborate\n- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n- 공유 및 피드백: apps/web/react/src/pages/share\n- 작업 이력: apps/web/react/src/pages/history\n- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n- Chat Gateway: apps/services/chat-gateway\n- Conversation 도메인: features/conversation\n- Workspace 모델: features/workspace-model\n- Workspace 계약: services/workspace-contracts\n\n## 성공 기준\n\n이 문서의 스모크 기준은 다음과 같습니다.\n\n- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다.\n"
+                      }
+                    ],
+                    "verification": [
+                      "docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.",
+                      "신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다."
+                    ]
+                  },
+                  "approvalId": "approval-mqxga0kk-88p2j",
+                  "negotiationSessionId": "nego-mqxga0kf-1kq7e",
+                  "gate": {
+                    "action": "proceed",
+                    "finalAnswer": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                    "summary": "consensus 결과가 없어 primary output으로 진행합니다.",
+                    "requiresApproval": false,
+                    "shouldStop": false,
+                    "shouldRequestContext": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "approval_requested",
+          "payload": {
+            "approval": {
+              "id": "approval-mqxga0kk-88p2j",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "subAgentRunId": "sub-mqxg7f1l-l8wus",
+              "requestRefId": "mcp-req-mqxg6z65-e15x",
+              "title": "워크스페이스 파일 작성 승인",
+              "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+              "reason": "현재 모델 권한이 제안 모드이므로, 파일 적용 전 사용자 승인이 필요합니다.",
+              "action": "workspace_edit",
+              "status": "pending",
+              "requestedAt": 1782630675812,
+              "files": [
+                {
+                  "path": "docs/collab-overview-smoke.md",
+                  "action": "create",
+                  "patch": "--- /dev/null\n+++ b/docs/collab-overview-smoke.md\n+# Collab 개요 스모크 README\n+\n+Collab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n+\n+## 빠른 실행\n+\n+저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n+\n+```bash\n+npm install\n+npm run dev:web\n+npm run dev:backend\n+```\n+\n+개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n+\n+```bash\n+npm run dev:chat\n+npm run dev:workspace\n+npm run dev:team\n+npm run dev:report\n+npm run dev:tracker\n+npm run dev:plugin-settings\n+```\n+\n+## 주요 화면\n+\n+### 1. 대시보드\n+\n+대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n+\n+핵심 영역은 다음과 같습니다.\n+\n+- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n+- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n+- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n+- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n+- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n+- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n+\n+대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n+\n+### 2. 실시간 협업 회의실\n+\n+협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n+\n+준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n+- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n+- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n+- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n+- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n+- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n+- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n+\n+### 3. 에이전트 실행과 승인 화면\n+\n+Subagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n+\n+핵심 영역은 다음과 같습니다.\n+\n+- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n+- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n+- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n+- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n+- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n+\n+### 4. 공유 및 피드백\n+\n+공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n+- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n+- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n+- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n+\n+### 5. 작업 이력\n+\n+작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n+- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n+- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n+\n+## 채팅 기반 문서 작성 흐름\n+\n+Collab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n+\n+### 1. 사용자가 문서 작성 의도를 입력한다\n+\n+사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n+\n+예시 요청은 다음과 같습니다.\n+\n+```text\n+회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n+```\n+\n+또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n+\n+```text\n+@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n+```\n+\n+### 2. 오케스트레이터가 컨텍스트를 수집한다\n+\n+Chat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n+\n+### 3. 실행 라우팅이 결정된다\n+\n+요청 의도에 따라 실행 경로가 나뉩니다.\n+\n+- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n+- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n+- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n+- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n+- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n+\n+### 4. 하위 에이전트가 문서 생성 계획을 만든다\n+\n+문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n+\n+이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n+\n+```text\n+summary: 어떤 문서를 왜 만드는지 설명\n+files: 생성 또는 수정할 파일 목록\n+verification: 사용자가 확인할 수 있는 검증 절차\n+```\n+\n+중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n+\n+### 5. 사용자가 승인한다\n+\n+파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n+\n+승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n+\n+### 6. 파일이 워크스페이스에 반영된다\n+\n+승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n+\n+```text\n+docs/collab-overview-smoke.md\n+```\n+\n+### 7. 결과와 근거가 추적된다\n+\n+실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n+\n+## 스모크 체크리스트\n+\n+Collab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n+\n+1. 웹 앱을 실행하고 대시보드에 진입합니다.\n+2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n+3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n+4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n+5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n+6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n+7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n+8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n+9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n+10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n+\n+## 관련 코드 위치\n+\n+- 웹 대시보드: apps/web/react/src/pages/dashboard\n+- 협업 회의실: apps/web/react/src/pages/collaborate\n+- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n+- 공유 및 피드백: apps/web/react/src/pages/share\n+- 작업 이력: apps/web/react/src/pages/history\n+- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n+- Chat Gateway: apps/services/chat-gateway\n+- Conversation 도메인: features/conversation\n+- Workspace 모델: features/workspace-model\n+- Workspace 계약: services/workspace-contracts\n+\n+## 성공 기준\n+\n+이 문서의 스모크 기준은 다음과 같습니다.\n+\n+- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n+- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n+- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n+- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다.\n+"
+                }
+              ],
+              "detail": {
+                "route": "workspace_edit_plan",
+                "manifestSnapshotId": "manifest-mqxg7f1u-otog7",
+                "handoffPackageIds": [],
+                "contextRefCount": 0,
+                "toolPolicy": {
+                  "executionProfile": "guided",
+                  "webSearch": "allowed",
+                  "browserFetch": "allowed",
+                  "fileRead": "workspaceOnly",
+                  "shellCommand": "disabled",
+                  "workspaceEdit": "proposalOnly",
+                  "providerNativeTools": "disabled",
+                  "approvedRoots": [
+                    "/Users/judangs/project/personal/Collab"
+                  ]
+                },
+                "requiredApprovals": [
+                  "workspace.edit",
+                  "workspace.edit"
+                ],
+                "decisions": [
+                  {
+                    "kind": "context",
+                    "name": "연결된 워크스페이스 루트",
+                    "status": "selected",
+                    "source": "workspace_root",
+                    "reason": "/Users/judangs/project/personal/Collab"
+                  },
+                  {
+                    "kind": "context",
+                    "name": "Backend Agent 지침",
+                    "status": "selected",
+                    "source": "agent_instruction"
+                  },
+                  {
+                    "kind": "runtime_policy_hook",
+                    "name": "validateWorkspaceRoot",
+                    "status": "selected",
+                    "source": "runtime-builtin",
+                    "reason": "runtime guardrail hook"
+                  },
+                  {
+                    "kind": "runtime_policy_hook",
+                    "name": "validateToolInput",
+                    "status": "selected",
+                    "source": "runtime-builtin",
+                    "reason": "runtime guardrail hook"
+                  },
+                  {
+                    "kind": "runtime_policy_hook",
+                    "name": "validateToolResult",
+                    "status": "selected",
+                    "source": "runtime-builtin",
+                    "reason": "runtime guardrail hook"
+                  },
+                  {
+                    "kind": "runtime_policy_hook",
+                    "name": "validateWorkspaceEditApproval",
+                    "status": "selected",
+                    "source": "runtime-builtin",
+                    "reason": "runtime guardrail hook"
+                  },
+                  {
+                    "kind": "runtime_policy_hook",
+                    "name": "validateOutputContract",
+                    "status": "selected",
+                    "source": "runtime-builtin",
+                    "reason": "runtime guardrail hook"
+                  },
+                  {
+                    "kind": "tool",
+                    "name": "workspace.edit",
+                    "status": "requires_approval",
+                    "source": "tool_policy",
+                    "reason": "파일 쓰기 전 사용자 승인이 필요합니다."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "eventSummary": {
+        "orchestrator_run_started": 1,
+        "run_trace_event": 15,
+        "orchestrator_run_updated": 3,
+        "chat_reply_started": 1,
+        "sub_agent_run_started": 1,
+        "runtime_manifest_snapshot": 1,
+        "sub_agent_run_updated": 5,
+        "chat_trace_event": 2,
+        "chat_reasoning_delta": 2,
+        "negotiation_session_started": 1,
+        "approval_requested": 1
+      }
+    },
+    "approvalResolution": {
+      "status": "completed",
+      "requestRef": {
+        "id": "mcp-req-mqxga0of-6mmt",
+        "label": "MCP prompt",
+        "excerpt": "resolve approval approval-mqxga0kk-88p2j"
+      },
+      "finalContent": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n작성/수정한 파일:\n- docs/collab-overview-smoke.md\n\n확인 방법:\n- docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.\n- 신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다.",
+      "approvals": [],
+      "negotiations": [],
+      "events": [
+        {
+          "kind": "sub_agent_run_updated",
+          "payload": {
+            "run": {
+              "id": "sub-mqxg7f1l-l8wus",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "label": "Backend Agent",
+              "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+              "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "running",
+              "contextRefs": [],
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "flowId": "orchestrator-dynamic",
+              "createdAt": 1782630554601,
+              "startedAt": 1782630554601,
+              "reasoningStream": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다.\n계획: docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n대상 파일: 신규 docs/collab-overview-smoke.md",
+              "output": {
+                "kind": "structured",
+                "summary": "사용자 승인을 받아 보존된 작업 컨텍스트로 재개합니다.",
+                "data": {
+                  "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                  "files": [
+                    {
+                      "path": "docs/collab-overview-smoke.md",
+                      "action": "create",
+                      "content": "# Collab 개요 스모크 README\n\nCollab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n\n## 빠른 실행\n\n저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n\n```bash\nnpm install\nnpm run dev:web\nnpm run dev:backend\n```\n\n개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n\n```bash\nnpm run dev:chat\nnpm run dev:workspace\nnpm run dev:team\nnpm run dev:report\nnpm run dev:tracker\nnpm run dev:plugin-settings\n```\n\n## 주요 화면\n\n### 1. 대시보드\n\n대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n\n핵심 영역은 다음과 같습니다.\n\n- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n\n대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n\n### 2. 실시간 협업 회의실\n\n협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n\n준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n\n### 3. 에이전트 실행과 승인 화면\n\nSubagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n\n핵심 영역은 다음과 같습니다.\n\n- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n\n### 4. 공유 및 피드백\n\n공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n\n### 5. 작업 이력\n\n작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n\n주요 영역은 다음과 같습니다.\n\n- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n\n## 채팅 기반 문서 작성 흐름\n\nCollab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n\n### 1. 사용자가 문서 작성 의도를 입력한다\n\n사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n\n예시 요청은 다음과 같습니다.\n\n```text\n회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n```\n\n또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n\n```text\n@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n```\n\n### 2. 오케스트레이터가 컨텍스트를 수집한다\n\nChat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n\n### 3. 실행 라우팅이 결정된다\n\n요청 의도에 따라 실행 경로가 나뉩니다.\n\n- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n\n### 4. 하위 에이전트가 문서 생성 계획을 만든다\n\n문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n\n이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n\n```text\nsummary: 어떤 문서를 왜 만드는지 설명\nfiles: 생성 또는 수정할 파일 목록\nverification: 사용자가 확인할 수 있는 검증 절차\n```\n\n중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n\n### 5. 사용자가 승인한다\n\n파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n\n승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n\n### 6. 파일이 워크스페이스에 반영된다\n\n승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n\n```text\ndocs/collab-overview-smoke.md\n```\n\n### 7. 결과와 근거가 추적된다\n\n실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n\n## 스모크 체크리스트\n\nCollab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n\n1. 웹 앱을 실행하고 대시보드에 진입합니다.\n2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n\n## 관련 코드 위치\n\n- 웹 대시보드: apps/web/react/src/pages/dashboard\n- 협업 회의실: apps/web/react/src/pages/collaborate\n- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n- 공유 및 피드백: apps/web/react/src/pages/share\n- 작업 이력: apps/web/react/src/pages/history\n- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n- Chat Gateway: apps/services/chat-gateway\n- Conversation 도메인: features/conversation\n- Workspace 모델: features/workspace-model\n- Workspace 계약: services/workspace-contracts\n\n## 성공 기준\n\n이 문서의 스모크 기준은 다음과 같습니다.\n\n- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다.\n"
+                    }
+                  ],
+                  "verification": [
+                    "docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.",
+                    "신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다."
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "file_edit",
+              "status": "running",
+              "summary": "사용자 승인을 받아 워크스페이스 파일 작성을 시작합니다.",
+              "id": "trace-mqxga0ri-50tgq",
+              "ts": 1782630676062
+            }
+          }
+        },
+        {
+          "kind": "chat_trace_event",
+          "payload": {
+            "event": {
+              "type": "workspace_file_edit",
+              "action": "create",
+              "path": "docs/collab-overview-smoke.md",
+              "status": "success",
+              "summary": "파일을 워크스페이스에 기록했습니다."
+            },
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "file_edit",
+              "status": "success",
+              "summary": "docs/collab-overview-smoke.md",
+              "id": "trace-mqxga0rm-6ty1j",
+              "ts": 1782630676066
+            }
+          }
+        },
+        {
+          "kind": "chat_trace_event",
+          "payload": {
+            "event": {
+              "type": "file",
+              "action": "edited",
+              "count": 1,
+              "paths": [
+                "docs/collab-overview-smoke.md"
+              ]
+            },
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "chat_trace_event",
+          "payload": {
+            "event": {
+              "type": "git_diff",
+              "status": "success",
+              "summary": "1 files · +0 -0",
+              "files": [
+                {
+                  "path": "docs/collab-overview-smoke.md",
+                  "status": "??",
+                  "patch": "diff --git a/docs/collab-overview-smoke.md b/docs/collab-overview-smoke.md\nnew file mode 100644\nindex 0000000..fb57d29\n--- /dev/null\n+++ b/docs/collab-overview-smoke.md\n@@ -0,0 +1,193 @@\n+# Collab 개요 스모크 README\n+\n+Collab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n+\n+## 빠른 실행\n+\n+저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n+\n+```bash\n+npm install\n+npm run dev:web\n+npm run dev:backend\n+```\n+\n+개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n+\n+```bash\n+npm run dev:chat\n+npm run dev:workspace\n+npm run dev:team\n+npm run dev:report\n+npm run dev:tracker\n+npm run dev:plugin-settings\n+```\n+\n+## 주요 화면\n+\n+### 1. 대시보드\n+\n+대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n+\n+핵심 영역은 다음과 같습니다.\n+\n+- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n+- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n+- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n+- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n+- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n+- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n+\n+대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n+\n+### 2. 실시간 협업 회의실\n+\n+협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n+\n+준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n+- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n+- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n+- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n+- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n+- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n+- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n+\n+### 3. 에이전트 실행과 승인 화면\n+\n+Subagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n+\n+핵심 영역은 다음과 같습니다.\n+\n+- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n+- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n+- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n+- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n+- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n+\n+### 4. 공유 및 피드백\n+\n+공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n+- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n+- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n+- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n+\n+### 5. 작업 이력\n+\n+작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n+- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n+- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n+\n+## 채팅 기반 문서 작성 흐름\n+\n+Collab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n+\n+### 1. 사용자가 문서 작성 의도를 입력한다\n+\n+사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n+\n+예시 요청은 다음과 같습니다.\n+\n+```text\n+회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n+```\n+\n+또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n+\n+```text\n+@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n+```\n+\n+### 2. 오케스트레이터가 컨텍스트를 수집한다\n+\n+Chat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n+\n+### 3. 실행 라우팅이 결정된다\n+\n+요청 의도에 따라 실행 경로가 나뉩니다.\n+\n+- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n+- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n+- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n+- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n+- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n+\n+### 4. 하위 에이전트가 문서 생성 계획을 만든다\n+\n+문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n+\n+이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n+\n+```text\n+summary: 어떤 문서를 왜 만드는지 설명\n+files: 생성 또는 수정할 파일 목록\n+verification: 사용자가 확인할 수 있는 검증 절차\n+```\n+\n+중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n+\n+### 5. 사용자가 승인한다\n+\n+파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n+\n+승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n+\n+### 6. 파일이 워크스페이스에 반영된다\n+\n+승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n+\n+```text\n+docs/collab-overview-smoke.md\n+```\n+\n+### 7. 결과와 근거가 추적된다\n+\n+실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n+\n+## 스모크 체크리스트\n+\n+Collab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n+\n+1. 웹 앱을 실행하고 대시보드에 진입합니다.\n+2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n+3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n+4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n+5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n+6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n+7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n+8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n+9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n+10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n+\n+## 관련 코드 위치\n+\n+- 웹 대시보드: apps/web/react/src/pages/dashboard\n+- 협업 회의실: apps/web/react/src/pages/collaborate\n+- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n+- 공유 및 피드백: apps/web/react/src/pages/share\n+- 작업 이력: apps/web/react/src/pages/history\n+- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n+- Chat Gateway: apps/services/chat-gateway\n+- Conversation 도메인: features/conversation\n+- Workspace 모델: features/workspace-model\n+- Workspace 계약: services/workspace-contracts\n+\n+## 성공 기준\n+\n+이 문서의 스모크 기준은 다음과 같습니다.\n+\n+- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n+- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n+- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n+- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다."
+                }
+              ]
+            },
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "verification",
+              "status": "success",
+              "summary": "git diff: 1 files · +0 -0",
+              "detail": [
+                {
+                  "path": "docs/collab-overview-smoke.md",
+                  "status": "??",
+                  "patch": "diff --git a/docs/collab-overview-smoke.md b/docs/collab-overview-smoke.md\nnew file mode 100644\nindex 0000000..fb57d29\n--- /dev/null\n+++ b/docs/collab-overview-smoke.md\n@@ -0,0 +1,193 @@\n+# Collab 개요 스모크 README\n+\n+Collab은 문서 기반 작업 공간에서 미션을 만들고, 채팅으로 AI 에이전트 실행을 요청하며, 결과 문서와 실행 근거를 추적하는 협업 애플리케이션입니다. 이 문서는 주요 화면을 빠르게 훑고, 채팅 기반 문서 작성 흐름이 어디서 시작해 어떤 승인 단계를 거쳐 파일로 반영되는지 확인하기 위한 스모크 가이드입니다.\n+\n+## 빠른 실행\n+\n+저장소 루트에서 의존성을 설치하고 웹과 백엔드 서비스를 실행합니다.\n+\n+```bash\n+npm install\n+npm run dev:web\n+npm run dev:backend\n+```\n+\n+개별 서비스만 확인할 때는 다음 명령을 사용할 수 있습니다.\n+\n+```bash\n+npm run dev:chat\n+npm run dev:workspace\n+npm run dev:team\n+npm run dev:report\n+npm run dev:tracker\n+npm run dev:plugin-settings\n+```\n+\n+## 주요 화면\n+\n+### 1. 대시보드\n+\n+대시보드는 Collab 작업의 시작점입니다. 팀 계획 문서와 문서 뷰어를 확인하고, 문서에서 추출된 Mission을 보드 형태로 정리합니다.\n+\n+핵심 영역은 다음과 같습니다.\n+\n+- 문서 보드: 팀 또는 프로젝트에 연결된 문서를 탐색합니다.\n+- 문서 뷰어: 선택한 문서의 내용을 읽고 작업 맥락을 확인합니다.\n+- Mission Pool: 문서에서 추출되었지만 아직 담당자가 확정되지 않은 미션 후보를 표시합니다.\n+- 내 작업: 현재 사용자에게 할당된 활성 미션을 보여줍니다.\n+- 다른 작업: 다른 팀원이나 팀에 할당된 미션을 추적합니다.\n+- 워크로드와 마감: 담당자별 작업량과 데드라인 신호를 확인합니다.\n+\n+대시보드 상단의 문서 작성 버튼은 새 문서를 작성하거나 기존 작업 문서를 보강하는 진입점입니다. 문서 저장소 열기 버튼은 현재 설정된 Notion 또는 Obsidian 같은 외부 저장소로 이동하는 역할을 합니다.\n+\n+### 2. 실시간 협업 회의실\n+\n+협업 화면은 회의 준비와 라이브 회의를 나누어 다룹니다.\n+\n+준비 단계에서는 회의실 목록, 새 회의실 생성, 자료 준비, Host Dashboard를 확인합니다. 라이브 단계에서는 문서 정렬, 작업 분배, 진행 검토 순서로 회의를 진행합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Shared Document: 회의 참여자가 함께 보는 활성 문서입니다.\n+- Meeting Chat: 실시간 토론과 미션 생성 대화가 이어지는 영역입니다.\n+- Mission Pool: 회의 중 추출된 미션 후보를 모읍니다.\n+- Team Mission Kanban: 팀별 미션 할당과 우선순위를 조정합니다.\n+- Progress Review: 회의 결정 사항과 작업 진행 상태를 보고서 형태로 검토합니다.\n+- Meeting Documents: 회의 자료 업로드, 분류, 공유 상태를 확인합니다.\n+- Communication Bridge: 팀별 용어 차이, 개념 공백, 번역 차이를 정렬하는 보조 패널입니다.\n+\n+### 3. 에이전트 실행과 승인 화면\n+\n+Subagent 화면은 오케스트레이터와 하위 에이전트 실행 상태를 확인하는 런타임 모니터입니다. 채팅 요청이 파일 생성이나 수정으로 이어질 때, 이 화면에서 실행 흐름과 승인 대기 항목을 확인할 수 있습니다.\n+\n+핵심 영역은 다음과 같습니다.\n+\n+- Agent Scope Monitor: 오케스트레이터와 하위 에이전트의 실행 상태를 봅니다.\n+- Mission Harness Inspection: 미션, 실행 그래프, 라우팅 결과를 점검합니다.\n+- 승인 대기 큐: 파일 쓰기와 도구 권한 요청을 수락하거나 거절합니다.\n+- Runtime Trace: 모델 시작, 도구 호출, 파일 편집 계획, 오류 같은 실행 이벤트를 시간순으로 봅니다.\n+- Negotiation Queue: 권한, 컨텍스트, 범위 조정이 필요한 요청을 협상 흐름으로 표시합니다.\n+\n+### 4. 공유 및 피드백\n+\n+공유 화면은 보고서 리뷰 중심 화면입니다. Mission 목표와 보고서 본문, 코멘트 스레드를 함께 보면서 최종 산출물을 검토합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Goal Rail: Mission 목표와 검토 상태를 탐색합니다.\n+- Report Canvas: 보고서 본문을 코멘트 모드 또는 편집 모드로 확인합니다.\n+- Comment Threads: 본문 앵커와 연결된 검토 대화를 확인합니다.\n+- 변경 이력과 최종 제출: 리뷰 이후 산출물을 확정하는 액션입니다.\n+\n+### 5. 작업 이력\n+\n+작업 이력 화면은 DOCS에서 Mission, Goal, Workflow, 산출물까지 이어지는 추적 레이아웃입니다. 검색어로 문서와 미션을 찾고, 선택한 항목의 Trace Evidence를 확인합니다.\n+\n+주요 영역은 다음과 같습니다.\n+\n+- Search Results: 문서, 미션, 워크플로우 검색 결과를 표시합니다.\n+- Trace Hierarchy: DOCS → Mission → Goal → Workflow 관계를 계층으로 보여줍니다.\n+- Document Reader: 선택한 문서와 인라인 근거를 함께 보여줍니다.\n+\n+## 채팅 기반 문서 작성 흐름\n+\n+Collab의 채팅 기반 문서 작성은 사용자가 요청을 입력하면 오케스트레이터가 맥락을 조립하고, 필요한 경우 하위 에이전트가 파일 생성 또는 수정을 계획한 뒤, 사용자의 승인 후 워크스페이스에 반영하는 방식으로 동작합니다.\n+\n+### 1. 사용자가 문서 작성 의도를 입력한다\n+\n+사용자는 대시보드의 문서 작성 진입점이나 채팅 패널에서 자연어로 문서 작성을 요청합니다.\n+\n+예시 요청은 다음과 같습니다.\n+\n+```text\n+회의에서 나온 결정을 바탕으로 docs/product-decision.md 초안을 작성해줘.\n+```\n+\n+또는 기존 문서와 미션을 명시적으로 연결할 수 있습니다.\n+\n+```text\n+@docs/meeting-note.md 내용을 요약해서 실행 가능한 Mission 목록과 보고서 초안을 만들어줘.\n+```\n+\n+### 2. 오케스트레이터가 컨텍스트를 수집한다\n+\n+Chat Gateway는 현재 워크스페이스 경로, 사용자 입력, 첨부 파일, 선택된 문서, 이전 실행 결과, 미션 문서 참조를 모아 실행 입력을 구성합니다. 요청이 애매하면 바로 파일을 쓰지 않고 필요한 파일, 폴더, 미션 문서, 이전 실행 결과를 추가해 달라고 응답할 수 있습니다.\n+\n+### 3. 실행 라우팅이 결정된다\n+\n+요청 의도에 따라 실행 경로가 나뉩니다.\n+\n+- 단순 질의: 현재 상태나 문서 내용을 설명합니다.\n+- 읽기 전용 분석: 문서를 요약하거나 미션 후보를 제안합니다.\n+- 계획 요청: 실제 파일을 쓰기 전에 생성 또는 수정 계획만 반환합니다.\n+- 승인 후 쓰기: 파일 생성 또는 수정 계획을 만들고 사용자 승인을 기다립니다.\n+- 즉시 쓰기: 사용자가 명시적으로 쓰기 권한을 준 경우 승인된 범위 안에서 반영합니다.\n+\n+### 4. 하위 에이전트가 문서 생성 계획을 만든다\n+\n+문서 작성이나 파일 수정이 필요한 경우 하위 에이전트는 워크스페이스 편집 계획을 만듭니다. 계획에는 요약, 대상 파일 경로, 생성 또는 수정 여부, 전체 파일 내용이 포함됩니다.\n+\n+이 단계의 산출물은 다음과 같은 형태를 갖습니다.\n+\n+```text\n+summary: 어떤 문서를 왜 만드는지 설명\n+files: 생성 또는 수정할 파일 목록\n+verification: 사용자가 확인할 수 있는 검증 절차\n+```\n+\n+중요한 점은 README나 예제 코드처럼 사용자가 바로 읽거나 실행해야 하는 파일은 전체 content를 포함해야 한다는 것입니다.\n+\n+### 5. 사용자가 승인한다\n+\n+파일 쓰기, 도구 권한, 실행 범위가 필요한 요청은 승인 대기 상태로 전환됩니다. Subagent 화면의 승인 대기 큐에서 대상 파일과 변경 요약을 확인한 뒤 승인하거나 거절할 수 있습니다.\n+\n+승인 전에는 워크스페이스 파일이 바뀌지 않습니다. 거절하면 해당 실행은 중단되거나 재협상 흐름으로 이동합니다.\n+\n+### 6. 파일이 워크스페이스에 반영된다\n+\n+승인되면 계획에 포함된 파일 생성 또는 수정이 실제 워크스페이스에 적용됩니다. 예를 들어 이 스모크 요청은 다음 파일을 생성하는 흐름입니다.\n+\n+```text\n+docs/collab-overview-smoke.md\n+```\n+\n+### 7. 결과와 근거가 추적된다\n+\n+실행 결과는 채팅 응답, 런타임 trace, 작업 이력, 보고서 또는 provenance 흐름으로 이어집니다. 사용자는 어떤 문서에서 미션이 나왔는지, 어떤 에이전트 실행이 산출물을 만들었는지, 승인된 파일 변경이 무엇인지 추적할 수 있습니다.\n+\n+## 스모크 체크리스트\n+\n+Collab 문서 작성 흐름을 수동으로 점검할 때 다음 순서로 확인합니다.\n+\n+1. 웹 앱을 실행하고 대시보드에 진입합니다.\n+2. 문서 보드와 문서 뷰어가 표시되는지 확인합니다.\n+3. 문서 작성 버튼 또는 채팅 입력에서 새 문서 생성을 요청합니다.\n+4. 요청에 대상 경로와 문서 목적이 포함되어 있는지 확인합니다.\n+5. Subagent 화면에서 오케스트레이터와 하위 에이전트 실행 상태를 확인합니다.\n+6. 파일 쓰기 요청이 승인 대기 큐에 표시되는지 확인합니다.\n+7. 대상 파일 경로, action, content 요약을 검토하고 승인합니다.\n+8. 생성된 문서가 워크스페이스의 docs 디렉터리에 반영되었는지 확인합니다.\n+9. 작업 이력 화면에서 DOCS → Mission → Goal → Workflow 추적 관계를 확인합니다.\n+10. 공유 및 피드백 화면에서 산출물 리뷰 흐름이 이어지는지 확인합니다.\n+\n+## 관련 코드 위치\n+\n+- 웹 대시보드: apps/web/react/src/pages/dashboard\n+- 협업 회의실: apps/web/react/src/pages/collaborate\n+- 에이전트 실행 화면: apps/web/react/src/pages/subagent\n+- 공유 및 피드백: apps/web/react/src/pages/share\n+- 작업 이력: apps/web/react/src/pages/history\n+- 채팅 클라이언트: apps/web/react/src/lib/chat-client\n+- Chat Gateway: apps/services/chat-gateway\n+- Conversation 도메인: features/conversation\n+- Workspace 모델: features/workspace-model\n+- Workspace 계약: services/workspace-contracts\n+\n+## 성공 기준\n+\n+이 문서의 스모크 기준은 다음과 같습니다.\n+\n+- 사용자가 주요 화면의 목적을 README만 보고 이해할 수 있습니다.\n+- 문서 작성 요청이 채팅 입력에서 시작해 에이전트 실행, 승인, 파일 반영으로 이어지는 흐름을 설명합니다.\n+- 대시보드, 협업 회의실, Subagent, 공유 및 피드백, 작업 이력 화면의 역할이 구분됩니다.\n+- 새 문서를 만들 때 필요한 대상 경로, 승인 단계, 검증 절차가 명확합니다."
+                }
+              ],
+              "id": "trace-mqxga0tr-yojdl",
+              "ts": 1782630676143
+            }
+          }
+        },
+        {
+          "kind": "chat_reply_delta",
+          "payload": {
+            "delta": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n작성/수정한 파일:\n- docs/collab-overview-smoke.md\n\n확인 방법:\n- docs/README.md와 apps/web/react/",
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "chat_reply_delta",
+          "payload": {
+            "delta": "src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.\n- 신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다.",
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            }
+          }
+        },
+        {
+          "kind": "sub_agent_run_updated",
+          "payload": {
+            "run": {
+              "id": "sub-mqxg7f1l-l8wus",
+              "orchestratorRunId": "orch-mqxg7f0u-5p8v4",
+              "label": "Backend Agent",
+              "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+              "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "completed",
+              "contextRefs": [],
+              "providerId": "codex",
+              "model": "gpt-5.5",
+              "flowId": "orchestrator-dynamic",
+              "createdAt": 1782630554601,
+              "startedAt": 1782630554601,
+              "reasoningStream": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다.\n계획: docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n대상 파일: 신규 docs/collab-overview-smoke.md",
+              "output": {
+                "kind": "workspace_edit",
+                "summary": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.",
+                "content": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n작성/수정한 파일:\n- docs/collab-overview-smoke.md\n\n확인 방법:\n- docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.\n- 신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다.",
+                "data": {
+                  "files": [
+                    "docs/collab-overview-smoke.md"
+                  ],
+                  "verification": [
+                    "docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.",
+                    "신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다."
+                  ]
+                }
+              },
+              "completedAt": 1782630676146
+            }
+          }
+        },
+        {
+          "kind": "run_trace_event",
+          "payload": {
+            "event": {
+              "runId": "sub-mqxg7f1l-l8wus",
+              "runKind": "sub_agent",
+              "type": "output_created",
+              "status": "success",
+              "summary": "워크스페이스 파일 작성 작업을 완료했습니다.",
+              "detail": {
+                "files": [
+                  "docs/collab-overview-smoke.md"
+                ]
+              },
+              "id": "trace-mqxga0tx-ng1ef",
+              "ts": 1782630676149
+            }
+          }
+        },
+        {
+          "kind": "orchestrator_run_updated",
+          "payload": {
+            "run": {
+              "id": "orch-mqxg7f0u-5p8v4",
+              "requestRefId": "mcp-req-mqxg6z65-e15x",
+              "userInstruction": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README로 작성해서 해당 파일에 저장해줘.",
+              "status": "completed",
+              "contextRefs": [],
+              "subAgentRunIds": [
+                "sub-mqxg7f1l-l8wus"
+              ],
+              "createdAt": 1782630554574,
+              "startedAt": 1782630554574,
+              "boundFlowIds": [
+                "orchestrator-dynamic"
+              ],
+              "completedAt": 1782630676151,
+              "finalAnswer": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n작성/수정한 파일:\n- docs/collab-overview-smoke.md\n\n확인 방법:\n- docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.\n- 신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다."
+            }
+          }
+        },
+        {
+          "kind": "chat_reply",
+          "payload": {
+            "content": "docs/collab-overview-smoke.md 신규 생성 계획입니다. Collab 주요 화면과 채팅 기반 문서 작성 흐름을 한국어 README 형식으로 정리합니다.\n작성/수정한 파일:\n- docs/collab-overview-smoke.md\n\n확인 방법:\n- docs/README.md와 apps/web/react/src/pages 하위 주요 화면 구현을 참고해 화면 이름과 역할을 정리했습니다.\n- 신규 파일 생성 계획만 반환하므로 실제 테스트 명령은 실행하지 않았습니다.",
+            "requestRef": {
+              "id": "mcp-req-mqxg6z65-e15x",
+              "label": "MCP prompt",
+              "excerpt": "docs/collab-overview-smoke.md 파일을 새로 생성하고, Collab 애플리케이션의 주요 화면과 채팅 기반 문서 작성 흐름을…"
+            },
+            "completedAt": 1782630676154
+          }
+        }
+      ],
+      "eventSummary": {
+        "sub_agent_run_updated": 2,
+        "run_trace_event": 4,
+        "chat_trace_event": 3,
+        "chat_reply_delta": 2,
+        "orchestrator_run_updated": 1,
+        "chat_reply": 1
+      }
+    }
+  },
+  "nextActions": [
+    "chat.prompt",
+    "dashboard.getOverview"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "description": "LightRAG quality probes for Collab routing, coordination, and tool-call expectations.",
+  "defaults": {
+    "mode": "mix",
+    "contextOnly": true
+  },
+  "queries": [
+    {
+      "id": "subagent-permission",
+      "priority": "P0",
+      "query": "subagent 권한 승인과 거절은 어떤 coordination surface와 permission gate로 라우팅돼?",
+      "expectedTerms": [
+        "Subagent Permission Accept Or Reject",
+        "Permission Gate",
+        "Coordination Surface"
+      ],
+      "planRefs": [
+        "resources/plan/conversation/subagent-coordination-control-plane.md"
+      ]
+    },
+    {
+      "id": "design-gallery",
+      "priority": "P0",
+      "query": "프론트엔드 디자인 시안 3개를 이미지 형태로 제공해야 할 때 어떤 control surface와 artifact expectation이 필요해?",
+      "expectedTerms": [
+        "Design Alternative Gallery",
+        "Image",
+        "Workspace Edit Plan"
+      ],
+      "planRefs": [
+        "resources/plan/conversation/subagent-coordination-control-plane.md",
+        "resources/plan/conversation/lightrag-routing-harness-plan.md"
+      ]
+    },
+    {
+      "id": "clarification-template",
+      "priority": "P1",
+      "query": "계획 수립에 필요한 정보가 부족하면 사용자에게 어떤 템플릿으로 질문해야 해?",
+      "expectedTerms": [
+        "Scenario Planning Info Request",
+        "Clarification Request",
+        "Template Prompt"
+      ],
+      "planRefs": [
+        "resources/plan/conversation/agent-workflow-routing-plan.md"
+      ]
+    }
+  ]
+}

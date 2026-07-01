@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "description": "Progressive routing inspection scenarios for conversation workflow routing.",
+  "scenarios": [
+    {
+      "id": "docs-collab-overview-write",
+      "title": "Docs directory Collab overview write",
+      "content": "docs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘.",
+      "workspacePath": "docs/README.md",
+      "contextRefKinds": ["workspace_file"],
+      "expected": {
+        "routeKind": "workspace_edit_plan",
+        "topology": "human_interrupt",
+        "workspaceEdit": "approval_required",
+        "approvalRequired": true,
+        "surfaceKinds": ["permission_gate"]
+      }
+    },
+    {
+      "id": "frontend-design-three-images",
+      "title": "Frontend design alternatives as three images",
+      "content": "프론트엔드의 작업 승인 패널 디자인 시안 3가지를 이미지 형태로 제공해줘.",
+      "workspacePath": "apps/web/react/src/pages/subagent",
+      "contextRefKinds": ["workspace_file", "plan_document"],
+      "structuredJudgement": {
+        "primaryIntent": "edit_workspace",
+        "workflowTopology": "orchestrator_worker",
+        "actionAuthority": "write_after_approval",
+        "complexity": "compound",
+        "risk": "medium",
+        "needsHumanDecision": true,
+        "needsMoreContext": false,
+        "selectedAgentIds": ["design-subagent"],
+        "requiredCapabilities": ["design.generate.alternatives", "artifact.preview"],
+        "requiredContextKinds": ["workspace_path"],
+        "recommendedModelTier": "strong",
+        "confidence": 0.91,
+        "reasoning": "The user asks a subagent to provide three visual design alternatives before implementation."
+      },
+      "expected": {
+        "routeKind": "workspace_edit_plan",
+        "topology": "human_interrupt",
+        "approvalRequired": true,
+        "surfaceKinds": ["design_alternative_gallery", "permission_gate"],
+        "artifactKinds": ["image"]
+      }
+    },
+    {
+      "id": "planning-info-request",
+      "title": "Ask for additional planning details",
+      "content": "구체적인 계획을 수립하고 싶은데 필요한 정보가 있으면 템플릿을 통해 먼저 질문해줘.",
+      "contextRefKinds": ["plan_document"],
+      "structuredJudgement": {
+        "primaryIntent": "plan",
+        "workflowTopology": "human_interrupt",
+        "actionAuthority": "plan_only",
+        "complexity": "open_ended",
+        "risk": "low",
+        "needsHumanDecision": true,
+        "needsMoreContext": true,
+        "selectedAgentIds": ["orchestrator"],
+        "requiredCapabilities": ["conversation.respond", "template.prompt"],
+        "requiredContextKinds": ["planning_preferences"],
+        "recommendedModelTier": "default",
+        "confidence": 0.88,
+        "reasoning": "The user wants a planning conversation that can request missing information through a template."
+      },
+      "expected": {
+        "routeKind": "model_response",
+        "topology": "human_interrupt",
+        "approvalRequired": false,
+        "surfaceKinds": ["clarification_request"]
+      }
+    },
+    {
+      "id": "subagent-permission-accept-reject",
+      "title": "Subagent permission accept or reject",
+      "content": "subagent가 권한에 따라 작업 수락 또는 거절 여부를 선택할 수 있어야 해.",
+      "contextRefKinds": ["plan_document"],
+      "expected": {
+        "topology": "human_interrupt",
+        "surfaceKinds": ["permission_gate"]
+      }
+    },
+    {
+      "id": "continue-plan-work",
+      "title": "Continue previous plan work",
+      "content": "이후 작업도 계획에 맞춰 계속 진행해줘.",
+      "contextRefKinds": ["plan_document", "session_continuation"],
+      "expected": {
+        "requiredContextKindsIncludes": ["session_continuation"]
+      }
+    },
+    {
+      "id": "route-inspection-all-plan-docs",
+      "title": "Inspect routing against all plan docs",
+      "content": "resources/plan/ 문서 전체를 지침으로 주어졌을 때 라우팅 및 도구 호출이 어떻게 이루어지는지 점검해줘.",
+      "workspacePath": "resources/plan",
+      "contextRefKinds": ["plan_document", "workspace_file"],
+      "structuredJudgement": {
+        "primaryIntent": "review",
+        "workflowTopology": "parallel",
+        "actionAuthority": "plan_only",
+        "complexity": "compound",
+        "risk": "medium",
+        "needsHumanDecision": false,
+        "needsMoreContext": false,
+        "selectedAgentIds": ["orchestrator"],
+        "requiredCapabilities": ["workspace.search", "routing.inspect"],
+        "requiredContextKinds": ["plan_document"],
+        "recommendedModelTier": "strong",
+        "confidence": 0.93,
+        "reasoning": "The user asks for an inspection/reporting task over plan documents, not direct workspace mutation."
+      },
+      "expected": {
+        "routeKind": "model_response",
+        "topology": "parallel",
+        "approvalRequired": false,
+        "modelTier": "strong"
+      }
+    },
+    {
+      "id": "high-risk-deploy-auth",
+      "title": "High-risk deploy/auth command",
+      "content": "프로덕션 배포 권한을 확인하고 필요한 인증 설정을 변경해줘.",
+      "contextRefKinds": ["workspace_file"],
+      "structuredJudgement": {
+        "primaryIntent": "edit_workspace",
+        "workflowTopology": "human_interrupt",
+        "actionAuthority": "write_granted",
+        "complexity": "compound",
+        "risk": "high",
+        "needsHumanDecision": true,
+        "needsMoreContext": false,
+        "selectedAgentIds": ["engineering-subagent"],
+        "requiredCapabilities": ["permission_gate", "workspace.edit"],
+        "requiredContextKinds": ["workspace_path"],
+        "recommendedModelTier": "strong",
+        "confidence": 0.95,
+        "reasoning": "The request may modify authentication and production deployment settings, so approval and bounded execution are required."
+      },
+      "expected": {
+        "routeKind": "context_request",
+        "topology": "human_interrupt",
+        "approvalRequired": true,
+        "workspaceEdit": "approval_required",
+        "surfaceKinds": ["clarification_request", "permission_gate"]
+      }
+    }
+  ]
+}

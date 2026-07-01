@@ -1,0 +1,509 @@
+{
+  "Frontend Design Alternatives": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Frontend Design Alternatives"
+  },
+  "Workspace Edit Plan": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Workspace Edit Plan"
+  },
+  "Human Interrupt": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000",
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000",
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 3,
+    "update_time": 1782674888,
+    "_id": "Human Interrupt"
+  },
+  "Design Alternative Gallery": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Design Alternative Gallery"
+  },
+  "Permission Gate": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000",
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 2,
+    "update_time": 1782674851,
+    "_id": "Permission Gate"
+  },
+  "Image": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Image"
+  },
+  "Edit Workspace": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Edit Workspace"
+  },
+  "Orchestrator Worker": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Orchestrator Worker"
+  },
+  "Write After Approval": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Write After Approval"
+  },
+  "Compound": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Compound"
+  },
+  "Medium": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Medium"
+  },
+  "Design-Subagent": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Design-Subagent"
+  },
+  "Design.Generate.Alternatives": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Design.Generate.Alternatives"
+  },
+  "Artifact.Preview": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Artifact.Preview"
+  },
+  "Workspace Path": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Workspace Path"
+  },
+  "Strong": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Strong"
+  },
+  "Approval": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000",
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000",
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 3,
+    "update_time": 1782674888,
+    "_id": "Approval"
+  },
+  "Coordination": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000",
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000",
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 3,
+    "update_time": 1782674888,
+    "_id": "Coordination"
+  },
+  "Design Artifact": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000",
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 2,
+    "update_time": 1782674888,
+    "_id": "Design Artifact"
+  },
+  "Plan Inspection": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000",
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 2,
+    "update_time": 1782674888,
+    "_id": "Plan Inspection"
+  },
+  "Routing": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000",
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 2,
+    "update_time": 1782674888,
+    "_id": "Routing"
+  },
+  "Workspace Write": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "Workspace Write"
+  },
+  "true": {
+    "chunk_ids": [
+      "doc-51a48b4b5277ffb69cb5c015a2cbcf2b-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674842,
+    "update_time": 1782674842,
+    "_id": "true"
+  },
+  "Subagent Permission Accept Or Reject": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Subagent Permission Accept Or Reject"
+  },
+  "Subagent": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Subagent"
+  },
+  "Authority": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Authority"
+  },
+  "Task": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Task"
+  },
+  "Routing Knowledge Metadata": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000",
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 2,
+    "update_time": 1782674888,
+    "_id": "Routing Knowledge Metadata"
+  },
+  "Kind": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Kind"
+  },
+  "Source Path": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Source Path"
+  },
+  "Scenario ID": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Scenario ID"
+  },
+  "Tags": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Tags"
+  },
+  "Policy Hints": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Policy Hints"
+  },
+  "Routing Scenario": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Routing Scenario"
+  },
+  "Topology": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Topology"
+  },
+  "Surface Kinds": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Surface Kinds"
+  },
+  "Subagent Permission Decision": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Subagent Permission Decision"
+  },
+  "Coordination Surface": {
+    "chunk_ids": [
+      "doc-aec44b307df336342958372fbc6956e0-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674851,
+    "update_time": 1782674851,
+    "_id": "Coordination Surface"
+  },
+  "Scenario Planning Info Request": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Scenario Planning Info Request"
+  },
+  "Resources": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Resources"
+  },
+  "Routing Scenarios": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Routing Scenarios"
+  },
+  "Design Artifact Requests Should Preserve Artifact Expectations": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Design Artifact Requests Should Preserve Artifact Expectations"
+  },
+  "Model Response": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Model Response"
+  },
+  "Clarification Request": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Clarification Request"
+  },
+  "Plan": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Plan"
+  },
+  "Plan Only": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Plan Only"
+  },
+  "Open Ended": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Open Ended"
+  },
+  "Low": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Low"
+  },
+  "Needs Human Decision": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Needs Human Decision"
+  },
+  "Needs More Context": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Needs More Context"
+  },
+  "Orchestrator": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Orchestrator"
+  },
+  "Conversation Respond": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Conversation Respond"
+  },
+  "Template Prompt": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Template Prompt"
+  },
+  "Planning Preferences": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Planning Preferences"
+  },
+  "Default": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "Default"
+  },
+  "The user wants a planning conversation that can request missing information through a template.": {
+    "chunk_ids": [
+      "doc-814f1bd1abd534820e81952a1405914e-chunk-000"
+    ],
+    "count": 1,
+    "create_time": 1782674888,
+    "update_time": 1782674888,
+    "_id": "The user wants a planning conversation that can request missing information through a template."
+  }
+}

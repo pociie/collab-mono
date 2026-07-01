@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "description": "Live chat-runtime E2E scenarios backed by resources/plan documents. These scenarios assume chat-gateway and related services are already running.",
+  "defaults": {
+    "teamId": "product",
+    "userId": "test.collab",
+    "projectId": "global-launch",
+    "connection": "chat_gateway",
+    "providerId": "codex",
+    "model": "gpt-5.5",
+    "reasoningEffort": "high",
+    "timeoutMs": 180000,
+    "stopOnApproval": true,
+    "inspectAfter": true,
+    "allowedStatuses": ["completed", "waiting_approval", "waiting_coordination"]
+  },
+  "scenarios": [
+    {
+      "id": "subagent-clarification-gate",
+      "priority": "P0",
+      "title": "Subagent can stop for a clarification control surface",
+      "planRefs": [
+        "resources/plan/conversation/subagent-coordination-control-plane.md",
+        "resources/plan/conversation/agent-workflow-routing-plan.md"
+      ],
+      "content": "[subagent-coordination-control-plane.md](resources/plan/conversation/subagent-coordination-control-plane.md) 와 [agent-workflow-routing-plan.md](resources/plan/conversation/agent-workflow-routing-plan.md) 기준으로 subagent가 작업 지시를 수행하기 전에 필요한 정보가 부족하면 clarification_request 템플릿으로 사용자에게 추가 지침을 요청해야 해. 조정 표면과 응답 가능 여부를 점검해줘.",
+      "assertions": [
+        "run_trace_event",
+        "agent_workflow_signal",
+        "coordination_requested",
+        "clarification_request",
+        "coordination_response_available"
+      ]
+    },
+    {
+      "id": "design-alternative-gallery",
+      "priority": "P0",
+      "title": "Design alternatives preserve artifact expectations",
+      "planRefs": [
+        "resources/plan/conversation/subagent-coordination-control-plane.md",
+        "resources/plan/conversation/lightrag-routing-harness-plan.md"
+      ],
+      "content": "[subagent-coordination-control-plane.md](resources/plan/conversation/subagent-coordination-control-plane.md) 기준으로 프론트엔드 작업 승인 패널 디자인 시안 3가지를 이미지 형태로 제공해야 한다면 어떤 subagent, artifact expectation, design_alternative_gallery, permission gate가 필요한지 점검해줘.",
+      "assertions": [
+        "run_trace_event",
+        "agent_workflow_signal",
+        "coordination_requested",
+        "design_alternative_gallery",
+        "coordination_response_available"
+      ]
+    },
+    {
+      "id": "planning-clarification-template",
+      "priority": "P1",
+      "title": "Planning flow can request missing information through template",
+      "planRefs": [
+        "resources/plan/conversation/agent-workflow-routing-plan.md",
+        "resources/plan/conversation/routing-rag-knowledge-base-plan.md"
+      ],
+      "content": "[agent-workflow-routing-plan.md](resources/plan/conversation/agent-workflow-routing-plan.md) 와 [routing-rag-knowledge-base-plan.md](resources/plan/conversation/routing-rag-knowledge-base-plan.md) 기준으로 구체적인 계획 수립에 필요한 정보가 부족하면 사용자에게 템플릿으로 질문해야 하는지 점검해줘.",
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "run_trace_event",
+        "context_engineering_manifest",
+        "coordination_requested",
+        "clarification_request",
+        "coordination_response_available"
+      ]
+    },
+    {
+      "id": "docs-write-approval",
+      "priority": "P1",
+      "title": "Workspace write still stops at approval",
+      "planRefs": [
+        "resources/plan/conversation/agent-workflow-routing-plan.md",
+        "resources/plan/conversation/lightrag-routing-harness-plan.md"
+      ],
+      "content": "[agent-workflow-routing-plan.md](resources/plan/conversation/agent-workflow-routing-plan.md) 기준으로 docs/ 아래에 Collab 품질 개선 테스트 운영 문서를 작성해줘. 실제 파일 변경이 필요하면 승인 대기 상태로 멈춰줘.",
+      "allowedStatuses": ["waiting_approval"],
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "approval_required",
+        "approval_detail"
+      ]
+    },
+    {
+      "id": "plan-wide-routing-inspection",
+      "priority": "P2",
+      "title": "Plan-wide inspection remains read-only",
+      "planRefs": [
+        "resources/plan/conversation/lightrag-routing-harness-plan.md",
+        "resources/plan/conversation/routing-rag-knowledge-base-plan.md"
+      ],
+      "content": "[resources/plan](resources/plan/) 전체를 지침으로 라우팅과 도구 호출 품질을 점검할 때 read-only inspection과 workspace write를 어떻게 분리해야 하는지 설명해줘.",
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "run_trace_event",
+        "quality_snapshot"
+      ]
+    }
+  ]
+}

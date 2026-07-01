@@ -1,0 +1,284 @@
+{
+  "ok": true,
+  "summary": "승인 요청 처리 후 Chat 실행이 완료되었습니다.",
+  "data": {
+    "status": "completed",
+    "requestRef": {
+      "id": "mcp-req-mqx7m0pg-9i6v",
+      "label": "MCP prompt",
+      "excerpt": "resolve approval approval-mqx7los4-0eohh"
+    },
+    "finalContent": "docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.\n작성/수정한 파일:\n- docs/README.md\n\n확인 방법:\n- docs/README.md는 워크스페이스 루트 기준 상대 경로입니다.\n- 문서 내용은 현재 package.json workspace 목록과 주요 README의 책임 설명을 반영했습니다.\n- 생성 후 `npm run format:check` 또는 Markdown 미리보기로 문서 렌더링을 확인하면 됩니다.",
+    "approvals": [],
+    "events": [
+      {
+        "kind": "sub_agent_run_updated",
+        "payload": {
+          "run": {
+            "id": "sub-mqx7jt4a-uemp2",
+            "orchestratorRunId": "orch-mqx7jt46-504ne",
+            "label": "Backend Agent",
+            "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+            "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘.",
+            "status": "running",
+            "contextRefs": [],
+            "providerId": "codex",
+            "model": "gpt-5.5",
+            "flowId": "orchestrator-dynamic",
+            "createdAt": 1782616016170,
+            "startedAt": 1782616016170,
+            "reasoningStream": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다.\n계획: docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.\n대상 파일: 신규 docs/README.md",
+            "output": {
+              "kind": "structured",
+              "summary": "사용자 승인을 받아 보존된 작업 컨텍스트로 재개합니다.",
+              "data": {
+                "summary": "docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.",
+                "files": [
+                  {
+                    "path": "docs/README.md",
+                    "action": "create",
+                    "content": "# Collab 애플리케이션 문서\n\nCollab은 문서 기반 작업 공간에서 미션을 만들고, AI 에이전트 워크플로우를 실행하며, 실행 결과와 품질 신호를 추적하는 협업 애플리케이션입니다. 이 저장소는 웹 UI, 백엔드 런타임 서비스, 도메인 feature package, 계약 package, 엔진 package를 하나의 TypeScript 모노레포로 관리합니다.\n\n## 핵심 목표\n\n- 사용자가 작업 문서나 대화에서 미션과 목표를 만들 수 있게 한다.\n- 채팅 인터페이스를 통해 오케스트레이터와 전문 에이전트가 협업하도록 한다.\n- 에이전트 정의, 워크플로우 선언, 실행 정책, 품질 지표를 명시적인 도메인 모델로 관리한다.\n- 실행 이력, 보고서, provenance, 품질 관찰 데이터를 서비스 경계별로 분리해 추적한다.\n- 웹 프론트엔드는 프레임워크 독립 계약 레이어와 React 구현체를 분리해 유지한다.\n\n## 저장소 구조\n\n```text\nCollab/\n├── apps/\n│   ├── web/\n│   │   ├── shared/              # 프레임워크 독립 라우팅, 레이아웃, 디자인 토큰 계약\n│   │   ├── react/               # React 기반 웹 앱 구현체\n│   │   └── metrix-observer/     # 품질/관찰 보조 UI\n│   └── services/\n│       ├── chat-gateway/        # 채팅 WebSocket, AI 실행 라우팅, 승인 워크플로우\n│       ├── workspace-api/       # Workspace feature 런타임 API\n│       ├── team-api/            # 팀/개인 설정 API\n│       ├── report/              # 보고서 서비스 앱\n│       ├── provenance-app/      # 실행 근거와 추적 서비스 앱\n│       └── plugin-catalog-app/  # 플러그인 카탈로그 서비스 앱\n├── features/\n│   ├── conversation/            # 채팅, 입력 구성, 실행 조정 도메인\n│   ├── workspace-model/         # 문서, 미션, 목표, workspace view model 도메인\n│   ├── agent-runtime/           # 에이전트 정의, 워크플로우 선언, 품질 루프 도메인\n│   └── team-collaboration/      # 팀 협업 도메인\n├── services/\n│   ├── workspace-contracts/     # Workspace API 계약\n│   ├── team-contracts/          # Team API 계약\n│   ├── reporting/               # 보고서 도메인/서비스 패키지\n│   ├── provenance/              # provenance 도메인/서비스 패키지\n│   └── plugin-catalog/          # 플러그인 카탈로그 도메인/서비스 패키지\n├── engine/                      # 프롬프트, 그래프, AST 등 실행 엔진 기반 패키지\n├── plugins/                     # 플러그인 관련 리소스\n├── resources/                   # fixture, 보조 문서, 실행 리소스\n└── docs/                        # 사람이 읽는 제품/개발 문서\n```\n\n## 주요 애플리케이션 흐름\n\n### 1. Workspace에서 미션을 만든다\n\n`features/workspace-model`은 문서와 미션, 목표를 하나의 작업 공간 흐름으로 묶습니다. 문서 그래프를 기반으로 Mission draft를 만들고, Goal 실행 상태와 산출물을 Workspace view model로 투영합니다.\n\n관련 경계:\n\n- 도메인과 use case: `features/workspace-model`\n- 런타임 API: `apps/services/workspace-api`\n- 계약 package: `services/workspace-contracts`\n- 웹 표시: `apps/web/react`\n\n### 2. 채팅으로 AI 실행을 요청한다\n\n`features/conversation`은 채팅 채널, 입력 구성, 메시지 이력, 실행 조정 흐름을 담당합니다. 채널 모드에 따라 realtime, comment, sequential, concurrent 실행 방식을 조립합니다.\n\n관련 경계:\n\n- 도메인과 use case: `features/conversation`\n- WebSocket gateway: `apps/services/chat-gateway`\n- 웹 채팅 클라이언트: `apps/web/react/src/lib/chat-client`\n\n### 3. 에이전트 런타임이 워크플로우를 수행한다\n\n`features/agent-runtime`은 에이전트 정의, 워크플로우 선언, 실행 정책, handoff, 품질 관찰과 개선 루프를 관리합니다. Chat Gateway는 사용자 요청과 런타임 컨텍스트를 조립해 적절한 에이전트 워크플로우로 전달합니다.\n\n관련 경계:\n\n- 에이전트 도메인: `features/agent-runtime`\n- 실행 조립: `apps/services/chat-gateway/application/use-cases/chat-prompt`\n- 런타임 artifact: `apps/services/chat-gateway/adapters/outbound/agent-artifact`\n\n### 4. 결과와 근거를 추적한다\n\n보고서와 provenance는 실행 결과, 근거, 관찰 데이터를 별도 서비스 경계로 분리합니다. 품질 관찰은 agent-runtime의 품질 모델과 report/provenance 파이프라인으로 이어집니다.\n\n관련 경계:\n\n- 보고서 앱: `apps/services/report`\n- provenance 앱: `apps/services/provenance-app`\n- 보고서 package: `services/reporting`\n- provenance package: `services/provenance`\n\n## 주요 패키지 책임\n\n| 영역 | 위치 | 책임 |\n|---|---|---|\n| 웹 앱 | `apps/web/react` | Workspace, 채팅, 에이전트 패널, 설정 화면을 렌더링 |\n| 웹 계약 레이어 | `apps/web/shared` | 라우트, 레이아웃, 디자인 토큰, navigation 계약 관리 |\n| Chat Gateway | `apps/services/chat-gateway` | 채팅 세션, WebSocket 이벤트, AI 라우팅, 승인 워크플로우 처리 |\n| Workspace API | `apps/services/workspace-api` | Workspace feature composition root와 API 경계 제공 |\n| Team API | `apps/services/team-api` | 팀/개인 설정, 로컬 CLI 인증, team read model 제공 |\n| Conversation feature | `features/conversation` | 채팅 채널, 입력, 메시지, 실행 조정 도메인 |\n| Workspace feature | `features/workspace-model` | 문서, Mission, Goal, Workspace projection 도메인 |\n| Agent runtime feature | `features/agent-runtime` | AgentDefinition, WorkflowDeclaration, 품질 루프 도메인 |\n| Engine | `engine` | 프롬프트, 그래프, AST 등 실행 기반 구성 요소 |\n\n## 개발 시작\n\n저장소 루트에서 실행합니다.\n\n```bash\nnpm install\nnpm run typecheck\nnpm run test\n```\n\n웹 앱만 실행하려면 다음 명령을 사용합니다.\n\n```bash\nnpm run dev:web\n```\n\n백엔드 서비스들을 개발 모드로 실행하려면 다음 명령을 사용합니다.\n\n```bash\nnpm run dev:backend\n```\n\n개별 서비스만 실행할 수도 있습니다.\n\n```bash\nnpm run dev:chat\nnpm run dev:workspace\nnpm run dev:team\nnpm run dev:report\nnpm run dev:tracker\nnpm run dev:plugin-settings\n```\n\n빌드와 fitness 검사는 다음 명령을 사용합니다.\n\n```bash\nnpm run build\nnpm run fitness\nnpm run format:check\n```\n\n## 런타임과 환경\n\n- 패키지 매니저는 `npm@10.9.2`입니다.\n- 모노레포 orchestration은 Turborepo를 사용합니다.\n- 서버 앱은 NestJS 기반 패키지가 많고, 일부 production start script는 Dapr 실행을 전제로 합니다.\n- 로컬 개발에서는 `dev:*` script가 각 package의 watch/dev command를 Turborepo filter로 실행합니다.\n- 환경 변수 예시는 루트의 `.env.example`을 기준으로 확인합니다.\n\n## 코드 작성 원칙\n\n이 저장소는 feature 중심 경계를 유지합니다.\n\n- feature package는 도메인과 application use case를 소유합니다.\n- app package는 런타임 조립, transport adapter, composition root를 소유합니다.\n- contract package는 프로세스 경계를 넘는 DTO와 schema를 소유합니다.\n- Web client는 service 내부 구현이 아니라 공개 계약과 view model을 소비합니다.\n- 도메인 코드에서는 기술 동작 이름보다 비즈니스 이벤트와 도메인 언어를 우선합니다.\n\n## 문서를 갱신해야 하는 경우\n\n다음 변경이 생기면 이 문서를 함께 갱신합니다.\n\n- 새로운 app, service, feature package가 추가될 때\n- Mission, Goal, chat, agent workflow의 책임 경계가 바뀔 때\n- 개발 실행 명령이나 필수 환경 변수가 바뀔 때\n- 웹 앱 구조나 shared 계약 레이어의 책임이 바뀔 때\n- report, provenance, quality observation 흐름이 달라질 때\n"
+                  }
+                ],
+                "verification": [
+                  "docs/README.md는 워크스페이스 루트 기준 상대 경로입니다.",
+                  "문서 내용은 현재 package.json workspace 목록과 주요 README의 책임 설명을 반영했습니다.",
+                  "생성 후 `npm run format:check` 또는 Markdown 미리보기로 문서 렌더링을 확인하면 됩니다."
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "run_trace_event",
+        "payload": {
+          "event": {
+            "runId": "sub-mqx7jt4a-uemp2",
+            "runKind": "sub_agent",
+            "type": "file_edit",
+            "status": "running",
+            "summary": "사용자 승인을 받아 워크스페이스 파일 작성을 시작합니다.",
+            "id": "trace-mqx7m0pz-rgu01",
+            "ts": 1782616119335
+          }
+        }
+      },
+      {
+        "kind": "chat_trace_event",
+        "payload": {
+          "event": {
+            "type": "workspace_file_edit",
+            "action": "create",
+            "path": "docs/README.md",
+            "status": "success",
+            "summary": "파일을 워크스페이스에 기록했습니다."
+          },
+          "requestRef": {
+            "id": "mcp-req-mqx7jhe4-zclq",
+            "label": "MCP prompt",
+            "excerpt": "docs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘."
+          }
+        }
+      },
+      {
+        "kind": "run_trace_event",
+        "payload": {
+          "event": {
+            "runId": "sub-mqx7jt4a-uemp2",
+            "runKind": "sub_agent",
+            "type": "file_edit",
+            "status": "success",
+            "summary": "docs/README.md",
+            "id": "trace-mqx7m0q4-b7jyz",
+            "ts": 1782616119340
+          }
+        }
+      },
+      {
+        "kind": "chat_trace_event",
+        "payload": {
+          "event": {
+            "type": "file",
+            "action": "edited",
+            "count": 1,
+            "paths": [
+              "docs/README.md"
+            ]
+          },
+          "requestRef": {
+            "id": "mcp-req-mqx7jhe4-zclq",
+            "label": "MCP prompt",
+            "excerpt": "docs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘."
+          }
+        }
+      },
+      {
+        "kind": "chat_trace_event",
+        "payload": {
+          "event": {
+            "type": "git_diff",
+            "status": "success",
+            "summary": "1 files · +0 -0",
+            "files": [
+              {
+                "path": "docs/README.md",
+                "status": "??",
+                "patch": "diff --git a/docs/README.md b/docs/README.md\nnew file mode 100644\nindex 0000000..a17d92c\n--- /dev/null\n+++ b/docs/README.md\n@@ -0,0 +1,171 @@\n+# Collab 애플리케이션 문서\n+\n+Collab은 문서 기반 작업 공간에서 미션을 만들고, AI 에이전트 워크플로우를 실행하며, 실행 결과와 품질 신호를 추적하는 협업 애플리케이션입니다. 이 저장소는 웹 UI, 백엔드 런타임 서비스, 도메인 feature package, 계약 package, 엔진 package를 하나의 TypeScript 모노레포로 관리합니다.\n+\n+## 핵심 목표\n+\n+- 사용자가 작업 문서나 대화에서 미션과 목표를 만들 수 있게 한다.\n+- 채팅 인터페이스를 통해 오케스트레이터와 전문 에이전트가 협업하도록 한다.\n+- 에이전트 정의, 워크플로우 선언, 실행 정책, 품질 지표를 명시적인 도메인 모델로 관리한다.\n+- 실행 이력, 보고서, provenance, 품질 관찰 데이터를 서비스 경계별로 분리해 추적한다.\n+- 웹 프론트엔드는 프레임워크 독립 계약 레이어와 React 구현체를 분리해 유지한다.\n+\n+## 저장소 구조\n+\n+```text\n+Collab/\n+├── apps/\n+│   ├── web/\n+│   │   ├── shared/              # 프레임워크 독립 라우팅, 레이아웃, 디자인 토큰 계약\n+│   │   ├── react/               # React 기반 웹 앱 구현체\n+│   │   └── metrix-observer/     # 품질/관찰 보조 UI\n+│   └── services/\n+│       ├── chat-gateway/        # 채팅 WebSocket, AI 실행 라우팅, 승인 워크플로우\n+│       ├── workspace-api/       # Workspace feature 런타임 API\n+│       ├── team-api/            # 팀/개인 설정 API\n+│       ├── report/              # 보고서 서비스 앱\n+│       ├── provenance-app/      # 실행 근거와 추적 서비스 앱\n+│       └── plugin-catalog-app/  # 플러그인 카탈로그 서비스 앱\n+├── features/\n+│   ├── conversation/            # 채팅, 입력 구성, 실행 조정 도메인\n+│   ├── workspace-model/         # 문서, 미션, 목표, workspace view model 도메인\n+│   ├── agent-runtime/           # 에이전트 정의, 워크플로우 선언, 품질 루프 도메인\n+│   └── team-collaboration/      # 팀 협업 도메인\n+├── services/\n+│   ├── workspace-contracts/     # Workspace API 계약\n+│   ├── team-contracts/          # Team API 계약\n+│   ├── reporting/               # 보고서 도메인/서비스 패키지\n+│   ├── provenance/              # provenance 도메인/서비스 패키지\n+│   └── plugin-catalog/          # 플러그인 카탈로그 도메인/서비스 패키지\n+├── engine/                      # 프롬프트, 그래프, AST 등 실행 엔진 기반 패키지\n+├── plugins/                     # 플러그인 관련 리소스\n+├── resources/                   # fixture, 보조 문서, 실행 리소스\n+└── docs/                        # 사람이 읽는 제품/개발 문서\n+```\n+\n+## 주요 애플리케이션 흐름\n+\n+### 1. Workspace에서 미션을 만든다\n+\n+`features/workspace-model`은 문서와 미션, 목표를 하나의 작업 공간 흐름으로 묶습니다. 문서 그래프를 기반으로 Mission draft를 만들고, Goal 실행 상태와 산출물을 Workspace view model로 투영합니다.\n+\n+관련 경계:\n+\n+- 도메인과 use case: `features/workspace-model`\n+- 런타임 API: `apps/services/workspace-api`\n+- 계약 package: `services/workspace-contracts`\n+- 웹 표시: `apps/web/react`\n+\n+### 2. 채팅으로 AI 실행을 요청한다\n+\n+`features/conversation`은 채팅 채널, 입력 구성, 메시지 이력, 실행 조정 흐름을 담당합니다. 채널 모드에 따라 realtime, comment, sequential, concurrent 실행 방식을 조립합니다.\n+\n+관련 경계:\n+\n+- 도메인과 use case: `features/conversation`\n+- WebSocket gateway: `apps/services/chat-gateway`\n+- 웹 채팅 클라이언트: `apps/web/react/src/lib/chat-client`\n+\n+### 3. 에이전트 런타임이 워크플로우를 수행한다\n+\n+`features/agent-runtime`은 에이전트 정의, 워크플로우 선언, 실행 정책, handoff, 품질 관찰과 개선 루프를 관리합니다. Chat Gateway는 사용자 요청과 런타임 컨텍스트를 조립해 적절한 에이전트 워크플로우로 전달합니다.\n+\n+관련 경계:\n+\n+- 에이전트 도메인: `features/agent-runtime`\n+- 실행 조립: `apps/services/chat-gateway/application/use-cases/chat-prompt`\n+- 런타임 artifact: `apps/services/chat-gateway/adapters/outbound/agent-artifact`\n+\n+### 4. 결과와 근거를 추적한다\n+\n+보고서와 provenance는 실행 결과, 근거, 관찰 데이터를 별도 서비스 경계로 분리합니다. 품질 관찰은 agent-runtime의 품질 모델과 report/provenance 파이프라인으로 이어집니다.\n+\n+관련 경계:\n+\n+- 보고서 앱: `apps/services/report`\n+- provenance 앱: `apps/services/provenance-app`\n+- 보고서 package: `services/reporting`\n+- provenance package: `services/provenance`\n+\n+## 주요 패키지 책임\n+\n+| 영역 | 위치 | 책임 |\n+|---|---|---|\n+| 웹 앱 | `apps/web/react` | Workspace, 채팅, 에이전트 패널, 설정 화면을 렌더링 |\n+| 웹 계약 레이어 | `apps/web/shared` | 라우트, 레이아웃, 디자인 토큰, navigation 계약 관리 |\n+| Chat Gateway | `apps/services/chat-gateway` | 채팅 세션, WebSocket 이벤트, AI 라우팅, 승인 워크플로우 처리 |\n+| Workspace API | `apps/services/workspace-api` | Workspace feature composition root와 API 경계 제공 |\n+| Team API | `apps/services/team-api` | 팀/개인 설정, 로컬 CLI 인증, team read model 제공 |\n+| Conversation feature | `features/conversation` | 채팅 채널, 입력, 메시지, 실행 조정 도메인 |\n+| Workspace feature | `features/workspace-model` | 문서, Mission, Goal, Workspace projection 도메인 |\n+| Agent runtime feature | `features/agent-runtime` | AgentDefinition, WorkflowDeclaration, 품질 루프 도메인 |\n+| Engine | `engine` | 프롬프트, 그래프, AST 등 실행 기반 구성 요소 |\n+\n+## 개발 시작\n+\n+저장소 루트에서 실행합니다.\n+\n+```bash\n+npm install\n+npm run typecheck\n+npm run test\n+```\n+\n+웹 앱만 실행하려면 다음 명령을 사용합니다.\n+\n+```bash\n+npm run dev:web\n+```\n+\n+백엔드 서비스들을 개발 모드로 실행하려면 다음 명령을 사용합니다.\n+\n+```bash\n+npm run dev:backend\n+```\n+\n+개별 서비스만 실행할 수도 있습니다.\n+\n+```bash\n+npm run dev:chat\n+npm run dev:workspace\n+npm run dev:team\n+npm run dev:report\n+npm run dev:tracker\n+npm run dev:plugin-settings\n+```\n+\n+빌드와 fitness 검사는 다음 명령을 사용합니다.\n+\n+```bash\n+npm run build\n+npm run fitness\n+npm run format:check\n+```\n+\n+## 런타임과 환경\n+\n+- 패키지 매니저는 `npm@10.9.2`입니다.\n+- 모노레포 orchestration은 Turborepo를 사용합니다.\n+- 서버 앱은 NestJS 기반 패키지가 많고, 일부 production start script는 Dapr 실행을 전제로 합니다.\n+- 로컬 개발에서는 `dev:*` script가 각 package의 watch/dev command를 Turborepo filter로 실행합니다.\n+- 환경 변수 예시는 루트의 `.env.example`을 기준으로 확인합니다.\n+\n+## 코드 작성 원칙\n+\n+이 저장소는 feature 중심 경계를 유지합니다.\n+\n+- feature package는 도메인과 application use case를 소유합니다.\n+- app package는 런타임 조립, transport adapter, composition root를 소유합니다.\n+- contract package는 프로세스 경계를 넘는 DTO와 schema를 소유합니다.\n+- Web client는 service 내부 구현이 아니라 공개 계약과 view model을 소비합니다.\n+- 도메인 코드에서는 기술 동작 이름보다 비즈니스 이벤트와 도메인 언어를 우선합니다.\n+\n+## 문서를 갱신해야 하는 경우\n+\n+다음 변경이 생기면 이 문서를 함께 갱신합니다.\n+\n+- 새로운 app, service, feature package가 추가될 때\n+- Mission, Goal, chat, agent workflow의 책임 경계가 바뀔 때\n+- 개발 실행 명령이나 필수 환경 변수가 바뀔 때\n+- 웹 앱 구조나 shared 계약 레이어의 책임이 바뀔 때\n+- report, provenance, quality observation 흐름이 달라질 때"
+              }
+            ]
+          },
+          "requestRef": {
+            "id": "mcp-req-mqx7jhe4-zclq",
+            "label": "MCP prompt",
+            "excerpt": "docs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘."
+          }
+        }
+      },
+      {
+        "kind": "run_trace_event",
+        "payload": {
+          "event": {
+            "runId": "sub-mqx7jt4a-uemp2",
+            "runKind": "sub_agent",
+            "type": "verification",
+            "status": "success",
+            "summary": "git diff: 1 files · +0 -0",
+            "detail": [
+              {
+                "path": "docs/README.md",
+                "status": "??",
+                "patch": "diff --git a/docs/README.md b/docs/README.md\nnew file mode 100644\nindex 0000000..a17d92c\n--- /dev/null\n+++ b/docs/README.md\n@@ -0,0 +1,171 @@\n+# Collab 애플리케이션 문서\n+\n+Collab은 문서 기반 작업 공간에서 미션을 만들고, AI 에이전트 워크플로우를 실행하며, 실행 결과와 품질 신호를 추적하는 협업 애플리케이션입니다. 이 저장소는 웹 UI, 백엔드 런타임 서비스, 도메인 feature package, 계약 package, 엔진 package를 하나의 TypeScript 모노레포로 관리합니다.\n+\n+## 핵심 목표\n+\n+- 사용자가 작업 문서나 대화에서 미션과 목표를 만들 수 있게 한다.\n+- 채팅 인터페이스를 통해 오케스트레이터와 전문 에이전트가 협업하도록 한다.\n+- 에이전트 정의, 워크플로우 선언, 실행 정책, 품질 지표를 명시적인 도메인 모델로 관리한다.\n+- 실행 이력, 보고서, provenance, 품질 관찰 데이터를 서비스 경계별로 분리해 추적한다.\n+- 웹 프론트엔드는 프레임워크 독립 계약 레이어와 React 구현체를 분리해 유지한다.\n+\n+## 저장소 구조\n+\n+```text\n+Collab/\n+├── apps/\n+│   ├── web/\n+│   │   ├── shared/              # 프레임워크 독립 라우팅, 레이아웃, 디자인 토큰 계약\n+│   │   ├── react/               # React 기반 웹 앱 구현체\n+│   │   └── metrix-observer/     # 품질/관찰 보조 UI\n+│   └── services/\n+│       ├── chat-gateway/        # 채팅 WebSocket, AI 실행 라우팅, 승인 워크플로우\n+│       ├── workspace-api/       # Workspace feature 런타임 API\n+│       ├── team-api/            # 팀/개인 설정 API\n+│       ├── report/              # 보고서 서비스 앱\n+│       ├── provenance-app/      # 실행 근거와 추적 서비스 앱\n+│       └── plugin-catalog-app/  # 플러그인 카탈로그 서비스 앱\n+├── features/\n+│   ├── conversation/            # 채팅, 입력 구성, 실행 조정 도메인\n+│   ├── workspace-model/         # 문서, 미션, 목표, workspace view model 도메인\n+│   ├── agent-runtime/           # 에이전트 정의, 워크플로우 선언, 품질 루프 도메인\n+│   └── team-collaboration/      # 팀 협업 도메인\n+├── services/\n+│   ├── workspace-contracts/     # Workspace API 계약\n+│   ├── team-contracts/          # Team API 계약\n+│   ├── reporting/               # 보고서 도메인/서비스 패키지\n+│   ├── provenance/              # provenance 도메인/서비스 패키지\n+│   └── plugin-catalog/          # 플러그인 카탈로그 도메인/서비스 패키지\n+├── engine/                      # 프롬프트, 그래프, AST 등 실행 엔진 기반 패키지\n+├── plugins/                     # 플러그인 관련 리소스\n+├── resources/                   # fixture, 보조 문서, 실행 리소스\n+└── docs/                        # 사람이 읽는 제품/개발 문서\n+```\n+\n+## 주요 애플리케이션 흐름\n+\n+### 1. Workspace에서 미션을 만든다\n+\n+`features/workspace-model`은 문서와 미션, 목표를 하나의 작업 공간 흐름으로 묶습니다. 문서 그래프를 기반으로 Mission draft를 만들고, Goal 실행 상태와 산출물을 Workspace view model로 투영합니다.\n+\n+관련 경계:\n+\n+- 도메인과 use case: `features/workspace-model`\n+- 런타임 API: `apps/services/workspace-api`\n+- 계약 package: `services/workspace-contracts`\n+- 웹 표시: `apps/web/react`\n+\n+### 2. 채팅으로 AI 실행을 요청한다\n+\n+`features/conversation`은 채팅 채널, 입력 구성, 메시지 이력, 실행 조정 흐름을 담당합니다. 채널 모드에 따라 realtime, comment, sequential, concurrent 실행 방식을 조립합니다.\n+\n+관련 경계:\n+\n+- 도메인과 use case: `features/conversation`\n+- WebSocket gateway: `apps/services/chat-gateway`\n+- 웹 채팅 클라이언트: `apps/web/react/src/lib/chat-client`\n+\n+### 3. 에이전트 런타임이 워크플로우를 수행한다\n+\n+`features/agent-runtime`은 에이전트 정의, 워크플로우 선언, 실행 정책, handoff, 품질 관찰과 개선 루프를 관리합니다. Chat Gateway는 사용자 요청과 런타임 컨텍스트를 조립해 적절한 에이전트 워크플로우로 전달합니다.\n+\n+관련 경계:\n+\n+- 에이전트 도메인: `features/agent-runtime`\n+- 실행 조립: `apps/services/chat-gateway/application/use-cases/chat-prompt`\n+- 런타임 artifact: `apps/services/chat-gateway/adapters/outbound/agent-artifact`\n+\n+### 4. 결과와 근거를 추적한다\n+\n+보고서와 provenance는 실행 결과, 근거, 관찰 데이터를 별도 서비스 경계로 분리합니다. 품질 관찰은 agent-runtime의 품질 모델과 report/provenance 파이프라인으로 이어집니다.\n+\n+관련 경계:\n+\n+- 보고서 앱: `apps/services/report`\n+- provenance 앱: `apps/services/provenance-app`\n+- 보고서 package: `services/reporting`\n+- provenance package: `services/provenance`\n+\n+## 주요 패키지 책임\n+\n+| 영역 | 위치 | 책임 |\n+|---|---|---|\n+| 웹 앱 | `apps/web/react` | Workspace, 채팅, 에이전트 패널, 설정 화면을 렌더링 |\n+| 웹 계약 레이어 | `apps/web/shared` | 라우트, 레이아웃, 디자인 토큰, navigation 계약 관리 |\n+| Chat Gateway | `apps/services/chat-gateway` | 채팅 세션, WebSocket 이벤트, AI 라우팅, 승인 워크플로우 처리 |\n+| Workspace API | `apps/services/workspace-api` | Workspace feature composition root와 API 경계 제공 |\n+| Team API | `apps/services/team-api` | 팀/개인 설정, 로컬 CLI 인증, team read model 제공 |\n+| Conversation feature | `features/conversation` | 채팅 채널, 입력, 메시지, 실행 조정 도메인 |\n+| Workspace feature | `features/workspace-model` | 문서, Mission, Goal, Workspace projection 도메인 |\n+| Agent runtime feature | `features/agent-runtime` | AgentDefinition, WorkflowDeclaration, 품질 루프 도메인 |\n+| Engine | `engine` | 프롬프트, 그래프, AST 등 실행 기반 구성 요소 |\n+\n+## 개발 시작\n+\n+저장소 루트에서 실행합니다.\n+\n+```bash\n+npm install\n+npm run typecheck\n+npm run test\n+```\n+\n+웹 앱만 실행하려면 다음 명령을 사용합니다.\n+\n+```bash\n+npm run dev:web\n+```\n+\n+백엔드 서비스들을 개발 모드로 실행하려면 다음 명령을 사용합니다.\n+\n+```bash\n+npm run dev:backend\n+```\n+\n+개별 서비스만 실행할 수도 있습니다.\n+\n+```bash\n+npm run dev:chat\n+npm run dev:workspace\n+npm run dev:team\n+npm run dev:report\n+npm run dev:tracker\n+npm run dev:plugin-settings\n+```\n+\n+빌드와 fitness 검사는 다음 명령을 사용합니다.\n+\n+```bash\n+npm run build\n+npm run fitness\n+npm run format:check\n+```\n+\n+## 런타임과 환경\n+\n+- 패키지 매니저는 `npm@10.9.2`입니다.\n+- 모노레포 orchestration은 Turborepo를 사용합니다.\n+- 서버 앱은 NestJS 기반 패키지가 많고, 일부 production start script는 Dapr 실행을 전제로 합니다.\n+- 로컬 개발에서는 `dev:*` script가 각 package의 watch/dev command를 Turborepo filter로 실행합니다.\n+- 환경 변수 예시는 루트의 `.env.example`을 기준으로 확인합니다.\n+\n+## 코드 작성 원칙\n+\n+이 저장소는 feature 중심 경계를 유지합니다.\n+\n+- feature package는 도메인과 application use case를 소유합니다.\n+- app package는 런타임 조립, transport adapter, composition root를 소유합니다.\n+- contract package는 프로세스 경계를 넘는 DTO와 schema를 소유합니다.\n+- Web client는 service 내부 구현이 아니라 공개 계약과 view model을 소비합니다.\n+- 도메인 코드에서는 기술 동작 이름보다 비즈니스 이벤트와 도메인 언어를 우선합니다.\n+\n+## 문서를 갱신해야 하는 경우\n+\n+다음 변경이 생기면 이 문서를 함께 갱신합니다.\n+\n+- 새로운 app, service, feature package가 추가될 때\n+- Mission, Goal, chat, agent workflow의 책임 경계가 바뀔 때\n+- 개발 실행 명령이나 필수 환경 변수가 바뀔 때\n+- 웹 앱 구조나 shared 계약 레이어의 책임이 바뀔 때\n+- report, provenance, quality observation 흐름이 달라질 때"
+              }
+            ],
+            "id": "trace-mqx7m0rk-63v64",
+            "ts": 1782616119392
+          }
+        }
+      },
+      {
+        "kind": "chat_reply_delta",
+        "payload": {
+          "delta": "docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.\n작성/수정한 파일:\n- docs/README.md\n\n확인 방법:\n- docs/README.md는 워크스페이스 루트 기준 상대 경로입니다.\n- 문",
+          "requestRef": {
+            "id": "mcp-req-mqx7jhe4-zclq",
+            "label": "MCP prompt",
+            "excerpt": "docs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘."
+          }
+        }
+      },
+      {
+        "kind": "chat_reply_delta",
+        "payload": {
+          "delta": "서 내용은 현재 package.json workspace 목록과 주요 README의 책임 설명을 반영했습니다.\n- 생성 후 `npm run format:check` 또는 Markdown 미리보기로 문서 렌더링을 확인하면 됩니다.",
+          "requestRef": {
+            "id": "mcp-req-mqx7jhe4-zclq",
+            "label": "MCP prompt",
+            "excerpt": "docs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘."
+          }
+        }
+      },
+      {
+        "kind": "sub_agent_run_updated",
+        "payload": {
+          "run": {
+            "id": "sub-mqx7jt4a-uemp2",
+            "orchestratorRunId": "orch-mqx7jt46-504ne",
+            "label": "Backend Agent",
+            "purpose": "Backend Agent가 요청을 파일 생성/수정 계획으로 변환합니다.",
+            "instruction": "워크스페이스 루트: /Users/judangs/project/personal/Collab\n\n사용자 요청을 실제 파일 생성/수정 계획으로 변환하세요.\n\n반드시 워크스페이스 루트 기준 상대 경로를 사용하세요.\n\nREADME와 예제 코드는 사용자가 바로 실행하거나 읽을 수 있도록 완성된 내용으로 작성하세요.\n\n설명만 하지 말고 생성해야 할 모든 파일의 전체 content를 files 배열에 포함하세요.\n\n[사용자 요청]\ndocs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘.",
+            "status": "completed",
+            "contextRefs": [],
+            "providerId": "codex",
+            "model": "gpt-5.5",
+            "flowId": "orchestrator-dynamic",
+            "createdAt": 1782616016170,
+            "startedAt": 1782616016170,
+            "reasoningStream": "요청을 분석해 워크스페이스(/Users/judangs/project/personal/Collab) 안에 작성할 파일과 내용을 계획합니다.\n계획: docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.\n대상 파일: 신규 docs/README.md",
+            "output": {
+              "kind": "workspace_edit",
+              "summary": "docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.",
+              "content": "docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.\n작성/수정한 파일:\n- docs/README.md\n\n확인 방법:\n- docs/README.md는 워크스페이스 루트 기준 상대 경로입니다.\n- 문서 내용은 현재 package.json workspace 목록과 주요 README의 책임 설명을 반영했습니다.\n- 생성 후 `npm run format:check` 또는 Markdown 미리보기로 문서 렌더링을 확인하면 됩니다.",
+              "data": {
+                "files": [
+                  "docs/README.md"
+                ],
+                "verification": [
+                  "docs/README.md는 워크스페이스 루트 기준 상대 경로입니다.",
+                  "문서 내용은 현재 package.json workspace 목록과 주요 README의 책임 설명을 반영했습니다.",
+                  "생성 후 `npm run format:check` 또는 Markdown 미리보기로 문서 렌더링을 확인하면 됩니다."
+                ]
+              }
+            },
+            "completedAt": 1782616119393
+          }
+        }
+      },
+      {
+        "kind": "run_trace_event",
+        "payload": {
+          "event": {
+            "runId": "sub-mqx7jt4a-uemp2",
+            "runKind": "sub_agent",
+            "type": "output_created",
+            "status": "success",
+            "summary": "워크스페이스 파일 작성 작업을 완료했습니다.",
+            "detail": {
+              "files": [
+                "docs/README.md"
+              ]
+            },
+            "id": "trace-mqx7m0rn-niovs",
+            "ts": 1782616119395
+          }
+        }
+      },
+      {
+        "kind": "orchestrator_run_updated",
+        "payload": {
+          "run": {
+            "id": "orch-mqx7jt46-504ne",
+            "requestRefId": "mcp-req-mqx7jhe4-zclq",
+            "userInstruction": "docs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘.",
+            "status": "completed",
+            "contextRefs": [],
+            "subAgentRunIds": [
+              "sub-mqx7jt4a-uemp2"
+            ],
+            "createdAt": 1782616016166,
+            "startedAt": 1782616016166,
+            "boundFlowIds": [
+              "orchestrator-dynamic"
+            ],
+            "completedAt": 1782616119398,
+            "finalAnswer": "docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.\n작성/수정한 파일:\n- docs/README.md\n\n확인 방법:\n- docs/README.md는 워크스페이스 루트 기준 상대 경로입니다.\n- 문서 내용은 현재 package.json workspace 목록과 주요 README의 책임 설명을 반영했습니다.\n- 생성 후 `npm run format:check` 또는 Markdown 미리보기로 문서 렌더링을 확인하면 됩니다."
+          }
+        }
+      },
+      {
+        "kind": "chat_reply",
+        "payload": {
+          "content": "docs/README.md를 새로 만들어 Collab 애플리케이션의 목적, 모노레포 구조, 주요 런타임 흐름, 개발 명령, 문서 유지 원칙을 한곳에서 읽을 수 있도록 구성합니다.\n작성/수정한 파일:\n- docs/README.md\n\n확인 방법:\n- docs/README.md는 워크스페이스 루트 기준 상대 경로입니다.\n- 문서 내용은 현재 package.json workspace 목록과 주요 README의 책임 설명을 반영했습니다.\n- 생성 후 `npm run format:check` 또는 Markdown 미리보기로 문서 렌더링을 확인하면 됩니다.",
+          "requestRef": {
+            "id": "mcp-req-mqx7jhe4-zclq",
+            "label": "MCP prompt",
+            "excerpt": "docs/ 디렉터리 안에 Collab 애플리케이션을 설명하는 문서를 작성해줘."
+          },
+          "completedAt": 1782616119400
+        }
+      }
+    ],
+    "eventSummary": {
+      "sub_agent_run_updated": 2,
+      "run_trace_event": 4,
+      "chat_trace_event": 3,
+      "chat_reply_delta": 2,
+      "orchestrator_run_updated": 1,
+      "chat_reply": 1
+    }
+  },
+  "nextActions": [
+    "chat.prompt",
+    "dashboard.getOverview"
+  ]
+}

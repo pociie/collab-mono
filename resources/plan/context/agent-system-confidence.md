@@ -1,7 +1,7 @@
 # Agent System Confidence 설계 계획
 
-이 문서는 Collab의 Orchestrator / Subagent 시스템에서 **언제 단일 agent로 처리하고, 언제 여러 agent를 호출하며,
-언제 사용자 확인 또는 Review Agent를 거쳐야 하는지**를 결정하기 위한 신뢰도 산정 모델을 정의한다.
+이 문서는 Collab의 Orchestrator / Subagent 시스템에서 **언제 단일 agent로 처리하고, 언제 등록 agent와 dynamic agent로
+워크플로를 구성하며, 언제 사용자 확인을 거쳐야 하는지**를 결정하기 위한 신뢰도 산정 모델을 정의한다.
 
 참고:
 
@@ -123,11 +123,96 @@ confidence < threshold
   └─ 실행 준비 부족   → Preset 설정 또는 저장소 연결 안내
 ```
 
+### 4.4 Dynamic Workflow Planning
+
+낮은 confidence 또는 복합 작업에서 런타임이 해야 할 일은 "고정된 Review Agent를 붙이는 것"이 아니다.
+사용자가 설정/등록한 agent pool과 현재 context를 기반으로, AI가 적절한 workflow topology를 판단하고
+필요하면 임시 dynamic agent를 추가로 제안해야 한다.
+
+핵심 원칙:
+
+- Preset workflow는 기본 경로이지만 hardcoded graph가 아니다.
+- 사용자가 등록한 team/personal agent가 우선 후보가 된다.
+- AI planner는 사용자 지시, context inspection, selected artifact, tool policy, confidence report를 보고 필요한 역할을 판단한다.
+- 기존 agent가 충분하면 그 agent들로 workflow를 구성한다.
+- 기존 agent가 부족하면 `dynamic` tier의 임시 agent를 생성할 수 있다.
+- dynamic agent는 session/run 범위에서만 유효하며, 자동으로 `.collab.artifact`나 team preset에 영속 등록하지 않는다.
+- dynamic agent가 반복적으로 유용하면 quality loop에서 "preset/agent 개선 후보"로 제안한다.
+- agent 선택과 dynamic 생성은 AI 추천이며, runtime policy가 spawn budget, context boundary, approval, handoff sufficiency를 검증한다.
+
+계획 결과는 다음처럼 표현한다.
+
+```typescript
+export interface DynamicWorkflowPlan {
+  readonly id: string;
+  readonly status: 'planned' | 'validated' | 'materialized' | 'running' | 'completed' | 'blocked';
+  readonly trigger: 'low_confidence' | 'complex_task' | 'user_requested_team' | 'risk' | 'output_contract';
+  readonly decision: 'single_agent' | 'use_registered_agents' | 'create_dynamic_agents' | 'request_context' | 'request_approval' | 'stop';
+  readonly rationale: string;
+  readonly nodes: readonly DynamicWorkflowNode[];
+  readonly edges: readonly DynamicWorkflowEdge[];
+  readonly rejectedOptions: readonly { role: string; reason: string }[];
+  readonly policy: {
+    readonly spawnBudget: number;
+    readonly requiresApproval: boolean;
+    readonly maxParallelism: number;
+  };
+}
+
+export interface DynamicWorkflowNode {
+  readonly nodeId: string;
+  readonly agentId?: string;
+  readonly tier: 'team' | 'personal' | 'dynamic';
+  readonly role: string;
+  readonly purpose: string;
+  readonly source: 'registered-agent' | 'ai-generated';
+  readonly requiredContextKinds: readonly string[];
+  readonly expectedOutput: 'implementation_plan' | 'workspace_edit_plan' | 'risk_review' | 'test_plan' | 'design_feedback' | 'context_request' | 'final_answer';
+}
+
+export interface DynamicWorkflowEdge {
+  readonly fromNodeId: string;
+  readonly toNodeId: string;
+  readonly handoffStrategy: 'selected_context' | 'output_summary' | 'diff_summary' | 'review_gate' | 'context_request';
+  readonly reason: string;
+}
+```
+
+실행 전에는 반드시 다음 projection을 거친다.
+
+```typescript
+export interface AgentCapabilityCard {
+  readonly id: string;
+  readonly name: string;
+  readonly tier: 'team' | 'personal';
+  readonly scope: readonly string[];
+  readonly skills: readonly string[];
+  readonly mcps: readonly string[];
+  readonly assistantHooks: readonly string[];
+  readonly preferredRoutes: readonly string[];
+  readonly outputKinds: readonly string[];
+}
+
+export interface MaterializedDynamicWorkflowPlan {
+  readonly id: string;
+  readonly workflowPlanId: string;
+  readonly status: 'materialized' | 'blocked';
+  readonly nodes: readonly MaterializedDynamicWorkflowNode[];
+  readonly edges: readonly DynamicWorkflowEdge[];
+  readonly validation: DynamicWorkflowValidationReport;
+}
+```
+
+즉 AI planner나 heuristic planner가 만든 `DynamicWorkflowPlan`은 제안일 뿐이며,
+런타임은 capability card와 validator를 통해 spawn budget, 등록 agent 존재 여부, dynamic agent 권한 경계,
+handoff edge 정합성을 검사한 뒤 materialized plan만 실행 대상으로 삼는다.
+
 ---
 
 ## 5. Spawn Budget
 
 agent 실행 수는 depth limit보다 **요청 단위 spawn budget**으로 제한한다.
+이 budget은 등록 agent와 dynamic agent를 모두 포함한다.
 
 | 요청 유형 | 기본 budget | 예시 agent |
 |---|---:|---|
@@ -139,6 +224,7 @@ agent 실행 수는 depth limit보다 **요청 단위 spawn budget**으로 제�
 | 저장소/보안/배포 | 5 | Plan / Security / Code / Review / Test |
 
 Preset의 협업 흐름 설정은 이 budget의 기본값을 조정할 수 있어야 한다.
+AI planner는 budget 안에서 workflow graph를 제안하고, runtime은 초과 node를 거부하거나 사용자 approval/context request로 전환한다.
 
 ```text
 Harness Flow
@@ -345,11 +431,11 @@ WorkflowAgentPanel은 이 trace와 manifest snapshot을 기반으로 "왜 이 ag
 Confidence
   score 0.68
   reason context 부족 + schema 변경 위험
-  action Review Agent 추가
+  action dynamic workflow planning
 
 Spawn Budget
   3 agents allowed
-  selected: Plan, Code, Review
+  selected: registered Plan, dynamic Risk Reviewer, registered Code
 
 Consensus
   agreement 0.78
@@ -371,7 +457,7 @@ Preset은 confidence 정책을 사용자가 조정할 수 있는 표면이 된�
 - flow별 spawn budget hint
 - low confidence 시 처리 방식
   - 추가 context 요청
-  - Review Agent 자동 추가
+  - dynamic workflow planning
   - 사용자 승인 필요
   - 실행 중단
 - consensus quorum
@@ -384,7 +470,7 @@ UI 예시:
 ├─ Trigger: Design → Code
 ├─ Confidence Threshold: 0.72
 ├─ Spawn Budget: 3
-├─ Low Confidence Action: Review Agent 추가
+├─ Low Confidence Action: Dynamic Workflow Planning
 ├─ Consensus: 2/3 이상 동의
 └─ Dissent Handling: 반대 의견이 있으면 사용자 확인
 ```
@@ -394,10 +480,10 @@ UI 예시:
 개인 설정에서는 사용자 작업 스타일에 맞춰 기본 정책을 조정한다.
 
 - 내가 담당하는 작업 범주
-- low confidence일 때 자동으로 부를 agent
+- low confidence일 때 workflow planner가 우선 고려할 agent/역할
 - shell/workspace edit 권한과 confidence threshold의 관계
 - 모델별 기본 reasoning effort
-- Review Agent를 항상 붙일 작업 범주
+- dynamic workflow planning을 항상 켤 작업 범주
 
 예:
 
@@ -408,7 +494,7 @@ UI 예시:
 ├─ UI 디자인 threshold: 0.65
 ├─ low confidence action: 먼저 context 요청
 ├─ workspace edit: proposalOnly
-└─ review agent: front 작업에는 항상 활성
+└─ dynamic workflow planning: front 리스크/테스트 작업에는 항상 활성
 ```
 
 ### 9.3 품질 설정
@@ -470,7 +556,7 @@ After Run
 |---|---|
 | contextSufficiency 낮음 | 특정 flow에 required context 추가 |
 | risk 낮음 | approval policy 강화 |
-| verifiability 낮음 | Test/Review Agent 추가 |
+| verifiability 낮음 | Test/Review 역할을 등록 agent 또는 dynamic agent로 계획 |
 | ambiguity 낮음 | Orchestrator clarification prompt 개선 |
 | consensus 실패 반복 | agent role 분리 또는 handoff rule 수정 |
 
@@ -519,26 +605,33 @@ After Run
 - Preset에서 threshold와 budget을 조정할 수 있다.
 - Chat Gateway가 Preset 정책을 반영한다.
 
-### Phase 3 — Multi-agent 심의 트리거
+### Phase 3 — Dynamic Workflow Planning / Agent-led Orchestration
 
-- confidence가 threshold 미만이면 Review/Plan/Design/Code agent 추가
+- confidence가 threshold 미만이거나 작업이 복합적이면 AI planner가 workflow topology를 제안
+- 등록된 team/personal agent pool에서 적절한 agent 조합 선택
+- 기존 agent가 부족하면 session-scoped dynamic agent 후보 생성
 - spawn budget 초과 방지
+- dynamic agent는 자동 영속 등록하지 않고 quality loop 개선 후보로만 남김
+- 각 node에 role, purpose, required context, expected output contract 부여
+- 각 edge에 handoff strategy와 전파 가능한 context 범위 명시
 - confidence report를 WorkflowAgentPanel에 표시
-- v1에서는 `confidence` trace와 WorkflowAgentPanel 표시를 먼저 적용한다.
-  실제 자동 spawn은 agent 선택 정책, Preset low-confidence action, approval 정책이 확정된 뒤 활성화한다.
+- v1에서는 `dynamic_workflow_plan` trace와 WorkflowAgentPanel 표시를 먼저 적용한다.
+  실제 자동 spawn은 workflow plan policy, Preset low-confidence action, approval 정책이 확정된 뒤 활성화한다.
 
 구현 상태:
 
 - Chat Gateway는 confidence evaluator에 팀 agent 후보 전체를 전달한다.
-- confidence가 threshold 미만이면 선택된 handoff flow의 `lowConfidenceAction`을 해석해 `handoff` trace를 추가로 남긴다.
+- confidence가 threshold 미만이면 선택된 handoff flow의 `lowConfidenceAction`을 해석해 실행 전 gate 또는 planning trace를 남긴다.
 - trace detail에는 `recommendedAgents`, `missingContext`, `risks`, `spawnBudget`, `lowConfidenceAction`을 포함한다.
-- WorkflowAgentPanel은 confidence detail에서 낮은 신뢰도 처리 방식과 추천 agent를 표시한다.
-- 실제 추가 모델 호출/자동 병렬 spawn은 아직 수행하지 않는다. 비용, 승인 정책, consensus validation이 확정된 뒤 활성화한다.
+- 아직 AI workflow planner와 dynamic agent node 생성은 구현되지 않았다.
+- 실제 추가 모델 호출/자동 병렬 spawn은 아직 수행하지 않는다. 비용, 승인 정책, consensus validation, dynamic workflow policy가 확정된 뒤 활성화한다.
 
 완료 기준:
 
-- 낮은 confidence 요청은 자동으로 보완 agent를 호출한다.
-- agent 호출 이유가 UI에 표시된다.
+- 낮은 confidence 또는 복합 작업 요청은 AI가 workflow plan을 제안한다.
+- plan은 등록 agent 우선, dynamic agent 보완 순서로 구성된다.
+- 각 agent node의 호출 이유, expected output, handoff context가 UI에 표시된다.
+- spawn budget을 초과하거나 handoff context가 부족하면 request_context/request_approval/stop으로 전환된다.
 
 ### Phase 4 — Consensus Validation
 

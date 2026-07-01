@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "summary": "Chat runtime inspection projection을 조회했습니다.",
+  "data": {
+    "inspectedAt": "2026-06-29T03:19:16.406Z",
+    "status": {
+      "now": "2026-06-29T03:19:16.406Z",
+      "counts": {
+        "activeOrchestratorRuns": 0,
+        "activeSubAgentRuns": 0,
+        "pendingApprovals": 0,
+        "activeNegotiations": 0,
+        "recentCompleted": 0,
+        "recentFailed": 0
+      },
+      "activeTasks": [],
+      "pendingApprovals": [],
+      "activeNegotiations": [],
+      "quality": {
+        "profileCount": 0,
+        "pendingProposalCount": 0,
+        "pendingHandoffReloadRequestCount": 0,
+        "blockingHandoffReloadRequestCount": 0,
+        "handoffReloadRequests": [],
+        "profiles": []
+      },
+      "recentCompleted": [],
+      "recentFailed": []
+    }
+  },
+  "nextActions": [
+    "chat.prompt"
+  ]
+}

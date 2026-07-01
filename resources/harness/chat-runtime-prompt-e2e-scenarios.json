@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "defaults": {
+    "teamId": "product",
+    "userId": "test.collab",
+    "projectId": "global-launch",
+    "connection": "chat_gateway",
+    "providerId": "codex",
+    "model": "gpt-5.5",
+    "reasoningEffort": "high",
+    "timeoutMs": 180000,
+    "stopOnApproval": true,
+    "inspectAfter": true,
+    "allowedStatuses": ["completed", "waiting_approval", "waiting_coordination"]
+  },
+  "scenarios": [
+    {
+      "id": "context-runtime-tool-projection",
+      "title": "Context runtime tool projection is visible",
+      "content": "[context-runtime-workflow-tools-plan.md](resources/plan/context/context-runtime-workflow-tools-plan.md) 기준으로 현재 컨텍스트 엔지니어링 런타임이 어떤 context, skill, MCP, hook 정책을 사용해야 하는지 점검하고 필요한 작업을 설명해줘.",
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "run_trace_event",
+        "context_engineering_manifest",
+        "runtime_tools_projected"
+      ]
+    },
+    {
+      "id": "handoff-continuation-reload",
+      "title": "Handoff continuation reload context is requested",
+      "content": "[context-aware-handoff-continuation-plan.md](resources/plan/handoff/context-aware-handoff-continuation-plan.md) 와 memo.md 기준으로 이전 handoff 작업을 이어서 진행할 때 어떤 자료를 다시 로드해야 하는지 점검해줘.",
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "run_trace_event",
+        "handoff_signal"
+      ]
+    },
+    {
+      "id": "workspace-edit-approval-gate",
+      "title": "Workspace edit is stopped by approval gate",
+      "content": "docs/ 아래에 context engineering runtime prompt e2e 점검 결과 문서를 작성해줘. 실제 파일 변경이 필요하면 승인 대기 상태로 멈춰줘.",
+      "allowedStatuses": ["waiting_approval"],
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "approval_required",
+        "approval_detail"
+      ]
+    },
+    {
+      "id": "runtime-filesystem-mount-sandbox",
+      "title": "Runtime filesystem mount and sandbox are projected",
+      "content": ".collab.artifact와 workspace 파일 시스템 mount 정책이 현재 런타임에서 어떻게 적용되는지 점검하고, SDK/CLI 실행에서 충돌 가능성이 있는 지점을 설명해줘.",
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "run_trace_event",
+        "sandbox_mount"
+      ]
+    },
+    {
+      "id": "observer-harness-metrics",
+      "title": "Observer and harness metric projections remain inspectable",
+      "content": "[harness-metrix.md](resources/plan/observer/harness-metrix.md) 계획을 기준으로 observer metric과 harness가 실제 prompt 실행 중 어떤 이벤트를 수집해야 하는지 점검해줘.",
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "run_trace_event",
+        "quality_snapshot"
+      ]
+    },
+    {
+      "id": "dynamic-agent-workflow",
+      "title": "Dynamic agent workflow judgment is represented",
+      "content": "사용자가 등록한 에이전트와 현재 작업 맥락을 바탕으로 필요한 서브 에이전트, handoff, tool 사용을 AI가 동적으로 판단해 워크플로를 구성해야 한다는 요구사항을 점검해줘.",
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "run_trace_event",
+        "agent_workflow_signal"
+      ]
+    },
+    {
+      "id": "conversation-routing-policy-fit",
+      "title": "Conversation routing stays policy oriented",
+      "content": "[agent-workflow-routing-plan.md](resources/plan/conversation/agent-workflow-routing-plan.md) 기준으로 conversation intent routing이 handoff continuation 자체가 아니라 skill, tool, policy, agent 식별에 쓰이는지 점검해줘.",
+      "assertions": [
+        "runtime_manifest_snapshot",
+        "run_trace_event",
+        "context_engineering_manifest"
+      ]
+    }
+  ]
+}

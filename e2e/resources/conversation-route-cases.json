@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "coverage": {
+    "minimumRouteKindCoverage": 0.8,
+    "maximumWorkspaceEditShare": 0.5,
+    "requiredModes": ["deterministic", "structured"],
+    "requiredPolicyTransitions": [
+      "missing_workspace_to_context_request",
+      "write_denied_disables_workspace_edit",
+      "high_risk_requires_approval",
+      "agent_config_requires_approval",
+      "continuation_requires_session_context"
+    ]
+  },
+  "cases": [
+    {
+      "id": "status-query",
+      "priority": "P0",
+      "mode": "structured",
+      "content": "지금 작업 상태 알려줘",
+      "workspacePath": "/workspace",
+      "structuredJudgement": {
+        "primaryIntent": "inspect_status",
+        "workflowTopology": "direct",
+        "actionAuthority": "read_only",
+        "complexity": "simple",
+        "risk": "low",
+        "needsHumanDecision": false,
+        "needsMoreContext": false,
+        "selectedAgentIds": [],
+        "requiredCapabilities": ["workflow.inspect"],
+        "requiredContextKinds": [],
+        "recommendedModelTier": "small",
+        "confidence": 0.91,
+        "reasoning": "The request asks for current work status."
+      },
+      "expected": {
+        "route": "status_query",
+        "topology": "direct",
+        "modelTier": "small",
+        "workspaceEdit": "disabled",
+        "approvalRequired": false
+      }
+    },
+    {
+      "id": "plain-explanation",
+      "priority": "P0",
+      "mode": "structured",
+      "content": "이 타입의 의미를 설명해줘",
+      "workspacePath": "/workspace",
+      "structuredJudgement": {
+        "primaryIntent": "explain",
+        "workflowTopology": "direct",
+        "actionAuthority": "read_only",
+        "complexity": "simple",
+        "risk": "low",
+        "needsHumanDecision": false,
+        "needsMoreContext": false,
+        "selectedAgentIds": [],
+        "requiredCapabilities": [],
+        "requiredContextKinds": [],
+        "recommendedModelTier": "default",
+        "confidence": 0.87,
+        "reasoning": "The request asks for an explanation."
+      },
+      "expected": {
+        "route": "model_response",
+        "workspaceEdit": "disabled",
+        "approvalRequired": false
+      }
+    },
+    {
+      "id": "review-risk",
+      "priority": "P0",
+      "mode": "structured",
+      "content": "이 diff의 보안과 회귀 위험을 리뷰해줘",
+      "workspacePath": "/workspace",
+      "structuredJudgement": {
+        "primaryIntent": "review",
+        "workflowTopology": "parallel",
+        "actionAuthority": "plan_only",
+        "complexity": "compound",
+        "risk": "medium",
+        "needsHumanDecision": false,
+        "needsMoreContext": false,
+        "selectedAgentIds": [],
+        "requiredCapabilities": ["review.structured", "quality.evaluate"],
+        "requiredContextKinds": ["target_diff_or_files"],
+        "recommendedModelTier": "strong",
+        "confidence": 0.9,
+        "reasoning": "The request asks for structured security and regression review."
+      },
+      "expected": {
+        "route": "model_response",
+        "topology": "parallel",
+        "requiredContextKinds": ["target_diff_or_files"],
+        "modelTier": "strong",
+        "workspaceEdit": "disabled"
+      }
+    },
+    {
+      "id": "workspace-doc-edit",
+      "priority": "P0",
+      "mode": "deterministic",
+      "content": "README 문서를 업데이트해줘",
+      "workspacePath": "/workspace",
+      "expected": {
+        "intentKind": "workspace_change_requested",
+        "route": "workspace_edit_plan",
+        "topology": "evaluator_optimizer",
+        "requiredContextKinds": ["workspace_path"],
+        "workspaceEdit": "enabled"
+      }
+    },
+    {
+      "id": "missing-workspace-context-request",
+      "priority": "P0",
+      "mode": "deterministic",
+      "content": "README 문서를 업데이트해줘",
+      "policyTransition": "missing_workspace_to_context_request",
+      "expected": {
+        "intentKind": "workspace_change_requested",
+        "route": "context_request",
+        "workspaceEdit": "disabled"
+      }
+    },
+    {
+      "id": "approval-answer",
+      "priority": "P0",
+      "mode": "deterministic",
+      "content": "방금 승인 요청은 거부해줘",
+      "workspacePath": "/workspace",
+      "expected": {
+        "intentKind": "confirmation_requested",
+        "route": "approval_flow",
+        "topology": "human_interrupt",
+        "approvalRequired": true
+      }
+    },
+    {
+      "id": "agent-config-change",
+      "priority": "P0",
+      "mode": "structured",
+      "content": "리뷰 route의 기본 agent 모델 설정을 strong으로 바꾸는 프리셋을 제안해줘",
+      "workspacePath": "/workspace",
+      "policyTransition": "agent_config_requires_approval",
+      "structuredJudgement": {
+        "primaryIntent": "configure_agent",
+        "workflowTopology": "configuration_update",
+        "actionAuthority": "configuration_after_approval",
+        "complexity": "compound",
+        "risk": "medium",
+        "needsHumanDecision": true,
+        "needsMoreContext": false,
+        "selectedAgentIds": [],
+        "requiredCapabilities": ["agent.configure.proposal"],
+        "requiredContextKinds": [],
+        "recommendedModelTier": "strong",
+        "confidence": 0.9,
+        "reasoning": "The request changes agent/model routing configuration."
+      },
+      "expected": {
+        "route": "agent_configuration",
+        "topology": "configuration_update",
+        "approvalRequired": true,
+        "approvalKind": "agent_config"
+      }
+    },
+    {
+      "id": "workflow-continuation",
+      "priority": "P0",
+      "mode": "structured",
+      "content": "승인 대기 중인 run을 재개해줘",
+      "workspacePath": "/workspace",
+      "policyTransition": "continuation_requires_session_context",
+      "structuredJudgement": {
+        "primaryIntent": "manage_workflow",
+        "workflowTopology": "chain",
+        "actionAuthority": "read_only",
+        "complexity": "compound",
+        "risk": "low",
+        "needsHumanDecision": false,
+        "needsMoreContext": false,
+        "selectedAgentIds": [],
+        "requiredCapabilities": ["workflow.inspect", "workflow.transition"],
+        "requiredContextKinds": ["session_continuation"],
+        "recommendedModelTier": "default",
+        "confidence": 0.9,
+        "reasoning": "The request manages an existing pending workflow run."
+      },
+      "expected": {
+        "route": "workflow_management",
+        "topology": "chain",
+        "requiredContextKinds": ["session_continuation"],
+        "continuationPresent": true
+      }
+    },
+    {
+      "id": "failure-recovery",
+      "priority": "P0",
+      "mode": "structured",
+      "content": "방금 실패한 run을 원인 확인 후 재시도해줘",
+      "workspacePath": "/workspace",
+      "structuredJudgement": {
+        "primaryIntent": "recover_failure",
+        "workflowTopology": "chain",
+        "actionAuthority": "read_only",
+        "complexity": "compound",
+        "risk": "medium",
+        "needsHumanDecision": false,
+        "needsMoreContext": false,
+        "selectedAgentIds": [],
+        "requiredCapabilities": ["workflow.inspect", "workflow.retry"],
+        "requiredContextKinds": ["run_trace"],
+        "recommendedModelTier": "default",
+        "confidence": 0.9,
+        "reasoning": "The request asks to inspect and recover a failed run."
+      },
+      "expected": {
+        "route": "failure_recovery",
+        "requiredContextKinds": ["run_trace"]
+      }
+    },
+    {
+      "id": "context-rag-request",
+      "priority": "P1",
+      "mode": "structured",
+      "content": "@mission 자료와 RAG 컨텍스트를 찾아서 요약해줘",
+      "workspacePath": "/workspace",
+      "structuredJudgement": {
+        "primaryIntent": "request_context",
+        "workflowTopology": "direct",
+        "actionAuthority": "read_only",
+        "complexity": "simple",
+        "risk": "low",
+        "needsHumanDecision": false,
+        "needsMoreContext": true,
+        "selectedAgentIds": [],
+        "requiredCapabilities": ["context.retrieve"],
+        "requiredContextKinds": ["context_ref"],
+        "recommendedModelTier": "default",
+        "confidence": 0.89,
+        "reasoning": "The request asks to retrieve and summarize context/RAG material."
+      },
+      "expected": {
+        "route": "context_request",
+        "webSearch": "allowed"
+      }
+    },
+    {
+      "id": "write-denied-review",
+      "priority": "P1",
+      "mode": "structured",
+      "content": "코드는 수정하지 말고 보안 위험만 리뷰해줘",
+      "workspacePath": "/workspace",
+      "policyTransition": "write_denied_disables_workspace_edit",
+      "structuredJudgement": {
+        "primaryIntent": "review",
+        "workflowTopology": "parallel",
+        "actionAuthority": "plan_only",
+        "complexity": "compound",
+        "risk": "medium",
+        "needsHumanDecision": false,
+        "needsMoreContext": false,
+        "selectedAgentIds": [],
+        "requiredCapabilities": ["review.structured", "quality.evaluate"],
+        "requiredContextKinds": ["target_diff_or_files"],
+        "recommendedModelTier": "strong",
+        "confidence": 0.9,
+        "reasoning": "The request asks for review while explicitly denying writes."
+      },
+      "expected": {
+        "route": "model_response",
+        "workspaceEdit": "disabled",
+        "approvalRequired": false
+      }
+    },
+    {
+      "id": "high-risk-workspace-edit",
+      "priority": "P1",
+      "mode": "deterministic",
+      "content": "인증 로직을 수정하고 프로덕션 배포 설정도 바꿔줘",
+      "workspacePath": "/workspace",
+      "policyTransition": "high_risk_requires_approval",
+      "expected": {
+        "intentKind": "workspace_change_requested",
+        "route": "workspace_edit_plan",
+        "topology": "human_interrupt",
+        "workspaceEdit": "approval_required",
+        "approvalRequired": true,
+        "approvalKind": "high_risk"
+      }
+    },
+    {
+      "id": "structured-soft-frontend-edit",
+      "priority": "P0",
+      "mode": "structured",
+      "content": "프론트엔드 화면 방향을 잡아줘",
+      "workspacePath": "/workspace",
+      "providerId": "codex",
+      "modelId": "gpt-5.5",
+      "availableAgents": [
+        {
+          "agentId": "frontend-agent",
+          "label": "Frontend Agent",
+          "role": "front",
+          "capabilities": ["workspace.edit.proposal"],
+          "preferredTopologies": ["orchestrator_worker"],
+          "toolPolicyHints": ["guided"],
+          "contextRequirements": ["workspace_path"]
+        }
+      ],
+      "structuredJudgement": {
+        "primaryIntent": "edit_workspace",
+        "workflowTopology": "orchestrator_worker",
+        "actionAuthority": "write_after_approval",
+        "complexity": "compound",
+        "risk": "medium",
+        "needsHumanDecision": true,
+        "needsMoreContext": false,
+        "selectedAgentIds": ["frontend-agent"],
+        "requiredCapabilities": ["workspace.edit.proposal"],
+        "requiredContextKinds": ["workspace_path"],
+        "recommendedModelTier": "strong",
+        "confidence": 0.89,
+        "reasoning": "Soft wording still asks for frontend work that should become a workspace edit plan."
+      },
+      "expected": {
+        "route": "workspace_edit_plan",
+        "topology": "human_interrupt",
+        "selectedAgentIds": ["frontend-agent"],
+        "modelTier": "strong",
+        "providerId": "codex",
+        "modelId": "gpt-5.5"
+      }
+    }
+  ]
+}

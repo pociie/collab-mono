@@ -1,0 +1,75 @@
+{
+  "ok": true,
+  "summary": "Chat dry-run 완료: workspace_edit_plan 경로로 분류되었습니다.",
+  "data": {
+    "ok": true,
+    "mode": "dry-run",
+    "route": "workspace_edit_plan",
+    "routeDecision": {
+      "kind": "workspace_change_requested",
+      "confidence": 0.88,
+      "reason": "쓰기 권한 표현과 구체적인 작업 대상이 함께 감지되었습니다.",
+      "writePermission": "granted",
+      "targetType": "ui",
+      "targetRefs": [
+        "workspace/dashboard"
+      ],
+      "evidence": {
+        "asksForStatus": 0,
+        "asksForExplanation": 0,
+        "asksForPlan": 0,
+        "asksForReview": 0,
+        "asksForConfirmation": 0,
+        "asksForCancel": 0,
+        "authorizesWrite": 1,
+        "deniesWrite": 0,
+        "asksBeforeWrite": 0,
+        "hasWorkspaceTarget": 2,
+        "hasCodeTarget": 1,
+        "hasDocumentTarget": 0,
+        "hasUiTarget": 2,
+        "hasConfigTarget": 0,
+        "hasConcreteTarget": true
+      }
+    },
+    "requestRef": {
+      "id": "mcp-req-mqx4ohbr-631z",
+      "label": "MCP prompt",
+      "excerpt": "현재 harness와 observer metric을 보여주는 운영용 React 화면을 만들어줘. 기존 workspace/dashboard 패턴을…"
+    },
+    "requiresApproval": true,
+    "toolPolicy": {
+      "executionProfile": "guided",
+      "webSearch": "allowed",
+      "browserFetch": "allowed",
+      "fileRead": "workspaceOnly",
+      "shellCommand": "disabled",
+      "workspaceEdit": "proposalOnly",
+      "providerNativeTools": "disabled",
+      "approvedRoots": [
+        "/Users/judangs/project/personal/Collab"
+      ]
+    },
+    "contextRefCount": 0,
+    "attachmentCount": 0,
+    "expectedEvents": [
+      "chat_reply_started",
+      "orchestrator_run_started",
+      "sub_agent_run_started",
+      "runtime_manifest_snapshot",
+      "run_trace_event:context_inspection",
+      "run_trace_event:confidence",
+      "chat_trace_event:workspace_edit_plan",
+      "approval_requested",
+      "sub_agent_run_updated:waiting_approval"
+    ],
+    "notes": [
+      "dry-run은 실제 AI 모델을 호출하지 않습니다.",
+      "워크스페이스 작성 요청으로 분류되었습니다. 실제 실행에서는 파일 계획 생성 후 승인 대기로 전환됩니다."
+    ]
+  },
+  "nextActions": [
+    "chat.prompt",
+    "chat.resolveApproval"
+  ]
+}
