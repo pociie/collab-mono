@@ -2,6 +2,7 @@ export interface CollabAgentMcpEnv {
   userId?: string;
   teamId?: string;
   projectId?: string;
+  webApp: string;
   teamApi: string;
   workspaceApi: string;
   chatApi: string;
@@ -14,7 +15,7 @@ function trimTrailingSlash(value: string): string {
 }
 
 function fromPort(port: string | undefined, fallback: number): string {
-  return `http://127.0.0.1:${port || fallback}`;
+  return `http://localhost:${port || fallback}`;
 }
 
 export function loadEnv(): CollabAgentMcpEnv {
@@ -22,6 +23,11 @@ export function loadEnv(): CollabAgentMcpEnv {
     userId: process.env['COLLAB_USER_ID'] || process.env['ACTIVE_USER_ID'] || process.env['USER_ID'],
     teamId: process.env['COLLAB_TEAM_ID'] || process.env['ACTIVE_TEAM_ID'],
     projectId: process.env['COLLAB_PROJECT_ID'] || process.env['ACTIVE_PROJECT_ID'],
+    webApp: trimTrailingSlash(
+      process.env['COLLAB_WEB_URL'] ||
+      process.env['COLLAB_WEB_APP'] ||
+      fromPort(process.env['WEB_PORT'], 5173),
+    ),
     teamApi: trimTrailingSlash(
       process.env['COLLAB_TEAM_API'] ||
       process.env['TEAM_SERVICE_URL'] ||

@@ -6,7 +6,7 @@ import type {
   AgentRuntimeMcpRef,
   AgentRuntimeSkillRef,
   AgentRuntimeUserProfile,
-} from '@collab/feature-agent-runtime';
+} from '@collab/feature-agent-runtime/read-model';
 import type { TeamAgentSettingsDto } from '@collab/team-contracts';
 import type { CollabPersonalSettings } from '../storage/team-contracts.js';
 

@@ -6,7 +6,7 @@
 //
 // [Phase 2] apps/services/agent 분리 후 HTTP/gRPC 호출로 교체.
 
-import { DEFAULT_HARNESS_METRICS } from '@collab/feature-agent-runtime';
+import { DEFAULT_HARNESS_METRICS } from '@collab/feature-agent-runtime/read-model';
 import type {
   HarnessMetricCatalogReader,
   MetricCatalogEntry,

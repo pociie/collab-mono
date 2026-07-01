@@ -1,0 +1,30 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "front",
+  "name": "Frontend Code Agent",
+  "tier": "personal",
+  "scope": [
+    "front"
+  ],
+  "generatedAt": "2026-06-27T19:42:34.237Z",
+  "instructionsPath": "agents/personal/front/instructions.md",
+  "initScriptPath": "agents/personal/front/scripts/init.mjs",
+  "skillManifestPath": "agents/personal/front/skills/manifest.json",
+  "mcpManifestPath": "agents/personal/front/mcps/manifest.json",
+  "skills": [
+    {
+      "name": "frontend-design",
+      "source": "repository",
+      "path": "https://github.com/nexu-io/open-design/tree/main/skills/frontend-design",
+      "description": "Implement UI using existing React patterns and design tokens."
+    },
+    {
+      "name": "incremental-implementation",
+      "source": "local-artifact",
+      "path": "artifacts/skills/agent/incremental-implementation/SKILL.md",
+      "description": "Deliver changes in small verifiable slices."
+    }
+  ],
+  "mcps": []
+}

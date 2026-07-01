@@ -1,4 +1,4 @@
-import type { WorkflowPlan } from '@collab/feature-agent-runtime';
+import type { WorkflowPlan } from '@collab/feature-agent-runtime/read-model';
 import type {
   MergedWorkflowStep,
   TeamAgentSettingsDto,

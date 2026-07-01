@@ -149,6 +149,7 @@ export class TeamController {
       modelProviders: body.modelProviders ?? current.modelProviders,
       entries:        body.entries        ?? current.entries,
       declarations:   body.declarations   ?? current.declarations,
+      contextEvidence: body.contextEvidence ?? current.contextEvidence,
     };
     await this.teams.updateAgentSettings(merged);
     return merged;
@@ -163,7 +164,7 @@ export class TeamController {
     }
     const settings = await this.personalSettings.findAgentSettingsByUser(userId);
     if (!settings) {
-      return { userId, overrides: [], modelAuth: [] };
+      return this.personalSettings.defaultAgentSettingsForUser(userId);
     }
     return settings;
   }

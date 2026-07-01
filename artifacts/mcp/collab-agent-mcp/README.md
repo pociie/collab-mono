@@ -28,6 +28,7 @@ COLLAB_TEAM_ID=product
 COLLAB_TEAM_API=http://127.0.0.1:3003
 COLLAB_WORKSPACE_API=http://127.0.0.1:3002
 COLLAB_CHAT_API=http://127.0.0.1:3001
+COLLAB_WEB_URL=http://127.0.0.1:5173
 COLLAB_ROOT=/path/to/Collab
 # Optional colon-separated extra roots for workspace.attachFile:
 COLLAB_WORKSPACE_ROOTS=/path/to/Collab:/path/to/notes
@@ -60,7 +61,6 @@ Workspace:
 
 Chat prompt harness:
 
-- `chat.promptDryRun`
 - `chat.prompt`
 - `chat.resolveApproval`
 
@@ -68,14 +68,17 @@ Chat prompt harness:
 workspace tools intentionally return validated context or route/prompt payloads
 when the corresponding service command endpoint does not exist yet.
 
-`chat.promptDryRun` calls the Chat Gateway policy path without invoking an AI
-model. Use it for fast UI, routing, context, and approval-flow development.
-
 `chat.prompt` calls the real Chat Gateway Socket.IO prompt path. It collects
 reply, trace, run, and approval events so the Workspace Chat prompting flow can
 be tested through MCP without duplicating chat business logic inside this
 artifact. By default it stops when an approval request is created and returns the
 approval id for `chat.resolveApproval`.
+Pass `connection: "react_app"` to connect through the React application's
+`/socket.io` Vite proxy instead of calling the Chat Gateway URL directly. This
+matches the browser app's Socket.IO route while still exercising the same
+Chat Gateway business logic. Leave `providerId` and `model` unset when you want
+MCP tests to follow the current team/user model settings used by the React app.
+Pass them only when the test case intentionally targets a specific provider.
 
 Fast smoke check from the repository root:
 
@@ -84,5 +87,6 @@ npm run build --workspace @collab/app-chat
 cd artifacts/mcp/collab-agent-mcp && npm run build
 cd ../../..
 npm run smoke:mcp-chat -- \
+  --via-react-app \
   --content "docs/ 안에 간단한 예제 프로그램과 설명 문서를 작성해줘."
 ```

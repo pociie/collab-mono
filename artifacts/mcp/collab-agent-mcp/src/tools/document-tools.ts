@@ -123,7 +123,6 @@ export function registerDocumentTools(server: McpServer, ctx: RuntimeContext) {
         title: z.string(),
         dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         markdown: z.string(),
-        dryRun: z.boolean().optional(),
       },
     },
     async input => {
@@ -137,15 +136,6 @@ export function registerDocumentTools(server: McpServer, ctx: RuntimeContext) {
           dueDate: input.dueDate,
           markdown: input.markdown,
         };
-
-        if (input.dryRun) {
-          return toolResult({
-            ok: true,
-            summary: `dryRun: 문서 '${input.title}' 생성 요청이 유효합니다.`,
-            data: { scope, payload },
-            nextActions: ['document.create'],
-          });
-        }
 
         const result = await ctx.clients.workspace.post<CreateDocumentResult>('/workspace/documents', payload);
         return toolResult({

@@ -10,7 +10,7 @@ export const DEFAULT_MODEL_PROVIDERS: readonly ModelProvider[] = [
   {
     id: 'codex',
     kind: 'openai',
-    models: ['codex-mini-latest', 'o3', 'o4-mini'],
+    models: ['gpt-5.5', 'codex-mini-latest', 'o3', 'o4-mini'],
   },
   {
     id: 'ollama',

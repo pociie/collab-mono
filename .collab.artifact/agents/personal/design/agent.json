@@ -1,0 +1,30 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "design",
+  "name": "Design Draft Agent",
+  "tier": "personal",
+  "scope": [
+    "design"
+  ],
+  "generatedAt": "2026-06-27T19:42:34.247Z",
+  "instructionsPath": "agents/personal/design/instructions.md",
+  "initScriptPath": "agents/personal/design/scripts/init.mjs",
+  "skillManifestPath": "agents/personal/design/skills/manifest.json",
+  "mcpManifestPath": "agents/personal/design/mcps/manifest.json",
+  "skills": [
+    {
+      "name": "frontend-design",
+      "source": "repository",
+      "path": "https://github.com/nexu-io/open-design/tree/main/skills/frontend-design",
+      "description": "Production-grade UI composition, layout, visual hierarchy, and design-system alignment."
+    },
+    {
+      "name": "design-review",
+      "source": "local-artifact",
+      "path": "artifacts/skills/design/design-review/SKILL.md",
+      "description": "Review generated UI drafts against the app design language before handoff."
+    }
+  ],
+  "mcps": []
+}

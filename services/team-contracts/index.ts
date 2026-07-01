@@ -57,6 +57,7 @@ export type {
   CollabAgentEntry,
   ModelProvider,
   WorkflowAIToolPolicy,
+  ContextEvidenceSource,
   TeamAgentSettingsDto,
   LocalWorkflowDeclaration,
   ConfidenceLowConfidenceAction,

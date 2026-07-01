@@ -1,6 +1,10 @@
-import type { WorkflowRegistry, WorkflowDefinition } from '@collab/feature-conversation';
+import type { WorkflowDefinition } from '@collab/feature-conversation/read-model';
 
-export class MissionWorkflowRegistry implements WorkflowRegistry {
+interface MissionWorkflowDefinitionRegistry {
+  findDefinition(workflowId: string): WorkflowDefinition | undefined;
+}
+
+export class MissionWorkflowRegistry implements MissionWorkflowDefinitionRegistry {
   private readonly definitions = new Map<string, WorkflowDefinition>();
 
   register(definition: WorkflowDefinition): void {

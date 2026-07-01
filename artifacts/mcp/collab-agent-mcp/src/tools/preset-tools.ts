@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { PersonalSettingsDto } from '../clients/collab-clients.js';
+import type {
+  ContextEvidenceSourceDto,
+  PersonalSettingsDto,
+  TeamAgentSettingsDto,
+} from '../clients/collab-clients.js';
 import type { RuntimeContext } from '../context/runtime-context.js';
 import { summarizeError, toolError, toolResult } from './tool-result.js';
 
@@ -9,6 +13,35 @@ const scopeSchema = {
   teamId: z.string().optional(),
   projectId: z.string().optional(),
 };
+
+const contextEvidenceSourceSchema = z.object({
+  kind: z.enum([
+    'workspace_setting',
+    'workspace_file',
+    'workspace_directory',
+    'attached_file',
+    'runtime_inspection',
+    'runtime_manifest',
+    'trace_event',
+    'quality_profile',
+    'metric_report',
+    'routing_knowledge',
+    'coordination_response',
+  ]),
+  label: z.string(),
+  path: z.string().optional(),
+  sourceRef: z.string().optional(),
+  collection: z.string().optional(),
+  confidence: z.number().min(0).max(1).optional(),
+  policyStatus: z.enum(['allowed', 'needs_approval', 'blocked']).optional(),
+  budgetStatus: z.enum(['within_budget', 'compact_required', 'over_budget']).optional(),
+});
+
+const contextEvidenceMapSchema = z.record(z.string(), z.array(contextEvidenceSourceSchema));
+
+function agentSettingsPath(teamId: string): string {
+  return `/team/agent-settings?teamId=${encodeURIComponent(teamId)}`;
+}
 
 export function registerPresetTools(server: McpServer, ctx: RuntimeContext) {
   server.registerTool(
@@ -47,6 +80,90 @@ export function registerPresetTools(server: McpServer, ctx: RuntimeContext) {
   );
 
   server.registerTool(
+    'preset.getContextEvidenceSettings',
+    {
+      title: 'Get context evidence settings',
+      description: 'Reads the team contextEvidence resolver map used by Chat Gateway to project Context Evidence candidates.',
+      inputSchema: {
+        ...scopeSchema,
+      },
+    },
+    async input => {
+      try {
+        const scope = await ctx.resolveScope(input);
+        const settings = await ctx.clients.team.get<TeamAgentSettingsDto>(
+          '/team/agent-settings',
+          { teamId: scope.teamId },
+        );
+        const contextEvidence = settings.contextEvidence ?? {};
+        return toolResult({
+          ok: true,
+          summary: `contextEvidence 설정 ${Object.keys(contextEvidence).length}개 kind를 조회했습니다.`,
+          data: {
+            scope,
+            contextEvidence,
+            sourceCount: Object.values(contextEvidence).reduce((sum, sources) => sum + sources.length, 0),
+          },
+          nextActions: ['preset.updateContextEvidenceSettings', 'chat.inspectRuntime'],
+        });
+      } catch (error) {
+        return toolError(summarizeError(error));
+      }
+    },
+  );
+
+  server.registerTool(
+    'preset.updateContextEvidenceSettings',
+    {
+      title: 'Update context evidence settings',
+      description: 'Updates the team contextEvidence resolver map. Use this to add plan/front/test/runtime evidence sources before running Chat prompts.',
+      inputSchema: {
+        ...scopeSchema,
+        requirementKind: z.string().optional(),
+        sources: z.array(contextEvidenceSourceSchema).optional(),
+        contextEvidence: contextEvidenceMapSchema.optional(),
+      },
+    },
+    async input => {
+      try {
+        const scope = await ctx.resolveScope(input);
+        const current = await ctx.clients.team.get<TeamAgentSettingsDto>(
+          '/team/agent-settings',
+          { teamId: scope.teamId },
+        );
+        let contextEvidence: Record<string, readonly ContextEvidenceSourceDto[]>;
+        if (input.contextEvidence) {
+          contextEvidence = input.contextEvidence;
+        } else {
+          if (!input.requirementKind || !input.sources) {
+            throw new Error('Pass either contextEvidence or both requirementKind and sources.');
+          }
+          contextEvidence = {
+            ...(current.contextEvidence ?? {}),
+            [input.requirementKind]: input.sources,
+          };
+        }
+        const updated = await ctx.clients.team.patch<TeamAgentSettingsDto>(
+          agentSettingsPath(scope.teamId),
+          { contextEvidence },
+        );
+        return toolResult({
+          ok: true,
+          summary: `contextEvidence 설정을 갱신했습니다. kind=${Object.keys(updated.contextEvidence ?? {}).length}`,
+          data: {
+            scope,
+            before: current.contextEvidence ?? {},
+            after: updated.contextEvidence ?? {},
+          },
+          nextActions: ['preset.getContextEvidenceSettings', 'chat.inspectRuntime', 'chat.prompt'],
+        });
+      } catch (error) {
+        return toolError(summarizeError(error));
+      }
+    },
+  );
+
+  server.registerTool(
     'preset.updatePersonalSettings',
     {
       title: 'Update personal settings',
@@ -58,7 +175,6 @@ export function registerPresetTools(server: McpServer, ctx: RuntimeContext) {
         assignedWorkAreaIds: z.array(z.string()).optional(),
         role: z.string().optional(),
         slotPluginMap: z.record(z.string(), z.array(z.string())).optional(),
-        dryRun: z.boolean().optional(),
       },
     },
     async input => {
@@ -77,15 +193,6 @@ export function registerPresetTools(server: McpServer, ctx: RuntimeContext) {
           role: input.role ?? current.role,
           slotPluginMap: input.slotPluginMap ?? current.slotPluginMap,
         };
-
-        if (input.dryRun) {
-          return toolResult({
-            ok: true,
-            summary: 'dryRun: 개인 환경 설정 업데이트 요청이 유효합니다.',
-            data: { current, payload },
-            nextActions: ['preset.updatePersonalSettings'],
-          });
-        }
 
         const updated = await ctx.clients.team.patch<PersonalSettingsDto>(
           '/team/personal-settings',

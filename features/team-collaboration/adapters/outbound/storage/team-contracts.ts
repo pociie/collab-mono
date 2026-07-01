@@ -1,5 +1,6 @@
 import type {
   CollabAgentEntry,
+  ContextEvidenceSource,
   LocalWorkflowDeclaration,
   ModelAuthEntry,
   ModelProvider,
@@ -69,6 +70,7 @@ export interface CollabAgentsFile {
   modelProviders: ModelProvider[];
   agents: CollabAgentEntry[];
   workflows: LocalWorkflowDeclaration[];
+  contextEvidence?: Record<string, readonly ContextEvidenceSource[]>;
 }
 
 export interface CollabWorkArea {

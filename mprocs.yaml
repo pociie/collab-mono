@@ -17,7 +17,7 @@ procs:
   # web을 제외한 engine / feature-* / service-* / app-* 를 지속 재컴파일
   # serve 프로세스는 dist/ 변경을 감지해 NestJS 런타임을 재시작
   lib-watch:
-    shell: npx turbo run dev --filter=!@collab/app-web
+    shell: npx turbo run dev --filter=!@collab/app-web --filter=!@collab/app-metrix-observer --concurrency=16
 
   # ── 백엔드 서비스 (nodemon → dist/ 변경 감지 후 재시작) ───────────────────────
   workspace:
@@ -50,3 +50,6 @@ procs:
   # ── 프론트엔드 ────────────────────────────────────────────────────────────────
   web:
     shell: npx turbo run dev --filter=@collab/app-web
+
+  metrix-observer:
+    shell: npx turbo run dev --filter=@collab/app-metrix-observer

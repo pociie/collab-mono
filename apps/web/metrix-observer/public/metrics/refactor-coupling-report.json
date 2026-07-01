@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-07-01T09:09:03.075Z",
+  "generatedAt": "2026-07-01T22:43:22.724Z",
   "baseline": {
     "path": "resources/fixtures/metrics/refactor-coupling-baseline.json",
     "generatedAt": "2026-06-29T02:44:16.918Z"
@@ -20,7 +20,9 @@
     "encapsulationViolationCount": 0,
     "hotspotCount": 80,
     "blockingHotspotCount": 0,
-    "baselineRegressionCount": 2
+    "baselineRegressionCount": 2,
+    "fitnessFailureCount": 0,
+    "fitnessWarningCount": 0
   },
   "modules": [
     {
@@ -9574,7 +9576,218 @@
       "summary": "Module score decreased from 91 to 34."
     }
   ],
-  "fitness": [],
+  "fitness": [
+    {
+      "id": "app-chat-gateway",
+      "moduleId": "app-chat-gateway",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "app-plugin-catalog",
+      "moduleId": "app-plugin-catalog",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "app-provenance",
+      "moduleId": "app-provenance",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "app-report",
+      "moduleId": "app-report",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "app-team-api",
+      "moduleId": "app-team-api",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "app-workspace-api",
+      "moduleId": "app-workspace-api",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "app-metrix-observer",
+      "moduleId": "app-metrix-observer",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "app-web-react",
+      "moduleId": "app-web-react",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "app-web-shared",
+      "moduleId": "app-web-shared",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "e2e",
+      "moduleId": "e2e",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "engine",
+      "moduleId": "engine",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "feature-agent-runtime",
+      "moduleId": "feature-agent-runtime",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "feature-conversation",
+      "moduleId": "feature-conversation",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "feature-team-collaboration",
+      "moduleId": "feature-team-collaboration",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "feature-workspace-model",
+      "moduleId": "feature-workspace-model",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "service-plugin-catalog",
+      "moduleId": "service-plugin-catalog",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "service-provenance",
+      "moduleId": "service-provenance",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "service-reporting",
+      "moduleId": "service-reporting",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "team-contracts",
+      "moduleId": "team-contracts",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "workspace-contracts",
+      "moduleId": "workspace-contracts",
+      "status": "not_configured",
+      "command": "",
+      "summary": "No module fitness command configured.",
+      "durationMs": 0,
+      "timedOut": false,
+      "output": ""
+    },
+    {
+      "id": "governance",
+      "moduleId": "workspace-boundaries",
+      "status": "pass",
+      "command": "node fitness/governance/governance-fitness.mjs",
+      "summary": "[governance fitness] ok",
+      "durationMs": 920,
+      "timedOut": false,
+      "output": "[governance fitness] ok"
+    }
+  ],
   "scope": "all",
   "references": [
     "https://en.wikipedia.org/wiki/Software_package_metrics",

@@ -1,7 +1,6 @@
 // ACL 어댑터: agent 모듈의 WorkflowDeclarationImproved 이벤트를 수신하여
 // GoalWorkspaceCache를 무효화한다.
-// adapters 계층이므로 agent/index.ts에서 직접 import 허용된다.
-import type { WorkflowDeclarationImproved } from '@collab/feature-agent-runtime';
+import type { WorkflowDeclarationImproved } from '@collab/feature-agent-runtime/read-model';
 import type { GoalWorkspaceCache } from '../../../application/workspace-cache.js';
 
 export type WorkflowDeclarationEventHandler = (event: WorkflowDeclarationImproved) => void;

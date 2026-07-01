@@ -75,14 +75,15 @@ export class TeamObsidianAdapter {
 
   // ── New normalized settings ─────────────────────────────────────────────────
 
-  async loadAgentSettings(): Promise<{ entries: CollabAgentEntry[]; declarations: LocalWorkflowDeclaration[]; modelProviders: ModelProvider[]; defaultModel: string }> {
+  async loadAgentSettings(): Promise<{ entries: CollabAgentEntry[]; declarations: LocalWorkflowDeclaration[]; modelProviders: ModelProvider[]; defaultModel: string; contextEvidence?: TeamAgentSettingsDto['contextEvidence'] }> {
     const agentsRaw = await this.tryReadYaml<CollabAgentsFile>('collab/settings/agents.collab.yaml');
     const modelProviders = agentsRaw?.modelProviders ?? [];
     return {
       entries:        agentsRaw?.agents         ?? [],
       declarations:   agentsRaw?.workflows      ?? [],
       modelProviders: modelProviders.length > 0 ? modelProviders : defaultModelProviders(),
-      defaultModel:   agentsRaw?.defaultModel   ?? 'codex-mini-latest',
+      defaultModel:   agentsRaw?.defaultModel   ?? process.env['COLLAB_DEFAULT_CODEX_MODEL'] ?? 'gpt-5.5',
+      contextEvidence: agentsRaw?.contextEvidence,
     };
   }
 
@@ -94,6 +95,7 @@ export class TeamObsidianAdapter {
       modelProviders: dto.modelProviders,
       agents: dto.entries,
       workflows: dto.declarations,
+      contextEvidence: dto.contextEvidence,
     };
     await this.client.writeFile('collab/settings/agents.collab.yaml', stringify(file));
     void teamId;

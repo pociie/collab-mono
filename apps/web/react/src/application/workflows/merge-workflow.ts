@@ -1,11 +1,11 @@
-import type { WorkflowPlan } from '@collab/feature-agent-runtime';
+import type { WorkflowPlan } from '@collab/feature-agent-runtime/read-model';
 import type {
   TeamAgentSettingsDto,
   PersonalAgentSettingsDto,
   MergedWorkflowStep,
   WorkflowValidationStatus,
 } from '@collab/team-contracts';
-import { BUILT_IN_WORK_AREAS } from '@collab/feature-agent-runtime';
+import { BUILT_IN_WORK_AREAS } from '@collab/feature-agent-runtime/read-model';
 
 interface GoalWorkspaceSummaryDto {
   id: string;
@@ -54,7 +54,7 @@ export function mergeWorkflow(
       trigger:          (requiresApproval ? 'approval_required' : planStep.trigger) as MergedWorkflowStep['trigger'],
       requiresApproval,
       maxCoordination:  3,
-      parallelWith:     planStep.parallelWith,
+      parallelWith:     [...planStep.parallelWith],
       isModelOverridden: model !== baseModel,
       policySource:     (override?.preferredModel && policy?.allowModelOverride)
                         ? 'personal' as const : 'team' as const,

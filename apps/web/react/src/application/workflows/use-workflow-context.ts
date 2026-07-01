@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-import { createGenerateWorkflowPlanUseCase } from '@collab/feature-agent-runtime';
-import type { GoalSummaryItem, AgentEntryItem, PersonalOverrideItem, HarnessContextItem } from '@collab/feature-agent-runtime';
+import type { GoalSummaryItem, AgentEntryItem, PersonalOverrideItem, HarnessContextItem } from '@collab/feature-agent-runtime/read-model';
 import type { WorkspaceGoalSnapshotDto } from '@collab/workspace-contracts';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
@@ -11,6 +10,7 @@ import { mergeWorkflow } from './merge-workflow';
 import { validateWorkflowPlan } from './workflow-validator';
 import { missionWorkflowRegistry } from './mission-workflow-registry';
 import { toWorkflowDefinition } from './to-workflow-definition';
+import { createWorkflowPlanGenerator } from '@/composition/workflow-generation';
 
 export function useWorkflowContext() {
   const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
@@ -69,7 +69,7 @@ export function useWorkflowContext() {
       policy: e.policy,
     }));
 
-    const useCase = createGenerateWorkflowPlanUseCase(aiClient);
+    const useCase = createWorkflowPlanGenerator(aiClient);
 
     useCase.execute(
       {

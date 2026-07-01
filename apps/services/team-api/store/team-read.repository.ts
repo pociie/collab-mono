@@ -26,6 +26,30 @@ import {
   type DevBootstrapResult,
 } from './dev-bootstrap.js';
 
+function defaultContextEvidenceSources(): NonNullable<TeamAgentSettingsDto['contextEvidence']> {
+  return {
+    plan: [
+      { kind: 'workspace_directory', path: 'resources/plan', label: 'Planning documents', confidence: 0.82 },
+      { kind: 'routing_knowledge', sourceRef: 'collab-plan-corpus', label: 'Plan routing knowledge', confidence: 0.76 },
+    ],
+    front: [
+      { kind: 'workspace_directory', path: 'apps/web', label: 'Frontend workspace', confidence: 0.78 },
+      { kind: 'metric_report', path: 'apps/web/metrix-observer/public/metrics/refactor-coupling-report.json', label: 'Metrix observer report', confidence: 0.84 },
+    ],
+    test: [
+      { kind: 'workspace_directory', path: 'e2e', label: 'E2E tests', confidence: 0.74 },
+      { kind: 'workspace_file', path: 'package.json', label: 'Workspace scripts', confidence: 0.7 },
+    ],
+    runtime_trace: [
+      { kind: 'runtime_inspection', sourceRef: 'inspect_runtime', label: 'Runtime inspection projection', confidence: 0.86 },
+      { kind: 'trace_event', sourceRef: 'run_status_snapshot.tracesByRunId', label: 'Run trace events', confidence: 0.82 },
+    ],
+    domain_guideline: [
+      { kind: 'workspace_file', path: 'resources/skills/typescript-interface-usecase-design.md', label: 'TypeScript DDD skill', confidence: 0.78 },
+    ],
+  };
+}
+
 @Injectable()
 export class TeamReadRepository implements OnModuleInit {
   private teams: TeamStoreRecord[] = [];
@@ -153,7 +177,14 @@ export class TeamReadRepository implements OnModuleInit {
 
   async findAgentSettings(teamId: string): Promise<TeamAgentSettingsDto> {
     if (this.config.adapter !== 'obsidian') {
-      return { teamId, defaultModel: 'codex-mini-latest', modelProviders: defaultModelProviders(), entries: [], declarations: [] };
+      return {
+        teamId,
+        defaultModel: process.env['COLLAB_DEFAULT_CODEX_MODEL'] || 'gpt-5.5',
+        modelProviders: defaultModelProviders(),
+        entries: [],
+        declarations: [],
+        contextEvidence: defaultContextEvidenceSources(),
+      };
     }
     const adapter = new TeamObsidianAdapter(this.config.obsidianApiUrl, this.config.obsidianApiKey);
     const raw = await adapter.loadAgentSettings();

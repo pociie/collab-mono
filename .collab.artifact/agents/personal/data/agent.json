@@ -1,0 +1,17 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "data",
+  "name": "Data AI Agent",
+  "tier": "personal",
+  "scope": [
+    "data"
+  ],
+  "generatedAt": "2026-06-27T19:42:34.245Z",
+  "instructionsPath": "agents/personal/data/instructions.md",
+  "initScriptPath": "agents/personal/data/scripts/init.mjs",
+  "skillManifestPath": "agents/personal/data/skills/manifest.json",
+  "mcpManifestPath": "agents/personal/data/mcps/manifest.json",
+  "skills": [],
+  "mcps": []
+}

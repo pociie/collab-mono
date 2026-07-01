@@ -1,44 +1,65 @@
 # Refactor Coupling Report
 
-Generated: 2026-07-01T09:09:03.075Z
+Generated: 2026-07-01T22:43:22.724Z
 
 ## Summary
 
 - Average score: 91
 - Modules: 20
-- Official boundaries: 20
-- Discovered workspaces: 0
-- Missing fitness: 20
-- Generated source files ignored: 21
 - Cycles: 1
 - Forbidden dependencies: 0
 - Encapsulation violations: 0
 - Hotspots: 80
+- Fitness failures: 0
 
 ## Modules
 
-| Module | Layer | Source | Score | Fan-in | Fan-out | Instability | Abstractness | Distance | Cycles | Violations |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| app-chat-gateway | app-service | module-boundary-map | 98 | 0 | 3 | 1 | 0.418 | 0.418 | 0 | 0 |
-| app-plugin-catalog | app-service | module-boundary-map | 100 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
-| app-provenance | app-service | module-boundary-map | 100 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
-| app-report | app-service | module-boundary-map | 100 | 0 | 1 | 1 | 0.048 | 0.048 | 0 | 0 |
-| app-team-api | app-service | module-boundary-map | 95 | 0 | 3 | 1 | 0.512 | 0.512 | 0 | 0 |
-| app-workspace-api | app-service | module-boundary-map | 100 | 0 | 4 | 1 | 0.149 | 0.149 | 0 | 0 |
-| app-metrix-observer | web-app | module-boundary-map | 90 | 0 | 0 | 0 | 0.333 | 0.667 | 0 | 0 |
-| app-web-react | web-app | module-boundary-map | 78 | 0 | 5 | 1 | 0.414 | 0.414 | 1 | 0 |
-| app-web-shared | web-lib | module-boundary-map | 92 | 0 | 0 | 0 | 0.391 | 0.609 | 0 | 0 |
-| e2e | test | module-boundary-map | 94 | 0 | 1 | 1 | 0.56 | 0.56 | 0 | 0 |
-| engine | engine | module-boundary-map | 88 | 6 | 0 | 0 | 0.25 | 0.75 | 0 | 0 |
-| feature-agent-runtime | feature | module-boundary-map | 95 | 4 | 0 | 0 | 0.471 | 0.529 | 0 | 0 |
-| feature-conversation | feature | module-boundary-map | 34 | 3 | 2 | 0.4 | 0.278 | 0.322 | 0 | 0 |
-| feature-team-collaboration | feature | module-boundary-map | 94 | 1 | 2 | 0.667 | 0.37 | 0.037 | 0 | 0 |
-| feature-workspace-model | feature | module-boundary-map | 85 | 3 | 3 | 0.5 | 0.424 | 0.076 | 0 | 0 |
-| service-plugin-catalog | service | module-boundary-map | 95 | 2 | 0 | 0 | 0.484 | 0.516 | 0 | 0 |
-| service-provenance | service | module-boundary-map | 100 | 1 | 2 | 0.667 | 0.292 | 0.041 | 0 | 0 |
-| service-reporting | service | module-boundary-map | 91 | 2 | 1 | 0.333 | 0.344 | 0.323 | 0 | 0 |
-| team-contracts | service | module-boundary-map | 99 | 4 | 0 | 0 | 0.618 | 0.382 | 0 | 0 |
-| workspace-contracts | service | module-boundary-map | 100 | 3 | 0 | 0 | 0.694 | 0.306 | 0 | 0 |
+| Module | Score | Fan-in | Fan-out | Instability | Abstractness | Distance | Cycles | Violations | Fitness |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| app-chat-gateway | 98 | 0 | 3 | 1 | 0.418 | 0.418 | 0 | 0 | pass |
+| app-plugin-catalog | 100 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | pass |
+| app-provenance | 100 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | pass |
+| app-report | 100 | 0 | 1 | 1 | 0.048 | 0.048 | 0 | 0 | pass |
+| app-team-api | 95 | 0 | 3 | 1 | 0.512 | 0.512 | 0 | 0 | pass |
+| app-workspace-api | 100 | 0 | 4 | 1 | 0.149 | 0.149 | 0 | 0 | pass |
+| app-metrix-observer | 90 | 0 | 0 | 0 | 0.333 | 0.667 | 0 | 0 | pass |
+| app-web-react | 78 | 0 | 5 | 1 | 0.414 | 0.414 | 1 | 0 | warn |
+| app-web-shared | 92 | 0 | 0 | 0 | 0.391 | 0.609 | 0 | 0 | pass |
+| e2e | 94 | 0 | 1 | 1 | 0.56 | 0.56 | 0 | 0 | pass |
+| engine | 88 | 6 | 0 | 0 | 0.25 | 0.75 | 0 | 0 | pass |
+| feature-agent-runtime | 95 | 4 | 0 | 0 | 0.471 | 0.529 | 0 | 0 | pass |
+| feature-conversation | 34 | 3 | 2 | 0.4 | 0.278 | 0.322 | 0 | 0 | fail |
+| feature-team-collaboration | 94 | 1 | 2 | 0.667 | 0.37 | 0.037 | 0 | 0 | pass |
+| feature-workspace-model | 85 | 3 | 3 | 0.5 | 0.424 | 0.076 | 0 | 0 | pass |
+| service-plugin-catalog | 95 | 2 | 0 | 0 | 0.484 | 0.516 | 0 | 0 | pass |
+| service-provenance | 100 | 1 | 2 | 0.667 | 0.292 | 0.041 | 0 | 0 | pass |
+| service-reporting | 91 | 2 | 1 | 0.333 | 0.344 | 0.323 | 0 | 0 | pass |
+| team-contracts | 99 | 4 | 0 | 0 | 0.618 | 0.382 | 0 | 0 | pass |
+| workspace-contracts | 100 | 3 | 0 | 0 | 0.694 | 0.306 | 0 | 0 | pass |
+
+## Fitness
+
+- **not_configured** app-chat-gateway: `` - No module fitness command configured.
+- **not_configured** app-plugin-catalog: `` - No module fitness command configured.
+- **not_configured** app-provenance: `` - No module fitness command configured.
+- **not_configured** app-report: `` - No module fitness command configured.
+- **not_configured** app-team-api: `` - No module fitness command configured.
+- **not_configured** app-workspace-api: `` - No module fitness command configured.
+- **not_configured** app-metrix-observer: `` - No module fitness command configured.
+- **not_configured** app-web-react: `` - No module fitness command configured.
+- **not_configured** app-web-shared: `` - No module fitness command configured.
+- **not_configured** e2e: `` - No module fitness command configured.
+- **not_configured** engine: `` - No module fitness command configured.
+- **not_configured** feature-agent-runtime: `` - No module fitness command configured.
+- **not_configured** feature-conversation: `` - No module fitness command configured.
+- **not_configured** feature-team-collaboration: `` - No module fitness command configured.
+- **not_configured** feature-workspace-model: `` - No module fitness command configured.
+- **not_configured** service-plugin-catalog: `` - No module fitness command configured.
+- **not_configured** service-provenance: `` - No module fitness command configured.
+- **not_configured** service-reporting: `` - No module fitness command configured.
+- **not_configured** team-contracts: `` - No module fitness command configured.
+- **not_configured** workspace-contracts: `` - No module fitness command configured.
+- **pass** governance: `node fitness/governance/governance-fitness.mjs` - [governance fitness] ok
 
 ## Hotspots
 

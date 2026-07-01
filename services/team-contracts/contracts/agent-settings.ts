@@ -52,6 +52,7 @@ export interface TeamAgentSettingsDto {
   modelProviders: ModelProvider[];
   entries: CollabAgentEntry[];
   declarations: LocalWorkflowDeclaration[];
+  contextEvidence?: Record<string, readonly ContextEvidenceSource[]>;
 }
 
 export type ConfidenceLowConfidenceAction =
@@ -74,6 +75,28 @@ export interface LocalWorkflowDeclaration {
   policy: { maxSessionWait: string; maxCoordination: number };
   confidencePolicy?: ConfidencePolicy;
   markdown?: string;
+}
+
+export interface ContextEvidenceSource {
+  kind:
+    | 'workspace_setting'
+    | 'workspace_file'
+    | 'workspace_directory'
+    | 'attached_file'
+    | 'runtime_inspection'
+    | 'runtime_manifest'
+    | 'trace_event'
+    | 'quality_profile'
+    | 'metric_report'
+    | 'routing_knowledge'
+    | 'coordination_response';
+  label: string;
+  path?: string;
+  sourceRef?: string;
+  collection?: string;
+  confidence?: number;
+  policyStatus?: 'allowed' | 'needs_approval' | 'blocked';
+  budgetStatus?: 'within_budget' | 'compact_required' | 'over_budget';
 }
 
 export interface PersonalAgentOverride {

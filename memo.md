@@ -472,19 +472,70 @@ workflow 구성 및 스킬 참조 ..
 
 
 좋아. 이후 작업 계획을 파악하고 계획에 맞춰 작업을 진행해주었으면 해.
-이 과정에서 의견 상의가 필요한 부분이 있다면 작업을 중단하고 나와 충분한 상의를 거쳐 계획에 반영한 뒤 작업을 이어가주었으면 좋겠어.
+이 과정에서 의견 상의가 필요한 부분이 있다면 작업을 중단하고 나와 충분한상의를 거쳐 계획에 반영한 뒤 작업을 이어가주었으면 좋겠어.
 
-작업을 진행해줘.
+작업을 진행해줘. 
 
 
 flow > AI 미션 워크플로 연동
 설정 셋 워크플로 제한
-핸드 오프
 AI 실시간 추론
 
 
 프롬프트 엔지니어링
     .agent 구조
 
-
     
+
+
+에이전트 작업 관리 및 개선          
+
+RAG  ( 조금 더 찾아보기 .. )
+
+
+
+
+에이전트 계층 정보..
+https://blakecrosley.com/ko/blog/context-is-architecture
+
+conversation 라우팅
+https://ai-sdk.dev/docs/agents/workflows?utm_source=chatgpt.com#routing
+
+컨텍스트 압축
+https://blakecrosley.com/blog/ralph-agent-architecture
+
+ > git push > 컨텍스트 압축 > 실제 기능 테스트해보기..
+로컬 CLI, SDK 내장 도구 관측 연동 등
+
+
+chat-gateway 리팩토링 > DI까지
+
+
+1. react - team - workspace 
+    - 디자인 작업도 같이 진행할 예정
+2. chat-gateway - conversation - agent-runtime
+    - 컨텍스트 엔지니어링 개선
+
+
+
+컨텍스트 엔지니어링 스킬, 훅 , 에이전트 생성 .. 
+프론트엔드 디자인 시안 받아보기 및 지침과 개선들? 
+채팅 기능을 제외하고 모두 구현되어야 함.
+
+
+
+https://github.com/microsoft/skills
+https://github.com/orgs/anthropics/repositories
+
+
+
+디자인.. 프론트 , 개발 도구 . 개발,.. 
+
+
+/goal [chat-gateway](resources/plan/chat-gateway/) 문서의 내용을 확인해보고 현재 모듈이 제공하는 기능을 유지하면서 리팩토링을 진행하고 싶어. 
+
+계획과 참고 문서대로 리팩토링이 될 수 있도록 진행해주고 만약 설계를 변경해야 하는 경우 작업을 중단하고 나에게 어떻게 모델이 수정될 수 있는지 상세하게 설명해줘야 해. 그 이후 작업을 이어갈 수 있었으면 좋겟어.
+
+모호한 경우 문서의 내용 처럼 모듈이 표현될 수 있도록 문서를 다시 확인하고 구체적인 계획을 수립한 뒤 작업을 진행해야 해.
+
+[chat-gateway](apps/services/chat-gateway/) 모듈의 리팩토링 작업을 진행하고 싶어. [chat-gateway-responsibility-boundary.md](resources/plan/chat-gateway/chat-gateway-responsibility-boundary.md)[chat-gateway-domain-collaboration-interface-draft.md](resources/plan/chat-gateway/chat-gateway-domain-collaboration-interface-draft.md)  계획 문서를 참고해서 작업을 시작해줘.

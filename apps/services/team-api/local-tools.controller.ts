@@ -2,8 +2,6 @@ import 'reflect-metadata';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { exec }                                        from 'node:child_process';
 import { promisify }                                    from 'node:util';
-import { readFile }                                     from 'node:fs/promises';
-import { join }                                         from 'node:path';
 import {
   Controller,
   Get,
@@ -14,22 +12,13 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import {
+  cliEnv,
+  LocalCliAuthService,
+  parseOllamaList,
+} from './store/local-cli-auth.service.js';
 
 const execAsync = promisify(exec);
-
-// ── CLI environment (adds common binary paths) ────────────────────────────────
-
-function cliEnv(): NodeJS.ProcessEnv {
-  const home = process.env['HOME'] ?? process.env['USERPROFILE'] ?? '';
-  const extras = [
-    '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin',
-    '/opt/homebrew/bin', '/opt/homebrew/sbin',
-    `${home}/.local/bin`,
-    `${home}/.npm-global/bin`,
-    `${home}/.cargo/bin`,
-  ].join(':');
-  return { ...process.env, PATH: `${extras}:${process.env['PATH'] ?? ''}` };
-}
 
 // ── CLI login process tracker ─────────────────────────────────────────────────
 //
@@ -66,28 +55,6 @@ function feedOutput(entry: LoginEntry, chunk: string) {
   if (/paste code|enter.*code|authorization code/i.test(entry.output)) {
     entry.awaitingCode = true;
   }
-}
-
-function isOllamaCloudModel(name: string): boolean {
-  return /(?:-cloud|:cloud)$/i.test(name);
-}
-
-function parseOllamaList(stdout: string, cloudOnly = false): OllamaModel[] {
-  return stdout
-    .split(/\r?\n/)
-    .slice(1)
-    .map(line => line.trim())
-    .filter(Boolean)
-    .map((line): OllamaModel | null => {
-      const columns = line.split(/\s+/);
-      const name = columns[0];
-      if (!name || (cloudOnly && !isOllamaCloudModel(name))) return null;
-      return {
-        name,
-        sizeGb: columns[2] && columns[2] !== '-' ? `${columns[2]} ${columns[3] ?? ''}`.trim() : undefined,
-      };
-    })
-    .filter((model): model is OllamaModel => Boolean(model));
 }
 
 // Cleanup stale process entries after 10 min
@@ -155,6 +122,7 @@ const LOGIN_COMMANDS: Record<CliTool, string[]> = {
 
 @Controller('local-tools')
 export class LocalToolsController {
+  constructor(private readonly cliAuth: LocalCliAuthService) {}
 
   // ── CLI: status check ─────────────────────────────────────────────────────
 
@@ -175,9 +143,9 @@ export class LocalToolsController {
     });
 
     switch (tool as CliTool) {
-      case 'claude': return withLoginResult(await this.getClaudeCliStatus());
-      case 'codex':  return withLoginResult(await this.getCodexCliStatus());
-      case 'ollama': return withLoginResult(await this.getOllamaCliStatus());
+      case 'claude': return withLoginResult(await this.cliAuth.status('claude'));
+      case 'codex':  return withLoginResult(await this.cliAuth.status('codex'));
+      case 'ollama': return withLoginResult(await this.cliAuth.status('ollama'));
     }
   }
 
@@ -296,77 +264,6 @@ export class LocalToolsController {
       return { ok: true, models: parseOllamaList(stdout, onlyCloud) };
     } catch (err) {
       return { ok: false, models: [], error: err instanceof Error ? err.message : String(err) };
-    }
-  }
-
-  // ── Private CLI status helpers ────────────────────────────────────────────
-
-  private async getClaudeCliStatus(): Promise<Omit<CliAuthStatus, 'loginInProgress'>> {
-    const env = cliEnv();
-    try {
-      const { stdout } = await execAsync('claude --version 2>/dev/null', { timeout: 4000, env });
-      const version = stdout.trim().split('\n')[0] ?? '';
-
-      const home = process.env['HOME'] ?? process.env['USERPROFILE'] ?? '';
-      try {
-        const raw = await readFile(join(home, '.claude.json'), 'utf-8');
-        const cfg = JSON.parse(raw) as {
-          oauthAccount?: { emailAddress?: string; accountUuid?: string };
-        };
-        if (cfg.oauthAccount?.emailAddress) {
-          return { found: true, version, authenticated: true, user: cfg.oauthAccount.emailAddress };
-        }
-      } catch { /* credentials not found */ }
-
-      try {
-        const { stdout: statusOut } = await execAsync('claude auth status 2>/dev/null', { timeout: 4000, env });
-        const lower = statusOut.toLowerCase();
-        if (lower.includes('logged in') || lower.includes('authenticated') || lower.includes('signed in')) {
-          return { found: true, version, authenticated: true };
-        }
-      } catch { /* command not available */ }
-
-      return { found: true, version, authenticated: false };
-    } catch {
-      return { found: false, authenticated: false };
-    }
-  }
-
-  private async getCodexCliStatus(): Promise<Omit<CliAuthStatus, 'loginInProgress'>> {
-    const env = cliEnv();
-    try {
-      const { stdout } = await execAsync('codex --version 2>/dev/null', { timeout: 4000, env });
-      const version = stdout.trim().split('\n')[0] ?? '';
-
-      try {
-        const { stdout: authOut } = await execAsync('codex login status 2>/dev/null', { timeout: 4000, env });
-        const lower = authOut.toLowerCase();
-        if (!lower.includes('not logged in') && (lower.includes('logged in') || lower.includes('account'))) {
-          return { found: true, version, authenticated: true };
-        }
-      } catch { /* */ }
-
-      return { found: true, version, authenticated: false };
-    } catch {
-      return { found: false, authenticated: false };
-    }
-  }
-
-  private async getOllamaCliStatus(): Promise<Omit<CliAuthStatus, 'loginInProgress'>> {
-    const env = cliEnv();
-    try {
-      const { stdout } = await execAsync('ollama --version 2>/dev/null', { timeout: 4000, env });
-      const version = stdout.trim().split('\n')[0] ?? '';
-      try {
-        const { stdout: listOut } = await execAsync('ollama list', { timeout: 5000, env });
-        if (parseOllamaList(listOut, true).length > 0) {
-          return { found: true, version, authenticated: true };
-        }
-      } catch { /* model list unavailable */ }
-
-      return { found: true, version, authenticated: false };
-    } catch {
-      return { found: false, authenticated: false };
     }
   }
 }

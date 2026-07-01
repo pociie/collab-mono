@@ -10,6 +10,37 @@ export interface PersonalSettingsDto {
   slotPluginMap?: Record<string, string[]>;
 }
 
+export interface ContextEvidenceSourceDto {
+  kind:
+    | 'workspace_setting'
+    | 'workspace_file'
+    | 'workspace_directory'
+    | 'attached_file'
+    | 'runtime_inspection'
+    | 'runtime_manifest'
+    | 'trace_event'
+    | 'quality_profile'
+    | 'metric_report'
+    | 'routing_knowledge'
+    | 'coordination_response';
+  label: string;
+  path?: string;
+  sourceRef?: string;
+  collection?: string;
+  confidence?: number;
+  policyStatus?: 'allowed' | 'needs_approval' | 'blocked';
+  budgetStatus?: 'within_budget' | 'compact_required' | 'over_budget';
+}
+
+export interface TeamAgentSettingsDto {
+  teamId: string;
+  defaultModel: string;
+  modelProviders: unknown[];
+  entries: unknown[];
+  declarations: unknown[];
+  contextEvidence?: Record<string, readonly ContextEvidenceSourceDto[]>;
+}
+
 export interface WorkspaceContextDto {
   users: Array<{ userId: string; displayName: string }>;
   teams: Array<{ teamId: string; name: string; short: string; status: string }>;

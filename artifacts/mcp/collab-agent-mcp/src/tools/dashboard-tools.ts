@@ -72,7 +72,6 @@ export function registerDashboardTools(server: McpServer, ctx: RuntimeContext) {
         goalId: z.string(),
         missionId: z.string().optional(),
         assigneeId: z.string().optional(),
-        dryRun: z.boolean().optional(),
       },
     },
     async input => {
@@ -84,15 +83,6 @@ export function registerDashboardTools(server: McpServer, ctx: RuntimeContext) {
           missionId: found.mission.id,
           assigneeId,
         };
-
-        if (input.dryRun) {
-          return toolResult({
-            ok: true,
-            summary: `dryRun: '${found.goal.title}' 할당 요청이 유효합니다.`,
-            data: { scope: found.scope, payload, mission: found.mission, goal: found.goal },
-            nextActions: ['dashboard.assignMission'],
-          });
-        }
 
         await ctx.clients.workspace.post<{ ok: boolean }>('/admin/mission/assign', payload);
         return toolResult({
@@ -119,7 +109,6 @@ export function registerDashboardTools(server: McpServer, ctx: RuntimeContext) {
         fromLane: z.enum(['pool', 'mine', 'others']),
         toLane: z.enum(['pool', 'mine', 'others']),
         assigneeId: z.string().optional(),
-        dryRun: z.boolean().optional(),
       },
     },
     async input => {
@@ -141,15 +130,6 @@ export function registerDashboardTools(server: McpServer, ctx: RuntimeContext) {
             ok: true,
             summary: '같은 lane으로 이동하는 요청이라 변경하지 않았습니다.',
             data: { scope: found.scope, mission: found.mission, goal: found.goal },
-          });
-        }
-
-        if (input.dryRun) {
-          return toolResult({
-            ok: true,
-            summary: `dryRun: ${input.fromLane} → ${input.toLane} 이동 요청이 유효합니다.`,
-            data: { scope: found.scope, assignPayload, unassignPayload },
-            nextActions: ['dashboard.moveMission'],
           });
         }
 
