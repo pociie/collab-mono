@@ -1,4 +1,4 @@
-import type { AdjustmentResponse } from '../../../domain/index.js';
+import type { AdjustmentResponse } from '../../../domain/execution/adjustment-surface.js';
 import type { EngineShareSessionRecorder } from '../engine/create-engine-adjustment-resolver.js';
 
 // @dapr/dapr DaprClient.state 와 duck-type 호환되는 최소 인터페이스.

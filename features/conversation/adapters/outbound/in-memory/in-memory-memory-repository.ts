@@ -1,5 +1,5 @@
-import type { Memory, ConversationTurn } from '../../../domain/index.js';
-import { createMemory } from '../../../domain/index.js';
+import { ConversationMemory } from '../../../domain/memory/memory.js';
+import type { Memory, ConversationTurn } from '../../../domain/memory/memory.js';
 import type { MemoryRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryMemoryRepository implements MemoryRepository {
@@ -10,7 +10,7 @@ export class InMemoryMemoryRepository implements MemoryRepository {
   }
 
   findByChannel(channelId: string): Memory {
-    return this.store.get(channelId) ?? createMemory(channelId);
+    return this.store.get(channelId) ?? ConversationMemory.start(channelId).toSnapshot();
   }
 
   recordTurn(channelId: string, turn: ConversationTurn): void {

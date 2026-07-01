@@ -1,4 +1,5 @@
-import type { WorkflowDefinition } from '../../../domain/index.js';
+import type { AdjustmentResponse } from '../../../domain/execution/index.js';
+import type { WorkflowDefinition } from '../../../domain/workflow/index.js';
 
 export interface WorkflowRegistry {
   findDefinition(workflowId: string): WorkflowDefinition | undefined;
@@ -7,7 +8,7 @@ export interface WorkflowRegistry {
 export interface AdjustmentResolver {
   resolve(input: {
     adjustmentId: string;
-    response: import('../../../domain/index.js').AdjustmentResponse;
+    response: AdjustmentResponse;
     responderId: string;
   }): void;
 }

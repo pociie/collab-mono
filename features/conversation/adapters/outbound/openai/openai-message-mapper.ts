@@ -1,4 +1,4 @@
-import type { ConversationTurn } from '../../../domain/index.js';
+import type { ConversationTurn } from '../../../domain/memory/memory.js';
 
 export type OpenAIMessage = {
   role: 'user' | 'assistant' | 'system';

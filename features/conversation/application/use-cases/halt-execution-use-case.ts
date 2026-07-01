@@ -1,6 +1,9 @@
 import {
-  instructionWithdrawn, noticePosted,
-} from '../../domain/index.js';
+  Session,
+} from '../../domain/conversation/index.js';
+import {
+  ExecutionHaltSettlement,
+} from '../../domain/execution/index.js';
 import type { HaltExecution } from '../ports/inbound/halt-execution.js';
 import type {
   ChannelRepository, ConversationRepository, ExecutionRepository,
@@ -18,27 +21,24 @@ export const createHaltExecutionUseCase = (
     if (!execution) throw new Error(`Execution not found: ${executionId}`);
 
     processor.halt(executionId);
-    executionRepo.update(executionId, { status: 'halted' });
 
     const conv = conversationRepo.findByChannel(execution.channelId);
-    const exchange = conv.exchanges.find(e => e.id === execution.exchangeId);
+    const exchange = Session.fromSnapshot(conv).findExchangeById(execution.exchangeId);
     if (!exchange) throw new Error(`Exchange not found`);
-
-    const withdrawn = instructionWithdrawn(exchange);
-    conversationRepo.settleExchange(execution.channelId, exchange.id, withdrawn);
-
-    const notice = noticePosted(
-      executionId + '-notice',
-      execution.channelId,
-      '실행이 중단되었습니다.',
-    );
-    conversationRepo.addMessage(execution.channelId, notice);
 
     const channel = channelRepo.findById(execution.channelId);
     if (!channel) throw new Error(`Channel not found`);
-    channelRepo.update(channel.id, { status: 'open' });
-    const updatedChannel = { ...channel, status: 'open' as const };
+    const settlement = ExecutionHaltSettlement.from({
+      execution,
+      conversation: conv,
+      exchange,
+      channel,
+    }).settle();
 
-    return { exchange: withdrawn, channel: updatedChannel };
+    executionRepo.update(executionId, settlement.executionPatch);
+    conversationRepo.save(settlement.conversation);
+    channelRepo.update(channel.id, { status: settlement.channel.status });
+
+    return { exchange: settlement.exchange, channel: settlement.channel };
   },
 });

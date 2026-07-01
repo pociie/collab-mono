@@ -1,0 +1,231 @@
+import { describe, expect, it } from 'vitest';
+import {
+  AgentWorkflowRoute,
+  AgentSelection,
+  compileAgentWorkflowRouteContract,
+  DeterministicRouteJudgement,
+  RouteContextPlan,
+  RouteContractCompiler,
+  RouteExecutionPolicy,
+} from '../domain/execution/agent-workflow-route-contract.js';
+import { RouteGovernance } from '../domain/execution/agent-workflow-route-governance.domain-policy.js';
+import type {
+  AgentRoutingCapability,
+  GovernedRouteDecision,
+  LlmRouteJudgement,
+} from '../domain/execution/agent-workflow-route-contract.js';
+import type { InstructionIntent, InstructionIntentEvidence } from '../domain/input/instruction-intent.js';
+
+const evidence = (
+  overrides: Partial<InstructionIntentEvidence> = {},
+): InstructionIntentEvidence => ({
+  asksForStatus: 0,
+  asksForExplanation: 0,
+  asksForPlan: 0,
+  asksForReview: 0,
+  asksForConfirmation: 0,
+  asksForCancel: 0,
+  asksForContext: 0,
+  asksForAgentConfiguration: 0,
+  asksForWorkflowManagement: 0,
+  asksForFailureRecovery: 0,
+  hasHighRiskAction: 0,
+  authorizesWrite: 0,
+  deniesWrite: 0,
+  asksBeforeWrite: 0,
+  hasWorkspaceTarget: 0,
+  hasCodeTarget: 0,
+  hasDocumentTarget: 0,
+  hasUiTarget: 0,
+  hasConfigTarget: 0,
+  hasConcreteTarget: false,
+  ...overrides,
+});
+
+const intent = (overrides: Partial<InstructionIntent> = {}): InstructionIntent => ({
+  kind: 'workspace_change_requested',
+  confidence: 0.83,
+  reason: '테스트 요청',
+  targetType: 'workspace',
+  targetRefs: ['README.md'],
+  writePermission: 'ask_first',
+  evidence: evidence({
+    hasWorkspaceTarget: 1,
+    hasConcreteTarget: true,
+  }),
+  ...overrides,
+} as Extract<InstructionIntent, { kind: 'workspace_change_requested' }>);
+
+const judgement = (overrides: Partial<LlmRouteJudgement> = {}): LlmRouteJudgement => ({
+  primaryIntent: 'edit_workspace',
+  workflowTopology: 'orchestrator_worker',
+  actionAuthority: 'write_after_approval',
+  complexity: 'compound',
+  risk: 'medium',
+  needsHumanDecision: true,
+  needsMoreContext: false,
+  selectedAgentIds: [],
+  requiredCapabilities: ['workspace.read'],
+  requiredContextKinds: ['workspace_path'],
+  recommendedModelTier: 'default',
+  confidence: 0.86,
+  reasoning: '테스트 판단',
+  ...overrides,
+});
+
+const governed = (
+  overrides: Partial<GovernedRouteDecision> = {},
+): GovernedRouteDecision => ({
+  judgement: judgement(),
+  allowed: true,
+  finalAuthority: 'write_after_approval',
+  policyAdjustments: [],
+  ...overrides,
+});
+
+describe('Agent workflow route contract objects', () => {
+  it('creates deterministic judgement from intent and route', () => {
+    const snapshot = DeterministicRouteJudgement.from({
+      intent: intent({
+        targetType: 'ui',
+        evidence: evidence({
+          hasUiTarget: 1,
+          hasConcreteTarget: true,
+        }),
+      }),
+      route: 'workspace_edit_plan',
+      availableAgents: [{
+        agentId: 'agent-ui',
+        label: 'UI Agent',
+        role: 'designer',
+        capabilities: ['workspace.read', 'workspace.edit.proposal'],
+        preferredTopologies: ['orchestrator_worker'],
+        toolPolicyHints: [],
+        contextRequirements: [],
+        qualityScore: 0.9,
+      }],
+    }).toSnapshot();
+
+    expect(snapshot.primaryIntent).toBe('edit_workspace');
+    expect(snapshot.workflowTopology).toBe('orchestrator_worker');
+    expect(snapshot.actionAuthority).toBe('write_after_approval');
+    expect(snapshot.selectedAgentIds).toEqual(['agent-ui']);
+    expect(snapshot.requiredContextKinds).toEqual(['workspace_path']);
+  });
+
+  it('maps governed authority to runtime tool and approval policies', () => {
+    const policy = RouteExecutionPolicy.from(governed());
+
+    expect(policy.toolPolicy()).toEqual({
+      workspaceEdit: 'approval_required',
+      webSearch: 'disabled',
+      localTools: 'allowed',
+    });
+    expect(policy.approvalPolicy()).toEqual(expect.objectContaining({
+      required: true,
+      approvalKind: 'workspace_edit',
+    }));
+
+    expect(RouteExecutionPolicy.from(governed({
+      finalAuthority: 'write_granted',
+    })).toolPolicy().workspaceEdit).toBe('enabled');
+  });
+
+  it('applies route governance through policy objects', () => {
+    const decision = RouteGovernance.decide({
+      judgement: judgement({
+        actionAuthority: 'write_granted',
+        risk: 'high',
+      }),
+      intent: intent(),
+      route: 'workspace_edit_plan',
+      hasWorkspacePath: true,
+      hasWriteAccess: true,
+    });
+
+    expect(decision.finalAuthority).toBe('write_after_approval');
+    expect(decision.policyAdjustments).toContainEqual(expect.objectContaining({
+      ruleId: 'high-risk-requires-human-interrupt',
+    }));
+  });
+
+  it('adds continuation context to route context plans', () => {
+    const plan = RouteContextPlan.from({
+      intent: intent(),
+      route: 'workspace_edit_plan',
+      baseRequiredKinds: ['workspace_path'],
+      continuationSignal: {
+        present: true,
+        scopeHint: 'previous_session',
+        phrases: ['이어서'],
+        confidence: 0.8,
+        shouldRequireStateMatch: false,
+      },
+      availableContextKinds: [],
+    }).toSnapshot();
+
+    expect(plan.requiredKinds).toEqual(['workspace_path']);
+    expect(plan.optionalKinds).toContain('session_continuation');
+    expect(plan.missingKinds).toEqual(['workspace_path']);
+  });
+
+  it('falls back to runtime dynamic agent selection when selected agents are unavailable', () => {
+    const selection = AgentSelection.from(judgement({
+      selectedAgentIds: ['missing-agent'],
+      requiredCapabilities: ['workspace.read'],
+    }), []).toSnapshot();
+
+    expect(selection).toEqual([expect.objectContaining({
+      agentId: 'runtime-dynamic',
+      role: 'dynamic-fallback',
+    })]);
+  });
+
+  it('keeps compile wrapper equivalent to RouteContractCompiler', () => {
+    const input = {
+      intent: intent(),
+      route: 'workspace_edit_plan' as const,
+      requestRef: { id: 'req-route', label: '요청', excerpt: 'README 수정' },
+      workspacePath: '/workspace',
+      hasWriteAccess: true,
+      contextRefKinds: ['workspace_path'],
+      judgement: judgement({
+        actionAuthority: 'write_granted',
+        selectedAgentIds: [],
+      }),
+    };
+
+    expect(RouteContractCompiler.compile(input)).toEqual(compileAgentWorkflowRouteContract(input));
+  });
+
+  it('exposes route execution expectation as a domain read object', () => {
+    const contract = compileAgentWorkflowRouteContract({
+      intent: intent(),
+      route: 'workspace_edit_plan',
+      requestRef: { id: 'req-route', label: '요청', excerpt: 'README 수정' },
+      workspacePath: '/workspace',
+      hasWriteAccess: true,
+      contextRefKinds: ['workspace_path'],
+      judgement: judgement({
+        actionAuthority: 'write_granted',
+        selectedAgentIds: [],
+      }),
+    });
+    const expectation = AgentWorkflowRoute.fromContract(contract).executionExpectation();
+
+    expect(expectation.canExecuteWithoutHumanDecision()).toBe(true);
+    expect(expectation.toSnapshot()).toEqual({
+      routeId: 'route-req-route',
+      routeKind: 'workspace_edit_plan',
+      topology: 'orchestrator_worker',
+      selectedAgentIds: ['runtime-dynamic'],
+      modelTier: 'default',
+      missingContextKinds: [],
+      approvalRequired: false,
+      workspaceEdit: 'enabled',
+      webSearch: 'disabled',
+      localTools: 'allowed',
+      canExecuteWithoutHumanDecision: true,
+    });
+  });
+});

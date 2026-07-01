@@ -1,9 +1,16 @@
-import type { Exchange } from '../../../domain/index.js';
-import type { Channel } from '../../../domain/index.js';
+import type { Channel } from '../../../domain/channel/index.js';
+import type { Exchange } from '../../../domain/conversation/index.js';
+
+export type ExecutionHaltRequest = {
+  executionId: string;
+  requestedBy: string;
+};
+
+export type ExecutionHaltSettlement = {
+  exchange: Exchange;
+  channel: Channel;
+};
 
 export interface HaltExecution {
-  conduct(input: {
-    executionId: string;
-    requestedBy: string;
-  }): { exchange: Exchange; channel: Channel };
+  conduct(input: ExecutionHaltRequest): ExecutionHaltSettlement;
 }

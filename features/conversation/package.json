@@ -9,17 +9,17 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
+    "./inbound": {
+      "import": "./dist/inbound.js",
+      "types": "./dist/inbound.d.ts"
+    },
+    "./read-model": {
+      "import": "./dist/read-model.js",
+      "types": "./dist/read-model.d.ts"
+    },
     "./composition": {
-      "import": "./dist/composition.js",
-      "types": "./dist/composition.d.ts"
-    },
-    "./openai": {
-      "import": "./dist/openai.js",
-      "types": "./dist/openai.d.ts"
-    },
-    "./ui": {
-      "import": "./dist/ui.js",
-      "types": "./dist/ui.d.ts"
+      "import": "./dist/composition/index.js",
+      "types": "./dist/composition/index.d.ts"
     }
   },
   "dependencies": {
@@ -33,7 +33,6 @@
     "dev": "tsc -p tsconfig.json --watch",
     "test": "vitest run --exclude 'dist/**'",
     "lint": "eslint .",
-    "fitness": "node fitness/chat-fitness.mjs",
     "format:check": "prettier --check ."
   }
 }

@@ -1,4 +1,6 @@
-import type { ChannelMode, AnchorContext, AdjustmentResponse } from '../../../domain/index.js';
+import type { ChannelMode } from '../../../domain/channel/channel.js';
+import type { AdjustmentResponse } from '../../../domain/execution/adjustment-surface.js';
+import type { AnchorContext } from '../../../domain/thread/anchor-context.js';
 
 export type ChatUiAction =
   | { type: 'open_chat_session'; mode: ChannelMode; purpose?: string; workflowRef?: string }
@@ -10,4 +12,3 @@ export type ChatUiAction =
   | { type: 'close_discussion'; channelId: string; anchorTargetId: string }
   | { type: 'select_child_channel'; channelId: string }
   | { type: 'close_channel'; channelId: string };
-

@@ -1,28 +1,18 @@
-// domain
-export * from './domain/index.js';
-export type { WorkflowAdjustmentSettled } from './domain/events/workflow-adjustment-settled.js';
+// Conversation feature boundary.
+//
+// Import collaboration surfaces through explicit public subpaths:
+//
+// - @collab/feature-conversation/inbound
+// - @collab/feature-conversation/read-model
+// - @collab/feature-conversation/composition
+//
+// The root entry intentionally stays small so application code does not couple
+// to a grab-bag barrel of domain objects, use-case factories, and legacy helpers.
 
-// application
-export type {
-  OpenChatSession, PublishMessage,
-  ClassifyInstructionIntent,
-  RouteInstructionRequest, RouteInstructionRequestInput, RouteInstructionRequestOutput,
-  ReceiveInstruction, InstructionOutcome, InstructionAccepted, InstructionForked,
-  HaltExecution, ConfirmExecutionPlan, SubmitAdjustment, ResolveCoordinationApproval, CloseDiscussion,
-  ChannelRepository, ConversationRepository, MemoryRepository,
-  ThreadRepository, ExecutionRepository,
-  InstructionProcessor, WorkflowRegistry, AdjustmentResolver,
-} from './application/index.js';
+export const CONVERSATION_FEATURE_ID = 'conversation' as const;
 
-export {
-  createOpenChatSessionUseCase,
-  createPublishMessageUseCase,
-  createClassifyInstructionIntentUseCase,
-  createRouteInstructionRequestUseCase,
-  createReceiveInstructionUseCase,
-  createHaltExecutionUseCase,
-  createConfirmExecutionPlanUseCase,
-  createSubmitAdjustmentUseCase,
-  createResolveCoordinationApprovalUseCase,
-  createCloseDiscussionUseCase,
-} from './application/index.js';
+export type ConversationFeatureId = typeof CONVERSATION_FEATURE_ID;
+
+export type * from './inbound.js';
+export type * from './read-model.js';
+export * as conversationComposition from './composition/index.js';

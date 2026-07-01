@@ -1,4 +1,4 @@
-import type { AdjustmentResponse } from '../../../domain/index.js';
+import type { AdjustmentResponse } from '../../../domain/execution/adjustment-surface.js';
 import type { EngineShareSessionRecorder } from '../engine/create-engine-adjustment-resolver.js';
 
 // D4 파이프라인 — 대안 B: engine AST와 분리된 SessionStore

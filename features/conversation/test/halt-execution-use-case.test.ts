@@ -1,14 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createHaltExecutionUseCase } from '../application/use-cases/halt-execution-use-case.js';
 import {
-  openedChannel, createConversation, createSingleExecution,
+  createSingleExecution,
+} from '../domain/execution/execution.js';
+import {
   instructionReceived,
-} from '../domain/index.js';
+} from '../domain/conversation/exchange.js';
+import { openedChannel } from '../domain/channel/index.js';
+import { createConversation } from '../domain/conversation/index.js';
 import type {
   ChannelRepository, ConversationRepository, ExecutionRepository,
 } from '../application/ports/outbound/repositories.js';
 import type { InstructionProcessor } from '../application/ports/outbound/instruction-processor.js';
-import type { Channel, Conversation, Execution } from '../domain/index.js';
+import type { Channel } from '../domain/channel/channel.js';
+import type { Conversation } from '../domain/conversation/conversation.js';
+import type { Execution } from '../domain/execution/execution.js';
 
 // ─── Minimal in-memory repos ──────────────────────────────────────────────────
 
@@ -26,7 +32,7 @@ const makeConversationRepo = (conv: Conversation): ConversationRepository & { co
   let state = conv;
   return {
     conv: () => state,
-    save: vi.fn(),
+    save(conversation) { state = conversation; },
     findByChannel: () => state,
     addMessage(_channelId, message) {
       state = { ...state, messages: [...state.messages, message] };

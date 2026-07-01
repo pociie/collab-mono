@@ -1,5 +1,5 @@
-import type { Channel } from '../domain/index.js';
-import type { WorkflowDefinition } from '../domain/index.js';
+import type { Channel } from '../domain/channel/channel.js';
+import type { WorkflowDefinition } from '../domain/workflow/workflow-definition.js';
 
 export type WorkflowChannelBinding = {
   channel: Channel;

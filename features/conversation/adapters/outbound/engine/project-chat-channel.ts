@@ -1,5 +1,6 @@
 import type { AgentWorkflow, WorkflowStep as EngineWorkflowStep } from '@collab/engine';
-import type { WorkflowDefinition, WorkflowStep } from '../../../domain/index.js';
+import type { AgentKind } from '../../../domain/execution/execution.js';
+import type { WorkflowDefinition, WorkflowStep } from '../../../domain/workflow/workflow-definition.js';
 
 export type EngineChatProjection = {
   workflowDefinition: WorkflowDefinition;
@@ -31,7 +32,7 @@ const toWorkflowStep = (step: EngineWorkflowStep): WorkflowStep => ({
   dependsOn: [],
 });
 
-const AGENT_KIND_MAP: Record<string, import('../../../domain/index.js').AgentKind> = {
+const AGENT_KIND_MAP: Record<string, AgentKind> = {
   spec:   'spec',
   code:   'code',
   design: 'design',
@@ -41,5 +42,5 @@ const AGENT_KIND_MAP: Record<string, import('../../../domain/index.js').AgentKin
 
 const normalizeAgentKind = (
   agent: string,
-): import('../../../domain/index.js').AgentKind =>
+): AgentKind =>
   AGENT_KIND_MAP[agent] ?? 'spec';

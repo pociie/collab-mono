@@ -1,5 +1,5 @@
 import type { AdjustmentResolver } from '../../../application/ports/outbound/workflow-registry.js';
-import type { AdjustmentResponse } from '../../../domain/index.js';
+import type { AdjustmentResponse } from '../../../domain/execution/adjustment-surface.js';
 
 export type EngineShareSessionRecorder = {
   recordFeedback(input: {

@@ -1,7 +1,21 @@
 import type {
-  Channel, Conversation, Exchange, Message, Memory, SnapshotMemory,
-  ConversationTurn, Thread,
-} from '../../../domain/index.js';
+  Channel,
+} from '../../../domain/channel/index.js';
+import type {
+  Conversation,
+  Exchange,
+  Message,
+} from '../../../domain/conversation/index.js';
+import type {
+  Memory,
+  ConversationTurn,
+} from '../../../domain/memory/index.js';
+import type {
+  Thread,
+} from '../../../domain/thread/index.js';
+import type {
+  Execution,
+} from '../../../domain/execution/index.js';
 
 export interface ChannelRepository {
   save(channel: Channel): void;
@@ -33,8 +47,8 @@ export interface ThreadRepository {
 }
 
 export interface ExecutionRepository {
-  save(execution: import('../../../domain/index.js').Execution): void;
+  save(execution: Execution): void;
   update(id: string, patch: object): void;
-  findById(id: string): import('../../../domain/index.js').Execution | undefined;
-  findByChannel(channelId: string): import('../../../domain/index.js').Execution[];
+  findById(id: string): Execution | undefined;
+  findByChannel(channelId: string): Execution[];
 }

@@ -1,4 +1,4 @@
-import type { Thread } from '../../../domain/index.js';
+import type { Thread } from '../../../domain/thread/thread.js';
 import type { ThreadRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryThreadRepository implements ThreadRepository {

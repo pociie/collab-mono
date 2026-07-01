@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   policyOf, canAccept, openedChannel, isForkedChannel,
 } from '../domain/channel/channel.js';
+import {
+  Channel,
+} from '../domain/channel/index.js';
 
 describe('policyOf', () => {
   it('realtime → none', () => {
@@ -67,6 +70,22 @@ describe('canAccept', () => {
   it('closed 채널은 지시를 수락하지 않는다', () => {
     const ch = { ...openedChannel('ch-5', 'sequential'), status: 'closed' as const };
     expect(canAccept(ch)).toBe(false);
+  });
+});
+
+describe('channel progress behavior', () => {
+  it('sequential channels require the current reply before accepting the next instruction flow', () => {
+    const channel = Channel.fromSnapshot(openedChannel('ch-1', 'sequential'));
+
+    expect(channel.requiresReplyBeforeNextInstruction()).toBe(true);
+    expect(channel.canProceedInParallel()).toBe(false);
+  });
+
+  it('concurrent channels can proceed through a parallel child channel', () => {
+    const channel = Channel.fromSnapshot(openedChannel('ch-2', 'concurrent'));
+
+    expect(channel.requiresReplyBeforeNextInstruction()).toBe(false);
+    expect(channel.canProceedInParallel()).toBe(true);
   });
 });
 

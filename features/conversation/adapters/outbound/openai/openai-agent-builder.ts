@@ -1,4 +1,4 @@
-import type { AgentKind } from '../../../domain/index.js';
+import type { AgentKind } from '../../../domain/execution/execution.js';
 
 export type OpenAIAgentConfig = {
   model: string;

@@ -21,6 +21,36 @@ export type SingleExecution = {
 
 export type Execution = SingleExecution | PlanExecution;
 
+export type ExecutionLifecycleSnapshot = {
+  readonly executionId: string;
+  readonly kind: Execution['kind'];
+  readonly status: ExecutionStatus;
+  readonly terminal: boolean;
+};
+
+export class ExecutionLifecycle {
+  private constructor(private readonly snapshot: ExecutionLifecycleSnapshot) {}
+
+  static from(execution: Execution): ExecutionLifecycle {
+    return new ExecutionLifecycle({
+      executionId: execution.id,
+      kind: execution.kind,
+      status: execution.status,
+      terminal: execution.status === 'concluded' ||
+        execution.status === 'halted' ||
+        execution.status === 'failed',
+    });
+  }
+
+  isTerminal(): boolean {
+    return this.snapshot.terminal;
+  }
+
+  toSnapshot(): ExecutionLifecycleSnapshot {
+    return { ...this.snapshot };
+  }
+}
+
 export const createSingleExecution = (
   id: string,
   channelId: string,
@@ -34,8 +64,9 @@ export const createSingleExecution = (
   conductedAt: new Date(),
 });
 
-/** 실행이 최종 상태에 도달했는지 */
+/**
+ * @deprecated Use `ExecutionLifecycle.from(execution)` for domain
+ * collaboration. Kept for snapshot compatibility.
+ */
 export const isTerminal = (execution: Execution): boolean =>
-  execution.status === 'concluded' ||
-  execution.status === 'halted' ||
-  execution.status === 'failed';
+  ExecutionLifecycle.from(execution).isTerminal();

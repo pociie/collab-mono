@@ -1,4 +1,4 @@
-import { classifyInstructionIntent } from '../../domain/index.js';
+import { classifyInstructionIntent } from '../../domain/input/index.js';
 import type { ClassifyInstructionIntent } from '../ports/inbound/classify-instruction-intent.js';
 
 export function createClassifyInstructionIntentUseCase(): ClassifyInstructionIntent {

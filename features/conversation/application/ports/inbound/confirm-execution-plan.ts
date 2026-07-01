@@ -1,8 +1,12 @@
-import type { PlanExecution } from '../../../domain/index.js';
+import type { PlanExecution } from '../../../domain/execution/index.js';
+
+export type ExecutionPlanConfirmation = {
+  executionId: string;
+  confirmingUserId: string;
+};
+
+export type ConfirmedExecutionPlan = PlanExecution;
 
 export interface ConfirmExecutionPlan {
-  conduct(input: {
-    executionId: string;
-    confirmingUserId: string;
-  }): PlanExecution;
+  conduct(input: ExecutionPlanConfirmation): ConfirmedExecutionPlan;
 }

@@ -1,4 +1,4 @@
-import type { Channel } from '../../../domain/index.js';
+import type { Channel } from '../../../domain/channel/channel.js';
 import type { ChannelRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryChannelRepository implements ChannelRepository {

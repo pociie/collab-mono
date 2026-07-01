@@ -1,10 +1,12 @@
-import type { AdjustmentResponse } from '../../../domain/index.js';
+import type { AdjustmentResponse } from '../../../domain/execution/index.js';
+
+export type AdjustmentSubmission = {
+  adjustmentId: string;
+  executionId: string;
+  responderId: string;
+  response: AdjustmentResponse;
+};
 
 export interface SubmitAdjustment {
-  conduct(input: {
-    adjustmentId: string;
-    executionId: string;
-    responderId: string;
-    response: AdjustmentResponse;
-  }): void;
+  conduct(input: AdjustmentSubmission): void;
 }

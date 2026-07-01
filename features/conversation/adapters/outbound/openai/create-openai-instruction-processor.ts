@@ -1,8 +1,17 @@
 import { Agent, run } from '@openai/agents';
 import type { InstructionProcessor } from '../../../application/ports/outbound/instruction-processor.js';
 import type {
-  SingleExecution, Memory, AdjustmentResponse,
-} from '../../../domain/index.js';
+  SingleExecution,
+} from '../../../domain/execution/execution.js';
+import type {
+  Memory,
+} from '../../../domain/memory/memory.js';
+import type {
+  AdjustmentResponse,
+} from '../../../domain/execution/adjustment-surface.js';
+import {
+  adjustmentSurfaceFromSnapshot,
+} from '../../../domain/execution/adjustment-surface.js';
 
 // InstructionProcessor 인터페이스 확장 — 조정 응답 해결용
 // composition root(openai.ts)에서 submitAdjustment use case와 연결한다.
@@ -152,7 +161,7 @@ export const createOpenAIInstructionProcessor = (
             const adjustmentId = `adj-${execution.id}-${step.id}`;
             handle({
               kind: 'coordination_requested',
-              adjustment: {
+              adjustment: adjustmentSurfaceFromSnapshot({
                 id: adjustmentId,
                 executionId: execution.id,
                 stepId: step.id,
@@ -164,7 +173,7 @@ export const createOpenAIInstructionProcessor = (
                   { id: 'revise', label: '수정 요청', description: '에이전트에게 방향 재검토를 요청합니다' },
                 ],
                 requestedAt: new Date(),
-              },
+              }),
             });
 
             // resolveAdjustment 호출을 기다림

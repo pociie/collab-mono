@@ -1,5 +1,5 @@
 import type { WorkflowRegistry } from '../../../application/ports/outbound/workflow-registry.js';
-import type { WorkflowDefinition } from '../../../domain/index.js';
+import type { WorkflowDefinition } from '../../../domain/workflow/workflow-definition.js';
 
 /**
  * WorkflowRegistry 어댑터.

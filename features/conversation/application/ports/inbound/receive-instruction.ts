@@ -15,11 +15,13 @@ export type InstructionForked = {
 
 export type InstructionOutcome = InstructionAccepted | InstructionForked;
 
+export type InstructionReception = {
+  channelId: string;
+  content: string;
+  authorId: string;
+  ids: { exchangeId: string; executionId: string; childChannelId?: string };
+};
+
 export interface ReceiveInstruction {
-  conduct(input: {
-    channelId: string;
-    content: string;
-    authorId: string;
-    ids: { exchangeId: string; executionId: string; childChannelId?: string };
-  }): InstructionOutcome;
+  conduct(input: InstructionReception): InstructionOutcome;
 }

@@ -9,7 +9,7 @@
 //
 // 클라이언트 ↔ 서버 메시지 프로토콜은 이 파일에서 정의한다.
 // 실제 WebSocket 핸들러(upgrade, connection 이벤트)는 어댑터 구현체가 담당한다.
-import type { AdjustmentResponse } from '../../../domain/index.js';
+import type { AdjustmentResponse } from '../../../domain/execution/adjustment-surface.js';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // 클라이언트 → 서버 (Inbound)

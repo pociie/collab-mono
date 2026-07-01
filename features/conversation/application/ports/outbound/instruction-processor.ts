@@ -1,7 +1,14 @@
 import type {
-  SingleExecution, PlanExecution, Memory,
-  WorkflowDefinition, ExecutionEvent,
-} from '../../../domain/index.js';
+  SingleExecution,
+  PlanExecution,
+  ExecutionEvent,
+} from '../../../domain/execution/index.js';
+import type {
+  Memory,
+} from '../../../domain/memory/index.js';
+import type {
+  WorkflowDefinition,
+} from '../../../domain/workflow/index.js';
 
 export interface InstructionProcessor {
   conductSingle(

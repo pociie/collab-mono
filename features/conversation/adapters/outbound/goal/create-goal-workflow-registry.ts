@@ -1,6 +1,6 @@
 import type { WorkflowRegistry } from '../../../application/ports/outbound/workflow-registry.js';
-import type { WorkflowDefinition } from '../../../domain/index.js';
-import type { AgentKind } from '../../../domain/index.js';
+import type { AgentKind } from '../../../domain/execution/execution.js';
+import type { WorkflowDefinition } from '../../../domain/workflow/workflow-definition.js';
 import type { GoalWorkflowExecution } from '@collab/feature-workspace-model';
 
 // D1: goal.GoalWorkflowExecution → chat.WorkflowDefinition ACL 어댑터

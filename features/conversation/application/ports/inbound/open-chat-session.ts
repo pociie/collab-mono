@@ -1,4 +1,4 @@
-import type { Channel, ChannelMode } from '../../../domain/index.js';
+import type { Channel, ChannelMode } from '../../../domain/channel/index.js';
 
 export type OpenChatSessionInput = {
   id: string;
@@ -8,6 +8,8 @@ export type OpenChatSessionInput = {
   workflowRef?: string;
 };
 
+export type OpenedChatSession = Channel;
+
 export interface OpenChatSession {
-  conduct(input: OpenChatSessionInput): Channel;
+  conduct(input: OpenChatSessionInput): OpenedChatSession;
 }

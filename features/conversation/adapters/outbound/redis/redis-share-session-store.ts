@@ -1,4 +1,4 @@
-import type { AdjustmentResponse } from '../../../domain/index.js';
+import type { AdjustmentResponse } from '../../../domain/execution/adjustment-surface.js';
 import type { EngineShareSessionRecorder } from '../engine/create-engine-adjustment-resolver.js';
 
 // Redis 클라이언트 최소 인터페이스 — ioredis / node-redis 양쪽에서 duck-type 호환된다.

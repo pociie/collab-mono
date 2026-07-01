@@ -8,15 +8,80 @@ export type ModelSelection = {
   readonly scope: 'session';  // 세션 한정 — 이번 채팅 세션에만 적용
 };
 
+export type ModelPreferenceSnapshot = {
+  readonly agentId: string;
+  readonly modelId: string;
+  readonly defaultModelId: string;
+  readonly scope: 'session';
+  readonly override: boolean;
+};
+
+export class ModelPreference {
+  private constructor(private readonly snapshot: ModelPreferenceSnapshot) {}
+
+  static from(input: {
+    readonly selection: ModelSelection;
+    readonly defaultModelId: string;
+  }): ModelPreference {
+    return new ModelPreference({
+      agentId: input.selection.agentId,
+      modelId: input.selection.modelId,
+      defaultModelId: input.defaultModelId,
+      scope: input.selection.scope,
+      override: input.selection.modelId !== input.defaultModelId,
+    });
+  }
+
+  isOverride(): boolean {
+    return this.snapshot.override;
+  }
+
+  toSnapshot(): ModelPreferenceSnapshot {
+    return { ...this.snapshot };
+  }
+}
+
+export class SelectedModel {
+  private constructor(private readonly selection: ModelSelection) {}
+
+  static forSession(agentId: string, modelId: string): SelectedModel {
+    return new SelectedModel({
+      agentId,
+      modelId,
+      scope: 'session',
+    });
+  }
+
+  static fromSnapshot(selection: ModelSelection): SelectedModel {
+    return new SelectedModel({ ...selection });
+  }
+
+  preferenceAgainst(defaultModelId: string): ModelPreference {
+    return ModelPreference.from({
+      selection: this.selection,
+      defaultModelId,
+    });
+  }
+
+  isDifferentFrom(defaultModelId: string): boolean {
+    return this.preferenceAgainst(defaultModelId).isOverride();
+  }
+
+  toSnapshot(): ModelSelection {
+    return { ...this.selection };
+  }
+}
+
 // 비즈니스 이벤트 — "에이전트 모델이 세션 한정으로 선택됨"
 export const modelSelected = (agentId: string, modelId: string): ModelSelection => ({
-  agentId,
-  modelId,
-  scope: 'session',
+  ...SelectedModel.forSession(agentId, modelId).toSnapshot(),
 });
 
-// 이 선택이 기본 모델과 다른 선택인지 (UI에서 오버라이드 표시 여부 판단)
+/**
+ * @deprecated Use `SelectedModel.fromSnapshot(selection).preferenceAgainst()`
+ * for domain collaboration. Kept for snapshot compatibility.
+ */
 export const isNonDefaultModel = (
   selection: ModelSelection,
   defaultModelId: string,
-): boolean => selection.modelId !== defaultModelId;
+): boolean => SelectedModel.fromSnapshot(selection).isDifferentFrom(defaultModelId);

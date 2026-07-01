@@ -50,17 +50,19 @@
 ❌ input state  →  ✅ ComposedInput                (전송 준비 완료 입력 VO)
 ```
 
-### 도메인 함수 작성 원칙
+### 도메인 행동 작성 원칙
 
-**남기는 함수**: 비즈니스 규칙(guard/predicate), 도메인 계산, 불변식을 포함한 변환
-**제거하는 함수**: 상태 필드만 바꾸는 일차 함수 (setter 래퍼)
+**주 경로**: Aggregate/VO 메서드가 도메인 질문에 답하고, 재사용되는 read 결과는 도메인 VO로 반환한다.
+**호환 경로**: 기존 snapshot 기반 helper는 public compatibility를 위해 남기되 새 도메인 협업에서는 객체 행동을 사용한다.
+**제거 대상**: 상태 필드만 바꾸는 일차 함수 (setter 래퍼)
 
 ```
-✅ canAccept(channel)          — 비즈니스 규칙 (이 채널이 지시를 받을 수 있는가?)
-✅ progressOf(execution)       — 도메인 계산 (진행률을 계산한다)
-✅ readySteps(execution)       — 도메인 계산 (dependsOn 조건을 평가한다)
-✅ instructionWithdrawn(e)     — 불변식 포함 변환 (awaiting 상태여야만 철회 가능)
-✅ replyDelivered(e, reply)    — 불변식 포함 변환 (awaiting 상태여야만 응답 수신 가능)
+✅ channel.acceptanceForInstruction()  — ChannelAcceptance VO
+✅ plan.readiness()                    — ExecutionPlanReadiness VO
+✅ surface.responseRequirement()       — AdjustmentResponseRequirement VO
+✅ session.replyState()                — ConversationReplyState VO
+✅ instructionWithdrawn(e)             — 불변식 포함 변환 (awaiting 상태여야만 철회 가능)
+✅ replyDelivered(e, reply)            — 불변식 포함 변환 (awaiting 상태여야만 응답 수신 가능)
 
 ❌ awaitingReply(channel)      — status: 'blocked' 로만 바꾸는 setter
 ❌ beginExecution(exec)        — status: 'conducting' 으로만 바꾸는 setter
@@ -159,8 +161,6 @@ features/conversation/
         openai-message-mapper.ts
   composition/
     bind-workflow-to-channel.ts
-  fitness/
-    chat-fitness.mjs
   test/
     channel-policy.test.ts
     exchange.test.ts
@@ -207,16 +207,19 @@ export const openedChannel = (
 ): Channel
 
 // 채널이 지시를 수락할 수 있는지 (policy, status 복합 판단)
-export const canAccept = (channel: Channel): boolean
+Channel.fromSnapshot(channel).acceptanceForInstruction(): ChannelAcceptance
 
 // 자식 채널 여부 (concurrent fork로 생성된 채널인지)
-export const isForkedChannel = (channel: Channel): boolean
+Channel.fromSnapshot(channel).isForked(): boolean
 
 // mode에서 policy 파생 (불변 규칙 — 외부에서 재사용 가능)
 export const policyOf = (mode: ChannelMode): DispatchPolicy
 ```
 
-**`canAccept` 규칙:**
+`canAccept(channel)`와 `isForkedChannel(channel)`은 기존 snapshot 호출부를 위한 호환 helper다.
+새 도메인 협업에서는 `ChannelAcceptance`를 사용한다.
+
+**`ChannelAcceptance` 규칙:**
 - `policy === 'none'` → false (AI 없는 채널)
 - `status !== 'open'` → false (응답 대기 중이거나 종료됨)
 - 나머지 → true
@@ -274,11 +277,13 @@ export const replyDelivered = (exchange: Exchange, reply: Reply): Exchange
 export const instructionWithdrawn = (exchange: Exchange): Exchange
 
 // 아직 응답을 기다리고 있는지
-export const isAwaiting = (exchange: Exchange): boolean
+InstructionExchange.fromSnapshot(exchange).settlementState(): ExchangeSettlementState
 
 // 최종 상태(completed | cancelled | failed)에 도달했는지
-export const isSettled = (exchange: Exchange): boolean
+InstructionExchange.fromSnapshot(exchange).settlementState(): ExchangeSettlementState
 ```
+
+`isAwaiting(exchange)`와 `isSettled(exchange)`는 기존 snapshot 호출부를 위한 호환 helper다.
 
 ---
 
@@ -358,14 +363,16 @@ export const findExchangeOf = (
 ): Exchange | undefined
 
 // AI 교환 이력만 추출 (History 협력의 Exchange 뷰)
-export const exchangesIn = (conversation: Conversation): Exchange[]
+Session.fromSnapshot(conversation).timeline(): ConversationTimeline
 
 // 현재 응답을 기다리고 있는 Exchange가 있는지
-export const hasActiveExchange = (conversation: Conversation): boolean
+Session.fromSnapshot(conversation).replyState(): ConversationReplyState
 
 // 가장 최근 Exchange 조회
 export const latestExchange = (conversation: Conversation): Exchange | undefined
 ```
+
+`exchangesIn(conversation)`과 `hasActiveExchange(conversation)`은 기존 snapshot 호출부를 위한 호환 helper다.
 
 ---
 
@@ -576,13 +583,13 @@ export type AdjustmentResponse =
   | { kind: 'form_submitted';  answers: Record<string, string> };
 
 // 이 조정이 단계 진행을 차단하는지
-export const isBlocking = (surface: AdjustmentSurface): boolean
+surface.responseRequirement(): AdjustmentResponseRequirement
 
 // 옵션 선택형 조정인지 (single_select | visual_select | code_direction)
-export const requiresSelection = (surface: AdjustmentSurface): boolean
+surface.responseRequirement().requiresSelection(): boolean
 
 // 텍스트 입력형 조정인지 (form | qa_review)
-export const requiresInput = (surface: AdjustmentSurface): boolean
+surface.responseRequirement().requiresInput(): boolean
 
 // "사용자가 옵션을 선택함"
 export const optionChosen = (optionId: string): AdjustmentResponse
@@ -590,6 +597,8 @@ export const optionChosen = (optionId: string): AdjustmentResponse
 // "사용자가 폼을 작성 완료함"
 export const formCompleted = (answers: Record<string, string>): AdjustmentResponse
 ```
+
+`isBlocking(surface)`, `requiresSelection(surface)`, `requiresInput(surface)`는 기존 snapshot 호출부를 위한 호환 helper다.
 
 ---
 
@@ -676,14 +685,10 @@ export const findStep = (
 ): WorkflowStep | undefined
 
 // 사용자 승인을 요구하는 단계가 있는지 (계획 승인 UI 표시 여부 판단)
-export const hasApprovalGates = (definition: WorkflowDefinition): boolean
+Workflow.from(definition).readiness(): WorkflowReadiness
 
 // 특정 단계의 모든 선행 단계가 완결된 상태인지
-export const isStepReady = (
-  definition: WorkflowDefinition,
-  stepId: string,
-  concludedStepIds: string[],
-): boolean
+Workflow.from(definition).readiness(concludedStepIds).isStepReady(stepId): boolean
 ```
 
 ---
@@ -1066,7 +1071,8 @@ ReceiveInstruction.conduct({ channelId, content, authorId })
   │
   │ [협력 1: I/O]
   ├── channel = channelRepository.findById(channelId)
-  ├── canAccept(channel) === false  →  throw ChannelNotAcceptingError
+  ├── Channel.fromSnapshot(channel).acceptanceForInstruction().accepted() === false
+  │      → throw ChannelNotAcceptingError
   │
   ├── policy === 'block'  ─────────────────────────────────────────┐
   │   │                                                             │
@@ -1409,8 +1415,8 @@ type ModelSelection = {
   readonly scope: 'session';     // 세션 한정 고정 — 영구 변경 불가
 };
 
-// 가드 — ModelSelection이 활성(비기본) 선택인지
-const isNonDefaultModel = (selection: ModelSelection, defaultModelId: string): boolean
+// 세션 모델 선택이 기본 모델 대비 override인지
+SelectedModel.fromSnapshot(selection).preferenceAgainst(defaultModelId): ModelPreference
 
 // 비즈니스 이벤트
 const modelSelected = (agentId: string, modelId: string): ModelSelection
@@ -1440,10 +1446,11 @@ const inputComposed = (
 // 가드 — 전송 가능한 상태인지 (content 존재 여부)
 const isReadyToSend = (input: Partial<ComposedInput>): input is ComposedInput
 
-// 가드 — 첨부 파일이 있는지
-const hasAttachments = (input: ComposedInput): boolean
+// 입력 material read object
+PreparedInput.fromSnapshot(input).instructionMaterial(): InstructionMaterial
 
-// 가드 — 세션 모델 오버라이드가 있는지
+// 기존 helper는 snapshot 호환용으로 유지
+const hasAttachments = (input: ComposedInput): boolean
 const hasModelOverride = (input: ComposedInput): boolean
 ```
 
@@ -1505,85 +1512,21 @@ type InputCompositionAction =
 ## Public API
 
 ```typescript
-// index.ts
-export type {
-  Channel, ChannelMode, ChannelStatus, DispatchPolicy,
-  Instruction, InstructionContext, Reply, Exchange, ExchangeStatus,
-  Message, MessageKind,
-  Thread, AnchorContext, AnchorTarget,
-  Execution, SingleExecution, PlanExecution, ExecutionStep, ExecutionStatus,
-  ExecutionEvent,
-  AdjustmentSurface, CoordinationKind, CoordinationOption, AdjustmentResponse,
-  Memory, SequentialMemory, SnapshotMemory, ConversationTurn,
-  WorkflowDefinition, WorkflowStep,
-} from './domain/index.js';
+// Package root is only a feature boundary marker.
+import { CONVERSATION_FEATURE_ID } from '@collab/feature-conversation';
 
-// channel — AR factory + 비즈니스 규칙
-export {
-  openedChannel, canAccept, isForkedChannel, policyOf,
-} from './domain/channel/index.js';
+// Inbound use-case contracts are exposed through the inbound contract.
+import type { ReceiveInstruction } from '@collab/feature-conversation/inbound';
 
-// conversation — Exchange entity lifecycle + Message VO factory + Conversation query
-export {
-  instructionReceived, replyDelivered, instructionWithdrawn,
-  isAwaiting, isSettled,
-  participantPosted, instructionPosted, thinkingPosted, replyPosted,
-  planCardPosted, coordinationCardPosted, noticePosted,
-  findExchangeOf, exchangesIn, hasActiveExchange, latestExchange,
-} from './domain/conversation/index.js';
+// Routing, coordination, and workflow projections are immutable read-models.
+import type {
+  ConversationInstructionRoute,
+  CoordinationRequest,
+  WorkflowDefinition,
+} from '@collab/feature-conversation/read-model';
 
-// thread — Thread AR query + AnchorContext VO factory
-export {
-  canResolve,
-  anchorCaptured, describeAnchor, isSameAnchor,
-} from './domain/thread/index.js';
-
-// execution — 비즈니스 규칙 + 계산 + 비즈니스 이벤트 변환
-export {
-  isTerminal,
-  planProposed, planConfirmed,
-  coordinationRequested, coordinationResolvedAt, stepConcluded,
-  progressOf, pendingAdjustments, readySteps,
-  isBlocking, requiresSelection, requiresInput,
-  optionChosen, formCompleted,
-  isPlanProposed, isCoordinationRequested, isReplyDelivered,
-  isInstructionWithdrawn, isExecutionFailed,
-} from './domain/execution/index.js';
-
-// memory — Memory AR lifecycle (fork context)
-export {
-  turnsOf, forkContextFor, restoredFrom,
-} from './domain/memory/index.js';
-
-// workflow — WorkflowDefinition VO 조회
-export {
-  entrySteps, nextStepsAfter, findStep, hasApprovalGates, isStepReady,
-} from './domain/workflow/index.js';
-
-export type {
-  OpenChatSession, PublishMessage,
-  ReceiveInstruction, InstructionOutcome, InstructionAccepted, InstructionForked,
-  HaltExecution,
-  ConfirmExecutionPlan,
-  SubmitAdjustment,
-  CloseDiscussion,
-  ChannelRepository, ConversationRepository, MemoryRepository,
-  ExecutionRepository, ThreadRepository,
-  InstructionProcessor, AdjustmentResolver, WorkflowRegistry,
-} from './application/index.js';
-
-export {
-  createOpenChatSessionUseCase,
-  createPublishMessageUseCase,
-  createReceiveInstructionUseCase,
-  createHaltExecutionUseCase,
-  createConfirmExecutionPlanUseCase,
-  createSubmitAdjustmentUseCase,
-  createCloseDiscussionUseCase,
-} from './application/index.js';
-
-export { bindWorkflowToChannel, type WorkflowChannelBinding }
-  from './composition/bind-workflow-to-channel.js';
+// Use composition only from a composition root.
+import { createChatComposition } from '@collab/feature-conversation/composition';
 ```
 
 ```typescript
@@ -1626,17 +1569,22 @@ export { createEngineAdjustmentResolver }
 
 ## 캡슐화 구조
 
-`features/conversation`은 헥사고날 아키텍처로 캡슐화된다. 외부에서 이 모듈을 사용할 때는 `index.ts`, `engine.ts`, `openai.ts` 세 진입점만 참조한다.
+`features/conversation`은 헥사고날 아키텍처로 캡슐화된다. 외부에서 이 모듈을 사용할 때는 root barrel이 아니라 목적별 public subpath를 참조한다. `index.ts`는 feature boundary marker만 공개하고, 도메인 내부 함수와 use case factory를 다시 노출하지 않는다.
 
 ### 진입점
 
 | 파일 | 역할 | 포함 내용 |
 |---|---|---|
-| `index.ts` | 도메인 타입 + use case 팩토리 | SDK·engine 미노출, 순수 TypeScript |
-| `engine.ts` | engine 어댑터 공개 | `createEngineChatProjection` |
-| `openai.ts` | Composition Root | In-Memory 구현체, `createChatComposition()`, goal ACL, ShareSessionStore |
+| `index.ts` | Feature boundary marker | `CONVERSATION_FEATURE_ID` |
+| `chat-session.ts` | Chat session use-case contract | open/publish/receive/halt/confirm/submit/close, `InstructionProcessor` |
+| `routing.ts` | Instruction routing contract | route use case, request/task refs, route contract, routing recommendations |
+| `coordination.ts` | Coordination/approval contract | approval use case, coordination request, adjustment template |
+| `workflow.ts` | Workflow definition contract | workflow registry, workflow definition, step readiness |
+| `composition.ts` | General composition surface | In-Memory composition, registry, share session store |
+| `openai.ts` | OpenAI adapter surface | OpenAI instruction processor + compatibility re-export |
+| `compat.ts` | Legacy wrapper compatibility | snapshot wrapper functions only |
 
-### Composition Root (openai.ts)
+### Composition Root (composition.ts)
 
 `createChatComposition(processor, registry, recorder)`가 In-Memory 구현체를 직접 생성하고 모든 use case를 조립한다.
 
@@ -1645,6 +1593,8 @@ import {
   createChatComposition,
   createGoalWorkflowRegistry,
   InMemoryShareSessionStore,
+} from './composition.js';
+import {
   createOpenAIInstructionProcessor,
 } from './openai.js';
 import type { GoalWorkflowExecution } from '../goal/index.js';

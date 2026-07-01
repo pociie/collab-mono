@@ -1,8 +1,12 @@
-import type { Thread } from '../../../domain/index.js';
+import type { Thread } from '../../../domain/thread/index.js';
+
+export type DiscussionClosure = {
+  channelId: string;
+  anchorTargetId: string;
+};
+
+export type ClosedDiscussion = Thread;
 
 export interface CloseDiscussion {
-  conduct(input: {
-    channelId: string;
-    anchorTargetId: string;
-  }): Thread;
+  conduct(input: DiscussionClosure): ClosedDiscussion;
 }

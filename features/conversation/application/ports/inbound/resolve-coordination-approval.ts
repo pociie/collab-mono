@@ -1,4 +1,4 @@
-import type { CoordinationApprovalDecision } from '../../../domain/index.js';
+import type { CoordinationApprovalDecision } from '../../../domain/execution/index.js';
 
 export interface ResolveCoordinationApproval {
   conduct(input: {

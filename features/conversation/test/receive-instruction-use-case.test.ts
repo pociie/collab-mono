@@ -1,13 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createReceiveInstructionUseCase } from '../application/use-cases/receive-instruction-use-case.js';
-import { openedChannel, createConversation, createMemory } from '../domain/index.js';
+import { openedChannel } from '../domain/channel/index.js';
+import { createConversation } from '../domain/conversation/index.js';
+import { createMemory } from '../domain/memory/index.js';
 import type {
   ChannelRepository, ConversationRepository,
   MemoryRepository, ExecutionRepository,
 } from '../application/ports/outbound/repositories.js';
 import type { InstructionProcessor } from '../application/ports/outbound/instruction-processor.js';
 import type { WorkflowRegistry } from '../application/ports/outbound/workflow-registry.js';
-import type { Channel, Conversation, Memory, Execution } from '../domain/index.js';
+import type { Channel } from '../domain/channel/channel.js';
+import type { Conversation } from '../domain/conversation/conversation.js';
+import type { Execution } from '../domain/execution/execution.js';
+import type { Memory } from '../domain/memory/memory.js';
 
 // ─── In-memory repositories ───────────────────────────────────────────────────
 

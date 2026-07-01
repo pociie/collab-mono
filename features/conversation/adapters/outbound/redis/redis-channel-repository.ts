@@ -1,4 +1,4 @@
-import type { Channel } from '../../../domain/index.js';
+import type { Channel } from '../../../domain/channel/channel.js';
 import type { ChannelRepository } from '../../../application/ports/outbound/repositories.js';
 import type { RedisClientLike } from './redis-share-session-store.js';
 

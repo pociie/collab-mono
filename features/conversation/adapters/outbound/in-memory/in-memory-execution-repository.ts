@@ -1,4 +1,4 @@
-import type { Execution } from '../../../domain/index.js';
+import type { Execution } from '../../../domain/execution/execution.js';
 import type { ExecutionRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryExecutionRepository implements ExecutionRepository {
