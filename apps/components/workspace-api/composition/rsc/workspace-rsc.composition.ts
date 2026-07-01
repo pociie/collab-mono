@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { createTeamServiceClient } from '@collab/app-team-api';
+import { createDaprServiceInvocationUrl } from '@collab/app-infra/dapr/invocation';
 import { createWorkspaceServiceClient } from '../../adapters/outbound/http-client/index.js';
 import type { ProjectSnapshotRouteOptions } from '../../adapters/inbound/rsc/server/project-snapshot.route.js';
 import type { WorkspaceRscRouteOptions } from '../../adapters/inbound/rsc/server/workspace-rsc.route.js';
@@ -19,10 +20,14 @@ export interface WorkspaceRscRouteOptionsBundle {
       provide: WORKSPACE_RSC_ROUTE_OPTIONS,
       useFactory: (): WorkspaceRscRouteOptionsBundle => {
         const workspaceClient = createWorkspaceServiceClient({
-          baseUrl: process.env['WORKSPACE_SERVICE_URL'] ?? 'http://localhost:3002',
+          baseUrl: createDaprServiceInvocationUrl({
+            appId: process.env['WORKSPACE_APP_ID'] ?? 'workspace-api',
+          }),
         });
         const teamClient = createTeamServiceClient({
-          baseUrl: process.env['TEAM_SERVICE_URL'] ?? 'http://localhost:3003',
+          baseUrl: createDaprServiceInvocationUrl({
+            appId: process.env['TEAM_APP_ID'] ?? 'team-api',
+          }),
         });
 
         return {

@@ -9,6 +9,6 @@
     "build": "echo 'source-only — bundled by Vite'",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "format:check": "prettier --check ."
+    "format:check": "node ../../../config/formatting/run-prettier.mjs --check ."
   }
 }

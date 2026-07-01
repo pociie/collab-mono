@@ -1,9 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "composite": false,
-    "incremental": false,
-    "noEmit": true,
+    "composite": true,
     "outDir": "./dist",
     "rootDir": ".",
     "types": ["node"]

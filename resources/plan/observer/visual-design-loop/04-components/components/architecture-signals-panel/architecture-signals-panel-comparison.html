@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ArchitectureSignalsPanel Comparison</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<link rel="stylesheet" href="../../shared/option-e-component-shell.css" />
+<style>
+  .architecture-comparison {
+    display: grid;
+    grid-template-columns: 229px 229px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .architecture-frame,
+  .architecture-iframe {
+    width: 229px;
+    height: 349px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+    box-shadow: 0 12px 28px rgba(23, 32, 51, 0.1);
+  }
+
+  .architecture-source-crop {
+    width: 229px;
+    height: 349px;
+    background-image: url("../../../01-style-directions/option-e.png");
+    background-repeat: no-repeat;
+    background-size: 1536px 1024px;
+    background-position: -1284px -235px;
+  }
+
+  .architecture-iframe {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<main class="component-page">
+  <header class="component-hero">
+    <div>
+      <div class="component-kicker">R6 · architecture-signals-panel</div>
+      <h1>ArchitectureSignalsPanel Comparison</h1>
+      <p>Source-backed reference and editable signal-card implementation are compared at the original 229 x 349 size.</p>
+    </div>
+    <div class="component-kicker">x:1284 y:235 · 229 x 349</div>
+  </header>
+
+  <section class="architecture-comparison" aria-label="Architecture signals comparison">
+    <article class="comparison-card">
+      <h2>Source Reference</h2>
+      <div class="architecture-frame"><div class="architecture-source-crop"></div></div>
+    </article>
+    <article class="comparison-card">
+      <h2>Editable Implementation</h2>
+      <iframe class="architecture-iframe" title="ArchitectureSignalsPanel implementation" src="architecture-signals-panel-implementation.html"></iframe>
+    </article>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Match</h2>
+    <ul>
+      <li>Panel size remains <code>229 x 349</code> and can return to the Option E layout without resizing.</li>
+      <li>Five structural signals and the architecture dashboard action are represented as editable DOM.</li>
+      <li>Count/value prominence is preserved while migration debt receives stronger danger emphasis.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Remaining Tuning</h2>
+    <ul>
+      <li>Signal thresholds should be connected to real static analysis data once available.</li>
+      <li>Card density should be reviewed beside the correlation panel so R5/R6 maintain balanced scan weight.</li>
+      <li>Action prominence may need lowering if the architecture dashboard is secondary to module triage.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Accepted Difference</h2>
+    <ul>
+      <li>Signal cards are editable DOM rather than image pixels, so spacing can be tuned later.</li>
+      <li>Severity is expressed through value color and row treatment, not decorative badges.</li>
+      <li>All visible source signals are preserved, but exact generated text antialiasing is not matched.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

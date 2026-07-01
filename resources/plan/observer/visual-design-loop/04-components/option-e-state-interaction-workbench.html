@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Option E State And Interaction Workbench</title>
+<link rel="stylesheet" href="shared/option-e-tokens.css" />
+<style>
+  body {
+    background: var(--oe-canvas);
+  }
+
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+
+  .kicker {
+    color: var(--oe-teal);
+    font-size: 11px;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 4px 0 0;
+    color: var(--oe-text);
+    font-size: 30px;
+    line-height: 1.05;
+  }
+
+  .hero p {
+    max-width: 720px;
+    margin: 8px 0 0;
+    color: var(--oe-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.45;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  .panel {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+  }
+
+  .wide {
+    grid-column: span 8;
+  }
+
+  .medium {
+    grid-column: span 6;
+  }
+
+  .narrow {
+    grid-column: span 4;
+  }
+
+  .panel h2 {
+    margin: 0 0 5px;
+    color: var(--oe-teal);
+    font-size: 12px;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .panel p {
+    margin: 0 0 12px;
+    color: var(--oe-muted);
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.35;
+  }
+
+  .state-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .state-sample,
+  .row-sample,
+  .filter,
+  .empty-state,
+  .status-item,
+  .recommendation {
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .state-sample {
+    min-height: 70px;
+    padding: 10px;
+  }
+
+  .state-label {
+    display: block;
+    color: #5f7188;
+    font-size: 8px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .state-value {
+    display: block;
+    margin-top: 9px;
+    color: #1f2b3d;
+    font-size: 18px;
+    font-weight: 950;
+  }
+
+  .state-help {
+    display: block;
+    margin-top: 5px;
+    color: var(--oe-muted);
+    font-size: 9px;
+    font-weight: 750;
+  }
+
+  .success {
+    color: var(--oe-success);
+  }
+
+  .warning {
+    color: var(--oe-warning);
+  }
+
+  .danger {
+    color: var(--oe-danger);
+  }
+
+  .stale {
+    border-color: #f0d39a;
+    background: #fffaf0;
+  }
+
+  .disconnected {
+    border-color: #f3b7b7;
+    background: #fff7f7;
+  }
+
+  .selected {
+    background: var(--oe-danger-soft);
+    box-shadow: inset 2px 0 0 var(--oe-danger);
+  }
+
+  .focused {
+    outline: 2px solid var(--oe-focus);
+    outline-offset: 2px;
+  }
+
+  .hovered {
+    border-color: #b9cad8;
+    background: #fbfdff;
+  }
+
+  .disabled {
+    opacity: 0.52;
+  }
+
+  .loading-line {
+    display: block;
+    height: 8px;
+    margin-top: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e8eef3 0%, #f6f9fb 50%, #e8eef3 100%);
+  }
+
+  .row-stack {
+    display: grid;
+    gap: 8px;
+  }
+
+  .row-sample {
+    display: grid;
+    grid-template-columns: 34px 1fr 86px 82px 82px;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 10px;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .code {
+    overflow: hidden;
+    font-family: var(--oe-font-code);
+    font-size: 9px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .marker {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter {
+    height: 27px;
+    padding: 0 10px;
+    color: #516174;
+    font-size: 10px;
+    font-weight: 850;
+  }
+
+  .filter.active {
+    border-color: #7ccac1;
+    background: var(--oe-teal-soft);
+    color: var(--oe-teal);
+  }
+
+  .empty-state {
+    min-height: 112px;
+    padding: 14px;
+    color: var(--oe-muted);
+  }
+
+  .empty-state strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #263246;
+    font-size: 13px;
+  }
+
+  .empty-state button,
+  .recommendation button,
+  .status-item button {
+    height: 27px;
+    margin-top: 10px;
+    padding: 0 10px;
+    border: 1px solid #7ebbb4;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--oe-teal);
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .status-item {
+    min-height: 92px;
+    padding: 12px;
+  }
+
+  .status-item strong {
+    display: block;
+    margin: 8px 0 4px;
+    font-size: 14px;
+  }
+
+  .status-item span {
+    color: var(--oe-muted);
+    font-size: 9px;
+    font-weight: 750;
+  }
+
+  .recommendation {
+    display: grid;
+    grid-template-columns: 1fr 92px;
+    gap: 14px;
+    align-items: center;
+    min-height: 86px;
+    padding: 12px;
+  }
+
+  .recommendation strong {
+    display: block;
+    color: #1f2b3d;
+    font-size: 12px;
+  }
+
+  .recommendation span {
+    display: block;
+    margin-top: 5px;
+    color: var(--oe-muted);
+    font-size: 9px;
+    font-weight: 750;
+  }
+
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+
+  .matrix th,
+  .matrix td {
+    padding: 8px;
+    border: 1px solid var(--oe-line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .matrix th {
+    background: #f8fbfd;
+    color: #53667d;
+    font-weight: 900;
+  }
+
+  .matrix td {
+    color: #263246;
+    font-weight: 750;
+  }
+
+  @media (max-width: 900px) {
+    .wide,
+    .medium,
+    .narrow {
+      grid-column: 1 / -1;
+    }
+
+    .state-grid,
+    .status-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <div>
+      <div class="kicker">Phase 5 · State And Interaction</div>
+      <h1>Option E State Workbench</h1>
+      <p>State vocabulary and interaction variants for Option E repeated components. This surface checks that focus, selection, severity, stale/disconnected, loading, and empty states remain distinct.</p>
+    </div>
+    <div class="kicker">HTML-only review</div>
+  </header>
+
+  <section class="grid">
+    <article class="panel wide">
+      <h2>State Vocabulary</h2>
+      <p>Severity, selection, and focus have different meanings and must not reuse the same visual cue.</p>
+      <div class="state-grid">
+        <div class="state-sample"><span class="state-label">Default</span><strong class="state-value">64%</strong><span class="state-help">Readable neutral state</span></div>
+        <div class="state-sample focused"><span class="state-label">Focus</span><strong class="state-value">Tab target</strong><span class="state-help">Keyboard ring only</span></div>
+        <div class="state-sample selected"><span class="state-label">Selected</span><strong class="state-value">vite:proxy/socket</strong><span class="state-help">Entity relationship</span></div>
+        <div class="state-sample"><span class="state-label">Critical</span><strong class="state-value danger">0%</strong><span class="state-help"><span class="marker danger"></span>Threshold failed</span></div>
+      </div>
+    </article>
+
+    <article class="panel narrow">
+      <h2>Loading</h2>
+      <p>Loading names the pending surface and avoids looking like empty data.</p>
+      <div class="state-sample" aria-busy="true">
+        <span class="state-label">Module rows loading</span>
+        <span class="loading-line"></span>
+        <span class="loading-line"></span>
+        <span class="loading-line"></span>
+      </div>
+    </article>
+
+    <article class="panel wide">
+      <h2>DataTableRow States</h2>
+      <p>Selected row, hover/focus, and critical severity can coexist without collapsing into one red state.</p>
+      <div class="row-stack">
+        <div class="row-sample"><span>2</span><span class="code">vite:proxy /rewrite</span><span>High</span><span>68%</span><button class="filter" type="button">리팩터링</button></div>
+        <div class="row-sample hovered"><span>3</span><span class="code">vite:proxy /middleware</span><span>High</span><span>72%</span><button class="filter" type="button">분리 권장</button></div>
+        <div class="row-sample focused"><span>4</span><span class="code">vite:server /plugin</span><span class="danger">High</span><span class="danger">0%</span><button class="filter" type="button">리팩터링</button></div>
+        <div class="row-sample selected"><span class="danger">1</span><span class="code">vite:proxy /socket</span><span class="danger">Critical</span><span class="danger">0%</span><button class="filter active" type="button">즉시 리팩터링</button></div>
+      </div>
+    </article>
+
+    <article class="panel narrow">
+      <h2>Filter States</h2>
+      <p>Active is a functional state, not a severity badge.</p>
+      <div class="filter-row">
+        <button class="filter" type="button">전체</button>
+        <button class="filter active" type="button">High</button>
+        <button class="filter focused" type="button">Runtime</button>
+        <button class="filter disabled" type="button" disabled>Static</button>
+      </div>
+    </article>
+
+    <article class="panel medium">
+      <h2>Empty</h2>
+      <p>Empty explains the missing data and gives a recovery path.</p>
+      <div class="empty-state">
+        <strong>선택한 필터에 맞는 evidence가 없습니다.</strong>
+        <span>필터를 초기화하거나 시간 범위를 넓혀 확인하세요.</span>
+        <button type="button">필터 초기화</button>
+      </div>
+    </article>
+
+    <article class="panel medium">
+      <h2>Stale / Disconnected</h2>
+      <p>Pipeline freshness states are separate from module quality states.</p>
+      <div class="status-grid">
+        <div class="status-item"><span class="state-label">Healthy</span><strong class="success">Connected</strong><span>09:41:55 수신</span></div>
+        <div class="status-item stale"><span class="state-label">Stale</span><strong class="warning">Stale 12m</strong><span>마지막 수신 09:29:04</span></div>
+        <div class="status-item disconnected"><span class="state-label">Disconnected</span><strong class="danger">Socket closed</strong><span>재연결이 필요합니다.</span><button type="button">재연결</button></div>
+      </div>
+    </article>
+
+    <article class="panel medium">
+      <h2>Recommendation States</h2>
+      <p>Approval requirements are action states, not visual decoration.</p>
+      <div class="row-stack">
+        <div class="recommendation">
+          <span><strong>vite:proxy /socket 모듈 분해</strong><span>Ready · evidence refs 연결됨</span></span>
+          <button type="button">작업 생성</button>
+        </div>
+        <div class="recommendation focused">
+          <span><strong>순환 의존 제거</strong><span class="warning">Requires approval · 영향 범위 큼</span></span>
+          <button type="button">승인 요청</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel medium">
+      <h2>State Matrix Check</h2>
+      <p>Quick audit table for implementation handoff.</p>
+      <table class="matrix">
+        <thead>
+          <tr><th>State</th><th>Primary cue</th><th>Text required</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>focus</td><td>focus ring</td><td>control label</td></tr>
+          <tr><td>selected</td><td>rail/surface</td><td>entity identity</td></tr>
+          <tr><td>critical</td><td>marker/text/row treatment</td><td>risk reason</td></tr>
+          <tr><td>stale</td><td>warning marker</td><td>timestamp</td></tr>
+          <tr><td>disconnected</td><td>danger/disconnected copy</td><td>recovery action</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+</main>
+</body>
+</html>

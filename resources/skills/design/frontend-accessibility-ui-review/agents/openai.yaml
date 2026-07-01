@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Accessibility UI Review"
+  short_description: "Audit frontend UI accessibility and states."
+  default_prompt: "Use this skill to review keyboard access, focus visibility, semantics, labels, contrast, status text, responsive readability, and accessible UI states."

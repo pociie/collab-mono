@@ -1,0 +1,697 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Status Tone Options</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #eef3f8;
+      --surface: #ffffff;
+      --inset: #eef2f7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #d6dde8;
+      --soft-border: #e5edf5;
+      --selected: #f4f8ff;
+      --selected-line: #93c5fd;
+      --focus: #2563eb;
+      --green: #059669;
+      --green-bg: #edfdf6;
+      --amber: #d97706;
+      --amber-bg: #fff7ed;
+      --orange: #ea580c;
+      --orange-bg: #fff4ed;
+      --red: #dc2626;
+      --red-bg: #fff1f2;
+      --muted-status: #64748b;
+      --muted-bg: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .board {
+      width: 1760px;
+      min-height: 1120px;
+      padding: 28px;
+    }
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .sub {
+      margin-top: 6px;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 980px;
+    }
+    .meta {
+      display: grid;
+      grid-auto-flow: column;
+      gap: 18px;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .meta b {
+      display: block;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .grid4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .card,
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .cardHead {
+      min-height: 116px;
+      padding: 16px;
+      border-bottom: 1px solid var(--soft-border);
+    }
+    .num {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-right: 8px;
+      border-radius: 7px;
+      background: #eaf2ff;
+      color: #1d4ed8;
+      font-weight: 800;
+    }
+    h2 {
+      display: inline;
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+    .intent {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .section {
+      padding: 16px;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .section:last-child {
+      border-bottom: 0;
+    }
+    .label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .metricRow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric {
+      min-height: 74px;
+      padding: 12px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .metric .value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+    .metric .caption,
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .table {
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 38px 1.7fr 1.2fr .7fr 1.15fr;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-top: 1px solid #edf2f7;
+      gap: 10px;
+      position: relative;
+    }
+    .row:first-child {
+      min-height: 30px;
+      border-top: 0;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+    }
+    .code {
+      font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .statusText {
+      font-weight: 760;
+    }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 7px;
+      border-radius: 999px;
+      vertical-align: 1px;
+    }
+    .tone-green { color: var(--green); }
+    .tone-amber { color: var(--amber); }
+    .tone-orange { color: var(--orange); }
+    .tone-red { color: var(--red); }
+    .tone-muted { color: var(--muted-status); }
+    .dot.green { background: var(--green); }
+    .dot.amber { background: var(--amber); }
+    .dot.orange { background: var(--orange); }
+    .dot.red { background: var(--red); }
+    .dot.muted { background: var(--muted-status); }
+    .option.textFirst .dot { display: none; }
+    .option.textFirst .table .statusText::after,
+    .option.textFirst .metric .statusText::after {
+      content: " - action required";
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .option.rowTreatment .row.sample.red,
+    .option.rowTreatment .metric.red {
+      background: var(--red-bg);
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+    .option.rowTreatment .row.sample.amber,
+    .option.rowTreatment .metric.amber {
+      background: var(--amber-bg);
+      box-shadow: inset 3px 0 0 var(--amber);
+    }
+    .option.rowTreatment .row.sample.green,
+    .option.rowTreatment .metric.green {
+      background: var(--green-bg);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+    .detail {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--selected);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .04);
+      line-height: 20px;
+    }
+    .contextCopy .detail strong::after {
+      content: " Decision: request missing context before proceeding.";
+      color: var(--red);
+      font-weight: 760;
+    }
+    .timeline {
+      display: grid;
+      gap: 8px;
+    }
+    .event {
+      display: grid;
+      grid-template-columns: 116px 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 9px 10px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .event .line {
+      width: 2px;
+      height: 28px;
+      margin: 2px auto 0;
+      background: #cbd5e1;
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 5px 10px;
+      color: #334155;
+      font-size: 12px;
+    }
+    .kv b {
+      color: var(--text);
+      text-align: right;
+    }
+    .footer {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .panel {
+      padding: 16px;
+    }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .matrix {
+      display: grid;
+      grid-template-columns: 1.05fr .8fr 1.45fr 1.15fr 1.35fr;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .cell {
+      min-height: 58px;
+      padding: 12px 14px;
+      border-right: 1px solid #edf2f7;
+      border-bottom: 1px solid #edf2f7;
+      display: flex;
+      align-items: center;
+      line-height: 1.4;
+    }
+    .cell:nth-child(5n) {
+      border-right: 0;
+    }
+    .head {
+      min-height: 38px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .statusName {
+      font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 760;
+    }
+    .treatmentSample {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .treatmentSample.red { border-left: 3px solid var(--red); background: var(--red-bg); }
+    .treatmentSample.amber { border-left: 3px solid var(--amber); background: var(--amber-bg); }
+    .treatmentSample.orange { border-left: 3px solid var(--orange); background: var(--orange-bg); }
+    .treatmentSample.green { border-left: 3px solid var(--green); background: var(--green-bg); }
+    .treatmentSample.muted { border-left: 3px solid var(--muted-status); background: var(--muted-bg); }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <div class="top">
+      <div>
+        <h1>Status Tone Options</h1>
+        <div class="sub">Low-badge status treatment comparison. The same runtime observer samples are repeated so the changed presentation strategy is clear.</div>
+      </div>
+      <div class="meta">
+        <span>Typography<b>Technical Inspector</b></span>
+        <span>Color<b>High Clarity</b></span>
+        <span>Density<b>Evidence Expanded</b></span>
+        <span>Effects<b>Evidence Inset</b></span>
+      </div>
+    </div>
+    <section class="grid4">
+    <article class="card option textFirst">
+      <div class="cardHead">
+        <span class="num">01</span><h2>Text-First Severity</h2>
+        <div class="intent">Precise status wording carries the primary signal.</div>
+      </div>
+      <div class="section">
+        <div class="label">Metric summary sample</div>
+        
+    <div class="metricRow">
+      <div class="metric red">
+        <div class="small">Low confidence</div>
+        <div class="value tone-red">18%</div>
+        <div class="small"><span class="dot red"></span><span class="statusText tone-red">Critical attention</span></div>
+      </div>
+      <div class="metric amber">
+        <div class="small">Context warning</div>
+        <div class="value tone-amber">7</div>
+        <div class="small"><span class="dot amber"></span><span class="statusText tone-amber">Partial context</span></div>
+      </div>
+      <div class="metric green">
+        <div class="small">Recovered decisions</div>
+        <div class="value tone-green">64%</div>
+        <div class="small"><span class="dot green"></span><span class="statusText tone-green">Can continue</span></div>
+      </div>
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Table status sample</div>
+        
+    <div class="table">
+      <div class="row"><span>Rank</span><span>Module</span><span>Status</span><span>Score</span><span>Next</span></div>
+      
+    <div class="row sample red">
+      <span>1</span>
+      <span class="code">agent-runtime/context-inspection</span>
+      <span><span class="dot red"></span><span class="statusText tone-red">Critical risk</span></span>
+      <span>45%</span>
+      <span>Review missing context</span>
+    </div>
+  
+    <div class="row sample amber">
+      <span>2</span>
+      <span class="code">conversation/routing-observation</span>
+      <span><span class="dot amber"></span><span class="statusText tone-amber">Degraded route</span></span>
+      <span>68%</span>
+      <span>Check selected agents</span>
+    </div>
+  
+    <div class="row sample green">
+      <span>3</span>
+      <span class="code">workflow/quality-profile</span>
+      <span><span class="dot green"></span><span class="statusText tone-green">Sufficient context</span></span>
+      <span>82%</span>
+      <span>Continue review</span>
+    </div>
+  
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Timeline sample</div>
+        
+    <div class="timeline">
+      <div class="event"><span><span class="dot red"></span><span class="statusText tone-red">critical</span></span><div><b>Confidence gate failed</b><div class="small">Missing context exceeded review threshold.</div></div><span class="small">09:42</span></div>
+      <div class="event"><span><span class="dot amber"></span><span class="statusText tone-amber">partial</span></span><div><b>Context inspection complete</b><div class="small">Risky context remains in routing evidence.</div></div><span class="small">09:44</span></div>
+      <div class="event"><span><span class="dot orange"></span><span class="statusText tone-orange">required</span></span><div><b>Approval required</b><div class="small">Control surface requested before running write action.</div></div><span class="small">09:46</span></div>
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Detail copy sample</div>
+        <div class="detail">
+          <strong>ContextInspectionReport is risky.</strong>
+          Missing context and exceeded budget kinds should be reviewed before the next execution step.
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv">
+          <span>Best for</span><b>Metric summaries, reports, and detail headings</b>
+          <span>Risk</span><b>Dense rows can feel flat without a marker</b>
+        </div>
+      </div>
+    </article>
+  
+    <article class="card option markerText">
+      <div class="cardHead">
+        <span class="num">02</span><h2>Marker + Text</h2>
+        <div class="intent">Small marker plus explicit text keeps tables scannable.</div>
+      </div>
+      <div class="section">
+        <div class="label">Metric summary sample</div>
+        
+    <div class="metricRow">
+      <div class="metric red">
+        <div class="small">Low confidence</div>
+        <div class="value tone-red">18%</div>
+        <div class="small"><span class="dot red"></span><span class="statusText tone-red">Critical attention</span></div>
+      </div>
+      <div class="metric amber">
+        <div class="small">Context warning</div>
+        <div class="value tone-amber">7</div>
+        <div class="small"><span class="dot amber"></span><span class="statusText tone-amber">Partial context</span></div>
+      </div>
+      <div class="metric green">
+        <div class="small">Recovered decisions</div>
+        <div class="value tone-green">64%</div>
+        <div class="small"><span class="dot green"></span><span class="statusText tone-green">Can continue</span></div>
+      </div>
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Table status sample</div>
+        
+    <div class="table">
+      <div class="row"><span>Rank</span><span>Module</span><span>Status</span><span>Score</span><span>Next</span></div>
+      
+    <div class="row sample red">
+      <span>1</span>
+      <span class="code">agent-runtime/context-inspection</span>
+      <span><span class="dot red"></span><span class="statusText tone-red">Critical risk</span></span>
+      <span>45%</span>
+      <span>Review missing context</span>
+    </div>
+  
+    <div class="row sample amber">
+      <span>2</span>
+      <span class="code">conversation/routing-observation</span>
+      <span><span class="dot amber"></span><span class="statusText tone-amber">Degraded route</span></span>
+      <span>68%</span>
+      <span>Check selected agents</span>
+    </div>
+  
+    <div class="row sample green">
+      <span>3</span>
+      <span class="code">workflow/quality-profile</span>
+      <span><span class="dot green"></span><span class="statusText tone-green">Sufficient context</span></span>
+      <span>82%</span>
+      <span>Continue review</span>
+    </div>
+  
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Timeline sample</div>
+        
+    <div class="timeline">
+      <div class="event"><span><span class="dot red"></span><span class="statusText tone-red">critical</span></span><div><b>Confidence gate failed</b><div class="small">Missing context exceeded review threshold.</div></div><span class="small">09:42</span></div>
+      <div class="event"><span><span class="dot amber"></span><span class="statusText tone-amber">partial</span></span><div><b>Context inspection complete</b><div class="small">Risky context remains in routing evidence.</div></div><span class="small">09:44</span></div>
+      <div class="event"><span><span class="dot orange"></span><span class="statusText tone-orange">required</span></span><div><b>Approval required</b><div class="small">Control surface requested before running write action.</div></div><span class="small">09:46</span></div>
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Detail copy sample</div>
+        <div class="detail">
+          <strong>ContextInspectionReport is risky.</strong>
+          Missing context and exceeded budget kinds should be reviewed before the next execution step.
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv">
+          <span>Best for</span><b>Tables, timelines, and compact status columns</b>
+          <span>Risk</span><b>Marker colors need strict semantic reuse</b>
+        </div>
+      </div>
+    </article>
+  
+    <article class="card option rowTreatment">
+      <div class="cardHead">
+        <span class="num">03</span><h2>Row Treatment</h2>
+        <div class="intent">Rows use a left rail and calm surface changes for priority.</div>
+      </div>
+      <div class="section">
+        <div class="label">Metric summary sample</div>
+        
+    <div class="metricRow">
+      <div class="metric red">
+        <div class="small">Low confidence</div>
+        <div class="value tone-red">18%</div>
+        <div class="small"><span class="dot red"></span><span class="statusText tone-red">Critical attention</span></div>
+      </div>
+      <div class="metric amber">
+        <div class="small">Context warning</div>
+        <div class="value tone-amber">7</div>
+        <div class="small"><span class="dot amber"></span><span class="statusText tone-amber">Partial context</span></div>
+      </div>
+      <div class="metric green">
+        <div class="small">Recovered decisions</div>
+        <div class="value tone-green">64%</div>
+        <div class="small"><span class="dot green"></span><span class="statusText tone-green">Can continue</span></div>
+      </div>
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Table status sample</div>
+        
+    <div class="table">
+      <div class="row"><span>Rank</span><span>Module</span><span>Status</span><span>Score</span><span>Next</span></div>
+      
+    <div class="row sample red">
+      <span>1</span>
+      <span class="code">agent-runtime/context-inspection</span>
+      <span><span class="dot red"></span><span class="statusText tone-red">Critical risk</span></span>
+      <span>45%</span>
+      <span>Review missing context</span>
+    </div>
+  
+    <div class="row sample amber">
+      <span>2</span>
+      <span class="code">conversation/routing-observation</span>
+      <span><span class="dot amber"></span><span class="statusText tone-amber">Degraded route</span></span>
+      <span>68%</span>
+      <span>Check selected agents</span>
+    </div>
+  
+    <div class="row sample green">
+      <span>3</span>
+      <span class="code">workflow/quality-profile</span>
+      <span><span class="dot green"></span><span class="statusText tone-green">Sufficient context</span></span>
+      <span>82%</span>
+      <span>Continue review</span>
+    </div>
+  
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Timeline sample</div>
+        
+    <div class="timeline">
+      <div class="event"><span><span class="dot red"></span><span class="statusText tone-red">critical</span></span><div><b>Confidence gate failed</b><div class="small">Missing context exceeded review threshold.</div></div><span class="small">09:42</span></div>
+      <div class="event"><span><span class="dot amber"></span><span class="statusText tone-amber">partial</span></span><div><b>Context inspection complete</b><div class="small">Risky context remains in routing evidence.</div></div><span class="small">09:44</span></div>
+      <div class="event"><span><span class="dot orange"></span><span class="statusText tone-orange">required</span></span><div><b>Approval required</b><div class="small">Control surface requested before running write action.</div></div><span class="small">09:46</span></div>
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Detail copy sample</div>
+        <div class="detail">
+          <strong>ContextInspectionReport is risky.</strong>
+          Missing context and exceeded budget kinds should be reviewed before the next execution step.
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv">
+          <span>Best for</span><b>Selected rows, critical risk, and focus recovery</b>
+          <span>Risk</span><b>Too much row color can become an alert wall</b>
+        </div>
+      </div>
+    </article>
+  
+    <article class="card option contextCopy">
+      <div class="cardHead">
+        <span class="num">04</span><h2>Contextual Copy</h2>
+        <div class="intent">Detail panels explain meaning and next action.</div>
+      </div>
+      <div class="section">
+        <div class="label">Metric summary sample</div>
+        
+    <div class="metricRow">
+      <div class="metric red">
+        <div class="small">Low confidence</div>
+        <div class="value tone-red">18%</div>
+        <div class="small"><span class="dot red"></span><span class="statusText tone-red">Critical attention</span></div>
+      </div>
+      <div class="metric amber">
+        <div class="small">Context warning</div>
+        <div class="value tone-amber">7</div>
+        <div class="small"><span class="dot amber"></span><span class="statusText tone-amber">Partial context</span></div>
+      </div>
+      <div class="metric green">
+        <div class="small">Recovered decisions</div>
+        <div class="value tone-green">64%</div>
+        <div class="small"><span class="dot green"></span><span class="statusText tone-green">Can continue</span></div>
+      </div>
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Table status sample</div>
+        
+    <div class="table">
+      <div class="row"><span>Rank</span><span>Module</span><span>Status</span><span>Score</span><span>Next</span></div>
+      
+    <div class="row sample red">
+      <span>1</span>
+      <span class="code">agent-runtime/context-inspection</span>
+      <span><span class="dot red"></span><span class="statusText tone-red">Critical risk</span></span>
+      <span>45%</span>
+      <span>Review missing context</span>
+    </div>
+  
+    <div class="row sample amber">
+      <span>2</span>
+      <span class="code">conversation/routing-observation</span>
+      <span><span class="dot amber"></span><span class="statusText tone-amber">Degraded route</span></span>
+      <span>68%</span>
+      <span>Check selected agents</span>
+    </div>
+  
+    <div class="row sample green">
+      <span>3</span>
+      <span class="code">workflow/quality-profile</span>
+      <span><span class="dot green"></span><span class="statusText tone-green">Sufficient context</span></span>
+      <span>82%</span>
+      <span>Continue review</span>
+    </div>
+  
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Timeline sample</div>
+        
+    <div class="timeline">
+      <div class="event"><span><span class="dot red"></span><span class="statusText tone-red">critical</span></span><div><b>Confidence gate failed</b><div class="small">Missing context exceeded review threshold.</div></div><span class="small">09:42</span></div>
+      <div class="event"><span><span class="dot amber"></span><span class="statusText tone-amber">partial</span></span><div><b>Context inspection complete</b><div class="small">Risky context remains in routing evidence.</div></div><span class="small">09:44</span></div>
+      <div class="event"><span><span class="dot orange"></span><span class="statusText tone-orange">required</span></span><div><b>Approval required</b><div class="small">Control surface requested before running write action.</div></div><span class="small">09:46</span></div>
+    </div>
+  
+      </div>
+      <div class="section">
+        <div class="label">Detail copy sample</div>
+        <div class="detail">
+          <strong>ContextInspectionReport is risky.</strong>
+          Missing context and exceeded budget kinds should be reviewed before the next execution step.
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv">
+          <span>Best for</span><b>Recommendations, approval gates, and investigation panes</b>
+          <span>Risk</span><b>Needs concise copy rules to avoid long panels</b>
+        </div>
+      </div>
+    </article>
+  </section>
+    <section class="footer">
+      <div class="panel"><div class="label">Recommended composition</div><ul><li>Tables and timelines: Marker + Text.</li><li>Metrics: Text-First Severity.</li><li>Selected critical rows: Row Treatment.</li><li>Details and recommendations: Contextual Copy.</li></ul></div>
+      <div class="panel"><div class="label">Low-badge rule</div><ul><li>No decorative status pills.</li><li>Status must include text, not color alone.</li><li>Functional controls may still use button or segmented-control shapes.</li></ul></div>
+      <div class="panel"><div class="label">Decision check</div><ul><li>Can stale and disconnected be separated?</li><li>Can blocked and critical be separated?</li><li>Does row emphasis avoid an alert-wall feeling?</li></ul></div>
+    </section>
+  </main>
+</body>
+</html>

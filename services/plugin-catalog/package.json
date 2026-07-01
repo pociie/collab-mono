@@ -31,12 +31,17 @@
     "@grpc/proto-loader": "^0.7.x"
   },
   "peerDependenciesMeta": {
-    "@grpc/grpc-js": { "optional": true },
-    "@grpc/proto-loader": { "optional": true }
+    "@grpc/grpc-js": {
+      "optional": true
+    },
+    "@grpc/proto-loader": {
+      "optional": true
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "fitness": "node fitness/plugin-catalog-fitness.mjs"
+    "fitness": "node fitness/plugin-catalog-fitness.mjs",
+    "format:check": "node ../../config/formatting/run-prettier.mjs --check ."
   }
 }

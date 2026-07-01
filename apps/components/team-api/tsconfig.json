@@ -12,6 +12,7 @@
     }
   },
   "references": [
+    { "path": "../../infra" },
     { "path": "../../../core/agent-runtime" },
     { "path": "../../../core/team-collaboration" }
   ],

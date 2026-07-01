@@ -12,8 +12,8 @@ if (!serviceName) {
 const profile = await readProfile(String(args.profile ?? 'profiles/local-dev.json'));
 const service = findService(profile, serviceName);
 
-if (!existsSync(profile.componentsPath)) {
-  throw new Error(`Dapr components path does not exist: ${profile.componentsPath}`);
+if (!existsSync(profile.resourcesPath)) {
+  throw new Error(`Dapr resources path does not exist: ${profile.resourcesPath}`);
 }
 
 const command = Array.isArray(service.command)
@@ -26,12 +26,18 @@ if (command.length === 0) {
 
 const daprArgs = [
   'run',
-  '--app-id', service.appId,
-  '--app-port', String(service.appPort),
-  '--app-protocol', service.appProtocol ?? 'http',
-  '--dapr-http-port', String(service.daprHttpPort),
-  '--dapr-grpc-port', String(service.daprGrpcPort),
-  '--resources-path', profile.componentsPath,
+  '--app-id',
+  service.appId,
+  '--app-port',
+  String(service.appPort),
+  '--app-protocol',
+  service.appProtocol ?? 'http',
+  '--dapr-http-port',
+  String(service.daprHttpPort),
+  '--dapr-grpc-port',
+  String(service.daprGrpcPort),
+  '--resources-path',
+  profile.resourcesPath,
 ];
 
 daprArgs.push('--', ...command);

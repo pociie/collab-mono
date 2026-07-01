@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ReadableStream } from 'node:stream/web';
 import path from 'node:path';
 import { defineConfig, isRunnableDevEnvironment } from 'vite';
 import type { Plugin, UserConfig } from 'vite';
@@ -84,7 +85,7 @@ function createRscEndpointPlugin({
             if (!isRunnableDevEnvironment(env)) {
               throw new Error('RSC environment is not runnable');
             }
-            const mod = await env.runner.import(entry) as { default: RscHandler };
+            const mod = (await env.runner.import(entry)) as { default: RscHandler };
             const request = toWebRequest(req as IncomingMessage & { originalUrl?: string });
             await sendWebResponse(await mod.default(request), res);
           } catch (err) {
@@ -119,9 +120,7 @@ async function sendWebResponse(response: Response, res: ServerResponse) {
   }
 
   await new Promise<void>((resolve, reject) => {
-    const readable = Readable.fromWeb(
-      response.body as import('node:stream/web').ReadableStream,
-    );
+    const readable = Readable.fromWeb(response.body as ReadableStream);
     readable.pipe(res, { end: true });
     readable.on('error', reject);
     res.on('finish', resolve);

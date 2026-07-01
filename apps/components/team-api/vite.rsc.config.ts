@@ -16,5 +16,9 @@ export default createRscViteConfig({
     '@': WEB_SRC,
     '@collab/feature-team-collaboration': path.resolve(CORE, 'team-collaboration/index.ts'),
     '@collab/app-team-api': path.resolve(__dirname, 'adapters/outbound/http-client/index.ts'),
+    '@collab/app-infra/dapr/invocation': path.resolve(
+      ROOT,
+      'apps/infra/dapr/invocation/index.ts',
+    ),
   },
 });

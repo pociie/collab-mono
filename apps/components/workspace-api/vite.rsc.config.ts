@@ -17,6 +17,10 @@ export default createRscViteConfig({
     '@collab/feature-workspace-model': path.resolve(CORE, 'workspace-model/index.ts'),
     '@collab/app-workspace-api': path.resolve(__dirname, 'read-model.ts'),
     '@collab/app-team-api': path.resolve(ROOT, 'apps/components/team-api/adapters/outbound/http-client/index.ts'),
+    '@collab/app-infra/dapr/invocation': path.resolve(
+      ROOT,
+      'apps/infra/dapr/invocation/index.ts',
+    ),
     '@collab/service-plugin-catalog/engine': path.resolve(ROOT, 'services/plugin-catalog/engine.ts'),
     '@collab/service-plugin-catalog': path.resolve(ROOT, 'services/plugin-catalog/index.ts'),
     '@collab/plugin-document-viewer': path.resolve(ROOT, 'plugins/document-viewer/index.ts'),

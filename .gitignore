@@ -10,6 +10,8 @@ pnpm-debug.log*
 # ── Build outputs ─────────────────────────────────────────────────────────────
 dist/
 build/
+!config/build/
+!config/build/**
 out/
 .next/
 .nuxt/
@@ -31,7 +33,8 @@ coverage/
 # ── Environment / Secrets ─────────────────────────────────────────────────────
 .env
 .env.*
-!.env.example
+!.env.develop
+!.env.prod
 
 # ── Local runtime config ──────────────────────────────────────────────────────
 .collab-storage.json

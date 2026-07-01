@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PageHeader · Option E Component</title>
+<style>
+    :root {
+      --canvas: #edf4f7;
+      --panel: #ffffff;
+      --line: #d7e2ea;
+      --text: #172033;
+      --muted: #687993;
+      --teal: #0b7f73;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--text); }
+    a { color: inherit; }
+    .page { padding: 24px; }
+    .hero { display: flex; justify-content: space-between; gap: 18px; align-items: flex-end; margin-bottom: 20px; }
+    .hero h1 { margin: 0; font-size: 28px; line-height: 1.08; letter-spacing: 0; }
+    .hero p { margin: 8px 0 0; color: var(--muted); font-weight: 750; }
+    .source { color: var(--teal); font-size: 11px; font-weight: 950; text-transform: uppercase; letter-spacing: 0; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; align-items: start; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; box-shadow: 0 10px 24px rgba(23, 32, 51, 0.08); }
+    .card h2 { margin: 2px 0 5px; font-size: 15px; color: var(--teal); letter-spacing: 0; }
+    .card p { margin: 0 0 12px; min-height: 34px; color: var(--muted); font-size: 12px; font-weight: 750; line-height: 1.35; }
+    .meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; font-weight: 850; margin-top: 10px; border-top: 1px solid #e7edf2; padding-top: 9px; }
+    .componentLink { display: block; text-decoration: none; }
+    .cropFrame { width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+    .sourceCrop {
+      width: calc(var(--w) * 1px);
+      height: calc(var(--h) * 1px);
+      background-image: url("../../../01-style-directions/option-e.png");
+      background-repeat: no-repeat;
+      background-size: 1536px 1024px;
+      background-position: calc(var(--x) * -1px) calc(var(--y) * -1px);
+    }
+    .exactShell { width: fit-content; max-width: 100%; }
+    .exactCrop { width: var(--wpx); height: var(--hpx); overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 12px 28px rgba(23, 32, 51, 0.1); }
+    .exactCrop .sourceCrop {
+      width: var(--wpx);
+      height: var(--hpx);
+      background-size: 1536px 1024px;
+      background-position: calc(var(--xpx) * -1) calc(var(--ypx) * -1);
+    }
+    .note { margin-top: 14px; max-width: 760px; color: var(--muted); font-weight: 750; line-height: 1.45; }
+    code { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 2px 5px; }
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <div>
+      <div class="source">R2 · page-header</div>
+      <h1>PageHeader</h1>
+      <p>Board title, subtitle, last update, and refresh action.</p>
+    </div>
+    <div class="source">x:226 y:54 · 1287 x 46</div>
+  </header>
+  <section class="exactShell" style="--xpx:226px; --ypx:54px; --wpx:1287px; --hpx:46px;">
+    <div class="exactCrop"><div class="sourceCrop"></div></div>
+  </section>
+  <p class="note">
+    This file is the HTML-managed source reference for <code>page-header</code>.
+    The visible component is not redrawn yet; it is clipped from <code>option-e.png</code> through CSS background positioning.
+    Future editable implementation should be created as <code>page-header-implementation.html</code> and compared against this reference.
+  </p>
+</main>
+</body>
+</html>

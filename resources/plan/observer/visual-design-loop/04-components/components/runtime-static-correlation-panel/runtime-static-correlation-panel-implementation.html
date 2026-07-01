@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RuntimeStaticCorrelationPanel Implementation</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<style>
+  body {
+    width: 327px;
+    height: 349px;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .correlation-panel {
+    width: 327px;
+    height: 349px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+  }
+
+  .panel-inner {
+    padding: 10px 10px 9px;
+  }
+
+  .panel-title {
+    margin: 0 0 10px;
+    color: var(--oe-teal);
+    font-size: 11px;
+    font-weight: 950;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 222px;
+    margin-bottom: 10px;
+  }
+
+  .chart {
+    display: block;
+    width: 100%;
+    height: 222px;
+    overflow: visible;
+  }
+
+  .axis-label,
+  .tick-label {
+    fill: #53667d;
+    font-family: var(--oe-font);
+    font-size: 6px;
+    font-weight: 800;
+  }
+
+  .severity-label {
+    font-size: 6px;
+    font-weight: 850;
+  }
+
+  .severity-low {
+    fill: var(--oe-success);
+  }
+
+  .severity-medium {
+    fill: var(--oe-warning);
+  }
+
+  .severity-high,
+  .severity-critical {
+    fill: var(--oe-danger);
+  }
+
+  .grid-line {
+    stroke: #e8eef3;
+    stroke-width: 1;
+  }
+
+  .axis-line {
+    stroke: #cbd8e2;
+    stroke-width: 1;
+  }
+
+  .point {
+    stroke: rgba(255, 255, 255, 0.95);
+    stroke-width: 1.5;
+  }
+
+  .point.success {
+    fill: var(--oe-success);
+  }
+
+  .point.warning {
+    fill: #e59b2f;
+  }
+
+  .point.danger {
+    fill: #e94a4f;
+  }
+
+  .point.selected {
+    stroke: #a63136;
+    stroke-width: 2;
+  }
+
+  .tooltip {
+    position: absolute;
+    right: 8px;
+    top: 78px;
+    width: 86px;
+    padding: 8px 8px 7px;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 10px 20px rgba(23, 32, 51, 0.08);
+  }
+
+  .tooltip-title {
+    display: block;
+    overflow: hidden;
+    margin-bottom: 4px;
+    color: #1d2a3b;
+    font-family: var(--oe-font-code);
+    font-size: 6px;
+    font-weight: 900;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    color: var(--oe-muted);
+    font-size: 6px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .tooltip-row strong {
+    color: #263246;
+    font-weight: 900;
+  }
+
+  .tooltip-row.danger strong {
+    color: var(--oe-danger);
+  }
+
+  .insights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .insight {
+    min-height: 67px;
+    padding: 8px 9px;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .insight-title {
+    display: block;
+    margin-bottom: 5px;
+    color: #263246;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  .insight-summary {
+    display: block;
+    color: var(--oe-muted);
+    font-size: 7px;
+    font-weight: 750;
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+<section class="correlation-panel" aria-label="Runtime and static risk correlation">
+  <div class="panel-inner">
+    <h2 class="panel-title">Runtime ↔ Static Correlation</h2>
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 305 222" role="img" aria-labelledby="chartTitle chartDesc">
+        <title id="chartTitle">Runtime static correlation scatter plot</title>
+        <desc id="chartDesc">Selected module is placed in the high runtime and high module risk area.</desc>
+        <g id="plot"></g>
+      </svg>
+      <aside class="tooltip" id="tooltip" aria-label="Selected correlation point details"></aside>
+    </div>
+    <div class="insights" id="insights"></div>
+  </div>
+</section>
+<script src="../../shared/option-e-fixtures.js"></script>
+<script>
+  const model = window.optionEFixtures.runtimeStaticCorrelation;
+  const plot = document.querySelector("#plot");
+  const tooltip = document.querySelector("#tooltip");
+  const insights = document.querySelector("#insights");
+  const ns = "http://www.w3.org/2000/svg";
+  const bounds = { left: 42, top: 18, width: 246, height: 157 };
+
+  const xFor = (score) => bounds.left + (score / 100) * bounds.width;
+  const yFor = (score) => bounds.top + bounds.height - (score / 100) * bounds.height;
+  const make = (name, attrs = {}, text = "") => {
+    const node = document.createElementNS(ns, name);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  [0, 25, 50, 75, 100].forEach((value) => {
+    const x = xFor(value);
+    const y = yFor(value);
+    plot.appendChild(make("line", { class: "grid-line", x1: x, y1: bounds.top, x2: x, y2: bounds.top + bounds.height }));
+    plot.appendChild(make("line", { class: "grid-line", x1: bounds.left, y1: y, x2: bounds.left + bounds.width, y2: y }));
+  });
+
+  plot.appendChild(make("line", { class: "axis-line", x1: bounds.left, y1: bounds.top, x2: bounds.left, y2: bounds.top + bounds.height }));
+  plot.appendChild(make("line", { class: "axis-line", x1: bounds.left, y1: bounds.top + bounds.height, x2: bounds.left + bounds.width, y2: bounds.top + bounds.height }));
+
+  model.labels.y.forEach((label, index) => {
+    const score = index * 33;
+    const cls = `severity-label severity-${label.toLowerCase()}`;
+    plot.appendChild(make("text", { class: cls, x: 7, y: yFor(score) + 3 }, label));
+  });
+
+  model.labels.x.forEach((label, index) => {
+    const score = index * 33;
+    plot.appendChild(make("text", { class: "tick-label", x: xFor(score) - 8, y: 197 }, label));
+  });
+
+  plot.appendChild(make("text", { class: "axis-label", x: 96, y: 213 }, model.axis.x));
+  plot.appendChild(make("text", { class: "axis-label", x: 8, y: 10 }, model.axis.y));
+
+  model.points.forEach((point) => {
+    const circle = make("circle", {
+      class: `point ${point.tone} ${point.selected ? "selected" : ""}`,
+      cx: xFor(point.staticRiskScore),
+      cy: yFor(point.runtimeRiskScore),
+      r: point.selected ? 8 : 6,
+      tabindex: "0",
+      "data-module-id": point.moduleId,
+    });
+    circle.appendChild(make("title", {}, `${point.moduleName}: runtime ${point.runtimeRiskScore}, static ${point.staticRiskScore}`));
+    plot.appendChild(circle);
+  });
+
+  tooltip.innerHTML = `
+    <strong class="tooltip-title">${model.selectedTooltip.title}</strong>
+    <span class="tooltip-row danger"><span>Runtime Risk</span><strong>${model.selectedTooltip.runtimeRisk}</strong></span>
+    <span class="tooltip-row danger"><span>Module Risk</span><strong>${model.selectedTooltip.moduleRisk}</strong></span>
+    <span class="tooltip-row danger"><span>Confidence</span><strong>${model.selectedTooltip.confidence}</strong></span>
+    <span class="tooltip-row"><span>Context</span><strong>${model.selectedTooltip.context}</strong></span>
+  `;
+
+  insights.innerHTML = model.insights.map((insight) => `
+    <article class="insight">
+      <strong class="insight-title">${insight.title}</strong>
+      <span class="insight-summary">${insight.summary}</span>
+    </article>
+  `).join("");
+</script>
+</body>
+</html>

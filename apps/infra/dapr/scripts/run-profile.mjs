@@ -6,7 +6,10 @@ const args = parseArgs(process.argv.slice(2));
 const profilePath = String(args.profile ?? 'profiles/local-dev.json');
 const profile = await readProfile(profilePath);
 const requested = args.services
-  ? String(args.services).split(',').map(name => name.trim()).filter(Boolean)
+  ? String(args.services)
+      .split(',')
+      .map(name => name.trim())
+      .filter(Boolean)
   : profile.services.map(service => service.name);
 const children = new Map();
 

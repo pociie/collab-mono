@@ -1,0 +1,4 @@
+interface:
+  display_name: "Operational Table Toolbar Design"
+  short_description: "Design table toolbars for data-heavy operational dashboards."
+  default_prompt: "Use this skill to add search, filters, sorting, reset, result counts, and empty states to an operational dashboard table."

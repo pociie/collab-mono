@@ -19,11 +19,12 @@
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "format:check": "prettier --check ."
+    "format:check": "node ../../../config/formatting/run-prettier.mjs --check ."
   },
   "dependencies": {
-    "@collab/engine": "*",
+    "@collab/app-infra": "*",
     "@collab/app-team-api": "*",
+    "@collab/engine": "*",
     "@collab/feature-workspace-model": "*",
     "@collab/service-plugin-catalog": "*",
     "@grpc/grpc-js": "^1.12.6",

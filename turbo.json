@@ -4,23 +4,15 @@
     "NODE_ENV",
     "COLLAB_ROOT",
     "WORKSPACE_PORT",
-    "WORKSPACE_SERVICE_URL",
     "WORKSPACE_RSC_PORT",
-    "TEAM_SERVICE_URL",
     "TEAM_PORT",
     "TEAM_RSC_PORT",
+    "TEAM_APP_ID",
+    "WORKSPACE_APP_ID",
+    "TEAM_RSC_APP_ID",
+    "WORKSPACE_RSC_APP_ID",
     "ACTIVE_TEAM_ID",
-    "ACTIVE_MISSION_ID",
-    "STORAGE_ADAPTER",
-    "STORAGE_REFRESH_MS",
-    "VAULT_PATH",
-    "NOTION_API_KEY",
-    "NOTION_DOCUMENTS_DB_ID",
-    "NOTION_WORKSPACE_DB_ID",
-    "NOTION_TEAMS_DB_ID",
-    "OPENAI_API_KEY",
-    "TEAM_SERVICE_URL",
-    "PLUGIN_SETTINGS_GRPC_URL"
+    "ACTIVE_MISSION_ID"
   ],
   "tasks": {
     "build": {
@@ -30,6 +22,7 @@
         "**/*.tsx",
         "**/*.css",
         "vite.config.*",
+        "vite*.config.*",
         "tsconfig*.json",
         "!dist/**",
         "!node_modules/**",
@@ -44,11 +37,27 @@
     },
     "dev:rsc": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "adapters/inbound/rsc/**",
+        "vite.rsc.config.ts",
+        "$TURBO_ROOT$/apps/infra/dapr/profiles/*.json",
+        "$TURBO_ROOT$/apps/infra/dapr/rsc/**",
+        "package.json",
+        "tsconfig*.json"
+      ],
       "cache": false,
       "persistent": true
     },
     "build:rsc": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "adapters/inbound/rsc/**",
+        "vite.rsc.config.ts",
+        "$TURBO_ROOT$/apps/infra/dapr/profiles/*.json",
+        "$TURBO_ROOT$/apps/infra/dapr/rsc/**",
+        "package.json",
+        "tsconfig*.json"
+      ],
       "outputs": ["dist/rsc/**"]
     },
     "serve": {
@@ -62,20 +71,16 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "inputs": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.test.ts",
-        "**/*.spec.ts",
-        "vitest.config.*"
-      ]
+      "inputs": ["**/*.ts", "**/*.tsx", "**/*.test.ts", "**/*.spec.ts", "vitest.config.*"]
     },
     "lint": {
       "inputs": [
         "**/*.ts",
         "**/*.tsx",
         "eslint.config.{js,ts}",
-        "../../eslint.config.js",
+        "$TURBO_ROOT$/eslint.config.js",
+        "$TURBO_ROOT$/config/linting/**",
+        "$TURBO_ROOT$/config/package.json",
         "!dist/**",
         "!node_modules/**"
       ]
@@ -86,7 +91,7 @@
         "**/*.tsx",
         "**/*.mjs",
         "fitness/**",
-        "../../features/fitness/**",
+        "$TURBO_ROOT$/features/fitness/**",
         "!dist/**",
         "!node_modules/**",
         "!.turbo/**"
@@ -97,7 +102,9 @@
         "**/*.ts",
         "**/*.tsx",
         "**/*.css",
-        "../../prettier.config.js"
+        "$TURBO_ROOT$/prettier.config.js",
+        "$TURBO_ROOT$/config/formatting/**",
+        "$TURBO_ROOT$/config/package.json"
       ]
     }
   }

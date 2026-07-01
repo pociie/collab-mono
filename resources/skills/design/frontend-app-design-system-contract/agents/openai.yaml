@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend App Design System Contract"
+  short_description: "Define app UI tokens and component contracts."
+  default_prompt: "Use this skill to define implementation-ready tokens, component anatomy, state vocabulary, layout rules, and validation checks before frontend UI work."

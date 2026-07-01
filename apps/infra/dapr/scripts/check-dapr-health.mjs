@@ -9,10 +9,15 @@ let failed = false;
 for (const service of profile.services) {
   const daprUrl = `http://127.0.0.1:${service.daprHttpPort}/v1.0/healthz`;
   const appUrl = `http://127.0.0.1:${service.appPort}${service.healthPath ?? '/health'}`;
+  const invocationUrl = `http://127.0.0.1:${service.daprHttpPort}/v1.0/invoke/${encodeURIComponent(service.appId)}/method${normalizePath(service.healthPath ?? '/health')}`;
   await check(`${service.name} dapr`, daprUrl);
   await check(`${service.name} app`, appUrl);
+  await check(`${service.name} invocation`, invocationUrl);
   if (service.subscriptionPath) {
-    await check(`${service.name} subscriptions`, `http://127.0.0.1:${service.appPort}${service.subscriptionPath}`);
+    await check(
+      `${service.name} subscriptions`,
+      `http://127.0.0.1:${service.appPort}${service.subscriptionPath}`,
+    );
   }
 }
 
@@ -36,4 +41,8 @@ async function check(label, url) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function normalizePath(value) {
+  return value.startsWith('/') ? value : `/${value}`;
 }

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Option E Repeated Components Workbench</title>
+<link rel="stylesheet" href="shared/option-e-tokens.css" />
+<style>
+  body {
+    background: var(--oe-canvas);
+  }
+
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+
+  .kicker {
+    color: var(--oe-teal);
+    font-size: 11px;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 4px 0 0;
+    color: var(--oe-text);
+    font-size: 30px;
+    line-height: 1.05;
+  }
+
+  .hero p {
+    max-width: 690px;
+    margin: 8px 0 0;
+    color: var(--oe-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.45;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+
+  .family {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+  }
+
+  .wide {
+    grid-column: span 8;
+  }
+
+  .medium {
+    grid-column: span 6;
+  }
+
+  .narrow {
+    grid-column: span 4;
+  }
+
+  .family h2 {
+    margin: 0 0 4px;
+    color: var(--oe-teal);
+    font-size: 12px;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .family p {
+    margin: 0 0 12px;
+    color: var(--oe-muted);
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.35;
+  }
+
+  .sample-stack {
+    display: grid;
+    gap: 8px;
+  }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .metric-card,
+  .signal-card,
+  .recommendation-card,
+  .status-item,
+  .fact-row,
+  .issue-row,
+  .table-row {
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .metric-card {
+    min-height: 74px;
+    padding: 10px;
+  }
+
+  .metric-label,
+  .small-label {
+    display: block;
+    color: #5f7188;
+    font-size: 8px;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .metric-value {
+    display: block;
+    margin-top: 9px;
+    color: #1f2b3d;
+    font-size: 20px;
+    font-weight: 950;
+    line-height: 1;
+  }
+
+  .danger {
+    color: var(--oe-danger);
+  }
+
+  .warning {
+    color: var(--oe-warning);
+  }
+
+  .success {
+    color: var(--oe-success);
+  }
+
+  .metric-help {
+    display: block;
+    margin-top: 6px;
+    color: var(--oe-muted);
+    font-size: 9px;
+    font-weight: 750;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter,
+  .action {
+    height: 25px;
+    padding: 0 10px;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-control);
+    background: #fff;
+    color: #516174;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .filter.active {
+    border-color: #7ccac1;
+    background: var(--oe-teal-soft);
+    color: var(--oe-teal);
+  }
+
+  .action.primary {
+    border-color: #7ebbb4;
+    color: var(--oe-teal);
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 70px 72px 54px;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 8px;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 750;
+  }
+
+  .table-row.selected {
+    background: var(--oe-danger-soft);
+    box-shadow: inset 2px 0 0 var(--oe-danger);
+  }
+
+  .code {
+    overflow: hidden;
+    font-family: var(--oe-font-code);
+    font-size: 9px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .progress {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e8eef3;
+  }
+
+  .progress span {
+    display: block;
+    width: var(--value);
+    height: 100%;
+    background: currentColor;
+  }
+
+  .fact-row {
+    display: grid;
+    grid-template-columns: 86px 1fr;
+    min-height: 24px;
+    overflow: hidden;
+  }
+
+  .fact-row span {
+    padding: 6px 8px;
+    border-left: 1px solid var(--oe-line-soft);
+    color: #233044;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .fact-row span:first-child {
+    border-left: 0;
+    background: #f8fbfd;
+    color: #53667d;
+  }
+
+  .issue-row {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .marker {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .issue-title {
+    display: block;
+    color: #263246;
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  .issue-copy {
+    display: block;
+    margin-top: 2px;
+    color: var(--oe-muted);
+    font-size: 9px;
+    font-weight: 750;
+  }
+
+  .source-ref {
+    overflow: hidden;
+    max-width: 150px;
+    padding: 2px 4px;
+    border: 1px solid var(--oe-line);
+    border-radius: 4px;
+    color: #53667e;
+    font-family: var(--oe-font-code);
+    font-size: 8px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .signal-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    min-height: 46px;
+    padding: 8px 10px;
+    gap: 10px;
+  }
+
+  .signal-card strong {
+    color: #263246;
+    font-size: 10px;
+  }
+
+  .signal-card em {
+    display: block;
+    margin-top: 3px;
+    color: var(--oe-muted);
+    font-size: 8px;
+    font-style: normal;
+    font-weight: 750;
+  }
+
+  .signal-value {
+    color: #1c2637;
+    font-size: 16px;
+    font-weight: 950;
+  }
+
+  .recommendation-card {
+    display: grid;
+    grid-template-columns: 1fr 72px;
+    gap: 12px;
+    align-items: center;
+    min-height: 72px;
+    padding: 10px;
+  }
+
+  .recommendation-title {
+    display: block;
+    color: #1f2b3d;
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .meta-pair {
+    display: flex;
+    gap: 14px;
+    margin: 6px 0 4px;
+    color: #53667d;
+    font-size: 8px;
+    font-weight: 800;
+  }
+
+  .meta-pair strong {
+    display: block;
+    margin-top: 2px;
+    color: var(--oe-danger);
+    font-size: 10px;
+  }
+
+  .status-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .status-item {
+    min-height: 54px;
+    padding: 9px 12px;
+    border: 0;
+    border-left: 1px solid var(--oe-line);
+    border-radius: 0;
+  }
+
+  .status-item:first-child {
+    border-left: 0;
+  }
+
+  .status-main {
+    display: block;
+    margin-top: 7px;
+    color: #1f2b3d;
+    font-size: 13px;
+    font-weight: 950;
+  }
+
+  @media (max-width: 900px) {
+    .wide,
+    .medium,
+    .narrow {
+      grid-column: 1 / -1;
+    }
+
+    .metric-row,
+    .status-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <div>
+      <div class="kicker">Phase 4 · Repeated Components</div>
+      <h1>Option E Repeated Component Workbench</h1>
+      <p>Repeated structures extracted from the completed section implementations. This is an HTML-only review surface for component families, variant intent, density, and token roles.</p>
+    </div>
+    <div class="kicker">No PNG/PDF in components</div>
+  </header>
+
+  <section class="grid">
+    <article class="family wide">
+      <h2>MetricCard</h2>
+      <p>Runtime summary and sparkline cards. Variant axis: neutral, success, warning, danger, with/without trend.</p>
+      <div class="metric-row">
+        <div class="metric-card"><span class="metric-label">Context Readiness</span><strong class="metric-value success">92%</strong><span class="metric-help">unknown</span></div>
+        <div class="metric-card"><span class="metric-label">Execution Confidence</span><strong class="metric-value danger">0%</strong><span class="metric-help">threshold 미만</span></div>
+        <div class="metric-card"><span class="metric-label">Workflow Health</span><strong class="metric-value warning">64%</strong><span class="metric-help">degraded</span></div>
+        <div class="metric-card"><span class="metric-label">Blockers</span><strong class="metric-value">3</strong><span class="metric-help">open requests</span></div>
+      </div>
+    </article>
+
+    <article class="family narrow">
+      <h2>CompactFilterControl</h2>
+      <p>Functional controls are allowed to look button-like. They are not decorative badges.</p>
+      <div class="filter-row">
+        <button class="filter active" type="button">전체 72</button>
+        <button class="filter" type="button">High 14</button>
+        <button class="filter" type="button">Medium 20</button>
+        <button class="filter" type="button">Low 38</button>
+      </div>
+    </article>
+
+    <article class="family wide">
+      <h2>DataTableRow + MetricCell</h2>
+      <p>Primary refactor work surface. Selection and severity must remain independent.</p>
+      <div class="sample-stack">
+        <div class="table-row selected">
+          <span class="danger">1</span>
+          <span class="code">vite:proxy /socket</span>
+          <span class="danger">Critical</span>
+          <span class="danger">0%</span>
+          <button class="action primary" type="button">즉시 리팩터링</button>
+        </div>
+        <div class="table-row">
+          <span>5</span>
+          <span class="code">vite:dev /hmr</span>
+          <span class="warning">Medium</span>
+          <span>50%</span>
+          <button class="action" type="button">개선</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="family narrow">
+      <h2>ProgressLine</h2>
+      <p>Used for test ratio and trace storage. Keep compact, semantic, and readable with text.</p>
+      <div class="sample-stack">
+        <span class="small-label">Test Ratio <strong class="danger">12%</strong></span>
+        <div class="progress danger" style="--value: 12%;"><span></span></div>
+        <span class="small-label">Trace Storage <strong>6%</strong></span>
+        <div class="progress success" style="--value: 6%;"><span></span></div>
+      </div>
+    </article>
+
+    <article class="family medium">
+      <h2>InsetFactRow</h2>
+      <p>Fact rows in selected module detail. Code/path values need intentional truncation.</p>
+      <div class="sample-stack">
+        <div class="fact-row"><span>경로</span><span class="code">packages/vite/src/node/server/proxy/socket.ts</span></div>
+        <div class="fact-row"><span>복잡도 점수</span><span class="danger">18.7 (High)</span></div>
+        <div class="fact-row"><span>테스트 비율</span><span class="danger">12% (15/124)</span></div>
+      </div>
+    </article>
+
+    <article class="family medium">
+      <h2>IssueRow + SourceReference</h2>
+      <p>Shared by module issues and evidence timeline. Marker + text is required; color alone is not enough.</p>
+      <div class="sample-stack">
+        <div class="issue-row danger">
+          <span class="marker"></span>
+          <span><strong class="issue-title">Confidence below threshold</strong><span class="issue-copy">신뢰도 0% (임계값 75% 미만)</span></span>
+          <code class="source-ref">ExecutionConfidenceReport.score</code>
+        </div>
+        <div class="issue-row warning">
+          <span class="marker"></span>
+          <span><strong class="issue-title">Open coordination request</strong><span class="issue-copy">관련 모듈과 토론 대기 중</span></span>
+          <code class="source-ref">CoordinationRequest.status</code>
+        </div>
+      </div>
+    </article>
+
+    <article class="family narrow">
+      <h2>SignalCard</h2>
+      <p>Static architecture signals. Avoid equal visual weight when a threshold is critical.</p>
+      <div class="sample-stack">
+        <div class="signal-card"><span><strong>순환 의존</strong><em>심각한 순환 2개 포함</em></span><span class="signal-value">7</span></div>
+        <div class="signal-card"><span><strong>마이그레이션 부채</strong><em>즉시 조치 필요</em></span><span class="signal-value danger">High</span></div>
+      </div>
+    </article>
+
+    <article class="family medium">
+      <h2>RecommendationCard</h2>
+      <p>AI proposals should be practical but not visually louder than evidence.</p>
+      <div class="recommendation-card">
+        <span>
+          <strong class="recommendation-title">vite:proxy /socket 모듈 분해</strong>
+          <span class="meta-pair"><span>Impact<strong>High</strong></span><span>Effort<strong>Large</strong></span></span>
+          <span class="issue-copy">순환 의존과 복잡도를 낮춰 보세요.</span>
+        </span>
+        <button class="action primary" type="button">작업 생성</button>
+      </div>
+    </article>
+
+    <article class="family wide">
+      <h2>StatusStripItem</h2>
+      <p>Telemetry status remains secondary. Use compact grouping, dividers, and text-backed severity.</p>
+      <div class="status-strip">
+        <div class="status-item"><span class="small-label">Data Source</span><strong class="status-main">Socket <span class="success">Connected</span></strong></div>
+        <div class="status-item"><span class="small-label">Trace Storage</span><strong class="status-main">3.2 GB / 50 GB</strong></div>
+        <div class="status-item"><span class="small-label">Active Alerts</span><strong class="status-main"><span class="danger">3</span> / <span class="warning">5</span> / 2</strong></div>
+      </div>
+    </article>
+  </section>
+</main>
+</body>
+</html>

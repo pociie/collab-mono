@@ -19,9 +19,10 @@
     "serve": "nodemon",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "format:check": "prettier --check ."
+    "format:check": "node ../../../config/formatting/run-prettier.mjs --check ."
   },
   "dependencies": {
+    "@collab/app-infra": "*",
     "@collab/feature-agent-runtime": "*",
     "@collab/feature-team-collaboration": "*",
     "@nestjs/common": "^10.4.16",

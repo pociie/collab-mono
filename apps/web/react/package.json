@@ -11,15 +11,15 @@
     "fitness": "node fitness/web-fitness.mjs",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
-    "format:check": "prettier --check src"
+    "format:check": "node ../../../config/formatting/run-prettier.mjs --check ."
   },
   "dependencies": {
+    "@collab/app-team-api": "*",
+    "@collab/app-workspace-api": "*",
     "@collab/feature-agent-runtime": "*",
     "@collab/feature-conversation": "*",
     "@collab/feature-team-collaboration": "*",
     "@collab/feature-workspace-model": "*",
-    "@collab/app-team-api": "*",
-    "@collab/app-workspace-api": "*",
     "@collab/web-shared": "*",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",

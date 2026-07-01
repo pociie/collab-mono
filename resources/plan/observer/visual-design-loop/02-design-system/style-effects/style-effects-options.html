@@ -1,0 +1,201 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+    :root { color-scheme: light; }
+    body { margin: 0; background: #eef3f8; color: #0f172a; font: 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .board { width: 1760px; min-height: 1080px; margin: 0; padding: 28px; box-sizing: border-box; }
+    .top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: 0; }
+    .sub { color: #64748b; margin-top: 6px; }
+    .meta { display: grid; grid-auto-flow: column; gap: 18px; align-items: center; color: #334155; }
+    .meta b { display:block; color:#0f172a; margin-top:2px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; overflow: hidden; }
+    .cardHead { padding: 16px; border-bottom: 1px solid #e5edf5; min-height: 92px; }
+    .num { display: inline-grid; place-items:center; width: 28px; height: 28px; border-radius: 7px; background: #eaf2ff; color:#1d4ed8; font-weight: 800; margin-right:8px; }
+    h2 { display: inline; margin: 0; font-size: 18px; }
+    .intent { margin-top: 8px; color:#64748b; line-height:1.45; }
+    .section { padding: 14px 16px; border-bottom: 1px solid #edf2f7; }
+    .label { font-size: 11px; font-weight: 800; color:#64748b; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+    .kv { display:grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 12px; color:#334155; }
+    .kv b { color:#0f172a; }
+    .toolbar { display:flex; gap:8px; align-items:center; }
+    .btn, .select { height: 30px; border: 1px solid #cbd5e1; background:#fff; border-radius:7px; padding: 0 10px; display:inline-flex; align-items:center; gap:7px; font-size:12px; color:#0f172a; }
+    .table { border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; background:#fff; }
+    .row { display:grid; grid-template-columns: 34px 1.7fr .9fr .7fr .7fr; align-items:center; border-top:1px solid #edf2f7; font-size:12px; }
+    .row:first-child { border-top:0; background:#f8fafc; color:#64748b; font-size:11px; font-weight:700; }
+    .code { font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; }
+    .critical { color:#dc2626; font-weight:700; }
+    .degraded { color:#d97706; font-weight:700; }
+    .sufficient { color:#059669; font-weight:700; }
+    .dot { display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+    .detail { border:1px solid #e2e8f0; border-radius:8px; background:#fff; }
+    .trace { font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; font-size: 11px; color:#334155; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; }
+    .footer { margin-top: 14px; display:grid; grid-template-columns: 1.3fr 1fr 1fr; gap:14px; }
+    .panel { background:#fff; border:1px solid #dbe3ee; border-radius:12px; padding:16px; }
+    .bars { display:flex; align-items:end; gap:12px; height:90px; }
+    .bar { width:42px; background:#cfe1ff; border:1px solid #9cc2ff; border-radius:5px 5px 0 0; position:relative; }
+    .bar span { position:absolute; top:100%; margin-top:6px; left:50%; transform:translateX(-50%); font-size:12px; font-weight:700; }
+    ul { margin: 8px 0 0; padding-left: 18px; color:#334155; line-height:1.5; }
+  </style></head><body><main class="board">
+    <div class="top">
+      <div><h1>Style Effects Difference Matrix</h1><div class="sub">Same UI repeated. Only border, surface, selection, focus, inset, and shadow variables change.</div></div>
+      <div class="meta"><span>Typography<b>Technical Inspector</b></span><span>Color<b>High Clarity</b></span><span>Badge policy<b>Low-badge</b></span></div>
+    </div>
+    <section class="grid">
+    <article class="card">
+      <div class="cardHead"><span class="num">01</span><h2>Linework Minimal</h2><div class="intent">Borders and whitespace only</div></div>
+      <div class="section">
+        <div class="label">Effect tokens</div>
+        <div class="kv"><span>Border</span><b>#dbe3ee</b><span>Selected fill</span><b>#f3f7ff</b><span>Selected line</span><b>#9bbcfb</b><span>Focus</span><b>#2563eb</b><span>Shadow</span><b>none</b><span>Inset</span><b>#f8fafc</b></div>
+      </div>
+      <div class="section">
+        <div class="label">Rows: default / hover / selected / active</div>
+        <div class="table" style="border-color:#dbe3ee; box-shadow:none">
+          <div class="row" style="position:relative;height:38px;padding:0 12px;background:#fff;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>default</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#f8fafc;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>hover</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#f3f7ff;border:2px solid #9bbcfb;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>selected</span><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#9bbcfb"></span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#eef2ff;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>active</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Focus ring on functional control</div>
+        <div class="btn" style="height:34px;width:max-content;border-color:#2563eb;box-shadow:0 0 0 3px #2563eb26">Filter modules</div>
+      </div>
+      <div class="section">
+        <div class="label">Inline severity, no badge</div>
+        <div style="display:grid;gap:8px;line-height:18px">
+          <span><i class="dot" style="background:#dc2626"></i><b class="critical">Critical</b> High coordination impact detected</span>
+          <span><i class="dot" style="background:#d97706"></i><b class="degraded">Degraded</b> Confidence below threshold</span>
+          <span><i class="dot" style="background:#059669"></i><b class="sufficient">Sufficient</b> No immediate issue detected</span>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Raw trace / evidence surface</div>
+        <div class="trace" style="padding:12px;line-height:18px;background:#f8fafc;border-color:#dbe3ee;box-shadow:none">{ "event": "confidence_update", "threshold": 0.75, "score": 0.45 }</div>
+      </div>
+      <div class="section">
+        <div class="label">Chart line style</div>
+        <svg width="100%" height="70" viewBox="0 0 260 70" role="img" aria-label="sparkline sample"><polyline points="8,45 36,38 64,43 92,31 120,36 148,26 176,30 204,22 252,35" fill="none" stroke="#047857" stroke-width="2"/><g fill="#047857"><circle cx="8" cy="45" r="3"/><circle cx="36" cy="38" r="3"/><circle cx="64" cy="43" r="3"/><circle cx="92" cy="31" r="3"/><circle cx="120" cy="36" r="3"/><circle cx="148" cy="26" r="3"/><circle cx="176" cy="30" r="3"/><circle cx="204" cy="22" r="3"/><circle cx="252" cy="35" r="3"/></g></svg>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv"><span>Best for</span><b>Borders and whitespace only</b><span>Risk</span><b>subtle selection</b><span>Row effect</span><b>left rail 2px</b></div>
+      </div>
+    </article>
+  
+    <article class="card">
+      <div class="cardHead"><span class="num">02</span><h2>Layered Surfaces</h2><div class="intent">Panel depth and section separation</div></div>
+      <div class="section">
+        <div class="label">Effect tokens</div>
+        <div class="kv"><span>Border</span><b>#cbd5e1</b><span>Selected fill</span><b>#eef6ff</b><span>Selected line</span><b>#60a5fa</b><span>Focus</span><b>#1d4ed8</b><span>Shadow</span><b>restrained</b><span>Inset</span><b>#f1f5f9</b></div>
+      </div>
+      <div class="section">
+        <div class="label">Rows: default / hover / selected / active</div>
+        <div class="table" style="border-color:#cbd5e1; box-shadow:0 8px 24px rgba(15,23,42,.08)">
+          <div class="row" style="position:relative;height:38px;padding:0 12px;background:#fff;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>default</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#f8fafc;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>hover</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#eef6ff;border:2px solid #60a5fa;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>selected</span><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#60a5fa"></span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#eef2ff;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>active</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Focus ring on functional control</div>
+        <div class="btn" style="height:34px;width:max-content;border-color:#1d4ed8;box-shadow:0 0 0 3px #1d4ed826">Filter modules</div>
+      </div>
+      <div class="section">
+        <div class="label">Inline severity, no badge</div>
+        <div style="display:grid;gap:8px;line-height:18px">
+          <span><i class="dot" style="background:#dc2626"></i><b class="critical">Critical</b> High coordination impact detected</span>
+          <span><i class="dot" style="background:#d97706"></i><b class="degraded">Degraded</b> Confidence below threshold</span>
+          <span><i class="dot" style="background:#059669"></i><b class="sufficient">Sufficient</b> No immediate issue detected</span>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Raw trace / evidence surface</div>
+        <div class="trace" style="padding:12px;line-height:18px;background:#f1f5f9;border-color:#cbd5e1;box-shadow:0 8px 24px rgba(15,23,42,.08)">{ "event": "confidence_update", "threshold": 0.75, "score": 0.45 }</div>
+      </div>
+      <div class="section">
+        <div class="label">Chart line style</div>
+        <svg width="100%" height="70" viewBox="0 0 260 70" role="img" aria-label="sparkline sample"><polyline points="8,45 36,38 64,43 92,31 120,36 148,26 176,30 204,22 252,35" fill="none" stroke="#047857" stroke-width="2"/><g fill="#047857"><circle cx="8" cy="45" r="3"/><circle cx="36" cy="38" r="3"/><circle cx="64" cy="43" r="3"/><circle cx="92" cy="31" r="3"/><circle cx="120" cy="36" r="3"/><circle cx="148" cy="26" r="3"/><circle cx="176" cy="30" r="3"/><circle cx="204" cy="22" r="3"/><circle cx="252" cy="35" r="3"/></g></svg>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv"><span>Best for</span><b>Panel depth and section separation</b><span>Risk</span><b>can become card-heavy</b><span>Row effect</span><b>surface lift</b></div>
+      </div>
+    </article>
+  
+    <article class="card">
+      <div class="cardHead"><span class="num">03</span><h2>Focused Selection</h2><div class="intent">Strong keyboard and row state</div></div>
+      <div class="section">
+        <div class="label">Effect tokens</div>
+        <div class="kv"><span>Border</span><b>#bfdbfe</b><span>Selected fill</span><b>#eaf2ff</b><span>Selected line</span><b>#2563eb</b><span>Focus</span><b>#1d4ed8</b><span>Shadow</span><b>restrained</b><span>Inset</span><b>#f8fafc</b></div>
+      </div>
+      <div class="section">
+        <div class="label">Rows: default / hover / selected / active</div>
+        <div class="table" style="border-color:#bfdbfe; box-shadow:0 0 0 2px rgba(37,99,235,.16)">
+          <div class="row" style="position:relative;height:38px;padding:0 12px;background:#fff;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>default</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#f8fafc;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>hover</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#eaf2ff;border:2px solid #2563eb;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>selected</span><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#2563eb"></span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#eef2ff;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>active</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Focus ring on functional control</div>
+        <div class="btn" style="height:34px;width:max-content;border-color:#1d4ed8;box-shadow:0 0 0 3px #1d4ed826">Filter modules</div>
+      </div>
+      <div class="section">
+        <div class="label">Inline severity, no badge</div>
+        <div style="display:grid;gap:8px;line-height:18px">
+          <span><i class="dot" style="background:#dc2626"></i><b class="critical">Critical</b> High coordination impact detected</span>
+          <span><i class="dot" style="background:#d97706"></i><b class="degraded">Degraded</b> Confidence below threshold</span>
+          <span><i class="dot" style="background:#059669"></i><b class="sufficient">Sufficient</b> No immediate issue detected</span>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Raw trace / evidence surface</div>
+        <div class="trace" style="padding:12px;line-height:18px;background:#f8fafc;border-color:#bfdbfe;box-shadow:0 0 0 2px rgba(37,99,235,.16)">{ "event": "confidence_update", "threshold": 0.75, "score": 0.45 }</div>
+      </div>
+      <div class="section">
+        <div class="label">Chart line style</div>
+        <svg width="100%" height="70" viewBox="0 0 260 70" role="img" aria-label="sparkline sample"><polyline points="8,45 36,38 64,43 92,31 120,36 148,26 176,30 204,22 252,35" fill="none" stroke="#047857" stroke-width="3"/><g fill="#047857"><circle cx="8" cy="45" r="4"/><circle cx="36" cy="38" r="4"/><circle cx="64" cy="43" r="4"/><circle cx="92" cy="31" r="4"/><circle cx="120" cy="36" r="4"/><circle cx="148" cy="26" r="4"/><circle cx="176" cy="30" r="4"/><circle cx="204" cy="22" r="4"/><circle cx="252" cy="35" r="4"/></g></svg>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv"><span>Best for</span><b>Strong keyboard and row state</b><span>Risk</span><b>selection can dominate</b><span>Row effect</span><b>2px focus ring</b></div>
+      </div>
+    </article>
+  
+    <article class="card">
+      <div class="cardHead"><span class="num">04</span><h2>Evidence Inset</h2><div class="intent">Trace and evidence surfaces first</div></div>
+      <div class="section">
+        <div class="label">Effect tokens</div>
+        <div class="kv"><span>Border</span><b>#d6dde8</b><span>Selected fill</span><b>#f4f8ff</b><span>Selected line</span><b>#93c5fd</b><span>Focus</span><b>#2563eb</b><span>Shadow</span><b>restrained</b><span>Inset</span><b>#eef2f7</b></div>
+      </div>
+      <div class="section">
+        <div class="label">Rows: default / hover / selected / active</div>
+        <div class="table" style="border-color:#d6dde8; box-shadow:inset 0 0 0 1px rgba(15,23,42,.06)">
+          <div class="row" style="position:relative;height:38px;padding:0 12px;background:#fff;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>default</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#f8fafc;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>hover</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#f4f8ff;border:2px solid #93c5fd;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>selected</span><span style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#93c5fd"></span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div><div class="row" style="position:relative;height:38px;padding:0 12px;background:#eef2ff;border:0;grid-template-columns:70px 1.5fr .8fr .8fr .7fr"><span>active</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Focus ring on functional control</div>
+        <div class="btn" style="height:34px;width:max-content;border-color:#2563eb;box-shadow:0 0 0 3px #2563eb26">Filter modules</div>
+      </div>
+      <div class="section">
+        <div class="label">Inline severity, no badge</div>
+        <div style="display:grid;gap:8px;line-height:18px">
+          <span><i class="dot" style="background:#dc2626"></i><b class="critical">Critical</b> High coordination impact detected</span>
+          <span><i class="dot" style="background:#d97706"></i><b class="degraded">Degraded</b> Confidence below threshold</span>
+          <span><i class="dot" style="background:#059669"></i><b class="sufficient">Sufficient</b> No immediate issue detected</span>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Raw trace / evidence surface</div>
+        <div class="trace" style="padding:12px;line-height:18px;background:#eef2f7;border-color:#d6dde8;box-shadow:inset 0 0 0 1px rgba(15,23,42,.06)">{ "event": "confidence_update", "threshold": 0.75, "score": 0.45 }</div>
+      </div>
+      <div class="section">
+        <div class="label">Chart line style</div>
+        <svg width="100%" height="70" viewBox="0 0 260 70" role="img" aria-label="sparkline sample"><polyline points="8,45 36,38 64,43 92,31 120,36 148,26 176,30 204,22 252,35" fill="none" stroke="#047857" stroke-width="2"/><g fill="#047857"><circle cx="8" cy="45" r="3"/><circle cx="36" cy="38" r="3"/><circle cx="64" cy="43" r="3"/><circle cx="92" cy="31" r="3"/><circle cx="120" cy="36" r="3"/><circle cx="148" cy="26" r="3"/><circle cx="176" cy="30" r="3"/><circle cx="204" cy="22" r="3"/><circle cx="252" cy="35" r="3"/></g></svg>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv"><span>Best for</span><b>Trace and evidence surfaces first</b><span>Risk</span><b>less dramatic hover</b><span>Row effect</span><b>inset detail well</b></div>
+      </div>
+    </article>
+  </section>
+    <section class="footer">
+      <div class="panel"><div class="label">Compare by looking at</div><ul><li>Can you see selected row in one glance?</li><li>Is focus visible without looking decorative?</li><li>Does evidence/code feel separate from the table?</li></ul></div>
+      <div class="panel"><div class="label">Implementation tokens</div><ul><li>border.default / border.strong</li><li>surface.inset / surface.selected</li><li>focus.ring / row.selected.rail</li></ul></div>
+      <div class="panel"><div class="label">Avoid</div><ul><li>Chip or pill status containers.</li><li>Heavy shadows across repeated panels.</li><li>Severity colors replacing interaction states.</li></ul></div>
+    </section>
+  </main></body></html>

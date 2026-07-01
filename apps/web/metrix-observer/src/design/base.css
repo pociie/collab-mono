@@ -1,0 +1,91 @@
+:root {
+  color: var(--text);
+  background: var(--background);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: hidden;
+  background:
+    linear-gradient(90deg, rgba(216, 226, 236, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(216, 226, 236, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 82% 0%, rgba(79, 163, 255, 0.12), transparent 30%),
+    var(--background);
+  background-size: 64px 64px, 64px 64px, auto, auto;
+}
+
+html,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+button,
+textarea,
+select,
+input {
+  font: inherit;
+}
+
+button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-3);
+  background: var(--accent-strong);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 720;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+button:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: #2d84df;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid rgba(79, 163, 255, 0.68);
+  outline-offset: 2px;
+}
+
+select,
+input,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3);
+  background: var(--surface-inset);
+  color: var(--text);
+}
+
+select,
+input {
+  min-height: 36px;
+  padding: 0 10px;
+}
+
+textarea {
+  padding: 10px;
+  line-height: 1.5;
+}
+
+pre,
+code,
+.jsonBlock,
+.sourceCode {
+  font-family: var(--font-mono);
+}

@@ -2,7 +2,7 @@
 
 ## 현재 문제
 
-`make up`은 `scripts/dev-setup.sh`에서 초기 빌드를 수행한다.
+`make up-local`은 `config/build/scripts/dev-setup.sh`에서 초기 빌드를 수행한다.
 
 ```bash
 npx turbo run build --filter=!@collab/app-web --concurrency=8

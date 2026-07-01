@@ -45,12 +45,15 @@ function normalizeProfile(profile, profileFile) {
     throw new Error(`Profile ${profileFile} must declare at least one service.`);
   }
 
-  const componentsPath = path.resolve(REPO_ROOT, profile.componentsPath ?? 'apps/infra/dapr/middleware');
+  const resourcesPath = path.resolve(
+    REPO_ROOT,
+    profile.resourcesPath ?? 'apps/infra/dapr/resources',
+  );
   const envFile = profile.envFile ? path.resolve(REPO_ROOT, profile.envFile) : undefined;
   return {
     ...profile,
     profileFile,
-    componentsPath,
+    resourcesPath,
     envFile: envFile && existsSync(envFile) ? envFile : undefined,
     services: profile.services.map(service => ({
       appProtocol: 'http',

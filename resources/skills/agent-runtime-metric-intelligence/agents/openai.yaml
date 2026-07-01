@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Runtime Metric Intelligence"
+  short_description: "Turn runtime metrics into useful decisions."
+  default_prompt: "Use $agent-runtime-metric-intelligence to turn agent runtime, workflow, trace, and refactor metrics into decision-ready signals and UI guidance."

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ModulePriorityPanel Implementation</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<style>
+  body {
+    width: 710px;
+    height: 349px;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .module-priority-panel {
+    width: 710px;
+    height: 349px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+  }
+
+  .panel-inner {
+    padding: 10px 11px 8px;
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 8px;
+    color: var(--oe-text);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .panel-title strong {
+    color: var(--oe-teal);
+    font-size: 12px;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .filter {
+    min-width: 48px;
+    height: 23px;
+    padding: 0 10px;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-control);
+    background: var(--oe-panel);
+    color: #516174;
+    font-size: 10px;
+    font-weight: 750;
+  }
+
+  .filter.active {
+    border-color: #7ccac1;
+    background: var(--oe-teal-soft);
+    color: var(--oe-teal);
+  }
+
+  .table-shell {
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 9px;
+  }
+
+  thead th {
+    height: 24px;
+    padding: 0 4px;
+    background: #f6f9fb;
+    color: #62738b;
+    font-size: 6px;
+    font-weight: 850;
+    letter-spacing: 0;
+    text-align: center;
+    line-height: 1.05;
+    white-space: normal;
+  }
+
+  thead th.left,
+  tbody td.left {
+    text-align: left;
+  }
+
+  tbody tr {
+    height: 27px;
+    border-top: 1px solid var(--oe-line-soft);
+  }
+
+  tbody tr.selected {
+    background: var(--oe-danger-soft);
+    box-shadow: inset 2px 0 0 var(--oe-danger);
+  }
+
+  tbody td {
+    padding: 0 4px;
+    color: #1d2a3b;
+    font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .rank {
+    width: 28px;
+    color: var(--oe-danger);
+    font-weight: 800;
+  }
+
+  .module {
+    width: 104px;
+  }
+
+  .module strong,
+  .module span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .module strong {
+    color: #263246;
+    font-family: var(--oe-font-code);
+    font-size: 8px;
+    font-weight: 850;
+  }
+
+  .module span {
+    margin-top: 1px;
+    color: var(--oe-muted);
+    font-size: 7px;
+    font-weight: 750;
+  }
+
+  .risk-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 16px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 7px;
+    font-weight: 850;
+  }
+
+  .risk-critical,
+  .risk-high {
+    border-color: #ffd0d0;
+    background: #fff6f6;
+    color: var(--oe-danger);
+  }
+
+  .risk-medium {
+    border-color: #ffdca6;
+    background: #fffaf0;
+    color: var(--oe-warning);
+  }
+
+  .risk-low {
+    border-color: #cdece1;
+    background: #f3fbf7;
+    color: var(--oe-teal);
+  }
+
+  .metric-danger {
+    color: var(--oe-danger);
+  }
+
+  .metric-warning {
+    color: var(--oe-warning);
+  }
+
+  .metric-success {
+    color: var(--oe-success);
+  }
+
+  .readiness {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .cycle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 15px;
+    border: 1px solid var(--oe-line);
+    border-radius: 4px;
+    background: #fff;
+    color: #4d5f76;
+    font-weight: 850;
+  }
+
+  .cycle.hot {
+    border-color: #f4b3b3;
+    background: #f25555;
+    color: #fff;
+  }
+
+  .test-ratio {
+    display: inline-grid;
+    grid-template-columns: 20px 18px;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .mini-bar {
+    height: 2px;
+    background: #dbe4eb;
+  }
+
+  .mini-bar span {
+    display: block;
+    height: 2px;
+    background: currentColor;
+  }
+
+  .debt-high {
+    color: var(--oe-danger);
+  }
+
+  .debt-medium {
+    color: var(--oe-warning);
+  }
+
+  .debt-low {
+    color: var(--oe-teal);
+  }
+
+  .action {
+    width: 54px;
+    height: 19px;
+    padding: 0 3px;
+    border: 1px solid var(--oe-line);
+    border-radius: 5px;
+    background: #fff;
+    color: #243044;
+    font-size: 6px;
+    font-weight: 850;
+    line-height: 1.08;
+    white-space: normal;
+  }
+
+  .action.urgent {
+    border-color: #f5b8b8;
+    background: #fff7f7;
+    color: var(--oe-danger);
+  }
+
+  .footer {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--oe-teal);
+    font-size: 9px;
+    font-weight: 850;
+  }
+</style>
+</head>
+<body>
+<section class="module-priority-panel" aria-label="Module priority refactor rank">
+  <div class="panel-inner">
+    <header class="panel-title">
+      <strong>Module Priority</strong>
+      <span>(Refactor Rank)</span>
+    </header>
+    <nav class="filters" aria-label="Module risk filters" id="filters"></nav>
+    <div class="table-shell">
+      <table>
+        <colgroup>
+          <col style="width: 28px" />
+          <col style="width: 113px" />
+          <col style="width: 66px" />
+          <col style="width: 62px" />
+          <col style="width: 52px" />
+          <col style="width: 55px" />
+          <col style="width: 36px" />
+          <col style="width: 38px" />
+          <col style="width: 36px" />
+          <col style="width: 42px" />
+          <col style="width: 50px" />
+          <col style="width: 56px" />
+          <col style="width: 54px" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="left">Rank</th>
+            <th class="left">모듈</th>
+            <th>Runtime Risk</th>
+            <th>Context Readiness</th>
+            <th>Confidence</th>
+            <th>Coord. Blockers</th>
+            <th>Fan-in</th>
+            <th>Fan-out</th>
+            <th>Cycles</th>
+            <th>Hotspots</th>
+            <th>Test Ratio</th>
+            <th>Migration Debt</th>
+            <th>추천 작업</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <footer class="footer">전체 모듈 보기 →</footer>
+  </div>
+</section>
+<script src="../../shared/option-e-fixtures.js"></script>
+<script>
+  const model = window.optionEFixtures.modulePriority;
+  const filters = document.querySelector("#filters");
+  const rows = document.querySelector("#rows");
+
+  const riskClass = (risk) => `risk-${risk.toLowerCase()}`;
+  const debtClass = (debt) => `debt-${debt.toLowerCase()}`;
+  const confidenceClass = (value) => value < 30 ? "metric-danger" : value < 70 ? "metric-warning" : "metric-success";
+  const testClass = (value) => value < 30 ? "metric-danger" : value < 70 ? "metric-warning" : "metric-success";
+
+  filters.innerHTML = model.filters.map((filter) => `
+    <button class="filter ${filter.active ? "active" : ""}" type="button">
+      ${filter.label} ${filter.count}
+    </button>
+  `).join("");
+
+  rows.innerHTML = model.rows.map((row) => `
+    <tr class="${row.selected ? "selected" : ""}">
+      <td class="rank left">${row.rank}</td>
+      <td class="module left"><strong>${row.module}</strong><span>${row.description}</span></td>
+      <td><span class="risk-text ${riskClass(row.runtimeRisk)}">${row.runtimeRisk}</span></td>
+      <td class="${row.contextTone === "danger" ? "metric-danger" : "metric-success"}">
+        <span class="readiness">${row.contextReadiness}% <span class="dot"></span></span>
+      </td>
+      <td class="${confidenceClass(row.confidence)}">${row.confidence}%</td>
+      <td class="${row.blockers > 0 ? "metric-danger" : ""}">${row.blockers}</td>
+      <td>${row.fanIn}</td>
+      <td>${row.fanOut}</td>
+      <td><span class="cycle ${row.cycles > 0 ? "hot" : ""}">${row.cycles}</span></td>
+      <td>${row.hotspots}</td>
+      <td class="${testClass(row.testRatio)}"><span class="test-ratio">${row.testRatio}% <span class="mini-bar"><span style="width:${row.testRatio}%"></span></span></span></td>
+      <td class="${debtClass(row.migrationDebt)}">${row.migrationDebt}</td>
+      <td><button class="action ${row.selected ? "urgent" : ""}" type="button">${row.action}</button></td>
+    </tr>
+  `).join("");
+</script>
+</body>
+</html>

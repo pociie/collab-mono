@@ -5,10 +5,7 @@
     "outDir": "./dist",
     "rootDir": "."
   },
-  "references": [
-    { "path": "../../engine" },
-    { "path": "../reporting" }
-  ],
+  "references": [{ "path": "../../shared" }, { "path": "../reporting" }],
   "include": ["./**/*.ts"],
   "exclude": ["dist", "node_modules"]
 }

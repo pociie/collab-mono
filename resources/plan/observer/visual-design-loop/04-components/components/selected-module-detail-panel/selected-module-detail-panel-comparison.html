@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SelectedModuleDetailPanel Comparison</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<link rel="stylesheet" href="../../shared/option-e-component-shell.css" />
+<style>
+  .detail-comparison {
+    display: grid;
+    grid-template-columns: 371px 371px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .detail-frame,
+  .detail-iframe {
+    width: 371px;
+    height: 310px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+    box-shadow: 0 12px 28px rgba(23, 32, 51, 0.1);
+  }
+
+  .detail-source-crop {
+    width: 371px;
+    height: 310px;
+    background-image: url("../../../01-style-directions/option-e.png");
+    background-repeat: no-repeat;
+    background-size: 1536px 1024px;
+    background-position: -226px -596px;
+  }
+
+  .detail-iframe {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<main class="component-page">
+  <header class="component-hero">
+    <div>
+      <div class="component-kicker">R7 · selected-module-detail-panel</div>
+      <h1>SelectedModuleDetailPanel Comparison</h1>
+      <p>Source-backed reference and editable DOM implementation are compared at the original 371 x 310 size.</p>
+    </div>
+    <div class="component-kicker">x:226 y:596 · 371 x 310</div>
+  </header>
+
+  <section class="detail-comparison" aria-label="Selected module detail comparison">
+    <article class="comparison-card">
+      <h2>Source Reference</h2>
+      <div class="detail-frame"><div class="detail-source-crop"></div></div>
+    </article>
+    <article class="comparison-card">
+      <h2>Editable Implementation</h2>
+      <iframe class="detail-iframe" title="SelectedModuleDetailPanel implementation" src="selected-module-detail-panel-implementation.html"></iframe>
+    </article>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Match</h2>
+    <ul>
+      <li>Panel size remains <code>371 x 310</code> and can return to the Option E layout without resizing.</li>
+      <li>Selected module title, critical status, description, tabs, fact rows, and issue rows are represented as editable DOM.</li>
+      <li>The selected module data is aligned with the first selected row in <code>ModulePriorityPanel</code>.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Remaining Tuning</h2>
+    <ul>
+      <li>Tab labels are compressed to fit the source width; later interaction work should define overflow behavior.</li>
+      <li>Long path text currently truncates on one line; expanded detail mode may need wrapping or copy action.</li>
+      <li>Issue list is intentionally dense so the row relationship to the module table remains visible beside the timeline.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Accepted Difference</h2>
+    <ul>
+      <li>DOM text rendering will not be pixel-identical to the raster reference.</li>
+      <li>The critical state uses a small functional status label plus issue row treatment, not decorative badges.</li>
+      <li>Facts and issues are exposed as separate data-backed regions for vibe-coding and later interaction work.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

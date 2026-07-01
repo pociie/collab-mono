@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Design Review Gate"
+  short_description: "Run a senior-designer quality gate before shipping frontend UI."
+  default_prompt: "Use this skill to review a frontend app screen for hierarchy, visual polish, anti-AI-slop, state coverage, responsiveness, and fix priorities."

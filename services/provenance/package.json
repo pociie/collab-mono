@@ -32,6 +32,6 @@
     "dev": "tsc -p tsconfig.json --watch",
     "lint": "eslint .",
     "fitness": "node fitness/provenance-fitness.mjs",
-    "format:check": "prettier --check ."
+    "format:check": "node ../../config/formatting/run-prettier.mjs --check ."
   }
 }

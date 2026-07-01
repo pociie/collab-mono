@@ -1,0 +1,4 @@
+interface:
+  display_name: "Data-Heavy React View Models"
+  short_description: "Design view-model layers for report-heavy React dashboards."
+  default_prompt: "Use this skill to refactor a data-heavy React dashboard so raw report DTOs are converted into stable UI projections before rendering."

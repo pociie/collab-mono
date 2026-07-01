@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import type { DocumentViewerPlugin } from '@collab/feature-workspace-model/rsc';
+import type { DocumentViewerPlugin } from '@collab/app-workspace-api';
 import { HeadingBlock }   from './renderers/HeadingBlock.js';
 import { ParagraphBlock } from './renderers/ParagraphBlock.js';
 import { CalloutBlock }   from './renderers/CalloutBlock.js';

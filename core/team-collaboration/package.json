@@ -38,7 +38,7 @@
     "test": "vitest run",
     "dev": "tsc -p tsconfig.json --watch",
     "lint": "eslint .",
-    "format:check": "prettier --check ."
+    "format:check": "node ../../config/formatting/run-prettier.mjs --check ."
   },
   "dependencies": {
     "@collab/feature-agent-runtime": "*",

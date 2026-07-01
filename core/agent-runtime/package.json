@@ -1,0 +1,46 @@
+{
+  "name": "@collab/feature-agent-runtime",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./engine": {
+      "import": "./dist/engine.js",
+      "types": "./dist/engine.d.ts"
+    },
+    "./model-execution": {
+      "import": "./dist/model-execution.js",
+      "types": "./dist/model-execution.d.ts"
+    },
+    "./session-store": {
+      "import": "./dist/session-store.js",
+      "types": "./dist/session-store.d.ts"
+    },
+    "./ui": {
+      "import": "./dist/ui.js",
+      "types": "./dist/ui.d.ts"
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "*",
+    "@openai/agents": "*",
+    "@strands-agents/sdk": "*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "vitest run --exclude 'dist/**'",
+    "lint": "eslint .",
+    "fitness": "node fitness/agent-fitness.mjs",
+    "format:check": "node ../../config/formatting/run-prettier.mjs --check ."
+  },
+  "optionalDependencies": {
+    "playwright": "^1.61.0"
+  }
+}
