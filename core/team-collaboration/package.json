@@ -1,0 +1,52 @@
+{
+  "name": "@collab/feature-team-collaboration",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./inbound": {
+      "import": "./dist/inbound.js",
+      "types": "./dist/inbound.d.ts"
+    },
+    "./read-model": {
+      "import": "./dist/read-model.js",
+      "types": "./dist/read-model.d.ts"
+    },
+    "./composition": {
+      "import": "./dist/composition/index.js",
+      "types": "./dist/composition/index.d.ts"
+    }
+  },
+  "collab": {
+    "moduleBoundary": {
+      "publicExports": [
+        ".",
+        "./inbound",
+        "./read-model",
+        "./composition"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "dev": "tsc -p tsconfig.json --watch",
+    "lint": "eslint .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@collab/feature-agent-runtime": "*",
+    "@notionhq/client": "^2.3.0",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.8"
+  }
+}

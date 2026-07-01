@@ -1,0 +1,39 @@
+# mprocs - Collab non-Dapr development process manager
+#
+# Usage:
+#   make up-local
+#   mprocs --config config/build/processes/mprocs.yaml
+
+procs:
+  lib-watch:
+    shell: npx turbo run dev --filter=!@collab/app-web
+
+  workspace:
+    shell: npx turbo run serve --filter=@collab/app-workspace-api
+
+  workspace-rsc:
+    shell: npx turbo run dev:rsc --filter=@collab/app-workspace-api
+
+  team:
+    shell: npx turbo run serve --filter=@collab/app-team-api
+
+  team-rsc:
+    shell: npx turbo run dev:rsc --filter=@collab/app-team-api
+
+  chat:
+    shell: npx turbo run serve --filter=@collab/app-chat-gateway
+
+  report:
+    shell: npx turbo run serve --filter=@collab/app-report
+
+  report-rsc:
+    shell: npx turbo run dev:rsc --filter=@collab/app-report
+
+  tracker:
+    shell: npx turbo run serve --filter=@collab/app-provenance
+
+  plugin-settings:
+    shell: npx turbo run serve --filter=@collab/app-plugin-catalog
+
+  web:
+    shell: npx turbo run dev --filter=@collab/app-web

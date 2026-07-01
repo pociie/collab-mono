@@ -7,7 +7,7 @@ import type {
   WorkAreaSnapshotDto,
   WorkspaceDocumentSnapshotDto,
   WorkspaceMissionSnapshotDto,
-} from '@collab/workspace-contracts';
+} from '@collab/app-workspace-api';
 
 export interface NormalizedProjectWorkspace {
   usersById: Record<string, UserSnapshotDto>;

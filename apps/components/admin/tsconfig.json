@@ -1,0 +1,27 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client", "react"],
+    "paths": {
+      "@/*": ["../../web/react/src/*"],
+      "@collab/feature-agent-runtime": ["../../../features/agent-runtime/index.ts"],
+      "@collab/feature-agent-runtime/*": ["../../../features/agent-runtime/*"],
+      "@collab/feature-team-collaboration": ["../../../core/team-collaboration/index.ts"],
+      "@collab/feature-team-collaboration/inbound": ["../../../core/team-collaboration/inbound.ts"],
+      "@collab/feature-team-collaboration/read-model": ["../../../core/team-collaboration/read-model.ts"],
+      "@collab/feature-team-collaboration/composition": ["../../../core/team-collaboration/composition/index.ts"],
+      "@collab/feature-team-collaboration/*": ["../../../core/team-collaboration/*"]
+    }
+  },
+  "references": [
+    { "path": "../../../features/agent-runtime" },
+    { "path": "../../../core/team-collaboration" }
+  ],
+  "include": ["./**/*.ts", "./**/*.tsx"],
+  "exclude": ["dist", "node_modules", "vite.rsc.config.ts"]
+}

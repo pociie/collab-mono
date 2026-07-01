@@ -1,0 +1,12 @@
+{
+  "name": "@collab/config",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./formatting": "./formatting/prettier.config.js",
+    "./linting": "./linting/eslint.config.js",
+    "./linting/react-app": "./linting/react-app.config.js",
+    "./linting/rules/*": "./linting/rules/*.js"
+  }
+}

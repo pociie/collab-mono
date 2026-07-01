@@ -26,7 +26,7 @@ import {
   patchWorkspaceMissionStatus,
 } from '@/stores/project-workspace-updates.js';
 import { httpJson, httpVoid } from '@/application/http/http-client.js';
-import type { GoalStatusDto } from '@collab/workspace-contracts';
+import type { GoalStatusDto } from '@collab/app-workspace-api';
 
 const WORKSPACE_ADMIN = '/workspace-admin' as const;
 

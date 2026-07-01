@@ -15,8 +15,9 @@ import type {
   AdapterKind,
   AdapterConnectionState,
   MergedStorageStatus,
-  StorageTestResult,
+  StorageCombinedTestResultDto,
 } from './types';
+import type { StorageTestResultDto } from '@collab/app-team-api';
 import type { ObsidianCreds } from './ObsidianSetupForm';
 import type { NotionCredentials } from '@/pages/preset/panels/storage/NotionSetupForm';
 import { AdapterCard }       from './AdapterCard';
@@ -29,9 +30,15 @@ function connectionState(
   adapter: AdapterKind,
   status:  MergedStorageStatus,
 ): AdapterConnectionState {
-  if (adapter === status.current) return 'active';
-  if (adapter === 'obsidian') return status.obsidianConfigured ? 'ready' : 'unconfigured';
-  if (adapter === 'notion')   return status.notionConfigured   ? 'ready' : 'unconfigured';
+  const teamReady = status.endpoints.team.configured[adapter];
+  const workspaceReady = status.endpoints.workspace.configured[adapter];
+  const hasCurrentError =
+    adapter === status.current &&
+    Boolean(status.endpoints.team.error || status.endpoints.workspace.error);
+  if (hasCurrentError) return 'error';
+  if (adapter === status.current && teamReady && workspaceReady) return 'active';
+  if (teamReady && workspaceReady) return 'ready';
+  if (teamReady || workspaceReady) return 'partial';
   return 'unconfigured';
 }
 
@@ -45,10 +52,66 @@ async function postJson(url: string, body: object): Promise<Response> {
   });
 }
 
+function errorResult(
+  adapter: AdapterKind,
+  message: string,
+  service?: 'team' | 'workspace',
+): StorageCombinedTestResultDto {
+  return {
+    ok: false,
+    adapter,
+    endpoints: {},
+    counts: {},
+    discovered: {},
+    diagnostics: [{
+      code: service ? `${service}.storage_test_failed` : 'storage_test_failed',
+      severity: 'error',
+      message,
+      target: service,
+    }],
+    error: message,
+  };
+}
+
+function combineTestResult(
+  adapter: AdapterKind,
+  team: StorageTestResultDto,
+  workspace: StorageTestResultDto,
+): StorageCombinedTestResultDto {
+  const diagnostics = [...team.diagnostics, ...workspace.diagnostics];
+  return {
+    ok: team.ok && workspace.ok,
+    adapter,
+    endpoints: { team, workspace },
+    counts: {
+      teams: team.itemCount,
+      documents: workspace.itemCount,
+    },
+    discovered: {
+      ...(team.discovered ?? {}),
+      ...(workspace.discovered ?? {}),
+    },
+    diagnostics,
+    error: diagnostics.find(item => item.severity === 'error')?.message,
+  };
+}
+
+function detailString(
+  status: MergedStorageStatus,
+  key: string,
+): string | undefined {
+  const value = status.endpoints.workspace.details?.[key] ?? status.endpoints.team.details?.[key];
+  return typeof value === 'string' ? value : undefined;
+}
+
+function latestSyncedAt(status: MergedStorageStatus): string | undefined {
+  return status.endpoints.workspace.lastSyncedAt ?? status.endpoints.team.lastSyncedAt;
+}
+
 async function testNotion(
   token: string,
   areaIds: string[],
-): Promise<StorageTestResult> {
+): Promise<StorageCombinedTestResultDto> {
   const [teamRes, wsRes] = await Promise.all([
     postJson(`${TEAM_API}/test`, {
       adapter:     'notion',
@@ -63,35 +126,24 @@ async function testNotion(
 
   if (!teamRes.ok) {
     const msg = await teamRes.text().catch(() => String(teamRes.status));
-    return { ok: false, error: `팀 서비스: ${msg}` };
+    return errorResult('notion', `팀 서비스: ${msg}`, 'team');
   }
   if (!wsRes.ok) {
     const msg = await wsRes.text().catch(() => String(wsRes.status));
-    return { ok: false, error: `워크스페이스: ${msg}` };
+    return errorResult('notion', `워크스페이스: ${msg}`, 'workspace');
   }
 
   const [team, ws] = await Promise.all([
-    teamRes.json() as Promise<StorageTestResult>,
-    wsRes.json()   as Promise<StorageTestResult>,
+    teamRes.json() as Promise<StorageTestResultDto>,
+    wsRes.json()   as Promise<StorageTestResultDto>,
   ]);
-  if (!team.ok) return team;
-  if (!ws.ok)   return ws;
-  return {
-    ok:                 true,
-    teamCount:          team.teamCount,
-    teamsDbId:          team.teamsDbId,
-    documentCount:      ws.documentCount,
-    notionTypeOptions:  ws.notionTypeOptions,
-    missingProperties:  ws.missingProperties,
-    foundDbId:          ws.foundDbId,
-    isNewDb:            ws.isNewDb,
-  };
+  return combineTestResult('notion', team, ws);
 }
 
 async function testObsidian(
   creds:   ObsidianCreds,
   areaIds: string[],
-): Promise<StorageTestResult> {
+): Promise<StorageCombinedTestResultDto> {
   const [teamRes, wsRes] = await Promise.all([
     postJson(`${TEAM_API}/test`,      { adapter: 'obsidian', obsidianApiUrl: creds.apiUrl, obsidianApiKey: creds.apiKey }),
     postJson(`${WORKSPACE_API}/test`, { adapter: 'obsidian', obsidianApiUrl: creds.apiUrl, obsidianApiKey: creds.apiKey, areaIds }),
@@ -99,27 +151,18 @@ async function testObsidian(
 
   if (!teamRes.ok) {
     const msg = await teamRes.text().catch(() => String(teamRes.status));
-    return { ok: false, error: `팀 서비스: ${msg}` };
+    return errorResult('obsidian', `팀 서비스: ${msg}`, 'team');
   }
   if (!wsRes.ok) {
     const msg = await wsRes.text().catch(() => String(wsRes.status));
-    return { ok: false, error: `워크스페이스: ${msg}` };
+    return errorResult('obsidian', `워크스페이스: ${msg}`, 'workspace');
   }
 
   const [team, ws] = await Promise.all([
-    teamRes.json() as Promise<StorageTestResult>,
-    wsRes.json()   as Promise<StorageTestResult>,
+    teamRes.json() as Promise<StorageTestResultDto>,
+    wsRes.json()   as Promise<StorageTestResultDto>,
   ]);
-  if (!team.ok) return team;
-  if (!ws.ok)   return ws;
-  return {
-    ok:                  true,
-    teamCount:           team.teamCount,
-    documentCount:       ws.documentCount,
-    obsidianVersion:     ws.obsidianVersion,
-    obsidianKindFolders: ws.obsidianKindFolders,
-    needsInit:           ws.needsInit,
-  };
+  return combineTestResult('obsidian', team, ws);
 }
 
 // ── StoragePanel ──────────────────────────────────────────────────────────────
@@ -198,6 +241,8 @@ export function StoragePanel() {
       </div>
     );
   }
+  const obsidianApiUrl = detailString(status, 'obsidianApiUrl');
+  const syncedAt = latestSyncedAt(status);
 
   return (
     <>
@@ -219,7 +264,7 @@ export function StoragePanel() {
               {isOpen && adapter === 'notion' && (
                 <NotionSetupForm
                   currentState={state}
-                  notionConfigured={status.notionConfigured}
+                  notionConfigured={status.configured.notion}
                   verifiedToken={verifiedNotionToken ?? undefined}
                   onTest={async token => {
                     const res = await testNotion(token, enabledAreaIds);
@@ -234,8 +279,8 @@ export function StoragePanel() {
               {isOpen && adapter === 'obsidian' && (
                 <ObsidianSetupForm
                   currentState={state}
-                  currentApiUrl={status.obsidianApiUrl}
-                  obsidianConfigured={status.obsidianConfigured}
+                  currentApiUrl={obsidianApiUrl}
+                  obsidianConfigured={status.configured.obsidian}
                   verifiedApiKey={verifiedObsidianKey ?? undefined}
                   onTest={async creds => {
                     const res = await testObsidian(creds, enabledAreaIds);
@@ -253,32 +298,32 @@ export function StoragePanel() {
 
       <div className="stm-section" style={{ marginTop: 16 }}>현재 상태</div>
 
-      {status.obsidianApiUrl && (
+      {obsidianApiUrl && (
         <div className="stm-row">
           <div className="stm-row-meta">
             <div className="stm-row-label">Obsidian API URL</div>
           </div>
           <code style={{ fontSize: 11, color: 'var(--fg-muted)', wordBreak: 'break-all' }}>
-            {status.obsidianApiUrl}
+            {obsidianApiUrl}
           </code>
         </div>
       )}
 
       <div className="stm-row">
         <div className="stm-row-meta"><div className="stm-row-label">로드된 프로젝트</div></div>
-        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>{status.teamCount ?? 0}개</span>
+        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>{status.counts.teams ?? 0}개</span>
       </div>
 
       <div className="stm-row">
         <div className="stm-row-meta"><div className="stm-row-label">로드된 문서</div></div>
-        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>{status.documentCount ?? 0}개</span>
+        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>{status.counts.documents ?? 0}개</span>
       </div>
 
-      {status.lastSyncedAt && (
+      {syncedAt && (
         <div className="stm-row">
           <div className="stm-row-meta"><div className="stm-row-label">최근 동기화</div></div>
           <span style={{ fontSize: 12, color: 'var(--fg-subtle)' }}>
-            {new Date(status.lastSyncedAt).toLocaleString('ko-KR', {
+            {new Date(syncedAt).toLocaleString('ko-KR', {
               month: 'short', day: 'numeric',
               hour: '2-digit', minute: '2-digit',
             })}
@@ -286,10 +331,10 @@ export function StoragePanel() {
         </div>
       )}
 
-      {status.error && (
+      {status.errors.length > 0 && (
         <div className="stm-status-bar error" style={{ marginTop: 12 }}>
           <Icon name="alert-triangle" size={14} />
-          {status.error}
+          {status.errors.join(' · ')}
         </div>
       )}
     </>

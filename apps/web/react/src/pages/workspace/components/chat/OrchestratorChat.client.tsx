@@ -12,8 +12,8 @@ import { AiModelSelector } from './AiModelSelector';
 import type { AiModelSelection } from './AiModelSelector';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
 import { CoordinationQueue } from '@/pages/subagent/components/CoordinationQueue';
-import { defaultModelProviders } from '@collab/team-contracts';
-import type { ModelAuthEntry } from '@collab/team-contracts';
+import { defaultModelProviders } from '@collab/app-team-api';
+import type { ModelAuthEntry } from '@collab/app-team-api';
 import type {
   StepContextDto,
   ChatHistoryMessageDto,

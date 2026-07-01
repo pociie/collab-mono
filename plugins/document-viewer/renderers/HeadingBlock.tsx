@@ -1,4 +1,4 @@
-import type { DashboardDocumentBlockView } from '@collab/feature-workspace-model/rsc';
+import type { DashboardDocumentBlockView } from '@collab/app-workspace-api';
 
 export function HeadingBlock({ block }: { block: DashboardDocumentBlockView }) {
   if (block.type === 'h1') {

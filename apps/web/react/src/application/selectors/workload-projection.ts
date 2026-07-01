@@ -23,7 +23,7 @@ import type {
   WorkspaceGoalSnapshotDto,
   UserSnapshotDto,
   MembershipSnapshotDto,
-} from '@collab/workspace-contracts';
+} from '@collab/app-workspace-api';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useBootstrapQuery } from '@/application/queries/use-bootstrap-query';
 

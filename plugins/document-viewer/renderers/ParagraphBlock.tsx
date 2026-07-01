@@ -1,4 +1,4 @@
-import type { DashboardDocumentBlockView } from '@collab/feature-workspace-model/rsc';
+import type { DashboardDocumentBlockView } from '@collab/app-workspace-api';
 
 function InlineMissionAction({ block }: { block: DashboardDocumentBlockView }) {
   if (block.extracted) {

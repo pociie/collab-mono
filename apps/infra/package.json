@@ -1,0 +1,25 @@
+{
+  "name": "@collab/app-infra",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./dapr/invocation": {
+      "import": "./dist/dapr/invocation/index.js",
+      "types": "./dist/dapr/invocation/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format:check": "node ../../config/formatting/run-prettier.mjs --check .",
+    "dapr:team": "node dapr/scripts/run-dapr-service.mjs --profile profiles/local-dev.json --service team-api",
+    "dapr:workspace": "node dapr/scripts/run-dapr-service.mjs --profile profiles/local-dev.json --service workspace-api",
+    "dapr:team-rsc": "node dapr/scripts/run-dapr-service.mjs --profile profiles/local-dev.json --service team-rsc",
+    "dapr:workspace-rsc": "node dapr/scripts/run-dapr-service.mjs --profile profiles/local-dev.json --service workspace-rsc",
+    "dev:local": "node dapr/scripts/run-profile.mjs --profile profiles/local-dev.json",
+    "health:dapr": "node dapr/scripts/check-dapr-health.mjs --profile profiles/local-dev.json"
+  }
+}

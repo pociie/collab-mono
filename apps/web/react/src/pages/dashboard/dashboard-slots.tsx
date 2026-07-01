@@ -61,8 +61,9 @@ export function DashboardHeader({
 
   function handleOpenStorage() {
     if (!status) return;
-    if (status.current === 'notion' && status.notionDocumentsUrl) {
-      window.open(status.notionDocumentsUrl, '_blank', 'noopener,noreferrer');
+    const notionDocumentsUrl = status.endpoints.workspace.details?.['notionDocumentsUrl'];
+    if (status.current === 'notion' && typeof notionDocumentsUrl === 'string') {
+      window.open(notionDocumentsUrl, '_blank', 'noopener,noreferrer');
     } else if (status.current === 'obsidian') {
       window.open('obsidian://', '_self');
     }

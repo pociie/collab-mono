@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type {
   TeamAgentSettingsDto,
   PersonalAgentSettingsDto,
-} from '@collab/team-contracts';
+} from '@collab/app-team-api';
 import { httpJson } from '@/application/http/http-client.js';
 import {
   personalAgentSettingsResource,

@@ -1,4 +1,4 @@
-import type { DashboardDocumentBlockView } from '@collab/feature-workspace-model/rsc';
+import type { DashboardDocumentBlockView } from '@collab/app-workspace-api';
 
 export function CodeBlock({ block }: { block: DashboardDocumentBlockView }) {
   return (

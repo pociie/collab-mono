@@ -1,0 +1,35 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client", "react"],
+    "paths": {
+      "@/*": ["../../web/react/src/*"],
+      "@collab/app-team-api": ["../team-api/index.ts"],
+      "@collab/app-team-api/*": ["../team-api/*"],
+      "@collab/engine": ["../../../engine/index.ts"],
+      "@collab/engine/*": ["../../../engine/*"],
+      "@collab/feature-agent-runtime": ["../../../features/agent-runtime/index.ts"],
+      "@collab/feature-agent-runtime/*": ["../../../features/agent-runtime/*"],
+      "@collab/feature-workspace-model": ["../../../core/workspace-model/index.ts"],
+      "@collab/feature-workspace-model/inbound": ["../../../core/workspace-model/inbound.ts"],
+      "@collab/feature-workspace-model/read-model": ["../../../core/workspace-model/read-model.ts"],
+      "@collab/feature-workspace-model/composition": ["../../../core/workspace-model/composition/index.ts"],
+      "@collab/feature-workspace-model/rsc": ["../../../core/workspace-model/rsc.ts"],
+      "@collab/feature-workspace-model/*": ["../../../core/workspace-model/*"],
+      "@collab/plugin-document-viewer": ["../../../plugins/document-viewer/index.ts"],
+      "@collab/plugin-document-viewer/*": ["../../../plugins/document-viewer/*"]
+    }
+  },
+  "references": [
+    { "path": "../../../engine" },
+    { "path": "../../../features/agent-runtime" },
+    { "path": "../../../core/workspace-model" }
+  ],
+  "include": ["./**/*.ts", "./**/*.tsx"],
+  "exclude": ["dist", "node_modules", "vite.rsc.config.ts"]
+}

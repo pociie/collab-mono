@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "references": [
+    { "path": "../../features/agent-runtime" }
+  ],
+  "include": ["./**/*.ts"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "**/*.test.ts",
+    "commands.ts",
+    "contracts.ts",
+    "engine.ts",
+    "react.ts",
+    "server.ts",
+    "testing.ts"
+  ]
+}

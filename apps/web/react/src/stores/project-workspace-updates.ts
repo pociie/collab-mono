@@ -3,7 +3,7 @@ import type {
   WorkspaceDocumentSnapshotDto,
   WorkspaceGoalSnapshotDto,
   WorkspaceMissionSnapshotDto,
-} from '@collab/workspace-contracts';
+} from '@collab/app-workspace-api';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 
 export interface WorkspaceScopeSnapshot {

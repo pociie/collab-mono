@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import type { GoalSummaryItem, AgentEntryItem, PersonalOverrideItem, HarnessContextItem } from '@collab/feature-agent-runtime/read-model';
-import type { WorkspaceGoalSnapshotDto } from '@collab/workspace-contracts';
+import type { GoalSummaryItem, AgentEntryItem, PersonalOverrideItem, HarnessContextItem } from '@collab/feature-agent-runtime';
+import type { WorkspaceGoalSnapshotDto } from '@collab/app-workspace-api';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';

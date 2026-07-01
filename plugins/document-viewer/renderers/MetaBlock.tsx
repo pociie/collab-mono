@@ -1,4 +1,4 @@
-import type { DashboardDocumentBlockView } from '@collab/feature-workspace-model/rsc';
+import type { DashboardDocumentBlockView } from '@collab/app-workspace-api';
 
 // meta 블록: 작성자·협업자·최근 편집 시각 등 문서 헤더 메타데이터
 // block.text 형식: "author:이름|collab:이름1,이름2|updated:시간"

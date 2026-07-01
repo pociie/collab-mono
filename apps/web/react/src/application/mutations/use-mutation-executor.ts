@@ -11,8 +11,8 @@
 
 import { useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { createTeamServiceClient } from '@collab/team-contracts';
-import { createWorkspaceServiceClient } from '@collab/workspace-contracts';
+import { createTeamServiceClient } from '@collab/app-team-api';
+import { createWorkspaceServiceClient } from '@collab/app-workspace-api';
 import { createWebMutationRuntime } from './mutation-runtime.js';
 import { createMutationExecutor, type MutationExecutor } from './mutation-executor.js';
 

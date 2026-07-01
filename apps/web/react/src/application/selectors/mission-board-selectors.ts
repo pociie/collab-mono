@@ -32,14 +32,40 @@ import type {
   WorkspaceMissionSnapshotDto,
   WorkspaceGoalSnapshotDto,
   WorkspaceDocumentSnapshotDto,
-} from '@collab/workspace-contracts';
-import type { GoalStatusDto } from '@collab/workspace-contracts';
+} from '@collab/app-workspace-api';
+import type { GoalStatusDto } from '@collab/app-workspace-api';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import {
   useWorkspaceMissionUiStore,
   type MissionSort,
 } from '@/stores/workspace-mission-ui-store';
-import type { GoalView } from '@collab/feature-workspace-model/react';
+
+export type GoalStatus =
+  | 'planned'
+  | 'executing'
+  | 'decision_pending'
+  | 'fulfilled'
+  | 'rejected';
+
+export type GoalView = {
+  id: string;
+  missionId?: string;
+  missionStatus?: string;
+  title: string;
+  category?: string;
+  owner?: string;
+  status: GoalStatus;
+  progress: number;
+  pendingAdjustmentCount: number;
+  outputCount: number;
+  source?: 'doc' | 'manual';
+  fromDoc?: string;
+  eta?: string;
+  due?: string;
+  suggestedAgentKinds?: string[];
+  ownerInitials?: string;
+  ownerColor?: string;
+};
 
 // ── Avatar helpers (shared with WorkloadPanel) ────────────────────────────────
 

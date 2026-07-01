@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '@/features/display/ui/Icon';
 import { MaskedTokenField } from './MaskedTokenField';
-import type { AdapterConnectionState, StorageTestResult } from './types';
+import type { AdapterConnectionState, StorageCombinedTestResultDto } from './types';
 
 export interface ObsidianCreds {
   apiUrl: string;
@@ -13,7 +13,7 @@ interface ObsidianSetupFormProps {
   currentApiUrl?:      string;
   obsidianConfigured?: boolean;
   verifiedApiKey?:     string;
-  onTest:  (creds: ObsidianCreds) => Promise<StorageTestResult>;
+  onTest:  (creds: ObsidianCreds) => Promise<StorageCombinedTestResultDto>;
   onSave:  (creds: ObsidianCreds, activate: boolean) => Promise<void>;
   onCancel: () => void;
 }
@@ -33,7 +33,7 @@ export function ObsidianSetupForm({
   const [showKey,   setShowKey]   = useState(false);
   const [testing,   setTesting]   = useState(false);
   const [saving,    setSaving]    = useState(false);
-  const [result,    setResult]    = useState<StorageTestResult | null>(null);
+  const [result,    setResult]    = useState<StorageCombinedTestResultDto | null>(null);
 
   function handleApiKeyChange(value: string) {
     // "Bearer <key>" 형식으로 붙여넣어도 자동 정리
@@ -65,7 +65,15 @@ export function ObsidianSetupForm({
       const res = await onTest(creds);
       setResult(res);
     } catch (e) {
-      setResult({ ok: false, error: e instanceof Error ? e.message : '연결 실패' });
+      setResult({
+        ok: false,
+        adapter: 'obsidian',
+        endpoints: {},
+        counts: {},
+        discovered: {},
+        diagnostics: [],
+        error: e instanceof Error ? e.message : '연결 실패',
+      });
     } finally {
       setTesting(false);
     }
@@ -188,9 +196,9 @@ export function ObsidianSetupForm({
           <Icon name={result.ok ? 'check' : 'alert-triangle'} size={13} />
           <div className="stm-setup-result-body">
             {result.ok ? (
-              <span>연결 성공 · 프로젝트 {result.teamCount ?? 0}개, 문서 {result.documentCount ?? 0}개</span>
+              <span>연결 성공 · 프로젝트 {result.counts.teams ?? 0}개, 문서 {result.counts.documents ?? 0}개</span>
             ) : (
-              <span>{result.error}</span>
+              <span>{result.error ?? result.diagnostics.find(item => item.severity === 'error')?.message ?? '연결 실패'}</span>
             )}
           </div>
         </div>

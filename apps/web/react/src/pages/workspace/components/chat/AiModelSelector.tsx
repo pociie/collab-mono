@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ModelProvider, ModelAuthEntry } from '@collab/team-contracts';
+import type { ModelProvider, ModelAuthEntry } from '@collab/app-team-api';
 import styles from '@/pages/workspace/workspace.module.css';
 
 export type ReasoningEffort = 'low' | 'medium' | 'high';

@@ -7,8 +7,8 @@
  */
 
 import type { QueryClient } from '@tanstack/react-query';
-import type { TeamServiceClient } from '@collab/team-contracts';
-import type { WorkspaceServiceClient } from '@collab/workspace-contracts';
+import type { TeamServiceClient } from '@collab/app-team-api';
+import type { WorkspaceServiceClient } from '@collab/app-workspace-api';
 import { invalidateRscGeneration, invalidateRscStorage } from '@/lib/rsc/rsc-generation-store.js';
 import {
   useMutationStatusStore,

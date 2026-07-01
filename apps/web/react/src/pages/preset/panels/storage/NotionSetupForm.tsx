@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '@/features/display/ui/Icon';
 import { MaskedTokenField } from './MaskedTokenField';
-import type { AdapterConnectionState, StorageTestResult } from './types';
+import type { AdapterConnectionState, StorageCombinedTestResultDto } from './types';
 
 export interface NotionCredentials {
   notionToken:         string;
@@ -13,7 +13,7 @@ interface NotionSetupFormProps {
   currentState:      AdapterConnectionState;
   notionConfigured?: boolean;
   verifiedToken?:    string;
-  onTest:  (token: string) => Promise<StorageTestResult>;
+  onTest:  (token: string) => Promise<StorageCombinedTestResultDto>;
   onSave:  (creds: NotionCredentials, activate: boolean) => Promise<void>;
   onCancel: () => void;
 }
@@ -30,7 +30,7 @@ export function NotionSetupForm({
   const [resetting, setResetting] = useState(false);
   const [testing,   setTesting]   = useState(false);
   const [saving,    setSaving]    = useState(false);
-  const [result,    setResult]    = useState<StorageTestResult | null>(null);
+  const [result,    setResult]    = useState<StorageCombinedTestResultDto | null>(null);
 
   // 세션 내 테스트 성공 키 또는 백엔드 저장 여부로 표시 분기
   const alreadySaved = notionConfigured && !verifiedToken;
@@ -49,7 +49,15 @@ export function NotionSetupForm({
       const res = await onTest(activeToken);
       setResult(res);
     } catch (e) {
-      setResult({ ok: false, error: e instanceof Error ? e.message : '연결 오류' });
+      setResult({
+        ok: false,
+        adapter: 'notion',
+        endpoints: {},
+        counts: {},
+        discovered: {},
+        diagnostics: [],
+        error: e instanceof Error ? e.message : '연결 오류',
+      });
     } finally {
       setTesting(false);
     }
@@ -62,8 +70,8 @@ export function NotionSetupForm({
       await onSave(
         {
           notionToken:         activeToken,
-          notionTeamsDbId:     result?.teamsDbId ?? '',
-          notionDocumentsDbId: result?.foundDbId ?? '',
+          notionTeamsDbId:     result?.discovered.teamsDbId ?? '',
+          notionDocumentsDbId: result?.discovered.documentsDbId ?? '',
         },
         currentState !== 'active',
       );
@@ -127,9 +135,9 @@ export function NotionSetupForm({
           <Icon name={result.ok ? 'check' : 'alert-triangle'} size={13} />
           <div className="stm-setup-result-body">
             {result.ok ? (
-              <span>연결 성공 · 프로젝트 {result.teamCount ?? 0}개, 문서 {result.documentCount ?? 0}개</span>
+              <span>연결 성공 · 프로젝트 {result.counts.teams ?? 0}개, 문서 {result.counts.documents ?? 0}개</span>
             ) : (
-              <span>{result.error}</span>
+              <span>{result.error ?? result.diagnostics.find(item => item.severity === 'error')?.message ?? '연결 오류'}</span>
             )}
           </div>
         </div>
