@@ -1,0 +1,43 @@
+# Loop Artifact Index
+
+## Purpose
+
+This index lists reusable loop artifacts and their entry points.
+It helps workers choose an existing loop package before creating another one.
+
+## Common Loop Architecture
+
+| Artifact | Purpose |
+|---|---|
+| [Loop Governance](../core/loop-governance.md) | Common mechanics for operating documented loops |
+| [Loop Execution Guardrails](../core/loop-execution-guardrails.md) | Common guardrails for slice execution, validation, and reporting |
+| [Loop Package Standard](../package/loop-package-standard.md) | Standard shape for context-specific loop packages |
+| [Loop Context Contract](../package/loop-context-contract.md) | Required context boundary and source evidence contract |
+| [Loop Composition Guide](../core/loop-composition-guide.md) | How common loop documents, context packages, and skills combine |
+| [Loop Lifecycle](../lifecycle/loop-lifecycle.md) | Creation, operation, improvement, hardening, merge, and retirement lifecycle |
+| [Loop Fitness Checks](../package/loop-fitness-checks.md) | Report-only checks for package quality and governance consistency |
+
+## Registered Context Packages
+
+| Package | Purpose | Entry | Local Skills |
+|---|---|---|---|
+| `resources/artifact/agent/reafactor/` | Supports refactor-loop work for agent-oriented contexts | [refactor-loop-governance-structure.md](../../agent/reafactor/refactor-loop-governance-structure.md) | `domain-collaboration-refactor`, `hexagonal-project-structure`, `behavior-preserving-test-design` |
+
+## Registration Rules
+
+Before adding a new package:
+
+1. Check whether an existing package supports the same purpose.
+2. Add an entry only after the package has a structural entry document.
+3. List only guaranteed local skills.
+4. Do not register active task plans as loop packages.
+
+## Maintenance Rules
+
+Update this index when:
+
+- a new loop package is added;
+- a package is renamed;
+- a package is merged or retired;
+- a package entry document changes;
+- local skill membership changes.

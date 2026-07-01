@@ -1,0 +1,4 @@
+interface:
+  display_name: "Loop Skill Improvement"
+  short_description: "Improve loop skills from evidence"
+  default_prompt: "Use $loop-skill-improvement to improve reusable loop skills from real loop evidence while preserving consistent quality."

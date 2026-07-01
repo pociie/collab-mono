@@ -1,0 +1,103 @@
+# Loop Architecture
+
+## Purpose
+
+This directory defines the reusable architecture for operating work loops.
+It helps workers create, manage, compose, validate, and improve loop packages without binding common guidance to one task or module.
+
+Use this root document as the entry point.
+
+## Directory Structure
+
+```text
+resources/artifact/loop-architecture/
+  README.md
+  core/
+    loop-governance.md
+    loop-execution-guardrails.md
+    loop-composition-guide.md
+  package/
+    loop-package-standard.md
+    loop-context-contract.md
+    loop-fitness-checks.md
+  lifecycle/
+    loop-lifecycle.md
+  registry/
+    loop-artifact-index.md
+  hooks/
+    README.md
+    loop-start.md
+    context-selection.md
+    package-review.md
+    slice-execution.md
+    validation.md
+    lifecycle-transition.md
+    skill-improvement.md
+  scripts/
+    README.md
+    check_loop_architecture.py
+    check_loop_package.py
+    check_loop_links.py
+    check_loop_registry.py
+    check_loop_skills.py
+    loop_fitness.py
+  skill/
+    loop-operation/
+    loop-plan-generation/
+    loop-skill-improvement/
+    skill-extraction/
+```
+
+## Reading Order
+
+For ordinary loop operation:
+
+1. [Loop Governance](./core/loop-governance.md)
+2. [Loop Execution Guardrails](./core/loop-execution-guardrails.md)
+3. [Loop Composition Guide](./core/loop-composition-guide.md)
+
+For creating or reviewing a context-specific loop package:
+
+1. [Loop Package Standard](./package/loop-package-standard.md)
+2. [Loop Context Contract](./package/loop-context-contract.md)
+3. [Loop Fitness Checks](./package/loop-fitness-checks.md)
+
+For managing loop packages over time:
+
+1. [Loop Lifecycle](./lifecycle/loop-lifecycle.md)
+2. [Loop Artifact Index](./registry/loop-artifact-index.md)
+
+For reusable execution behavior, use the skills in [skill/](./skill/).
+
+For repeatable loop checkpoints and report-only validation:
+
+1. [Hooks](./hooks/README.md)
+2. [Scripts](./scripts/README.md)
+
+## Role Separation
+
+- `core/` defines common loop mechanics and guardrails.
+- `package/` defines the standard for context-specific loop packages.
+- `lifecycle/` defines how loop packages are created, improved, hardened, merged, or retired.
+- `registry/` lists registered loop packages and common architecture documents.
+- `hooks/` defines when loop checks are applied during operation.
+- `scripts/` provides deterministic report-only checks for loop artifacts.
+- `skill/` contains reusable execution skills used by loops.
+
+## Context Package Rule
+
+Context-specific loop packages should depend on this architecture for common mechanics.
+They should keep their own domain, refactor, test, or execution-specific guardrails inside their package.
+
+Common loop architecture should not hard-code one package's file names, package manager commands, module names, or current task status.
+
+## Hooks And Scripts
+
+Hooks are loop checkpoints, not Git hooks or runtime plugins.
+They define when a worker should select context, review a package, execute a slice, validate evidence, transition lifecycle state, or improve a skill.
+
+Scripts are deterministic checks used by those hooks.
+They should start as report-only and become hard gates only through lifecycle hardening.
+
+Scripts should not decide architecture direction.
+They make repeated structural checks visible so the worker can choose the next safe slice.
