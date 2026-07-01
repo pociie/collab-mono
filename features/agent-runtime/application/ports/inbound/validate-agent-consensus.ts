@@ -1,4 +1,4 @@
-import type { ConsensusReport } from '../../../domain/confidence/consensus-report.js';
+import type { ConsensusReport } from '../../../domain/confidence/index.js';
 
 export interface ConsensusAgentOutput {
   readonly agentId: string;
@@ -6,6 +6,27 @@ export interface ConsensusAgentOutput {
   readonly content: string;
   readonly risks?: readonly string[];
   readonly requiresApproval?: boolean;
+}
+
+export interface ConsensusSourceRunOutput {
+  readonly kind: string;
+  readonly summary: string;
+  readonly content?: string;
+  readonly data?: unknown;
+}
+
+export interface ConsensusSourceRun {
+  readonly id: string;
+  readonly label?: string;
+  readonly output?: ConsensusSourceRunOutput;
+}
+
+export interface ProjectAgentConsensusOutputsInput {
+  readonly runs: readonly ConsensusSourceRun[];
+}
+
+export interface ProjectAgentConsensusOutputs {
+  conduct(input: ProjectAgentConsensusOutputsInput): ConsensusAgentOutput[];
 }
 
 export interface ValidateAgentConsensusInput {

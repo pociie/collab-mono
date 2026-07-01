@@ -9,13 +9,9 @@ import type {
   ModelSettingsResolution,
 } from '../../../application/model-execution/model-settings-resolver.js';
 import { resolveExecutableModel } from '../../../application/model-execution/model-settings-resolver.js';
-import {
-  AnthropicHttpWorkflowAIClient,
-  OllamaHttpWorkflowAIClient,
-  OpenAIHttpWorkflowAIClient,
-} from './http-workflow-ai-clients.js';
 import { CliWorkflowAIClient, type CliModelTool } from './cli-workflow-ai-client.js';
 import { NodeCliCommandRunner, type CliCommandRunner } from './cli-command-runner.js';
+import { OpenAIAgentsWorkflowAIClient } from './openai-agents-workflow-ai-client.js';
 
 export interface CreateWorkflowAIClientInput {
   readonly providers: readonly ModelExecutionProvider[];
@@ -24,6 +20,8 @@ export interface CreateWorkflowAIClientInput {
   readonly preferredModel?: string;
   readonly preferredReasoningEffort?: WorkflowAIReasoningEffort;
   readonly runner?: CliCommandRunner;
+  readonly cliTimeoutMs?: number;
+  readonly cliMaxBufferBytes?: number;
 }
 
 export type WorkflowAIClientCreation =
@@ -53,37 +51,13 @@ function createClientFromConfig(
 ): WorkflowAIClient | undefined {
   const { connection } = config;
 
-  if (connection.method === 'apiKey') {
-    if (config.providerKind === 'anthropic') {
-      return new AnthropicHttpWorkflowAIClient(
-        connection.apiKey,
-        connection.baseUrl,
-        config.model,
-      );
-    }
-    if (config.providerKind === 'openai') {
-      return new OpenAIHttpWorkflowAIClient(
-        connection.apiKey,
-        connection.baseUrl,
-        config.model,
-        connection.organization,
-      );
-    }
-    if (config.providerKind === 'ollama') {
-      return new OllamaHttpWorkflowAIClient(
-        connection.baseUrl,
-        config.model,
-        connection.apiKey,
-      );
-    }
-  }
-
-  if (connection.method === 'localHttp' && config.providerKind === 'ollama') {
-    return new OllamaHttpWorkflowAIClient(
-      connection.baseUrl,
-      config.model,
-      connection.apiKey,
-    );
+  if (connection.method === 'apiKey' && config.providerKind === 'openai') {
+    return new OpenAIAgentsWorkflowAIClient({
+      apiKey: connection.apiKey,
+      baseUrl: connection.baseUrl,
+      organization: connection.organization,
+      model: config.model,
+    });
   }
 
   if (connection.method === 'cli' || connection.method === 'cloudSignin') {
@@ -101,7 +75,10 @@ export function createWorkflowAIClientForModel(
   const resolution = resolveExecutableModel(input);
   if (!resolution.ok) return unsupportedResolution(resolution);
 
-  const runner = input.runner ?? new NodeCliCommandRunner();
+  const runner = input.runner ?? new NodeCliCommandRunner({
+    timeoutMs: input.cliTimeoutMs,
+    maxBuffer: input.cliMaxBufferBytes,
+  });
   const client = createClientFromConfig(resolution.config, runner);
 
   if (!client) {

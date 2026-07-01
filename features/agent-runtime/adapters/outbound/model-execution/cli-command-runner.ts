@@ -1,4 +1,12 @@
 import { spawn } from 'node:child_process';
+import {
+  decideSandboxRead,
+  SandboxPathAccess,
+  sandboxAllowsExecutable,
+} from '../../../application/runtime-filesystem-sandbox.js';
+import type {
+  RuntimeFilesystemSandboxPolicy,
+} from '../../../application/runtime-filesystem-sandbox.js';
 
 export interface CliCommand {
   readonly executable: string;
@@ -6,6 +14,7 @@ export interface CliCommand {
   readonly env?: NodeJS.ProcessEnv;
   readonly stdin?: string;
   readonly cwd?: string;
+  readonly sandbox?: RuntimeFilesystemSandboxPolicy;
 }
 
 export interface CliCommandResult {
@@ -94,15 +103,35 @@ function cliEnv(extra: NodeJS.ProcessEnv | undefined): NodeJS.ProcessEnv {
   };
 }
 
+function assertSandboxAllowsCommand(command: CliCommand): void {
+  const sandbox = command.sandbox;
+  if (!sandbox) return;
+  if (!sandboxAllowsExecutable(sandbox, command.executable)) {
+    throw new Error(`runtime sandbox blocked executable: ${command.executable}`);
+  }
+  const cwd = command.cwd ?? sandbox.execution.cwd;
+  if (cwd) {
+    const access = SandboxPathAccess.from(decideSandboxRead(sandbox, cwd));
+    if (access.blocked()) {
+      throw new Error(`runtime sandbox blocked cwd: ${cwd} (${access.reason()})`);
+    }
+  }
+}
+
+function commandCwd(command: CliCommand): string | undefined {
+  return command.cwd ?? command.sandbox?.execution.cwd;
+}
+
 export class NodeCliCommandRunner implements CliCommandRunner {
   constructor(private readonly options: NodeCliCommandRunnerOptions = {}) {}
 
   async *stream(command: CliCommand): AsyncIterable<CliCommandStreamEvent> {
+    assertSandboxAllowsCommand(command);
     const timeoutMs = this.options.timeoutMs ?? 120_000;
     const maxBuffer = this.options.maxBuffer ?? 1024 * 1024 * 8;
     const child = spawn(command.executable, [...command.args], {
       env: cliEnv(command.env),
-      cwd: command.cwd,
+      cwd: commandCwd(command),
       stdio: ['pipe', 'pipe', 'pipe'],
     });
 
@@ -198,13 +227,14 @@ export class NodeCliCommandRunner implements CliCommandRunner {
   }
 
   async run(command: CliCommand): Promise<CliCommandResult> {
+    assertSandboxAllowsCommand(command);
     const timeoutMs = this.options.timeoutMs ?? 120_000;
     const maxBuffer = this.options.maxBuffer ?? 1024 * 1024 * 8;
 
     return new Promise<CliCommandResult>((resolve, reject) => {
       const child = spawn(command.executable, [...command.args], {
         env: cliEnv(command.env),
-        cwd: command.cwd,
+        cwd: commandCwd(command),
         stdio: ['pipe', 'pipe', 'pipe'],
       });
 

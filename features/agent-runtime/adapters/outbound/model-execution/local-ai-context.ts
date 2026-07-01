@@ -1,10 +1,16 @@
-import { readdir, readFile, stat } from 'node:fs/promises';
-import { basename, delimiter, extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { lstat, readdir, readFile, stat } from 'node:fs/promises';
+import { basename, extname, join, resolve } from 'node:path';
 import type {
   WorkflowAIChatInput,
   WorkflowAIChatMessage,
   WorkflowAIContextAttachment,
 } from '../../../application/ports/outbound/workflow-ai-client.js';
+import {
+  decideSandboxRead,
+  resolveRuntimeFilesystemSandboxPolicy,
+  SandboxPathAccess,
+  RuntimeFilesystemSandboxPolicyResolver,
+} from '../../../application/runtime-filesystem-sandbox.js';
 
 const MAX_BYTES = 200_000;
 const MAX_DIRECTORY_ENTRIES = 160;
@@ -15,38 +21,21 @@ const TEXT_EXTENSIONS = new Set([
   '.py', '.java', '.go', '.rs', '.sh', '.env', '.toml', '.ini',
 ]);
 
-function allowedRoots(): readonly string[] {
-  const configured = (process.env['COLLAB_AI_CONTEXT_ROOTS'] ?? '')
-    .split(delimiter)
-    .map(entry => entry.trim())
-    .filter(Boolean);
-
-  return [...configured, process.env['COLLAB_ROOT'], process.cwd()]
-    .filter((entry): entry is string => Boolean(entry))
-    .map(entry => resolve(entry));
-}
-
-function pathWithin(root: string, target: string): boolean {
-  const rel = relative(root, target);
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
-}
-
-function resolvedAttachmentPath(path: string): string {
-  return isAbsolute(path) ? resolve(path) : resolve(process.cwd(), path);
-}
-
-function canReadPath(path: string): boolean {
-  const resolved = resolvedAttachmentPath(path);
-  return allowedRoots().some(root => pathWithin(root, resolved));
-}
-
 function attachmentLabel(attachment: WorkflowAIContextAttachment): string {
   return attachment.name || basename(attachment.path);
 }
 
-async function attachmentBlock(attachment: WorkflowAIContextAttachment): Promise<string> {
+async function attachmentBlock(
+  attachment: WorkflowAIContextAttachment,
+  input: WorkflowAIChatInput,
+): Promise<string> {
   const label = attachmentLabel(attachment);
-  const resolvedPath = resolvedAttachmentPath(attachment.path);
+  const sandbox = input.runtimeSandbox ?? resolveRuntimeFilesystemSandboxPolicy({
+    workspaceRoot: input.toolPolicy?.approvedRoots?.[0],
+    toolPolicy: input.toolPolicy,
+    surface: 'workflow_ai_client',
+  }, new RuntimeFilesystemSandboxPolicyResolver());
+  const readAccess = SandboxPathAccess.from(decideSandboxRead(sandbox, attachment.path));
 
   if (attachment.content != null) {
     const content = attachment.content.slice(0, MAX_BYTES);
@@ -60,18 +49,23 @@ async function attachmentBlock(attachment: WorkflowAIContextAttachment): Promise
     ].join('\n');
   }
 
-  if (!canReadPath(attachment.path)) {
-    return `[첨부 파일: ${label}]\n(허용된 로컬 컨텍스트 경로 밖에 있어 읽지 않았습니다: ${attachment.path})`;
+  if (readAccess.blocked()) {
+    return `[첨부 파일: ${label}]\n(런타임 파일시스템 샌드박스가 읽기를 차단했습니다: ${attachment.path} · ${readAccess.reason()})`;
   }
 
+  const resolvedPath = readAccess.target();
   if (!TEXT_EXTENSIONS.has(extname(resolvedPath).toLowerCase())) {
     return `[첨부 파일: ${label}]\n(이 파일 형식은 내용을 직접 읽을 수 없어 경로만 참조합니다: ${attachment.path})`;
   }
 
   try {
+    const linkMeta = await lstat(resolvedPath);
+    if (linkMeta.isSymbolicLink() && !sandbox.allowSymlink) {
+      return `[첨부 파일: ${label}]\n(심볼릭 링크는 현재 런타임 샌드박스 정책에서 읽지 않습니다: ${attachment.path})`;
+    }
     const meta = await stat(resolvedPath);
     if (meta.isDirectory()) {
-      const entries = await directoryListing(resolvedPath);
+      const entries = await directoryListing(resolvedPath, input);
       return [
         `[첨부 디렉터리: ${label}]`,
         `경로: ${attachment.path}`,
@@ -84,9 +78,10 @@ async function attachmentBlock(attachment: WorkflowAIContextAttachment): Promise
       return `[첨부 경로: ${label}]\n(일반 파일/디렉터리가 아니어서 읽지 않았습니다: ${attachment.path})`;
     }
 
+    const maxBytes = Math.min(MAX_BYTES, sandbox.maxReadBytes);
     const buffer = await readFile(resolvedPath);
-    const truncated = buffer.byteLength > MAX_BYTES;
-    const content = buffer.subarray(0, MAX_BYTES).toString('utf-8');
+    const truncated = buffer.byteLength > maxBytes;
+    const content = buffer.subarray(0, maxBytes).toString('utf-8');
 
     return [
       `[첨부 파일: ${label}]`,
@@ -101,8 +96,13 @@ async function attachmentBlock(attachment: WorkflowAIContextAttachment): Promise
   }
 }
 
-async function directoryListing(path: string): Promise<string> {
+async function directoryListing(path: string, input: WorkflowAIChatInput): Promise<string> {
   const result: string[] = [];
+  const sandbox = input.runtimeSandbox ?? resolveRuntimeFilesystemSandboxPolicy({
+    workspaceRoot: input.toolPolicy?.approvedRoots?.[0],
+    toolPolicy: input.toolPolicy,
+    surface: 'workflow_ai_client',
+  }, new RuntimeFilesystemSandboxPolicyResolver());
 
   async function walk(current: string, prefix: string, depth: number) {
     if (depth > 2 || result.length >= MAX_DIRECTORY_ENTRIES) return;
@@ -114,6 +114,8 @@ async function directoryListing(path: string): Promise<string> {
       if (result.length >= MAX_DIRECTORY_ENTRIES) return;
       if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'dist') continue;
       const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const access = SandboxPathAccess.from(decideSandboxRead(sandbox, resolve(current, entry.name)));
+      if (access.blocked()) continue;
       result.push(`${entry.isDirectory() ? '📁' : '📄'} ${rel}`);
       if (entry.isDirectory()) {
         await walk(join(current, entry.name), rel, depth + 1);
@@ -130,9 +132,10 @@ async function directoryListing(path: string): Promise<string> {
 
 async function localContextForAttachments(
   attachments: readonly WorkflowAIContextAttachment[],
+  input: WorkflowAIChatInput,
 ): Promise<string> {
   if (attachments.length === 0) return '';
-  const blocks = await Promise.all(attachments.map(attachmentBlock));
+  const blocks = await Promise.all(attachments.map(attachment => attachmentBlock(attachment, input)));
   return `다음 로컬 파일 컨텍스트를 참고하세요.\n\n${blocks.join('\n\n')}`;
 }
 
@@ -154,7 +157,7 @@ function appendContextToMessages(
 }
 
 export async function withLocalAIContext(input: WorkflowAIChatInput): Promise<WorkflowAIChatInput> {
-  const context = await localContextForAttachments(input.attachments ?? []);
+  const context = await localContextForAttachments(input.attachments ?? [], input);
   if (!context) return input;
 
   return {

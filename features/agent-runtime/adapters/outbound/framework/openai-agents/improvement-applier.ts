@@ -1,4 +1,6 @@
-import type { ImprovementProposal, WorkflowDeclaration, AgentDefinition } from '../../../../domain/index.js';
+import type { AgentDefinition } from '../../../../domain/agent-definition/agent-definition.js';
+import type { ImprovementProposal } from '../../../../domain/quality/improvement-proposal.js';
+import type { WorkflowDeclaration } from '../../../../domain/workflow-declaration/workflow-declaration.js';
 
 export type ImprovementDelta =
   | { kind: 'declaration'; declarationId: string; patch: Partial<Pick<WorkflowDeclaration, 'spec' | 'policy'>> }

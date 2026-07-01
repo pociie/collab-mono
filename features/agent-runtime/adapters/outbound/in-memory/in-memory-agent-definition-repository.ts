@@ -1,4 +1,4 @@
-import type { AgentDefinition, AgentTier } from '../../../domain/index.js';
+import type { AgentDefinition, AgentTier } from '../../../domain/agent-definition/agent-definition.js';
 import type { AgentDefinitionRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryAgentDefinitionRepository implements AgentDefinitionRepository {

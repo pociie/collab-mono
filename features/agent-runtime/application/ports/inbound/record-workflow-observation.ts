@@ -1,4 +1,4 @@
-import type { WorkflowObservation } from '../../../domain/index.js';
+import type { WorkflowObservation } from '../../../domain/quality/index.js';
 
 export interface RecordWorkflowObservation {
   conduct(input: {

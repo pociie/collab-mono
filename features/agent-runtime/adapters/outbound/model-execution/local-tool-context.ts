@@ -11,8 +11,16 @@ import {
   planAgentTools,
   withAgentToolResultContext,
 } from '../../../application/tool-runtime/index.js';
+import {
+  runAfterToolResultHooks,
+  runBeforeToolUseHooks,
+} from '../../../application/runtime-policy-hooks.js';
 import type { CliCommandRunner } from './cli-command-runner.js';
 import { fetchUrlWithBrowser } from './browser-fetch.js';
+import {
+  resolveRuntimeFilesystemSandboxPolicy,
+  RuntimeFilesystemSandboxPolicyResolver,
+} from '../../../application/runtime-filesystem-sandbox.js';
 
 type DiscoveredLocalTool = AgentToolDescriptor;
 
@@ -98,7 +106,13 @@ async function fetchUrlWithCurl(
   runner: CliCommandRunner,
   curl: DiscoveredLocalTool,
   url: string,
+  input: WorkflowAIChatInput,
 ): Promise<string> {
+  const sandbox = input.runtimeSandbox ?? resolveRuntimeFilesystemSandboxPolicy({
+    workspaceRoot: input.toolPolicy?.approvedRoots?.[0],
+    toolPolicy: input.toolPolicy,
+    surface: 'workflow_ai_client',
+  }, new RuntimeFilesystemSandboxPolicyResolver());
   const result = await runner.run({
     executable: curl.executablePath,
     args: [
@@ -116,6 +130,7 @@ async function fetchUrlWithCurl(
       'Collab-Agent/1.0',
       url,
     ],
+    sandbox,
   });
 
   const raw = result.stdout || result.stderr;
@@ -145,9 +160,14 @@ export async function withLocalToolContext(
 
   if (curl) {
     for (const item of webFetchItems) {
+      const guard = runBeforeToolUseHooks(item);
+      if (!guard.allowed) {
+        if (guard.blockedResult) results.push(guard.blockedResult);
+        continue;
+      }
       try {
-        const text = await fetchUrlWithCurl(options.runner, curl, item.target);
-        results.push({
+        const text = await fetchUrlWithCurl(options.runner, curl, item.target, input);
+        results.push(runAfterToolResultHooks({
           toolName: curl.name,
           capability: 'web.fetch',
           status: text ? 'success' : 'partial',
@@ -156,7 +176,7 @@ export async function withLocalToolContext(
             ? '공개 웹 페이지를 로컬 curl로 조회했습니다.'
             : '응답은 도착했지만 읽을 수 있는 텍스트가 비어 있습니다. JavaScript 렌더링이나 브라우저 확인이 필요할 수 있습니다.',
           content: text || undefined,
-        });
+        }).result);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         results.push({
@@ -180,7 +200,12 @@ export async function withLocalToolContext(
     });
 
     for (const item of browserFetchItems) {
-      results.push(await fetchUrlWithBrowser(item.target));
+      const guard = runBeforeToolUseHooks(item);
+      if (!guard.allowed) {
+        if (guard.blockedResult) results.push(guard.blockedResult);
+        continue;
+      }
+      results.push(runAfterToolResultHooks(await fetchUrlWithBrowser(item.target)).result);
     }
   }
 

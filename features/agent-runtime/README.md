@@ -201,7 +201,6 @@ features/agent-runtime/
           types.ts                  # StrandsModelConfig, CompiledOrchestration 등
 
   test/
-  fitness/
 ```
 
 ---
@@ -1004,8 +1003,8 @@ interface HarnessQualityDashboardRepository {
 // features/agent-runtime는 이 포트를 통해서만 DOCS/MISSION/GOAL 신호에 접근한다
 interface HarnessSignalGateway {
   fetchSignals(input: {
-    modules: ('DOCS' | 'MISSION' | 'GOAL' | 'WORKFLOW')[];
-    metricIds: HarnessMetricId[];
+    modules: readonly ('DOCS' | 'MISSION' | 'GOAL' | 'WORKFLOW')[];
+    metricIds: readonly HarnessMetricId[];
     since: Date;
   }): Promise<RawSignalData[]>;
 }
@@ -2072,15 +2071,16 @@ services/provenance/             — 지표 집계 + QualityCard 생성 (이 fea
 
 ## 캡슐화 구조
 
-`features/agent-runtime`는 헥사고날 아키텍처로 캡슐화된다. 외부에서 이 모듈을 사용할 때는 `index.ts`와 `engine.ts` 두 진입점만 참조한다.
+`features/agent-runtime`는 헥사고날 아키텍처로 캡슐화된다. 외부에서 이 모듈을 사용할 때는 root barrel이 아니라 목적별 public subpath를 참조한다. `index.ts`는 feature boundary marker만 공개하고, 도메인 내부 함수와 use case factory를 다시 노출하지 않는다.
 
 ### 진입점
 
 | 파일 | 역할 | 포함 내용 |
 |---|---|---|
-| `index.ts` | 도메인 타입 + use case 팩토리 | SDK 미노출, 순수 TypeScript |
-| `engine.ts` | Composition Root | In-Memory 구현체, `createAgentComposition()`, SDK 타입 |
-| `worker.ts` | Worker Thread 진입점 | MessageChannel 핸들러, 런타임 B (미구현) |
+| `index.ts` | Feature boundary marker | `AGENT_RUNTIME_FEATURE_ID`, type-only public facade |
+| `inbound.ts` | Inbound port contract | 외부 orchestrator가 호출하는 use-case port type |
+| `read-model.ts` | Read/projection contract | runtime output, trace, context/handoff, driver read type |
+| `composition/index.ts` | Composition contract | feature 내부 use-case/adapter 조립 entry |
 
 ### Composition Root (engine.ts)
 
@@ -2088,7 +2088,7 @@ services/provenance/             — 지표 집계 + QualityCard 생성 (이 fea
 
 ```typescript
 import { createAgentComposition } from './engine.js';
-import type { HarnessSignalGateway } from './index.js';
+import type { HarnessSignalGateway } from './engine.js';
 
 // 프로토타입: stub gateway (빈 응답)
 const stubGateway: HarnessSignalGateway = {

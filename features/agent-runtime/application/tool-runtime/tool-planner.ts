@@ -2,79 +2,118 @@ import type { WorkflowAIChatMessage } from '../ports/outbound/workflow-ai-client
 import type { AgentToolPlan, AgentToolPlanItem } from './tool-runtime.js';
 import { resolveAgentToolPolicy } from './tool-policy.js';
 import type { WorkflowAIToolPolicy } from '../ports/outbound/workflow-ai-client.js';
+import {
+  WorkflowAIChatTranscript,
+} from '../../domain/runtime-session/index.js';
+import {
+  ToolCapabilityRecommendationSet,
+  ToolRecommendationPolicyAllowance,
+  ToolRecommendationRequestText,
+  type ToolCapabilityRecommendationEvidence,
+} from '../../domain/tooling/index.js';
 
-const BROWSER_FETCH_HOST_PATTERNS = [
-  /(^|\.)weather\.naver\.com$/i,
-  /(^|\.)notion\.site$/i,
-  /(^|\.)notion\.so$/i,
-  /(^|\.)figma\.com$/i,
-];
+export type {
+  ToolCapabilityRecommendationEvidence,
+} from '../../domain/tooling/index.js';
 
-function lastUserMessage(messages: readonly WorkflowAIChatMessage[]): string {
-  return [...messages].reverse().find(message => message.role === 'user')?.content ?? '';
-}
-
-function urlsIn(text: string): string[] {
-  const matches = text.match(/https?:\/\/[^\s<>)"'`]+/g) ?? [];
-  return [...new Set(matches.map(value => value.replace(/[.,;!?]+$/, '')))];
-}
-
-function impliedUrls(text: string): string[] {
-  const urls = urlsIn(text);
-  if (/weather\.naver\.com|네이버\s*날씨|날씨\.naver/i.test(text)) {
-    urls.push('https://weather.naver.com/');
-  }
-  return [...new Set(urls)];
-}
-
-function safeGetUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
-
-function browserFetchRequested(text: string): boolean {
-  return /브라우저|렌더링|동적\s*페이지|자바스크립트|javascript|js\s*렌더/i.test(text);
-}
-
-function browserFetchUsefulFor(url: string): boolean {
-  try {
-    const host = new URL(url).hostname;
-    return BROWSER_FETCH_HOST_PATTERNS.some(pattern => pattern.test(host));
-  } catch {
-    return false;
-  }
-}
-
-export function planAgentTools(input: {
+export interface AgentToolPlanningInput {
   readonly messages: readonly WorkflowAIChatMessage[];
   readonly toolPolicy?: WorkflowAIToolPolicy;
-}): AgentToolPlan {
-  const policy = resolveAgentToolPolicy(input.toolPolicy);
-  const request = lastUserMessage(input.messages);
-  const urls = impliedUrls(request).filter(safeGetUrl).slice(0, 3);
-  const items: AgentToolPlanItem[] = policy.webSearch === 'allowed'
-    ? urls.map(url => ({
-        capability: 'web.fetch' as const,
-        target: url,
-        reason: '사용자 요청에 공개 웹 URL 또는 웹 조회 의도가 포함되어 있습니다.',
-      }))
-    : [];
+  readonly recommendations?: readonly ToolCapabilityRecommendationEvidence[];
+}
 
-  if (policy.browserFetch === 'allowed') {
-    for (const url of urls) {
-      if (browserFetchRequested(request) || browserFetchUsefulFor(url)) {
-        items.push({
-          capability: 'browser.fetch',
-          target: url,
-          reason: '브라우저 렌더링이 필요한 URL이거나 사용자가 브라우저 기반 조회를 요청했습니다.',
-        });
-      }
-    }
+export interface AgentToolPlanner {
+  plan(input: AgentToolPlanningInput): AgentToolPlan;
+}
+
+export interface ToolRecommendationEvidenceSource {
+  recommend(input: AgentToolPlanningInput): readonly ToolCapabilityRecommendationEvidence[];
+}
+
+export interface ToolPolicyResolver {
+  resolve(policy: WorkflowAIToolPolicy | undefined): Required<WorkflowAIToolPolicy>;
+}
+
+export class MessageUrlToolRecommendationEvidenceSource implements ToolRecommendationEvidenceSource {
+  recommend(input: AgentToolPlanningInput): readonly ToolCapabilityRecommendationEvidence[] {
+    const request = WorkflowAIChatTranscript.from(input.messages).latestUserContent();
+    return ToolRecommendationRequestText.from(request).publicUrlRecommendationEvidence();
+  }
+}
+
+export interface CreateAgentToolPlannerInput {
+  readonly policyResolver?: ToolPolicyResolver;
+  readonly evidenceSources?: readonly ToolRecommendationEvidenceSource[];
+}
+
+export function createAgentToolPlanner(input: CreateAgentToolPlannerInput = {}): AgentToolPlanner {
+  const policyResolver = input.policyResolver ?? { resolve: resolveAgentToolPolicy };
+  const evidenceSources = input.evidenceSources ?? [new MessageUrlToolRecommendationEvidenceSource()];
+  const session = new AgentToolPlanningSession({
+    policyResolver,
+    evidenceSources,
+  });
+
+  return {
+    plan(request: AgentToolPlanningInput): AgentToolPlan {
+      return session.plan(request);
+    },
+  };
+}
+
+class AgentToolPlanningSession {
+  constructor(private readonly dependencies: {
+    readonly policyResolver: ToolPolicyResolver;
+    readonly evidenceSources: readonly ToolRecommendationEvidenceSource[];
+  }) {}
+
+  plan(request: AgentToolPlanningInput): AgentToolPlan {
+    const policy = this.dependencies.policyResolver.resolve(request.toolPolicy);
+    const material = AgentToolPlanningMaterial.from({
+      request,
+      evidenceSources: this.dependencies.evidenceSources,
+      policy,
+    });
+
+    return {
+      items: ToolCapabilityRecommendationSet
+        .from(material.sourceEvidence())
+        .withEvidence(material.requestEvidence())
+        .select(material.selectionInput())
+        .items(),
+    };
+  }
+}
+
+class AgentToolPlanningMaterial {
+  private constructor(private readonly input: {
+    readonly request: AgentToolPlanningInput;
+    readonly evidenceSources: readonly ToolRecommendationEvidenceSource[];
+    readonly policy: Required<WorkflowAIToolPolicy>;
+  }) {}
+
+  static from(input: {
+    readonly request: AgentToolPlanningInput;
+    readonly evidenceSources: readonly ToolRecommendationEvidenceSource[];
+    readonly policy: Required<WorkflowAIToolPolicy>;
+  }): AgentToolPlanningMaterial {
+    return new AgentToolPlanningMaterial(input);
   }
 
-  return { items };
+  sourceEvidence(): readonly ToolCapabilityRecommendationEvidence[] {
+    return this.input.evidenceSources.flatMap(source => [...source.recommend(this.input.request)]);
+  }
+
+  requestEvidence(): readonly ToolCapabilityRecommendationEvidence[] | undefined {
+    return this.input.request.recommendations;
+  }
+
+  selectionInput(): Parameters<ReturnType<ToolCapabilityRecommendationSet['withEvidence']>['select']>[0] {
+    const allowance = ToolRecommendationPolicyAllowance.from(this.input.policy);
+    return { allowedCapabilities: allowance.allowedCapabilities() };
+  }
+}
+
+export function planAgentTools(input: AgentToolPlanningInput): AgentToolPlan {
+  return createAgentToolPlanner().plan(input);
 }

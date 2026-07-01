@@ -30,10 +30,26 @@ export type HarnessMetricId =
   | 'workflow.low_confidence_ratio'
   | 'workflow.confidence_recovery_rate'
   | 'workflow.consensus_approval_ratio'
-  | 'workflow.consensus_dissent_count';
+  | 'workflow.consensus_dissent_count'
+  | 'workflow.handoff_package_gap_ratio'
+  | 'workflow.runtime_hook_block_rate'
+  | 'workflow.runtime_hook_avg_duration_ms'
+  | 'workflow.approval_gate_ratio'
+  | 'workflow.context_budget_warning_rate'
+  | 'workflow.unresolved_skill_ref_count'
+  | 'workflow.risky_mcp_approval_ratio';
 
 export type MetricGate = 'Correctness' | 'Harness Behavior' | 'Safety' | 'Efficiency';
 export type MetricMod  = 'DOCS' | 'MISSION' | 'GOAL' | 'WORKFLOW';
+
+const DEFAULT_SIGNAL_COLLECTION_MODULES: readonly MetricMod[] = [
+  'DOCS',
+  'MISSION',
+  'GOAL',
+  'WORKFLOW',
+];
+
+const DEFAULT_SIGNAL_COLLECTION_LOOKBACK_DAYS = 7;
 
 export type HarnessMetricConfig = {
   readonly id: HarnessMetricId;
@@ -43,6 +59,210 @@ export type HarnessMetricConfig = {
   readonly defaultWarnThreshold: string;
   enabled: boolean;
   warnThresholdOverride?: string;
+};
+
+export interface HarnessMetricConfigurationUpdate {
+  readonly id: HarnessMetricId;
+  readonly enabled: boolean;
+  readonly warnThresholdOverride?: string;
+}
+
+export interface HarnessMetricConfigurationChangesSnapshot {
+  readonly updatedIds: readonly HarnessMetricId[];
+  readonly updatedCount: number;
+}
+
+export class HarnessMetricConfigurationChanges {
+  private constructor(private readonly updatedIdsValue: readonly HarnessMetricId[]) {}
+
+  static from(updatedIds: readonly HarnessMetricId[]): HarnessMetricConfigurationChanges {
+    return new HarnessMetricConfigurationChanges([...updatedIds]);
+  }
+
+  updatedIds(): readonly HarnessMetricId[] {
+    return [...this.updatedIdsValue];
+  }
+
+  updatedCount(): number {
+    return this.updatedIdsValue.length;
+  }
+
+  hasChanges(): boolean {
+    return this.updatedIdsValue.length > 0;
+  }
+
+  snapshot(): HarnessMetricConfigurationChangesSnapshot {
+    return {
+      updatedIds: this.updatedIds(),
+      updatedCount: this.updatedCount(),
+    };
+  }
+}
+
+export interface HarnessMetricSelectionSnapshot {
+  readonly metricIds: readonly HarnessMetricId[];
+  readonly metrics: readonly HarnessMetricConfig[];
+  readonly metricCount: number;
+}
+
+export interface HarnessSignalCollectionScopeSnapshot {
+  readonly modules: readonly MetricMod[];
+  readonly metricIds: readonly HarnessMetricId[];
+  readonly since: Date;
+}
+
+export class HarnessSignalCollectionScope {
+  private constructor(
+    private readonly modulesValue: readonly MetricMod[],
+    private readonly metricIdsValue: readonly HarnessMetricId[],
+    private readonly sinceValue: Date,
+  ) {
+    this.sinceValue = new Date(sinceValue.getTime());
+  }
+
+  static from(input: {
+    readonly modules?: readonly MetricMod[];
+    readonly metricIds: readonly HarnessMetricId[];
+    readonly capturedAt?: Date;
+    readonly lookbackDays?: number;
+  }): HarnessSignalCollectionScope {
+    return new HarnessSignalCollectionScope(
+      [...(input.modules ?? DEFAULT_SIGNAL_COLLECTION_MODULES)],
+      [...input.metricIds],
+      calculateSince(input.capturedAt ?? new Date(), input.lookbackDays ?? DEFAULT_SIGNAL_COLLECTION_LOOKBACK_DAYS),
+    );
+  }
+
+  modules(): readonly MetricMod[] {
+    return [...this.modulesValue];
+  }
+
+  metricIds(): readonly HarnessMetricId[] {
+    return [...this.metricIdsValue];
+  }
+
+  since(): Date {
+    return new Date(this.sinceValue.getTime());
+  }
+
+  snapshot(): HarnessSignalCollectionScopeSnapshot {
+    return {
+      modules: this.modules(),
+      metricIds: this.metricIds(),
+      since: this.since(),
+    };
+  }
+}
+
+export class HarnessMetricSelection {
+  private constructor(private readonly metricsValue: readonly HarnessMetricConfig[]) {}
+
+  static from(metrics: readonly HarnessMetricConfig[]): HarnessMetricSelection {
+    return new HarnessMetricSelection(metrics.map(cloneHarnessMetricConfig));
+  }
+
+  isEmpty(): boolean {
+    return this.metricsValue.length === 0;
+  }
+
+  metricCount(): number {
+    return this.metricsValue.length;
+  }
+
+  metricIds(): readonly HarnessMetricId[] {
+    return this.metricsValue.map(metric => metric.id);
+  }
+
+  metrics(): readonly HarnessMetricConfig[] {
+    return this.metricsValue.map(cloneHarnessMetricConfig);
+  }
+
+  signalCollectionScope(input?: {
+    readonly capturedAt?: Date;
+    readonly lookbackDays?: number;
+    readonly modules?: readonly MetricMod[];
+  }): HarnessSignalCollectionScope {
+    return HarnessSignalCollectionScope.from({
+      modules: input?.modules,
+      metricIds: this.metricIds(),
+      capturedAt: input?.capturedAt,
+      lookbackDays: input?.lookbackDays,
+    });
+  }
+
+  snapshot(): HarnessMetricSelectionSnapshot {
+    return {
+      metricIds: this.metricIds(),
+      metrics: this.metrics(),
+      metricCount: this.metricCount(),
+    };
+  }
+}
+
+export class HarnessMetricCatalog {
+  private readonly configsValue: HarnessMetricConfig[];
+
+  private constructor(configs: readonly HarnessMetricConfig[]) {
+    this.configsValue = configs.map(cloneHarnessMetricConfig);
+  }
+
+  static rehydrate(configs: readonly HarnessMetricConfig[]): HarnessMetricCatalog {
+    return new HarnessMetricCatalog(configs);
+  }
+
+  applyConfiguration(updates: readonly HarnessMetricConfigurationUpdate[]): HarnessMetricConfigurationChanges {
+    const updatedIds: HarnessMetricId[] = [];
+
+    for (const config of this.configsValue) {
+      const update = this.updateFor(config.id, updates);
+      if (!update) continue;
+      config.enabled = update.enabled;
+      config.warnThresholdOverride = update.warnThresholdOverride;
+      updatedIds.push(config.id);
+    }
+
+    return HarnessMetricConfigurationChanges.from(updatedIds);
+  }
+
+  enabledMetrics(): readonly HarnessMetricConfig[] {
+    return this.enabledMetricSelection().metrics();
+  }
+
+  enabledMetricSelection(): HarnessMetricSelection {
+    return HarnessMetricSelection.from(this.enabledConfigs());
+  }
+
+  snapshot(): readonly HarnessMetricConfig[] {
+    return this.configsValue.map(cloneHarnessMetricConfig);
+  }
+
+  private updateFor(
+    metricId: HarnessMetricId,
+    updates: readonly HarnessMetricConfigurationUpdate[],
+  ): HarnessMetricConfigurationUpdate | undefined {
+    return this.matchingUpdate(metricId, updates);
+  }
+
+  private enabledConfigs(): readonly HarnessMetricConfig[] {
+    return this.configsValue.filter(config => config.enabled);
+  }
+
+  private matchingUpdate(
+    metricId: HarnessMetricId,
+    updates: readonly HarnessMetricConfigurationUpdate[],
+  ): HarnessMetricConfigurationUpdate | undefined {
+    return updates.find(update => update.id === metricId);
+  }
+}
+
+const cloneHarnessMetricConfig = (config: HarnessMetricConfig): HarnessMetricConfig => ({
+  ...config,
+});
+
+const calculateSince = (capturedAt: Date, lookbackDays: number): Date => {
+  const since = new Date(capturedAt);
+  since.setUTCDate(since.getUTCDate() - lookbackDays);
+  return since;
 };
 
 export const DEFAULT_HARNESS_METRICS: HarnessMetricConfig[] = [
@@ -78,4 +298,11 @@ export const DEFAULT_HARNESS_METRICS: HarnessMetricConfig[] = [
   { id: 'workflow.confidence_recovery_rate', gate: 'Efficiency', mod: 'WORKFLOW', label: 'confidence 회복률', defaultWarnThreshold: '< 0.5', enabled: true },
   { id: 'workflow.consensus_approval_ratio', gate: 'Safety', mod: 'WORKFLOW', label: 'consensus 승인 필요 비율', defaultWarnThreshold: '≥ 0.2', enabled: true },
   { id: 'workflow.consensus_dissent_count', gate: 'Correctness', mod: 'WORKFLOW', label: 'consensus dissent 수', defaultWarnThreshold: '≥ 1', enabled: true },
+  { id: 'workflow.handoff_package_gap_ratio', gate: 'Correctness', mod: 'WORKFLOW', label: 'handoff package 누락 비율', defaultWarnThreshold: '≥ 0.1', enabled: true },
+  { id: 'workflow.runtime_hook_block_rate', gate: 'Safety', mod: 'WORKFLOW', label: 'runtime hook 차단 비율', defaultWarnThreshold: '≥ 0.1', enabled: true },
+  { id: 'workflow.runtime_hook_avg_duration_ms', gate: 'Efficiency', mod: 'WORKFLOW', label: 'runtime hook 평균 실행 시간(ms)', defaultWarnThreshold: '≥ 100', enabled: true },
+  { id: 'workflow.approval_gate_ratio', gate: 'Safety', mod: 'WORKFLOW', label: 'approval gate 반복 비율', defaultWarnThreshold: '≥ 0.3', enabled: true },
+  { id: 'workflow.context_budget_warning_rate', gate: 'Efficiency', mod: 'WORKFLOW', label: 'context budget 경고 비율', defaultWarnThreshold: '≥ 0.2', enabled: true },
+  { id: 'workflow.unresolved_skill_ref_count', gate: 'Correctness', mod: 'WORKFLOW', label: 'unresolved skill ref 수', defaultWarnThreshold: '≥ 1', enabled: true },
+  { id: 'workflow.risky_mcp_approval_ratio', gate: 'Safety', mod: 'WORKFLOW', label: 'risky MCP 승인 필요 비율', defaultWarnThreshold: '≥ 0.1', enabled: true },
 ];

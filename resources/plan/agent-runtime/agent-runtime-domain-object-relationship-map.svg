@@ -1,0 +1,889 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="5480" viewBox="0 0 1800 5480" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Runtime Domain Object Relationship Map</title>
+  <desc id="desc">Domain-only object relationship map for the twelve agent-runtime collaboration domains. It shows aggregate roots, entities, value objects, policies, domain services, and events without application, adapter, composition, or factory layers.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#334155"/>
+    </marker>
+    <marker id="softArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 32px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .section { font: 700 18px Arial, sans-serif; fill: #0f172a; }
+      .label { font: 700 13px Arial, sans-serif; fill: #0f172a; }
+      .small { font: 400 12px Arial, sans-serif; fill: #475569; }
+      .tiny { font: 400 10.5px Arial, sans-serif; fill: #64748b; }
+      .mono { font: 700 12px Arial, sans-serif; fill: #1e293b; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.3; rx: 18; }
+      .root { fill: #fef3c7; stroke: #f59e0b; stroke-width: 1.3; rx: 10; }
+      .entity { fill: #dbeafe; stroke: #60a5fa; stroke-width: 1.2; rx: 9; }
+      .vo { fill: #dcfce7; stroke: #4ade80; stroke-width: 1.2; rx: 9; }
+      .policy { fill: #ede9fe; stroke: #a78bfa; stroke-width: 1.2; rx: 9; }
+      .service { fill: #e0f2fe; stroke: #38bdf8; stroke-width: 1.2; rx: 9; }
+      .event { fill: #ffe4e6; stroke: #fb7185; stroke-width: 1.2; rx: 9; }
+      .note { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.1; rx: 12; }
+      .own { stroke: #334155; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .eval { stroke: #64748b; stroke-width: 1.4; fill: none; stroke-dasharray: 6 5; marker-end: url(#softArrow); }
+      .emit { stroke: #fb7185; stroke-width: 1.4; fill: none; stroke-dasharray: 3 4; marker-end: url(#softArrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1800" height="5480"/>
+  <text class="title" x="60" y="58">Agent Runtime Domain Object Relationship Map</text>
+  <text class="subtitle" x="60" y="86">Domain scope only. Aggregate roots own state transitions; policies judge; domain services coordinate; events leave the boundary.</text>
+
+  <rect class="note" x="60" y="115" width="1680" height="105"/>
+  <text class="section" x="85" y="148">Relationship Legend</text>
+  <rect class="root" x="85" y="168" width="92" height="28"/><text class="tiny" x="102" y="186">Root</text>
+  <rect class="entity" x="205" y="168" width="92" height="28"/><text class="tiny" x="222" y="186">Entity</text>
+  <rect class="vo" x="325" y="168" width="92" height="28"/><text class="tiny" x="342" y="186">Value Object</text>
+  <rect class="policy" x="445" y="168" width="92" height="28"/><text class="tiny" x="462" y="186">Policy</text>
+  <rect class="service" x="565" y="168" width="112" height="28"/><text class="tiny" x="582" y="186">Domain Service</text>
+  <rect class="event" x="705" y="168" width="92" height="28"/><text class="tiny" x="722" y="186">Event</text>
+  <path class="own" d="M850 182 L925 182"/><text class="tiny" x="940" y="186">owns internal state</text>
+  <path class="eval" d="M1085 182 L1160 182"/><text class="tiny" x="1175" y="186">reads evidence / returns decision</text>
+  <path class="emit" d="M1400 182 L1475 182"/><text class="tiny" x="1490" y="186">emits after transition</text>
+  <text class="tiny" x="85" y="210">Cross-domain links should be snapshots, references, or domain events. A root should not become the composition point for every object in the domain.</text>
+
+  <!-- Card template notes:
+       left = internal entities, right = value objects, bottom-left = policies, bottom-right = domain services, bottom = domain events. -->
+
+  <!-- 1. Plan -->
+  <g transform="translate(60 260)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">1. Plan</text>
+    <text class="tiny" x="22" y="56">Work unit boundary; keeps runtime-facing intent small.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="252" y="105">Plan</text>
+    <text class="tiny" x="212" y="124">state transition authority</text>
+    <rect class="entity" x="24" y="105" width="140" height="76"/>
+    <text class="label" x="42" y="127">Entities</text>
+    <text class="tiny" x="42" y="147">none initially</text>
+    <text class="tiny" x="42" y="165">avoid fake identity</text>
+    <rect class="vo" x="376" y="82" width="140" height="120"/>
+    <text class="label" x="394" y="104">Value Objects</text>
+    <text class="tiny" x="394" y="124">Goal</text>
+    <text class="tiny" x="394" y="140">Authority</text>
+    <text class="tiny" x="394" y="156">Constraint</text>
+    <text class="tiny" x="394" y="172">Outcome</text>
+    <text class="tiny" x="394" y="188">EvidenceRef</text>
+    <path class="own" d="M190 109 L164 137"/>
+    <path class="own" d="M350 109 L376 132"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">PlanScope</text>
+    <text class="tiny" x="42" y="298">PlanAuthority</text>
+    <text class="tiny" x="42" y="314">ExpectedOutcome</text>
+    <text class="tiny" x="42" y="330">PlanEvidence</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Service</text>
+    <text class="tiny" x="320" y="282">PlanAdmission</text>
+    <text class="tiny" x="320" y="302">coordinates scope,</text>
+    <text class="tiny" x="320" y="318">authority and evidence</text>
+    <path class="eval" d="M238 292 C270 255, 280 195, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 155, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">PlanAdmitted, PlanRejected, PlanAuthorityRequired</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 2. Agent Capability -->
+  <g transform="translate(630 260)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">2. Agent Capability</text>
+    <text class="tiny" x="22" y="56">Capability comparison without choosing by keyword.</text>
+    <rect class="root" x="168" y="82" width="204" height="54"/>
+    <text class="label" x="205" y="105">CapabilityManifest</text>
+    <text class="tiny" x="192" y="124">comparable capability boundary</text>
+    <rect class="entity" x="24" y="96" width="128" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Candidate</text>
+    <text class="tiny" x="42" y="154">Gap</text>
+    <text class="tiny" x="42" y="176">identity only when</text>
+    <text class="tiny" x="42" y="192">tracked over time</text>
+    <rect class="vo" x="388" y="96" width="128" height="104"/>
+    <text class="label" x="406" y="118">Value Objects</text>
+    <text class="tiny" x="406" y="138">Capability</text>
+    <text class="tiny" x="406" y="154">Requirement</text>
+    <text class="tiny" x="406" y="170">Coverage</text>
+    <path class="own" d="M168 109 L152 145"/>
+    <path class="own" d="M372 109 L388 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">AgentCoverage</text>
+    <text class="tiny" x="42" y="298">AgentSelection</text>
+    <text class="tiny" x="42" y="314">DynamicEligibility</text>
+    <text class="tiny" x="42" y="330">Inheritance, Compatibility</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">CoverageAssessment</text>
+    <text class="tiny" x="320" y="298">CandidateSelection</text>
+    <text class="tiny" x="320" y="318">compares candidates</text>
+    <path class="eval" d="M238 292 C265 245, 278 185, 270 136"/>
+    <path class="eval" d="M409 240 C392 210, 354 158, 330 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">CapabilityGapDetected, RegisteredAgentCovered, DynamicAgentSuggested</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 3. Runtime Context -->
+  <g transform="translate(1200 260)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">3. Runtime Context</text>
+    <text class="tiny" x="22" y="56">Context package owns selected material, not all inspection logic.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="242" y="105">Package</text>
+    <text class="tiny" x="215" y="124">selected context boundary</text>
+    <rect class="entity" x="24" y="96" width="136" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Item</text>
+    <text class="tiny" x="42" y="154">Finding</text>
+    <text class="tiny" x="42" y="176">tracked only when</text>
+    <text class="tiny" x="42" y="192">reload/resolution exists</text>
+    <rect class="vo" x="380" y="96" width="136" height="104"/>
+    <text class="label" x="398" y="118">Value Objects</text>
+    <text class="tiny" x="398" y="138">Budget</text>
+    <text class="tiny" x="398" y="154">Gap</text>
+    <text class="tiny" x="398" y="170">LoadRequest</text>
+    <path class="own" d="M190 109 L160 145"/>
+    <path class="own" d="M350 109 L380 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">Budget</text>
+    <text class="tiny" x="42" y="298">Sufficiency</text>
+    <text class="tiny" x="42" y="314">Reuse, Risk, Reload</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">ContextInspection</text>
+    <text class="tiny" x="320" y="298">ContextRecovery</text>
+    <text class="tiny" x="320" y="318">produces findings</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">ContextGapDetected, ContextReloadRequested, ContextPackageAccepted</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 4. Handoff -->
+  <g transform="translate(60 820)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">4. Handoff</text>
+    <text class="tiny" x="22" y="56">Continuation package separates reload from revision.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="242" y="105">Package</text>
+    <text class="tiny" x="210" y="124">continuation boundary</text>
+    <rect class="entity" x="24" y="86" width="140" height="122"/>
+    <text class="label" x="42" y="108">Entities</text>
+    <text class="tiny" x="42" y="128">Decision</text>
+    <text class="tiny" x="42" y="144">RemainingWork</text>
+    <text class="tiny" x="42" y="160">RevisionRequest</text>
+    <rect class="vo" x="376" y="86" width="140" height="122"/>
+    <text class="label" x="394" y="108">Value Objects</text>
+    <text class="tiny" x="394" y="128">Goal</text>
+    <text class="tiny" x="394" y="144">Evidence</text>
+    <text class="tiny" x="394" y="160">Gap</text>
+    <text class="tiny" x="394" y="176">ReloadPlan</text>
+    <path class="own" d="M190 109 L164 145"/>
+    <path class="own" d="M350 109 L376 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">EvidenceGate</text>
+    <text class="tiny" x="42" y="298">Continuation</text>
+    <text class="tiny" x="42" y="314">Reload, Revision</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">ContinuationAssessment</text>
+    <text class="tiny" x="320" y="298">HandoffRepair</text>
+    <text class="tiny" x="320" y="318">keeps reload-first intent</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">HandoffReady, HandoffReloadRequired, HandoffRevisionRequested</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 5. Execution Configuration -->
+  <g transform="translate(630 820)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">5. Execution Configuration</text>
+    <text class="tiny" x="22" y="56">Provider-neutral safety and capability boundary.</text>
+    <rect class="root" x="184" y="82" width="172" height="54"/>
+    <text class="label" x="226" y="105">Configuration</text>
+    <text class="tiny" x="214" y="124">safe execution contract</text>
+    <rect class="entity" x="24" y="96" width="136" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Grant</text>
+    <text class="tiny" x="42" y="154">Approval</text>
+    <text class="tiny" x="42" y="176">auditable lifecycle</text>
+    <rect class="vo" x="380" y="96" width="136" height="104"/>
+    <text class="label" x="398" y="118">Value Objects</text>
+    <text class="tiny" x="398" y="138">Boundary</text>
+    <text class="tiny" x="398" y="154">Contract</text>
+    <text class="tiny" x="398" y="170">Projection</text>
+    <path class="own" d="M184 109 L160 145"/>
+    <path class="own" d="M356 109 L380 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">ToolCapability</text>
+    <text class="tiny" x="42" y="298">McpApproval</text>
+    <text class="tiny" x="42" y="314">Sandbox, OutputContract</text>
+    <text class="tiny" x="42" y="330">Compatibility</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">ConfigurationCompatibility</text>
+    <text class="tiny" x="320" y="298">ProviderProjectionPreparation</text>
+    <text class="tiny" x="320" y="318">no concrete SDK here</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">ConfigurationPrepared, ApprovalRequired, ConfigurationRejected</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 6. Execution Readiness -->
+  <g transform="translate(1200 820)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">6. Execution Readiness</text>
+    <text class="tiny" x="22" y="56">A result boundary, not a super-aggregate for every domain.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="238" y="105">Clearance</text>
+    <text class="tiny" x="216" y="124">proceeding decision</text>
+    <rect class="entity" x="24" y="96" width="136" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Obstacle</text>
+    <text class="tiny" x="42" y="154">Interruption</text>
+    <text class="tiny" x="42" y="176">tracked blocker state</text>
+    <rect class="vo" x="380" y="96" width="136" height="104"/>
+    <text class="label" x="398" y="118">Value Objects</text>
+    <text class="tiny" x="398" y="138">RecoveryPath</text>
+    <text class="tiny" x="398" y="154">Priority</text>
+    <path class="own" d="M190 109 L160 145"/>
+    <path class="own" d="M350 109 L380 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">Readiness</text>
+    <text class="tiny" x="42" y="298">Priority</text>
+    <text class="tiny" x="42" y="314">Interruption</text>
+    <text class="tiny" x="42" y="330">Recovery</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Service</text>
+    <text class="tiny" x="320" y="282">ReadinessAssessment</text>
+    <text class="tiny" x="320" y="302">coordinates snapshots</text>
+    <text class="tiny" x="320" y="318">from other domains</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">ExecutionCleared, ExecutionInterrupted, ExecutionBlocked, RecoveryPathSuggested</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 7. Agent Collaboration -->
+  <g transform="translate(60 1380)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">7. Agent Collaboration</text>
+    <text class="tiny" x="22" y="56">Owns cooperation shape; references capabilities by snapshot.</text>
+    <rect class="root" x="184" y="82" width="172" height="54"/>
+    <text class="label" x="224" y="105">Collaboration</text>
+    <text class="tiny" x="213" y="124">cooperation topology</text>
+    <rect class="entity" x="24" y="86" width="140" height="122"/>
+    <text class="label" x="42" y="108">Entities</text>
+    <text class="tiny" x="42" y="128">Participant</text>
+    <text class="tiny" x="42" y="144">Step</text>
+    <text class="tiny" x="42" y="160">Checkpoint</text>
+    <rect class="vo" x="376" y="86" width="140" height="122"/>
+    <text class="label" x="394" y="108">Value Objects</text>
+    <text class="tiny" x="394" y="128">Need</text>
+    <text class="tiny" x="394" y="144">Role</text>
+    <text class="tiny" x="394" y="160">Link</text>
+    <path class="own" d="M184 109 L164 145"/>
+    <path class="own" d="M356 109 L376 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">Need</text>
+    <text class="tiny" x="42" y="298">RegisteredPriority</text>
+    <text class="tiny" x="42" y="314">DynamicProposal</text>
+    <text class="tiny" x="42" y="330">Topology, CompanionTurn</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">CollaborationPlanning</text>
+    <text class="tiny" x="320" y="298">CompanionTurnPreparation</text>
+    <text class="tiny" x="320" y="318">shapes agent cooperation</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">SingleAgentAccepted, CollaborationRequired, CompanionTurnPrepared, DynamicAgentProposed</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 8. Decision Gate -->
+  <g transform="translate(630 1380)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">8. Decision Gate</text>
+    <text class="tiny" x="22" y="56">Lifecycle only when a decision must be completed.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="252" y="105">Gate</text>
+    <text class="tiny" x="220" y="124">decision boundary</text>
+    <rect class="entity" x="24" y="96" width="136" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Requirement</text>
+    <text class="tiny" x="42" y="154">Revision</text>
+    <text class="tiny" x="42" y="176">approval/review work</text>
+    <rect class="vo" x="380" y="96" width="136" height="104"/>
+    <text class="label" x="398" y="118">Value Objects</text>
+    <text class="tiny" x="398" y="138">Signal</text>
+    <text class="tiny" x="398" y="154">Decision</text>
+    <text class="tiny" x="398" y="170">Score</text>
+    <path class="own" d="M190 109 L160 145"/>
+    <path class="own" d="M350 109 L380 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">Confidence</text>
+    <text class="tiny" x="42" y="298">Consensus</text>
+    <text class="tiny" x="42" y="314">Approval, Review</text>
+    <text class="tiny" x="42" y="330">Negotiation</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">GateAssessment</text>
+    <text class="tiny" x="320" y="298">ConsensusAssessment</text>
+    <text class="tiny" x="320" y="318">turns signals into decision</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">GatePassed, ApprovalRequired, ReviewRequired, NegotiationRequired, RevisionRequired</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 9. Runtime Execution -->
+  <g transform="translate(1200 1380)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">9. Runtime Execution</text>
+    <text class="tiny" x="22" y="56">Provider-neutral run lifecycle; no SDK/CLI objects here.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="258" y="105">Run</text>
+    <text class="tiny" x="216" y="124">execution lifecycle</text>
+    <rect class="entity" x="24" y="96" width="136" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Request</text>
+    <text class="tiny" x="42" y="154">RetryPlan</text>
+    <text class="tiny" x="42" y="176">correlated lifecycle</text>
+    <rect class="vo" x="380" y="96" width="136" height="104"/>
+    <text class="label" x="398" y="118">Value Objects</text>
+    <text class="tiny" x="398" y="138">State</text>
+    <text class="tiny" x="398" y="154">Result</text>
+    <text class="tiny" x="398" y="170">Failure</text>
+    <path class="own" d="M190 109 L160 145"/>
+    <path class="own" d="M350 109 L380 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">RuntimeExecution</text>
+    <text class="tiny" x="42" y="298">OutputValidation</text>
+    <text class="tiny" x="42" y="314">RuntimeFailure</text>
+    <text class="tiny" x="42" y="330">Retry</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">ResultValidation</text>
+    <text class="tiny" x="320" y="298">FailureInterpretation</text>
+    <text class="tiny" x="320" y="318">normalizes result meaning</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">RunStarted, RunCompleted, RunFailed, ContractViolated, RetryRequired</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 10. Observation -->
+  <g transform="translate(60 1940)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">10. Observation</text>
+    <text class="tiny" x="22" y="56">Orders normalized events and exposes explanation evidence.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="238" y="105">Timeline</text>
+    <text class="tiny" x="219" y="124">observation boundary</text>
+    <rect class="entity" x="24" y="96" width="136" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Event</text>
+    <text class="tiny" x="42" y="154">EvidenceTrail</text>
+    <text class="tiny" x="42" y="176">correlated occurrence</text>
+    <rect class="vo" x="380" y="96" width="136" height="104"/>
+    <text class="label" x="398" y="118">Value Objects</text>
+    <text class="tiny" x="398" y="138">Explanation</text>
+    <text class="tiny" x="398" y="154">Redaction</text>
+    <path class="own" d="M190 109 L160 145"/>
+    <path class="own" d="M350 109 L380 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">Projection</text>
+    <text class="tiny" x="42" y="298">Retention</text>
+    <text class="tiny" x="42" y="314">SensitiveObservation</text>
+    <text class="tiny" x="42" y="330">Explanation</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">EventProjection</text>
+    <text class="tiny" x="320" y="298">ExplanationPreparation</text>
+    <text class="tiny" x="320" y="314">RedactionReview</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">EventRecorded, TraceRedacted, ExplanationPrepared</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 11. Quality -->
+  <g transform="translate(630 1940)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">11. Quality</text>
+    <text class="tiny" x="22" y="56">Assesses engineering behavior from observation signals.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="232" y="105">Assessment</text>
+    <text class="tiny" x="221" y="124">quality boundary</text>
+    <rect class="entity" x="24" y="96" width="136" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Finding</text>
+    <text class="tiny" x="42" y="154">Regression</text>
+    <text class="tiny" x="42" y="176">tracked issue lifecycle</text>
+    <rect class="vo" x="380" y="96" width="136" height="104"/>
+    <text class="label" x="398" y="118">Value Objects</text>
+    <text class="tiny" x="398" y="138">Signal</text>
+    <text class="tiny" x="398" y="154">Metric</text>
+    <text class="tiny" x="398" y="170">Heatmap</text>
+    <path class="own" d="M190 109 L160 145"/>
+    <path class="own" d="M350 109 L380 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">Signal</text>
+    <text class="tiny" x="42" y="298">HarnessMetric</text>
+    <text class="tiny" x="42" y="314">QualityGate</text>
+    <text class="tiny" x="42" y="330">Regression, Heatmap</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">QualityEvaluation</text>
+    <text class="tiny" x="320" y="298">HeatmapComputation</text>
+    <text class="tiny" x="320" y="314">RegressionDetection</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">QualityAssessed, QualityGateFailed, RegressionDetected, ImprovementCandidateFound</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <!-- 12. Improvement -->
+  <g transform="translate(1200 1940)">
+    <rect class="card" x="0" y="0" width="540" height="500"/>
+    <text class="section" x="22" y="34">12. Improvement</text>
+    <text class="tiny" x="22" y="56">Proposal is root because not every improvement is applied.</text>
+    <rect class="root" x="190" y="82" width="160" height="54"/>
+    <text class="label" x="238" y="105">Proposal</text>
+    <text class="tiny" x="216" y="124">improvement lifecycle</text>
+    <rect class="entity" x="24" y="96" width="136" height="104"/>
+    <text class="label" x="42" y="118">Entities</text>
+    <text class="tiny" x="42" y="138">Application</text>
+    <text class="tiny" x="42" y="154">Rollback</text>
+    <text class="tiny" x="42" y="176">only after apply path</text>
+    <rect class="vo" x="380" y="96" width="136" height="104"/>
+    <text class="label" x="398" y="118">Value Objects</text>
+    <text class="tiny" x="398" y="138">Target</text>
+    <text class="tiny" x="398" y="154">Change</text>
+    <text class="tiny" x="398" y="170">Effect</text>
+    <path class="own" d="M190 109 L160 145"/>
+    <path class="own" d="M350 109 L380 145"/>
+    <rect class="policy" x="24" y="240" width="214" height="104"/>
+    <text class="label" x="42" y="262">Policies</text>
+    <text class="tiny" x="42" y="282">Proposal</text>
+    <text class="tiny" x="42" y="298">AutoApply</text>
+    <text class="tiny" x="42" y="314">Risk</text>
+    <text class="tiny" x="42" y="330">Rollback, Effect</text>
+    <rect class="service" x="302" y="240" width="214" height="104"/>
+    <text class="label" x="320" y="262">Domain Services</text>
+    <text class="tiny" x="320" y="282">ImprovementPlanning</text>
+    <text class="tiny" x="320" y="298">ApplyDecision</text>
+    <text class="tiny" x="320" y="314">EffectAssessment</text>
+    <path class="eval" d="M238 292 C268 245, 280 188, 270 136"/>
+    <path class="eval" d="M409 240 C390 210, 350 158, 320 136"/>
+    <rect class="event" x="24" y="392" width="492" height="64"/>
+    <text class="label" x="42" y="414">Events</text>
+    <text class="tiny" x="42" y="434">ImprovementProposed, Approved, Applied, Observed, RolledBack, Rejected</text>
+    <path class="emit" d="M270 136 C270 255, 270 330, 270 392"/>
+  </g>
+
+  <rect class="note" x="60" y="2495" width="1680" height="64"/>
+  <text class="small" x="85" y="2520">Design correction: aggregate roots are not object containers for the whole domain. They own local state and invariants only.</text>
+  <text class="small" x="85" y="2540">Policies and domain services read snapshots or value objects and return decisions. Cross-domain cooperation uses refs, snapshots, and events instead of internal object imports.</text>
+
+  <!-- Individual Entity / Value Object detail -->
+  <text class="section" x="60" y="2615">Individual Entity / Value Object Dependency Detail</text>
+  <text class="subtitle" x="60" y="2640">Each domain below expands entity and value-object relationships individually. Entity dependencies point to local value objects only; cross-domain state is represented as refs, snapshots, or events.</text>
+
+  <!-- Detail card 1 -->
+  <g transform="translate(60 2680)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">1. Plan</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="72" y="74">Plan</text>
+    <rect class="entity" x="20" y="110" width="150" height="34"/><text class="tiny" x="50" y="131">No entity yet</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="488" y="58">Goal</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="618" y="58">Authority</text>
+    <rect class="vo" x="450" y="78" width="120" height="28"/><text class="tiny" x="482" y="96">Constraint</text>
+    <rect class="vo" x="585" y="78" width="120" height="28"/><text class="tiny" x="618" y="96">Outcome</text>
+    <rect class="vo" x="450" y="116" width="120" height="28"/><text class="tiny" x="486" y="134">EvidenceRef</text>
+    <path class="own" d="M170 69 C280 69, 335 54, 450 54"/>
+    <path class="own" d="M170 69 C280 82, 335 92, 450 92"/>
+    <path class="own" d="M170 69 C280 108, 335 130, 450 130"/>
+    <text class="small" x="20" y="178">Entity to VO dependency: none. Plan keeps only immutable work descriptors and evidence references.</text>
+    <text class="tiny" x="20" y="203">Design note: do not introduce a Plan entity until a child object has identity or lifecycle.</text>
+  </g>
+
+  <!-- Detail card 2 -->
+  <g transform="translate(930 2680)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">2. Agent Capability</text>
+    <rect class="root" x="20" y="52" width="178" height="34"/><text class="label" x="52" y="74">CapabilityManifest</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="52" y="122">Candidate</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="67" y="160">Gap</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="482" y="58">Capability</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="614" y="58">Requirement</text>
+    <rect class="vo" x="450" y="78" width="120" height="28"/><text class="tiny" x="490" y="96">Coverage</text>
+    <path class="own" d="M198 69 C285 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C270 112, 335 54, 450 54"/>
+    <path class="eval" d="M140 118 C270 118, 335 92, 450 92"/>
+    <path class="eval" d="M140 156 C300 156, 455 92, 585 54"/>
+    <path class="eval" d="M140 156 C278 156, 335 92, 450 92"/>
+    <text class="small" x="20" y="196">Candidate -> Capability, Coverage. Gap -> Requirement, Coverage.</text>
+    <text class="tiny" x="20" y="214">Manifest owns candidates/gaps only when they must be compared or tracked across decisions.</text>
+  </g>
+
+  <!-- Detail card 3 -->
+  <g transform="translate(60 2930)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">3. Runtime Context</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="70" y="74">Package</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="66" y="122">Item</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="60" y="160">Finding</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="493" y="58">Budget</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="632" y="58">Gap</text>
+    <rect class="vo" x="450" y="78" width="120" height="28"/><text class="tiny" x="480" y="96">LoadRequest</text>
+    <path class="own" d="M170 69 C290 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C275 118, 335 54, 450 54"/>
+    <path class="eval" d="M140 156 C300 156, 455 54, 585 54"/>
+    <path class="eval" d="M140 156 C278 156, 335 92, 450 92"/>
+    <text class="small" x="20" y="196">Item -> Budget. Finding -> Gap, LoadRequest.</text>
+    <text class="tiny" x="20" y="214">Inspection logic stays in policy/service; Package records selected context and tracked findings.</text>
+  </g>
+
+  <!-- Detail card 4 -->
+  <g transform="translate(930 2930)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">4. Handoff</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="70" y="74">Package</text>
+    <rect class="entity" x="20" y="98" width="120" height="26"/><text class="tiny" x="62" y="116">Decision</text>
+    <rect class="entity" x="20" y="130" width="120" height="26"/><text class="tiny" x="47" y="148">RemainingWork</text>
+    <rect class="entity" x="20" y="162" width="120" height="26"/><text class="tiny" x="44" y="180">RevisionRequest</text>
+    <rect class="vo" x="450" y="36" width="120" height="26"/><text class="tiny" x="495" y="54">Goal</text>
+    <rect class="vo" x="585" y="36" width="120" height="26"/><text class="tiny" x="618" y="54">Evidence</text>
+    <rect class="vo" x="450" y="70" width="120" height="26"/><text class="tiny" x="497" y="88">Gap</text>
+    <rect class="vo" x="585" y="70" width="120" height="26"/><text class="tiny" x="616" y="88">ReloadPlan</text>
+    <path class="own" d="M170 69 C290 60, 340 49, 450 49"/>
+    <path class="eval" d="M140 111 C300 111, 440 49, 585 49"/>
+    <path class="eval" d="M140 143 C300 143, 440 49, 450 49"/>
+    <path class="eval" d="M140 175 C300 175, 455 83, 585 83"/>
+    <path class="eval" d="M140 175 C278 175, 335 83, 450 83"/>
+    <text class="small" x="20" y="207">Decision -> Evidence. RemainingWork -> Goal. RevisionRequest -> Gap, ReloadPlan.</text>
+  </g>
+
+  <!-- Detail card 5 -->
+  <g transform="translate(60 3180)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">5. Execution Configuration</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="55" y="74">Configuration</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="66" y="122">Grant</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="58" y="160">Approval</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="488" y="58">Boundary</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="620" y="58">Contract</text>
+    <rect class="vo" x="450" y="78" width="120" height="28"/><text class="tiny" x="486" y="96">Projection</text>
+    <path class="own" d="M170 69 C290 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C280 118, 335 54, 450 54"/>
+    <path class="eval" d="M140 118 C305 118, 455 54, 585 54"/>
+    <path class="eval" d="M140 156 C280 156, 335 92, 450 92"/>
+    <text class="small" x="20" y="196">Grant -> Boundary, Contract. Approval -> Projection.</text>
+    <text class="tiny" x="20" y="214">Projection remains provider-neutral; concrete SDK/CLI conversion stays outside domain.</text>
+  </g>
+
+  <!-- Detail card 6 -->
+  <g transform="translate(930 3180)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">6. Execution Readiness</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="60" y="74">Clearance</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="58" y="122">Obstacle</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="53" y="160">Interruption</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="480" y="58">RecoveryPath</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="625" y="58">Priority</text>
+    <path class="own" d="M170 69 C290 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C280 118, 335 54, 450 54"/>
+    <path class="eval" d="M140 118 C305 118, 455 54, 585 54"/>
+    <path class="eval" d="M140 156 C278 156, 335 54, 450 54"/>
+    <text class="small" x="20" y="196">Obstacle -> RecoveryPath, Priority. Interruption -> RecoveryPath.</text>
+    <text class="tiny" x="20" y="214">Clearance stores outcome; readiness assessment coordinates other domain snapshots.</text>
+  </g>
+
+  <!-- Detail card 7 -->
+  <g transform="translate(60 3430)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">7. Agent Collaboration</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="52" y="74">Collaboration</text>
+    <rect class="entity" x="20" y="98" width="120" height="26"/><text class="tiny" x="52" y="116">Participant</text>
+    <rect class="entity" x="20" y="130" width="120" height="26"/><text class="tiny" x="69" y="148">Step</text>
+    <rect class="entity" x="20" y="162" width="120" height="26"/><text class="tiny" x="52" y="180">Checkpoint</text>
+    <rect class="vo" x="450" y="36" width="120" height="26"/><text class="tiny" x="498" y="54">Need</text>
+    <rect class="vo" x="585" y="36" width="120" height="26"/><text class="tiny" x="630" y="54">Role</text>
+    <rect class="vo" x="450" y="70" width="120" height="26"/><text class="tiny" x="500" y="88">Link</text>
+    <path class="own" d="M170 69 C290 60, 340 49, 450 49"/>
+    <path class="eval" d="M140 111 C300 111, 455 49, 585 49"/>
+    <path class="eval" d="M140 143 C278 143, 335 49, 450 83"/>
+    <path class="eval" d="M140 175 C300 175, 335 83, 450 83"/>
+    <text class="small" x="20" y="207">Participant -> Role. Step -> Link. Checkpoint -> Link.</text>
+  </g>
+
+  <!-- Detail card 8 -->
+  <g transform="translate(930 3430)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">8. Decision Gate</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="78" y="74">Gate</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="50" y="122">Requirement</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="62" y="160">Revision</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="493" y="58">Signal</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="620" y="58">Decision</text>
+    <rect class="vo" x="450" y="78" width="120" height="28"/><text class="tiny" x="497" y="96">Score</text>
+    <path class="own" d="M170 69 C290 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C280 118, 335 54, 450 54"/>
+    <path class="eval" d="M140 118 C305 118, 455 54, 585 54"/>
+    <path class="eval" d="M140 156 C278 156, 335 54, 450 54"/>
+    <text class="small" x="20" y="196">Requirement -> Signal, Decision. Revision -> Signal.</text>
+    <text class="tiny" x="20" y="214">Gate stores decision lifecycle only when approval/review/revision must be completed.</text>
+  </g>
+
+  <!-- Detail card 9 -->
+  <g transform="translate(60 3680)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">9. Runtime Execution</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="82" y="74">Run</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="60" y="122">Request</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="56" y="160">RetryPlan</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="495" y="58">State</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="628" y="58">Result</text>
+    <rect class="vo" x="450" y="78" width="120" height="28"/><text class="tiny" x="493" y="96">Failure</text>
+    <path class="own" d="M170 69 C290 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C280 118, 335 54, 450 54"/>
+    <path class="eval" d="M140 118 C305 118, 455 54, 585 54"/>
+    <path class="eval" d="M140 156 C278 156, 335 92, 450 92"/>
+    <text class="small" x="20" y="196">Request -> State, Result. RetryPlan -> Failure.</text>
+    <text class="tiny" x="20" y="214">Run knows provider-neutral state only; provider driver remains outside domain.</text>
+  </g>
+
+  <!-- Detail card 10 -->
+  <g transform="translate(930 3680)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">10. Observation</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="62" y="74">Timeline</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="68" y="122">Event</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="50" y="160">EvidenceTrail</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="485" y="58">Explanation</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="620" y="58">Redaction</text>
+    <path class="own" d="M170 69 C290 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C280 118, 335 54, 450 54"/>
+    <path class="eval" d="M140 118 C305 118, 455 54, 585 54"/>
+    <path class="eval" d="M140 156 C278 156, 335 54, 450 54"/>
+    <text class="small" x="20" y="196">Event -> Explanation, Redaction. EvidenceTrail -> Explanation.</text>
+    <text class="tiny" x="20" y="214">EvidenceTrail is reusable evidence, not another domain's mutable object.</text>
+  </g>
+
+  <!-- Detail card 11 -->
+  <g transform="translate(60 3930)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">11. Quality</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="60" y="74">Assessment</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="64" y="122">Finding</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="56" y="160">Regression</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="493" y="58">Signal</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="625" y="58">Metric</text>
+    <rect class="vo" x="450" y="78" width="120" height="28"/><text class="tiny" x="488" y="96">Heatmap</text>
+    <path class="own" d="M170 69 C290 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C280 118, 335 54, 450 54"/>
+    <path class="eval" d="M140 118 C305 118, 455 54, 585 54"/>
+    <path class="eval" d="M140 156 C278 156, 335 92, 450 92"/>
+    <text class="small" x="20" y="196">Finding -> Signal, Metric. Regression -> Heatmap.</text>
+    <text class="tiny" x="20" y="214">Assessment owns findings/regressions; calculations stay in policy/domain service.</text>
+  </g>
+
+  <!-- Detail card 12 -->
+  <g transform="translate(930 3930)">
+    <rect class="card" x="0" y="0" width="810" height="230"/>
+    <text class="section" x="20" y="32">12. Improvement</text>
+    <rect class="root" x="20" y="52" width="150" height="34"/><text class="label" x="62" y="74">Proposal</text>
+    <rect class="entity" x="20" y="104" width="120" height="28"/><text class="tiny" x="54" y="122">Application</text>
+    <rect class="entity" x="20" y="142" width="120" height="28"/><text class="tiny" x="62" y="160">Rollback</text>
+    <rect class="vo" x="450" y="40" width="120" height="28"/><text class="tiny" x="493" y="58">Target</text>
+    <rect class="vo" x="585" y="40" width="120" height="28"/><text class="tiny" x="630" y="58">Change</text>
+    <rect class="vo" x="450" y="78" width="120" height="28"/><text class="tiny" x="497" y="96">Effect</text>
+    <path class="own" d="M170 69 C290 69, 340 54, 450 54"/>
+    <path class="eval" d="M140 118 C280 118, 335 54, 450 54"/>
+    <path class="eval" d="M140 118 C305 118, 455 54, 585 54"/>
+    <path class="eval" d="M140 156 C278 156, 335 92, 450 92"/>
+    <text class="small" x="20" y="196">Application -> Target, Change. Rollback -> Effect.</text>
+    <text class="tiny" x="20" y="214">Proposal remains root until applied-change lifecycle becomes independently complex.</text>
+  </g>
+
+  <!-- Entity-to-Entity relationship detail -->
+  <text class="section" x="60" y="4265">Entity-to-Entity Dependency Detail</text>
+  <text class="subtitle" x="60" y="4290">These relationships must satisfy the aggregate boundaries in agent-runtime-responsibility-boundary.md. Entity links are local lifecycle references, not cross-aggregate object imports.</text>
+  <rect class="note" x="60" y="4315" width="1680" height="70"/>
+  <text class="small" x="85" y="4342">Rule: Aggregate Root owns entity mutation. Entity-to-entity links should use local ids/refs. Domain services coordinate between aggregates through snapshots or events.</text>
+  <path class="own" d="M85 4366 L155 4366"/><text class="tiny" x="170" y="4370">direct local lifecycle relation inside same aggregate</text>
+  <path class="eval" d="M465 4366 L535 4366"/><text class="tiny" x="550" y="4370">reference-only relation such as ItemRef, StepRef, RequirementRef</text>
+
+  <!-- Entity relation cards row 1 -->
+  <g transform="translate(60 4420)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">1. Plan</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="72" y="82">Plan</text>
+    <rect class="entity" x="275" y="58" width="170" height="38"/><text class="tiny" x="315" y="81">No Entity</text>
+    <text class="small" x="20" y="126">No entity-to-entity dependency. Goal, Authority, Constraint, Outcome, EvidenceRef remain value objects.</text>
+  </g>
+
+  <g transform="translate(930 4420)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">2. Agent Capability</text>
+    <rect class="root" x="20" y="60" width="180" height="34"/><text class="label" x="55" y="82">CapabilityManifest</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="336" y="65">Candidate</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="622" y="65">Gap</text>
+    <path class="eval" d="M440 61 C485 61, 515 61, 560 61"/>
+    <text class="small" x="290" y="116">Candidate and Gap are compared by CoverageAssessment through Coverage, not by direct mutation.</text>
+    <text class="tiny" x="290" y="136">Allowed relation: CandidateRef + GapRef in coverage evidence.</text>
+  </g>
+
+  <!-- Entity relation cards row 2 -->
+  <g transform="translate(60 4600)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">3. Runtime Context</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="70" y="82">Package</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="354" y="65">Item</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="616" y="65">Finding</text>
+    <path class="eval" d="M560 61 C515 61, 485 61, 440 61"/>
+    <text class="small" x="290" y="116">Finding references ItemRef when the issue is about a loaded or reloadable context item.</text>
+    <text class="tiny" x="290" y="136">ContextInspection creates Finding; Package owns tracked finding lifecycle.</text>
+  </g>
+
+  <g transform="translate(930 4600)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">4. Handoff</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="70" y="82">Package</text>
+    <rect class="entity" x="260" y="34" width="130" height="34"/><text class="tiny" x="302" y="56">Decision</text>
+    <rect class="entity" x="455" y="34" width="150" height="34"/><text class="tiny" x="488" y="56">RemainingWork</text>
+    <rect class="entity" x="350" y="94" width="170" height="34"/><text class="tiny" x="390" y="116">RevisionRequest</text>
+    <path class="eval" d="M390 51 C425 68, 440 78, 435 94"/>
+    <path class="eval" d="M530 68 C500 82, 470 88, 435 94"/>
+    <text class="small" x="20" y="140">RevisionRequest cites DecisionRef and RemainingWorkRef to repair handoff evidence without rewriting prior decisions.</text>
+  </g>
+
+  <!-- Entity relation cards row 3 -->
+  <g transform="translate(60 4780)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">5. Execution Configuration</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="55" y="82">Configuration</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="350" y="65">Grant</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="618" y="65">Approval</text>
+    <path class="eval" d="M560 61 C515 61, 485 61, 440 61"/>
+    <text class="small" x="290" y="116">Approval references GrantRef when a specific capability access needs human authority.</text>
+    <text class="tiny" x="290" y="136">Grant can be approved/revoked/audited only through Configuration.</text>
+  </g>
+
+  <g transform="translate(930 4780)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">6. Execution Readiness</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="60" y="82">Clearance</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="348" y="65">Obstacle</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="610" y="65">Interruption</text>
+    <path class="eval" d="M560 61 C515 61, 485 61, 440 61"/>
+    <text class="small" x="290" y="116">Interruption carries ObstacleRef list and selected RecoveryPath; it does not own other domain objects.</text>
+    <text class="tiny" x="290" y="136">ReadinessAssessment coordinates external snapshots to produce the clearance outcome.</text>
+  </g>
+
+  <!-- Entity relation cards row 4 -->
+  <g transform="translate(60 4960)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">7. Agent Collaboration</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="52" y="82">Collaboration</text>
+    <rect class="entity" x="220" y="34" width="140" height="34"/><text class="tiny" x="262" y="56">Participant</text>
+    <rect class="entity" x="430" y="34" width="140" height="34"/><text class="tiny" x="489" y="56">Step</text>
+    <rect class="entity" x="610" y="94" width="150" height="34"/><text class="tiny" x="652" y="116">Checkpoint</text>
+    <path class="eval" d="M430 51 C395 51, 385 51, 360 51"/>
+    <path class="eval" d="M570 51 C610 60, 655 78, 685 94"/>
+    <text class="small" x="20" y="140">Step references ParticipantRef for assignment. Checkpoint references StepRef for review/validation points.</text>
+  </g>
+
+  <g transform="translate(930 4960)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">8. Decision Gate</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="78" y="82">Gate</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="333" y="65">Requirement</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="618" y="65">Revision</text>
+    <path class="eval" d="M560 61 C515 61, 485 61, 440 61"/>
+    <text class="small" x="290" y="116">Revision references RequirementRef when the gate requires corrected evidence or output before progress.</text>
+    <text class="tiny" x="290" y="136">GateAssessment decides which requirement exists; Gate owns its completion lifecycle.</text>
+  </g>
+
+  <!-- Entity relation cards row 5 -->
+  <g transform="translate(60 5140)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">9. Runtime Execution</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="82" y="82">Run</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="350" y="65">Request</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="612" y="65">RetryPlan</text>
+    <path class="eval" d="M560 61 C515 61, 485 61, 440 61"/>
+    <text class="small" x="290" y="116">RetryPlan references RequestRef and Failure evidence; retry state changes only through Run.</text>
+    <text class="tiny" x="290" y="136">Request is provider-neutral and correlated with trace, not with a concrete SDK request object.</text>
+  </g>
+
+  <g transform="translate(930 5140)">
+    <rect class="card" x="0" y="0" width="810" height="150"/>
+    <text class="section" x="20" y="32">10. Observation</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="62" y="82">Timeline</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="354" y="65">Event</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="604" y="65">EvidenceTrail</text>
+    <path class="eval" d="M560 61 C515 61, 485 61, 440 61"/>
+    <text class="small" x="290" y="116">EvidenceTrail references EventRef list to provide reusable decision/quality evidence.</text>
+    <text class="tiny" x="290" y="136">Timeline orders events; trails are not mutable copies of events.</text>
+  </g>
+
+  <!-- Entity relation cards row 6 -->
+  <g transform="translate(60 5320)">
+    <rect class="card" x="0" y="0" width="810" height="120"/>
+    <text class="section" x="20" y="32">11. Quality</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="60" y="82">Assessment</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="354" y="65">Finding</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="612" y="65">Regression</text>
+    <path class="eval" d="M560 61 C515 61, 485 61, 440 61"/>
+    <text class="small" x="290" y="106">Finding may cite RegressionRef when a quality decline becomes an improvement candidate.</text>
+  </g>
+
+  <g transform="translate(930 5320)">
+    <rect class="card" x="0" y="0" width="810" height="120"/>
+    <text class="section" x="20" y="32">12. Improvement</text>
+    <rect class="root" x="20" y="60" width="150" height="34"/><text class="label" x="62" y="82">Proposal</text>
+    <rect class="entity" x="290" y="42" width="150" height="38"/><text class="tiny" x="344" y="65">Application</text>
+    <rect class="entity" x="560" y="42" width="150" height="38"/><text class="tiny" x="618" y="65">Rollback</text>
+    <path class="eval" d="M560 61 C515 61, 485 61, 440 61"/>
+    <text class="small" x="290" y="106">Rollback references ApplicationRef and Effect evidence after an applied change needs reversal.</text>
+  </g>
+</svg>

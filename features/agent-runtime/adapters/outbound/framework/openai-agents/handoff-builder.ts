@@ -1,6 +1,6 @@
 import { handoff, Agent } from '@openai/agents';
 import type { Handoff, TextOutput } from '@openai/agents';
-import type { WorkflowDeclaration } from '../../../../domain/index.js';
+import type { WorkflowDeclaration } from '../../../../domain/workflow-declaration/workflow-declaration.js';
 import type { AgentRuntimeContext } from './types.js';
 import { buildContextFilter } from './context-filter.js';
 

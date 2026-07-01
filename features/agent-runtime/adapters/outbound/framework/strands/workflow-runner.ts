@@ -1,4 +1,5 @@
-import type { ExecutionPolicy, WorkflowObservation } from '../../../../domain/index.js';
+import type { WorkflowObservation } from '../../../../domain/quality/workflow-observation.js';
+import type { ExecutionPolicy } from '../../../../domain/workflow-declaration/execution-policy.js';
 import type { AgentRuntimeContext, WorkflowStreamEvent, GuardedWorkflowResult } from '../openai-agents/types.js';
 import type { CompiledOrchestration } from './types.js';
 import { checkPolicy, incrementCoordination } from '../openai-agents/execution-policy-guard.js';

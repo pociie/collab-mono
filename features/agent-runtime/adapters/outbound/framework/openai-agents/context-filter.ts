@@ -1,5 +1,5 @@
 import type { HandoffInputData } from '@openai/agents';
-import type { ContextStrategy } from '../../../../domain/index.js';
+import type { ContextStrategy } from '../../../../domain/workflow-declaration/workflow-spec.js';
 
 // ContextStrategy → HandoffInputFilter (input_filter 역할)
 // full_mission: 컨텍스트 전체를 그대로 전달

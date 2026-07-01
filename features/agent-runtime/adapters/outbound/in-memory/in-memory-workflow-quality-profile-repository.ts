@@ -1,4 +1,4 @@
-import type { WorkflowQualityProfile } from '../../../domain/index.js';
+import type { WorkflowQualityProfile } from '../../../domain/quality/workflow-quality-profile.js';
 import type { WorkflowQualityProfileRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryWorkflowQualityProfileRepository implements WorkflowQualityProfileRepository {

@@ -1,10 +1,18 @@
 import {
-  improvementAccepted, improvementApplied as markApplied,
-  flowSpecAdjusted, flowPolicyAdjusted, flowArtifactsRefreshed,
-  instructionOverridden, gateAdded,
-  improvementRecorded,
-} from '../../domain/index.js';
-import type { ImprovementTarget } from '../../domain/index.js';
+  QualityProfileProposalIndex,
+  type QualityProfileProposalSelection,
+  type HarnessQualityDashboard,
+  type WorkflowQualityProfile,
+} from '../../domain/quality/index.js';
+import {
+  HarnessDashboardImprovementRecording,
+} from '../../domain/quality/index.js';
+import type {
+  AgentDefinition,
+} from '../../domain/agent-definition/index.js';
+import type {
+  WorkflowDeclaration,
+} from '../../domain/workflow-declaration/index.js';
 import type { ApplyImprovement, ApplyImprovementOutcome } from '../ports/inbound/apply-improvement.js';
 import type {
   WorkflowQualityProfileRepository,
@@ -12,22 +20,175 @@ import type {
   AgentDefinitionRepository,
   WorkflowDeclarationRepository,
 } from '../ports/outbound/repositories.js';
-import type { AppliedImprovement } from '../../domain/index.js';
+import {
+  AppliedImprovementApplicationMaterial,
+  AppliedImprovementAcceptance,
+  AppliedImprovementPlan,
+} from '../../domain/quality/index.js';
 import type { EventPublisher } from '../ports/outbound/event-publisher.js';
-import type { WorkflowDeclarationImproved } from '../../domain/events/workflow-declaration-improved.js';
+import {
+  SystemRuntimeClock,
+  type RuntimeClock,
+} from '../runtime-clock.js';
 
-const buildDescription = (target: ImprovementTarget): string => {
-  switch (target.kind) {
-    case 'workflow_spec':
-      return `[${target.declarationId}] spec.${target.field}: ${target.current} → ${target.suggested}`;
-    case 'execution_policy':
-      return `[${target.declarationId}] policy.${target.field}: ${target.current} → ${target.suggested}`;
-    case 'agent_instruction':
-      return `[${target.agentId}] instructions 추가: "${target.appendix.slice(0, 40)}…"`;
-    case 'quality_gate':
-      return `[${target.agentId}] QualityGate(${target.gate.kind}) 추가`;
+export interface AppliedImprovementProfileCollection {
+  findAll(): readonly WorkflowQualityProfile[];
+}
+
+export interface AppliedImprovementProposalRequirement {
+  require(input: {
+    readonly profiles: readonly WorkflowQualityProfile[];
+    readonly proposalId: string;
+  }): QualityProfileProposalSelection;
+}
+
+export class IndexedAppliedImprovementProposalRequirement implements AppliedImprovementProposalRequirement {
+  require(input: {
+    readonly profiles: readonly WorkflowQualityProfile[];
+    readonly proposalId: string;
+  }): QualityProfileProposalSelection {
+    return QualityProfileProposalIndex
+      .from(input.profiles)
+      .find(input.proposalId)
+      .selection();
   }
-};
+}
+
+export interface AppliedImprovementDashboardSource {
+  find(): HarnessQualityDashboard | undefined;
+}
+
+export interface AppliedImprovementDeclarationSource {
+  findById(id: string): WorkflowDeclaration | undefined;
+}
+
+export interface AppliedImprovementAgentSource {
+  findById(id: string): AgentDefinition | undefined;
+}
+
+export interface AppliedImprovementProfileWriter {
+  save(profile: WorkflowQualityProfile): void;
+}
+
+export interface AppliedImprovementDashboardWriter {
+  save(dashboard: HarnessQualityDashboard): void;
+}
+
+export interface AppliedImprovementDeclarationWriter {
+  save(declaration: WorkflowDeclaration): void;
+}
+
+export interface AppliedImprovementAgentWriter {
+  save(agent: AgentDefinition): void;
+}
+
+export class NoopAppliedImprovementEventPublisher implements EventPublisher {
+  publish(): void {}
+}
+
+export interface AppliedImprovementTargetResolution {
+  readonly declaration?: WorkflowDeclaration;
+  readonly agent?: AgentDefinition;
+}
+
+export interface AppliedImprovementTargetResolver {
+  resolve(input: {
+    readonly plan: AppliedImprovementPlan;
+    readonly declarationSource: AppliedImprovementDeclarationSource;
+    readonly agentSource: AppliedImprovementAgentSource;
+  }): AppliedImprovementTargetResolution;
+}
+
+export class DefaultAppliedImprovementTargetResolver implements AppliedImprovementTargetResolver {
+  resolve(input: {
+    readonly plan: AppliedImprovementPlan;
+    readonly declarationSource: AppliedImprovementDeclarationSource;
+    readonly agentSource: AppliedImprovementAgentSource;
+  }): AppliedImprovementTargetResolution {
+    const resolution = input.plan.targetResolution();
+    const declarationId = resolution.declarationId();
+    const declaration = declarationId
+      ? input.declarationSource.findById(declarationId)
+      : undefined;
+
+    const agentId = resolution.agentId();
+    const agent = agentId
+      ? input.agentSource.findById(agentId)
+      : undefined;
+
+    return { declaration, agent };
+  }
+}
+
+export interface AppliedImprovementOutcomeAssembly {
+  assemble(input: {
+    readonly appliedImprovementId: string;
+  }): ApplyImprovementOutcome;
+}
+
+export class DefaultAppliedImprovementOutcomeAssembler implements AppliedImprovementOutcomeAssembly {
+  assemble(input: {
+    readonly appliedImprovementId: string;
+  }): ApplyImprovementOutcome {
+    return { appliedImprovementId: input.appliedImprovementId } satisfies ApplyImprovementOutcome;
+  }
+}
+
+export class AppliedImprovementApplicationWriter {
+  private readonly eventPublisher: EventPublisher;
+
+  constructor(private readonly dependencies: {
+    readonly profileWriter: AppliedImprovementProfileWriter;
+    readonly dashboardWriter: AppliedImprovementDashboardWriter;
+    readonly agentWriter: AppliedImprovementAgentWriter;
+    readonly declarationWriter: AppliedImprovementDeclarationWriter;
+    readonly eventPublisher?: EventPublisher;
+  }) {
+    this.eventPublisher =
+      dependencies.eventPublisher ?? new NoopAppliedImprovementEventPublisher();
+  }
+
+  recordApplication(input: {
+    readonly application: AppliedImprovementApplicationMaterial;
+    readonly dashboardRecording: HarnessDashboardImprovementRecording;
+  }): void {
+    this.saveWorkflowDeclarations(input.application);
+    this.saveAgentDefinitions(input.application);
+    this.saveQualityProfiles(input.application);
+    this.saveDashboardUpdates(input.dashboardRecording);
+    this.publishWorkflowEvents(input.application);
+  }
+
+  private saveWorkflowDeclarations(application: AppliedImprovementApplicationMaterial): void {
+    for (const declaration of application.workflowDeclarationUpdates()) {
+      this.dependencies.declarationWriter.save(declaration);
+    }
+  }
+
+  private saveAgentDefinitions(application: AppliedImprovementApplicationMaterial): void {
+    for (const agent of application.agentDefinitionUpdates()) {
+      this.dependencies.agentWriter.save(agent);
+    }
+  }
+
+  private saveQualityProfiles(application: AppliedImprovementApplicationMaterial): void {
+    for (const profileUpdate of application.qualityProfileUpdates()) {
+      this.dependencies.profileWriter.save(profileUpdate);
+    }
+  }
+
+  private saveDashboardUpdates(recording: HarnessDashboardImprovementRecording): void {
+    for (const dashboardUpdate of recording.dashboardUpdates()) {
+      this.dependencies.dashboardWriter.save(dashboardUpdate);
+    }
+  }
+
+  private publishWorkflowEvents(application: AppliedImprovementApplicationMaterial): void {
+    for (const event of application.workflowDeclarationImprovedEvents()) {
+      this.eventPublisher.publish(event);
+    }
+  }
+}
 
 export const createApplyImprovementUseCase = (
   profileRepo: WorkflowQualityProfileRepository,
@@ -35,89 +196,93 @@ export const createApplyImprovementUseCase = (
   agentRepo: AgentDefinitionRepository,
   declRepo: WorkflowDeclarationRepository,
   eventPublisher?: EventPublisher,
-): ApplyImprovement => ({
-  conduct({ proposalId }) {
-    // 제안이 담긴 프로필 탐색
-    const allProfiles = profileRepo.findAll();
-    const profile = allProfiles.find(p => p.proposals.some(pr => pr.id === proposalId));
-    if (!profile) throw new Error(`Proposal not found: ${proposalId}`);
+): ApplyImprovement => {
+  const writer = new AppliedImprovementApplicationWriter({
+    profileWriter: profileRepo,
+    dashboardWriter: dashboardRepo,
+    agentWriter: agentRepo,
+    declarationWriter: declRepo,
+    eventPublisher,
+  });
+  const runner = new AppliedImprovementApplicationRunner({
+    profileCollection: profileRepo,
+    dashboardSource: dashboardRepo,
+    agentSource: agentRepo,
+    declarationSource: declRepo,
+    writer,
+  });
 
-    const proposal = profile.proposals.find(p => p.id === proposalId)!;
-    const settled  = improvementAccepted(proposal);
+  return {
+    conduct({ proposalId }) {
+      return runner.applyProposal(proposalId);
+    },
+  };
+};
 
-    const appliedAt = new Date();
-    const appliedId = `applied-${proposalId}-${appliedAt.getTime()}`;
-    const changeDescription = buildDescription(settled.target);
+export class AppliedImprovementApplicationRunner {
+  private readonly proposalRequirement: AppliedImprovementProposalRequirement;
+  private readonly targetResolver: AppliedImprovementTargetResolver;
+  private readonly outcomeAssembler: AppliedImprovementOutcomeAssembly;
+  private readonly clock: RuntimeClock;
 
-    const applied: AppliedImprovement = {
-      id: appliedId,
+  constructor(private readonly dependencies: {
+    readonly profileCollection: AppliedImprovementProfileCollection;
+    readonly dashboardSource: AppliedImprovementDashboardSource;
+    readonly agentSource: AppliedImprovementAgentSource;
+    readonly declarationSource: AppliedImprovementDeclarationSource;
+    readonly writer: AppliedImprovementApplicationWriter;
+    readonly proposalRequirement?: AppliedImprovementProposalRequirement;
+    readonly targetResolver?: AppliedImprovementTargetResolver;
+    readonly outcomeAssembler?: AppliedImprovementOutcomeAssembly;
+    readonly clock?: RuntimeClock;
+  }) {
+    this.proposalRequirement =
+      dependencies.proposalRequirement ?? new IndexedAppliedImprovementProposalRequirement();
+    this.targetResolver =
+      dependencies.targetResolver ?? new DefaultAppliedImprovementTargetResolver();
+    this.outcomeAssembler =
+      dependencies.outcomeAssembler ?? new DefaultAppliedImprovementOutcomeAssembler();
+    this.clock =
+      dependencies.clock ?? new SystemRuntimeClock();
+  }
+
+  applyProposal(proposalId: string): ApplyImprovementOutcome {
+    const profileSelection = this.proposalRequirement.require({
+      profiles: this.dependencies.profileCollection.findAll(),
       proposalId,
-      appliedAt,
-      autoApplied: false,
-      target: settled.target,
-      signalIds: settled.signalIds,
-      changeDescription,
-      rollbackSnapshot: {},
-    };
+    });
 
-    // target 종류에 따라 도메인 업데이트
-    const target = settled.target;
-    let declarationId: string | undefined;
-    let goalId: string | undefined;
+    const acceptance = AppliedImprovementAcceptance.accept({
+      profile: profileSelection.profile(),
+      proposalId,
+      appliedAt: this.clock.now(),
+    });
+    const plan = acceptance.plan();
+    const appliedId = plan.appliedId();
+    const targets = this.targetResolver.resolve({
+      plan,
+      declarationSource: this.dependencies.declarationSource,
+      agentSource: this.dependencies.agentSource,
+    });
 
-    if (target.kind === 'workflow_spec') {
-      const decl = declRepo.findById(target.declarationId);
-      if (!decl) throw new Error(`Declaration not found: ${target.declarationId}`);
-      (applied.rollbackSnapshot as { declarationSnapshot: typeof decl }).declarationSnapshot = decl;
-      const specPatch = { [target.field]: target.suggested } as never;
-      declRepo.save(flowArtifactsRefreshed(flowSpecAdjusted(decl, specPatch)));
-      declarationId = decl.id;
-      goalId = decl.goalId;
-    }
+    const application = plan.applyToResolvedTargets({
+      profile: acceptance.profile(),
+      declaration: targets.declaration,
+      agent: targets.agent,
+    });
+    const applicationMaterial = AppliedImprovementApplicationMaterial.from(application);
 
-    if (target.kind === 'execution_policy') {
-      const decl = declRepo.findById(target.declarationId);
-      if (!decl) throw new Error(`Declaration not found: ${target.declarationId}`);
-      (applied.rollbackSnapshot as { declarationSnapshot: typeof decl }).declarationSnapshot = decl;
-      const policyPatch = { [target.field]: target.suggested } as never;
-      declRepo.save(flowArtifactsRefreshed(flowPolicyAdjusted(decl, policyPatch)));
-      declarationId = decl.id;
-      goalId = decl.goalId;
-    }
+    const dashboardRecording = HarnessDashboardImprovementRecording.fromDashboard({
+      dashboard: this.dependencies.dashboardSource.find(),
+      appliedImprovement: applicationMaterial.appliedImprovement(),
+    });
+    this.dependencies.writer.recordApplication({
+      application: applicationMaterial,
+      dashboardRecording,
+    });
 
-    if (target.kind === 'agent_instruction') {
-      const agent = agentRepo.findById(target.agentId);
-      if (!agent) throw new Error(`Agent not found: ${target.agentId}`);
-      (applied.rollbackSnapshot as { agentSnapshot: typeof agent }).agentSnapshot = agent;
-      const combined = agent.instructions.trim()
-        ? `${agent.instructions}\n${target.appendix}`
-        : target.appendix;
-      agentRepo.save(instructionOverridden(agent, combined));
-    }
-
-    if (target.kind === 'quality_gate') {
-      const updated = gateAdded(profile, target.gate);
-      profileRepo.save(markApplied(updated, proposalId));
-    } else {
-      profileRepo.save(markApplied(profile, proposalId));
-    }
-
-    const dashboard = dashboardRepo.find();
-    if (dashboard) {
-      dashboardRepo.save(improvementRecorded(dashboard, applied));
-    }
-
-    if (eventPublisher && declarationId) {
-      const event: WorkflowDeclarationImproved = {
-        kind: 'WorkflowDeclarationImproved',
-        declarationId,
-        goalId,
-        changeDescription,
-        appliedAt,
-      };
-      eventPublisher.publish(event);
-    }
-
-    return { appliedImprovementId: appliedId } satisfies ApplyImprovementOutcome;
-  },
-});
+    return this.outcomeAssembler.assemble({
+      appliedImprovementId: appliedId,
+    });
+  }
+}

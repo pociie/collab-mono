@@ -1,4 +1,4 @@
-import type { HarnessQualityDashboard } from '../../../domain/index.js';
+import type { HarnessQualityDashboard } from '../../../domain/quality/harness-quality-dashboard.js';
 import type { HarnessQualityDashboardRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryHarnessQualityDashboardRepository implements HarnessQualityDashboardRepository {

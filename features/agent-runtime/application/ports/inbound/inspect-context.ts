@@ -6,25 +6,24 @@
 // 설계 문서: resources/plan/context-engineering-context-inspection.md
 
 import type { WorkflowAIToolPolicy } from '../outbound/workflow-ai-client.js';
-import type { BudgetReport } from '../../context-budget.js';
+import type {
+  BudgetReport,
+  RuntimeContextFinding,
+  RuntimeContextInspectionAgentRole,
+  RuntimeContextInspectionHandoff,
+  RuntimeContextInspectionIntent,
+  RuntimeContextInspectionLoadedItem,
+  RuntimeContextInspectionReport,
+  RuntimeContextInspectionStatus,
+} from '../../../domain/context-package/index.js';
 
-export type ContextAgentRole = 'orchestrator' | 'sub_agent';
+export type ContextAgentRole = RuntimeContextInspectionAgentRole;
 
-export type ContextRequestIntent = 'workspace_edit' | 'status_query' | 'model_response';
+export type ContextRequestIntent = RuntimeContextInspectionIntent;
 
-export interface LoadedContextItem {
-  readonly kind: string;
-  readonly label: string;
-  readonly path?: string;
-  readonly excerpt?: string;
-}
+export type LoadedContextItem = RuntimeContextInspectionLoadedItem;
 
-export interface InspectContextHandoff {
-  readonly fromAgentId?: string;
-  readonly toAgentId?: string;
-  readonly trigger?: string;
-  readonly context?: string;
-}
+export type InspectContextHandoff = RuntimeContextInspectionHandoff;
 
 export interface InspectContextInput {
   readonly requestRefId: string;
@@ -40,26 +39,11 @@ export interface InspectContextInput {
   readonly intent?: ContextRequestIntent;
 }
 
-export type ContextInspectionStatus = 'sufficient' | 'warning' | 'insufficient';
+export type ContextInspectionStatus = RuntimeContextInspectionStatus;
 
-export interface ContextFinding {
-  readonly code: string;
-  readonly message: string;
-  readonly refLabel?: string;
-}
+export type ContextFinding = RuntimeContextFinding;
 
-export interface ContextInspectionReport {
-  readonly status: ContextInspectionStatus;
-  readonly budget: {
-    readonly usedByKind: Readonly<Record<string, number>>;
-    readonly exceededKinds: readonly string[];
-  };
-  readonly missingContext: readonly ContextFinding[];
-  readonly riskyContext: readonly ContextFinding[];
-  readonly misplacedContext: readonly ContextFinding[];
-  readonly recommendations: readonly string[];
-  readonly traceSummary: string;
-}
+export type ContextInspectionReport = RuntimeContextInspectionReport;
 
 export interface InspectContext {
   conduct(input: InspectContextInput): ContextInspectionReport;

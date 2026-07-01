@@ -1,4 +1,8 @@
-import type { AgentDefinition, WorkflowDeclaration, WorkflowObservation } from '../../../../domain/index.js';
+import type { AgentDefinition } from '../../../../domain/agent-definition/agent-definition.js';
+import type { WorkflowObservation } from '../../../../domain/quality/workflow-observation.js';
+import type { WorkflowDeclaration } from '../../../../domain/workflow-declaration/workflow-declaration.js';
+import type { RuntimeFilesystemSandboxPolicy } from '../../../../application/runtime-filesystem-sandbox.js';
+import type { RuntimeToolProjection } from '../../../../application/runtime-tool-projection.js';
 import type { MCPServerConfig, AgentRuntimeContext, WorkflowStreamEvent, GuardedWorkflowResult } from '../openai-agents/types.js';
 import type { StrandsModelConfig, CompiledStrandsWorkflow } from './types.js';
 import { resolveModel } from './model-registry.js';
@@ -14,12 +18,19 @@ export const compileStrandsWorkflow = async (
   modelConfig: StrandsModelConfig,
   mcpRegistry: MCPServerConfig[],
   scopeContext: WorkScopeContext,
+  runtimeSandbox?: RuntimeFilesystemSandboxPolicy,
+  runtimeToolProjection?: RuntimeToolProjection,
 ): Promise<CompiledStrandsWorkflow> => {
   const model = resolveModel(modelConfig);
 
   // MCP 클라이언트 연결 (에이전트 전체 공유)
   const allMcpNames = [...new Set(agentDefs.flatMap(a => a.mcps))];
-  const { active: mcpClients, disconnect } = await resolveMcpClients(allMcpNames, mcpRegistry);
+  const { active: mcpClients, disconnect } = await resolveMcpClients(
+    allMcpNames,
+    mcpRegistry,
+    runtimeSandbox,
+    runtimeToolProjection,
+  );
 
   // AgentDefinition → Strands Agent
   const agentMap = new Map<string, import('@strands-agents/sdk').Agent>();
@@ -59,6 +70,8 @@ export const createStrandsWorkflowEngine = (input: {
   modelConfig: StrandsModelConfig;
   mcpRegistry: MCPServerConfig[];
   scopeContext: WorkScopeContext;
+  runtimeSandbox?: RuntimeFilesystemSandboxPolicy;
+  runtimeToolProjection?: RuntimeToolProjection;
   // 품질 관찰 콜백 — engine.ts composition root에서 recordWorkflowObservation use-case와 연결
   onObservation?: (obs: WorkflowObservation) => void;
 }): StrandsWorkflowEngine => {
@@ -72,6 +85,8 @@ export const createStrandsWorkflowEngine = (input: {
         input.modelConfig,
         input.mcpRegistry,
         input.scopeContext,
+        input.runtimeSandbox,
+        input.runtimeToolProjection,
       );
     }
     return workflowPromise;

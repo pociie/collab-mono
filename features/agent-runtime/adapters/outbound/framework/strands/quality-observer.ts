@@ -1,5 +1,5 @@
 import type { AgentStreamEvent } from '@strands-agents/sdk';
-import type { WorkflowObservation } from '../../../../domain/index.js';
+import type { WorkflowObservation } from '../../../../domain/quality/workflow-observation.js';
 
 type ObservationAccumulator = {
   declarationId: string;

@@ -2,7 +2,7 @@
 // 프레임워크 의존 없음 — OpenAI / Strands 양쪽 어댑터가 구조적 타입으로 만족
 // engine.ts composition root에서 구현체를 외부 주입한다
 
-import type { WorkflowObservation } from '../../../domain/index.js';
+import type { WorkflowObservation } from '../../../domain/quality/index.js';
 
 // 컨텍스트 아이템 — 미션 실행 시 에이전트에게 제공되는 참조 정보
 export type WorkflowContextItem = {

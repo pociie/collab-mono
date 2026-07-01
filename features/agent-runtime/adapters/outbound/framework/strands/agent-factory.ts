@@ -2,7 +2,7 @@ import { Agent } from '@strands-agents/sdk';
 import type { McpClient } from '@strands-agents/sdk';
 import type { BedrockModel } from '@strands-agents/sdk';
 import type { OpenAIModel } from '@strands-agents/sdk/models/openai';
-import type { AgentDefinition } from '../../../../domain/index.js';
+import type { AgentDefinition } from '../../../../domain/agent-definition/agent-definition.js';
 import type { WorkScopeContext } from '../openai-agents/agent-factory.js';
 
 // 1단계: AgentDefinition → 기본 Strands Agent

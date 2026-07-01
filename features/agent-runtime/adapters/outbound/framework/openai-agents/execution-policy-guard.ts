@@ -1,4 +1,4 @@
-import type { ExecutionPolicy, SessionWait } from '../../../../domain/index.js';
+import type { ExecutionPolicy, SessionWait } from '../../../../domain/workflow-declaration/execution-policy.js';
 import type { AgentRuntimeContext } from './types.js';
 
 const SESSION_WAIT_MS: Record<SessionWait, number | null> = {

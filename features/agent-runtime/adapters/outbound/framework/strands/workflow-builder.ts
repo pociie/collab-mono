@@ -1,7 +1,8 @@
 import { Graph, Swarm } from '@strands-agents/sdk/multiagent';
 import type { Agent } from '@strands-agents/sdk';
-import type { WorkflowDeclaration, AgentDefinition } from '../../../../domain/index.js';
-import { classifyRoutingStrategy, findEntryAgentId } from '../../../../domain/index.js';
+import type { AgentDefinition } from '../../../../domain/agent-definition/agent-definition.js';
+import type { WorkflowDeclaration } from '../../../../domain/workflow-declaration/workflow-declaration.js';
+import { classifyRoutingStrategy, findEntryAgentId } from '../../../../domain/workflow-declaration/workflow-routing.js';
 import type { CompiledOrchestration } from './types.js';
 
 // Graph — 결정적 DAG (sequential 전략)

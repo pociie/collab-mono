@@ -80,6 +80,37 @@ function loadedContextBody(loadedContext: unknown): string {
   }
 }
 
+function handoffBody(handoff: unknown): string {
+  if (!handoff || typeof handoff !== 'object') return '';
+  try {
+    const record = handoff as Record<string, unknown>;
+    const pkg = (record['package'] && typeof record['package'] === 'object')
+      ? record['package'] as Record<string, unknown>
+      : record;
+    const task = (pkg['task'] && typeof pkg['task'] === 'object') ? pkg['task'] as Record<string, unknown> : undefined;
+    const summary = (pkg['summary'] && typeof pkg['summary'] === 'object') ? pkg['summary'] as Record<string, unknown> : undefined;
+    const selected = (pkg['selectedCapabilities'] && typeof pkg['selectedCapabilities'] === 'object')
+      ? pkg['selectedCapabilities'] as Record<string, unknown>
+      : undefined;
+    const parts = [
+      task?.['instruction'],
+      task?.['route'],
+      summary?.['status'],
+      Array.isArray(summary?.['files']) ? summary?.['files'].join(' ') : undefined,
+      Array.isArray(summary?.['decisions']) ? summary?.['decisions'].join(' ') : undefined,
+      Array.isArray(summary?.['blockers']) ? summary?.['blockers'].join(' ') : undefined,
+      Array.isArray(summary?.['next']) ? summary?.['next'].join(' ') : undefined,
+      Array.isArray(selected?.['skills']) ? selected?.['skills'].join(' ') : undefined,
+      Array.isArray(selected?.['mcps']) ? selected?.['mcps'].join(' ') : undefined,
+    ];
+    return parts
+      .filter((part): part is string => typeof part === 'string' && part.length > 0)
+      .join('\n');
+  } catch {
+    return '';
+  }
+}
+
 function noopSessionStore(): SessionRecallPort {
   return {
     async ensureSession() {},
@@ -256,7 +287,7 @@ export function createSqliteSessionStore(input: CreateSqliteSessionStoreInput): 
         i.sessionId,
         i.runId,
         [i.provider, i.model].filter(Boolean).join(' · ') || 'manifest',
-        loadedContextBody(i.loadedContext),
+        [loadedContextBody(i.loadedContext), handoffBody(i.handoff)].filter(Boolean).join('\n'),
         i.createdAt,
       );
     },

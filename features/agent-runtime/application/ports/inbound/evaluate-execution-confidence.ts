@@ -1,10 +1,11 @@
 import type {
   ExecutionConfidenceReport,
   ExecutionTaskProfile,
-} from '../../../domain/confidence/execution-confidence.js';
+} from '../../../domain/confidence/index.js';
 import type { ContextInspectionReport } from './inspect-context.js';
 import type { ContextSufficiencyVerdict } from '../outbound/context-reviewer.js';
 import type { WorkflowAIToolPolicy } from '../outbound/workflow-ai-client.js';
+import type { RuntimeTaskProfile } from '../../../domain/confidence/index.js';
 
 export interface ConfidenceAgentCandidate {
   readonly id: string;
@@ -36,6 +37,7 @@ export interface EvaluateExecutionConfidenceInput {
   readonly contextInspectionReport?: ContextInspectionReport;
   readonly contextSufficiencyVerdict?: ContextSufficiencyVerdict;
   readonly toolPolicy?: WorkflowAIToolPolicy;
+  readonly runtimeTaskProfile?: RuntimeTaskProfile;
   readonly sessionRecallSummary?: string;
   readonly verificationSignals?: ConfidenceVerificationSignals;
 }
@@ -43,4 +45,3 @@ export interface EvaluateExecutionConfidenceInput {
 export interface EvaluateExecutionConfidence {
   conduct(input: EvaluateExecutionConfidenceInput): ExecutionConfidenceReport;
 }
-

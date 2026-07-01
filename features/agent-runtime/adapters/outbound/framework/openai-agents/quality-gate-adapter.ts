@@ -1,6 +1,22 @@
 import type { OutputGuardrail, TextOutput } from '@openai/agents';
-import type { QualityGate } from '../../../../domain/index.js';
+import type { QualityGate } from '../../../../domain/quality/quality-gate.js';
 import type { AgentRuntimeContext } from './types.js';
+
+function extractPathRefs(text: string): string[] {
+  const matches = text.match(/(?:^|\s)([./\w-]+\/[\w./-]+|[\w-]+\.(?:ts|tsx|js|jsx|mjs|md|json|css|scss|yaml|yml|html))/g) ?? [];
+  return matches.map(match => match.trim()).filter(Boolean);
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+}
+
+function pathScopeRules(value: unknown): Record<string, readonly string[]> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value)
+    .map(([prefix, scopes]) => [prefix, stringArray(scopes)])
+    .filter(([, scopes]) => scopes.length > 0));
+}
 
 export const toOutputGuardrail = (gate: QualityGate): OutputGuardrail<TextOutput, AgentRuntimeContext> => {
   switch (gate.kind) {
@@ -26,12 +42,17 @@ export const toOutputGuardrail = (gate: QualityGate): OutputGuardrail<TextOutput
           const runtimeCtx = context.context as AgentRuntimeContext | null;
           if (!runtimeCtx) return { tripwireTriggered: false, outputInfo: null };
           const text = typeof agentOutput === 'string' ? agentOutput : JSON.stringify(agentOutput);
-          const allowedScopes = runtimeCtx.workAreaIds;
-          const filePathPattern = /src\/modules\/([a-z-]+)/g;
-          let match: RegExpExecArray | null;
-          while ((match = filePathPattern.exec(text)) !== null) {
-            if (!allowedScopes.includes(match[1])) {
-              return { tripwireTriggered: true, outputInfo: { reason: `scope_boundary: ${match[1]}` } };
+          const allowedPathPrefixes = stringArray(gate.config['allowedPathPrefixes']);
+          const rules = pathScopeRules(gate.config['pathScopeRules']);
+          const workAreas = new Set(runtimeCtx.workAreaIds);
+          for (const path of extractPathRefs(text)) {
+            if (allowedPathPrefixes.length > 0 && !allowedPathPrefixes.some(prefix => path.startsWith(prefix))) {
+              return { tripwireTriggered: true, outputInfo: { reason: `scope_boundary:path:${path}` } };
+            }
+            for (const [prefix, scopes] of Object.entries(rules)) {
+              if (path.startsWith(prefix) && !scopes.some(scope => workAreas.has(scope))) {
+                return { tripwireTriggered: true, outputInfo: { reason: `scope_boundary:${path}:${scopes.join('|')}` } };
+              }
             }
           }
           return { tripwireTriggered: false, outputInfo: null };

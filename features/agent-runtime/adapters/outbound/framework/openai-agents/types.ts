@@ -1,7 +1,7 @@
 // OpenAI Agents SDK 런타임 타입 정의
 // @openai/agents SDK 어댑터에서 사용하는 공유 타입
 
-import type { WorkflowObservation } from '../../../../domain/index.js';
+import type { WorkflowObservation } from '../../../../domain/quality/workflow-observation.js';
 
 // 워크플로우 전반에 흐르는 런타임 컨텍스트
 // AgentDefinition에 없는 실행 시점 정보를 담는다

@@ -1,5 +1,12 @@
-import type { AgentDefinition, WorkflowDeclaration, WorkArea, WorkflowObservation, AgentTraceEvent } from '../../../../domain/index.js';
-import { findEntryAgentId } from '../../../../domain/index.js';
+import type { AgentDefinition } from '../../../../domain/agent-definition/agent-definition.js';
+import type { WorkArea } from '../../../../domain/preset/work-area.js';
+import type { WorkflowObservation } from '../../../../domain/quality/workflow-observation.js';
+import type { WorkflowQualityProfile } from '../../../../domain/quality/workflow-quality-profile.js';
+import type { AgentTraceEvent } from '../../../../domain/trace/agent-trace.js';
+import type { WorkflowDeclaration } from '../../../../domain/workflow-declaration/workflow-declaration.js';
+import { findEntryAgentId } from '../../../../domain/workflow-declaration/workflow-routing.js';
+import type { RuntimeFilesystemSandboxPolicy } from '../../../../application/runtime-filesystem-sandbox.js';
+import type { RuntimeToolProjection } from '../../../../application/runtime-tool-projection.js';
 import type { MCPServerConfig, AgentRuntimeContext, WorkflowStreamEvent, GuardedWorkflowResult } from './types.js';
 import { resolveMcpServers } from './mcp-server-registry.js';
 import { createBaseAgent, withWorkScope, withHandoffs } from './agent-factory.js';
@@ -9,7 +16,6 @@ import { toOutputGuardrail } from './quality-gate-adapter.js';
 import type { CompiledWorkflow } from './workflow-runner.js';
 import { streamWorkflow, runWorkflow } from './workflow-runner.js';
 import { registerQualityObserver, registerPendingRun } from './quality-observer.js';
-import type { WorkflowQualityProfile } from '../../../../domain/index.js';
 
 // 세 단계를 조합하여 WorkflowDeclaration[]과 AgentDefinition[]에서
 // 실행 가능한 에이전트 그래프를 완성한다
@@ -90,6 +96,8 @@ export const createOpenAIWorkflowEngine = (input: {
   model: string;
   mcpRegistry: MCPServerConfig[];
   scopeContext: WorkScopeContext;
+  runtimeSandbox?: RuntimeFilesystemSandboxPolicy;
+  runtimeToolProjection?: RuntimeToolProjection;
   workAreas?: WorkArea[];
   qualityProfiles?: WorkflowQualityProfile[];
   // 품질 관찰 콜백 — engine.ts composition root에서 recordWorkflowObservation use-case와 연결
@@ -112,6 +120,8 @@ export const createOpenAIWorkflowEngine = (input: {
       const { active: mcpServers } = await resolveMcpServers(
         [...new Set(input.agents.flatMap(a => a.mcps))],
         input.mcpRegistry,
+        input.runtimeSandbox,
+        input.runtimeToolProjection,
       );
       workflowPromise = compileWorkflow(
         input.declarations,

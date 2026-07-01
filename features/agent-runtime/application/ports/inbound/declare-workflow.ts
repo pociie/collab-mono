@@ -1,4 +1,6 @@
-import type { HandoffSpec, WorkflowSpec, ExecutionPolicy } from '../../../domain/index.js';
+import type { ExecutionPolicy } from '../../../domain/workflow-declaration/index.js';
+import type { HandoffSpec } from '../../../domain/workflow-declaration/index.js';
+import type { WorkflowSpec } from '../../../domain/workflow-declaration/index.js';
 
 export type WorkflowDeclarationOutcome = { declarationId: string };
 

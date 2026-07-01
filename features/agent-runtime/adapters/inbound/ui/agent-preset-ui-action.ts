@@ -1,10 +1,18 @@
 import type {
   AgentTier,
+} from '../../../domain/agent-definition/agent-definition.js';
+import type {
   HandoffSpec,
+} from '../../../domain/workflow-declaration/handoff-spec.js';
+import type {
   WorkflowSpec,
+} from '../../../domain/workflow-declaration/workflow-spec.js';
+import type {
   ExecutionPolicy,
+} from '../../../domain/workflow-declaration/execution-policy.js';
+import type {
   HarnessMetricId,
-} from '../../../domain/index.js';
+} from '../../../domain/preset/harness-metric-config.js';
 
 export type AgentPresetUiAction =
   | { kind: 'agent.define'; id: string; tier: AgentTier; name: string; role: string; baseAgentId?: string }
@@ -26,4 +34,3 @@ export type AgentPresetUiAction =
   | { kind: 'metric.configure'; updates: { id: HarnessMetricId; enabled: boolean; warnThresholdOverride?: string }[] }
   | { kind: 'improvement.apply'; proposalId: string }
   | { kind: 'improvement.rollback'; appliedImprovementId: string };
-

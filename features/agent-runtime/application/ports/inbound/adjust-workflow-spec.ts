@@ -1,4 +1,4 @@
-import type { WorkflowSpec } from '../../../domain/index.js';
+import type { WorkflowSpec } from '../../../domain/workflow-declaration/index.js';
 
 export type AdjustWorkflowSpecOutcome = { declarationId: string };
 

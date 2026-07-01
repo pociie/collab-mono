@@ -1,4 +1,4 @@
-import type { WorkflowDeclaration } from '../../../domain/index.js';
+import type { WorkflowDeclaration } from '../../../domain/workflow-declaration/workflow-declaration.js';
 import type { WorkflowDeclarationRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryWorkflowDeclarationRepository implements WorkflowDeclarationRepository {

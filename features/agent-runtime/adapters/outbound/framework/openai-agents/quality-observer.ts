@@ -2,7 +2,7 @@ import { addTraceProcessor } from '@openai/agents';
 import type { TracingProcessor } from '@openai/agents';
 import type { Span, SpanData, FunctionSpanData, HandoffSpanData, GuardrailSpanData, GenerationSpanData } from '@openai/agents';
 import type { Trace } from '@openai/agents';
-import type { WorkflowObservation } from '../../../../domain/index.js';
+import type { WorkflowObservation } from '../../../../domain/quality/workflow-observation.js';
 import type { ObservationBuilder } from './types.js';
 
 const isFunctionSpan = (data: SpanData): data is FunctionSpanData =>

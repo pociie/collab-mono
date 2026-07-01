@@ -1,5 +1,5 @@
-import type { HarnessMetricConfig } from '../../../domain/index.js';
-import { DEFAULT_HARNESS_METRICS } from '../../../domain/index.js';
+import type { HarnessMetricConfig } from '../../../domain/preset/harness-metric-config.js';
+import { DEFAULT_HARNESS_METRICS } from '../../../domain/preset/harness-metric-config.js';
 import type { HarnessMetricConfigRepository } from '../../../application/ports/outbound/repositories.js';
 
 export class InMemoryHarnessMetricConfigRepository implements HarnessMetricConfigRepository {

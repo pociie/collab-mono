@@ -1,9 +1,7 @@
-import type { AgentDefinition, AgentTier } from '../../../domain/index.js';
-import type { WorkflowDeclaration } from '../../../domain/index.js';
-import type { HarnessMetricConfig } from '../../../domain/index.js';
-import type { WorkflowQualityProfile } from '../../../domain/index.js';
-import type { HarnessQualityDashboard } from '../../../domain/index.js';
-import type { QualitySignal, HarnessMetricId } from '../../../domain/index.js';
+import type { AgentDefinition, AgentTier } from '../../../domain/agent-definition/index.js';
+import type { WorkflowDeclaration } from '../../../domain/workflow-declaration/index.js';
+import type { HarnessMetricConfig, HarnessMetricId } from '../../../domain/preset/index.js';
+import type { HarnessQualityDashboard, WorkflowQualityProfile } from '../../../domain/quality/index.js';
 
 export interface AgentDefinitionRepository {
   findById(id: string): AgentDefinition | undefined;
@@ -43,8 +41,8 @@ export type RawSignalData = {
 
 export interface HarnessSignalGateway {
   fetchSignals(input: {
-    modules: ('DOCS' | 'MISSION' | 'GOAL' | 'WORKFLOW')[];
-    metricIds: HarnessMetricId[];
+    modules: readonly ('DOCS' | 'MISSION' | 'GOAL' | 'WORKFLOW')[];
+    metricIds: readonly HarnessMetricId[];
     since: Date;
   }): Promise<RawSignalData[]>;
 }

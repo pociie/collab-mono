@@ -1,4 +1,4 @@
-import type { AgentTraceEvent } from '../../../domain/index.js';
+import type { AgentTraceEvent } from '../../../domain/trace/index.js';
 
 export interface RecordExecutionTraceInput {
   runId: string;

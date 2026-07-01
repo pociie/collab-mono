@@ -1,0 +1,711 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="4200" viewBox="0 0 1800 4200" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Runtime Domain Factory DI and DIP Collaboration Map</title>
+  <desc id="desc">Conceptual architecture diagram showing how agent-runtime application use cases depend on factory contracts while composition wires policies, domain services, factories, adapters, and aggregate roots.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#334155"/>
+    </marker>
+    <marker id="softArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 32px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 16px Arial, sans-serif; fill: #475569; }
+      .section { font: 700 19px Arial, sans-serif; fill: #0f172a; }
+      .small { font: 400 13px Arial, sans-serif; fill: #475569; }
+      .tiny { font: 400 12px Arial, sans-serif; fill: #64748b; }
+      .label { font: 700 14px Arial, sans-serif; fill: #0f172a; }
+      .mono { font: 700 13px Arial, sans-serif; fill: #1e293b; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 18; }
+      .panelBlue { fill: #eef6ff; stroke: #93c5fd; stroke-width: 1.5; rx: 18; }
+      .panelGreen { fill: #eefdf5; stroke: #86efac; stroke-width: 1.5; rx: 18; }
+      .panelAmber { fill: #fffbeb; stroke: #fbbf24; stroke-width: 1.5; rx: 18; }
+      .panelViolet { fill: #f5f3ff; stroke: #c4b5fd; stroke-width: 1.5; rx: 18; }
+      .box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.3; rx: 10; }
+      .boxBlue { fill: #dbeafe; stroke: #60a5fa; stroke-width: 1.3; rx: 10; }
+      .boxGreen { fill: #dcfce7; stroke: #4ade80; stroke-width: 1.3; rx: 10; }
+      .boxAmber { fill: #fef3c7; stroke: #f59e0b; stroke-width: 1.3; rx: 10; }
+      .boxViolet { fill: #ede9fe; stroke: #a78bfa; stroke-width: 1.3; rx: 10; }
+      .boxRose { fill: #ffe4e6; stroke: #fb7185; stroke-width: 1.3; rx: 10; }
+      .arrow { stroke: #334155; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .softArrow { stroke: #64748b; stroke-width: 1.7; fill: none; marker-end: url(#softArrow); }
+      .dashArrow { stroke: #64748b; stroke-width: 1.6; fill: none; stroke-dasharray: 8 6; marker-end: url(#softArrow); }
+      .boundary { fill: none; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 10 7; rx: 20; }
+      .note { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; rx: 12; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1800" height="4200"/>
+  <text class="title" x="70" y="60">Agent Runtime Domain Factory DI / DIP Collaboration Map</text>
+  <text class="subtitle" x="70" y="88">Factories are DI entry points for collaboration objects. Policies decide. Aggregate roots own state transitions. Application use cases depend on contracts, not concrete objects.</text>
+
+  <!-- Composition layer -->
+  <rect class="panelBlue" x="70" y="120" width="1660" height="170"/>
+  <text class="section" x="100" y="154">Composition Root / DI</text>
+  <text class="small" x="100" y="178">Owns concrete wiring, provider selection, runtime options, and adapter binding.</text>
+
+  <rect class="boxBlue" x="100" y="205" width="250" height="54"/>
+  <text class="label" x="122" y="227">Policy Providers</text>
+  <text class="tiny" x="122" y="247">scope, authority, quality, gates</text>
+
+  <rect class="boxBlue" x="390" y="205" width="270" height="54"/>
+  <text class="label" x="412" y="227">Domain Service Providers</text>
+  <text class="tiny" x="412" y="247">assessment, planning, projection</text>
+
+  <rect class="boxBlue" x="700" y="205" width="260" height="54"/>
+  <text class="label" x="722" y="227">Factory Providers</text>
+  <text class="tiny" x="722" y="247">aggregate and service graph</text>
+
+  <rect class="boxBlue" x="1000" y="205" width="300" height="54"/>
+  <text class="label" x="1022" y="227">Outbound Adapter Providers</text>
+  <text class="tiny" x="1022" y="247">SDK, CLI, MCP, FS, storage</text>
+
+  <rect class="boxBlue" x="1340" y="205" width="330" height="54"/>
+  <text class="label" x="1362" y="227">Use Case Provider Wiring</text>
+  <text class="tiny" x="1362" y="247">injects factory contracts and ports</text>
+
+  <!-- Application layer -->
+  <rect class="panelGreen" x="70" y="330" width="1660" height="150"/>
+  <text class="section" x="100" y="363">Application Layer</text>
+  <text class="small" x="100" y="387">Inbound use cases orchestrate loaded state, call factory contracts, invoke aggregate roots/domain services, persist snapshots, and publish events.</text>
+
+  <rect class="boxGreen" x="110" y="415" width="300" height="40"/>
+  <text class="label" x="130" y="440">Inbound Use Case Contracts</text>
+
+  <rect class="boxGreen" x="455" y="415" width="340" height="40"/>
+  <text class="label" x="475" y="440">Factory Contracts (DIP boundary)</text>
+
+  <rect class="boxGreen" x="840" y="415" width="340" height="40"/>
+  <text class="label" x="860" y="440">Outbound Ports</text>
+
+  <rect class="boxGreen" x="1225" y="415" width="410" height="40"/>
+  <text class="label" x="1245" y="440">Snapshots / Domain Events / Read Models</text>
+
+  <path class="arrow" d="M1340 259 C1360 300, 1290 355, 1430 414"/>
+  <path class="arrow" d="M830 259 C830 305, 625 360, 625 414"/>
+  <path class="softArrow" d="M410 435 L455 435"/>
+  <path class="softArrow" d="M795 435 L840 435"/>
+  <path class="softArrow" d="M1180 435 L1225 435"/>
+
+  <!-- Factory contract layer -->
+  <rect class="panelAmber" x="70" y="520" width="1660" height="185"/>
+  <text class="section" x="100" y="553">Factory Contract Layer</text>
+  <text class="small" x="100" y="577">Application depends on these abstractions. Composition supplies concrete factories with selected policies and domain services.</text>
+
+  <g transform="translate(100 605)">
+    <rect class="boxAmber" x="0" y="0" width="160" height="34"/><text class="mono" x="16" y="22">PlanFactory</text>
+    <rect class="boxAmber" x="185" y="0" width="230" height="34"/><text class="mono" x="201" y="22">CapabilityManifestFactory</text>
+    <rect class="boxAmber" x="440" y="0" width="170" height="34"/><text class="mono" x="456" y="22">PackageFactory</text>
+    <rect class="boxAmber" x="635" y="0" width="215" height="34"/><text class="mono" x="651" y="22">HandoffPackageFactory</text>
+    <rect class="boxAmber" x="875" y="0" width="210" height="34"/><text class="mono" x="891" y="22">ConfigurationFactory</text>
+    <rect class="boxAmber" x="1110" y="0" width="160" height="34"/><text class="mono" x="1126" y="22">GateFactory</text>
+    <rect class="boxAmber" x="1295" y="0" width="180" height="34"/><text class="mono" x="1311" y="22">ClearanceFactory</text>
+
+    <rect class="boxAmber" x="0" y="62" width="190" height="34"/><text class="mono" x="16" y="84">CollaborationFactory</text>
+    <rect class="boxAmber" x="215" y="62" width="140" height="34"/><text class="mono" x="231" y="84">RunFactory</text>
+    <rect class="boxAmber" x="380" y="62" width="170" height="34"/><text class="mono" x="396" y="84">TimelineFactory</text>
+    <rect class="boxAmber" x="575" y="62" width="180" height="34"/><text class="mono" x="591" y="84">AssessmentFactory</text>
+    <rect class="boxAmber" x="780" y="62" width="160" height="34"/><text class="mono" x="796" y="84">ProposalFactory</text>
+    <rect class="note" x="980" y="54" width="495" height="52"/>
+    <text class="small" x="1000" y="76">Factories assemble aggregate roots, policies, and domain services.</text>
+    <text class="small" x="1000" y="96">They do not decide business meaning; policies and aggregates do.</text>
+  </g>
+
+  <path class="arrow" d="M625 455 C625 490, 830 500, 830 604"/>
+
+  <!-- Domain layer -->
+  <rect class="panel" x="70" y="745" width="1660" height="455"/>
+  <text class="section" x="100" y="780">Domain Bounded Context Candidates / Aggregate Roots</text>
+  <text class="small" x="100" y="804">Mutable state changes through aggregate roots. Internal entities/value objects stay inside the boundary. Domain services coordinate cross-aggregate decisions.</text>
+
+  <rect class="boundary" x="95" y="825" width="430" height="140"/>
+  <text class="label" x="120" y="850">Planning Inputs</text>
+  <rect class="box" x="120" y="870" width="180" height="72"/>
+  <text class="label" x="138" y="895">Plan</text>
+  <text class="tiny" x="138" y="915">Root: Plan</text>
+  <text class="tiny" x="138" y="933">VO: Goal, Authority</text>
+  <rect class="box" x="320" y="870" width="180" height="72"/>
+  <text class="label" x="338" y="895">Agent Capability</text>
+  <text class="tiny" x="338" y="915">Root: CapabilityManifest</text>
+  <text class="tiny" x="338" y="933">Entity: Candidate, Gap</text>
+
+  <rect class="boundary" x="555" y="825" width="585" height="140"/>
+  <text class="label" x="580" y="850">Preparation Materials</text>
+  <rect class="box" x="580" y="870" width="170" height="72"/>
+  <text class="label" x="598" y="895">Runtime Context</text>
+  <text class="tiny" x="598" y="915">Root: Package</text>
+  <text class="tiny" x="598" y="933">Item, Finding, Gap</text>
+  <rect class="box" x="775" y="870" width="160" height="72"/>
+  <text class="label" x="793" y="895">Handoff</text>
+  <text class="tiny" x="793" y="915">Root: Package</text>
+  <text class="tiny" x="793" y="933">Decision, ReloadPlan</text>
+  <rect class="box" x="960" y="870" width="155" height="72"/>
+  <text class="label" x="978" y="895">Configuration</text>
+  <text class="tiny" x="978" y="915">Root: Configuration</text>
+  <text class="tiny" x="978" y="933">Grant, Boundary</text>
+
+  <rect class="boundary" x="1170" y="825" width="535" height="140"/>
+  <text class="label" x="1195" y="850">Decisions</text>
+  <rect class="boxViolet" x="1195" y="870" width="155" height="72"/>
+  <text class="label" x="1213" y="895">Decision Gate</text>
+  <text class="tiny" x="1213" y="915">Root: Gate</text>
+  <text class="tiny" x="1213" y="933">Signal, Decision</text>
+  <rect class="boxViolet" x="1375" y="870" width="155" height="72"/>
+  <text class="label" x="1393" y="895">Readiness</text>
+  <text class="tiny" x="1393" y="915">Root: Clearance</text>
+  <text class="tiny" x="1393" y="933">Obstacle, Interruption</text>
+  <rect class="boxViolet" x="1555" y="870" width="125" height="72"/>
+  <text class="label" x="1573" y="895">Collab</text>
+  <text class="tiny" x="1573" y="915">Root: Collaboration</text>
+  <text class="tiny" x="1573" y="933">Step, Checkpoint</text>
+
+  <rect class="boundary" x="95" y="995" width="760" height="155"/>
+  <text class="label" x="120" y="1020">Execution and Explanation</text>
+  <rect class="boxGreen" x="120" y="1042" width="180" height="72"/>
+  <text class="label" x="138" y="1067">Runtime Execution</text>
+  <text class="tiny" x="138" y="1087">Root: Run</text>
+  <text class="tiny" x="138" y="1105">Request, Result, Failure</text>
+  <rect class="boxGreen" x="330" y="1042" width="190" height="72"/>
+  <text class="label" x="348" y="1067">Observation</text>
+  <text class="tiny" x="348" y="1087">Root: Timeline</text>
+  <text class="tiny" x="348" y="1105">Event, EvidenceTrail</text>
+  <rect class="note" x="550" y="1038" width="270" height="85"/>
+  <text class="small" x="570" y="1062">Provider events are normalized</text>
+  <text class="small" x="570" y="1082">before entering the domain.</text>
+  <text class="small" x="570" y="1102">Raw SDK/CLI shapes stay out.</text>
+
+  <rect class="boundary" x="900" y="995" width="805" height="155"/>
+  <text class="label" x="925" y="1020">Feedback Loop</text>
+  <rect class="boxRose" x="925" y="1042" width="180" height="72"/>
+  <text class="label" x="943" y="1067">Quality</text>
+  <text class="tiny" x="943" y="1087">Root: Assessment</text>
+  <text class="tiny" x="943" y="1105">Signal, Finding</text>
+  <rect class="boxRose" x="1135" y="1042" width="185" height="72"/>
+  <text class="label" x="1153" y="1067">Improvement</text>
+  <text class="tiny" x="1153" y="1087">Root: Proposal</text>
+  <text class="tiny" x="1153" y="1105">Application, Rollback</text>
+  <rect class="note" x="1350" y="1038" width="320" height="85"/>
+  <text class="small" x="1370" y="1062">Proposal is the aggregate root</text>
+  <text class="small" x="1370" y="1082">because review, auto-apply,</text>
+  <text class="small" x="1370" y="1102">reject happen before application.</text>
+
+  <!-- Domain service / policy callouts -->
+  <rect class="panelViolet" x="70" y="1225" width="800" height="70"/>
+  <text class="label" x="100" y="1252">Policy Contracts</text>
+  <text class="small" x="100" y="1274">PlanScope, AgentCoverage, ContextSufficiency, HandoffEvidenceGate, Sandbox, Confidence, QualityGate, AutoApply...</text>
+  <rect class="panelViolet" x="930" y="1225" width="800" height="70"/>
+  <text class="label" x="960" y="1252">Domain Service Contracts</text>
+  <text class="small" x="960" y="1274">ReadinessAssessment, CollaborationPlanning, GateAssessment, QualityEvaluation, ImprovementPlanning...</text>
+
+  <!-- Collaboration arrows between aggregate roots -->
+  <path class="softArrow" d="M300 906 L320 906"/>
+  <path class="softArrow" d="M500 906 C535 906, 545 906, 580 906"/>
+  <path class="softArrow" d="M750 906 L775 906"/>
+  <path class="softArrow" d="M935 906 L960 906"/>
+  <path class="softArrow" d="M1115 906 C1155 906, 1160 906, 1195 906"/>
+  <path class="softArrow" d="M1350 906 L1375 906"/>
+  <path class="softArrow" d="M1530 906 L1555 906"/>
+  <path class="softArrow" d="M1617 942 C1617 1015, 270 990, 210 1042"/>
+  <path class="softArrow" d="M300 1078 L330 1078"/>
+  <path class="softArrow" d="M520 1078 C720 1078, 780 1078, 925 1078"/>
+  <path class="softArrow" d="M1105 1078 L1135 1078"/>
+
+  <!-- Factory to aggregate root dashed arrows -->
+  <path class="dashArrow" d="M180 639 C185 720, 205 785, 210 870"/>
+  <path class="dashArrow" d="M300 639 C320 720, 375 785, 410 870"/>
+  <path class="dashArrow" d="M525 639 C545 725, 625 790, 665 870"/>
+  <path class="dashArrow" d="M742 639 C755 725, 825 790, 855 870"/>
+  <path class="dashArrow" d="M980 639 C990 725, 1025 790, 1038 870"/>
+  <path class="dashArrow" d="M1190 639 C1205 725, 1245 790, 1273 870"/>
+  <path class="dashArrow" d="M1385 639 C1400 725, 1430 790, 1453 870"/>
+  <path class="dashArrow" d="M195 701 C245 855, 1450 790, 1617 870"/>
+  <path class="dashArrow" d="M285 701 C290 860, 235 960, 210 1042"/>
+  <path class="dashArrow" d="M465 701 C455 845, 430 965, 425 1042"/>
+  <path class="dashArrow" d="M665 701 C710 895, 930 970, 1015 1042"/>
+  <path class="dashArrow" d="M860 701 C920 895, 1120 970, 1228 1042"/>
+
+  <!-- Legend -->
+  <rect class="note" x="1240" y="1180" width="490" height="34"/>
+  <text class="tiny" x="1260" y="1202">solid arrows: domain collaboration sequence / dashed arrows: factory-created aggregate roots</text>
+
+  <!-- Domain object relationship detail -->
+  <text class="section" x="70" y="1350">Domain Object Relationship Detail</text>
+  <text class="small" x="70" y="1375">Each card shows the internal aggregate boundary. Application code should enter through the root or listed domain services; internal entities and value objects stay behind the root.</text>
+
+  <!-- Row 1 -->
+  <g transform="translate(70 1405)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">1. Plan</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="222" y="73">Plan</text>
+    <rect class="box" x="18" y="82" width="140" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">none initially</text>
+    <rect class="box" x="362" y="82" width="140" height="55"/>
+    <text class="tiny" x="378" y="104">Value objects</text>
+    <text class="small" x="378" y="124">Goal, Authority</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: scope, authority, evidence</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Service: PlanAdmission</text>
+    <path class="softArrow" d="M185 68 L158 106"/>
+    <path class="softArrow" d="M335 68 L362 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <g transform="translate(640 1405)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">2. Agent Capability</text>
+    <rect class="boxAmber" x="165" y="48" width="190" height="40"/>
+    <text class="mono" x="184" y="73">CapabilityManifest</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Candidate, Gap</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Capability, Coverage</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: coverage, selection</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: CoverageAssessment</text>
+    <path class="softArrow" d="M165 68 L173 106"/>
+    <path class="softArrow" d="M355 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <g transform="translate(1210 1405)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">3. Runtime Context</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="223" y="73">Package</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Item, Finding</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Budget, Gap, LoadRequest</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: budget, sufficiency</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: ContextInspection</text>
+    <path class="softArrow" d="M185 68 L173 106"/>
+    <path class="softArrow" d="M335 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <!-- Row 2 -->
+  <g transform="translate(70 1620)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">4. Handoff</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="223" y="73">Package</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Decision, RemainingWork</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Goal, Evidence, ReloadPlan</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: evidence gate, reload</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: ContinuationAssessment</text>
+    <path class="softArrow" d="M185 68 L173 106"/>
+    <path class="softArrow" d="M335 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <g transform="translate(640 1620)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">5. Execution Configuration</text>
+    <rect class="boxAmber" x="180" y="48" width="160" height="40"/>
+    <text class="mono" x="206" y="73">Configuration</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Grant, Approval</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Boundary, Contract</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: sandbox, output, MCP</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: Compatibility</text>
+    <path class="softArrow" d="M180 68 L173 106"/>
+    <path class="softArrow" d="M340 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <g transform="translate(1210 1620)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">6. Execution Readiness</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="222" y="73">Clearance</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Obstacle, Interruption</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">RecoveryPath, Priority</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: readiness, recovery</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: ReadinessAssessment</text>
+    <path class="softArrow" d="M185 68 L173 106"/>
+    <path class="softArrow" d="M335 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <!-- Row 3 -->
+  <g transform="translate(70 1835)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">7. Agent Collaboration</text>
+    <rect class="boxAmber" x="180" y="48" width="160" height="40"/>
+    <text class="mono" x="205" y="73">Collaboration</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Participant, Step</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Need, Role, Link</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: need, topology</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: CollaborationPlanning</text>
+    <path class="softArrow" d="M180 68 L173 106"/>
+    <path class="softArrow" d="M340 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <g transform="translate(640 1835)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">8. Decision Gate</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="238" y="73">Gate</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Requirement, Revision</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Signal, Decision, Score</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: confidence, consensus</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: GateAssessment</text>
+    <path class="softArrow" d="M185 68 L173 106"/>
+    <path class="softArrow" d="M335 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <g transform="translate(1210 1835)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">9. Runtime Execution</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="246" y="73">Run</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Request, RetryPlan</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">State, Result, Failure</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: execution, retry</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: ResultValidation</text>
+    <path class="softArrow" d="M185 68 L173 106"/>
+    <path class="softArrow" d="M335 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <!-- Row 4 -->
+  <g transform="translate(70 2050)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">10. Observation</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="223" y="73">Timeline</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Event, EvidenceTrail</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Explanation, Redaction</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: projection, retention</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: EventProjection</text>
+    <path class="softArrow" d="M185 68 L173 106"/>
+    <path class="softArrow" d="M335 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <g transform="translate(640 2050)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">11. Quality</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="217" y="73">Assessment</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Finding, Regression</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Signal, Metric, Heatmap</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: gate, regression</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: QualityEvaluation</text>
+    <path class="softArrow" d="M185 68 L173 106"/>
+    <path class="softArrow" d="M335 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <g transform="translate(1210 2050)">
+    <rect class="panel" x="0" y="0" width="520" height="190"/>
+    <text class="label" x="18" y="28">12. Improvement</text>
+    <rect class="boxAmber" x="185" y="48" width="150" height="40"/>
+    <text class="mono" x="220" y="73">Proposal</text>
+    <rect class="box" x="18" y="82" width="155" height="55"/>
+    <text class="tiny" x="34" y="104">Entities</text>
+    <text class="small" x="34" y="124">Application, Rollback</text>
+    <rect class="box" x="347" y="82" width="155" height="55"/>
+    <text class="tiny" x="363" y="104">Value objects</text>
+    <text class="small" x="363" y="124">Target, Change, Effect</text>
+    <rect class="boxViolet" x="18" y="148" width="235" height="28"/>
+    <text class="tiny" x="34" y="167">Policies: auto-apply, risk</text>
+    <rect class="boxGreen" x="267" y="148" width="235" height="28"/>
+    <text class="tiny" x="283" y="167">Services: ImprovementPlanning</text>
+    <path class="softArrow" d="M185 68 L173 106"/>
+    <path class="softArrow" d="M335 68 L347 106"/>
+    <path class="softArrow" d="M260 88 L260 148"/>
+  </g>
+
+  <rect class="note" x="70" y="2250" width="1660" height="36"/>
+  <text class="tiny" x="90" y="2272">Object relationship cards: center = Aggregate Root, left = Entities, right = Value Objects, bottom-left = Policies, bottom-right = Domain Services. Arrows point inward to the root-owned boundary.</text>
+
+  <!-- Detailed dependency pattern -->
+  <text class="section" x="70" y="2335">Aggregate Internal Dependency Pattern</text>
+  <text class="small" x="70" y="2360">This is not an extra layer. It is the dependency rule inside each domain boundary.</text>
+
+  <rect class="panel" x="70" y="2385" width="1660" height="260"/>
+  <rect class="boxGreen" x="110" y="2425" width="210" height="54"/>
+  <text class="label" x="132" y="2448">Application Use Case</text>
+  <text class="tiny" x="132" y="2468">depends on contracts</text>
+
+  <rect class="boxAmber" x="380" y="2425" width="210" height="54"/>
+  <text class="label" x="402" y="2448">Factory Contract</text>
+  <text class="tiny" x="402" y="2468">creates root graph</text>
+
+  <rect class="boxAmber" x="650" y="2425" width="210" height="54"/>
+  <text class="label" x="672" y="2448">Aggregate Root</text>
+  <text class="tiny" x="672" y="2468">owns invariants/state</text>
+
+  <rect class="box" x="920" y="2398" width="210" height="54"/>
+  <text class="label" x="942" y="2421">Entities</text>
+  <text class="tiny" x="942" y="2441">identity + lifecycle</text>
+
+  <rect class="box" x="920" y="2474" width="210" height="54"/>
+  <text class="label" x="942" y="2497">Value Objects</text>
+  <text class="tiny" x="942" y="2517">immutable meaning</text>
+
+  <rect class="boxViolet" x="1190" y="2398" width="210" height="54"/>
+  <text class="label" x="1212" y="2421">Policies</text>
+  <text class="tiny" x="1212" y="2441">decide, do not mutate</text>
+
+  <rect class="boxGreen" x="1190" y="2474" width="210" height="54"/>
+  <text class="label" x="1212" y="2497">Domain Services</text>
+  <text class="tiny" x="1212" y="2517">coordinate roots/policies</text>
+
+  <rect class="boxRose" x="1460" y="2425" width="210" height="54"/>
+  <text class="label" x="1482" y="2448">Domain Events</text>
+  <text class="tiny" x="1482" y="2468">published after changes</text>
+
+  <path class="arrow" d="M320 2452 L380 2452"/>
+  <path class="arrow" d="M590 2452 L650 2452"/>
+  <path class="softArrow" d="M860 2442 C885 2425, 895 2425, 920 2425"/>
+  <path class="softArrow" d="M860 2462 C885 2501, 895 2501, 920 2501"/>
+  <path class="softArrow" d="M1130 2425 L1190 2425"/>
+  <path class="softArrow" d="M1130 2501 L1190 2501"/>
+  <path class="softArrow" d="M1400 2501 C1430 2501, 1430 2452, 1460 2452"/>
+  <path class="softArrow" d="M860 2452 C1015 2580, 1200 2580, 1295 2528"/>
+
+  <rect class="note" x="110" y="2570" width="1520" height="48"/>
+  <text class="tiny" x="130" y="2592">Allowed dependency direction: Use Case -> Factory Contract / Domain Service Contract -> Aggregate Root. Root owns Entities and Value Objects. Policies read evidence and return decisions.</text>
+  <text class="tiny" x="130" y="2612">Not allowed: Entity from another aggregate directly mutates this aggregate, Policy calls adapters, Domain imports SDK/CLI/framework, Factory absorbs business judgment.</text>
+
+  <!-- Full component matrix -->
+  <text class="section" x="70" y="2705">Full Component Dependency Catalog</text>
+  <text class="small" x="70" y="2730">Each row lists the root-owned boundary and the dependencies that composition should wire through factory contracts.</text>
+
+  <rect class="panel" x="70" y="2755" width="1660" height="790"/>
+  <rect class="boxBlue" x="90" y="2780" width="190" height="34"/>
+  <text class="label" x="108" y="2802">Domain</text>
+  <rect class="boxBlue" x="280" y="2780" width="185" height="34"/>
+  <text class="label" x="298" y="2802">Aggregate Root</text>
+  <rect class="boxBlue" x="465" y="2780" width="245" height="34"/>
+  <text class="label" x="483" y="2802">Entities</text>
+  <rect class="boxBlue" x="710" y="2780" width="310" height="34"/>
+  <text class="label" x="728" y="2802">Value Objects</text>
+  <rect class="boxBlue" x="1020" y="2780" width="355" height="34"/>
+  <text class="label" x="1038" y="2802">Policies</text>
+  <rect class="boxBlue" x="1375" y="2780" width="335" height="34"/>
+  <text class="label" x="1393" y="2802">Domain Services</text>
+
+  <g class="tiny">
+    <rect class="box" x="90" y="2820" width="1620" height="52"/>
+    <text x="108" y="2842">Plan</text>
+    <text x="298" y="2842">Plan</text>
+    <text x="483" y="2842">none initially</text>
+    <text x="728" y="2842">Goal, Authority, Constraint, Outcome, Evidence</text>
+    <text x="1038" y="2842">PlanScope, PlanAuthority, ExpectedOutcome, PlanEvidence</text>
+    <text x="1393" y="2842">PlanAdmission</text>
+
+    <rect class="box" x="90" y="2876" width="1620" height="52"/>
+    <text x="108" y="2898">Agent Capability</text>
+    <text x="298" y="2898">CapabilityManifest</text>
+    <text x="483" y="2898">Candidate, Gap</text>
+    <text x="728" y="2898">Capability, Requirement, Coverage</text>
+    <text x="1038" y="2898">AgentCoverage, AgentSelection, DynamicEligibility, Inheritance, Compatibility</text>
+    <text x="1393" y="2898">CoverageAssessment, CandidateSelection</text>
+
+    <rect class="box" x="90" y="2932" width="1620" height="52"/>
+    <text x="108" y="2954">Runtime Context</text>
+    <text x="298" y="2954">Package</text>
+    <text x="483" y="2954">Item, Finding</text>
+    <text x="728" y="2954">Budget, Gap, LoadRequest</text>
+    <text x="1038" y="2954">Budget, Sufficiency, Reuse, Risk, Reload</text>
+    <text x="1393" y="2954">ContextInspection, ContextRecovery</text>
+
+    <rect class="box" x="90" y="2988" width="1620" height="52"/>
+    <text x="108" y="3010">Handoff</text>
+    <text x="298" y="3010">Package</text>
+    <text x="483" y="3010">Decision, RemainingWork, RevisionRequest</text>
+    <text x="728" y="3010">Goal, Evidence, Gap, ReloadPlan</text>
+    <text x="1038" y="3010">EvidenceGate, Continuation, Reload, Revision</text>
+    <text x="1393" y="3010">ContinuationAssessment, HandoffRepair</text>
+
+    <rect class="box" x="90" y="3044" width="1620" height="52"/>
+    <text x="108" y="3066">Execution Configuration</text>
+    <text x="298" y="3066">Configuration</text>
+    <text x="483" y="3066">Grant, Approval</text>
+    <text x="728" y="3066">Boundary, Contract, Projection</text>
+    <text x="1038" y="3066">ToolCapability, McpApproval, Sandbox, OutputContract, Compatibility</text>
+    <text x="1393" y="3066">ConfigurationCompatibility, ProjectionPreparation</text>
+
+    <rect class="box" x="90" y="3100" width="1620" height="52"/>
+    <text x="108" y="3122">Execution Readiness</text>
+    <text x="298" y="3122">Clearance</text>
+    <text x="483" y="3122">Obstacle, Interruption</text>
+    <text x="728" y="3122">RecoveryPath, Priority</text>
+    <text x="1038" y="3122">Readiness, Priority, Interruption, Recovery</text>
+    <text x="1393" y="3122">ReadinessAssessment</text>
+
+    <rect class="box" x="90" y="3156" width="1620" height="52"/>
+    <text x="108" y="3178">Agent Collaboration</text>
+    <text x="298" y="3178">Collaboration</text>
+    <text x="483" y="3178">Participant, Step, Checkpoint</text>
+    <text x="728" y="3178">Need, Role, Link</text>
+    <text x="1038" y="3178">Need, RegisteredPriority, DynamicProposal, Topology, CompanionTurn</text>
+    <text x="1393" y="3178">CollaborationPlanning, CompanionTurnPreparation</text>
+
+    <rect class="box" x="90" y="3212" width="1620" height="52"/>
+    <text x="108" y="3234">Decision Gate</text>
+    <text x="298" y="3234">Gate</text>
+    <text x="483" y="3234">Requirement, Revision</text>
+    <text x="728" y="3234">Signal, Decision, Score</text>
+    <text x="1038" y="3234">Confidence, Consensus, Approval, Review, Negotiation</text>
+    <text x="1393" y="3234">GateAssessment, ConsensusAssessment</text>
+
+    <rect class="box" x="90" y="3268" width="1620" height="52"/>
+    <text x="108" y="3290">Runtime Execution</text>
+    <text x="298" y="3290">Run</text>
+    <text x="483" y="3290">Request, RetryPlan</text>
+    <text x="728" y="3290">State, Result, Failure</text>
+    <text x="1038" y="3290">RuntimeExecution, OutputValidation, RuntimeFailure, Retry</text>
+    <text x="1393" y="3290">ResultValidation, FailureInterpretation</text>
+
+    <rect class="box" x="90" y="3324" width="1620" height="52"/>
+    <text x="108" y="3346">Observation</text>
+    <text x="298" y="3346">Timeline</text>
+    <text x="483" y="3346">Event, EvidenceTrail</text>
+    <text x="728" y="3346">Explanation, Redaction</text>
+    <text x="1038" y="3346">Projection, Retention, SensitiveObservation, Explanation</text>
+    <text x="1393" y="3346">EventProjection, ExplanationPreparation, RedactionReview</text>
+
+    <rect class="box" x="90" y="3380" width="1620" height="52"/>
+    <text x="108" y="3402">Quality</text>
+    <text x="298" y="3402">Assessment</text>
+    <text x="483" y="3402">Finding, Regression</text>
+    <text x="728" y="3402">Signal, Metric, Heatmap</text>
+    <text x="1038" y="3402">Signal, HarnessMetric, QualityGate, Regression, Heatmap</text>
+    <text x="1393" y="3402">QualityEvaluation, HeatmapComputation, RegressionDetection</text>
+
+    <rect class="box" x="90" y="3436" width="1620" height="52"/>
+    <text x="108" y="3458">Improvement</text>
+    <text x="298" y="3458">Proposal</text>
+    <text x="483" y="3458">Application, Rollback</text>
+    <text x="728" y="3458">Target, Change, Effect</text>
+    <text x="1038" y="3458">Proposal, AutoApply, Risk, Rollback, Effect</text>
+    <text x="1393" y="3458">ImprovementPlanning, ApplyDecision, EffectAssessment</text>
+  </g>
+
+  <!-- Component dependency rules -->
+  <text class="section" x="70" y="3595">Component Dependency Rules</text>
+  <text class="small" x="70" y="3620">How each DDD component may depend on the others inside agent-runtime without adding extra layers.</text>
+
+  <rect class="panel" x="70" y="3645" width="1660" height="405"/>
+  <rect class="boxBlue" x="90" y="3670" width="220" height="34"/>
+  <text class="label" x="108" y="3692">Component</text>
+  <rect class="boxBlue" x="310" y="3670" width="430" height="34"/>
+  <text class="label" x="328" y="3692">May Depend On</text>
+  <rect class="boxBlue" x="740" y="3670" width="430" height="34"/>
+  <text class="label" x="758" y="3692">Must Not Depend On</text>
+  <rect class="boxBlue" x="1170" y="3670" width="540" height="34"/>
+  <text class="label" x="1188" y="3692">Created Or Wired By</text>
+
+  <g class="tiny">
+    <rect class="box" x="90" y="3712" width="1620" height="40"/>
+    <text x="108" y="3736">Aggregate Root</text>
+    <text x="328" y="3736">local Entities, Value Objects, passed Policies, Domain Events</text>
+    <text x="758" y="3736">adapters, SDKs, concrete repositories, other aggregate internals</text>
+    <text x="1188" y="3736">named constructor or composition-selected Factory Contract</text>
+
+    <rect class="box" x="90" y="3756" width="1620" height="40"/>
+    <text x="108" y="3780">Entity</text>
+    <text x="328" y="3780">own Value Objects and Aggregate Root protected operations</text>
+    <text x="758" y="3780">outbound ports, factories, application use cases, other aggregate roots</text>
+    <text x="1188" y="3780">Aggregate Root only</text>
+
+    <rect class="box" x="90" y="3800" width="1620" height="40"/>
+    <text x="108" y="3824">Value Object</text>
+    <text x="328" y="3824">primitive values and other local immutable Value Objects</text>
+    <text x="758" y="3824">mutable state, adapters, policies with side effects</text>
+    <text x="1188" y="3824">Aggregate Root, Entity, Policy, or Domain Service as immutable input/output</text>
+
+    <rect class="box" x="90" y="3844" width="1620" height="40"/>
+    <text x="108" y="3868">Policy</text>
+    <text x="328" y="3868">Value Objects, evidence snapshots, immutable read contracts</text>
+    <text x="758" y="3868">state mutation, external calls, concrete adapters, factory selection</text>
+    <text x="1188" y="3868">composition provider, then injected through Factory Contract or Domain Service</text>
+
+    <rect class="box" x="90" y="3888" width="1620" height="40"/>
+    <text x="108" y="3912">Domain Service</text>
+    <text x="328" y="3912">Aggregate Roots, Policies, Value Objects, Domain Events</text>
+    <text x="758" y="3912">SDK clients, CLI runners, framework modules, persistence implementations</text>
+    <text x="1188" y="3912">composition-selected implementation behind an application-facing contract</text>
+
+    <rect class="box" x="90" y="3932" width="1620" height="40"/>
+    <text x="108" y="3956">Domain Event</text>
+    <text x="328" y="3956">immutable identifiers, timestamps, outcome Value Objects</text>
+    <text x="758" y="3956">behavior requiring ports, mutation, adapter payload formats</text>
+    <text x="1188" y="3956">Aggregate Root after a valid state transition</text>
+
+    <rect class="box" x="90" y="3976" width="1620" height="40"/>
+    <text x="108" y="4000">Factory Contract</text>
+    <text x="328" y="4000">policy contracts, domain service contracts, aggregate constructors</text>
+    <text x="758" y="4000">business judgment that belongs to Policy or Aggregate Root</text>
+    <text x="1188" y="4000">composition root chooses the concrete factory and its collaborators</text>
+  </g>
+
+  <rect class="note" x="70" y="4080" width="1660" height="66"/>
+  <text class="tiny" x="90" y="4102">Dependency setup: factories are injected into application use cases; factories create aggregate roots with policies/domain services selected by composition. Policies read evidence and return decisions.</text>
+  <text class="tiny" x="90" y="4122">Aggregate roots own entities and value objects. Domain services coordinate aggregate roots and policies. Adapters stay behind outbound ports and never enter the domain boundary.</text>
+  <text class="tiny" x="90" y="4142">Cross-domain collaboration should pass through aggregate snapshots, domain events, or application contracts; no domain imports another domain's internal entity directly.</text>
+</svg>

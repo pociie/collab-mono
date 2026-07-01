@@ -1,4 +1,4 @@
-import type { ExecutionPolicy } from '../../../domain/index.js';
+import type { ExecutionPolicy } from '../../../domain/workflow-declaration/index.js';
 
 export type AdjustWorkflowPolicyOutcome = { declarationId: string };
 

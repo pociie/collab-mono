@@ -1,4 +1,4 @@
-import type { ImprovementProposal } from '../../../domain/index.js';
+import type { ImprovementProposal } from '../../../domain/quality/index.js';
 
 export type ImprovementProposalOutcome = { proposals: ImprovementProposal[] };
 

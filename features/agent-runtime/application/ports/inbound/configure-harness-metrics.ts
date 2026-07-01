@@ -1,4 +1,4 @@
-import type { HarnessMetricId } from '../../../domain/index.js';
+import type { HarnessMetricId } from '../../../domain/preset/index.js';
 
 export type HarnessMetricConfigOutcome = { updatedCount: number };
 

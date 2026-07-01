@@ -1,6 +1,7 @@
 import { run } from '@openai/agents';
 import type { Agent } from '@openai/agents';
-import type { ExecutionPolicy, WorkflowDeclaration } from '../../../../domain/index.js';
+import type { ExecutionPolicy } from '../../../../domain/workflow-declaration/execution-policy.js';
+import type { WorkflowDeclaration } from '../../../../domain/workflow-declaration/workflow-declaration.js';
 import type { AgentRuntimeContext, WorkflowStreamEvent, GuardedWorkflowResult } from './types.js';
 import { checkPolicy, incrementCoordination } from './execution-policy-guard.js';
 

@@ -1,4 +1,4 @@
-import type { AgentTier } from '../../../domain/index.js';
+import type { AgentTier } from '../../../domain/agent-definition/index.js';
 
 export type AgentDefinitionOutcome = { agentId: string };
 

@@ -9,21 +9,21 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
-    "./engine": {
-      "import": "./dist/engine.js",
-      "types": "./dist/engine.d.ts"
+    "./inbound": {
+      "import": "./dist/inbound.js",
+      "types": "./dist/inbound.d.ts"
     },
-    "./model-execution": {
-      "import": "./dist/model-execution.js",
-      "types": "./dist/model-execution.d.ts"
+    "./read-model": {
+      "import": "./dist/read-model.js",
+      "types": "./dist/read-model.d.ts"
     },
-    "./session-store": {
-      "import": "./dist/session-store.js",
-      "types": "./dist/session-store.d.ts"
+    "./runtime-orchestration": {
+      "import": "./dist/runtime-orchestration.js",
+      "types": "./dist/runtime-orchestration.d.ts"
     },
-    "./ui": {
-      "import": "./dist/ui.js",
-      "types": "./dist/ui.d.ts"
+    "./composition": {
+      "import": "./dist/composition/index.js",
+      "types": "./dist/composition/index.d.ts"
     }
   },
   "dependencies": {
@@ -37,7 +37,6 @@
     "dev": "tsc -p tsconfig.json --watch",
     "test": "vitest run --exclude 'dist/**'",
     "lint": "eslint .",
-    "fitness": "node fitness/agent-fitness.mjs",
     "format:check": "prettier --check ."
   },
   "optionalDependencies": {

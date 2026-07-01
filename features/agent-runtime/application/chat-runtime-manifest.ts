@@ -1,17 +1,61 @@
 import type { AgentRuntimeUserProfile } from './runtime-agent-profile.js';
 import type { WorkflowAIToolPolicy } from './ports/outbound/workflow-ai-client.js';
 import type { LoadedContextItem } from './ports/inbound/inspect-context.js';
+import type {
+  ContextAssemblyManifestProjection,
+  HandoffContextPackage,
+} from './chat-runtime-assembly.js';
 import {
   loadedContextItemsFromRuntimeContext,
   type ChatRuntimeContextRef,
-} from './chat-runtime-context.js';
+} from '../domain/context-package/index.js';
+import {
+  RuntimeAgentProfileSummary,
+  RuntimeAgentManifestAssets,
+  RuntimeHandoffManifestMaterial,
+} from '../domain/runtime-session/index.js';
 
 export type ChatRuntimeManifestAgent = {
   readonly id: string;
   readonly name?: string;
+  readonly tier?: 'team' | 'personal';
   readonly instructions?: string;
   readonly skills?: readonly string[];
   readonly mcps?: readonly string[];
+  readonly assistantHooks?: readonly string[];
+  readonly skillRefs?: readonly {
+    readonly name: string;
+    readonly packageRef?: string;
+    readonly descriptorPath?: string;
+    readonly path?: string;
+    readonly description?: string;
+    readonly loadMode?: string;
+  }[];
+  readonly mcpRefs?: readonly {
+    readonly name: string;
+    readonly transport?: string;
+    readonly command?: string;
+    readonly description?: string;
+    readonly capabilitySnapshot?: {
+      readonly tools: readonly string[];
+      readonly resources: readonly string[];
+      readonly prompts: readonly string[];
+      readonly requiresConsent?: boolean;
+      readonly descriptorHash?: string;
+      readonly approvedDescriptorHash?: string;
+      readonly source?: string;
+      readonly approvedSource?: string;
+      readonly version?: string;
+      readonly approvedVersion?: string;
+    };
+  }[];
+  readonly assistantHookRefs?: readonly {
+    readonly name: string;
+    readonly path?: string;
+    readonly description?: string;
+    readonly trigger?: string;
+    readonly loadMode?: string;
+  }[];
   readonly initScript?: string;
 };
 
@@ -42,8 +86,9 @@ export type ChatRuntimeManifestSnapshot = {
   readonly workspacePath?: string;
   readonly instructions?: string;
   readonly toolPolicy?: string;
-  readonly skills: readonly { readonly name: string; readonly source: string; readonly path?: string; readonly description?: string }[];
-  readonly mcps: readonly { readonly name: string; readonly transport?: string; readonly command?: string; readonly description?: string }[];
+  readonly skills: readonly { readonly name: string; readonly source: string; readonly path?: string; readonly packageRef?: string; readonly descriptorPath?: string; readonly description?: string; readonly loadMode?: string }[];
+  readonly mcps: readonly { readonly name: string; readonly transport?: string; readonly command?: string; readonly description?: string; readonly capabilitySnapshot?: NonNullable<ChatRuntimeManifestAgent['mcpRefs']>[number]['capabilitySnapshot'] }[];
+  readonly assistantHooks: readonly { readonly name: string; readonly source: string; readonly path?: string; readonly description?: string; readonly trigger?: string; readonly loadMode?: string }[];
   readonly initScripts: readonly string[];
   readonly loadedContext?: readonly LoadedContextItem[];
   readonly handoff?: {
@@ -65,6 +110,8 @@ export type ChatRuntimeManifestSnapshot = {
     readonly overrideCount: number;
     readonly authenticatedModelCount: number;
   };
+  readonly assembly?: ContextAssemblyManifestProjection;
+  readonly handoffPackage?: HandoffContextPackage;
 };
 
 export function createChatRuntimeManifestSnapshot(input: {
@@ -79,9 +126,13 @@ export function createChatRuntimeManifestSnapshot(input: {
   readonly contextRefs?: readonly ChatRuntimeContextRef[];
   readonly handoffFlow?: ChatRuntimeManifestHandoff;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
+  readonly assembly?: ContextAssemblyManifestProjection;
+  readonly handoffPackage?: HandoffContextPackage;
 }): ChatRuntimeManifestSnapshot {
   const agent = input.agent;
   const profile = input.agentRuntimeProfile;
+  const manifestAssets = RuntimeAgentManifestAssets.fromAgent(agent);
+  const profileSummary = RuntimeAgentProfileSummary.from(profile);
   return {
     id: input.id,
     runId: input.runId,
@@ -90,32 +141,18 @@ export function createChatRuntimeManifestSnapshot(input: {
     workspacePath: input.workspacePath,
     instructions: input.instructions,
     toolPolicy: JSON.stringify(input.toolPolicy),
-    skills: (agent?.skills ?? []).map(name => ({ name, source: 'team-settings' })),
-    mcps: (agent?.mcps ?? []).map(name => ({ name, transport: 'stdio' })),
-    initScripts: agent?.initScript ? ['team-settings:initScript'] : [],
+    skills: manifestAssets.skillManifestEntries(),
+    mcps: manifestAssets.mcpManifestEntries(),
+    assistantHooks: manifestAssets.assistantHookManifestEntries(),
+    initScripts: manifestAssets.initScripts(),
     loadedContext: loadedContextItemsFromRuntimeContext({
       workspacePath: input.workspacePath,
       agent,
       contextRefs: input.contextRefs,
     }),
-    handoff: input.handoffFlow ? {
-      flowId: input.handoffFlow.id,
-      fromAgentId: input.handoffFlow.fromAgentId,
-      toAgentId: input.handoffFlow.toAgentId,
-      trigger: input.handoffFlow.spec?.trigger,
-      context: input.handoffFlow.spec?.context,
-      policy: {
-        maxSessionWait: input.handoffFlow.policy?.maxSessionWait,
-        maxCoordination: input.handoffFlow.policy?.maxCoordination,
-      },
-      confidencePolicy: input.handoffFlow.confidencePolicy,
-    } : undefined,
-    agentProfile: profile ? {
-      activeTeamId: profile.activeTeamId,
-      activeProjectId: profile.activeProjectId,
-      assignedWorkAreaIds: profile.assignedWorkAreaIds,
-      overrideCount: profile.overrides.length,
-      authenticatedModelCount: profile.modelConnections.filter(entry => entry.authenticated).length,
-    } : undefined,
+    handoff: RuntimeHandoffManifestMaterial.fromHandoff(input.handoffFlow).entry(),
+    agentProfile: profileSummary.manifestEntry(),
+    assembly: input.assembly,
+    handoffPackage: input.handoffPackage,
   };
 }
