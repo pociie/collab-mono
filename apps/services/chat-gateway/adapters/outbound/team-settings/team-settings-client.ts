@@ -1,15 +1,19 @@
 import type {
-  CollabAgentEntryDto,
-  LocalWorkflowDeclarationDto,
-  ModelAuthEntryDto,
-  ModelProviderDto,
+  ModelAuthEntry,
+  ModelProvider,
   TeamModelSettings,
-} from '../../../application/ports/outbound/chat-prompt-ports.js';
+} from '../../../domain/prompt-run/index.js';
+import type {
+  CollabAgentEntry,
+  LocalWorkflowDeclaration,
+} from '../../../domain/prompt-run/index.js';
+import type {
+  } from '../../../domain/prompt-run/index.js';
 
 // Mirrors @collab/team-contracts contracts to avoid a cross-app dependency
 // while keeping the chat-gateway application port as the local contract owner.
 
-const DEFAULT_MODEL_PROVIDERS: readonly ModelProviderDto[] = [
+const DEFAULT_MODEL_PROVIDERS: readonly ModelProvider[] = [
   {
     id: 'claude',
     kind: 'anthropic',
@@ -19,7 +23,7 @@ const DEFAULT_MODEL_PROVIDERS: readonly ModelProviderDto[] = [
   {
     id: 'codex',
     kind: 'openai',
-    models: ['codex-mini-latest', 'o3', 'o4-mini'],
+    models: ['gpt-5.5', 'codex-mini-latest', 'o3', 'o4-mini'],
   },
   {
     id: 'ollama',
@@ -30,7 +34,7 @@ const DEFAULT_MODEL_PROVIDERS: readonly ModelProviderDto[] = [
   },
 ];
 
-function defaultModelProviders(): ModelProviderDto[] {
+function defaultModelProviders(): ModelProvider[] {
   return DEFAULT_MODEL_PROVIDERS.map(provider => ({
     ...provider,
     models: [...provider.models],
@@ -69,11 +73,12 @@ export async function fetchTeamModelSettings(teamId: string, userId: string): Pr
 
   const agentSettings = await agentSettingsRes.json() as {
     defaultModel?: string;
-    modelProviders?: ModelProviderDto[];
-    entries?: CollabAgentEntryDto[];
-    declarations?: LocalWorkflowDeclarationDto[];
+    modelProviders?: ModelProvider[];
+    entries?: CollabAgentEntry[];
+    declarations?: LocalWorkflowDeclaration[];
+    contextEvidence?: TeamModelSettings['contextEvidence'];
   };
-  const personalSettings = await personalSettingsRes.json() as { modelAuth?: ModelAuthEntryDto[] };
+  const personalSettings = await personalSettingsRes.json() as { modelAuth?: ModelAuthEntry[] };
   const modelProviders = agentSettings.modelProviders ?? [];
 
   return {
@@ -82,5 +87,6 @@ export async function fetchTeamModelSettings(teamId: string, userId: string): Pr
     modelAuth: personalSettings.modelAuth ?? [],
     entries: agentSettings.entries ?? [],
     declarations: agentSettings.declarations ?? [],
+    contextEvidence: agentSettings.contextEvidence,
   };
 }

@@ -1,18 +1,21 @@
-import type { CoordinationApprovalDecision } from '@collab/feature-conversation';
-import type { ApprovalRequestDto, PendingWorkspaceApproval } from '../../../../application/services/types.js';
+import type { CoordinationApprovalDecision } from '../../../../application/ports/inbound/chat-conversation-use-case-ports.js';
+import type {
+  PendingWorkspaceEditApproval,
+  WorkspaceEditApprovalRequest,
+} from '../../../../domain/prompt-run/index.js';
 
 export class WorkspaceApprovalAcceptedEvent {
   constructor(readonly payload: {
-    approval: ApprovalRequestDto;
-    pending: PendingWorkspaceApproval;
+    approval: WorkspaceEditApprovalRequest;
+    pending: PendingWorkspaceEditApproval;
     decision: Extract<CoordinationApprovalDecision, { kind: 'coordination_resolved' }>;
   }) {}
 }
 
 export class WorkspaceApprovalRejectedEvent {
   constructor(readonly payload: {
-    approval: ApprovalRequestDto;
-    pending: PendingWorkspaceApproval;
+    approval: WorkspaceEditApprovalRequest;
+    pending: PendingWorkspaceEditApproval;
     decision: Extract<CoordinationApprovalDecision, { kind: 'coordination_rejected' }>;
   }) {}
 }

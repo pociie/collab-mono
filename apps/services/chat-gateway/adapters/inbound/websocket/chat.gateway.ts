@@ -1,6 +1,5 @@
 import 'reflect-metadata';
 import { Inject } from '@nestjs/common';
-import { CommandBus } from '@nestjs/cqrs';
 import {
   WebSocketGateway, WebSocketServer,
   SubscribeMessage, MessageBody, ConnectedSocket,
@@ -10,7 +9,14 @@ import type { Server, Socket } from 'socket.io';
 import type {
   OpenChatSession, PublishMessage, ReceiveInstruction,
   HaltExecution, ConfirmExecutionPlan, SubmitAdjustment, CloseDiscussion,
-} from '@collab/feature-conversation';
+  OpenChatSessionInput, OpenedChatSession,
+  MessagePublication, PublishedMessage,
+  InstructionReception, InstructionOutcome,
+  ExecutionHaltRequest, ExecutionHaltSettlement,
+  ExecutionPlanConfirmation, ConfirmedExecutionPlan,
+  AdjustmentSubmission,
+  DiscussionClosure, ClosedDiscussion,
+} from '../../../application/ports/inbound/chat-conversation-use-case-ports.js';
 import {
   CLOSE_DISCUSSION,
   CONFIRM_PLAN,
@@ -19,28 +25,56 @@ import {
   PUBLISH_MESSAGE,
   RECEIVE_INSTRUCTION,
   SUBMIT_ADJUSTMENT,
-} from '../../../composition/chat-gateway.tokens.js';
+} from '../../../application/ports/inbound/chat-conversation-use-case-ports.js';
 import {
-  sessionPersistenceFor,
-} from '../../../application/services/session/session-persistence.js';
-import type {
-  PendingWorkspaceApproval,
-} from '../../../application/services/types.js';
-import { ApprovalRegistryService } from '../../../application/use-cases/approvals/approval-registry.service.js';
-import { WorkspaceApprovalWorkflowService } from '../../../application/use-cases/approvals/workspace-approval-workflow.service.js';
+  RESOLVE_WORKSPACE_APPROVAL,
+  type ResolveWorkspaceApproval,
+  type WorkspaceApprovalResolutionRequest,
+} from '../../../application/ports/inbound/workspace-approval-use-case-ports.js';
 import {
-  ChatPromptWorkflowService,
-  type ChatPromptDryRunDto,
-  type ChatPromptDryRunResult,
-  type SendChatPromptDto,
-} from '../../../application/use-cases/chat-prompt/chat-prompt-workflow.service.js';
-import { ChatSocketEmitterService } from '../../outbound/socket/chat-socket-emitter.service.js';
-import { RunRegistryService } from '../../../application/use-cases/chat-prompt/run-registry.service.js';
+  RESOLVE_COORDINATION,
+  RESOLVE_NEGOTIATION,
+  SUBMIT_COORDINATION_RESPONSE,
+  type CoordinationResolutionCommandRequest,
+  type CoordinationResponseSubmissionCommandRequest,
+  type NegotiationResolutionCommandRequest,
+  type ResolveCoordination,
+  type ResolveNegotiation,
+  type SubmitCoordinationResponse,
+} from '../../../application/ports/inbound/coordination-use-case-ports.js';
 import {
-  WorkflowModificationService,
-  type StepContextDto,
-} from '../../../application/use-cases/workflow-modification/workflow-modification.service.js';
-import { ResolveWorkspaceApprovalCommand } from '../cqrs/commands/resolve-workspace-approval.command.js';
+  CHAT_CLIENT_REGISTRY,
+  type ChatClientRegistry,
+} from '../../../application/ports/client/chat-client-registry.js';
+import {
+  CANCEL_PROMPT_RUN,
+  type CancelPromptRun,
+  type CancelPromptRunRequest,
+} from '../../../application/ports/inbound/prompt-run-cancellation-use-case-ports.js';
+import {
+  INSPECT_RUNTIME,
+  type InspectRuntime,
+} from '../../../application/ports/inbound/runtime-inspection-use-case-ports.js';
+import {
+  SETTLE_ROUTING_RECOMMENDATION,
+  type RoutingRecommendationSettlementRequest,
+  type SettleRoutingRecommendation,
+} from '../../../application/ports/inbound/routing-recommendation-use-case-ports.js';
+import {
+  SEARCH_SESSION_MEMORY,
+  type SearchSessionMemory,
+  type SessionMemorySearchQuery,
+} from '../../../application/ports/inbound/session-memory-use-case-ports.js';
+import {
+  PARSE_WORKFLOW_MODIFICATION,
+  type ParseWorkflowModification,
+  type WorkflowModificationParsingRequest,
+} from '../../../application/ports/inbound/workflow-modification-use-case-ports.js';
+import {
+  SUBMIT_PROMPT,
+  type SubmitPrompt,
+  type SubmitPromptRequest,
+} from '../../../application/ports/inbound/prompt-submission-use-case-ports.js';
 
 @WebSocketGateway({ namespace: '/chat', cors: { origin: '*' } })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -55,18 +89,21 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @Inject(CONFIRM_PLAN)          private readonly confirmPlan: ConfirmExecutionPlan,
     @Inject(SUBMIT_ADJUSTMENT)     private readonly submitAdjustment: SubmitAdjustment,
     @Inject(CLOSE_DISCUSSION)      private readonly closeDiscussion: CloseDiscussion,
-    private readonly commandBus: CommandBus,
-    private readonly approvals: ApprovalRegistryService,
-    private readonly sockets: ChatSocketEmitterService,
-    private readonly workspaceApprovals: WorkspaceApprovalWorkflowService,
-    private readonly runs: RunRegistryService,
-    private readonly chatPrompts: ChatPromptWorkflowService,
-    private readonly workflowModifications: WorkflowModificationService,
+    @Inject(RESOLVE_NEGOTIATION) private readonly negotiationResolution: ResolveNegotiation,
+    @Inject(RESOLVE_COORDINATION) private readonly coordinationResolution: ResolveCoordination,
+    @Inject(SUBMIT_COORDINATION_RESPONSE) private readonly coordinationResponse: SubmitCoordinationResponse,
+    @Inject(CHAT_CLIENT_REGISTRY) private readonly sockets: ChatClientRegistry,
+    @Inject(RESOLVE_WORKSPACE_APPROVAL) private readonly workspaceApprovals: ResolveWorkspaceApproval,
+    @Inject(INSPECT_RUNTIME) private readonly runtimeInspection: InspectRuntime,
+    @Inject(CANCEL_PROMPT_RUN) private readonly runCancellation: CancelPromptRun,
+    @Inject(SETTLE_ROUTING_RECOMMENDATION) private readonly routingRecommendations: SettleRoutingRecommendation,
+    @Inject(SEARCH_SESSION_MEMORY) private readonly sessionSearch: SearchSessionMemory,
+    @Inject(SUBMIT_PROMPT) private readonly promptSubmission: SubmitPrompt,
+    @Inject(PARSE_WORKFLOW_MODIFICATION) private readonly workflowModifications: ParseWorkflowModification,
   ) {}
 
   handleConnection(client: Socket) {
     this.sockets.register(client);
-    client.emit('connected', { socketId: client.id });
   }
 
   handleDisconnect(client: Socket) {
@@ -74,50 +111,71 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('open_session')
-  handleOpenSession(@MessageBody() dto: Parameters<OpenChatSession['conduct']>[0]) {
-    return this.openSession.conduct(dto);
+  handleOpenSession(
+    @MessageBody() request: OpenChatSessionInput,
+  ): OpenedChatSession {
+    return this.openSession.conduct(request);
   }
 
   @SubscribeMessage('publish_message')
-  handlePublishMessage(@MessageBody() dto: Parameters<PublishMessage['conduct']>[0]) {
-    return this.publishMessage.conduct(dto);
+  handlePublishMessage(
+    @MessageBody() request: MessagePublication,
+  ): PublishedMessage {
+    return this.publishMessage.conduct(request);
   }
 
   @SubscribeMessage('receive_instruction')
   handleReceiveInstruction(
     @ConnectedSocket() _client: Socket,
-    @MessageBody() dto: Parameters<ReceiveInstruction['conduct']>[0],
-  ) {
-    return this.receiveInstruction.conduct(dto);
+    @MessageBody() request: InstructionReception,
+  ): InstructionOutcome {
+    return this.receiveInstruction.conduct(request);
   }
 
   @SubscribeMessage('halt_execution')
-  handleHaltExecution(@MessageBody() dto: Parameters<HaltExecution['conduct']>[0]) {
-    return this.haltExecution.conduct(dto);
+  handleHaltExecution(
+    @MessageBody() request: ExecutionHaltRequest,
+  ): ExecutionHaltSettlement {
+    return this.haltExecution.conduct(request);
   }
 
   @SubscribeMessage('confirm_plan')
-  handleConfirmPlan(@MessageBody() dto: Parameters<ConfirmExecutionPlan['conduct']>[0]) {
-    return this.confirmPlan.conduct(dto);
+  handleConfirmPlan(
+    @MessageBody() request: ExecutionPlanConfirmation,
+  ): ConfirmedExecutionPlan {
+    return this.confirmPlan.conduct(request);
   }
 
   @SubscribeMessage('submit_adjustment')
-  handleSubmitAdjustment(@MessageBody() dto: Parameters<SubmitAdjustment['conduct']>[0]) {
-    this.submitAdjustment.conduct(dto);
+  handleSubmitAdjustment(@MessageBody() request: AdjustmentSubmission) {
+    this.submitAdjustment.conduct(request);
     return { ok: true };
   }
 
   @SubscribeMessage('close_discussion')
-  handleCloseDiscussion(@MessageBody() dto: Parameters<CloseDiscussion['conduct']>[0]) {
-    return this.closeDiscussion.conduct(dto);
+  handleCloseDiscussion(
+    @MessageBody() request: DiscussionClosure,
+  ): ClosedDiscussion {
+    return this.closeDiscussion.conduct(request);
   }
 
   // 재연결/새로고침 시 클라이언트가 현재 run registry를 복원할 수 있도록 스냅샷 제공.
   @SubscribeMessage('request_run_status')
   handleRequestRunStatus(@ConnectedSocket() client: Socket): void {
-    client.emit('run_status_snapshot', {
-      snapshot: this.runs.statusSnapshot(this.approvals.pendingApprovals()),
-    });
+    this.runtimeInspection.publishStatus(client);
+  }
+
+  @SubscribeMessage('settle_routing_recommendation')
+  handleRoutingRecommendationDecision(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() request: RoutingRecommendationSettlementRequest,
+  ): void {
+    this.routingRecommendations.settle(client, request);
+  }
+
+  @SubscribeMessage('inspect_runtime')
+  handleInspectRuntime(@ConnectedSocket() client: Socket): void {
+    this.runtimeInspection.publishInspection(client);
   }
 
   // @session 멘션 검색 — 로컬 세션 저장소(FTS)를 query로 검색해 hit를 돌려준다.
@@ -125,159 +183,64 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('search_session')
   async handleSearchSession(
     @ConnectedSocket() client: Socket,
-    @MessageBody() dto: { queryId: string; query: string; workspacePath?: string },
+    @MessageBody() request: SessionMemorySearchQuery,
   ): Promise<void> {
-    const query = dto.query?.trim();
-    const persist = sessionPersistenceFor({ workspacePath: dto.workspacePath });
-    if (!query || !persist) {
-      client.emit('session_search_results', { queryId: dto.queryId, hits: [] });
-      return;
-    }
-    const hits = await persist.store
-      .search({ sessionId: persist.sessionId, query, kinds: ['message', 'run_output'], limit: 8 })
-      .catch(() => []);
-    client.emit('session_search_results', { queryId: dto.queryId, hits });
-  }
-
-  private async applyApprovedWorkspaceEdit(
-    client: Socket,
-    pending: PendingWorkspaceApproval,
-  ): Promise<void> {
-    await this.workspaceApprovals.accept(client, pending, {
-      getSubAgentRun: id => this.runs.getSubAgentRun(id),
-      getOrchestratorRun: id => this.runs.getOrchestratorRun(id),
-      isCancelled: (...runs) => this.runs.isCancelled(...runs),
-      updateSubAgentRun: (runClient, run, patch) => this.runs.updateSubAgentRun(runClient, run, patch),
-      updateOrchestratorRun: (runClient, run, patch) => this.runs.updateOrchestratorRun(runClient, run, patch),
-      emitRunTrace: (runClient, event) => this.runs.emitRunTrace(runClient, event),
-      maybeEmitConsensusTrace: (runClient, run) => this.runs.maybeEmitConsensusTrace(runClient, run),
-    });
+    await this.sessionSearch.publishResults(client, request);
   }
 
   @SubscribeMessage('resolve_approval')
   async handleResolveApproval(
     @ConnectedSocket() client: Socket,
-    @MessageBody() dto: { approvalId: string; approved: boolean },
+    @MessageBody() request: WorkspaceApprovalResolutionRequest,
   ): Promise<void> {
-    const resolution = await this.commandBus.execute(
-      new ResolveWorkspaceApprovalCommand({
-        approvalId: dto.approvalId,
-        approved: dto.approved,
-        resolvedAt: Date.now(),
-      }),
-    );
-    if (resolution.outcome === 'missing') return;
+    await this.workspaceApprovals.resolve(client, request);
+  }
 
-    if (!dto.approved) {
-      const rejected = resolution.approval;
-      const pending = resolution.pending;
-      this.workspaceApprovals.reject(client, rejected, pending, {
-        getSubAgentRun: id => this.runs.getSubAgentRun(id),
-        getOrchestratorRun: id => this.runs.getOrchestratorRun(id),
-        isCancelled: (...runs) => this.runs.isCancelled(...runs),
-        updateSubAgentRun: (runClient, run, patch) => this.runs.updateSubAgentRun(runClient, run, patch),
-        updateOrchestratorRun: (runClient, run, patch) => this.runs.updateOrchestratorRun(runClient, run, patch),
-        emitRunTrace: (runClient, event) => this.runs.emitRunTrace(runClient, event),
-        maybeEmitConsensusTrace: (runClient, run) => this.runs.maybeEmitConsensusTrace(runClient, run),
-      });
-      return;
-    }
+  @SubscribeMessage('resolve_negotiation')
+  handleResolveNegotiation(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() request: NegotiationResolutionCommandRequest,
+  ): void {
+    this.negotiationResolution.resolveNegotiation(client, request);
+  }
 
-    await this.applyApprovedWorkspaceEdit(client, resolution.pending);
+  @SubscribeMessage('resolve_coordination')
+  handleResolveCoordination(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() request: CoordinationResolutionCommandRequest,
+  ): void {
+    this.coordinationResolution.resolveCoordination(client, request);
+  }
+
+  @SubscribeMessage('submit_coordination_response')
+  handleSubmitCoordinationResponse(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() request: CoordinationResponseSubmissionCommandRequest,
+  ): void {
+    this.coordinationResponse.submitResponse(client, request);
   }
 
   @SubscribeMessage('cancel_run')
   handleCancelRun(
     @ConnectedSocket() client: Socket,
-    @MessageBody() dto: { runId: string },
+    @MessageBody() request: CancelPromptRunRequest,
   ): void {
-    const orchestratorRun = this.runs.getOrchestratorRun(dto.runId);
-    const subAgentRun = this.runs.getSubAgentRun(dto.runId);
-    if (!orchestratorRun && !subAgentRun) return;
-
-    const now = Date.now();
-    let cancelledRequestRefId: string | undefined;
-    if (orchestratorRun) {
-      cancelledRequestRefId = orchestratorRun.requestRefId;
-      this.runs.markCancelled(orchestratorRun.id);
-      const next = this.runs.updateOrchestratorRun(client, orchestratorRun, {
-        status: 'cancelled',
-        completedAt: now,
-        finalAnswer: '사용자가 작업을 중단했습니다.',
-      });
-      for (const subId of next.subAgentRunIds) {
-        const sub = this.runs.getSubAgentRun(subId);
-        if (!sub || sub.status === 'completed' || sub.status === 'failed') continue;
-        this.runs.markCancelled(sub.id);
-        this.runs.updateSubAgentRun(client, sub, {
-          status: 'cancelled',
-          completedAt: now,
-          output: { kind: 'error', summary: '사용자가 작업을 중단했습니다.' },
-        });
-      }
-    }
-    if (subAgentRun) {
-      this.runs.markCancelled(subAgentRun.id);
-      this.runs.updateSubAgentRun(client, subAgentRun, {
-        status: 'cancelled',
-        completedAt: now,
-        output: { kind: 'error', summary: '사용자가 작업을 중단했습니다.' },
-      });
-      const parent = this.runs.getOrchestratorRun(subAgentRun.orchestratorRunId);
-      if (parent && parent.status !== 'completed' && parent.status !== 'failed') {
-        cancelledRequestRefId = parent.requestRefId;
-        this.runs.markCancelled(parent.id);
-        this.runs.updateOrchestratorRun(client, parent, {
-          status: 'cancelled',
-          completedAt: now,
-          finalAnswer: '사용자가 작업을 중단했습니다.',
-        });
-      }
-    }
-
-    for (const approval of this.approvals.cancelWorkspaceApprovalsForRun({ runId: dto.runId, resolvedAt: now })) {
-      client.emit('approval_updated', { approval });
-    }
-
-    if (cancelledRequestRefId) {
-      const requestRef = this.chatPrompts.requestRefById(cancelledRequestRefId);
-      const taskRef = this.chatPrompts.taskRefByRequestId(cancelledRequestRefId);
-      client.emit('chat_reply_error', {
-        message: '사용자가 작업을 중단했습니다.',
-        requestRef,
-        taskRef: taskRef ? { ...taskRef, status: 'failed' } : undefined,
-      });
-    }
+    this.runCancellation.cancel(client, request);
   }
 
   @SubscribeMessage('parse_workflow_modification')
   async handleParseWorkflowModification(
     @ConnectedSocket() client: Socket,
-    @MessageBody() dto: { teamId: string; userId: string; text: string; stepContext: StepContextDto[] },
+    @MessageBody() request: WorkflowModificationParsingRequest,
   ): Promise<void> {
-    try {
-      const modification = await this.workflowModifications.propose(dto);
-      client.emit('workflow_modification_proposed', { modification });
-    } catch {
-      client.emit('workflow_modification_proposed', { modification: null });
-    }
-  }
-
-  @SubscribeMessage('dry_run_chat_prompt')
-  async handleDryRunChatPrompt(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() dto: ChatPromptDryRunDto,
-  ): Promise<ChatPromptDryRunResult> {
-    const result = await this.chatPrompts.dryRun(dto);
-    client.emit('chat_prompt_dry_run', result);
-    return result;
+    await this.workflowModifications.proposeForClient(client, request);
   }
 
   @SubscribeMessage('send_chat_prompt')
   async handleSendChatPrompt(
     @ConnectedSocket() client: Socket,
-    @MessageBody() dto: SendChatPromptDto,
+    @MessageBody() request: SubmitPromptRequest,
   ): Promise<void> {
-    await this.chatPrompts.send(client, dto);
+    await this.promptSubmission.send(client, request);
   }
 }

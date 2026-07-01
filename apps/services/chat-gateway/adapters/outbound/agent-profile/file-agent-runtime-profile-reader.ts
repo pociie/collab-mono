@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import type { AgentRuntimeUserProfile } from '@collab/feature-agent-runtime';
-import type { AgentRuntimeProfileReader } from '../../../application/ports/outbound/chat-prompt-ports.js';
+import type { AgentRuntimeUserProfile } from '../../../application/ports/outbound/runtime/runtime-read-model.js';
+import type { AgentRuntimeProfileReader } from '../../../application/ports/outbound/runtime/agent-runtime-profile-reader.js';
 
 const COLLAB_ROOT = process.env['COLLAB_ROOT'] ?? process.cwd();
 

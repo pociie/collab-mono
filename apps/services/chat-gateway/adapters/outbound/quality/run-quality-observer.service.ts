@@ -1,38 +1,47 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type {
-  ConsensusAgentOutput,
-  WorkflowObservation,
-} from '@collab/feature-agent-runtime';
-import { createRecordWorkflowObservationUseCase, createValidateAgentConsensusUseCase } from '@collab/feature-agent-runtime';
+  OrchestratorRun,
+  RunTraceEventDraft,
+  RunTraceEvent,
+  SubAgentRun,
+} from '../../../domain/prompt-run/index.js';
+import type {
+  RunQualityObserver,
+  RunQualityCollaboration,
+} from '../../../application/ports/outbound/run/run-quality-observer.js';
 import {
-  InMemoryHarnessMetricConfigRepository,
-  InMemoryWorkflowQualityProfileRepository,
-} from '@collab/feature-agent-runtime/engine';
+  RUN_QUALITY_COLLABORATION,
+} from '../../../application/ports/outbound/run/run-quality-observer.js';
 import type {
-  OrchestratorRunDto,
-  RunStatus,
-  RunTraceEventDto,
-  SubAgentRunDto,
-} from '../../../application/services/types.js';
-import type { RunQualityObserver } from '../../../application/ports/outbound/chat-prompt-ports.js';
+  PromptRunLifecycleStatus,
+  RoutingRecommendationDecision,
+} from '../../../domain/prompt-run/index.js';
+import {
+  HandoffReloadRequestLedger,
+  RunQualityObservationProjection,
+  type RunQualityProjectedSnapshot,
+  RunQualitySnapshotProjection,
+} from '../../../domain/run-quality/index.js';
 
 const DYNAMIC_FLOW_ID = 'orchestrator-dynamic';
 
 @Injectable()
 export class RunQualityObserverService implements RunQualityObserver {
-  private readonly validateAgentConsensusUseCase = createValidateAgentConsensusUseCase();
-  private readonly recordWorkflowObservationUseCase = createRecordWorkflowObservationUseCase(
-    new InMemoryWorkflowQualityProfileRepository(),
-    new InMemoryHarnessMetricConfigRepository(),
-  );
+  private readonly routingRecommendationDecisions = new Map<string, 'accepted' | 'dismissed'>();
+  private readonly handoffReloadRequests = new HandoffReloadRequestLedger();
+
+  constructor(
+    @Inject(RUN_QUALITY_COLLABORATION)
+    private readonly quality: RunQualityCollaboration,
+  ) {}
 
   consensusTraceFor(input: {
-    orchestratorRun: OrchestratorRunDto;
-    subAgentRuns: readonly SubAgentRunDto[];
-  }): Omit<RunTraceEventDto, 'id' | 'ts'> | undefined {
+    orchestratorRun: OrchestratorRun;
+    subAgentRuns: readonly SubAgentRun[];
+  }): RunTraceEventDraft | undefined {
     const outputs = this.consensusOutputsFor(input.subAgentRuns);
     if (outputs.length < 2) return undefined;
-    const report = this.validateAgentConsensusUseCase.conduct({
+    const report = this.quality.validateAgentConsensus.conduct({
       requestRef: input.orchestratorRun.requestRefId,
       outputs,
       quorumSize: 2,
@@ -50,142 +59,95 @@ export class RunQualityObserverService implements RunQualityObserver {
   }
 
   recordSubAgentObservation(input: {
-    run: SubAgentRunDto;
-    status: RunStatus;
-    traces: readonly RunTraceEventDto[];
-    latestConfidenceTrace?: RunTraceEventDto;
+    run: SubAgentRun;
+    status: PromptRunLifecycleStatus;
+    traces: readonly RunTraceEvent[];
+    latestConfidenceTrace?: RunTraceEvent;
   }): void {
-    const outcome = this.outcomeForRunStatus(input.status);
-    const startedAt = input.run.startedAt ?? input.run.createdAt;
-    const completedAt = input.run.completedAt ?? Date.now();
-    const observation: WorkflowObservation = {
-      runId: input.run.id,
-      declarationId: input.run.flowId ?? DYNAMIC_FLOW_ID,
-      capturedAt: new Date(),
-      confidence: this.confidenceObservation(input.latestConfidenceTrace, outcome),
-      spans: this.spansFor({
-        traces: input.traces,
-        agentTurns: 1,
-        startedAt,
-        completedAt,
-      }),
-      outcome,
-    };
-    this.recordWorkflowObservationUseCase.conduct({
+    const observation = RunQualityObservationProjection.subAgent({
+      run: input.run,
+      status: input.status,
+      traces: input.traces,
+      latestConfidenceTrace: input.latestConfidenceTrace,
+      dynamicFlowId: DYNAMIC_FLOW_ID,
+    });
+    this.quality.recordWorkflowObservation.conduct({
       declarationId: observation.declarationId,
       observation,
     });
+    this.recordHandoffReloadRequests({
+      runId: input.run.id,
+      traces: input.traces,
+    });
+    this.proposeQualityImprovements(observation.declarationId);
   }
 
   recordOrchestratorObservation(input: {
-    run: OrchestratorRunDto;
-    status: RunStatus;
-    traces: readonly RunTraceEventDto[];
-    latestConsensusTrace?: RunTraceEventDto;
+    run: OrchestratorRun;
+    status: PromptRunLifecycleStatus;
+    traces: readonly RunTraceEvent[];
+    latestConsensusTrace?: RunTraceEvent;
   }): void {
-    const consensus = this.consensusObservation(input.latestConsensusTrace);
-    if (!consensus) return;
-    const outcome = this.outcomeForRunStatus(input.status);
-    const startedAt = input.run.startedAt ?? input.run.createdAt;
-    const completedAt = input.run.completedAt ?? Date.now();
-    const observation: WorkflowObservation = {
-      runId: input.run.id,
-      declarationId: input.run.boundFlowIds?.[0] ?? DYNAMIC_FLOW_ID,
-      capturedAt: new Date(),
-      consensus,
-      spans: this.spansFor({
-        traces: input.traces,
-        agentTurns: input.run.subAgentRunIds.length,
-        startedAt,
-        completedAt,
-        guardrailRejections: consensus.decision === 'stop' || consensus.decision === 'request_context' ? 1 : 0,
-      }),
-      outcome,
-    };
-    this.recordWorkflowObservationUseCase.conduct({
+    const observationStep = RunQualityObservationProjection.orchestratorStep({
+      run: input.run,
+      status: input.status,
+      traces: input.traces,
+      latestConsensusTrace: input.latestConsensusTrace,
+      dynamicFlowId: DYNAMIC_FLOW_ID,
+    });
+    if (observationStep.kind === 'skipped') return;
+    const { observation } = observationStep;
+    this.quality.recordWorkflowObservation.conduct({
       declarationId: observation.declarationId,
       observation,
     });
+    this.recordHandoffReloadRequests({
+      runId: input.run.id,
+      requestRefId: input.run.requestRefId,
+      traces: input.traces,
+    });
+    this.proposeQualityImprovements(observation.declarationId);
   }
 
-  private consensusOutputsFor(runs: readonly SubAgentRunDto[]): ConsensusAgentOutput[] {
-    return runs.map(run => ({
-      agentId: run.id,
-      label: run.label,
-      content: run.output?.content ?? run.output?.summary ?? '',
-      risks: run.output?.kind === 'error' ? [run.output.summary] : undefined,
-      requiresApproval: run.output?.kind === 'workspace_edit',
-    }));
+  qualitySnapshot(): RunQualityProjectedSnapshot {
+    return RunQualitySnapshotProjection.from({
+      profiles: this.quality.qualityProfileViews.all(),
+      handoffReloadRequests: this.handoffReloadRequests.all(),
+      routingRecommendationDecisions: this.routingRecommendationDecisions,
+      recommendRoutes: observations => this.quality.recommendRoutes.conduct({ observations }),
+    });
   }
 
-  private confidenceObservation(
-    trace: RunTraceEventDto | undefined,
-    outcome: WorkflowObservation['outcome'],
-  ): WorkflowObservation['confidence'] {
-    if (!trace || !trace.detail || typeof trace.detail !== 'object') return undefined;
-    const detail = trace.detail as {
-      score?: unknown;
-      threshold?: unknown;
-      decision?: unknown;
-      lowConfidenceAction?: unknown;
-    };
-    if (typeof detail.score !== 'number' || typeof detail.threshold !== 'number') return undefined;
-    const wasLow = detail.score < detail.threshold;
-    return {
-      score: detail.score,
-      threshold: detail.threshold,
-      decision: typeof detail.decision === 'string' ? detail.decision : 'unknown',
-      lowConfidenceAction: typeof detail.lowConfidenceAction === 'string'
-        ? detail.lowConfidenceAction
-        : undefined,
-      recovered: wasLow ? outcome === 'completed' : undefined,
-    };
+  applyRoutingRecommendationDecision(decision: RoutingRecommendationDecision): void {
+    this.routingRecommendationDecisions.set(decision.recommendationId, decision.decision);
   }
 
-  private consensusObservation(trace: RunTraceEventDto | undefined): WorkflowObservation['consensus'] {
-    if (!trace || !trace.detail || typeof trace.detail !== 'object') return undefined;
-    const detail = trace.detail as {
-      agreementScore?: unknown;
-      quorumStatus?: unknown;
-      dissentCount?: unknown;
-      decision?: unknown;
-    };
-    if (typeof detail.agreementScore !== 'number') return undefined;
-    return {
-      agreementScore: detail.agreementScore,
-      quorumStatus: typeof detail.quorumStatus === 'string' ? detail.quorumStatus : 'unknown',
-      dissentCount: typeof detail.dissentCount === 'number' ? detail.dissentCount : 0,
-      decision: typeof detail.decision === 'string' ? detail.decision : 'unknown',
-    };
+  private consensusOutputsFor(runs: readonly SubAgentRun[]) {
+    return this.quality.projectAgentConsensusOutputs.conduct({ runs });
   }
 
-  private outcomeForRunStatus(status: RunStatus): WorkflowObservation['outcome'] {
-    if (status === 'completed') return 'completed';
-    if (status === 'waiting_approval') return 'approval_required';
-    if (status === 'failed' || status === 'cancelled') return 'error';
-    return 'policy_exceeded';
+  private proposeQualityImprovements(declarationId: string): void {
+    this.quality.proposeRuntimeImprovements.conduct({ declarationId });
   }
 
-  private spansFor(input: {
-    traces: readonly RunTraceEventDto[];
-    agentTurns: number;
-    startedAt: number;
-    completedAt: number;
-    guardrailRejections?: number;
-  }): WorkflowObservation['spans'] {
-    return {
-      agentTurns: input.agentTurns,
-      toolCalls: input.traces.filter(trace => trace.type === 'tool_call' || trace.type === 'web_fetch').length,
-      failedToolCalls: input.traces.filter(trace => (
-        (trace.type === 'tool_call' || trace.type === 'web_fetch') && trace.status === 'failed'
-      )).length,
-      handoffs: input.traces.filter(trace => trace.type === 'handoff').length,
-      guardrailRejections: input.guardrailRejections ?? input.traces.filter(trace => (
-        trace.type === 'confidence' && trace.status === 'failed'
-      )).length,
-      totalTokens: 0,
-      durationMs: Math.max(0, input.completedAt - input.startedAt),
-      reasoningSteps: input.traces.filter(trace => trace.type === 'reasoning_delta').length,
-    };
+  private recordHandoffReloadRequests(input: {
+    runId: string;
+    requestRefId?: string;
+    traces: readonly RunTraceEvent[];
+  }): void {
+    const evaluations = this.handoffReloadRequests.prepareEvidenceGateEvaluations(input.traces);
+    for (const evaluation of evaluations) {
+      const report = this.quality.evaluateHandoffEvidenceGate.conduct({
+        runId: input.runId,
+        requestRefId: input.requestRefId,
+        handoffPackage: evaluation.handoffPackage,
+        traces: evaluation.traces,
+      });
+      this.handoffReloadRequests.recordEvidenceGateReloadRequests(report.reloadRequests, input.traces);
+    }
+    if (evaluations.length === 0) {
+      this.handoffReloadRequests.recordEvidenceGateReloadRequests([], input.traces);
+    }
   }
+
 }

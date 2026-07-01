@@ -1,7 +1,7 @@
+import type {
+  WorkspaceEditApprovalResolutionCommand,
+} from '../../../../domain/prompt-run/index.js';
+
 export class ResolveWorkspaceApprovalCommand {
-  constructor(readonly input: {
-    approvalId: string;
-    approved: boolean;
-    resolvedAt: number;
-  }) {}
+  constructor(readonly input: WorkspaceEditApprovalResolutionCommand) {}
 }

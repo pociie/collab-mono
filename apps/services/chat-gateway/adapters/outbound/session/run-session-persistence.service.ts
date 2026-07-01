@@ -1,19 +1,29 @@
 import { Injectable } from '@nestjs/common';
-import { runPersistence, type SessionPersistence } from '../../../application/services/session/session-persistence.js';
 import type {
-  OrchestratorRunDto,
-  RunStatus,
-  RunTraceEventDto,
-  RuntimeManifestSnapshotDto,
-  SubAgentRunDto,
-} from '../../../application/services/types.js';
-import type { RunSessionPersistence } from '../../../application/ports/outbound/chat-prompt-ports.js';
+  OrchestratorRun,
+  RunTraceEvent,
+  SubAgentRun,
+} from '../../../domain/prompt-run/index.js';
+import type {
+  PromptRunLifecycleStatus,
+  RuntimeManifestSnapshot,
+} from '../../../domain/prompt-run/index.js';
+import type {
+  RunSessionPersistence,
+} from '../../../application/ports/outbound/run/run-session-persistence.js';
+import type {
+  SessionPersistence,
+} from '../../../application/ports/outbound/session/session-persistence.js';
+import { RunSessionHandoffArtifact } from './run-session-handoff-artifact.js';
+import { RunSessionReloadRequestArtifact } from './run-session-reload-request-artifact.js';
 
 @Injectable()
 export class RunSessionPersistenceService implements RunSessionPersistence {
-  attachOrchestratorRun(run: OrchestratorRunDto, content: string, persist?: SessionPersistence): void {
+  private readonly persistenceByRunId = new Map<string, SessionPersistence>();
+
+  attachOrchestratorRun(run: OrchestratorRun, content: string, persist?: SessionPersistence): void {
     if (!persist) return;
-    runPersistence.set(run.id, persist);
+    this.persistenceByRunId.set(run.id, persist);
     void persist.store.ensureSession({
       sessionId: persist.sessionId,
       teamId: persist.teamId,
@@ -39,10 +49,10 @@ export class RunSessionPersistenceService implements RunSessionPersistence {
     }).catch(() => {});
   }
 
-  attachSubAgentRun(run: SubAgentRunDto, orchestratorRunId: string): void {
-    const persist = runPersistence.get(orchestratorRunId);
+  attachSubAgentRun(run: SubAgentRun, orchestratorRunId: string): void {
+    const persist = this.persistenceByRunId.get(orchestratorRunId);
     if (!persist) return;
-    runPersistence.set(run.id, persist);
+    this.persistenceByRunId.set(run.id, persist);
     void persist.store.appendRun({
       sessionId: persist.sessionId,
       runId: run.id,
@@ -54,9 +64,10 @@ export class RunSessionPersistenceService implements RunSessionPersistence {
     }).catch(() => {});
   }
 
-  appendTrace(trace: RunTraceEventDto): void {
-    const persist = runPersistence.get(trace.runId);
+  appendTrace(trace: RunTraceEvent): void {
+    const persist = this.persistenceByRunId.get(trace.runId);
     if (!persist || trace.type === 'reasoning_delta') return;
+    void RunSessionReloadRequestArtifact.write(persist, trace).catch(() => {});
     void persist.store.appendTrace({
       sessionId: persist.sessionId,
       traceId: trace.id,
@@ -69,16 +80,16 @@ export class RunSessionPersistenceService implements RunSessionPersistence {
     }).catch(() => {});
   }
 
-  updateRunStatus(runId: string, status: RunStatus | undefined): void {
+  updateRunStatus(runId: string, status: PromptRunLifecycleStatus | undefined): void {
     if (!status) return;
-    const persist = runPersistence.get(runId);
+    const persist = this.persistenceByRunId.get(runId);
     if (!persist) return;
     void persist.store.updateRunStatus(runId, status).catch(() => {});
   }
 
-  appendRunOutput(run: SubAgentRunDto, output: SubAgentRunDto['output']): void {
+  appendRunOutput(run: SubAgentRun, output: SubAgentRun['output']): void {
     if (!output) return;
-    const persist = runPersistence.get(run.id);
+    const persist = this.persistenceByRunId.get(run.id);
     if (!persist) return;
     void persist.store.appendRunOutput({
       sessionId: persist.sessionId,
@@ -90,9 +101,9 @@ export class RunSessionPersistenceService implements RunSessionPersistence {
     }).catch(() => {});
   }
 
-  appendAssistantMessage(run: OrchestratorRunDto, finalAnswer: string | undefined): void {
+  appendAssistantMessage(run: OrchestratorRun, finalAnswer: string | undefined): void {
     if (!finalAnswer) return;
-    const persist = runPersistence.get(run.id);
+    const persist = this.persistenceByRunId.get(run.id);
     if (!persist) return;
     void persist.store.appendMessage({
       sessionId: persist.sessionId,
@@ -104,9 +115,10 @@ export class RunSessionPersistenceService implements RunSessionPersistence {
     }).catch(() => {});
   }
 
-  appendManifest(manifest: RuntimeManifestSnapshotDto): void {
-    const persist = runPersistence.get(manifest.runId);
+  appendManifest(manifest: RuntimeManifestSnapshot): void {
+    const persist = this.persistenceByRunId.get(manifest.runId);
     if (!persist) return;
+    void RunSessionHandoffArtifact.write(persist, manifest).catch(() => {});
     void persist.store.appendManifest({
       sessionId: persist.sessionId,
       manifestSnapshotId: manifest.id,
@@ -114,7 +126,9 @@ export class RunSessionPersistenceService implements RunSessionPersistence {
       provider: manifest.providerId,
       model: manifest.model,
       loadedContext: manifest.loadedContext,
-      handoff: manifest.handoff,
+      handoff: manifest.handoffPackage
+        ? { flow: manifest.handoff, package: manifest.handoffPackage }
+        : manifest.handoff,
       createdAt: Date.now(),
     }).catch(() => {});
   }

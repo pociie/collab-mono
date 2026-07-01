@@ -1,13 +1,15 @@
 // Workspace 서비스 HTTP 클라이언트 — @document 첨부 시 문서 body 요약을 조회한다.
-// team-settings-client와 동일 패턴: 직접 HTTP fetch + DTO 로컬 미러링(cross-app 의존 회피).
+// team-settings-client와 동일 패턴: 직접 HTTP fetch + 응답 로컬 미러링(cross-app 의존 회피).
 import { Injectable } from '@nestjs/common';
 import type {
-  DocumentBodySummary,
   WorkspaceDocumentReader,
-} from '../../../application/ports/outbound/chat-prompt-ports.js';
+} from '../../../application/ports/outbound/workspace/workspace-document-reader.js';
+import type {
+  PromptRunMissionDocumentBodySummary,
+} from '../../../domain/prompt-run/index.js';
 
 // dashboard-overview의 activeDocument 일부만 미러링한다.
-interface DashboardOverviewActiveDocumentDto {
+interface DashboardOverviewActiveDocumentResponse {
   id: string;
   title: string;
   workAreaLabel?: string;
@@ -15,8 +17,8 @@ interface DashboardOverviewActiveDocumentDto {
   lines?: string[];
 }
 
-interface DashboardOverviewDto {
-  activeDocument?: DashboardOverviewActiveDocumentDto;
+interface DashboardOverviewResponse {
+  activeDocument?: DashboardOverviewActiveDocumentResponse;
 }
 
 const WORKSPACE_SERVICE_URL = process.env['WORKSPACE_SERVICE_URL'] ?? 'http://localhost:3002';
@@ -27,7 +29,7 @@ const MAX_BODY_CHARS = 8_000;
 export async function fetchDocumentBody(
   teamId: string,
   docId: string,
-): Promise<DocumentBodySummary | null> {
+): Promise<PromptRunMissionDocumentBodySummary | null> {
   if (!teamId?.trim() || !docId?.trim()) return null;
 
   let res: Response;
@@ -41,7 +43,7 @@ export async function fetchDocumentBody(
   }
   if (!res.ok) return null;
 
-  const overview = (await res.json().catch(() => null)) as DashboardOverviewDto | null;
+  const overview = (await res.json().catch(() => null)) as DashboardOverviewResponse | null;
   const doc = overview?.activeDocument;
   // 요청한 문서가 활성 문서로 돌아오지 않으면 오탐을 막기 위해 사용하지 않는다.
   if (!doc || doc.id !== docId) return null;
@@ -62,7 +64,7 @@ export async function fetchDocumentBody(
 
 @Injectable()
 export class WorkspaceDocumentClient implements WorkspaceDocumentReader {
-  readDocumentBody(teamId: string, documentId: string): Promise<DocumentBodySummary | null> {
+  readDocumentBody(teamId: string, documentId: string): Promise<PromptRunMissionDocumentBodySummary | null> {
     return fetchDocumentBody(teamId, documentId);
   }
 }

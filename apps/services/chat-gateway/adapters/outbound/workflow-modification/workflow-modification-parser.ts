@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { WorkflowAIClient } from '@collab/feature-agent-runtime';
+import type { WorkflowAIClient } from '../../../application/ports/outbound/runtime/runtime-read-model.js';
 import type {
-  StepContextDto,
-  WorkflowModification,
   WorkflowModificationParser,
-} from '../../../application/ports/outbound/chat-prompt-ports.js';
+} from '../../../application/ports/outbound/workflow/workflow-modification-parser.js';
+import type {
+  WorkflowModification,
+  WorkflowModificationStepContext,
+} from '../../../domain/workflow-modification/index.js';
 
 // ── JSON Schema for structured output ─────────────────────────────────────────
 
@@ -34,7 +36,7 @@ const WORKFLOW_MODIFICATION_SCHEMA = {
 
 export async function parseWorkflowModification(
   text: string,
-  stepContext: StepContextDto[],
+  stepContext: readonly WorkflowModificationStepContext[],
   aiClient: WorkflowAIClient,
 ): Promise<WorkflowModification | null> {
   const stepsDesc = stepContext
@@ -73,7 +75,7 @@ ${stepsDesc}
 export class WorkflowModificationParserService implements WorkflowModificationParser {
   parse(input: {
     text: string;
-    stepContext: StepContextDto[];
+    stepContext: readonly WorkflowModificationStepContext[];
     aiClient: WorkflowAIClient;
   }): Promise<WorkflowModification | null> {
     return parseWorkflowModification(input.text, input.stepContext, input.aiClient);

@@ -5,9 +5,9 @@ import { Injectable } from '@nestjs/common';
 import type {
   ContextReviewer,
   ContextReviewInput,
-  WorkflowAIClient,
-} from '@collab/feature-agent-runtime';
-import type { ChatContextReviewerFactory } from '../../../application/ports/outbound/chat-prompt-ports.js';
+} from '../../../application/ports/outbound/context/context-reviewer.js';
+import type { ChatContextReviewerFactory } from '../../../application/ports/outbound/context/context-reviewer.js';
+import type { WorkflowAIClient } from '../../../application/ports/outbound/runtime/runtime-read-model.js';
 
 const VERDICT_SCHEMA: Record<string, unknown> = {
   type: 'object',
@@ -73,7 +73,9 @@ export function createChatContextReviewer(
       return {
         status: payload.status === 'insufficient' ? 'insufficient' : 'sufficient',
         missingContextCandidates: Array.isArray(payload.missingContextCandidates)
-          ? payload.missingContextCandidates.filter(c => typeof c === 'string' && c.trim()).slice(0, 8)
+          ? payload.missingContextCandidates.filter((candidate: string) => (
+            typeof candidate === 'string' && Boolean(candidate.trim())
+          )).slice(0, 8)
           : [],
         rationale: typeof payload.rationale === 'string' ? payload.rationale : '',
       };

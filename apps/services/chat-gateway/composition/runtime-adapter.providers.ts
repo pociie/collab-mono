@@ -1,0 +1,75 @@
+import type { Provider } from '@nestjs/common';
+import {
+  runtimeModelAdapters,
+} from '@collab/feature-agent-runtime/composition';
+import { createFileMcpDescriptorApprovalCache } from '../adapters/outbound/agent-artifact/file-mcp-descriptor-approval-cache.js';
+import { createFileRuntimeArtifactReader } from '../adapters/outbound/agent-artifact/file-runtime-artifact-reader.js';
+import { createFileAgentRuntimeProfileReader } from '../adapters/outbound/agent-profile/file-agent-runtime-profile-reader.js';
+import {
+  createServerAgentRuntimeDriver,
+  createServerAIClient,
+} from '../adapters/outbound/model/server-ai-clients.js';
+import { LocalRuntimeExecutionEnvironmentService } from '../adapters/outbound/runtime/local-runtime-execution-environment.service.js';
+import { fetchTeamModelSettings } from '../adapters/outbound/team-settings/team-settings-client.js';
+import {
+  MCP_DESCRIPTOR_APPROVAL_CACHE,
+  type McpDescriptorApprovalCache,
+} from '../application/ports/outbound/agent-artifact/mcp-descriptor-approval-cache.js';
+import {
+  TEAM_MODEL_SETTINGS_READER,
+  type TeamModelSettingsReader,
+} from '../application/ports/outbound/model-settings/team-model-settings.js';
+import {
+  AGENT_RUNTIME_PROFILE_READER,
+  type AgentRuntimeProfileReader,
+} from '../application/ports/outbound/runtime/agent-runtime-profile-reader.js';
+import {
+  RUNTIME_ARTIFACT_READER,
+  type RuntimeArtifactReader,
+} from '../application/ports/outbound/runtime/runtime-artifact-reader.js';
+import {
+  RUNTIME_EXECUTION_ENVIRONMENT,
+} from '../application/ports/outbound/runtime/runtime-execution-environment.js';
+import {
+  AGENT_RUNTIME_DRIVER_FACTORY,
+  MODEL_CLIENT_FACTORY,
+  type AgentRuntimeDriverFactoryPort,
+  type ModelClientFactory,
+} from '../application/ports/outbound/runtime/runtime-model-client.js';
+
+export const RUNTIME_ADAPTER_PROVIDERS: Provider[] = [
+  {
+    provide: TEAM_MODEL_SETTINGS_READER,
+    useFactory: (): TeamModelSettingsReader => ({ read: fetchTeamModelSettings }),
+  },
+  {
+    provide: MODEL_CLIENT_FACTORY,
+    useFactory: (): ModelClientFactory => {
+      const adapters = runtimeModelAdapters();
+      return { create: request => createServerAIClient(adapters, request) };
+    },
+  },
+  {
+    provide: AGENT_RUNTIME_DRIVER_FACTORY,
+    useFactory: (): AgentRuntimeDriverFactoryPort => {
+      const adapters = runtimeModelAdapters();
+      return { create: request => createServerAgentRuntimeDriver(adapters, request) };
+    },
+  },
+  {
+    provide: AGENT_RUNTIME_PROFILE_READER,
+    useFactory: (): AgentRuntimeProfileReader => createFileAgentRuntimeProfileReader(),
+  },
+  {
+    provide: RUNTIME_ARTIFACT_READER,
+    useFactory: (): RuntimeArtifactReader => createFileRuntimeArtifactReader(),
+  },
+  {
+    provide: RUNTIME_EXECUTION_ENVIRONMENT,
+    useClass: LocalRuntimeExecutionEnvironmentService,
+  },
+  {
+    provide: MCP_DESCRIPTOR_APPROVAL_CACHE,
+    useFactory: (): McpDescriptorApprovalCache => createFileMcpDescriptorApprovalCache(),
+  },
+];

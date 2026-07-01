@@ -1,0 +1,152 @@
+import type {
+  TeamModelSettings,
+} from '../../../../domain/prompt-run/index.js';
+import type {
+  ChatPromptClientPort,
+} from '../../../ports/client/chat-client-port.js';
+import type {
+  PromptRunRequestRef,
+  PromptRunTaskRef,
+} from '../../../../domain/prompt-run/index.js';
+import type {
+  OrchestratorRun,
+  SubAgentRun,
+} from '../../../../domain/prompt-run/index.js';
+import type {
+  AgentRuntimeUserProfile,
+  RuntimeFilesystemSandboxPolicy,
+  SessionContinuationState,
+  WorkflowAIReasoningEffort,
+  WorkflowAIToolPolicy,
+} from '../../../ports/outbound/runtime/index.js';
+import type {
+  WorkflowAIChatMessage,
+} from '../../../ports/outbound/runtime/runtime-read-model.js';
+import type {
+  AgentRuntimeDriverExecutionInput,
+  AgentExecutionSelection,
+} from '../../../ports/outbound/runtime/agent-runtime-driver.js';
+import type {
+  AgentRuntimeDriverFactoryPort,
+  ServerAgentRuntimeDriverRequest,
+} from '../../../ports/outbound/runtime/runtime-model-client.js';
+import type {
+  ExecutionSurface,
+} from '../../../ports/outbound/runtime/agent-runtime-driver.js';
+import type {
+  RuntimeTextStreamPublisher,
+} from '../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
+import type {
+  ManifestPreparationResult,
+} from '../runtime-manifest/runtime-manifest-preparation.js';
+import type {
+  RuntimeTextExecutionCollaboration,
+} from '../../../ports/outbound/run/run-response-collaboration.js';
+import {
+  type UnifiedRuntimeTextStreamInput,
+} from './unified-runtime-text-stream.js';
+import type {
+  RuntimeTextCompletionInput,
+} from '../runtime-text/runtime-text-response-completion.js';
+import {
+  PromptRunRuntimeDriverRequirements,
+  type PromptRuntimeRoute,
+} from '../../../../domain/prompt-run/index.js';
+
+export interface RuntimeTextResponseGenerationInput {
+  readonly client: ChatPromptClientPort;
+  readonly agentRuntimeDriverFactory: AgentRuntimeDriverFactoryPort;
+  readonly runs: RuntimeTextExecutionCollaboration;
+  readonly clientPublisher: RuntimeTextStreamPublisher;
+  readonly requestRef: PromptRunRequestRef;
+  readonly taskRef?: PromptRunTaskRef;
+  readonly orchestratorRun: OrchestratorRun;
+  readonly subAgentRun: SubAgentRun;
+  readonly teamSettings: TeamModelSettings;
+  readonly prepared: ManifestPreparationResult;
+  readonly route: Extract<PromptRuntimeRoute, 'status_query' | 'model_response'>;
+  readonly instruction: string;
+  readonly system: string;
+  readonly history: readonly WorkflowAIChatMessage[];
+  readonly providerId?: string;
+  readonly model?: string;
+  readonly reasoningEffort?: WorkflowAIReasoningEffort;
+  readonly executionSurface?: ExecutionSurface;
+  readonly toolPolicy: WorkflowAIToolPolicy;
+  readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
+  readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
+  readonly continuationState?: SessionContinuationState;
+  readonly outputSummary: string;
+  readonly completedTraceSummary: string;
+}
+
+export class RuntimeTextExecutionContext {
+  private constructor(private readonly input: RuntimeTextResponseGenerationInput) {}
+
+  static from(input: RuntimeTextResponseGenerationInput): RuntimeTextExecutionContext {
+    return new RuntimeTextExecutionContext(input);
+  }
+
+  driverRequest(): ServerAgentRuntimeDriverRequest {
+    const requirements = PromptRunRuntimeDriverRequirements.from(this.input.prepared).snapshot();
+    return {
+      providers: this.input.teamSettings.modelProviders,
+      auth: this.input.teamSettings.modelAuth,
+      preferredProviderId: this.input.providerId,
+      preferredModel: this.input.model,
+      preferredReasoningEffort: this.input.reasoningEffort,
+      preferredSurface: this.input.executionSurface,
+      requiresNativeHandoff: requirements.requiresNativeHandoff,
+      requiresNativeMcp: requirements.requiresNativeMcp,
+    };
+  }
+
+  driverExecutionInput(selection: AgentExecutionSelection): AgentRuntimeDriverExecutionInput {
+    return {
+      runId: this.input.subAgentRun.id,
+      requestRefId: this.input.requestRef.id,
+      route: this.input.route,
+      instruction: this.input.instruction,
+      system: this.input.system,
+      history: this.input.history,
+      manifest: this.input.prepared.manifest,
+      assemblyPlan: this.input.prepared.assemblyPlan,
+      handoffPackage: this.input.prepared.handoffPackage,
+      continuationState: this.input.continuationState,
+      handoffReloadPlan: this.input.prepared.handoffReloadPlan,
+      dynamicWorkflow: this.input.prepared.dynamicWorkflow,
+      toolPolicy: this.input.toolPolicy,
+      runtimeSandbox: this.input.runtimeSandbox,
+      outputContract: { kind: 'text', summary: this.input.outputSummary },
+      agentProfile: this.input.agentRuntimeProfile,
+      selection,
+    };
+  }
+
+  streamConsumptionInput(
+    events: UnifiedRuntimeTextStreamInput['events'],
+  ): UnifiedRuntimeTextStreamInput {
+    return {
+      events,
+      client: this.input.client,
+      runs: this.input.runs,
+      publisher: this.input.clientPublisher,
+      orchestratorRun: this.input.orchestratorRun,
+      subAgentRun: this.input.subAgentRun,
+      requestRef: this.input.requestRef,
+      taskRef: this.input.taskRef,
+    };
+  }
+
+  completionInput(
+    subAgentRun: SubAgentRun,
+    reply: string,
+  ): RuntimeTextCompletionInput {
+    return {
+      subAgentRun,
+      reply,
+      outputSummary: this.input.outputSummary,
+      traceSummary: this.input.completedTraceSummary,
+    };
+  }
+}

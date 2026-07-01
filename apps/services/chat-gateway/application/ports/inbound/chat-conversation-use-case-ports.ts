@@ -1,0 +1,79 @@
+import type {
+  AdjustmentSubmission,
+  ClosedDiscussion,
+  CloseDiscussion,
+  ConfirmedExecutionPlan,
+  ConfirmExecutionPlan,
+  DiscussionClosure,
+  ExecutionHaltRequest,
+  ExecutionHaltSettlement,
+  ExecutionPlanConfirmation,
+  HaltExecution,
+  InstructionOutcome,
+  InstructionReception,
+  MessagePublication,
+  OpenChatSession,
+  OpenChatSessionInput,
+  OpenedChatSession,
+  PublishMessage,
+  PublishedMessage,
+  ReceiveInstruction,
+  ResolveCoordinationApproval,
+  RouteInstructionRequest,
+  SubmitAdjustment,
+} from '@collab/feature-conversation/inbound';
+import type {
+  AdjustmentResponse,
+  ContinuationSignal,
+  ConversationTaskRef,
+  ConversationRequestRef,
+  CoordinationRequest,
+  CoordinationApprovalDecision,
+  WorkflowDefinition,
+  WorkflowArtifactExpectation,
+  WorkflowControlSurface,
+} from '@collab/feature-conversation/read-model';
+
+export const OPEN_CHAT_SESSION = Symbol('OPEN_CHAT_SESSION');
+export const PUBLISH_MESSAGE = Symbol('PUBLISH_MESSAGE');
+export const RECEIVE_INSTRUCTION = Symbol('RECEIVE_INSTRUCTION');
+export const HALT_EXECUTION = Symbol('HALT_EXECUTION');
+export const CONFIRM_PLAN = Symbol('CONFIRM_PLAN');
+export const SUBMIT_ADJUSTMENT = Symbol('SUBMIT_ADJUSTMENT');
+export const CLOSE_DISCUSSION = Symbol('CLOSE_DISCUSSION');
+export const ROUTE_INSTRUCTION_REQUEST = Symbol('ROUTE_INSTRUCTION_REQUEST');
+export const RESOLVE_COORDINATION_APPROVAL = Symbol('RESOLVE_COORDINATION_APPROVAL');
+
+export type {
+  AdjustmentResponse,
+  AdjustmentSubmission,
+  ClosedDiscussion,
+  CloseDiscussion,
+  ConfirmedExecutionPlan,
+  ConfirmExecutionPlan,
+  ContinuationSignal,
+  DiscussionClosure,
+  ExecutionHaltRequest,
+  ExecutionHaltSettlement,
+  ExecutionPlanConfirmation,
+  HaltExecution,
+  InstructionOutcome,
+  InstructionReception,
+  MessagePublication,
+  OpenChatSession,
+  OpenChatSessionInput,
+  OpenedChatSession,
+  PublishMessage,
+  PublishedMessage,
+  ReceiveInstruction,
+  ResolveCoordinationApproval,
+  SubmitAdjustment,
+  ConversationTaskRef,
+  ConversationRequestRef,
+  CoordinationRequest,
+  CoordinationApprovalDecision,
+  RouteInstructionRequest,
+  WorkflowDefinition,
+  WorkflowArtifactExpectation,
+  WorkflowControlSurface,
+};

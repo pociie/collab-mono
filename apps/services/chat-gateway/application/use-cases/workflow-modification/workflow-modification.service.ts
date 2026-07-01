@@ -1,48 +1,56 @@
-import { Inject, Injectable } from '@nestjs/common';
+import type {
+  ChatPromptClientPort,
+} from '../../ports/client/chat-client-port.js';
 import type {
   ModelClientFactory,
-  StepContextDto,
-  TeamModelSettingsReader,
-  WorkflowModification,
+} from '../../ports/outbound/runtime/runtime-model-client.js';
+import type {
   WorkflowModificationParser,
-} from '../../ports/outbound/chat-prompt-ports.js';
-import {
-  MODEL_CLIENT_FACTORY,
-  TEAM_MODEL_SETTINGS_READER,
-  WORKFLOW_MODIFICATION_PARSER,
-} from '../../ports/outbound/chat-prompt-ports.js';
+} from '../../ports/outbound/workflow/workflow-modification-parser.js';
+import type {
+  ParseWorkflowModification,
+  WorkflowModificationParsingRequest,
+} from '../../ports/inbound/workflow-modification-use-case-ports.js';
+import type {
+  WorkflowModification,
+} from '../../../domain/workflow-modification/index.js';
+import type {
+  TeamModelSettingsReader,
+} from '../../ports/outbound/model-settings/team-model-settings.js';
+import type {
+  WorkflowModificationPublisher,
+} from '../../ports/outbound/publisher/chat-prompt-client-publisher.js';
 
-export type WorkflowModificationRequestDto = {
-  teamId: string;
-  userId: string;
-  text: string;
-  stepContext: StepContextDto[];
-};
-
-@Injectable()
-export class WorkflowModificationService {
+export class WorkflowModificationService implements ParseWorkflowModification {
   constructor(
-    @Inject(TEAM_MODEL_SETTINGS_READER)
     private readonly teamModelSettingsReader: TeamModelSettingsReader,
-    @Inject(MODEL_CLIENT_FACTORY)
     private readonly modelClientFactory: ModelClientFactory,
-    @Inject(WORKFLOW_MODIFICATION_PARSER)
     private readonly parser: WorkflowModificationParser,
+    private readonly publisher: WorkflowModificationPublisher,
   ) {}
 
-  async propose(dto: WorkflowModificationRequestDto): Promise<WorkflowModification | null> {
-    const { modelProviders, modelAuth } = await this.teamModelSettingsReader.read(dto.teamId, dto.userId);
+  async propose(request: WorkflowModificationParsingRequest): Promise<WorkflowModification | null> {
+    const { modelProviders, modelAuth } = await this.teamModelSettingsReader.read(request.teamId, request.userId);
     const { client: aiClient } = this.modelClientFactory.create({
       providers: modelProviders,
       auth: modelAuth,
     });
     if (!aiClient) return null;
     return this.parser.parse({
-      text: dto.text,
-      stepContext: dto.stepContext,
+      text: request.text,
+      stepContext: request.stepContext,
       aiClient,
     });
   }
-}
 
-export type { StepContextDto };
+  async proposeSafely(request: WorkflowModificationParsingRequest): Promise<WorkflowModification | null> {
+    return this.propose(request).catch(() => null);
+  }
+
+  async proposeForClient(
+    client: ChatPromptClientPort,
+    request: WorkflowModificationParsingRequest,
+  ): Promise<void> {
+    this.publisher.workflowModificationProposed(client, await this.proposeSafely(request));
+  }
+}

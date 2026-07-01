@@ -9,7 +9,7 @@
     "serve": "nodemon",
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "fitness": "node fitness/chat-gateway-fitness.mjs",
+    "test": "vitest run --exclude 'dist/**'",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   },
