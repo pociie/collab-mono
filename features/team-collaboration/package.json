@@ -53,7 +53,6 @@
     "test": "vitest run",
     "dev": "tsc -p tsconfig.json --watch",
     "lint": "eslint .",
-    "fitness": "node fitness/team-fitness.mjs",
     "format:check": "prettier --check ."
   },
   "dependencies": {

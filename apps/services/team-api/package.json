@@ -12,7 +12,6 @@
     "serve": "nodemon",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "fitness": "node fitness/team-api-fitness.mjs",
     "format:check": "prettier --check ."
   },
   "dependencies": {

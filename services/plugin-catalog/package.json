@@ -36,7 +36,6 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "fitness": "node fitness/plugin-catalog-fitness.mjs"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   }
 }

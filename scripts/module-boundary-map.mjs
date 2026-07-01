@@ -1,5 +1,13 @@
 export const moduleBoundaries = [
   {
+    key: 'engine',
+    layer: 'engine',
+    currentPath: 'engine',
+    targetPath: 'engine',
+    packageName: '@collab/engine',
+    deprecatedPackageNames: [],
+  },
+  {
     key: 'feature-agent-runtime',
     layer: 'feature',
     currentPath: 'features/agent-runtime',
@@ -58,6 +66,14 @@ export const moduleBoundaries = [
     targetPath: 'services/plugin-catalog',
     packageName: '@collab/service-plugin-catalog',
     deprecatedPackageNames: ['@collab/service-plugin-settings'],
+  },
+  {
+    key: 'e2e',
+    layer: 'test',
+    currentPath: 'e2e',
+    targetPath: 'e2e',
+    packageName: '@collab/e2e',
+    deprecatedPackageNames: [],
   },
   {
     key: 'team-contracts',
@@ -126,6 +142,30 @@ export const moduleBoundaries = [
     targetPath: 'apps/services/plugin-catalog-app',
     packageName: '@collab/app-plugin-catalog',
     deprecatedPackageNames: ['@collab/app-plugin-settings', '@collab/app-plugin-catalog-sidecar'],
+  },
+  {
+    key: 'app-web-shared',
+    layer: 'web-lib',
+    currentPath: 'apps/web/shared',
+    targetPath: 'apps/web/shared',
+    packageName: '@collab/web-shared',
+    deprecatedPackageNames: [],
+  },
+  {
+    key: 'app-web-react',
+    layer: 'web-app',
+    currentPath: 'apps/web/react',
+    targetPath: 'apps/web/react',
+    packageName: '@collab/app-web',
+    deprecatedPackageNames: [],
+  },
+  {
+    key: 'app-metrix-observer',
+    layer: 'web-app',
+    currentPath: 'apps/web/metrix-observer',
+    targetPath: 'apps/web/metrix-observer',
+    packageName: '@collab/app-metrix-observer',
+    deprecatedPackageNames: [],
   },
 ];
 

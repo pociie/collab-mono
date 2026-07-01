@@ -31,7 +31,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev": "tsc -p tsconfig.json --watch",
     "lint": "eslint .",
-    "fitness": "node fitness/provenance-fitness.mjs",
     "format:check": "prettier --check ."
   }
 }
