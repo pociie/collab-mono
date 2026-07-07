@@ -6,8 +6,8 @@ import { Readable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const ROOT     = path.resolve(__dirname, '../../../../');
-const FEATURES = path.resolve(ROOT, 'features');
-const SERVICES = path.resolve(ROOT, 'services');
+const FEATURES = path.resolve(ROOT, 'core-domain');
+const SERVICES = path.resolve(ROOT, 'generic-sub-domain');
 const PLUGINS  = path.resolve(ROOT, 'plugins');
 
 const RSC_PORT = Number(process.env['REPORT_RSC_PORT'] ?? 13004);

@@ -6,8 +6,8 @@
     "rootDir": "."
   },
   "references": [
-    { "path": "../../../services/reporting" },
-    { "path": "../../../services/provenance" }
+    { "path": "../../../generic-sub-domain/reporting" },
+    { "path": "../../../generic-sub-domain/provenance" }
   ],
   "include": ["./**/*.ts"],
   "exclude": ["dist", "node_modules"]

@@ -14,7 +14,7 @@ async function bootstrap() {
     options: {
       url,
       package: 'collab.provenance.v1',
-      protoPath: join(COLLAB_ROOT, 'services/provenance/adapters/inbound/grpc/provenance.proto'),
+      protoPath: join(COLLAB_ROOT, 'generic-sub-domain/provenance/adapters/inbound/grpc/provenance.proto'),
     },
   });
   await app.listen();

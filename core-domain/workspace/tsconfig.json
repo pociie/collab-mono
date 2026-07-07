@@ -1,0 +1,33 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@collab/engine": ["../../shared/index.ts"],
+      "@collab/engine/*": ["../../shared/*"],
+      "@collab/feature-agent-runtime": ["../agent-runtime/index.ts"],
+      "@collab/feature-agent-runtime/*": ["../agent-runtime/*"]
+    }
+  },
+  "references": [
+    { "path": "../../shared" },
+    { "path": "../agent-runtime" }
+  ],
+  "include": ["./**/*.ts"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "**/*.test.ts",
+    "commands.ts",
+    "composition.ts",
+    "contracts.ts",
+    "engine.ts",
+    "react.ts",
+    "server.ts",
+    "testing.ts"
+  ]
+}

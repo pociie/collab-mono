@@ -1,6 +1,6 @@
 import type {
   GoalWorkflowExecution,
-} from '@collab/feature-workspace-model';
+} from '@collab/feature-workspace-model/read-model';
 import {
   createGoalWorkflowRegistry,
 } from '../adapters/outbound/goal/create-goal-workflow-registry.js';

@@ -6,7 +6,7 @@
     "rootDir": "."
   },
   "references": [
-    { "path": "../../../services/reporting" }
+    { "path": "../../../generic-sub-domain/reporting" }
   ],
   "include": ["./**/*.ts"],
   "exclude": ["dist", "node_modules", "rsc"]

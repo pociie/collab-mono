@@ -9,10 +9,10 @@ const DEFAULT_ROOTS = [
   'docs/routing-inspection-report.md',
   'docs/negotiation-smoke.md',
   'docs/collab-overview-smoke.md',
-  'features/conversation/domain/input/instruction-intent.ts',
-  'features/conversation/domain/execution/agent-workflow-route-contract.ts',
-  'features/conversation/domain/execution/workflow-control-surface.ts',
-  'features/conversation/domain/execution/coordination-request.ts',
+  'core-domain/conversation/domain/input/instruction-intent.ts',
+  'core-domain/conversation/domain/execution/agent-workflow-route-contract.ts',
+  'core-domain/conversation/domain/execution/workflow-control-surface.ts',
+  'core-domain/conversation/domain/execution/coordination-request.ts',
   'resources/fixtures/routing/routing-scenarios.json',
 ];
 

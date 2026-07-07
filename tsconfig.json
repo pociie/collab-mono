@@ -5,17 +5,19 @@
   "files": [],
   "references": [
     { "path": "./shared" },
-    { "path": "./core/agent-runtime" },
-    { "path": "./core/conversation" },
-    { "path": "./core/team-collaboration" },
-    { "path": "./core/workspace-model" },
-    { "path": "./services/reporting" },
-    { "path": "./services/provenance" },
+    { "path": "./core-domain/agent-runtime" },
+    { "path": "./core-domain/conversation" },
+    { "path": "./core-domain/team-collaboration" },
+    { "path": "./core-domain/workspace" },
+    { "path": "./generic-sub-domain/reporting" },
+    { "path": "./generic-sub-domain/provenance" },
+    { "path": "./generic-sub-domain/plugin-catalog" },
     { "path": "./apps/infra" },
     { "path": "./apps/components/report" },
     { "path": "./apps/components/provenance" },
     { "path": "./apps/components/chat-gateway" },
-    { "path": "./apps/components/team-api" },
-    { "path": "./apps/components/workspace-api" }
+    { "path": "./apps/components/admin" },
+    { "path": "./apps/components/board" },
+    { "path": "./apps/components/plugin-catalog" }
   ]
 }

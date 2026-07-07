@@ -9,27 +9,35 @@
     "types": ["node", "vite/client", "react"],
     "paths": {
       "@/*": ["../../web/react/src/*"],
-      "@collab/app-team-api": ["../team-api/index.ts"],
-      "@collab/app-team-api/*": ["../team-api/*"],
-      "@collab/engine": ["../../../engine/index.ts"],
-      "@collab/engine/*": ["../../../engine/*"],
-      "@collab/feature-agent-runtime": ["../../../features/agent-runtime/index.ts"],
-      "@collab/feature-agent-runtime/*": ["../../../features/agent-runtime/*"],
-      "@collab/feature-workspace-model": ["../../../core/workspace-model/index.ts"],
-      "@collab/feature-workspace-model/inbound": ["../../../core/workspace-model/inbound.ts"],
-      "@collab/feature-workspace-model/read-model": ["../../../core/workspace-model/read-model.ts"],
-      "@collab/feature-workspace-model/composition": ["../../../core/workspace-model/composition/index.ts"],
-      "@collab/feature-workspace-model/rsc": ["../../../core/workspace-model/rsc.ts"],
-      "@collab/feature-workspace-model/*": ["../../../core/workspace-model/*"],
+      "@collab/app-workspace-api": ["./index.ts"],
+      "@collab/app-workspace-api/*": ["./*"],
+      "@collab/app-team-api": ["../admin/index.ts"],
+      "@collab/app-team-api/*": ["../admin/*"],
+      "@collab/engine": ["../../../shared/index.ts"],
+      "@collab/engine/*": ["../../../shared/*"],
+      "@collab/feature-agent-runtime": ["../../../core-domain/agent-runtime/index.ts"],
+      "@collab/feature-agent-runtime/*": ["../../../core-domain/agent-runtime/*"],
+      "@collab/feature-workspace-model": ["../../../core-domain/workspace/index.ts"],
+      "@collab/feature-workspace-model/inbound": ["../../../core-domain/workspace/inbound.ts"],
+      "@collab/feature-workspace-model/read-model": ["../../../core-domain/workspace/read-model.ts"],
+      "@collab/feature-workspace-model/composition": ["../../../core-domain/workspace/composition/index.ts"],
+      "@collab/feature-workspace-model/*": ["../../../core-domain/workspace/*"],
       "@collab/plugin-document-viewer": ["../../../plugins/document-viewer/index.ts"],
       "@collab/plugin-document-viewer/*": ["../../../plugins/document-viewer/*"]
     }
   },
   "references": [
-    { "path": "../../../engine" },
-    { "path": "../../../features/agent-runtime" },
-    { "path": "../../../core/workspace-model" }
+    { "path": "../../../shared" },
+    { "path": "../../../core-domain/agent-runtime" },
+    { "path": "../../../core-domain/workspace" },
+    { "path": "../admin" }
   ],
   "include": ["./**/*.ts", "./**/*.tsx"],
-  "exclude": ["dist", "node_modules", "vite.rsc.config.ts"]
+  "exclude": [
+    "dist",
+    "node_modules",
+    "vite.rsc.config.ts",
+    "adapters/inbound/rsc",
+    "composition/rsc"
+  ]
 }

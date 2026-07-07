@@ -12,7 +12,7 @@ const importPattern = /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?
 const featureReadModelPattern = /^@collab\/feature-(conversation|agent-runtime)\/read-model$/;
 const featureInboundPattern = /^@collab\/feature-(conversation|agent-runtime)\/inbound$/;
 
-const files = sourceFilesUnder('apps/services/chat-gateway/domain');
+const files = sourceFilesUnder('apps/components/chat-gateway/domain');
 const dependencies = [];
 
 for (const file of files) {

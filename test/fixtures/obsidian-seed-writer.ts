@@ -14,7 +14,7 @@
  */
 
 import { stringify } from 'yaml';
-import { ObsidianApiClient } from '../../apps/services/workspace-api/store/obsidian-api-client.js';
+import { ObsidianApiClient } from '../../core-domain/workspace/adapters/outbound/obsidian/obsidian-api-client.js';
 import type {
   CollabFixture,
   FixtureTeam,

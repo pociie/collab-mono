@@ -15,12 +15,12 @@ const listDirs = path => {
     .filter(name => !name.startsWith('.') && !['dist', 'node_modules'].includes(name));
 };
 
-const deprecatedDuplicates = new Set();
+const deprecatedDuplicates = new Set(['plugin-catalog', 'provenance']);
 
 const groups = {
-  features: listDirs('features'),
-  services: listDirs('services'),
-  appServices: listDirs('apps/services'),
+  coreDomains: listDirs('core-domain'),
+  genericSubDomains: listDirs('generic-sub-domain'),
+  appComponents: listDirs('apps/components'),
 };
 
 const locationsByName = new Map();

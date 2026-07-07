@@ -6,9 +6,9 @@
     "rootDir": "."
   },
   "references": [
-    { "path": "../../../features/agent-runtime" },
-    { "path": "../../../features/workspace-model" },
-    { "path": "../../../features/conversation" }
+    { "path": "../../../core-domain/agent-runtime" },
+    { "path": "../../../core-domain/workspace" },
+    { "path": "../../../core-domain/conversation" }
   ],
   "include": ["./**/*.ts"],
   "exclude": ["dist", "node_modules"]

@@ -3,10 +3,17 @@
   "compilerOptions": {
     "composite": true,
     "outDir": "./dist",
-    "rootDir": "."
+    "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@collab/engine": ["../../shared/index.ts"],
+      "@collab/engine/*": ["../../shared/*"],
+      "@collab/service-reporting": ["../reporting/index.ts"],
+      "@collab/service-reporting/*": ["../reporting/*"]
+    }
   },
   "references": [
-    { "path": "../../engine" },
+    { "path": "../../shared" },
     { "path": "../reporting" }
   ],
   "include": ["./**/*.ts"],

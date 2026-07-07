@@ -8,7 +8,7 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
 const forbiddenCompositionExports = [
   {
-    file: 'features/conversation/composition/index.ts',
+    file: 'core-domain/conversation/composition/index.ts',
     names: [
       'AdjustmentResolver',
       'ExecutionEvent',
@@ -20,7 +20,7 @@ const forbiddenCompositionExports = [
     ],
   },
   {
-    file: 'features/agent-runtime/composition/index.ts',
+    file: 'core-domain/agent-runtime/composition/index.ts',
     names: [
       'AgentDefinitionRepository',
       'AgentExecutionSelection',
@@ -58,7 +58,7 @@ const forbiddenCompositionExports = [
 
 const allowedCompositionExports = [
   {
-    file: 'features/conversation/composition/index.ts',
+    file: 'core-domain/conversation/composition/index.ts',
     names: [
       'ConversationEventPublishers',
       'ConversationShareSessionStores',
@@ -73,7 +73,7 @@ const allowedCompositionExports = [
     ],
   },
   {
-    file: 'features/agent-runtime/composition/index.ts',
+    file: 'core-domain/agent-runtime/composition/index.ts',
     names: [
       'RuntimeModelAdapters',
       'RuntimeSessionAdapters',
