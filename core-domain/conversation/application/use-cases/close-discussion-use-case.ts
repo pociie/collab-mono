@@ -1,5 +1,5 @@
 import { DiscussionThread } from '../../domain/thread/index.js';
-import type { CloseDiscussion } from '../ports/inbound/close-discussion.ts';
+import type { CloseDiscussion } from '../ports/inbound/close-discussion.js';
 import type { ThreadRepository } from '../ports/outbound/repositories.js';
 
 export const createCloseDiscussionUseCase = (

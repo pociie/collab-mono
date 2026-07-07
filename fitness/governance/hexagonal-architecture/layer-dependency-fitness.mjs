@@ -15,17 +15,17 @@ const errors = [];
 const modules = [
   {
     id: 'feature-conversation',
-    root: 'features/conversation',
+    root: 'core-domain/conversation',
     applicationAllowsNest: false,
   },
   {
     id: 'feature-agent-runtime',
-    root: 'features/agent-runtime',
+    root: 'core-domain/agent-runtime',
     applicationAllowsNest: false,
   },
   {
     id: 'app-chat-gateway',
-    root: 'apps/services/chat-gateway',
+    root: 'apps/components/chat-gateway',
     applicationAllowsNest: false,
   },
 ];

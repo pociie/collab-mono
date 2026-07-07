@@ -3,7 +3,7 @@ import { createRscViteConfig } from '../../infra/dapr/rsc/create-rsc-vite-config
 
 const ROOT = path.resolve(__dirname, '../../..');
 const RSC_DIR = path.resolve(__dirname, 'adapters/inbound/rsc');
-const CORE = path.resolve(ROOT, 'core');
+const CORE = path.resolve(ROOT, 'core-domain');
 const WEB_SRC = path.resolve(ROOT, 'apps/web/react/src');
 
 export default createRscViteConfig({

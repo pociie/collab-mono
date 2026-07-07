@@ -17,7 +17,7 @@ async function bootstrap() {
     options: {
       url,
       package: 'collab.plugin_catalog.v1',
-      protoPath: join(COLLAB_ROOT, 'services/plugin-catalog/adapters/inbound/grpc/plugin-catalog.proto'),
+      protoPath: join(COLLAB_ROOT, 'generic-sub-domain/plugin-catalog/adapters/inbound/grpc/plugin-catalog.proto'),
     },
   });
 

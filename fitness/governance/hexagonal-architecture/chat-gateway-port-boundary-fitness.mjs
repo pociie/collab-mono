@@ -6,13 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const roots = [
-  'apps/services/chat-gateway/application',
-  'apps/services/chat-gateway/adapters',
-  'apps/services/chat-gateway/composition',
-  'apps/services/chat-gateway/app.module.ts',
+  'apps/components/chat-gateway/application',
+  'apps/components/chat-gateway/adapters',
+  'apps/components/chat-gateway/composition',
+  'apps/components/chat-gateway/app.module.ts',
 ];
 const domainRoots = [
-  'apps/services/chat-gateway/domain',
+  'apps/components/chat-gateway/domain',
 ];
 const ignoredSegments = new Set(['.git', '.turbo', 'dist', 'node_modules', 'coverage']);
 const sourceExtensions = new Set(['.ts', '.tsx', '.mts', '.cts']);
@@ -235,11 +235,11 @@ function isForbiddenDomainImport(specifier) {
 }
 
 function assertThinChatGatewayAppModule() {
-  const file = resolve(projectRoot, 'apps/services/chat-gateway/app.module.ts');
+  const file = resolve(projectRoot, 'apps/components/chat-gateway/app.module.ts');
   if (!existsSync(file)) return;
   const source = readFileSync(file, 'utf8');
   if (/\bprovide\s*:|\buseFactory\s*:|\buseClass\s*:/.test(source)) {
-    violations.push('apps/services/chat-gateway/app.module.ts: provider bindings must live in composition provider files');
+    violations.push('apps/components/chat-gateway/app.module.ts: provider bindings must live in composition provider files');
   }
   for (const specifier of importSpecifiers(source)) {
     if (
@@ -247,13 +247,13 @@ function assertThinChatGatewayAppModule() {
       specifier.includes('/application/ports/') ||
       specifier.includes('/adapters/outbound/')
     ) {
-      violations.push(`apps/services/chat-gateway/app.module.ts: app module must not import provider implementation detail: ${specifier}`);
+      violations.push(`apps/components/chat-gateway/app.module.ts: app module must not import provider implementation detail: ${specifier}`);
     }
   }
 }
 
 function assertNoApplicationContractsBoundary() {
-  const gatewayRoot = resolve(projectRoot, 'apps/services/chat-gateway');
+  const gatewayRoot = resolve(projectRoot, 'apps/components/chat-gateway');
   const compositionTokens = resolve(gatewayRoot, 'composition/chat-gateway.tokens.ts');
   if (existsSync(compositionTokens)) {
     const source = readFileSync(compositionTokens, 'utf8');
@@ -269,11 +269,11 @@ function assertNoApplicationContractsBoundary() {
     ];
     for (const token of conversationCapabilityTokens) {
       if (!source.includes(token)) continue;
-      violations.push(`apps/services/chat-gateway/composition/chat-gateway.tokens.ts: ${token} is an inbound conversation capability token and must live in application/ports/inbound/chat-conversation-use-case-ports.ts`);
+      violations.push(`apps/components/chat-gateway/composition/chat-gateway.tokens.ts: ${token} is an inbound conversation capability token and must live in application/ports/inbound/chat-conversation-use-case-ports.ts`);
     }
   }
   if (existsSync(resolve(gatewayRoot, 'application/ports/run'))) {
-    violations.push('apps/services/chat-gateway/application/ports/run: alias-only shared port bucket is not allowed; use domain value objects or a concrete port direction');
+    violations.push('apps/components/chat-gateway/application/ports/run: alias-only shared port bucket is not allowed; use domain value objects or a concrete port direction');
   }
   const forbiddenAliasOnlyPorts = [
     'application/ports/client/chat-client-projection.ts',
@@ -286,12 +286,12 @@ function assertNoApplicationContractsBoundary() {
   ];
   for (const file of forbiddenAliasOnlyPorts) {
     if (existsSync(resolve(gatewayRoot, file))) {
-      violations.push(`apps/services/chat-gateway/${file}: alias-only port files are not allowed; import the canonical domain/read-model surface directly`);
+      violations.push(`apps/components/chat-gateway/${file}: alias-only port files are not allowed; import the canonical domain/read-model surface directly`);
     }
   }
   for (const file of sourceFiles(gatewayRoot)) {
     const relativePath = relative(projectRoot, file);
-    if (relativePath.includes('apps/services/chat-gateway/application/contracts/')) {
+    if (relativePath.includes('apps/components/chat-gateway/application/contracts/')) {
       violations.push(`${relativePath}: application/contracts is not an allowed chat-gateway boundary`);
       continue;
     }
@@ -303,12 +303,12 @@ function assertNoApplicationContractsBoundary() {
 }
 
 function assertFeatureCompositionImportsStayInComposition() {
-  const gatewayRoot = resolve(projectRoot, 'apps/services/chat-gateway');
+  const gatewayRoot = resolve(projectRoot, 'apps/components/chat-gateway');
   for (const file of sourceFiles(gatewayRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
     for (const match of source.matchAll(featureCompositionImportPattern)) {
-      if (relativePath.startsWith('apps/services/chat-gateway/composition/')) continue;
+      if (relativePath.startsWith('apps/components/chat-gateway/composition/')) continue;
       const line = source.slice(0, match.index).split(/\r?\n/).length;
       violations.push(`${relativePath}:${line}: feature composition imports must stay at the chat-gateway composition edge`);
     }
@@ -316,7 +316,7 @@ function assertFeatureCompositionImportsStayInComposition() {
 }
 
 function assertInboundAdaptersDoNotImportUseCaseImplementations() {
-  const inboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters/inbound');
+  const inboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters/inbound');
   for (const file of sourceFiles(inboundRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -328,7 +328,7 @@ function assertInboundAdaptersDoNotImportUseCaseImplementations() {
 }
 
 function assertInboundAdaptersDoNotImportOutboundAdapters() {
-  const inboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters/inbound');
+  const inboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters/inbound');
   for (const file of sourceFiles(inboundRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -340,7 +340,7 @@ function assertInboundAdaptersDoNotImportOutboundAdapters() {
 }
 
 function assertInboundAdaptersDoNotImportOutboundPorts() {
-  const inboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters/inbound');
+  const inboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters/inbound');
   for (const file of sourceFiles(inboundRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -352,7 +352,7 @@ function assertInboundAdaptersDoNotImportOutboundPorts() {
 }
 
 function assertInboundAdaptersDoNotImportComposition() {
-  const inboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters/inbound');
+  const inboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters/inbound');
   for (const file of sourceFiles(inboundRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -364,7 +364,7 @@ function assertInboundAdaptersDoNotImportComposition() {
 }
 
 function assertOutboundAdaptersDoNotImportUseCaseImplementations() {
-  const outboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters/outbound');
+  const outboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters/outbound');
   for (const file of sourceFiles(outboundRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -376,7 +376,7 @@ function assertOutboundAdaptersDoNotImportUseCaseImplementations() {
 }
 
 function assertOutboundAdaptersDoNotImportInboundAdapters() {
-  const outboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters/outbound');
+  const outboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters/outbound');
   for (const file of sourceFiles(outboundRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -388,7 +388,7 @@ function assertOutboundAdaptersDoNotImportInboundAdapters() {
 }
 
 function assertOutboundAdaptersDoNotImportComposition() {
-  const outboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters/outbound');
+  const outboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters/outbound');
   for (const file of sourceFiles(outboundRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -400,7 +400,7 @@ function assertOutboundAdaptersDoNotImportComposition() {
 }
 
 function assertAdaptersDoNotImportApplicationPortDtoAliases() {
-  const adaptersRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters');
+  const adaptersRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters');
   for (const file of sourceFiles(adaptersRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -419,7 +419,7 @@ function assertAdaptersDoNotImportApplicationPortDtoAliases() {
 }
 
 function assertOutboundAdaptersUseResponseNamesForExternalPayloads() {
-  const outboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters/outbound');
+  const outboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters/outbound');
   for (const file of productionSourceFiles(outboundRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -429,7 +429,7 @@ function assertOutboundAdaptersUseResponseNamesForExternalPayloads() {
 }
 
 function assertDomainDoesNotImportOutboundAdapters() {
-  const domainRoot = resolve(projectRoot, 'apps/services/chat-gateway/domain');
+  const domainRoot = resolve(projectRoot, 'apps/components/chat-gateway/domain');
   for (const file of sourceFiles(domainRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -441,7 +441,7 @@ function assertDomainDoesNotImportOutboundAdapters() {
 }
 
 function assertUseCasesDoNotImportFeatureImplementations() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of sourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -454,7 +454,7 @@ function assertUseCasesDoNotImportFeatureImplementations() {
 }
 
 function assertUseCasesUseGatewayFeaturePorts() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of productionSourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -466,7 +466,7 @@ function assertUseCasesUseGatewayFeaturePorts() {
 }
 
 function assertApplicationLayerIsFrameworkIndependent() {
-  const applicationRoot = resolve(projectRoot, 'apps/services/chat-gateway/application');
+  const applicationRoot = resolve(projectRoot, 'apps/components/chat-gateway/application');
   for (const file of productionSourceFiles(applicationRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -482,7 +482,7 @@ function assertApplicationLayerIsFrameworkIndependent() {
 }
 
 function assertApplicationUsesPromptRunReadObjects() {
-  const applicationRoot = resolve(projectRoot, 'apps/services/chat-gateway/application');
+  const applicationRoot = resolve(projectRoot, 'apps/components/chat-gateway/application');
   for (const file of productionSourceFiles(applicationRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -492,7 +492,7 @@ function assertApplicationUsesPromptRunReadObjects() {
 }
 
 function assertRemovedCompatibilityAliasesStayRemoved() {
-  const gatewayRoot = resolve(projectRoot, 'apps/services/chat-gateway');
+  const gatewayRoot = resolve(projectRoot, 'apps/components/chat-gateway');
   for (const file of sourceFiles(gatewayRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -556,7 +556,7 @@ function assertRemovedCompatibilityAliasesStayRemoved() {
     if (runtimeClaimRelabelingAliasPattern.test(source)) {
       violations.push(`${relativePath}: use ChatRuntimeAgentClaim directly or promote gateway-specific claim behavior into a prompt-run domain object instead of relabeling it`);
     }
-    if (relativePath.startsWith('apps/services/chat-gateway/adapters/')
+    if (relativePath.startsWith('apps/components/chat-gateway/adapters/')
       && adapterRunStatusDecisionPattern.test(source)) {
       violations.push(`${relativePath}: run status projection decisions belong to PromptRunLifecycle domain read objects, not adapter helpers`);
     }
@@ -565,10 +565,10 @@ function assertRemovedCompatibilityAliasesStayRemoved() {
 
 function assertApprovalUseCasesUseWorkspaceEditApprovalDomainNames() {
   const roots = [
-    'apps/services/chat-gateway/application/use-cases/approvals',
-    'apps/services/chat-gateway/application/use-cases/chat-prompt',
-    'apps/services/chat-gateway/application/ports/inbound/workspace-approval-resolution-request-ports.ts',
-    'apps/services/chat-gateway/adapters/inbound/cqrs',
+    'apps/components/chat-gateway/application/use-cases/approvals',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt',
+    'apps/components/chat-gateway/application/ports/inbound/workspace-approval-resolution-request-ports.ts',
+    'apps/components/chat-gateway/adapters/inbound/cqrs',
   ];
   for (const root of roots) {
     for (const file of sourceFiles(root)) {
@@ -581,7 +581,7 @@ function assertApprovalUseCasesUseWorkspaceEditApprovalDomainNames() {
 }
 
 function assertNegotiationUseCasesUseCoordinationSessionDomainName() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of sourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -591,7 +591,7 @@ function assertNegotiationUseCasesUseCoordinationSessionDomainName() {
 }
 
 function assertCoordinationUseCasesUseCoordinationRequestDomainName() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of sourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -602,8 +602,8 @@ function assertCoordinationUseCasesUseCoordinationRequestDomainName() {
 
 function assertPromptRunUseCasesUsePromptRunRefNames() {
   const roots = [
-    'apps/services/chat-gateway/application/ports/inbound',
-    'apps/services/chat-gateway/application/use-cases',
+    'apps/components/chat-gateway/application/ports/inbound',
+    'apps/components/chat-gateway/application/use-cases',
   ];
   for (const root of roots) {
     for (const file of sourceFiles(root)) {
@@ -616,7 +616,7 @@ function assertPromptRunUseCasesUsePromptRunRefNames() {
 }
 
 function assertUseCasesUseRunProjectionNames() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of sourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -626,7 +626,7 @@ function assertUseCasesUseRunProjectionNames() {
 }
 
 function assertUseCasesUseRuntimeReadModelNames() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of sourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -636,7 +636,7 @@ function assertUseCasesUseRuntimeReadModelNames() {
 }
 
 function assertUseCasesDoNotUseDtoNames() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of sourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -646,7 +646,7 @@ function assertUseCasesDoNotUseDtoNames() {
 }
 
 function assertApplicationUseCasesHideRegistryImplementations() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of productionSourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     if (
@@ -662,7 +662,7 @@ function assertApplicationUseCasesHideRegistryImplementations() {
 }
 
 function assertApplicationPortsDoNotUseDtoNames() {
-  const portsRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/ports');
+  const portsRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/ports');
   for (const file of sourceFiles(portsRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -673,9 +673,9 @@ function assertApplicationPortsDoNotUseDtoNames() {
 
 function assertApplicationAndDomainDoNotUseDtoVariableNames() {
   const roots = [
-    'apps/services/chat-gateway/application',
-    'apps/services/chat-gateway/domain',
-    'apps/services/chat-gateway/adapters',
+    'apps/components/chat-gateway/application',
+    'apps/components/chat-gateway/domain',
+    'apps/components/chat-gateway/adapters',
   ];
   for (const root of roots) {
     for (const file of sourceFiles(root)) {
@@ -689,8 +689,8 @@ function assertApplicationAndDomainDoNotUseDtoVariableNames() {
 
 function assertRunLifecycleStatusDecisionsStayInDomain() {
   const roots = [
-    'apps/services/chat-gateway/application',
-    'apps/services/chat-gateway/adapters',
+    'apps/components/chat-gateway/application',
+    'apps/components/chat-gateway/adapters',
   ];
   for (const root of roots) {
     for (const file of productionSourceFiles(root)) {
@@ -703,7 +703,7 @@ function assertRunLifecycleStatusDecisionsStayInDomain() {
 }
 
 function assertApplicationUsesManifestReadObjects() {
-  const applicationRoot = resolve(projectRoot, 'apps/services/chat-gateway/application');
+  const applicationRoot = resolve(projectRoot, 'apps/components/chat-gateway/application');
   for (const file of productionSourceFiles(applicationRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -715,64 +715,64 @@ function assertApplicationUsesManifestReadObjects() {
 function assertGatewaySharedShapesStayCanonical() {
   const chatPromptWorkflow = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/use-cases/chat-prompt/chat-prompt-workflow.service.ts',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt/chat-prompt-workflow.service.ts',
   );
   if (existsSync(chatPromptWorkflow)) {
     const source = readFileSync(chatPromptWorkflow, 'utf8');
     if (continuationCommandUseCaseReexportPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/use-cases/chat-prompt/chat-prompt-workflow.service.ts: import ContextEvidenceContinuationCommand from the coordination domain surface instead of a negotiation workflow re-export');
+      violations.push('apps/components/chat-gateway/application/use-cases/chat-prompt/chat-prompt-workflow.service.ts: import ContextEvidenceContinuationCommand from the coordination domain surface instead of a negotiation workflow re-export');
     }
   }
 
   const sessionPersistencePort = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/ports/outbound/session/session-persistence.ts',
+    'apps/components/chat-gateway/application/ports/outbound/session/session-persistence.ts',
   );
   if (existsSync(sessionPersistencePort)) {
     const source = readFileSync(sessionPersistencePort, 'utf8');
     if (sessionPersistenceStringRunStatusPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/session/session-persistence.ts: persisted run lifecycle status must use PromptRunLifecycleStatus instead of string');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/session/session-persistence.ts: persisted run lifecycle status must use PromptRunLifecycleStatus instead of string');
     }
     if (sessionPersistenceTypeAliasPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/session/session-persistence.ts: SessionPersistence is an outbound session collaboration contract and must stay an interface, not an alias-only object type');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/session/session-persistence.ts: SessionPersistence is an outbound session collaboration contract and must stay an interface, not an alias-only object type');
     }
     if (sessionPersistenceUnknownManifestPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/session/session-persistence.ts: persisted runtime manifest fields must use prompt-run manifest domain types instead of unknown');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/session/session-persistence.ts: persisted runtime manifest fields must use prompt-run manifest domain types instead of unknown');
     }
     if (sessionPersistenceStringTracePattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/session/session-persistence.ts: persisted run trace fields must use RunTraceEvent vocabulary instead of string');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/session/session-persistence.ts: persisted run trace fields must use RunTraceEvent vocabulary instead of string');
     }
     if (sessionPersistenceInlineMessageRolePattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/session/session-persistence.ts: persisted message roles must use PromptRunPromptHistoryEntry vocabulary instead of inline literals');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/session/session-persistence.ts: persisted message roles must use PromptRunPromptHistoryEntry vocabulary instead of inline literals');
     }
   }
   const publicStatusView = resolve(
     projectRoot,
-    'apps/services/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts',
+    'apps/components/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts',
   );
   if (existsSync(publicStatusView)) {
     const source = readFileSync(publicStatusView, 'utf8');
     if (publicRunProjectionStringStatusPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts: public run projections must keep PromptRunLifecycleStatus for orchestrator/sub-agent run status');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts: public run projections must keep PromptRunLifecycleStatus for orchestrator/sub-agent run status');
     }
     if (publicApprovalStringStatusPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts: public approval projections must keep WorkspaceEditApprovalStatus instead of string');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts: public approval projections must keep WorkspaceEditApprovalStatus instead of string');
     }
     if (publicApprovalStringActionPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts: public approval actions must use the workspace approval action vocabulary instead of string');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts: public approval actions must use the workspace approval action vocabulary instead of string');
     }
     if (publicCoordinationStringVocabularyPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts: public coordination projections must use coordination domain vocabulary instead of string');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.ts: public coordination projections must use coordination domain vocabulary instead of string');
     }
   }
   const publicStatusViewBoundaries = [
-    'apps/services/chat-gateway/application/ports/outbound/run/run-store.ts',
-    'apps/services/chat-gateway/application/ports/outbound/run/run-state-collaboration.ts',
-    'apps/services/chat-gateway/application/use-cases/chat-prompt/run/run-registry-status-projection.ts',
-    'apps/services/chat-gateway/application/use-cases/chat-prompt/run/run-status-workflow.service.ts',
-    'apps/services/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-public-status-view.ts',
-    'apps/services/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-chat-input.ts',
-    'apps/services/chat-gateway/domain/prompt-run/reply/prompt-run-runtime-inspection.ts',
+    'apps/components/chat-gateway/application/ports/outbound/run/run-store.ts',
+    'apps/components/chat-gateway/application/ports/outbound/run/run-state-collaboration.ts',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt/run/run-registry-status-projection.ts',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt/run/run-status-workflow.service.ts',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-public-status-view.ts',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-chat-input.ts',
+    'apps/components/chat-gateway/domain/prompt-run/reply/prompt-run-runtime-inspection.ts',
   ];
   for (const path of publicStatusViewBoundaries) {
     const file = resolve(projectRoot, path);
@@ -785,66 +785,66 @@ function assertGatewaySharedShapesStayCanonical() {
 
   const contextReviewerPort = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/ports/outbound/context/context-reviewer.ts',
+    'apps/components/chat-gateway/application/ports/outbound/context/context-reviewer.ts',
   );
   if (existsSync(contextReviewerPort)) {
     const source = readFileSync(contextReviewerPort, 'utf8');
     if (localContextSufficiencyVerdictPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/context/context-reviewer.ts: ContextSufficiencyVerdict is owned by agent-runtime read-model; the gateway reviewer port should expose only its local review result');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/context/context-reviewer.ts: ContextSufficiencyVerdict is owned by agent-runtime read-model; the gateway reviewer port should expose only its local review result');
     }
     if (localContextReviewLoadedItemPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/context/context-reviewer.ts: loaded context item shape is owned by agent-runtime read-model; import LoadedContextItem through the runtime read-model port');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/context/context-reviewer.ts: loaded context item shape is owned by agent-runtime read-model; import LoadedContextItem through the runtime read-model port');
     }
   }
 
   const canonicalSharedShapes = [
     {
-      file: 'apps/services/chat-gateway/adapters/outbound/memory/run-status-snapshot-projection.ts',
+      file: 'apps/components/chat-gateway/adapters/outbound/memory/run-status-snapshot-projection.ts',
       names: ['RunStatusSnapshotProjection'],
       source: 'domain/prompt-run',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/outbound/model-settings/team-model-settings.ts',
+      file: 'apps/components/chat-gateway/application/ports/outbound/model-settings/team-model-settings.ts',
       names: [],
       source: 'domain/prompt-run',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/outbound/run/run-quality-observer.ts',
+      file: 'apps/components/chat-gateway/application/ports/outbound/run/run-quality-observer.ts',
       names: [],
       source: '@collab/feature-agent-runtime',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/outbound/routing/routing-knowledge-retriever.ts',
+      file: 'apps/components/chat-gateway/application/ports/outbound/routing/routing-knowledge-retriever.ts',
       names: [],
       source: 'domain/prompt-run',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/outbound/session/session-persistence.ts',
+      file: 'apps/components/chat-gateway/application/ports/outbound/session/session-persistence.ts',
       names: [],
       source: 'domain/prompt-run',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/outbound/agent-artifact/mcp-descriptor-approval-cache.ts',
+      file: 'apps/components/chat-gateway/application/ports/outbound/agent-artifact/mcp-descriptor-approval-cache.ts',
       names: [],
       source: 'domain/prompt-run',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/outbound/workspace/workspace-edit-applier.ts',
+      file: 'apps/components/chat-gateway/application/ports/outbound/workspace/workspace-edit-applier.ts',
       names: [],
       source: 'domain/prompt-run',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/outbound/workspace/workspace-document-reader.ts',
+      file: 'apps/components/chat-gateway/application/ports/outbound/workspace/workspace-document-reader.ts',
       names: [],
       source: 'domain/prompt-run',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/inbound/prompt-run-cancellation-use-case-ports.ts',
+      file: 'apps/components/chat-gateway/application/ports/inbound/prompt-run-cancellation-use-case-ports.ts',
       names: [],
       source: 'domain/prompt-run',
     },
     {
-      file: 'apps/services/chat-gateway/application/ports/outbound/runtime/agent-runtime-driver.ts',
+      file: 'apps/components/chat-gateway/application/ports/outbound/runtime/agent-runtime-driver.ts',
       names: [
         'ExecutionSurface',
         'RuntimeExecutionRoute',
@@ -879,10 +879,10 @@ function assertGatewaySharedShapesStayCanonical() {
     }
   }
 
-  const gatewayRoot = resolve(projectRoot, 'apps/services/chat-gateway');
+  const gatewayRoot = resolve(projectRoot, 'apps/components/chat-gateway');
   for (const file of sourceFiles(gatewayRoot)) {
     const relativePath = relative(projectRoot, file);
-    if (relativePath.startsWith('apps/services/chat-gateway/domain/prompt-run/')) continue;
+    if (relativePath.startsWith('apps/components/chat-gateway/domain/prompt-run/')) continue;
     const source = readFileSync(file, 'utf8');
     if (runRecordPortImportPattern.test(source)) {
       violations.push(`${relativePath}: run record snapshots must be imported from the prompt-run domain surface, not an application port alias`);
@@ -891,75 +891,75 @@ function assertGatewaySharedShapesStayCanonical() {
 
   const cancellationPort = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/ports/inbound/prompt-run-cancellation-use-case-ports.ts',
+    'apps/components/chat-gateway/application/ports/inbound/prompt-run-cancellation-use-case-ports.ts',
   );
   if (existsSync(cancellationPort)) {
     const source = readFileSync(cancellationPort, 'utf8');
     if (promptRunCancellationRequestReexportPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/inbound/prompt-run-cancellation-use-case-ports.ts: do not re-export PromptRunCancellationRequestInput from the inbound port; import the domain input directly');
+      violations.push('apps/components/chat-gateway/application/ports/inbound/prompt-run-cancellation-use-case-ports.ts: do not re-export PromptRunCancellationRequestInput from the inbound port; import the domain input directly');
     }
   }
 
   const workflowParserPort = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/ports/outbound/workflow/workflow-modification-parser.ts',
+    'apps/components/chat-gateway/application/ports/outbound/workflow/workflow-modification-parser.ts',
   );
   if (existsSync(workflowParserPort)) {
     const source = readFileSync(workflowParserPort, 'utf8');
     if (workflowModificationReexportPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/workflow/workflow-modification-parser.ts: do not re-export workflow modification domain types from the parser port');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/workflow/workflow-modification-parser.ts: do not re-export workflow modification domain types from the parser port');
     }
   }
 
   const publisherPort = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/ports/outbound/publisher/chat-prompt-client-publisher.ts',
+    'apps/components/chat-gateway/application/ports/outbound/publisher/chat-prompt-client-publisher.ts',
   );
   if (existsSync(publisherPort)) {
     const source = readFileSync(publisherPort, 'utf8');
     if (publisherSharedShapeReexportPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/publisher/chat-prompt-client-publisher.ts: publisher ports must not re-export client or prompt-run read shapes; import canonical surfaces directly');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/publisher/chat-prompt-client-publisher.ts: publisher ports must not re-export client or prompt-run read shapes; import canonical surfaces directly');
     }
   }
 
   const coordinationPort = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/ports/inbound/coordination-use-case-ports.ts',
+    'apps/components/chat-gateway/application/ports/inbound/coordination-use-case-ports.ts',
   );
   if (existsSync(coordinationPort)) {
     const source = readFileSync(coordinationPort, 'utf8');
     if (ambiguousCoordinationPortInputPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/inbound/coordination-use-case-ports.ts: inbound coordination transport requests must use *CommandRequest names so they do not collide with coordination domain input objects');
+      violations.push('apps/components/chat-gateway/application/ports/inbound/coordination-use-case-ports.ts: inbound coordination transport requests must use *CommandRequest names so they do not collide with coordination domain input objects');
     }
   }
 
   const promptSubmissionPort = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/ports/inbound/prompt-submission-use-case-ports.ts',
+    'apps/components/chat-gateway/application/ports/inbound/prompt-submission-use-case-ports.ts',
   );
   if (existsSync(promptSubmissionPort)) {
     const source = readFileSync(promptSubmissionPort, 'utf8');
     if (promptSubmissionRequestAliasPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/inbound/prompt-submission-use-case-ports.ts: prompt submission request contracts are inbound command interfaces, not object type aliases');
+      violations.push('apps/components/chat-gateway/application/ports/inbound/prompt-submission-use-case-ports.ts: prompt submission request contracts are inbound command interfaces, not object type aliases');
     }
   }
 
   const promptRunLookupPort = resolve(
     projectRoot,
-    'apps/services/chat-gateway/application/ports/outbound/run/prompt-run-lookup.ts',
+    'apps/components/chat-gateway/application/ports/outbound/run/prompt-run-lookup.ts',
   );
   if (existsSync(promptRunLookupPort)) {
     const source = readFileSync(promptRunLookupPort, 'utf8');
     if (promptRunLookupAliasPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/application/ports/outbound/run/prompt-run-lookup.ts: PromptRunLookup is an outbound run collaboration contract and must stay an interface, not an object type alias');
+      violations.push('apps/components/chat-gateway/application/ports/outbound/run/prompt-run-lookup.ts: PromptRunLookup is an outbound run collaboration contract and must stay an interface, not an object type alias');
     }
   }
 }
 
 function assertApplicationReadCollectionsStayReadonly() {
   const runStoreFiles = [
-    'apps/services/chat-gateway/application/ports/outbound/run/run-store.ts',
-    'apps/services/chat-gateway/adapters/outbound/memory/run-store.service.ts',
+    'apps/components/chat-gateway/application/ports/outbound/run/run-store.ts',
+    'apps/components/chat-gateway/adapters/outbound/memory/run-store.service.ts',
   ];
   for (const path of runStoreFiles) {
     const file = resolve(projectRoot, path);
@@ -971,9 +971,9 @@ function assertApplicationReadCollectionsStayReadonly() {
   }
 
   const approvalReadFiles = [
-    'apps/services/chat-gateway/application/use-cases/approvals/registry/approval-registry.service.ts',
-    'apps/services/chat-gateway/application/use-cases/chat-prompt/run/run-status-workflow.service.ts',
-    'apps/services/chat-gateway/application/use-cases/chat-prompt/prompt-run/collaboration/prompt-run-approval-collaborations.ts',
+    'apps/components/chat-gateway/application/use-cases/approvals/registry/approval-registry.service.ts',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt/run/run-status-workflow.service.ts',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt/prompt-run/collaboration/prompt-run-approval-collaborations.ts',
   ];
   for (const path of approvalReadFiles) {
     const file = resolve(projectRoot, path);
@@ -985,8 +985,8 @@ function assertApplicationReadCollectionsStayReadonly() {
   }
 
   const negotiationReadFiles = [
-    'apps/services/chat-gateway/application/use-cases/negotiation/registry/negotiation-registry.service.ts',
-    'apps/services/chat-gateway/application/use-cases/chat-prompt/run/run-status-workflow.service.ts',
+    'apps/components/chat-gateway/application/use-cases/negotiation/registry/negotiation-registry.service.ts',
+    'apps/components/chat-gateway/application/use-cases/chat-prompt/run/run-status-workflow.service.ts',
   ];
   for (const path of negotiationReadFiles) {
     const file = resolve(projectRoot, path);
@@ -999,7 +999,7 @@ function assertApplicationReadCollectionsStayReadonly() {
 }
 
 function assertTeamModelSettingsReadContractsStayReadonly() {
-  const path = 'apps/services/chat-gateway/application/ports/outbound/model-settings/team-model-settings.ts';
+  const path = 'apps/components/chat-gateway/application/ports/outbound/model-settings/team-model-settings.ts';
   const file = resolve(projectRoot, path);
   if (!existsSync(file)) return;
   const source = readFileSync(file, 'utf8');
@@ -1020,7 +1020,7 @@ function assertTeamModelSettingsReadContractsStayReadonly() {
 }
 
 function assertApplicationPortsUsePromptRunPublicSurface() {
-  const portsRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/ports');
+  const portsRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/ports');
   for (const file of sourceFiles(portsRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1033,7 +1033,7 @@ function assertApplicationPortsUsePromptRunPublicSurface() {
 }
 
 function assertAdaptersUseGatewayDomainPublicSurfaces() {
-  const adapterRoot = resolve(projectRoot, 'apps/services/chat-gateway/adapters');
+  const adapterRoot = resolve(projectRoot, 'apps/components/chat-gateway/adapters');
   const internalGatewayDomainSegments = [
     'domain/prompt-run/',
     'domain/coordination/',
@@ -1051,7 +1051,7 @@ function assertAdaptersUseGatewayDomainPublicSurfaces() {
 }
 
 function assertPromptRunRecordsStayReadonly() {
-  const path = 'apps/services/chat-gateway/domain/prompt-run/snapshot/prompt-run-record.ts';
+  const path = 'apps/components/chat-gateway/domain/prompt-run/snapshot/prompt-run-record.ts';
   const file = resolve(projectRoot, path);
   if (!existsSync(file)) return;
   const source = readFileSync(file, 'utf8');
@@ -1089,76 +1089,76 @@ function interfaceBlock(source, interfaceName) {
 function assertPromptRunReadCollectionsStayReadonly() {
   const readCollectionFiles = new Map([
     [
-      'apps/services/chat-gateway/domain/prompt-run/snapshot/prompt-run-snapshot.ts',
+      'apps/components/chat-gateway/domain/prompt-run/snapshot/prompt-run-snapshot.ts',
       [
         /candidatesMatching\s*\([^)]*\):\s*SubAgentRun\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/domain/run-quality/handoff/handoff-reload-request-ledger.ts',
+      'apps/components/chat-gateway/domain/run-quality/handoff/handoff-reload-request-ledger.ts',
       [
         /all\s*\(\s*\):\s*HandoffReloadRequest\[]/,
         /prepareEvidenceGateEvaluations\s*\([^)]*\):\s*HandoffEvidenceGateEvaluation\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/application/use-cases/chat-prompt/dynamic-workflow/dynamic-workflow-run-materializer.ts',
+      'apps/components/chat-gateway/application/use-cases/chat-prompt/dynamic-workflow/dynamic-workflow-run-materializer.ts',
       [
         /materializeDynamicWorkflowCompanionRuns\s*\([\s\S]*?\):\s*SubAgentRun\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/application/use-cases/chat-prompt/dynamic-workflow/dynamic-workflow-companion-executor.ts',
+      'apps/components/chat-gateway/application/use-cases/chat-prompt/dynamic-workflow/dynamic-workflow-companion-executor.ts',
       [
         /runDynamicWorkflowCompanions\s*\([\s\S]*?\):\s*Promise<SubAgentRun\[]>/,
       ],
     ],
     [
-      'apps/services/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-dynamic-workflow-review-collaborators.ts',
+      'apps/components/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-dynamic-workflow-review-collaborators.ts',
       [
         /\(input:\s*DynamicWorkflowCompanionMaterializationInput\):\s*SubAgentRun\[]/,
         /\(input:\s*DynamicWorkflowCompanionExecutionInput\):\s*Promise<SubAgentRun\[]>/,
       ],
     ],
     [
-      'apps/services/chat-gateway/application/use-cases/approvals/registry/approval-registry.service.ts',
+      'apps/components/chat-gateway/application/use-cases/approvals/registry/approval-registry.service.ts',
       [
         /cancelWorkspaceApprovalsForRun\s*\([\s\S]*?\):\s*WorkspaceEditApprovalRequest\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/application/use-cases/chat-prompt/run/run-cancellation-workflow.service.ts',
+      'apps/components/chat-gateway/application/use-cases/chat-prompt/run/run-cancellation-workflow.service.ts',
       [
         /cancelWorkspaceApprovalsForRun\s*\([\s\S]*?\):\s*WorkspaceEditApprovalRequest\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-ref-compaction.ts',
+      'apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-ref-compaction.ts',
       [
         /readonly\s+refs:\s*TContextRef\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-types.ts',
+      'apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-types.ts',
       [
         /type\s+PromptRunWorkspaceDirectoryContextFiles\s*=\s*PromptRunWorkspaceDirectoryContextFile\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-materialization-types.ts',
+      'apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-materialization-types.ts',
       [
         /readonly\s+contextFiles\??:\s*PromptRunWorkspaceDirectoryContextFile\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-plan.ts',
+      'apps/components/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-plan.ts',
       [
         /readonly\s+files:\s*WorkspaceEditFileChange\[]/,
         /readonly\s+verification\??:\s*string\[]/,
       ],
     ],
     [
-      'apps/services/chat-gateway/application/ports/outbound/run/run-quality-observer.ts',
+      'apps/components/chat-gateway/application/ports/outbound/run/run-quality-observer.ts',
       [
         /\):\s*ConsensusAgentOutput\[]/,
       ],
@@ -1176,7 +1176,7 @@ function assertPromptRunReadCollectionsStayReadonly() {
 }
 
 function assertPromptRunStatusProjectionCollectionsStayReadonly() {
-  const path = 'apps/services/chat-gateway/domain/prompt-run/reply/prompt-run-status-view.ts';
+  const path = 'apps/components/chat-gateway/domain/prompt-run/reply/prompt-run-status-view.ts';
   const file = resolve(projectRoot, path);
   if (!existsSync(file)) return;
   const source = readFileSync(file, 'utf8');
@@ -1193,44 +1193,44 @@ function assertPromptRunStatusProjectionCollectionsStayReadonly() {
 function assertPromptRunContextAndLifecycleReadObjectsStayCanonical() {
   const contextRefFile = resolve(
     projectRoot,
-    'apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-ref.ts',
+    'apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-ref.ts',
   );
   if (existsSync(contextRefFile)) {
     const source = readFileSync(contextRefFile, 'utf8');
     if (promptRunContextRefAnonymousVariantPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-ref.ts: PromptRunContextRef must compose named context ref value objects instead of anonymous union object variants');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-ref.ts: PromptRunContextRef must compose named context ref value objects instead of anonymous union object variants');
     }
   }
 
   const materializationTypesFile = resolve(
     projectRoot,
-    'apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-materialization-types.ts',
+    'apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-materialization-types.ts',
   );
   if (existsSync(materializationTypesFile)) {
     const source = readFileSync(materializationTypesFile, 'utf8');
     if (promptRunMaterializedContextRefAnonymousVariantPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-materialization-types.ts: PromptRunMaterializedContextRef must compose named context ref value objects instead of anonymous union object variants');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-materialization-types.ts: PromptRunMaterializedContextRef must compose named context ref value objects instead of anonymous union object variants');
     }
   }
 
   const hydrationTypesFile = resolve(
     projectRoot,
-    'apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-types.ts',
+    'apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-types.ts',
   );
   if (existsSync(hydrationTypesFile)) {
     const source = readFileSync(hydrationTypesFile, 'utf8');
     if (promptRunWorkspaceContextRefExtractAliasPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-types.ts: PromptRunWorkspaceContextRef must be sourced from named workspace context ref value objects, not Extract<>');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-types.ts: PromptRunWorkspaceContextRef must be sourced from named workspace context ref value objects, not Extract<>');
     }
     if (promptRunHydratedWorkspaceContextRefIntersectionPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-types.ts: hydrated workspace context refs must use named file/directory interfaces instead of an intersection object alias');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-types.ts: hydrated workspace context refs must use named file/directory interfaces instead of an intersection object alias');
     }
   }
 
   const manifestOwnerFiles = [
-    'apps/services/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-manifest.ts',
-    'apps/services/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-inspection-types.ts',
-    'apps/services/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-request-types.ts',
+    'apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-manifest.ts',
+    'apps/components/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-inspection-types.ts',
+    'apps/components/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-request-types.ts',
   ];
   for (const fileName of manifestOwnerFiles) {
     const file = resolve(projectRoot, fileName);
@@ -1246,17 +1246,17 @@ function assertPromptRunContextAndLifecycleReadObjectsStayCanonical() {
 
   const runStatusSnapshotProjection = resolve(
     projectRoot,
-    'apps/services/chat-gateway/domain/prompt-run/reply/run-status-snapshot-projection.ts',
+    'apps/components/chat-gateway/domain/prompt-run/reply/run-status-snapshot-projection.ts',
   );
   if (existsSync(runStatusSnapshotProjection)) {
     const source = readFileSync(runStatusSnapshotProjection, 'utf8');
     if (runStatusProjectionBooleanLifecycleBucketPattern.test(source)) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/reply/run-status-snapshot-projection.ts: run status snapshot projection should classify lifecycle status through projectionState().bucket() instead of repeated boolean questions');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/reply/run-status-snapshot-projection.ts: run status snapshot projection should classify lifecycle status through projectionState().bucket() instead of repeated boolean questions');
     }
   }
   const runStatusSnapshot = resolve(
     projectRoot,
-    'apps/services/chat-gateway/domain/prompt-run/reply/run-status-snapshot.ts',
+    'apps/components/chat-gateway/domain/prompt-run/reply/run-status-snapshot.ts',
   );
   if (existsSync(runStatusSnapshot)) {
     const source = readFileSync(runStatusSnapshot, 'utf8');
@@ -1264,19 +1264,19 @@ function assertPromptRunContextAndLifecycleReadObjectsStayCanonical() {
       mutableRunStatusSnapshotArrayPattern.test(source) ||
       mutableRunStatusSnapshotRecordPattern.test(source)
     ) {
-      violations.push('apps/services/chat-gateway/domain/prompt-run/reply/run-status-snapshot.ts: RunStatusSnapshot is a read object and must expose readonly arrays/records');
+      violations.push('apps/components/chat-gateway/domain/prompt-run/reply/run-status-snapshot.ts: RunStatusSnapshot is a read object and must expose readonly arrays/records');
     }
   }
 }
 
 function assertPromptRunPromptMaterialUsesCanonicalTypes() {
   const rootsToCheck = [
-    'apps/services/chat-gateway/application/use-cases',
-    'apps/services/chat-gateway/application/ports',
-    'apps/services/chat-gateway/domain/prompt-run',
+    'apps/components/chat-gateway/application/use-cases',
+    'apps/components/chat-gateway/application/ports',
+    'apps/components/chat-gateway/domain/prompt-run',
   ];
   const allowedOwners = new Set([
-    'apps/services/chat-gateway/domain/prompt-run/support/prompt-run-prompt-material.ts',
+    'apps/components/chat-gateway/domain/prompt-run/support/prompt-run-prompt-material.ts',
   ]);
   for (const root of rootsToCheck) {
     for (const file of productionSourceFiles(root)) {
@@ -1297,7 +1297,7 @@ function assertPromptRunPromptMaterialUsesCanonicalTypes() {
 }
 
 function assertDomainFactoryNamesStayRootFocused() {
-  const domainRoot = resolve(projectRoot, 'apps/services/chat-gateway/domain');
+  const domainRoot = resolve(projectRoot, 'apps/components/chat-gateway/domain');
   for (const file of productionSourceFiles(domainRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1307,7 +1307,7 @@ function assertDomainFactoryNamesStayRootFocused() {
 }
 
 function assertDomainDoesNotImportDtoAliases() {
-  const domainRoot = resolve(projectRoot, 'apps/services/chat-gateway/domain');
+  const domainRoot = resolve(projectRoot, 'apps/components/chat-gateway/domain');
   for (const file of sourceFiles(domainRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1327,13 +1327,13 @@ function assertDomainDoesNotImportDtoAliases() {
 }
 
 function assertDomainUsesFeatureReadModelsOnly() {
-  const domainRoot = resolve(projectRoot, 'apps/services/chat-gateway/domain');
+  const domainRoot = resolve(projectRoot, 'apps/components/chat-gateway/domain');
   const allowedReadModelBoundaryFiles = new Set([
-    'apps/services/chat-gateway/domain/coordination/request/coordination-conversation-snapshots.ts',
-    'apps/services/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-snapshots.ts',
-    'apps/services/chat-gateway/domain/prompt-run/snapshot/prompt-run-conversation-snapshots.ts',
-    'apps/services/chat-gateway/domain/run-quality/snapshot/run-quality-conversation-snapshots.ts',
-    'apps/services/chat-gateway/domain/run-quality/snapshot/run-quality-runtime-snapshots.ts',
+    'apps/components/chat-gateway/domain/coordination/request/coordination-conversation-snapshots.ts',
+    'apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-snapshots.ts',
+    'apps/components/chat-gateway/domain/prompt-run/snapshot/prompt-run-conversation-snapshots.ts',
+    'apps/components/chat-gateway/domain/run-quality/snapshot/run-quality-conversation-snapshots.ts',
+    'apps/components/chat-gateway/domain/run-quality/snapshot/run-quality-runtime-snapshots.ts',
   ]);
   for (const file of productionSourceFiles(domainRoot)) {
     const relativePath = relative(projectRoot, file);
@@ -1358,7 +1358,7 @@ function assertDomainUsesFeatureReadModelsOnly() {
 }
 
 function assertDomainObjectShapesUseInterfaces() {
-  const domainRoot = resolve(projectRoot, 'apps/services/chat-gateway/domain');
+  const domainRoot = resolve(projectRoot, 'apps/components/chat-gateway/domain');
   for (const file of sourceFiles(domainRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1368,7 +1368,7 @@ function assertDomainObjectShapesUseInterfaces() {
 }
 
 function assertApplicationPortObjectShapesUseInterfaces() {
-  const portRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/ports');
+  const portRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/ports');
   for (const file of sourceFiles(portRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1378,7 +1378,7 @@ function assertApplicationPortObjectShapesUseInterfaces() {
 }
 
 function assertOutboundRunCollaborationRolesUseInterfaces() {
-  const runPortRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/ports/outbound/run');
+  const runPortRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/ports/outbound/run');
   for (const file of sourceFiles(runPortRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1388,7 +1388,7 @@ function assertOutboundRunCollaborationRolesUseInterfaces() {
 }
 
 function assertApplicationUseCaseObjectShapesUseInterfaces() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of sourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1422,8 +1422,8 @@ function importsComposition(specifier) {
 }
 
 function assertApplicationPortsDoNotCrossDirections() {
-  const inboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/ports/inbound');
-  const outboundRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/ports/outbound');
+  const inboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/ports/inbound');
+  const outboundRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/ports/outbound');
 
   for (const file of sourceFiles(inboundRoot)) {
     const relativePath = relative(projectRoot, file);
@@ -1446,7 +1446,7 @@ function assertApplicationPortsDoNotCrossDirections() {
 
 function assertSharedApplicationPortsStayNeutral() {
   const roots = [
-    'apps/services/chat-gateway/application/ports/client',
+    'apps/components/chat-gateway/application/ports/client',
   ];
 
   for (const root of roots) {
@@ -1471,45 +1471,45 @@ function assertSharedApplicationPortsStayNeutral() {
 function assertApplicationPortsUseFeatureImportsOnlyAtBoundary() {
   const allowedFeatureImportsByPort = new Map([
     [
-      'apps/services/chat-gateway/application/ports/inbound/chat-conversation-use-case-ports.ts',
+      'apps/components/chat-gateway/application/ports/inbound/chat-conversation-use-case-ports.ts',
       new Set([
         '@collab/feature-conversation/inbound',
         '@collab/feature-conversation/read-model',
       ]),
     ],
     [
-      'apps/services/chat-gateway/application/ports/inbound/chat-runtime-use-case-ports.ts',
+      'apps/components/chat-gateway/application/ports/inbound/chat-runtime-use-case-ports.ts',
       new Set([
         '@collab/feature-agent-runtime/inbound',
       ]),
     ],
     [
-      'apps/services/chat-gateway/application/ports/outbound/runtime/runtime-read-model.ts',
+      'apps/components/chat-gateway/application/ports/outbound/runtime/runtime-read-model.ts',
       new Set([
         '@collab/feature-agent-runtime/read-model',
       ]),
     ],
     [
-      'apps/services/chat-gateway/application/ports/outbound/runtime/agent-runtime-driver.ts',
+      'apps/components/chat-gateway/application/ports/outbound/runtime/agent-runtime-driver.ts',
       new Set([
         '@collab/feature-agent-runtime/runtime-orchestration',
       ]),
     ],
     [
-      'apps/services/chat-gateway/application/ports/outbound/runtime/runtime-model-interactions.ts',
+      'apps/components/chat-gateway/application/ports/outbound/runtime/runtime-model-interactions.ts',
       new Set([
         '@collab/feature-agent-runtime/inbound',
       ]),
     ],
     [
-      'apps/services/chat-gateway/application/ports/outbound/run/run-quality-observer.ts',
+      'apps/components/chat-gateway/application/ports/outbound/run/run-quality-observer.ts',
       new Set([
         '@collab/feature-agent-runtime/inbound',
         '@collab/feature-agent-runtime/read-model',
       ]),
     ],
   ]);
-  const portsRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/ports');
+  const portsRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/ports');
   for (const file of sourceFiles(portsRoot)) {
     const relativePath = relative(projectRoot, file);
     const allowedImports = allowedFeatureImportsByPort.get(relativePath) ?? new Set();
@@ -1524,12 +1524,12 @@ function assertApplicationPortsUseFeatureImportsOnlyAtBoundary() {
 
 function assertApplicationPortReexportsStayExplicitBoundaries() {
   const allowedTypeReexportPorts = new Set([
-    'apps/services/chat-gateway/application/ports/inbound/chat-conversation-use-case-ports.ts',
-    'apps/services/chat-gateway/application/ports/inbound/chat-runtime-use-case-ports.ts',
-    'apps/services/chat-gateway/application/ports/outbound/runtime/runtime-read-model.ts',
-    'apps/services/chat-gateway/application/ports/outbound/runtime/agent-runtime-driver.ts',
+    'apps/components/chat-gateway/application/ports/inbound/chat-conversation-use-case-ports.ts',
+    'apps/components/chat-gateway/application/ports/inbound/chat-runtime-use-case-ports.ts',
+    'apps/components/chat-gateway/application/ports/outbound/runtime/runtime-read-model.ts',
+    'apps/components/chat-gateway/application/ports/outbound/runtime/agent-runtime-driver.ts',
   ]);
-  const portsRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/ports');
+  const portsRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/ports');
   for (const file of sourceFiles(portsRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1540,7 +1540,7 @@ function assertApplicationPortReexportsStayExplicitBoundaries() {
 }
 
 function assertUseCaseFilesDoNotReexportSharedContracts() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of productionSourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1557,7 +1557,7 @@ function assertUseCaseFilesDoNotReexportSharedContracts() {
 }
 
 function assertApplicationUseCasesUsePromptRunRefPublicSurface() {
-  const useCaseRoot = resolve(projectRoot, 'apps/services/chat-gateway/application/use-cases');
+  const useCaseRoot = resolve(projectRoot, 'apps/components/chat-gateway/application/use-cases');
   for (const file of sourceFiles(useCaseRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');
@@ -1574,7 +1574,7 @@ function assertApplicationUseCasesUsePromptRunRefPublicSurface() {
 }
 
 function assertProductionContractsAreNamedExplicitly() {
-  const gatewayRoot = resolve(projectRoot, 'apps/services/chat-gateway');
+  const gatewayRoot = resolve(projectRoot, 'apps/components/chat-gateway');
   for (const file of productionSourceFiles(gatewayRoot)) {
     const relativePath = relative(projectRoot, file);
     const source = readFileSync(file, 'utf8');

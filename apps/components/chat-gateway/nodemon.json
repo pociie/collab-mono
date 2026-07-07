@@ -1,9 +1,9 @@
 {
   "watch": [
     "dist",
-    "../../../features/conversation/dist",
-    "../../../features/agent-runtime/dist",
-    "../../../features/workspace-model/dist"
+    "../../../core-domain/conversation/dist",
+    "../../../core-domain/agent-runtime/dist",
+    "../../../core-domain/workspace/dist"
   ],
   "ext": "js",
   "delay": "750",

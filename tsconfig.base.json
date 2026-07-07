@@ -9,6 +9,7 @@
     "emitDecoratorMetadata": true,
     "useDefineForClassFields": false,
     "verbatimModuleSyntax": false,
+    "ignoreDeprecations": "6.0",
     "types": ["node"],
     "declaration": true,
     "declarationMap": true,

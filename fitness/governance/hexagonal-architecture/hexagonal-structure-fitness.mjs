@@ -14,7 +14,7 @@ const importPattern = /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?
 const coreFeatures = [
   {
     id: 'conversation',
-    root: 'features/conversation',
+    root: 'core-domain/conversation',
     packageName: '@collab/feature-conversation',
     allowedRootFiles: new Set([
       'README.md',
@@ -36,7 +36,7 @@ const coreFeatures = [
   },
   {
     id: 'agent-runtime',
-    root: 'features/agent-runtime',
+    root: 'core-domain/agent-runtime',
     packageName: '@collab/feature-agent-runtime',
     allowedRootFiles: new Set([
       'README.md',
@@ -62,7 +62,7 @@ const coreFeatures = [
 const appModules = [
   {
     id: 'chat-gateway',
-    root: 'apps/services/chat-gateway',
+    root: 'apps/components/chat-gateway',
     allowedRootFiles: new Set([
       'README.md',
       'app.module.ts',
@@ -286,12 +286,12 @@ function assertChildDirectoryAllowlist(root, allowed) {
 function assertNoFeatureMutualDependency() {
   const pairs = [
     {
-      fromRoot: 'features/conversation',
+      fromRoot: 'core-domain/conversation',
       forbiddenPackage: '@collab/feature-agent-runtime',
       message: 'conversation must not import agent-runtime',
     },
     {
-      fromRoot: 'features/agent-runtime',
+      fromRoot: 'core-domain/agent-runtime',
       forbiddenPackage: '@collab/feature-conversation',
       message: 'agent-runtime must not import conversation',
     },
@@ -313,8 +313,8 @@ function assertNoConsumerDeepImports() {
     'apps',
     'e2e',
     'services',
-    'features/team-collaboration',
-    'features/workspace-model',
+    'core-domain/team-collaboration',
+    'core-domain/workspace',
   ];
   const forbidden = [
     /^@collab\/feature-conversation\/(?:domain|application|adapters)(?:\/|$)/,
@@ -337,8 +337,8 @@ function assertNoLegacyPublicSurfaceConsumers() {
     'apps',
     'e2e',
     'scripts',
-    'features/team-collaboration',
-    'features/workspace-model',
+    'core-domain/team-collaboration',
+    'core-domain/workspace',
     'services',
   ];
   for (const root of consumerRoots) {

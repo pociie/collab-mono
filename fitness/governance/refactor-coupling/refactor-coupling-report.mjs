@@ -213,7 +213,7 @@ function layerForWorkspace(workspace) {
   if (workspace === 'e2e') return 'test';
   if (workspace.startsWith('features/')) return 'feature';
   if (workspace.startsWith('services/')) return 'service';
-  if (workspace.startsWith('apps/services/')) return 'app-service';
+  if (workspace.startsWith('apps/components/')) return 'app-service';
   if (workspace === 'apps/web/shared') return 'web-lib';
   if (workspace.startsWith('apps/web/')) return 'web-app';
   return 'workspace';

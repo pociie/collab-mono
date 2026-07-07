@@ -1,6 +1,6 @@
-import type { WorkflowDefinition, WorkflowStep, AgentKind } from '@collab/feature-conversation';
+import type { WorkflowDefinition, WorkflowStep, AgentKind } from '@collab/feature-conversation/read-model';
 import type { MergedWorkflowStep } from '@collab/app-team-api';
-import type { WorkAreaRole } from '@collab/feature-agent-runtime';
+import type { WorkAreaRole } from '@collab/feature-agent-runtime/read-model';
 
 const WORK_AREA_TO_AGENT_KIND: Record<WorkAreaRole, AgentKind> = {
   plan:   'spec',

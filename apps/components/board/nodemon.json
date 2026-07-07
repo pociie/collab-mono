@@ -1,9 +1,8 @@
 {
   "watch": [
     "dist",
-    "../../../features/workspace-model/dist",
-    "../../../services/workspace-contracts/dist",
-    "../../../services/plugin-catalog/dist"
+    "../../../core-domain/workspace/dist",
+    "../../../generic-sub-domain/plugin-catalog/dist"
   ],
   "ext": "js",
   "delay": "750",

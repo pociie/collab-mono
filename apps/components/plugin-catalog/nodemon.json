@@ -1,7 +1,7 @@
 {
   "watch": [
     "dist",
-    "../../../services/plugin-catalog/dist"
+    "../../../generic-sub-domain/plugin-catalog/dist"
   ],
   "ext": "js",
   "delay": "750",

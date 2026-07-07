@@ -1,9 +1,8 @@
 {
   "watch": [
     "dist",
-    "../../../features/team-collaboration/dist",
-    "../../../features/agent-runtime/dist",
-    "../../../services/team-contracts/dist"
+    "../../../core-domain/team-collaboration/dist",
+    "../../../core-domain/agent-runtime/dist"
   ],
   "ext": "js",
   "delay": "750",

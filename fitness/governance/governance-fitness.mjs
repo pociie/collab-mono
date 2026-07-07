@@ -16,6 +16,7 @@ runCommand('hexagonal structure', ['node', 'fitness/governance/hexagonal-archite
 runCommand('layer dependency', ['node', 'fitness/governance/hexagonal-architecture/layer-dependency-fitness.mjs']);
 runCommand('composition boundary', ['node', 'fitness/governance/hexagonal-architecture/composition-boundary-fitness.mjs']);
 runCommand('chat gateway port boundary', ['node', 'fitness/governance/hexagonal-architecture/chat-gateway-port-boundary-fitness.mjs']);
+runCommand('web fitness', ['node', 'fitness/governance/web/web-fitness.mjs']);
 
 assertNoModulePackageFitnessScripts();
 assertNoModuleLocalFitnessFiles();
@@ -73,7 +74,7 @@ function assertNoModuleLocalFitnessFiles() {
 }
 
 function assertNoApplicationSocketEmit() {
-  const files = sourceFiles(resolve(projectRoot, 'apps/services/chat-gateway/application'), file => (
+  const files = sourceFiles(resolve(projectRoot, 'apps/components/chat-gateway/application'), file => (
     file.endsWith('.ts') && !file.endsWith('.test.ts')
   ));
   for (const file of files) {
@@ -95,10 +96,10 @@ function assertNoFeatureApplicationTestFiles() {
 
 function assertAgentRuntimeApplicationTimePrimitivesStayInCollaborators() {
   const allowed = new Set([
-    'features/agent-runtime/application/runtime-clock.ts',
-    'features/agent-runtime/application/workflow-plan-generation-attempt-delay.ts',
+    'core-domain/agent-runtime/application/runtime-clock.ts',
+    'core-domain/agent-runtime/application/workflow-plan-generation-attempt-delay.ts',
   ]);
-  const files = sourceFiles(resolve(projectRoot, 'features/agent-runtime/application'), file => (
+  const files = sourceFiles(resolve(projectRoot, 'core-domain/agent-runtime/application'), file => (
     file.endsWith('.ts') && !file.endsWith('.test.ts')
   ));
   for (const file of files) {
@@ -115,7 +116,7 @@ function assertAgentRuntimeApplicationTimePrimitivesStayInCollaborators() {
 }
 
 function assertNoAgentRuntimeUseCaseTimerPrimitives() {
-  const files = sourceFiles(resolve(projectRoot, 'features/agent-runtime/application/use-cases'), file => (
+  const files = sourceFiles(resolve(projectRoot, 'core-domain/agent-runtime/application/use-cases'), file => (
     file.endsWith('-use-case.ts')
   ));
   for (const file of files) {
@@ -129,7 +130,7 @@ function assertNoAgentRuntimeUseCaseTimerPrimitives() {
 }
 
 function assertNoAgentRuntimePerRunCollaboratorFactories() {
-  const files = sourceFiles(resolve(projectRoot, 'features/agent-runtime/application/use-cases'), file => (
+  const files = sourceFiles(resolve(projectRoot, 'core-domain/agent-runtime/application/use-cases'), file => (
     file.endsWith('-use-case.ts')
   ));
   for (const file of files) {

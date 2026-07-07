@@ -10,7 +10,7 @@ const COLLAB_ROOT = process.env['COLLAB_ROOT'] ?? join(dirname(fileURLToPath(imp
 
 const reportGrpcClient = createReportGrpcClient({
   url:       process.env['REPORT_GRPC_URL'] ?? 'localhost:5001',
-  protoPath: join(COLLAB_ROOT, 'services/reporting/adapters/inbound/grpc/report.proto'),
+  protoPath: join(COLLAB_ROOT, 'generic-sub-domain/reporting/adapters/inbound/grpc/report.proto'),
 });
 
 function createReportPluginPipeline(activePluginIds: string[]) {

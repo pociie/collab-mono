@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const applicationRoots = [
-  'apps/services/chat-gateway/application',
+  'apps/components/chat-gateway/application',
   'apps/web/react/src/application',
 ];
 const ignoredSegments = new Set(['.git', '.turbo', 'dist', 'node_modules', 'coverage']);

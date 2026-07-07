@@ -4,11 +4,15 @@
     "composite": true,
     "outDir": "./dist",
     "rootDir": ".",
-    "types": ["node"]
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@collab/feature-agent-runtime": ["../agent-runtime/index.ts"],
+      "@collab/feature-agent-runtime/*": ["../agent-runtime/*"]
+    }
   },
   "references": [
-    { "path": "../../engine" },
-    { "path": "../../features/agent-runtime" }
+    { "path": "../agent-runtime" }
   ],
   "include": ["./**/*.ts"],
   "exclude": [
@@ -16,7 +20,6 @@
     "node_modules",
     "**/*.test.ts",
     "commands.ts",
-    "composition.ts",
     "contracts.ts",
     "engine.ts",
     "react.ts",
