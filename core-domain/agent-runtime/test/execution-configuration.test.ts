@@ -16,6 +16,7 @@ import {
   DefaultExecutionConfigurationCompatibilityPolicy,
   Grant,
   ConfigurationMissingApprovalReasons,
+  SelectedAgentCapabilityGrantPolicy,
 } from '../domain/execution-configuration/index.js';
 
 describe('Configuration', () => {
@@ -657,6 +658,88 @@ describe('Configuration', () => {
     ]);
   });
 
+  it('narrows skill grant preparation to selected agent skill refs', () => {
+    const preparation = new DefaultCapabilityGrantPreparation();
+
+    const grants = preparation.prepare({
+      selectedAgentSkillRefs: ['loop-operation'],
+      sources: [{
+        kind: 'skill',
+        name: 'loop-operation',
+        status: 'selected',
+      }, {
+        kind: 'skill',
+        name: 'candidate-only',
+        status: 'selected',
+      }, {
+        kind: 'mcp',
+        name: 'filesystem',
+        status: 'selected',
+        requiresApproval: true,
+      }],
+    });
+
+    expect(grants.map(grant => grant.snapshot())).toMatchObject([
+      {
+        id: { id: 'skill:loop-operation' },
+        kind: 'skill',
+        name: 'loop-operation',
+        requiresApproval: false,
+      },
+      {
+        id: { id: 'mcp:filesystem' },
+        kind: 'mcp',
+        name: 'filesystem',
+        requiresApproval: true,
+      },
+    ]);
+  });
+
+  it('describes selected-agent grant policy decisions without widening candidate refs', () => {
+    const policy = SelectedAgentCapabilityGrantPolicy.from({
+      selectedAgentSkillRefs: ['loop-operation'],
+    });
+
+    const review = policy.review([{
+      kind: 'skill',
+      name: 'loop-operation',
+      status: 'selected',
+    }, {
+      kind: 'skill',
+      name: 'candidate-only',
+      status: 'selected',
+    }, {
+      kind: 'tool',
+      name: 'workspace_edit',
+      status: 'requires_approval',
+      capability: 'workspace.edit',
+    }]);
+    const snapshot = review.snapshot() as unknown as SelectedAgentGrantPolicyReviewMutableSnapshot;
+
+    snapshot.deniedSourceRefs.push('mutated');
+    snapshot.decisions[0].reason = 'mutated';
+
+    expect(review.approvedSourceRefs()).toEqual([
+      'skill:loop-operation',
+      'tool:workspace_edit',
+    ]);
+    expect(review.deniedSourceRefs()).toEqual(['skill:candidate-only']);
+    expect(review.snapshot().decisions).toMatchObject([
+      {
+        sourceRef: 'skill:loop-operation',
+        decision: 'approved',
+      },
+      {
+        sourceRef: 'skill:candidate-only',
+        decision: 'denied',
+      },
+      {
+        sourceRef: 'tool:workspace_edit',
+        decision: 'approved',
+      },
+    ]);
+  });
+
   it('expresses grant source admission as a reusable value object', () => {
     expect(CapabilityGrantSourceDecision.from({
       kind: 'tool',
@@ -1010,6 +1093,17 @@ type CapabilityGrantSourceSetMutableSnapshot = ReturnType<CapabilityGrantSourceS
 type CapabilityGrantSourceReviewMutableSnapshot = ReturnType<CapabilityGrantSourceReview['snapshot']> & {
   approvalRequiredSourceRefs: string[];
   blockedSourceRefs: string[];
+};
+
+type SelectedAgentGrantPolicyReviewMutableSnapshot = ReturnType<
+  ReturnType<SelectedAgentCapabilityGrantPolicy['review']>['snapshot']
+> & {
+  deniedSourceRefs: string[];
+  decisions: Array<{
+    sourceRef: string;
+    decision: string;
+    reason: string;
+  }>;
 };
 
 type ConfigurationBoundaryFitMutableSnapshot = ReturnType<Configuration['boundaryFit']>['snapshot'] extends () => infer T

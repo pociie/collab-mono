@@ -61,6 +61,48 @@ describe('resolveExecutableModel', () => {
     });
   });
 
+  it('resolves a preferred provider alias before earlier configured providers', () => {
+    const resolution = resolveExecutableModel({
+      providers: [
+        {
+          id: 'claude-main',
+          kind: 'anthropic',
+          models: ['claude-opus'],
+        },
+        {
+          id: 'openai-main',
+          kind: 'openai',
+          models: ['gpt-5.5'],
+        },
+      ],
+      credentials: [
+        {
+          providerId: 'claude',
+          apiKey: 'anthropic-key',
+        },
+        {
+          providerId: 'openai',
+          authenticated: true,
+        },
+      ],
+      preferredProviderId: 'openai',
+      preferredModel: 'gpt-5.5',
+    });
+
+    expect(resolution).toEqual({
+      ok: true,
+      config: {
+        providerId: 'openai-main',
+        providerKind: 'openai',
+        model: 'gpt-5.5',
+        connection: {
+          method: 'cli',
+          authenticated: true,
+        },
+      },
+    });
+  });
+
   it('resolves executable model through an injected selection input assembler', () => {
     const received: unknown[] = [];
     const inputAssembler: ExecutableModelSelectionInputAssembly = {

@@ -27,6 +27,8 @@ import {
   type PreparationStateSnapshot,
 } from './preparation-state.js';
 import {
+  RuntimePreparationReadinessCondition,
+  type RuntimePreparationReadinessConditionSnapshot,
   RuntimePackageReadiness,
   type RuntimePackageReadinessSnapshot,
 } from './runtime-package-readiness.js';
@@ -41,6 +43,7 @@ export interface RuntimePreparationSnapshot {
   readonly state: PreparationStateSnapshot;
   readonly material: PreparationMaterialSnapshot;
   readonly issues: readonly PreparationIssueSnapshot[];
+  readonly readinessConditions?: readonly RuntimePreparationReadinessConditionSnapshot[];
   readonly runtimePackageReadiness?: RuntimePackageReadinessSnapshot;
 }
 
@@ -129,11 +132,16 @@ export class RuntimePreparationReview {
   }
 
   packageReadiness(): RuntimePackageReadiness {
+    const conditions = (this.value.runtimePackageReadiness.conditions ?? [])
+      .map(RuntimePreparationReadinessCondition.fromSnapshot);
     if (this.value.runtimePackageReadiness.kind === 'ready') {
-      return RuntimePackageReadiness.ready();
+      return RuntimePackageReadiness.ready(conditions);
     }
 
-    return RuntimePackageReadiness.notReady(this.value.runtimePackageReadiness.reasons);
+    return RuntimePackageReadiness.notReady(
+      this.value.runtimePackageReadiness.reasons,
+      conditions,
+    );
   }
 
   runtimePackageReadiness(): RuntimePackageReadinessSnapshot {
@@ -159,14 +167,17 @@ export class RuntimePreparationReview {
 
 export class RuntimePreparation {
   private readonly issues: PreparationIssue[];
+  private readonly readinessConditions: RuntimePreparationReadinessCondition[];
 
   private constructor(
     private readonly id: RuntimePreparationRef,
     private readonly material: PreparationMaterial,
     private state: PreparationState,
     issues: readonly PreparationIssue[],
+    readinessConditions: readonly RuntimePreparationReadinessCondition[] = [],
   ) {
     this.issues = [...issues];
+    this.readinessConditions = [...readinessConditions];
   }
 
   static create(input: RuntimePreparationCreateInput): RuntimePreparation {
@@ -186,6 +197,7 @@ export class RuntimePreparation {
       PreparationMaterial.fromSnapshot(snapshot.material),
       PreparationState.fromSnapshot(snapshot.state),
       snapshot.issues.map(PreparationIssue.fromSnapshot),
+      snapshot.readinessConditions?.map(RuntimePreparationReadinessCondition.fromSnapshot) ?? [],
     );
   }
 
@@ -269,6 +281,10 @@ export class RuntimePreparation {
     }
   }
 
+  recordReadinessConditions(conditions: readonly RuntimePreparationReadinessCondition[]): void {
+    this.readinessConditions.push(...conditions);
+  }
+
   canPrepareRuntimePackage(): boolean {
     return this.preparationReview().canPrepareRuntimePackage();
   }
@@ -278,6 +294,7 @@ export class RuntimePreparation {
       state: this.state,
       material: this.material,
       issues: this.issues,
+      conditions: this.readinessConditions,
     });
   }
 
@@ -313,6 +330,7 @@ export class RuntimePreparation {
       state: review.snapshot().state,
       material: this.materialSnapshot(),
       issues: review.snapshot().issues.issues,
+      readinessConditions: this.readinessConditions.map(condition => condition.snapshot()),
       runtimePackageReadiness: review.runtimePackageReadiness(),
     };
   }

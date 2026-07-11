@@ -22,6 +22,7 @@ import {
 type CodexItem = {
   type: string;
   content?: string;
+  text?: string;
   summary?: string;
   path?: string;
   query?: string;
@@ -67,10 +68,11 @@ function codexItemToTraceEvent(
   item: CodexItem,
   policy = normalizedToolPolicy(undefined),
 ): WorkflowAIStreamEvent | null {
+  const text = item.content ?? item.text;
   switch (item.type) {
     case 'reasoning':
-      return item.content
-        ? { type: 'reasoning_summary_delta', text: item.content }
+      return text
+        ? { type: 'reasoning_summary_delta', text }
         : null;
     case 'plan_update': {
       const ev: WorkflowAITraceEvent = { type: 'step', label: '계획 업데이트', content: item.summary };
@@ -107,7 +109,9 @@ function codexItemToTraceEvent(
       return { type: 'trace_event', event: ev };
     }
     case 'agent_message':
-      return item.content ? { type: 'text_delta', text: item.content } : null;
+      return text
+        ? { type: 'text_delta', text }
+        : null;
     default:
       return null;
   }
@@ -157,13 +161,13 @@ export class CodexCliModelAdapter implements CliModelAdapter {
         try { parsed = JSON.parse(trimmed) as CodexEvent; }
         catch { continue; }
 
-        if (parsed.type === 'item' && parsed.item) {
+        if ((parsed.type === 'item' || parsed.type === 'item.completed') && parsed.item) {
           const event = codexItemToTraceEvent(parsed.item, policy);
           if (event) {
             if (event.type === 'text_delta') finalText += event.text ?? '';
             yield event;
           }
-        } else if (parsed.type === 'turn_completed') {
+        } else if (parsed.type === 'turn_completed' || parsed.type === 'turn.completed') {
           break;
         }
       }

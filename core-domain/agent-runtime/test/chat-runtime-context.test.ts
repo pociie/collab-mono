@@ -1596,10 +1596,23 @@ describe('chat runtime manifest', () => {
       agent: {
         id: 'frontend',
         name: 'Frontend Agent',
+        tier: 'personal',
         instructions: 'Build UI',
         skills: ['react'],
         mcps: ['filesystem'],
         initScript: 'npm test',
+        policies: {
+          context: {
+            maxDocuments: 12,
+            requireFreshWorkspaceFiles: true,
+          },
+          tools: {
+            shellCommand: 'readOnly',
+          },
+          handoff: {
+            requireReview: true,
+          },
+        },
       },
       contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
       handoffFlow: {
@@ -1628,9 +1641,15 @@ describe('chat runtime manifest', () => {
       id: 'manifest-1',
       runId: 'run-1',
       toolPolicy: '{"workspaceEdit":"proposalOnly"}',
-      skills: [{ name: 'react', source: 'team-settings' }],
+      skills: [{ name: 'react', source: 'compiled-artifact' }],
       mcps: [{ name: 'filesystem', transport: 'stdio' }],
-      initScripts: ['team-settings:initScript'],
+      initScripts: ['compiled-artifact:initScript'],
+      artifactPolicies: {
+        source: 'compiled-artifact',
+        contextPolicyKeys: ['maxDocuments', 'requireFreshWorkspaceFiles'],
+        toolPolicyKeys: ['shellCommand'],
+        handoffPolicyKeys: ['requireReview'],
+      },
       handoff: { flowId: 'front-review', fromAgentId: 'frontend', toAgentId: 'review' },
       agentProfile: { activeTeamId: 'product', authenticatedModelCount: 1 },
     });
