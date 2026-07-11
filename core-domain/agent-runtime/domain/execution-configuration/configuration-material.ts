@@ -20,6 +20,7 @@ export interface ConfigurationMaterialSource {
   readonly boundary: BoundarySource;
   readonly contract: ContractSource;
   readonly grants: readonly CapabilityGrantSource[];
+  readonly selectedAgentSkillRefs?: readonly string[];
 }
 
 export interface ConfigurationMaterialPreparation {
@@ -35,7 +36,10 @@ export class DefaultConfigurationMaterialPreparation implements ConfigurationMat
   ) {}
 
   prepare(source: ConfigurationMaterialSource): ConfigurationCreateInput {
-    const grants = this.grantPreparation.prepare({ sources: source.grants });
+    const grants = this.grantPreparation.prepare({
+      sources: source.grants,
+      selectedAgentSkillRefs: source.selectedAgentSkillRefs,
+    });
     return {
       id: source.id,
       boundary: this.boundaryPreparation.prepare(source.boundary),

@@ -47,6 +47,7 @@ export interface RuntimePreparationRequest {
   readonly continuationState?: SessionContinuationState;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
+  readonly phaseRequirements?: RuntimeExecutionPreparationInput['phaseRequirements'];
   readonly requestRefId?: string;
   readonly route: PromptRuntimeRoute;
   readonly workAreaIds: readonly string[];
@@ -91,6 +92,7 @@ export function runtimeExecutionPreparationInput(
     continuationState: request.continuationState,
     handoffReloadPlan: request.handoffReloadPlan,
     runtimeKnowledgeEvidence: request.runtimeKnowledgeEvidence,
+    phaseRequirements: request.phaseRequirements,
     agentRuntimeProfile: request.agentRuntimeProfile,
     intent: request.intent,
   };
@@ -109,13 +111,48 @@ function dynamicWorkflowAgentCandidates(
 ): readonly DynamicWorkflowAgentCandidate[] {
   return (entries ?? [])
     .filter(entry => entry.agent.id)
-    .map(entry => ({
-      id: entry.agent.id,
-      name: entry.agent.name,
-      tier: entry.agent.tier,
-      scope: entry.agent.scope,
-      skills: entry.agent.skills,
-      mcps: entry.agent.mcps,
-      assistantHooks: entry.agent.assistantHooks,
-    }));
+    .map(entry => {
+      const agent = entry.agent;
+      return {
+        id: agent.id,
+        name: agent.name,
+        tier: agent.tier,
+        scope: agent.scope,
+        skills: agent.skills,
+        mcps: agent.mcps,
+        assistantHooks: agent.assistantHooks,
+        ...(agent.skillRefs?.length
+          ? {
+              skillRefs: agent.skillRefs.map(ref => ({
+                ...ref,
+                selection: ref.selection
+                  ? {
+                      ...ref.selection,
+                      workAreas: ref.selection.workAreas ? [...ref.selection.workAreas] : undefined,
+                    }
+                  : undefined,
+              })),
+            }
+          : {}),
+        ...(agent.mcpRefs?.length
+          ? {
+              mcpRefs: agent.mcpRefs.map(ref => ({
+                ...ref,
+                args: ref.args ? [...ref.args] : undefined,
+                capabilitySnapshot: ref.capabilitySnapshot
+                  ? {
+                      ...ref.capabilitySnapshot,
+                      tools: [...ref.capabilitySnapshot.tools],
+                      resources: [...ref.capabilitySnapshot.resources],
+                      prompts: [...ref.capabilitySnapshot.prompts],
+                    }
+                  : undefined,
+              })),
+            }
+          : {}),
+        ...(agent.assistantHookRefs?.length
+          ? { assistantHookRefs: agent.assistantHookRefs.map(ref => ({ ...ref })) }
+          : {}),
+      };
+    });
 }

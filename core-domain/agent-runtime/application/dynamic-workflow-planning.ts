@@ -10,9 +10,11 @@ import {
 import {
   DynamicWorkflowDecisionPolicy,
   DynamicWorkflowEdgePolicy,
+  DynamicWorkflowArchitectureSelection,
   DynamicWorkflowPlanDraft,
   type DynamicWorkflowPlanDraftInput,
   DynamicWorkflowPlanningPolicyMaterial,
+  DynamicWorkflowSkillPackagePlanningDecision,
   DynamicWorkflowSpawnBudget,
   DynamicWorkflowTriggerPolicy,
   type DynamicWorkflowPlanningPolicy,
@@ -97,8 +99,25 @@ implements DynamicWorkflowPlanDraftInputAssembly {
       rejectedOptions: material.rejectedOptionItems(),
       spawnBudget: input.spawnBudget,
       confidence: ExecutionConfidenceOutcome.from(input.request.confidence),
+      architecture: DynamicWorkflowArchitectureSelection.fromPhaseRequirements({
+        phaseRequirements: input.request.phaseRequirements,
+        spawnBudget: input.spawnBudget,
+      })?.snapshot(),
+      skillPackagePlanning: DynamicWorkflowSkillPackagePlanningDecision.fromSkillRefs(
+        skillRefsFromPlanningRequest(input.request),
+      )?.snapshot(),
     };
   }
+}
+
+function skillRefsFromPlanningRequest(
+  request: PlanDynamicWorkflowInput,
+): NonNullable<PlanDynamicWorkflowInput['availableAgents'][number]['skillRefs']> {
+  const skillRefs = request.availableAgents.flatMap(agent => agent.skillRefs ?? []);
+  if (request.primaryAgent?.skillRefs?.length) {
+    skillRefs.push(...request.primaryAgent.skillRefs);
+  }
+  return skillRefs;
 }
 
 export class DynamicWorkflowPlanProjector implements DynamicWorkflowPlanProjection {

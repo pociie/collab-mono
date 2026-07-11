@@ -56,6 +56,11 @@ export type ChatRuntimeManifestAgent = {
     readonly trigger?: string;
     readonly loadMode?: string;
   }[];
+  readonly policies?: {
+    readonly context?: Readonly<Record<string, unknown>>;
+    readonly tools?: Readonly<Record<string, unknown>>;
+    readonly handoff?: Readonly<Record<string, unknown>>;
+  };
   readonly initScript?: string;
 };
 
@@ -90,6 +95,12 @@ export type ChatRuntimeManifestSnapshot = {
   readonly mcps: readonly { readonly name: string; readonly transport?: string; readonly command?: string; readonly description?: string; readonly capabilitySnapshot?: NonNullable<ChatRuntimeManifestAgent['mcpRefs']>[number]['capabilitySnapshot'] }[];
   readonly assistantHooks: readonly { readonly name: string; readonly source: string; readonly path?: string; readonly description?: string; readonly trigger?: string; readonly loadMode?: string }[];
   readonly initScripts: readonly string[];
+  readonly artifactPolicies?: {
+    readonly source: string;
+    readonly contextPolicyKeys: readonly string[];
+    readonly toolPolicyKeys: readonly string[];
+    readonly handoffPolicyKeys: readonly string[];
+  };
   readonly loadedContext?: readonly LoadedContextItem[];
   readonly handoff?: {
     readonly flowId: string;
@@ -145,6 +156,7 @@ export function createChatRuntimeManifestSnapshot(input: {
     mcps: manifestAssets.mcpManifestEntries(),
     assistantHooks: manifestAssets.assistantHookManifestEntries(),
     initScripts: manifestAssets.initScripts(),
+    artifactPolicies: artifactPolicyManifestEntry(agent, manifestAssets.source()),
     loadedContext: loadedContextItemsFromRuntimeContext({
       workspacePath: input.workspacePath,
       agent,
@@ -155,4 +167,27 @@ export function createChatRuntimeManifestSnapshot(input: {
     assembly: input.assembly,
     handoffPackage: input.handoffPackage,
   };
+}
+
+function artifactPolicyManifestEntry(
+  agent: ChatRuntimeManifestAgent | undefined,
+  source: string,
+): ChatRuntimeManifestSnapshot['artifactPolicies'] | undefined {
+  if (!agent?.policies) return undefined;
+  const contextPolicyKeys = sortedKeys(agent.policies.context);
+  const toolPolicyKeys = sortedKeys(agent.policies.tools);
+  const handoffPolicyKeys = sortedKeys(agent.policies.handoff);
+  if (!contextPolicyKeys.length && !toolPolicyKeys.length && !handoffPolicyKeys.length) {
+    return undefined;
+  }
+  return {
+    source,
+    contextPolicyKeys,
+    toolPolicyKeys,
+    handoffPolicyKeys,
+  };
+}
+
+function sortedKeys(value: Readonly<Record<string, unknown>> | undefined): readonly string[] {
+  return Object.keys(value ?? {}).sort();
 }

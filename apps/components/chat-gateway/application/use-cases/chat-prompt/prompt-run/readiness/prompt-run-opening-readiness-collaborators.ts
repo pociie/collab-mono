@@ -10,6 +10,10 @@ import type {
 import {
   gatewayReferenceId,
 } from '../../support/gateway-reference-id.js';
+import {
+  emptyPromptRunWorkflowContextProvider,
+  type PromptRunWorkflowContextProvider,
+} from './prompt-run-workflow-context.js';
 
 export interface PromptRunRequestIdProvider {
   (): string;
@@ -20,6 +24,7 @@ export interface PromptRunOpeningReadinessContext {
   readonly routeInstructionRequest: RouteInstructionRequest;
   readonly continuableRequests: ContinuablePromptRequests;
   readonly requestId: PromptRunRequestIdProvider;
+  readonly workflowContextProvider: PromptRunWorkflowContextProvider;
 }
 
 export interface PromptRunOpeningReadinessContextInput {
@@ -27,6 +32,7 @@ export interface PromptRunOpeningReadinessContextInput {
   readonly routeInstructionRequest: RouteInstructionRequest;
   readonly continuableRequests: ContinuablePromptRequests;
   readonly requestId?: PromptRunRequestIdProvider;
+  readonly workflowContextProvider?: PromptRunWorkflowContextProvider;
 }
 
 const systemPromptRunRequestId = (): string =>
@@ -39,4 +45,5 @@ export const createPromptRunOpeningReadinessContext = (
   routeInstructionRequest: input.routeInstructionRequest,
   continuableRequests: input.continuableRequests,
   requestId: input.requestId ?? systemPromptRunRequestId,
+  workflowContextProvider: input.workflowContextProvider ?? emptyPromptRunWorkflowContextProvider,
 });

@@ -115,6 +115,7 @@ export class RuntimeTextExecutionContext {
       continuationState: this.input.continuationState,
       handoffReloadPlan: this.input.prepared.handoffReloadPlan,
       dynamicWorkflow: this.input.prepared.dynamicWorkflow,
+      dynamicWorkflowCapabilityCards: this.input.prepared.capabilityCards,
       toolPolicy: this.input.toolPolicy,
       runtimeSandbox: this.input.runtimeSandbox,
       outputContract: { kind: 'text', summary: this.input.outputSummary },

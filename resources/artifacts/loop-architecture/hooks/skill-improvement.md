@@ -31,6 +31,6 @@ Use local skill scripts when available.
 For loop architecture skills, start with:
 
 ```sh
-python3 resources/artifact/loop-architecture/skill/skill-extraction/scripts/check_skill_shape.py <skill-path>
-python3 resources/artifact/loop-architecture/skill/loop-skill-improvement/scripts/loop_skill_audit.py <skill-path>
+python3 resources/artifacts/loop-architecture/skill/skill-extraction/scripts/check_skill_shape.py <skill-path>
+python3 resources/artifacts/loop-architecture/skill/loop-skill-improvement/scripts/loop_skill_audit.py <skill-path>
 ```

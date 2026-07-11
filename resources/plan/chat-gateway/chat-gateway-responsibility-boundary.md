@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`apps/services/chat-gateway` is the service boundary that accepts chat-facing requests, coordinates conversation and runtime use cases, and publishes client-visible run state.
+`apps/components/chat-gateway` is the service boundary that accepts chat-facing requests, coordinates conversation and runtime use cases, and publishes client-visible run state.
 
 It is not the conversation domain.
 It is not the AI runtime domain.
@@ -48,8 +48,8 @@ They should not re-derive conversation, runtime, approval, or negotiation decisi
 
 Related areas:
 
-- `apps/services/chat-gateway/adapters/inbound/websocket`
-- `apps/services/chat-gateway/adapters/inbound/cqrs`
+- `apps/components/chat-gateway/adapters/inbound/websocket`
+- `apps/components/chat-gateway/adapters/inbound/cqrs`
 
 ### 2. Prompt Run Mediation
 
@@ -69,9 +69,9 @@ It should coordinate between `conversation` and `agent-runtime`, but it should n
 
 Related areas:
 
-- `apps/services/chat-gateway/application/use-cases/chat-prompt`
-- `apps/services/chat-gateway/domain/prompt-run`
-- `apps/services/chat-gateway/application/ports/outbound/run`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt`
+- `apps/components/chat-gateway/domain/prompt-run`
+- `apps/components/chat-gateway/application/ports/outbound/run`
 
 ### 3. Client Run Projection And Streaming
 
@@ -92,10 +92,10 @@ The projection may contain normalized runtime trace data, but the semantics of m
 
 Related areas:
 
-- `apps/services/chat-gateway/adapters/outbound/socket`
-- `apps/services/chat-gateway/domain/prompt-run/prompt-run-runtime-stream-projection.ts`
-- `apps/services/chat-gateway/domain/prompt-run/prompt-run-text-response-completion.ts`
-- `apps/services/chat-gateway/domain/run-quality`
+- `apps/components/chat-gateway/adapters/outbound/socket`
+- `apps/components/chat-gateway/domain/prompt-run/prompt-run-runtime-stream-projection.ts`
+- `apps/components/chat-gateway/domain/prompt-run/prompt-run-text-response-completion.ts`
+- `apps/components/chat-gateway/domain/run-quality`
 
 ### 4. Routing Context Mediation
 
@@ -118,10 +118,10 @@ Runtime execution preparation is owned by `features/agent-runtime`.
 
 Related areas:
 
-- `apps/services/chat-gateway/domain/prompt-run/prompt-run-routing-context.ts`
-- `apps/services/chat-gateway/domain/prompt-run/prompt-run-routing-knowledge-evidence.ts`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/structured-prompt-routing.ts`
-- `apps/services/chat-gateway/adapters/outbound/routing-knowledge`
+- `apps/components/chat-gateway/domain/prompt-run/prompt-run-routing-context.ts`
+- `apps/components/chat-gateway/domain/prompt-run/prompt-run-routing-knowledge-evidence.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/structured-prompt-routing.ts`
+- `apps/components/chat-gateway/adapters/outbound/routing-knowledge`
 
 ### 5. Pre-Execution Interruption
 
@@ -139,10 +139,10 @@ The underlying reason for the interruption may come from `conversation`, `agent-
 
 Related areas:
 
-- `apps/services/chat-gateway/domain/prompt-run/pre-execution-interruption.ts`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/pre-execution-interruption-settlement.ts`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/model-reply-pre-execution-interruption-response.ts`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/workspace-edit-pre-execution-interruption-response.ts`
+- `apps/components/chat-gateway/domain/prompt-run/pre-execution-interruption.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/pre-execution-interruption-settlement.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/model-reply-pre-execution-interruption-response.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/workspace-edit-pre-execution-interruption-response.ts`
 
 ### 6. Workspace Approval Mediation
 
@@ -161,10 +161,10 @@ The conversation-facing approval meaning belongs to `features/conversation` when
 
 Related areas:
 
-- `apps/services/chat-gateway/application/use-cases/approvals`
-- `apps/services/chat-gateway/domain/prompt-run/workspace-edit-approval-request-lifecycle.ts`
-- `apps/services/chat-gateway/domain/prompt-run/workspace-edit-approval-decision.ts`
-- `apps/services/chat-gateway/adapters/outbound/workspace-edit`
+- `apps/components/chat-gateway/application/use-cases/approvals`
+- `apps/components/chat-gateway/domain/prompt-run/workspace-edit-approval-request-lifecycle.ts`
+- `apps/components/chat-gateway/domain/prompt-run/workspace-edit-approval-decision.ts`
+- `apps/components/chat-gateway/adapters/outbound/workspace-edit`
 
 ### 7. Negotiation And Coordination Mediation
 
@@ -184,10 +184,10 @@ The runtime domain owns execution continuation requirements.
 
 Related areas:
 
-- `apps/services/chat-gateway/domain/coordination`
-- `apps/services/chat-gateway/application/use-cases/negotiation`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/negotiation-session-opening.ts`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/model-reply-route-control-negotiation-opening.ts`
+- `apps/components/chat-gateway/domain/coordination`
+- `apps/components/chat-gateway/application/use-cases/negotiation`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/negotiation-session-opening.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/model-reply-route-control-negotiation-opening.ts`
 
 ### 8. Session Continuation And Handoff Reload
 
@@ -206,10 +206,10 @@ It also does not own conversation thread or memory semantics.
 
 Related areas:
 
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/context-evidence-continuation.ts`
-- `apps/services/chat-gateway/application/ports/outbound/session`
-- `apps/services/chat-gateway/adapters/outbound/session`
-- `apps/services/chat-gateway/domain/run-quality/handoff-reload-request-ledger.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/context-evidence-continuation.ts`
+- `apps/components/chat-gateway/application/ports/outbound/session`
+- `apps/components/chat-gateway/adapters/outbound/session`
+- `apps/components/chat-gateway/domain/run-quality/handoff-reload-request-ledger.ts`
 
 ### 9. Composition And Port Wiring
 
@@ -228,9 +228,9 @@ Provider factories should select implementations and wire dependencies only.
 
 Related areas:
 
-- `apps/services/chat-gateway/composition`
-- `apps/services/chat-gateway/application/ports`
-- `apps/services/chat-gateway/adapters/outbound`
+- `apps/components/chat-gateway/composition`
+- `apps/components/chat-gateway/application/ports`
+- `apps/components/chat-gateway/adapters/outbound`
 
 ## What Chat Gateway Does Not Own
 
@@ -336,9 +336,9 @@ Primary pressure points:
 
 The boundary can be validated through tests and fitness checks:
 
-- `apps/services/chat-gateway/domain/**` must not import NestJS, Socket.IO, Dapr, filesystem, OpenAI SDK, CLI, or agent framework packages.
-- `apps/services/chat-gateway/adapters/inbound/**` should delegate to application use cases and avoid prompt-run business decisions.
-- `apps/services/chat-gateway/application/use-cases/**` should coordinate ports and domain objects but should not duplicate `conversation` or `agent-runtime` policy decisions.
+- `apps/components/chat-gateway/domain/**` must not import NestJS, Socket.IO, Dapr, filesystem, OpenAI SDK, CLI, or agent framework packages.
+- `apps/components/chat-gateway/adapters/inbound/**` should delegate to application use cases and avoid prompt-run business decisions.
+- `apps/components/chat-gateway/application/use-cases/**` should coordinate ports and domain objects but should not duplicate `conversation` or `agent-runtime` policy decisions.
 - `chat-gateway` should depend on `features/conversation` and `features/agent-runtime` through composition surfaces, inbound ports, read models, snapshots, or refs.
 - reusable public read decisions should be represented as domain-named value objects or snapshots rather than raw booleans or status strings.
 - application use cases, application ports, and adapter port implementations should use canonical gateway/domain names; outbound adapter-local external payload mirrors should prefer `*Response` or `*Payload` names. `*Dto` names are reserved only for external transport conventions that cannot be expressed more clearly and must not cross into domain or application ports.

@@ -17,6 +17,8 @@ import {
   type PreparationIssueSnapshot,
   type RuntimePreparationMaterialPlanSource,
   RuntimePreparation,
+  RuntimePreparationReadinessCondition,
+  RuntimePreparationPolicyInput,
   RuntimePreparationCapabilityManifestMaterial,
   RuntimePreparationClearance,
   RuntimePreparationClearanceMaterialRef,
@@ -408,6 +410,7 @@ describe('RuntimePreparation', () => {
       kind: 'not_ready',
       canPrepareRuntimePackage: false,
       reasons: ['Review gate failed.'],
+      conditions: [],
     });
     expect(preparation.canPrepareRuntimePackage()).toBe(false);
     expect(preparation.snapshot().issues).toEqual([
@@ -720,6 +723,7 @@ describe('RuntimePreparation', () => {
       kind: 'ready',
       canPrepareRuntimePackage: true,
       reasons: [],
+      conditions: [],
     });
     expect(preparation.snapshot()).toMatchObject({
       state: { kind: 'ready' },
@@ -727,6 +731,7 @@ describe('RuntimePreparation', () => {
         kind: 'ready',
         canPrepareRuntimePackage: true,
         reasons: [],
+        conditions: [],
       },
       material: {
         plan: { id: 'plan-1' },
@@ -756,6 +761,7 @@ describe('RuntimePreparation', () => {
       kind: 'not_ready',
       canPrepareRuntimePackage: false,
       reasons: ['Gate evidence requires revision.'],
+      conditions: [],
     });
     expect(preparation.snapshot()).toMatchObject({
       state: {
@@ -827,6 +833,110 @@ describe('RuntimePreparation', () => {
       kind: 'not_ready',
       canPrepareRuntimePackage: false,
       reasons: ['Runtime preparation is admitted.'],
+      conditions: [],
+    });
+  });
+
+  it('records selected skill package readiness conditions without granting runtime permission', () => {
+    const preparation = RuntimePreparation.create({
+      id: 'prep-skill-package',
+      plan: refSource('plan-1'),
+    });
+
+    preparation.recordReadinessConditions([
+      RuntimePreparationReadinessCondition.skillPackage({
+        packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+        name: 'loop-operation',
+        required: true,
+      }),
+    ]);
+
+    expect(preparation.runtimePackageReadiness().snapshot()).toEqual({
+      kind: 'not_ready',
+      canPrepareRuntimePackage: false,
+      reasons: ['Runtime preparation is admitted.'],
+      conditions: [
+        {
+          kind: 'skill_package',
+          packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+          name: 'loop-operation',
+          status: 'required',
+          summary: 'Skill package loop-operation is required for runtime preparation.',
+        },
+      ],
+    });
+    expect(preparation.snapshot().readinessConditions).toEqual([
+      {
+        kind: 'skill_package',
+        packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+        name: 'loop-operation',
+        status: 'required',
+        summary: 'Skill package loop-operation is required for runtime preparation.',
+      },
+    ]);
+  });
+
+  it('requires review for selected skill package policy input', () => {
+    const packagePolicy = new DefaultPreparationPackagePolicy();
+    const policyInput = RuntimePreparationPolicyInput.skillPackage({
+      packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+      name: 'loop-operation',
+    });
+    const decision = packagePolicy.accept({
+      state: { kind: 'ready' },
+      material: {
+        plan: { id: 'plan-1' },
+        configuration: { id: 'configuration-1' },
+      },
+      issues: [],
+      policyInputs: [policyInput],
+    });
+
+    expect(decision.accepted()).toBe(false);
+    expect(decision.reviewRequired()).toBe(true);
+    expect(decision.snapshot()).toEqual({
+      kind: 'review_required',
+      accepted: false,
+      reasons: ['Skill package loop-operation requires runtime preparation readiness review.'],
+      policyInputs: [
+        {
+          kind: 'skill_package',
+          packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+          name: 'loop-operation',
+          policy: 'readiness_review_required',
+          summary: 'Skill package loop-operation requires runtime preparation readiness review.',
+        },
+      ],
+    });
+
+    const snapshot = decision.snapshot() as PreparationPackageDecisionMutableSnapshot;
+    snapshot.policyInputs?.push({
+      kind: 'skill_package',
+      packageRef: 'mutated',
+      policy: 'readiness_review_required',
+      summary: 'mutated',
+    });
+
+    expect(decision.snapshot().policyInputs).toHaveLength(1);
+  });
+
+  it('keeps package policy accepted without selected policy input', () => {
+    const packagePolicy = new DefaultPreparationPackagePolicy();
+    const decision = packagePolicy.accept({
+      state: { kind: 'ready' },
+      material: {
+        plan: { id: 'plan-1' },
+        configuration: { id: 'configuration-1' },
+      },
+      issues: [],
+    });
+
+    expect(decision.accepted()).toBe(true);
+    expect(decision.reviewRequired()).toBe(false);
+    expect(decision.snapshot()).toEqual({
+      kind: 'accepted',
+      accepted: true,
+      reasons: [],
     });
   });
 
@@ -1220,6 +1330,12 @@ type RuntimePreparationMutableSnapshot = RuntimePreparationSnapshot & {
 
 type PreparationPackageAcceptanceMutableReviewSnapshot = ReturnType<PreparationPackageAcceptanceReview['snapshot']> & {
   issueSummaries: string[];
+};
+
+type PreparationPackageDecisionMutableSnapshot = ReturnType<ReturnType<DefaultPreparationPackagePolicy['accept']>['snapshot']> & {
+  policyInputs: NonNullable<ReturnType<ReturnType<DefaultPreparationPackagePolicy['accept']>['snapshot']>['policyInputs']> extends readonly (infer T)[]
+    ? T[]
+    : never;
 };
 
 type PreparationIssueReviewMutableSnapshot = ReturnType<PreparationIssueReview['snapshot']> & {

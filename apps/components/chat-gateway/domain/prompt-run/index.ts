@@ -103,6 +103,20 @@ export {
   PromptRunRouteExecutionProjection,
 } from './route/prompt-run-route-execution-projection.js';
 export type {
+  PromptRunRouteExpectationProjectionSnapshot,
+  PromptRunRouteExpectationProjectionStatus,
+} from './route/prompt-run-route-expectation-projection.js';
+export {
+  PromptRunRouteExpectationProjection,
+} from './route/prompt-run-route-expectation-projection.js';
+export type {
+  PromptRunPhaseObservationProjectionSnapshot,
+  PromptRunPhaseObservationProjectionStatus,
+} from './runtime/prompt-run-phase-observation-projection.js';
+export {
+  PromptRunPhaseObservationProjection,
+} from './runtime/prompt-run-phase-observation-projection.js';
+export type {
   PromptRunRouteCollaborationAvailabilityStep,
 } from './route/prompt-run-route-collaboration-availability.js';
 export {
@@ -901,6 +915,12 @@ export {
   PromptRunRuntimePreparationProjection,
 } from './runtime/prompt-run-runtime-preparation-projection.js';
 export type {
+  PromptRunPhaseCapabilityProjectionSnapshot,
+} from './runtime/prompt-run-phase-capability-projection.js';
+export {
+  PromptRunPhaseCapabilityProjection,
+} from './runtime/prompt-run-phase-capability-projection.js';
+export type {
   PromptRunHandoffReloadLoad,
   PromptRunHandoffReloadLoadedCommand,
   PromptRunRuntimePreparationReviewRequest,
@@ -917,6 +937,16 @@ export {
   PromptRunRuntimePreparationSettlement,
   RuntimePreparationInterruptionState,
 } from './runtime/prompt-run-runtime-preparation-settlement.js';
+export type {
+  PromptRunPhaseInterruptionProjection,
+  PromptRunPhasePatternSnapshot,
+  PromptRunPhaseProjectionInput,
+  PromptRunPhaseProjectionSnapshot,
+  PromptRunPhaseProjectionStatus,
+} from './runtime/prompt-run-phase-projection.js';
+export {
+  PromptRunPhaseProjection,
+} from './runtime/prompt-run-phase-projection.js';
 export type {
   PromptRunRuntimePreparationReadinessStep,
 } from './runtime/prompt-run-runtime-preparation-readiness.js';

@@ -2,6 +2,9 @@ import {
   ContinuablePromptRequests,
 } from '../context/context-evidence-continuation.js';
 import type {
+  TraceEventPublisher,
+} from '../../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
+import type {
   PromptRunSubmissionWorkflowCollaborators,
 } from './prompt-run-submission-workflow.js';
 import {
@@ -61,6 +64,7 @@ export {
 } from './prompt-route-execution-collaboration.js';
 
 export interface PromptRunSubmissionCollaborationInput {
+  readonly tracePublisher: TraceEventPublisher;
   readonly opening: PromptRunOpeningCollaborationFactoryInput;
   readonly route: PromptRouteCollaborationDependencies;
   readonly routeExecution: PromptRouteExecutionCollaborationInput;
@@ -70,6 +74,7 @@ export interface PromptRunSubmissionCollaborationInput {
 }
 
 export interface PromptRunSubmissionCollaborationGroups {
+  readonly tracePublisher: TraceEventPublisher;
   readonly opening: PromptRunOpeningCollaborationFactory;
   readonly route: PromptRouteCollaboration;
   readonly routeExecution: PromptRouteExecutionCollaboration;
@@ -87,6 +92,7 @@ export class PromptRunSubmissionCollaborations {
 
   static from(input: PromptRunSubmissionCollaborationInput): PromptRunSubmissionCollaborations {
     return PromptRunSubmissionCollaborations.compose({
+      tracePublisher: input.tracePublisher,
       opening: PromptRunOpeningCollaborationFactory.from(input.opening),
       route: PromptRouteCollaboration.from(input.route),
       routeExecution: PromptRouteExecutionCollaboration.from(input.routeExecution),
@@ -98,6 +104,7 @@ export class PromptRunSubmissionCollaborations {
 
   collaborators(continuableRequests: ContinuablePromptRequests): PromptRunSubmissionWorkflowCollaborators {
     return {
+      tracePublisher: this.groups.tracePublisher,
       openingReadiness: this.groups.opening.forRequests(continuableRequests),
       routeCollaborationReadiness: this.groups.route,
       routeExecutionPreparation: client => this.groups.routeExecution.forClient(client),

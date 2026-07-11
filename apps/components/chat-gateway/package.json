@@ -8,6 +8,8 @@
     "dev": "tsc -p tsconfig.json --watch",
     "serve": "nodemon",
     "start": "node dist/main.js",
+    "cli": "node dist/cli.js",
+    "paired-evidence": "node dist/paired-evidence-cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --exclude 'dist/**'",
     "lint": "eslint .",

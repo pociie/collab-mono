@@ -8,6 +8,9 @@ import type {
   SubmitPromptRequest,
 } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
 import type {
+  TraceEventPublisher,
+} from '../../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
+import type {
   PromptRunRouteExecutionPreparationInput,
   PromptRunRouteExecutionPreparationSnapshot,
 } from '../route/prompt-run-route-execution-preparation.js';
@@ -23,8 +26,10 @@ import type {
 import {
   type PromptRouteCollaborationAvailability,
   type PromptRouteCollaborationInput,
+  type PromptRouteCollaborationSnapshot,
 } from '../route/prompt-run-route-collaboration-readiness.js';
 export interface PromptRunSubmissionWorkflowCollaborators {
+  readonly tracePublisher: TraceEventPublisher;
   readonly openingReadiness: {
     prepare(request: SubmitPromptRequest): PromptRunOpeningSnapshot;
   };
@@ -66,9 +71,17 @@ export class PromptRunSubmissionWorkflow {
         workspacePath,
         requestRef,
         routedPrompt,
+        routeWorkflowExpectation: opening.routeWorkflowExpectation,
         qualitySnapshot: this.collaborators.qualitySnapshot(),
       });
       const routeCollaboration = routeCollaborationAvailability.routeCollaboration();
+      publishRouteWorkflowExpectationTrace(
+        this.collaborators.tracePublisher,
+        client,
+        opening,
+        request.taskRef,
+        routeCollaboration,
+      );
       if (!routeCollaboration) return;
 
       const preparedRouteExecution = await this.collaborators.routeExecutionPreparation(client).prepare({
@@ -97,4 +110,28 @@ export class PromptRunSubmissionWorkflow {
       });
     }
   }
+}
+
+function publishRouteWorkflowExpectationTrace(
+  publisher: TraceEventPublisher,
+  client: ChatPromptClientConnectionPort,
+  opening: PromptRunOpeningSnapshot,
+  taskRef: SubmitPromptRequest['taskRef'],
+  routeCollaboration?: PromptRouteCollaborationSnapshot,
+): void {
+  const expectation = routeCollaboration?.routeWorkflowExpectation ?? opening.routeWorkflowExpectation;
+  const routedPrompt = routeCollaboration?.routedPrompt ?? opening.routedPrompt;
+  publisher.traceEvent(client, {
+    event: {
+      type: 'route_workflow_expectation',
+      summary: `Conversation route ${expectation.routeKind} uses ${expectation.topology} topology.`,
+      routeKind: expectation.routeKind,
+      topology: expectation.topology,
+      routeWorkflowExpectation: expectation,
+      routeContract: routedPrompt.routeContext().routingRouteSnapshot(),
+      routeExecutionExpectation: routedPrompt.routeExecutionExpectation(),
+    },
+    requestRef: opening.requestRef,
+    taskRef,
+  });
 }

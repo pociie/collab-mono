@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import type {
+  AgentWorkflowRouteContract,
+} from '@collab/feature-conversation/read-model';
 import {
   PromptRunAvailableModelExecution,
 } from '../../../../../domain/prompt-run/index.js';
@@ -11,6 +14,56 @@ const requestRef = {
   label: 'Request',
   excerpt: 'Write docs',
 };
+
+const routeWorkflowExpectation = {
+  routeId: 'opening-route',
+  requestRefId: 'req-1',
+  routeKind: 'model_response' as const,
+  topology: 'direct' as const,
+  workflowRefs: ['loop:opening'],
+  routeLevelAgentRoles: [],
+  requiredEvidenceKinds: ['route_contract'],
+  outputContractKinds: ['route_workflow_expectation'],
+  coordinationRequired: false,
+  coordinationKinds: [],
+  findings: ['workflow context prepared'],
+  source: 'gateway_route_handoff_projection' as const,
+};
+
+function routeContract(): AgentWorkflowRouteContract {
+  return {
+    id: 'structured-route',
+    requestRefId: 'req-1',
+    routeKind: 'workspace_edit_plan',
+    topology: 'orchestrator_worker',
+    selectedAgents: [{ agentId: 'agent-1', role: 'workspace_editor', reason: 'Structured edit route' }],
+    modelSelection: { tier: 'default' },
+    contextPlan: {
+      requiredKinds: ['workspace_file'],
+      optionalKinds: [],
+      missingKinds: [],
+    },
+    toolPolicy: {
+      workspaceEdit: 'approval_required',
+      webSearch: 'disabled',
+      localTools: 'guided',
+    },
+    approvalPolicy: {
+      required: true,
+    },
+    controlPlane: {
+      artifactExpectations: [],
+      surfaces: [],
+    },
+    trace: {
+      classifier: 'llm_structured',
+      confidence: 0.91,
+      reasoning: 'structured route selected an edit plan',
+      evidenceIds: ['ev-structured'],
+      policyRuleIds: ['policy-approval'],
+    },
+  };
+}
 
 function request() {
   return {
@@ -33,6 +86,14 @@ function readiness(overrides?: {
   const runtimeMaterial = {
     agentRuntimeProfile: { userId: 'user-1' },
     runtimeArtifact: { artifact: true },
+    artifactReadinessSummary: {
+      status: 'skill_package_material_observed',
+      skillPackageRefCount: 1,
+      skillDescriptorPathCount: 1,
+      mcpCapabilitySnapshotCount: 0,
+      assistantHookTriggerCount: 0,
+      assistantHookPathCount: 0,
+    },
     teamSettings: {
       modelProviders: [],
       modelAuth: [{ providerId: 'openai', selectedModel: 'gpt-test' }],
@@ -51,7 +112,10 @@ function readiness(overrides?: {
     generateStructuredOutput: { conduct: vi.fn() },
     evaluateContextSufficiency: { conduct: vi.fn() },
   };
-  const structuredPrompt = { id: 'structured-prompt' };
+  const structuredPrompt = {
+    id: 'structured-prompt',
+    routeContract: vi.fn(() => routeContract()),
+  };
   const runtimeMaterialReadiness = {
     prepare: vi.fn(async () => runtimeMaterial),
   };
@@ -105,6 +169,7 @@ describe('PromptRunRouteCollaborationReadiness', () => {
       workspacePath: '/workspace/project',
       requestRef,
       routedPrompt: routedPrompt as never,
+      routeWorkflowExpectation,
       qualitySnapshot: qualitySnapshot as never,
     });
 
@@ -141,8 +206,32 @@ describe('PromptRunRouteCollaborationReadiness', () => {
     expect(routeCollaboration).toMatchObject({
       routedPrompt: context.structuredPrompt,
       runtimeArtifact: context.runtimeMaterial.runtimeArtifact,
+      artifactReadinessSummary: context.runtimeMaterial.artifactReadinessSummary,
       teamSettings: context.runtimeMaterial.teamSettings,
       routingKnowledge: context.runtimeMaterial.routingKnowledge,
+      routeWorkflowExpectation: {
+        routeId: 'structured-route',
+        requestRefId: 'req-1',
+        routeKind: 'workspace_edit_plan',
+        topology: 'orchestrator_worker',
+        workflowRefs: ['loop:opening'],
+        routeLevelAgentRoles: ['workspace_editor'],
+        requiredEvidenceKinds: [
+          'route_contract',
+          'route_trace',
+          'trace:ev-structured',
+          'policy:policy-approval',
+        ],
+        outputContractKinds: [
+          'route_workflow_expectation',
+          'agent_role_expectation',
+          'approval_requirement',
+        ],
+        coordinationRequired: true,
+        coordinationKinds: ['approval_required', 'multi_agent_topology'],
+        findings: ['workflow context prepared'],
+        source: 'gateway_route_handoff_projection',
+      },
       modelAuth: context.availableModelExecution.modelAuth,
       generateAgentReply: context.availableModelExecution.generateAgentReply,
       generateStructuredOutput: context.availableModelExecution.generateStructuredOutput,
@@ -170,6 +259,7 @@ describe('PromptRunRouteCollaborationReadiness', () => {
       workspacePath: '/workspace/project',
       requestRef,
       routedPrompt: { id: 'routed-prompt' } as never,
+      routeWorkflowExpectation,
     });
 
     expect(result.routeCollaboration()).toBeUndefined();

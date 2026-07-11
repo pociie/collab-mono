@@ -12,6 +12,7 @@ import type {
   ContextInspectionReport,
 } from '../inbound/inspect-context.js';
 import type {
+  AgentCapabilityCard,
   MaterializedDynamicWorkflowPlan,
 } from '../inbound/plan-dynamic-workflow.js';
 import type {
@@ -83,6 +84,7 @@ export interface AgentRuntimeDriverExecutionInput {
   readonly continuationState?: SessionContinuationState;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly dynamicWorkflow?: MaterializedDynamicWorkflowPlan;
+  readonly dynamicWorkflowCapabilityCards?: readonly AgentCapabilityCard[];
   readonly toolPolicy: WorkflowAIToolPolicy;
   readonly runtimeSandbox?: RuntimeFilesystemSandboxPolicy;
   readonly outputContract: RuntimeOutputContract;

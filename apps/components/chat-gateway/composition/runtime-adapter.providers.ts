@@ -66,7 +66,7 @@ export const RUNTIME_ADAPTER_PROVIDERS: Provider[] = [
   },
   {
     provide: RUNTIME_EXECUTION_ENVIRONMENT,
-    useClass: LocalRuntimeExecutionEnvironmentService,
+    useFactory: (): LocalRuntimeExecutionEnvironmentService => new LocalRuntimeExecutionEnvironmentService(),
   },
   {
     provide: MCP_DESCRIPTOR_APPROVAL_CACHE,

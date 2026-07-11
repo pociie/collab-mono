@@ -7,10 +7,10 @@ composition factory migration.
 
 The target is `PromptRunSubmissionWorkflows` and its collaboration graph:
 
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/prompt-run-submission-workflows.service.ts`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/prompt-run-submission-collaborators.ts`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/prompt-run-submission-workflow.ts`
-- `apps/services/chat-gateway/application/use-cases/chat-prompt/prompt-run-submission-workflow-factory.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/prompt-run-submission-workflows.service.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/prompt-run-submission-collaborators.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/prompt-run-submission-workflow.ts`
+- `apps/components/chat-gateway/application/use-cases/chat-prompt/prompt-run-submission-workflow-factory.ts`
 
 This is a model change, not a mechanical provider cleanup.
 
@@ -376,9 +376,9 @@ Current implementation note:
 - `PromptRunContextAssemblyTracesInput` was introduced in the prompt-run domain
   so application trace recording no longer extracts partial input types from a
   static method signature.
-- Production `apps/services/chat-gateway/application/**` now has no remaining
+- Production `apps/components/chat-gateway/application/**` now has no remaining
   `Parameters<>` or `ReturnType<>` method-signature extraction.
-- Production `apps/services/chat-gateway/application/**` now has no remaining
+- Production `apps/components/chat-gateway/application/**` now has no remaining
   `type X = typeof implementationFunction` collaboration aliases. Function
   overrides used by prompt route answering, status/model reply generation,
   structured route resolution, runtime manifest preparation, workspace edit
@@ -471,7 +471,7 @@ Current implementation note:
   implementation method `Parameters<>`/`ReturnType<>` extraction for prompt run
   opening, route collaboration, route execution preparation, run execution, or
   failure publication.
-- Production `apps/services/chat-gateway/application/**` now has no remaining
+- Production `apps/components/chat-gateway/application/**` now has no remaining
   prompt-run or workspace-edit implementation method-slice contracts such as
   `Pick<PromptRun..., 'prepare'>`, `Pick<PromptRun..., 'open'>`,
   `Pick<PromptRun..., 'select'>`, `Pick<PromptRun..., 'publish'>`, or
@@ -489,7 +489,7 @@ Current implementation note:
   - `PromptRunContinuationSignalSource`;
   - `PromptRunContextEvidenceSettings`;
   - existing domain `PromptRunRuntimeClaimSettings`.
-- `apps/services/chat-gateway/domain/prompt-run/**` no longer uses
+- `apps/components/chat-gateway/domain/prompt-run/**` no longer uses
   `Pick<>`, `ReturnType<>`, or `Parameters<>` to derive reusable domain read
   surfaces or method inputs. The affected surfaces now use explicit domain
   names such as `PromptRunCompletionDecision`,
@@ -519,7 +519,7 @@ behavior.
 Status: deferred.
 
 Only after collaboration groups are explicit, decide whether a `PromptRun` root
-object should exist in `apps/services/chat-gateway/domain/prompt-run`.
+object should exist in `apps/components/chat-gateway/domain/prompt-run`.
 
 This is a larger model change. Do not introduce it while still depending on
 broad DTO mutation paths.
@@ -585,10 +585,10 @@ npm run fitness
 Additionally run these scans:
 
 ```bash
-rg "@nestjs/common|@nestjs/cqrs|@Injectable|@Inject\\(" apps/services/chat-gateway/application -n --glob '!**/*.test.ts'
-rg "client\\.emit|ctx\\.client\\.emit" apps/services/chat-gateway/application -n --glob '!**/*.test.ts'
-rg "type [A-Za-z0-9]+ = typeof|export type [A-Za-z0-9]+ = typeof|Parameters<|ReturnType<" apps/services/chat-gateway/application -n --glob '!**/*.test.ts'
-find apps/services/chat-gateway/application/use-cases -type f -name '*.ts' ! -name '*.test.ts' ! -name '*.spec.ts' ! -path '*/registry/*' ! -name 'run-registry.service.ts' | sort | xargs rg "\\b[A-Za-z]+RegistryService\\b"
+rg "@nestjs/common|@nestjs/cqrs|@Injectable|@Inject\\(" apps/components/chat-gateway/application -n --glob '!**/*.test.ts'
+rg "client\\.emit|ctx\\.client\\.emit" apps/components/chat-gateway/application -n --glob '!**/*.test.ts'
+rg "type [A-Za-z0-9]+ = typeof|export type [A-Za-z0-9]+ = typeof|Parameters<|ReturnType<" apps/components/chat-gateway/application -n --glob '!**/*.test.ts'
+find apps/components/chat-gateway/application/use-cases -type f -name '*.ts' ! -name '*.test.ts' ! -name '*.spec.ts' ! -path '*/registry/*' ! -name 'run-registry.service.ts' | sort | xargs rg "\\b[A-Za-z]+RegistryService\\b"
 ```
 
 All scans should return no production application matches. Registry classes may

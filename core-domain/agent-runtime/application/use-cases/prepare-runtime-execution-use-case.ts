@@ -1055,6 +1055,9 @@ export class RuntimeExecutionPreparationResultMaterial {
       dynamicWorkflowPlan: this.input.dynamicWorkflow.dynamicWorkflowPlan,
       dynamicWorkflow: this.input.dynamicWorkflow.dynamicWorkflow,
       capabilityCards: this.input.dynamicWorkflow.capabilityCards,
+      phaseRequirements: this.input.request.phaseRequirements,
+      a2aReviewerLifecycle: this.input.request.a2aReviewerLifecycle,
+      a2aReviewerWorkerSynthesis: this.input.request.a2aReviewerWorkerSynthesis,
       traceProjection: { items: [] },
     };
   }

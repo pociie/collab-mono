@@ -30,6 +30,9 @@ import type {
   PromptRunContextRef,
 } from '../../../../../domain/prompt-run/index.js';
 import type {
+  PromptRunRouteWorkflowExpectation,
+} from '../readiness/prompt-run-route-workflow-expectation.js';
+import type {
   OrchestratorRun,
 } from '../../../../../domain/prompt-run/index.js';
 import type {
@@ -42,6 +45,10 @@ import type {
 import type {
   PromptRunRouteExecutionHandoffInput,
 } from './prompt-run-route-execution-handoff-types.js';
+import {
+  projectPromptRunInterruptionProjection,
+  type PromptRunInterruptionProjection,
+} from './prompt-run-interruption-projection.js';
 
 export interface PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly client: ChatPromptClientConnectionPort;
@@ -65,6 +72,8 @@ export interface PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly continuationState?: SessionContinuationState;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
+  readonly routeWorkflowExpectation: PromptRunRouteWorkflowExpectation;
+  readonly interruptionProjection: PromptRunInterruptionProjection;
   readonly evaluateSufficiency: EvaluateContextSufficiency;
 }
 
@@ -98,6 +107,11 @@ export class PromptRunRouteExecutionBaseHandoff {
       continuationState: this.input.continuationState,
       handoffReloadPlan: this.input.handoffReloadPlan,
       runtimeKnowledgeEvidence: this.input.runtimeKnowledgeEvidence,
+      routeWorkflowExpectation: this.input.routeWorkflowExpectation,
+      interruptionProjection: projectPromptRunInterruptionProjection({
+        requestRefId: this.input.requestRef.id,
+        routeWorkflowExpectation: this.input.routeWorkflowExpectation,
+      }),
       evaluateSufficiency: this.input.evaluateSufficiency,
     };
   }

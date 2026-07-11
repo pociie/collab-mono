@@ -310,6 +310,11 @@ describe('NegotiationResolutionWorkflowService', () => {
       },
     });
     expect(runs.orchestrator?.status).toBe('running');
-    expect(c.events).toEqual([]);
+    expect(c.events).toContainEqual(expect.objectContaining({
+      event: 'chat_reply',
+      payload: expect.objectContaining({
+        content: expect.stringContaining('작업 범위 수정을 수락했습니다'),
+      }),
+    }));
   });
 });

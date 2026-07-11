@@ -37,6 +37,21 @@ const runtimeSandbox: RuntimeFilesystemSandboxPolicy = {
   },
 };
 
+const routeWorkflowExpectation = {
+  routeId: 'route-1',
+  requestRefId: 'req-1',
+  routeKind: 'model_response' as const,
+  topology: 'direct' as const,
+  workflowRefs: [],
+  routeLevelAgentRoles: [],
+  requiredEvidenceKinds: ['route_contract'],
+  outputContractKinds: ['route_workflow_expectation'],
+  coordinationRequired: false,
+  coordinationKinds: [],
+  findings: [],
+  source: 'gateway_route_handoff_projection' as const,
+};
+
 describe('PromptRunRouteExecutionReadiness', () => {
   it('prepares runtime access and creates a route execution handoff from the prompt-run context', () => {
     const routeExecutionHandoff = {};
@@ -101,6 +116,7 @@ describe('PromptRunRouteExecutionReadiness', () => {
       continuationState: undefined,
       handoffReloadPlan: undefined,
       runtimeKnowledgeEvidence: [],
+      routeWorkflowExpectation,
       evaluateSufficiency: { conduct: vi.fn() },
       generateAgentReply: { conduct: vi.fn() },
       generateStructuredOutput: { conduct: vi.fn() },
@@ -123,6 +139,7 @@ describe('PromptRunRouteExecutionReadiness', () => {
       runtimeSandbox,
       effectiveAttachments: [{ path: '/workspace/project/a.md', name: 'a.md' }],
       workspacePath: '/workspace/project',
+      routeWorkflowExpectation,
     }));
     expect(createHandoff.mock.calls[0][0]).not.toHaveProperty('modelAuth');
   });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DynamicWorkflowArchitectureSelection,
   DynamicWorkflowDecisionPolicy,
   DynamicWorkflowPlanDraft,
   DynamicWorkflowPlanExecutionPolicy,
@@ -9,6 +10,7 @@ import {
   DynamicWorkflowPlanningRationale,
   DynamicWorkflowReviewEscalationMaterial,
   DynamicWorkflowReviewEscalationPolicy,
+  DynamicWorkflowSkillPackagePlanningDecision,
   DynamicWorkflowSpawnBudget,
   DynamicWorkflowTriggerPolicy,
 } from './index.js';
@@ -262,6 +264,131 @@ describe('DynamicWorkflowPlanExecutionPolicy', () => {
   });
 });
 
+describe('DynamicWorkflowArchitectureSelection', () => {
+  it('projects phase requirement material into workflow architecture evidence', () => {
+    const selection = DynamicWorkflowArchitectureSelection.fromPhaseRequirements({
+      phaseRequirements: [{
+        phaseId: 'agent-runtime-preparation',
+        phaseName: 'Agent Runtime Preparation',
+        primaryPattern: 'fan_out_fan_in',
+        nestedPatterns: ['generator_validator'],
+        decision: 'review_required',
+        agentRoleCount: 3,
+        artifactBindingCount: 1,
+        configurationDecisionCount: 1,
+        interruptionCount: 0,
+        validationRefCount: 2,
+        observationCategoryCount: 1,
+        findingCount: 1,
+        source: 'report_only',
+      }],
+      spawnBudget: DynamicWorkflowSpawnBudget.from({
+        spawnBudget: 2,
+        confidence: {},
+      }),
+    });
+
+    expect(selection?.snapshot()).toEqual({
+      phaseRequirementIds: ['agent-runtime-preparation'],
+      primaryPattern: 'fan_out_fan_in',
+      nestedPatterns: ['generator_validator'],
+      qualitySpeedTokenTradeoff: {
+        quality: 'independent reviewer evidence before synthesis',
+        speed: 'parallel review may reduce elapsed time when outputs are independent',
+        token: 'higher token cost capped by parallelism limit',
+      },
+      tokenBudgetClass: 'medium',
+      parallelismLimit: 2,
+      aggregationRule: 'synthesize independent reviewer outputs through one owner before workflow acceptance',
+      conflictRule: 'synthesis owner resolves reviewer disagreements before workflow acceptance',
+      synthesisOwner: 'phase_synthesis_owner',
+      workflowGenerationDecision: 'generate bounded parallel reviewer steps followed by one synthesis step',
+      runtimeBehaviorBoundary: 'planning_output_only',
+      antiPatternGuardrails: [
+        'evidence_laundering_guardrail',
+        'changed_artifact_and_validation_required',
+        'aggregation_rule_required',
+        'parallelism_cap_required',
+      ],
+      source: 'phase_requirement',
+    });
+  });
+
+  it('keeps supervisor architecture planning-only until lifecycle hardening exists', () => {
+    const selection = DynamicWorkflowArchitectureSelection.fromPhaseRequirements({
+      phaseRequirements: [{
+        phaseId: 'a2a-runtime-policy',
+        primaryPattern: 'supervisor',
+        nestedPatterns: [],
+        decision: 'interruption_required',
+        agentRoleCount: 4,
+        artifactBindingCount: 0,
+        configurationDecisionCount: 1,
+        interruptionCount: 1,
+        validationRefCount: 1,
+        observationCategoryCount: 1,
+        findingCount: 1,
+        source: 'report_only',
+      }],
+      spawnBudget: DynamicWorkflowSpawnBudget.from({
+        spawnBudget: 3,
+        confidence: {},
+      }),
+    });
+
+    expect(selection?.snapshot()).toMatchObject({
+      primaryPattern: 'supervisor',
+      parallelismLimit: 3,
+      tokenBudgetClass: 'high',
+      aggregationRule: 'supervisor synthesis is planning-only unless lifecycle hardening is accepted',
+      conflictRule: 'supervisor conflicts stay planning-only until lifecycle hardening accepts runtime delegation',
+      synthesisOwner: 'supervisor_planning_owner',
+      workflowGenerationDecision: 'generate planning-only delegated worker topology with lifecycle gate closed',
+      runtimeBehaviorBoundary: 'planning_output_only',
+      antiPatternGuardrails: expect.arrayContaining([
+        'lifecycle_hardening_required_before_runtime_supervision',
+      ]),
+    });
+  });
+});
+
+describe('DynamicWorkflowSkillPackagePlanningDecision', () => {
+  it('promotes only loop architecture skill package refs into planning decision evidence', () => {
+    const decision = DynamicWorkflowSkillPackagePlanningDecision.fromSkillRefs([{
+      name: 'loop-operation',
+      descriptorPath: 'resources/artifacts/loop-architecture/skill/loop-operation/SKILL.md',
+    }, {
+      name: 'design-review',
+      descriptorPath: '.collab.artifact/agents/designer/skills/design-review/SKILL.md',
+    }, {
+      name: 'loop-skill-improvement',
+      packageRef: 'resources/artifacts/loop-architecture/skill/loop-skill-improvement',
+    }, {
+      name: 'loop-operation',
+      packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+    }]);
+
+    expect(decision?.snapshot()).toEqual({
+      selectedSkillIds: ['loop-operation', 'loop-skill-improvement'],
+      selectedSkillCount: 2,
+      planningRoleHints: ['loop_operation', 'loop_skill_improvement'],
+      workflowPlanningDecision: 'use loop architecture skill package roles as workflow planning hints',
+      validationDepth: 'expanded',
+      permissionBoundary: 'planning_only_no_runtime_permission',
+      source: 'loop_architecture_skill_package',
+    });
+  });
+
+  it('does not create a planning decision for non-framework skill refs', () => {
+    const decision = DynamicWorkflowSkillPackagePlanningDecision.fromSkillRefs([{
+      name: 'typescript',
+      descriptorPath: '.collab.artifact/skills/typescript/SKILL.md',
+    }]);
+
+    expect(decision).toBeUndefined();
+  });
+});
+
 describe('DynamicWorkflowPlanDraft', () => {
   it('prepares planned workflow output material from collaboration reads and governance posture', () => {
     const draft = DynamicWorkflowPlanDraft.from({
@@ -306,6 +433,25 @@ describe('DynamicWorkflowPlanDraft', () => {
       confidence: {
         requiresApproval: () => false,
       },
+      architecture: {
+        phaseRequirementIds: ['agent-runtime-preparation'],
+        primaryPattern: 'fan_out_fan_in',
+        nestedPatterns: ['generator_validator'],
+        qualitySpeedTokenTradeoff: {
+          quality: 'independent reviewer evidence before synthesis',
+          speed: 'parallel review may reduce elapsed time when outputs are independent',
+          token: 'higher token cost capped by parallelism limit',
+        },
+        tokenBudgetClass: 'medium',
+        parallelismLimit: 2,
+        aggregationRule: 'synthesize independent reviewer outputs through one owner before workflow acceptance',
+        conflictRule: 'synthesis owner resolves reviewer disagreements before workflow acceptance',
+        synthesisOwner: 'phase_synthesis_owner',
+        workflowGenerationDecision: 'generate bounded parallel reviewer steps followed by one synthesis step',
+        runtimeBehaviorBoundary: 'planning_output_only',
+        antiPatternGuardrails: ['parallelism_cap_required'],
+        source: 'phase_requirement',
+      },
     });
 
     expect(draft.snapshot()).toEqual({
@@ -314,6 +460,25 @@ describe('DynamicWorkflowPlanDraft', () => {
       trigger: 'low_confidence',
       decision: 'request_approval',
       rationale: '2개 workflow node가 현재 작업 맥락에 필요합니다.',
+      architecture: {
+        phaseRequirementIds: ['agent-runtime-preparation'],
+        primaryPattern: 'fan_out_fan_in',
+        nestedPatterns: ['generator_validator'],
+        qualitySpeedTokenTradeoff: {
+          quality: 'independent reviewer evidence before synthesis',
+          speed: 'parallel review may reduce elapsed time when outputs are independent',
+          token: 'higher token cost capped by parallelism limit',
+        },
+        tokenBudgetClass: 'medium',
+        parallelismLimit: 2,
+        aggregationRule: 'synthesize independent reviewer outputs through one owner before workflow acceptance',
+        conflictRule: 'synthesis owner resolves reviewer disagreements before workflow acceptance',
+        synthesisOwner: 'phase_synthesis_owner',
+        workflowGenerationDecision: 'generate bounded parallel reviewer steps followed by one synthesis step',
+        runtimeBehaviorBoundary: 'planning_output_only',
+        antiPatternGuardrails: ['parallelism_cap_required'],
+        source: 'phase_requirement',
+      },
       nodes: [{
         nodeId: 'node-primary',
         agentId: 'primary-agent',
@@ -383,15 +548,28 @@ describe('DynamicWorkflowPlanDraft', () => {
       edges: Array<{ reason: string }>;
       rejectedOptions: Array<{ reason: string }>;
       policy: { maxParallelism: number };
+      architecture?: {
+        phaseRequirementIds: string[];
+        nestedPatterns: string[];
+        antiPatternGuardrails: string[];
+        qualitySpeedTokenTradeoff: { quality: string };
+      };
     };
 
     first.nodes[0]!.requiredContextKinds.push('mutated');
     first.policy.maxParallelism = 99;
+    if (first.architecture) {
+      first.architecture.phaseRequirementIds.push('mutated-phase');
+      first.architecture.nestedPatterns.push('supervisor');
+      first.architecture.antiPatternGuardrails.push('mutated-guardrail');
+      first.architecture.qualitySpeedTokenTradeoff.quality = 'mutated';
+    }
 
     const second = draft.snapshot();
 
     expect(second.nodes[0]!.requiredContextKinds).toEqual(['workspace_root']);
     expect(second.policy.maxParallelism).toBe(1);
+    expect(second.architecture).toBeUndefined();
   });
 });
 

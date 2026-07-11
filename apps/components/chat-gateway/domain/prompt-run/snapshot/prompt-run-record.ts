@@ -81,6 +81,7 @@ export interface RunTraceEvent {
     | 'context_sufficiency'
     | 'confidence'
     | 'dynamic_workflow_plan'
+    | 'phase_requirement'
     | 'consensus'
     | 'output_created'
     | 'error';

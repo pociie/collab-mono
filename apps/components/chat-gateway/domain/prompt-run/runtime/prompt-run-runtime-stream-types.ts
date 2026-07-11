@@ -56,6 +56,7 @@ export type PromptRunUnifiedRuntimeStreamEvent =
       | 'handoff_reload_loaded'
       | 'handoff_reload_deferred'
       | 'guardrail'
+      | 'phase_requirement'
       | 'workflow_observation_recorded';
     readonly [key: string]: unknown;
   };
