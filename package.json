@@ -17,11 +17,17 @@
     "apps/components/report",
     "apps/components/provenance",
     "apps/components/chat-gateway",
+    "apps/components/display-system",
+    "apps/components/design-preview",
+    "apps/components/tool-runtime",
+    "apps/components/design-tooling",
     "apps/components/board",
     "apps/components/plugin-catalog",
     "apps/infra",
     "apps/web/shared",
-    "apps/web/react"
+    "apps/web/react",
+    "tools/agent-runtime-observer",
+    "tools/design-editor"
   ],
   "scripts": {
     "build": "turbo run build",
@@ -33,6 +39,7 @@
     "format": "node config/formatting/run-prettier.mjs --write .",
     "format:check": "node config/formatting/run-prettier.mjs --check .",
     "fitness:ui-boundaries": "node scripts/check-ui-boundaries.mjs",
+    "observer:visual-audit": "node resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs",
     "dev": "turbo run dev",
     "dev:report": "turbo run dev --filter=@collab/app-report...",
     "dev:tracker": "turbo run dev --filter=@collab/app-provenance...",

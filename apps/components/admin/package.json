@@ -8,6 +8,10 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./composition": {
+      "import": "./dist/composition/index.js",
+      "types": "./dist/composition/index.d.ts"
     }
   },
   "scripts": {

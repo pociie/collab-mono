@@ -1,5 +1,5 @@
-import { LIGHT_COLOR_THEMES, DARK_COLOR_THEMES } from '@shared/display/themes';
-import type { ColorThemeName } from '@shared/display/themes';
+import { LIGHT_COLOR_THEMES, DARK_COLOR_THEMES } from '@collab/app-display-system/read-model';
+import type { ColorThemeName } from '@collab/app-display-system/read-model';
 import { SettingsRow, CheckMark } from '@/features/layout/frame/SettingsPanelPrimitives';
 import { isLight } from '@/features/layout/frame/settings-color-utils';
 

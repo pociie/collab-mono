@@ -17,6 +17,8 @@
     "@collab/feature-conversation": "*",
     "@collab/feature-team-collaboration": "*",
     "@collab/feature-workspace-model": "*",
+    "@collab/app-tool-runtime": "*",
+    "@collab/app-display-system": "*",
     "@collab/app-team-api": "*",
     "@collab/app-workspace-api": "*",
     "@collab/web-shared": "*",
