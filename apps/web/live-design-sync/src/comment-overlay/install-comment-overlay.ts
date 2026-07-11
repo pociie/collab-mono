@@ -98,18 +98,35 @@ export function installCommentOverlay(): void {
     const parts: string[] = [];
     let node: Element | null = el;
     while (node && node !== document.body && parts.length < 6) {
-      let part = node.tagName.toLowerCase();
-      const cls = Array.from(node.classList).find(Boolean);
-      if (cls) part += `.${cls}`;
-      const parent = node.parentElement;
-      if (parent) {
-        const sibs = Array.from(parent.children).filter(c => c.tagName === node!.tagName);
-        if (sibs.length > 1) part += `:nth-of-type(${sibs.indexOf(node) + 1})`;
+      let part = stableSelectorPart(node);
+      if (!part) {
+        part = node.tagName.toLowerCase();
+        const cls = Array.from(node.classList).find(Boolean);
+        if (cls) part += `.${cls}`;
+        const parent = node.parentElement;
+        if (parent) {
+          const sibs = Array.from(parent.children).filter(c => c.tagName === node!.tagName);
+          if (sibs.length > 1) part += `:nth-of-type(${sibs.indexOf(node) + 1})`;
+        }
       }
       parts.unshift(part);
       node = node.parentElement;
     }
     return parts.join(' > ');
+  }
+
+  function stableSelectorPart(el: Element): string {
+    const component = el.getAttribute('data-component');
+    if (component) return `[data-component="${escapeAttr(component)}"]`;
+    const slot = el.getAttribute('data-slot');
+    if (slot) return `[data-slot="${escapeAttr(slot)}"]`;
+    const state = el.getAttribute('data-state');
+    if (state) return `[data-state="${escapeAttr(state)}"]`;
+    return '';
+  }
+
+  function escapeAttr(value: string): string {
+    return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   }
 
   function anchorFor(el: Element): Anchor {
