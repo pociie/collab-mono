@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import {
+  projectAgentRuntimePhaseRequirementSnapshot,
+} from '@collab/feature-agent-runtime/read-model';
 import type {
   SubAgentRun,
 } from '../../../../../domain/prompt-run/index.js';
@@ -21,6 +24,11 @@ describe('PromptRunRuntimePreparation', () => {
       manifest: { id: 'manifest-1' },
       assemblyPlan: { agentClaim: { agentId: 'agent-1' } },
     }));
+    const phaseRequirement = projectAgentRuntimePhaseRequirementSnapshot({
+      phaseId: 'runtime-preparation-review',
+      primaryPattern: 'generator_validator',
+      findings: ['runtime preparation trace should preserve phase review material'],
+    });
 
     const result = PromptRunRuntimePreparation.from({
       client: { id: 'socket-1', emit: vi.fn() } as never,
@@ -50,6 +58,7 @@ describe('PromptRunRuntimePreparation', () => {
         declarations: [],
       } as never,
       contextRefs: [],
+      phaseRequirements: [phaseRequirement],
       requestRefId: 'req-1',
       primaryFlowId: 'flow-1',
       userRequest: 'Explain this',
@@ -72,6 +81,7 @@ describe('PromptRunRuntimePreparation', () => {
         workAreaIds: ['docs'],
         boundFlowIds: ['flow-1'],
         primaryFlowId: 'flow-1',
+        phaseRequirements: [phaseRequirement],
         userRequest: 'Explain this',
       }),
     );

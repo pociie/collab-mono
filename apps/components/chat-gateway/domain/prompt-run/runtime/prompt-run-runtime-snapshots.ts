@@ -1,8 +1,18 @@
 export type {
   AgentRuntimeUserProfile,
+  AgentRuntimePhaseArchitecturePatternHint,
+  AgentRuntimePhaseCapabilityBindingSnapshot,
+  AgentRuntimePhaseCapabilityFitDecision,
+  AgentRuntimePhaseImprovementRoute,
+  AgentRuntimePhaseInterruptionMaterial,
+  AgentRuntimePhaseObservationSnapshot,
+  AgentRuntimePhaseOverallAssessment,
+  AgentRuntimePhaseResumeMaterial,
   ConsensusReport,
   HandoffContextRef,
   HandoffReloadRequest,
+  PhaseArchitecturePattern,
+  PhasePatternSelectionConfidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
 } from '@collab/feature-agent-runtime/read-model';

@@ -17,6 +17,21 @@ const request = {
   taskRef: { id: 'task-1', label: 'Task' },
 };
 
+const routeWorkflowExpectation = {
+  routeId: 'route-1',
+  requestRefId: 'req-1',
+  routeKind: 'workspace_edit_plan' as const,
+  topology: 'orchestrator_worker' as const,
+  workflowRefs: ['loop:plan-review'],
+  routeLevelAgentRoles: ['workspace_editor'],
+  requiredEvidenceKinds: ['route_contract'],
+  outputContractKinds: ['route_workflow_expectation'],
+  coordinationRequired: true,
+  coordinationKinds: ['approval_required' as const],
+  findings: [],
+  source: 'gateway_route_handoff_projection' as const,
+};
+
 describe('PromptRunRouteExecutionPreparation', () => {
   it('opens execution context, selects runtime claim, and prepares route execution handoff', async () => {
     const client = { id: 'socket-1', emit: vi.fn() };
@@ -81,6 +96,7 @@ describe('PromptRunRouteExecutionPreparation', () => {
       routingContextSummary: { summary: 'routing' },
       modelAuth: [{ providerId: 'openai' }],
       runtimeKnowledgeEvidence: [{ id: 'evidence-1' }],
+      routeWorkflowExpectation,
       evaluateSufficiency: { conduct: vi.fn() },
       generateAgentReply: { conduct: vi.fn() },
       generateStructuredOutput: { conduct: vi.fn() },
@@ -140,6 +156,7 @@ describe('PromptRunRouteExecutionPreparation', () => {
       handoffFlow: runtimeClaimReadiness.handoffFlow,
       continuationState: { id: 'cont-1' },
       handoffReloadPlan: { requestIds: [] },
+      routeWorkflowExpectation,
       routeControl,
       routeExecutionAuthority,
     }));

@@ -302,4 +302,28 @@ describe('CoordinationResolutionSettlementPlan', () => {
       result: {},
     });
   });
+
+  it('projects scope-change settlement with a client-visible completion reply', () => {
+    const plan = settlement('apply_scope_change');
+
+    expect(plan.runApplications({ completedAt: 1234 })).toMatchObject({
+      cancelledRunIds: [],
+      subAgentPatches: [{
+        runId: 'sub-1',
+        patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
+      }],
+      orchestratorApplication: { kind: 'none' },
+    });
+    expect(plan.reply()).toMatchObject({
+      kind: 'completed',
+      requestRef: { id: 'req-1', label: '범위 조정 결과' },
+      content: expect.stringContaining('작업 범위 수정을 수락했습니다'),
+    });
+    expect(plan.replyDelivery({ completedAt: 1234 })).toEqual({
+      kind: 'completion',
+      content: expect.stringContaining('작업 범위 수정을 수락했습니다'),
+      completedAt: 1234,
+      requestRef: { id: 'req-1', label: '범위 조정 결과', excerpt: '대상 문서가 필요합니다.' },
+    });
+  });
 });

@@ -3,9 +3,13 @@ import type {
   ContinuationSignal,
   ConversationInstructionRoute,
   ConversationRequestRef,
+  ConversationRouteExecutionExpectation,
   InstructionIntent,
   InstructionSignalProfile,
   LlmRouteJudgement,
+} from '../snapshot/prompt-run-conversation-snapshots.js';
+import {
+  projectConversationRouteExecutionExpectation,
 } from '../snapshot/prompt-run-conversation-snapshots.js';
 import {
   PromptRoute,
@@ -59,6 +63,10 @@ export class RoutedPromptRequest<TOutput extends RoutedPromptRequestOutput = Rou
     return this.output.route;
   }
 
+  routeContract(): TOutput['routeContract'] {
+    return this.output.routeContract;
+  }
+
   routeControl(): PromptRouteControl {
     return PromptRouteControl.fromRouteContract(this.output.routeContract);
   }
@@ -69,6 +77,10 @@ export class RoutedPromptRequest<TOutput extends RoutedPromptRequestOutput = Rou
 
   routeExecutionAuthority(): PromptRouteExecutionAuthority {
     return PromptRouteExecutionAuthority.fromRouteContract(this.output.routeContract);
+  }
+
+  routeExecutionExpectation(): ConversationRouteExecutionExpectation {
+    return projectConversationRouteExecutionExpectation(this.output.routeContract);
   }
 
   continuationSignal(): TOutput['continuationSignal'] {

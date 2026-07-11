@@ -35,6 +35,9 @@ import type {
   PromptRunContextRef,
   PromptRunPromptHistoryEntry,
   } from '../../../../../domain/prompt-run/index.js';
+import type {
+  PromptRunRouteWorkflowExpectation,
+} from '../readiness/prompt-run-route-workflow-expectation.js';
 
 import type {
   ExecutionSurface,
@@ -104,6 +107,7 @@ export interface PromptRunRouteExecutionHandoffInput {
   readonly continuationState?: SessionContinuationState;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
+  readonly routeWorkflowExpectation: PromptRunRouteWorkflowExpectation;
   readonly evaluateSufficiency: EvaluateContextSufficiency;
   readonly generateAgentReply: GenerateAgentReply;
   readonly generateStructuredOutput: GenerateStructuredOutput;

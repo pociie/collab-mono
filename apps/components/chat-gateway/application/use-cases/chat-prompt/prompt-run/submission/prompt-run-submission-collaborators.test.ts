@@ -27,6 +27,7 @@ function collaboratorsInput(input?: {
   const handoffReloadRequests = {} as never;
 
   return {
+    tracePublisher: clientPublisher,
     opening: {
       workspaceRootResolver: {} as never,
       routeInstructionRequest: {} as never,

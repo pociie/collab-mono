@@ -7,6 +7,10 @@ import type {
 import type {
   PromptRunRequestRef,
 } from '../../../../../domain/prompt-run/index.js';
+import {
+  projectPromptRunRouteWorkflowExpectation,
+  type PromptRunRouteWorkflowExpectation,
+} from '../readiness/prompt-run-route-workflow-expectation.js';
 import type {
   RunQualityProjectedSnapshot,
 } from '../../../../../domain/run-quality/index.js';
@@ -54,10 +58,12 @@ export interface PromptRouteCollaborationSnapshot {
   readonly routedPrompt: RoutedPromptRequest;
   readonly agentRuntimeProfile: PromptRunRuntimeMaterialReadinessSnapshot['agentRuntimeProfile'];
   readonly runtimeArtifact: PromptRunRuntimeMaterialReadinessSnapshot['runtimeArtifact'];
+  readonly artifactReadinessSummary: PromptRunRuntimeMaterialReadinessSnapshot['artifactReadinessSummary'];
   readonly teamSettings: TeamModelSettings;
   readonly routingKnowledge: PromptRunRuntimeMaterialReadinessSnapshot['routingKnowledge'];
   readonly runtimeKnowledgeEvidence: PromptRunRuntimeMaterialReadinessSnapshot['runtimeKnowledgeEvidence'];
   readonly routingContextSummary: PromptRunRuntimeMaterialReadinessSnapshot['routingContextSummary'];
+  readonly routeWorkflowExpectation: PromptRunRouteWorkflowExpectation;
   readonly modelAuth: PromptRunAvailableModelExecutionSnapshot['modelAuth'];
   readonly generateAgentReply: PromptRunAvailableModelExecutionSnapshot['generateAgentReply'];
   readonly generateStructuredOutput: PromptRunAvailableModelExecutionSnapshot['generateStructuredOutput'];
@@ -70,6 +76,7 @@ export interface PromptRouteCollaborationInput {
   readonly workspacePath?: string;
   readonly requestRef: PromptRunRequestRef;
   readonly routedPrompt: RoutedPromptRequest;
+  readonly routeWorkflowExpectation: PromptRunRouteWorkflowExpectation;
   readonly qualitySnapshot?: RunQualityProjectedSnapshot;
 }
 
@@ -125,15 +132,22 @@ export class PromptRunRouteCollaborationReadiness {
       model: input.request.model,
       providerId: input.request.providerId,
     });
+    const routeWorkflowExpectation = projectPromptRunRouteWorkflowExpectation({
+      contract: routedPrompt.routeContract(),
+      workflowRefs: input.routeWorkflowExpectation.workflowRefs,
+      findings: input.routeWorkflowExpectation.findings,
+    });
 
     return {
       routedPrompt,
       agentRuntimeProfile: runtimeMaterial.agentRuntimeProfile,
       runtimeArtifact: runtimeMaterial.runtimeArtifact,
+      artifactReadinessSummary: runtimeMaterial.artifactReadinessSummary,
       teamSettings: runtimeMaterial.teamSettings,
       routingKnowledge: runtimeMaterial.routingKnowledge,
       runtimeKnowledgeEvidence: runtimeMaterial.runtimeKnowledgeEvidence,
       routingContextSummary: runtimeMaterial.routingContextSummary,
+      routeWorkflowExpectation,
       modelAuth: modelExecutionCollaborators.modelAuth,
       generateAgentReply: modelExecutionCollaborators.generateAgentReply,
       generateStructuredOutput: modelExecutionCollaborators.generateStructuredOutput,

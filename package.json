@@ -53,6 +53,7 @@
     "serve:workspace": "turbo run serve --filter=@collab/app-workspace-api",
     "serve:team": "turbo run serve --filter=@collab/app-team-api",
     "serve:chat": "turbo run serve --filter=@collab/app-chat-gateway",
+    "chat:cli": "npm --prefix apps/components/chat-gateway run cli --",
     "serve:web": "turbo run serve --filter=@collab/app-web",
     "serve:plugin-settings": "turbo run serve --filter=@collab/app-plugin-catalog",
     "smoke:mcp-chat": "node scripts/mcp-chat-smoke.mjs --dry-run",
