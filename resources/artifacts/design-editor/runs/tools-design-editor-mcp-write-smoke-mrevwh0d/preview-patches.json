@@ -1,0 +1,212 @@
+[
+  {
+    "schemaVersion": "preview-patch/v1",
+    "id": "preview-module-table-density",
+    "taskId": "task-module-priority-editable-node",
+    "targetSelector": "[data-component='module-priority-table']",
+    "operations": [
+      {
+        "kind": "css-variable",
+        "name": "--module-table-row-height",
+        "value": "25px | 29px | 34px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--module-table-header-font-size",
+        "value": "7.5px | 8px | 9px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--module-table-body-font-size",
+        "value": "9px | 10px | 11px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--module-table-min-width",
+        "value": "880px..1120px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--module-table-cell-padding-x",
+        "value": "3px..9px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--module-table-selected-row-bg",
+        "value": "option-e | strong | quiet"
+      }
+    ],
+    "reversible": true,
+    "notes": "Enabled only in Vite dev mode with ?designEditor=1."
+  },
+  {
+    "schemaVersion": "preview-patch/v1",
+    "id": "preview-runtime-static-correlation-chart",
+    "taskId": "task-runtime-static-correlation-editable-node",
+    "targetSelector": "[data-component='runtime-static-correlation']",
+    "operations": [
+      {
+        "kind": "css-variable",
+        "name": "--correlation-chart-grid-opacity",
+        "value": "0.35..1"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--correlation-chart-point-scale",
+        "value": "0.75..1.35"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--correlation-chart-tooltip-text-size",
+        "value": "compact | target | comfortable"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--correlation-insight-card-padding-y",
+        "value": "compact | target | comfortable"
+      }
+    ],
+    "reversible": true,
+    "notes": "Exact chart point coordinates and live tooltip values remain dynamic and are not patched."
+  },
+  {
+    "schemaVersion": "preview-patch/v1",
+    "id": "preview-selected-module-detail-density",
+    "taskId": "task-selected-module-detail-editable-node",
+    "targetSelector": "[data-component='selected-module-detail']",
+    "operations": [
+      {
+        "kind": "css-variable",
+        "name": "--selected-detail-tab-gap",
+        "value": "compact | target | comfortable"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--selected-detail-fact-row-padding-y",
+        "value": "compact | target | comfortable"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--selected-detail-issue-row-padding-y",
+        "value": "compact | target | comfortable"
+      }
+    ],
+    "reversible": true,
+    "notes": "Dynamic module names, paths, issue text, and tab content values remain live."
+  },
+  {
+    "schemaVersion": "preview-patch/v1",
+    "id": "preview-evidence-timeline-density",
+    "taskId": "task-evidence-timeline-editable-node",
+    "targetSelector": "[data-component='evidence-timeline']",
+    "operations": [
+      {
+        "kind": "css-variable",
+        "name": "--evidence-row-min-height",
+        "value": "compact | target | comfortable"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--evidence-row-marker-size",
+        "value": "small | target | large"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--evidence-row-source-width",
+        "value": "64px..112px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--evidence-summary-line-height",
+        "value": "compact | target | comfortable"
+      }
+    ],
+    "reversible": true,
+    "notes": "Dynamic event titles, summaries, timestamps, raw JSON, and filtering state remain live."
+  },
+  {
+    "schemaVersion": "preview-patch/v1",
+    "id": "preview-runtime-risk-overview-density",
+    "taskId": "task-runtime-risk-overview-editable-node",
+    "targetSelector": "[data-component='runtime-risk-overview']",
+    "operations": [
+      {
+        "kind": "css-variable",
+        "name": "--runtime-card-height",
+        "value": "compact | target | comfortable"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--runtime-card-padding-y",
+        "value": "compact | target | comfortable"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--runtime-card-value-font-size",
+        "value": "small | target | large"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--runtime-sparkline-stroke-width",
+        "value": "quiet | target | bold"
+      }
+    ],
+    "reversible": true,
+    "notes": "Dynamic metric values, helper text, risk counts, and sparkline points remain live."
+  },
+  {
+    "schemaVersion": "preview-patch/v1",
+    "id": "preview-system-status-strip-density",
+    "taskId": "task-system-status-strip-editable-node",
+    "targetSelector": "[data-component='system-status-strip']",
+    "operations": [
+      {
+        "kind": "css-variable",
+        "name": "--status-strip-min-height",
+        "value": "compact | target | comfortable"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--status-strip-item-min-width",
+        "value": "145px..220px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--status-progress-track-height",
+        "value": "slim | target | bold"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--status-alert-chip-icon-size",
+        "value": "compact | target | comfortable"
+      }
+    ],
+    "reversible": true,
+    "notes": "Dynamic source status, ingestion rates, trace counts, progress width, and alert counts remain live."
+  },
+  {
+    "schemaVersion": "preview-patch/v1",
+    "id": "preview-mcp-task-req-initial-preview-scaffold-module-priorit-mrevwj1t",
+    "taskId": "task-req-initial-preview-scaffold-module-priority-table",
+    "targetSelector": "[data-component='module-priority-table']",
+    "operations": [
+      {
+        "kind": "css-variable",
+        "name": "--module-table-row-height",
+        "value": "29px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--module-table-header-font-size",
+        "value": "8px"
+      },
+      {
+        "kind": "css-variable",
+        "name": "--module-table-body-font-size",
+        "value": "10px"
+      }
+    ],
+    "reversible": true,
+    "notes": "Created from tools/design-editor control preset: module-table-density / Target."
+  }
+]

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ModulePriorityPanel Comparison</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<link rel="stylesheet" href="../../shared/option-e-component-shell.css" />
+</head>
+<body>
+<main class="component-page">
+  <header class="component-hero">
+    <div>
+      <div class="component-kicker">R4 · module-priority-panel</div>
+      <h1>ModulePriorityPanel Comparison</h1>
+      <p>Source-backed reference and editable DOM implementation are compared at the original 710 x 349 size.</p>
+    </div>
+    <div class="component-kicker">x:226 y:235 · 710 x 349</div>
+  </header>
+
+  <section class="comparison-grid" aria-label="Module priority panel comparison">
+    <article class="comparison-card">
+      <h2>Source Reference</h2>
+      <div class="comparison-frame"><div class="source-crop"></div></div>
+    </article>
+    <article class="comparison-card">
+      <h2>Editable Implementation</h2>
+      <iframe class="comparison-iframe" title="ModulePriorityPanel implementation" src="module-priority-panel-implementation.html"></iframe>
+    </article>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Match</h2>
+    <ul>
+      <li>Panel size remains <code>710 x 349</code> and can return to the Option E layout without resizing.</li>
+      <li>Header, filters, dense table, selected critical row, action column, and footer action are represented.</li>
+      <li>Eight rows render from fixture data and keep the same rank/order as the source reference.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Remaining Tuning</h2>
+    <ul>
+      <li>Header labels are intentionally tiny; verify they remain legible enough before app implementation.</li>
+      <li>Selected row treatment is close to the source reference, but severity strength may need one more visual pass.</li>
+      <li>Module path truncation is accepted for this dense table, but full path access must exist in the eventual app interaction.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Accepted Difference</h2>
+    <ul>
+      <li>DOM text rendering will not be pixel-identical to the raster reference.</li>
+      <li>Risk labels are kept as functional inline status text even when they visually resemble compact labels.</li>
+      <li>Focus behavior is implementation-only and is intentionally stronger than the static reference.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

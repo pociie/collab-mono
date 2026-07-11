@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "design-editor/source-structure-map/v1",
+  "componentId": "module-priority-table",
+  "sourceFiles": [
+    "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "reactStructure": [
+    { "targetId": "module-priority-table/root", "sourceConstruct": "ModulePriorityTable return section" },
+    { "targetId": "module-priority-table/filter-row", "sourceConstruct": "filters.map button group + sort controls" },
+    { "targetId": "module-priority-table/table-viewport", "sourceConstruct": "table wrapper rendered when props.modules.length > 0" },
+    { "targetId": "module-priority-table/table-grid", "sourceConstruct": "table.module-table" },
+    { "targetId": "module-priority-table/header", "sourceConstruct": "static header label map" },
+    { "targetId": "module-priority-table/body", "sourceConstruct": "tbody wrapping props.modules.map" },
+    { "targetId": "module-priority-table/row", "sourceConstruct": "props.modules.map tr" },
+    { "targetId": "module-priority-table/selected-row", "sourceConstruct": "selected state from module.id === props.selectedModuleId" },
+    { "targetId": "module-priority-table/identity-cell", "sourceConstruct": "module name button inside repeated row" },
+    { "targetId": "module-priority-table/action-cell", "sourceConstruct": "compactTableAction(module.recommendedAction)" }
+  ],
+  "sourceApplyRisk": [
+    {
+      "operation": "style variables",
+      "risk": "low",
+      "writeScope": "apps/web/agent-runtime-observer/src/styles.css"
+    },
+    {
+      "operation": "selector promotion",
+      "risk": "medium",
+      "writeScope": "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx"
+    },
+    {
+      "operation": "delete/reorder repeated rows",
+      "risk": "blocked",
+      "reason": "Rows are dynamic runtime data from props.modules.map."
+    }
+  ]
+}

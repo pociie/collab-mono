@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "design-system-unification-visual-audit/v1",
+  "generatedAt": "2026-07-11T07:25:14Z",
+  "status": "pass",
+  "summary": {
+    "passCount": 3,
+    "total": 3
+  },
+  "results": [
+    {
+      "name": "react-preset-tools",
+      "url": "http://127.0.0.1:5190/preset",
+      "status": "pass",
+      "screenshotPath": "resources/artifacts/design-system-unification/react-preset-tools.png",
+      "blocked": false,
+      "pass": true,
+      "textSignals": {
+        "rootHydrated": true,
+        "toolsCategoryFound": true,
+        "designEditorFound": true,
+        "pluginPatternFound": true,
+        "openActionFound": true,
+        "nodePathErrorCleared": true
+      },
+      "pageErrors": []
+    },
+    {
+      "name": "design-editor-default",
+      "url": "http://127.0.0.1:5180/",
+      "status": "pass",
+      "screenshotPath": "resources/artifacts/design-system-unification/design-editor-default.png",
+      "pass": true,
+      "textSignals": {
+        "koreanQueueFound": true,
+        "koreanPreviewFound": true,
+        "selectModeFound": true,
+        "useModeFound": true,
+        "loadedSixNodes": true,
+        "rawControlsCleared": true
+      },
+      "style": {
+        "backgroundColor": "rgb(22, 25, 34)",
+        "color": "rgb(247, 247, 248)",
+        "borderRadius": "10px",
+        "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+      }
+    },
+    {
+      "name": "agent-runtime-observer-default",
+      "url": "http://127.0.0.1:5176/?designPreviewHost=1",
+      "status": "pass",
+      "screenshotPath": "resources/artifacts/design-system-unification/agent-runtime-observer-default.png",
+      "pass": true,
+      "textSignals": {
+        "koreanHeaderFound": true,
+        "modulePriorityFound": true,
+        "selectedDetailFound": true,
+        "runtimeRiskFound": true,
+        "darkSidebarRemoved": true
+      },
+      "sidebarStyle": {
+        "backgroundColor": "rgb(22, 25, 34)",
+        "color": "rgb(247, 247, 248)",
+        "borderRightColor": "rgba(255, 255, 255, 0.07)"
+      }
+    }
+  ],
+  "notes": [
+    "Screenshots compare React preset tools, tools/design-editor, and agent-runtime-observer under local dev servers where available.",
+    "React preset visual verification passed on a fresh dev server at http://127.0.0.1:5190 after removing server composition exports from the browser-facing API package roots.",
+    "The two tool UIs render with Korean user-facing copy and shared-token neutral surfaces."
+  ]
+}

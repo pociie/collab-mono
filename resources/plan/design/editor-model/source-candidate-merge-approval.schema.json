@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-candidate-merge-approval.schema.json",
+  "title": "Source Candidate Merge Approval",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceCandidateMergeProposalId",
+    "sourceCandidateWorkPacketsId",
+    "sourceApplyWorkPacketsId",
+    "sourceApprovalId",
+    "decisionId",
+    "status",
+    "approvedMergePacketIds",
+    "excludedPacketIds",
+    "reviewer",
+    "requiresExplicitApply",
+    "writesSource",
+    "writesSourceApplyWorkPackets",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-candidate-merge-approval/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourceCandidateMergeProposalId": { "type": "string" },
+    "sourceCandidateWorkPacketsId": { "type": "string" },
+    "sourceApplyWorkPacketsId": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "decisionId": { "enum": ["keep-pending", "approve-merge", "reject", "block"] },
+    "status": { "enum": ["pending", "approved", "rejected", "blocked"] },
+    "approvedMergePacketIds": { "type": "array", "items": { "type": "string" } },
+    "excludedPacketIds": { "type": "array", "items": { "type": "string" } },
+    "reviewer": { "type": "string" },
+    "requiresExplicitApply": { "type": "boolean" },
+    "writesSource": { "type": "boolean" },
+    "writesSourceApplyWorkPackets": { "type": "boolean" },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesMergeProposal",
+        "referencesSourceApplyWorkPackets",
+        "approvalDoesNotWriteSource",
+        "approvalDoesNotMutateSourceApplyWorkPackets",
+        "blockedPacketsExcluded",
+        "onlyReadyPacketsApproved",
+        "explicitApplyRequired",
+        "dynamicDataPreserved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesMergeProposal": { "type": "boolean" },
+        "referencesSourceApplyWorkPackets": { "type": "boolean" },
+        "approvalDoesNotWriteSource": { "type": "boolean" },
+        "approvalDoesNotMutateSourceApplyWorkPackets": { "type": "boolean" },
+        "blockedPacketsExcluded": { "type": "boolean" },
+        "onlyReadyPacketsApproved": { "type": "boolean" },
+        "explicitApplyRequired": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

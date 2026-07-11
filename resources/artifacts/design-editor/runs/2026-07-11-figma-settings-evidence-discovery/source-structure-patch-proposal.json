@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "design-editor/source-structure-patch-proposal/v1",
+  "id": "source-structure-patch-proposal-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T16:40:02.231Z",
+  "sourceStructureWorkPacketsId": "source-structure-work-packets-2026-07-11-figma-settings-evidence-discovery",
+  "status": "ready-for-coordinator-review",
+  "sourceApplyAllowed": false,
+  "writesSource": false,
+  "mutatesSourceApplyWork": false,
+  "proposals": [
+    {
+      "id": "source-structure-patch-operation-candidate-selected-detail-remove-action",
+      "workPacketId": "source-structure-work-operation-candidate-selected-detail-remove-action",
+      "operationId": "operation-candidate-selected-detail-remove-action",
+      "candidateId": "candidate-selected-detail-remove-action",
+      "targetFile": "tools/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+      "targetSelector": "[data-component=\"selected-module-detail\"] [data-slot=\"proposed-action\"]",
+      "patchKind": "remove-jsx-line-by-anchor",
+      "status": "draft",
+      "lineStart": 125,
+      "lineEnd": 125,
+      "beforeSnippet": "            <strong data-slot=\"proposed-action\">{props.module.recommendedAction}</strong>\n",
+      "afterSnippet": "",
+      "revertSnippet": "            <strong data-slot=\"proposed-action\">{props.module.recommendedAction}</strong>\n",
+      "sourceContainsBeforeSnippet": true,
+      "selectedTargetRuntimeExpressionCount": 1,
+      "requiresDynamicDataAcknowledgement": true,
+      "dynamicDataPolicy": "preserve-runtime-values-outside-selected-target",
+      "sourceApplyAllowed": false,
+      "writesSource": false,
+      "mutatesSourceApplyWork": false,
+      "reason": "Structural proposal requires coordinator mapping before source work. Anchor status: found. Operation planning is draft-only until a source approval gate accepts exact patch text. This packet only opens exact patch authoring and remains blocked from source apply. Exact patch text is captured from source-structure-work-packets-2026-07-11-figma-settings-evidence-discovery for coordinator review only."
+    }
+  ],
+  "summary": {
+    "proposalCount": 1,
+    "exactPatchProposalCount": 1,
+    "manualPatchRequiredCount": 0,
+    "sourceWriteCount": 0
+  },
+  "assertions": {
+    "referencesWorkPackets": true,
+    "allProposalsHaveBeforeSnippet": true,
+    "allProposalsHaveRevertSnippet": true,
+    "allSourceSnippetsFound": true,
+    "noSourceWrites": true,
+    "noSourceApplyWorkMutation": true,
+    "sourceApplyBlocked": true,
+    "applicationSourceUnchanged": true
+  },
+  "notes": [
+    "This smoke captures exact source patch proposal text for coordinator review only.",
+    "The selected target contains a runtime expression, so coordinator review must acknowledge that the selected target display would be removed while surrounding runtime data remains preserved.",
+    "No source file is modified and no source-apply work packet is mutated."
+  ]
+}

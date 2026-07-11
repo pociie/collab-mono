@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-editor-refresh-report.schema.json",
+  "title": "Design Editor Refresh Report",
+  "type": "object",
+  "required": ["schemaVersion", "id", "runId", "generatedAt", "startedAt", "status", "mode", "summary", "steps", "notes"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor-refresh-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "startedAt": { "type": "string" },
+    "status": { "enum": ["pass", "fail"] },
+    "mode": {
+      "type": "object",
+      "required": ["smoke", "smokeUrl", "visualAudit"],
+      "additionalProperties": false,
+      "properties": {
+        "smoke": { "enum": ["included", "skipped"] },
+        "smokeUrl": { "type": ["string", "null"] },
+        "visualAudit": { "enum": ["executed", "read-existing"] }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["stepCount", "expectedStepCount", "passedCount", "failedCount", "durationMs"],
+      "additionalProperties": false,
+      "properties": {
+        "stepCount": { "type": "number" },
+        "expectedStepCount": { "type": "number" },
+        "passedCount": { "type": "number" },
+        "failedCount": { "type": "number" },
+        "durationMs": { "type": "number" }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scriptName", "args", "status", "exitCode", "durationMs"],
+        "additionalProperties": false,
+        "properties": {
+          "scriptName": { "type": "string" },
+          "args": { "type": "array", "items": { "type": "string" } },
+          "status": { "enum": ["pass", "fail"] },
+          "exitCode": { "type": ["number", "null"] },
+          "durationMs": { "type": "number" }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,225 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+    :root { color-scheme: light; }
+    body { margin: 0; background: #eef3f8; color: #0f172a; font: 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .board { width: 1760px; min-height: 1080px; margin: 0; padding: 28px; box-sizing: border-box; }
+    .top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: 0; }
+    .sub { color: #64748b; margin-top: 6px; }
+    .meta { display: grid; grid-auto-flow: column; gap: 18px; align-items: center; color: #334155; }
+    .meta b { display:block; color:#0f172a; margin-top:2px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; overflow: hidden; }
+    .cardHead { padding: 16px; border-bottom: 1px solid #e5edf5; min-height: 92px; }
+    .num { display: inline-grid; place-items:center; width: 28px; height: 28px; border-radius: 7px; background: #eaf2ff; color:#1d4ed8; font-weight: 800; margin-right:8px; }
+    h2 { display: inline; margin: 0; font-size: 18px; }
+    .intent { margin-top: 8px; color:#64748b; line-height:1.45; }
+    .section { padding: 14px 16px; border-bottom: 1px solid #edf2f7; }
+    .label { font-size: 11px; font-weight: 800; color:#64748b; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+    .kv { display:grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 12px; color:#334155; }
+    .kv b { color:#0f172a; }
+    .toolbar { display:flex; gap:8px; align-items:center; }
+    .btn, .select { height: 30px; border: 1px solid #cbd5e1; background:#fff; border-radius:7px; padding: 0 10px; display:inline-flex; align-items:center; gap:7px; font-size:12px; color:#0f172a; }
+    .table { border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; background:#fff; }
+    .row { display:grid; grid-template-columns: 34px 1.7fr .9fr .7fr .7fr; align-items:center; border-top:1px solid #edf2f7; font-size:12px; }
+    .row:first-child { border-top:0; background:#f8fafc; color:#64748b; font-size:11px; font-weight:700; }
+    .code { font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; }
+    .critical { color:#dc2626; font-weight:700; }
+    .degraded { color:#d97706; font-weight:700; }
+    .sufficient { color:#059669; font-weight:700; }
+    .dot { display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+    .detail { border:1px solid #e2e8f0; border-radius:8px; background:#fff; }
+    .trace { font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; font-size: 11px; color:#334155; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; }
+    .footer { margin-top: 14px; display:grid; grid-template-columns: 1.3fr 1fr 1fr; gap:14px; }
+    .panel { background:#fff; border:1px solid #dbe3ee; border-radius:12px; padding:16px; }
+    .bars { display:flex; align-items:end; gap:12px; height:90px; }
+    .bar { width:42px; background:#cfe1ff; border:1px solid #9cc2ff; border-radius:5px 5px 0 0; position:relative; }
+    .bar span { position:absolute; top:100%; margin-top:6px; left:50%; transform:translateX(-50%); font-size:12px; font-weight:700; }
+    ul { margin: 8px 0 0; padding-left: 18px; color:#334155; line-height:1.5; }
+  </style></head><body><main class="board">
+    <div class="top">
+      <div><h1>Density & Spacing Decision Matrix</h1><div class="sub">Low-badge, table-first comparison. Each option repeats the same UI with measured token changes.</div></div>
+      <div class="meta"><span>Typography<b>Technical Inspector</b></span><span>Color<b>High Clarity</b></span><span>Base unit<b>4px / 8px</b></span></div>
+    </div>
+    <section class="grid">
+    <article class="card">
+      <div class="cardHead"><span class="num">01</span><h2>Compact Scan</h2><div class="intent">Fast triage, maximum visible rows</div></div>
+      <div class="section">
+        <div class="label">Measured tokens</div>
+        <div class="kv">
+          <span>Row height</span><b>28px</b>
+          <span>Cell padding X</span><b>8px</b>
+          <span>Panel padding</span><b>12px</b>
+          <span>Section gap</span><b>8px</b>
+          <span>Detail line-height</span><b>16px</b>
+          <span>Raw trace padding</span><b>8px</b>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Toolbar rhythm</div>
+        <div class="toolbar" style="gap:6px">
+          <div class="btn">☰</div><div class="select">All modules ▾</div><div class="btn">⌕</div><div class="btn">Filter</div><div class="btn">↻</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Same table, density changed</div>
+        <div class="table">
+          <div class="row" style="height:26px; padding:0 8px"><span>Rank</span><span class="code">Module</span><span class="">Risk</span><span>Confidence</span><span>Tests</span></div><div class="row" style="height:28px; padding:0 8px"><span>1</span><span class="code">vite:proxy /socket</span><span class="critical"><i class='dot' style='background:#dc2626'></i>Critical</span><span>45%</span><span>12%</span></div><div class="row" style="height:28px; padding:0 8px"><span>2</span><span class="code">vite:proxy /rewrite</span><span class="degraded"><i class='dot' style='background:#d97706'></i>Degraded</span><span>68%</span><span>24%</span></div><div class="row" style="height:28px; padding:0 8px"><span>3</span><span class="code">vite:proxy /middleware</span><span class="sufficient"><i class='dot' style='background:#059669'></i>Sufficient</span><span>72%</span><span>55%</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Selected row → detail gap</div>
+        <div class="row" style="height:28px; padding:0 8px; border:1px solid #93c5fd; border-radius:8px; background:#f3f7ff; grid-template-columns:34px 1.7fr .9fr .7fr .7fr"><span>1</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div>
+        <div style="height:8px"></div>
+        <div class="detail" style="padding:12px; line-height:16px">
+          <b>Why this module?</b><br>
+          High coordination impact and low confidence indicate refactor priority. Evidence links remain readable at this density.
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Raw trace preview</div>
+        <div class="trace" style="padding:8px; line-height:16px">{ "event": "context_inspection", "module": "vite:proxy/socket", "confidence": 0.45 }</div>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv"><span>Best for</span><b>module priority scanning</b><span>Risk</span><b>evidence reading feels compressed</b></div>
+      </div>
+    </article>
+  
+    <article class="card">
+      <div class="cardHead"><span class="num">02</span><h2>Balanced Operations</h2><div class="intent">Default dashboard rhythm</div></div>
+      <div class="section">
+        <div class="label">Measured tokens</div>
+        <div class="kv">
+          <span>Row height</span><b>36px</b>
+          <span>Cell padding X</span><b>12px</b>
+          <span>Panel padding</span><b>16px</b>
+          <span>Section gap</span><b>12px</b>
+          <span>Detail line-height</span><b>18px</b>
+          <span>Raw trace padding</span><b>12px</b>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Toolbar rhythm</div>
+        <div class="toolbar" style="gap:10px">
+          <div class="btn">☰</div><div class="select">All modules ▾</div><div class="btn">⌕</div><div class="btn">Filter</div><div class="btn">↻</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Same table, density changed</div>
+        <div class="table">
+          <div class="row" style="height:26px; padding:0 12px"><span>Rank</span><span class="code">Module</span><span class="">Risk</span><span>Confidence</span><span>Tests</span></div><div class="row" style="height:36px; padding:0 12px"><span>1</span><span class="code">vite:proxy /socket</span><span class="critical"><i class='dot' style='background:#dc2626'></i>Critical</span><span>45%</span><span>12%</span></div><div class="row" style="height:36px; padding:0 12px"><span>2</span><span class="code">vite:proxy /rewrite</span><span class="degraded"><i class='dot' style='background:#d97706'></i>Degraded</span><span>68%</span><span>24%</span></div><div class="row" style="height:36px; padding:0 12px"><span>3</span><span class="code">vite:proxy /middleware</span><span class="sufficient"><i class='dot' style='background:#059669'></i>Sufficient</span><span>72%</span><span>55%</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Selected row → detail gap</div>
+        <div class="row" style="height:36px; padding:0 12px; border:1px solid #93c5fd; border-radius:8px; background:#f3f7ff; grid-template-columns:34px 1.7fr .9fr .7fr .7fr"><span>1</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div>
+        <div style="height:12px"></div>
+        <div class="detail" style="padding:16px; line-height:18px">
+          <b>Why this module?</b><br>
+          High coordination impact and low confidence indicate refactor priority. Evidence links remain readable at this density.
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Raw trace preview</div>
+        <div class="trace" style="padding:12px; line-height:18px">{ "event": "context_inspection", "module": "vite:proxy/socket", "confidence": 0.45 }</div>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv"><span>Best for</span><b>daily operation and review</b><span>Risk</span><b>fewer rows than compact mode</b></div>
+      </div>
+    </article>
+  
+    <article class="card">
+      <div class="cardHead"><span class="num">03</span><h2>Evidence Expanded</h2><div class="intent">Investigation and report reading</div></div>
+      <div class="section">
+        <div class="label">Measured tokens</div>
+        <div class="kv">
+          <span>Row height</span><b>44px</b>
+          <span>Cell padding X</span><b>16px</b>
+          <span>Panel padding</span><b>20px</b>
+          <span>Section gap</span><b>16px</b>
+          <span>Detail line-height</span><b>20px</b>
+          <span>Raw trace padding</span><b>16px</b>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Toolbar rhythm</div>
+        <div class="toolbar" style="gap:14px">
+          <div class="btn">☰</div><div class="select">All modules ▾</div><div class="btn">⌕</div><div class="btn">Filter</div><div class="btn">↻</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Same table, density changed</div>
+        <div class="table">
+          <div class="row" style="height:26px; padding:0 16px"><span>Rank</span><span class="code">Module</span><span class="">Risk</span><span>Confidence</span><span>Tests</span></div><div class="row" style="height:44px; padding:0 16px"><span>1</span><span class="code">vite:proxy /socket</span><span class="critical"><i class='dot' style='background:#dc2626'></i>Critical</span><span>45%</span><span>12%</span></div><div class="row" style="height:44px; padding:0 16px"><span>2</span><span class="code">vite:proxy /rewrite</span><span class="degraded"><i class='dot' style='background:#d97706'></i>Degraded</span><span>68%</span><span>24%</span></div><div class="row" style="height:44px; padding:0 16px"><span>3</span><span class="code">vite:proxy /middleware</span><span class="sufficient"><i class='dot' style='background:#059669'></i>Sufficient</span><span>72%</span><span>55%</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Selected row → detail gap</div>
+        <div class="row" style="height:44px; padding:0 16px; border:1px solid #93c5fd; border-radius:8px; background:#f3f7ff; grid-template-columns:34px 1.7fr .9fr .7fr .7fr"><span>1</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div>
+        <div style="height:16px"></div>
+        <div class="detail" style="padding:20px; line-height:20px">
+          <b>Why this module?</b><br>
+          High coordination impact and low confidence indicate refactor priority. Evidence links remain readable at this density.
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Raw trace preview</div>
+        <div class="trace" style="padding:16px; line-height:20px">{ "event": "context_inspection", "module": "vite:proxy/socket", "confidence": 0.45 }</div>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv"><span>Best for</span><b>selected module detail</b><span>Risk</span><b>slower table triage</b></div>
+      </div>
+    </article>
+  
+    <article class="card">
+      <div class="cardHead"><span class="num">04</span><h2>Split Density</h2><div class="intent">Compact table, expanded detail</div></div>
+      <div class="section">
+        <div class="label">Measured tokens</div>
+        <div class="kv">
+          <span>Row height</span><b>30px</b>
+          <span>Cell padding X</span><b>8px</b>
+          <span>Panel padding</span><b>16px</b>
+          <span>Section gap</span><b>12px</b>
+          <span>Detail line-height</span><b>20px</b>
+          <span>Raw trace padding</span><b>16px</b>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Toolbar rhythm</div>
+        <div class="toolbar" style="gap:10px">
+          <div class="btn">☰</div><div class="select">All modules ▾</div><div class="btn">⌕</div><div class="btn">Filter</div><div class="btn">↻</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Same table, density changed</div>
+        <div class="table">
+          <div class="row" style="height:26px; padding:0 8px"><span>Rank</span><span class="code">Module</span><span class="">Risk</span><span>Confidence</span><span>Tests</span></div><div class="row" style="height:30px; padding:0 8px"><span>1</span><span class="code">vite:proxy /socket</span><span class="critical"><i class='dot' style='background:#dc2626'></i>Critical</span><span>45%</span><span>12%</span></div><div class="row" style="height:30px; padding:0 8px"><span>2</span><span class="code">vite:proxy /rewrite</span><span class="degraded"><i class='dot' style='background:#d97706'></i>Degraded</span><span>68%</span><span>24%</span></div><div class="row" style="height:30px; padding:0 8px"><span>3</span><span class="code">vite:proxy /middleware</span><span class="sufficient"><i class='dot' style='background:#059669'></i>Sufficient</span><span>72%</span><span>55%</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Selected row → detail gap</div>
+        <div class="row" style="height:30px; padding:0 8px; border:1px solid #93c5fd; border-radius:8px; background:#f3f7ff; grid-template-columns:34px 1.7fr .9fr .7fr .7fr"><span>1</span><span class="code">vite:proxy /socket</span><span class="critical">Critical</span><span>45%</span><span>12%</span></div>
+        <div style="height:12px"></div>
+        <div class="detail" style="padding:16px; line-height:20px">
+          <b>Why this module?</b><br>
+          High coordination impact and low confidence indicate refactor priority. Evidence links remain readable at this density.
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">Raw trace preview</div>
+        <div class="trace" style="padding:16px; line-height:20px">{ "event": "context_inspection", "module": "vite:proxy/socket", "confidence": 0.45 }</div>
+      </div>
+      <div class="section">
+        <div class="label">Decision signal</div>
+        <div class="kv"><span>Best for</span><b>table + detail workbench</b><span>Risk</span><b>requires clear density rules</b></div>
+      </div>
+    </article>
+  </section>
+    <section class="footer">
+      <div class="panel"><div class="label">Spacing scale</div><div class="bars"><div class="bar" style="height:8px"><span>4</span></div><div class="bar" style="height:16px"><span>8</span></div><div class="bar" style="height:24px"><span>12</span></div><div class="bar" style="height:32px"><span>16</span></div><div class="bar" style="height:48px"><span>24</span></div><div class="bar" style="height:64px"><span>32</span></div></div></div>
+      <div class="panel"><div class="label">What to choose by workflow</div><ul><li>Scanning many modules: Compact Scan or Split Density.</li><li>Daily default: Balanced Operations.</li><li>Audit and rationale reading: Evidence Expanded.</li></ul></div>
+      <div class="panel"><div class="label">Selection question</div><ul><li>How many rows must be visible before scrolling?</li><li>Should detail use a different density than tables?</li><li>Where does mobile switch from table to stacked cards?</li></ul></div>
+    </section>
+  </main></body></html>

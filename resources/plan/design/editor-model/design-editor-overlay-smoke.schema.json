@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-editor-overlay-smoke.schema.json",
+  "title": "Design Editor Overlay Smoke",
+  "type": "object",
+  "required": ["schemaVersion", "id", "runId", "url", "status", "generatedAt", "result", "notes"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor-overlay-smoke/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "url": { "type": "string" },
+    "status": { "enum": ["pass", "fail"] },
+    "generatedAt": { "type": "string" },
+    "result": {
+      "type": "object",
+      "required": [
+        "selectedComponentFound",
+        "overlayFound",
+        "subpartOverlayCount",
+        "selectedSubpartOverlayFound",
+        "selectedSubpartOverlayCount",
+        "inspectorFound",
+        "selectedInspectorTargetFound",
+        "selectedInspectorTargetText",
+        "primaryDesignSectionFound",
+        "requestQueueSectionFound",
+        "diagnosticsFound",
+        "diagnosticsOpen",
+        "topLevelPanelBlockCount",
+        "topLevelPanelBlockDetails",
+        "topLevelPanelOverlapCount",
+        "topLevelPanelOverlapDetails",
+        "topLevelRectsWithinPanel",
+        "controlTextOverflowCount",
+        "controlTextOverflowDetails",
+        "queuedTargetGroupFound",
+        "queueText",
+        "liveQueueSnapshotFound",
+        "liveQueueRequestCount",
+        "liveQueueTaskCount",
+        "liveQueueBatchCount",
+        "liveQueueTargetGroupRequestFound",
+        "liveQueueTargetGroupTaskFound",
+        "liveQueueTargetGroupBatchReferenced",
+        "liveQueueSnapshot",
+        "livePreviewReviewSnapshotFound",
+        "livePreviewReviewActiveDecisionFound",
+        "livePreviewReviewActiveNodeId",
+        "livePreviewReviewActiveStatus",
+        "livePreviewReviewAcceptedCount",
+        "livePreviewReviewPendingCount",
+        "livePreviewReviewRejectedCount",
+        "livePreviewReviewDynamicDataPreserved",
+        "livePreviewReviewSourceApplyGated",
+        "livePreviewReviewSnapshot",
+        "queuePersistenceFound",
+        "queuePersistenceStatus",
+        "queuePersistenceStorageKey",
+        "persistedQueueRequestCount",
+        "persistedQueueTargetGroupRequestFound",
+        "inspectorTabs",
+        "selectedRect",
+        "overlayRect",
+        "overlayLabel",
+        "screenshotPath"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "selectedComponentFound": { "type": "boolean" },
+        "overlayFound": { "type": "boolean" },
+        "subpartOverlayCount": { "type": "number" },
+        "selectedSubpartOverlayFound": { "type": "boolean" },
+        "selectedSubpartOverlayCount": { "type": "number" },
+        "inspectorFound": { "type": "boolean" },
+        "selectedInspectorTargetFound": { "type": "boolean" },
+        "selectedInspectorTargetText": { "type": "string" },
+        "primaryDesignSectionFound": { "type": "boolean" },
+        "requestQueueSectionFound": { "type": "boolean" },
+        "diagnosticsFound": { "type": "boolean" },
+        "diagnosticsOpen": { "type": "boolean" },
+        "topLevelPanelBlockCount": { "type": "number" },
+        "topLevelPanelBlockDetails": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["index", "label", "rect"],
+            "additionalProperties": false,
+            "properties": {
+              "index": { "type": "number" },
+              "label": { "type": "string" },
+              "rect": {
+                "type": "object",
+                "required": ["left", "top", "right", "bottom", "width", "height"],
+                "additionalProperties": false,
+                "properties": {
+                  "left": { "type": "number" },
+                  "top": { "type": "number" },
+                  "right": { "type": "number" },
+                  "bottom": { "type": "number" },
+                  "width": { "type": "number" },
+                  "height": { "type": "number" }
+                }
+              }
+            }
+          }
+        },
+        "topLevelPanelOverlapCount": { "type": "number" },
+        "topLevelPanelOverlapDetails": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["first", "second", "area"],
+            "additionalProperties": false,
+            "properties": {
+              "first": { "type": "string" },
+              "second": { "type": "string" },
+              "area": { "type": "number" }
+            }
+          }
+        },
+        "topLevelRectsWithinPanel": { "type": "boolean" },
+        "controlTextOverflowCount": { "type": "number" },
+        "controlTextOverflowDetails": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "index",
+              "label",
+              "tag",
+              "className",
+              "clientWidth",
+              "scrollWidth",
+              "clientHeight",
+              "scrollHeight"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "index": { "type": "number" },
+              "label": { "type": "string" },
+              "tag": { "type": "string" },
+              "className": { "type": "string" },
+              "clientWidth": { "type": "number" },
+              "scrollWidth": { "type": "number" },
+              "clientHeight": { "type": "number" },
+              "scrollHeight": { "type": "number" }
+            }
+          }
+        },
+        "queuedTargetGroupFound": { "type": "boolean" },
+        "queueText": { "type": "string" },
+        "liveQueueSnapshotFound": { "type": "boolean" },
+        "liveQueueRequestCount": { "type": "number" },
+        "liveQueueTaskCount": { "type": "number" },
+        "liveQueueBatchCount": { "type": "number" },
+        "liveQueueTargetGroupRequestFound": { "type": "boolean" },
+        "liveQueueTargetGroupTaskFound": { "type": "boolean" },
+        "liveQueueTargetGroupBatchReferenced": { "type": "boolean" },
+        "liveQueueSnapshot": {
+          "type": ["object", "null"],
+          "required": ["requests", "tasks", "batches"],
+          "additionalProperties": false,
+          "properties": {
+            "requests": { "type": "array" },
+            "tasks": { "type": "array" },
+            "batches": { "type": "array" }
+          }
+        },
+        "livePreviewReviewSnapshotFound": { "type": "boolean" },
+        "livePreviewReviewActiveDecisionFound": { "type": "boolean" },
+        "livePreviewReviewActiveNodeId": { "type": "string" },
+        "livePreviewReviewActiveStatus": { "type": "string" },
+        "livePreviewReviewAcceptedCount": { "type": "number" },
+        "livePreviewReviewPendingCount": { "type": "number" },
+        "livePreviewReviewRejectedCount": { "type": "number" },
+        "livePreviewReviewDynamicDataPreserved": { "type": "boolean" },
+        "livePreviewReviewSourceApplyGated": { "type": "boolean" },
+        "livePreviewReviewSnapshot": { "type": ["object", "null"] },
+        "queuePersistenceFound": { "type": "boolean" },
+        "queuePersistenceStatus": { "type": "string" },
+        "queuePersistenceStorageKey": { "type": "string" },
+        "persistedQueueRequestCount": { "type": "number" },
+        "persistedQueueTargetGroupRequestFound": { "type": "boolean" },
+        "inspectorTabs": { "type": "array", "items": { "type": "string" } },
+        "selectedRect": {
+          "type": ["object", "null"],
+          "required": ["width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "number" },
+            "height": { "type": "number" }
+          }
+        },
+        "overlayRect": {
+          "type": ["object", "null"],
+          "required": ["width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "number" },
+            "height": { "type": "number" }
+          }
+        },
+        "overlayLabel": { "type": "string" },
+        "screenshotPath": { "type": "string" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

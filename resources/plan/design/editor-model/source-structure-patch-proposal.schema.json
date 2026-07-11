@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-structure-patch-proposal.schema.json",
+  "title": "Source Structure Patch Proposal",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceStructureWorkPacketsId",
+    "status",
+    "sourceApplyAllowed",
+    "writesSource",
+    "mutatesSourceApplyWork",
+    "proposals",
+    "summary",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-structure-patch-proposal/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceStructureWorkPacketsId": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["ready-for-coordinator-review", "blocked-by-work-packet"] },
+    "sourceApplyAllowed": { "const": false },
+    "writesSource": { "const": false },
+    "mutatesSourceApplyWork": { "const": false },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "workPacketId",
+          "operationId",
+          "candidateId",
+          "targetFile",
+          "targetSelector",
+          "patchKind",
+          "status",
+          "lineStart",
+          "lineEnd",
+          "beforeSnippet",
+          "afterSnippet",
+          "revertSnippet",
+          "sourceContainsBeforeSnippet",
+          "selectedTargetRuntimeExpressionCount",
+          "requiresDynamicDataAcknowledgement",
+          "dynamicDataPolicy",
+          "sourceApplyAllowed",
+          "writesSource",
+          "mutatesSourceApplyWork",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "workPacketId": { "type": "string", "minLength": 1 },
+          "operationId": { "type": "string", "minLength": 1 },
+          "candidateId": { "type": "string", "minLength": 1 },
+          "targetFile": { "type": "string", "minLength": 1 },
+          "targetSelector": { "type": "string" },
+          "patchKind": { "enum": ["remove-jsx-line-by-anchor", "manual-structure-patch-required"] },
+          "status": { "const": "draft" },
+          "lineStart": { "type": ["number", "null"] },
+          "lineEnd": { "type": ["number", "null"] },
+          "beforeSnippet": { "type": "string" },
+          "afterSnippet": { "type": "string" },
+          "revertSnippet": { "type": "string" },
+          "sourceContainsBeforeSnippet": { "type": "boolean" },
+          "selectedTargetRuntimeExpressionCount": { "type": "number" },
+          "requiresDynamicDataAcknowledgement": { "type": "boolean" },
+          "dynamicDataPolicy": { "const": "preserve-runtime-values-outside-selected-target" },
+          "sourceApplyAllowed": { "const": false },
+          "writesSource": { "const": false },
+          "mutatesSourceApplyWork": { "const": false },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["proposalCount", "exactPatchProposalCount", "manualPatchRequiredCount", "sourceWriteCount"],
+      "additionalProperties": false,
+      "properties": {
+        "proposalCount": { "type": "number" },
+        "exactPatchProposalCount": { "type": "number" },
+        "manualPatchRequiredCount": { "type": "number" },
+        "sourceWriteCount": { "const": 0 }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesWorkPackets",
+        "allProposalsHaveBeforeSnippet",
+        "allProposalsHaveRevertSnippet",
+        "allSourceSnippetsFound",
+        "noSourceWrites",
+        "noSourceApplyWorkMutation",
+        "sourceApplyBlocked",
+        "applicationSourceUnchanged"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesWorkPackets": { "type": "boolean" },
+        "allProposalsHaveBeforeSnippet": { "type": "boolean" },
+        "allProposalsHaveRevertSnippet": { "type": "boolean" },
+        "allSourceSnippetsFound": { "type": "boolean" },
+        "noSourceWrites": { "type": "boolean" },
+        "noSourceApplyWorkMutation": { "type": "boolean" },
+        "sourceApplyBlocked": { "type": "boolean" },
+        "applicationSourceUnchanged": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

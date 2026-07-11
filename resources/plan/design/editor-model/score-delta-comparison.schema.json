@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/score-delta-comparison.schema.json",
+  "title": "Score Delta Comparison",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "baselineId",
+    "currentSummaryId",
+    "status",
+    "sourceApplyStatus",
+    "baselineScorecardGeneratedAt",
+    "currentScorecardGeneratedAt",
+    "averageCurrentScoreDelta",
+    "averageMaskedVisualSimilarityDelta",
+    "averageDiffPercentDelta",
+    "componentDeltas",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "score-delta-comparison/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "baselineId": { "type": "string" },
+    "currentSummaryId": { "type": "string" },
+    "status": { "enum": ["no-source-apply", "improved", "regressed", "unchanged", "mixed"] },
+    "sourceApplyStatus": { "type": "string" },
+    "baselineScorecardGeneratedAt": { "type": "string" },
+    "currentScorecardGeneratedAt": { "type": "string" },
+    "averageCurrentScoreDelta": { "type": "number" },
+    "averageMaskedVisualSimilarityDelta": { "type": "number" },
+    "averageDiffPercentDelta": { "type": "number" },
+    "componentDeltas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "currentScoreDelta",
+          "maskedVisualSimilarityDelta",
+          "diffPercentDelta"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "enum": ["compared", "missing-baseline"] },
+          "currentScoreDelta": { "type": ["number", "null"] },
+          "maskedVisualSimilarityDelta": { "type": ["number", "null"] },
+          "diffPercentDelta": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

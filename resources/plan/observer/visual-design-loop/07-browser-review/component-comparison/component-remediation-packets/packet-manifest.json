@@ -1,0 +1,462 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "packetRoot": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets",
+  "packetCount": 10,
+  "actionableCount": 9,
+  "packets": [
+    {
+      "id": "architecture-signals",
+      "group": "analysis",
+      "label": "Architecture Signals",
+      "route": "Lane D: Analysis",
+      "owner": "Lane D: Analysis owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 80.03,
+      "targetValueMaskCount": 10,
+      "failingDimensions": [
+        "visual:signal-card-stack",
+        "visual:tone-border",
+        "visual:metric-hierarchy",
+        "visual:action-affordance"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/analysis/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/architecture-signals.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/architecture-signals.md"
+    },
+    {
+      "id": "runtime-static-correlation",
+      "group": "analysis",
+      "label": "Runtime + Static Correlation",
+      "route": "Lane D: Analysis",
+      "owner": "Lane D: Analysis owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 83.19,
+      "targetValueMaskCount": 3,
+      "failingDimensions": [
+        "visual:chart-grid",
+        "visual:axis-labels",
+        "visual:point-density",
+        "visual:insight-card-layout"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/analysis/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-static-correlation.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-static-correlation.md"
+    },
+    {
+      "id": "evidence-timeline",
+      "group": "investigation",
+      "label": "Evidence Timeline",
+      "route": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 79.2,
+      "targetValueMaskCount": 10,
+      "failingDimensions": [
+        "visual:toolbar-controls",
+        "visual:timeline-row-density",
+        "visual:source-label-style",
+        "visual:time-placement"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/evidence-timeline.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/evidence-timeline.md"
+    },
+    {
+      "id": "refactor-recommendations",
+      "group": "investigation",
+      "label": "Refactor Recommendations",
+      "route": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 81.75,
+      "targetValueMaskCount": 6,
+      "failingDimensions": [
+        "visual:recommendation-card-density",
+        "visual:impact-effort-pills",
+        "visual:action-button",
+        "visual:evidence-count-placement"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/refactor-recommendations.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/refactor-recommendations.md"
+    },
+    {
+      "id": "selected-module-detail",
+      "group": "investigation",
+      "label": "Selected Module Detail",
+      "route": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 80.92,
+      "targetValueMaskCount": 13,
+      "failingDimensions": [
+        "visual:identity-header",
+        "visual:tab-density",
+        "visual:fact-grid",
+        "visual:issue-stack"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/selected-module-detail.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/selected-module-detail.md"
+    },
+    {
+      "id": "module-priority-table",
+      "group": "module-priority",
+      "label": "Module Priority Table",
+      "route": "Lane C: Module Priority",
+      "owner": "Lane C: Module Priority owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 81.76,
+      "targetValueMaskCount": 100,
+      "failingDimensions": [
+        "visual:row-density",
+        "visual:badge-style",
+        "visual:selected-state",
+        "visual:table-column-contract"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/module-priority/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/module-priority-table.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/module-priority-table.md"
+    },
+    {
+      "id": "runtime-risk-overview",
+      "group": "runtime",
+      "label": "Runtime Risk Overview",
+      "route": "Lane B: Runtime",
+      "owner": "Lane B: Runtime owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 79.56,
+      "targetValueMaskCount": 7,
+      "failingDimensions": [
+        "visual:card-count",
+        "visual:card-density",
+        "visual:tone-border",
+        "visual:sparkline-placement"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/runtime/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-risk-overview.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-risk-overview.md"
+    },
+    {
+      "id": "shell-command-bar",
+      "group": "shell",
+      "label": "Global Command Bar",
+      "route": "Lane A: Shell",
+      "owner": "Lane A: Shell owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 80.09,
+      "targetValueMaskCount": 4,
+      "failingDimensions": [
+        "visual:control-density",
+        "visual:search-affordance",
+        "visual:settings-entry",
+        "visual:topbar-height"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/shell/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-command-bar.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-command-bar.md"
+    },
+    {
+      "id": "system-status-strip",
+      "group": "status",
+      "label": "System Status Strip",
+      "route": "Lane F: Status",
+      "owner": "Lane F: Status owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 83.18,
+      "targetValueMaskCount": 5,
+      "failingDimensions": [
+        "visual:strip-height",
+        "visual:item-count",
+        "visual:progress-bar",
+        "visual:alert-chip-group"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/status/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/system-status-strip.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/system-status-strip.md"
+    },
+    {
+      "id": "shell-sidebar",
+      "group": "shell",
+      "label": "Sidebar Navigation",
+      "route": "Lane A: Shell",
+      "owner": "Lane A: Shell owner",
+      "priority": "low",
+      "score": 100,
+      "visualDiffPercent": 7.08,
+      "targetValueMaskCount": 0,
+      "failingDimensions": [],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/shell/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "monitor",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-sidebar.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-sidebar.md"
+    }
+  ],
+  "actionablePackets": [
+    {
+      "id": "architecture-signals",
+      "group": "analysis",
+      "label": "Architecture Signals",
+      "route": "Lane D: Analysis",
+      "owner": "Lane D: Analysis owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 80.03,
+      "targetValueMaskCount": 10,
+      "failingDimensions": [
+        "visual:signal-card-stack",
+        "visual:tone-border",
+        "visual:metric-hierarchy",
+        "visual:action-affordance"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/analysis/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/architecture-signals.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/architecture-signals.md"
+    },
+    {
+      "id": "runtime-static-correlation",
+      "group": "analysis",
+      "label": "Runtime + Static Correlation",
+      "route": "Lane D: Analysis",
+      "owner": "Lane D: Analysis owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 83.19,
+      "targetValueMaskCount": 3,
+      "failingDimensions": [
+        "visual:chart-grid",
+        "visual:axis-labels",
+        "visual:point-density",
+        "visual:insight-card-layout"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/analysis/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-static-correlation.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-static-correlation.md"
+    },
+    {
+      "id": "evidence-timeline",
+      "group": "investigation",
+      "label": "Evidence Timeline",
+      "route": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 79.2,
+      "targetValueMaskCount": 10,
+      "failingDimensions": [
+        "visual:toolbar-controls",
+        "visual:timeline-row-density",
+        "visual:source-label-style",
+        "visual:time-placement"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/evidence-timeline.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/evidence-timeline.md"
+    },
+    {
+      "id": "refactor-recommendations",
+      "group": "investigation",
+      "label": "Refactor Recommendations",
+      "route": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 81.75,
+      "targetValueMaskCount": 6,
+      "failingDimensions": [
+        "visual:recommendation-card-density",
+        "visual:impact-effort-pills",
+        "visual:action-button",
+        "visual:evidence-count-placement"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/refactor-recommendations.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/refactor-recommendations.md"
+    },
+    {
+      "id": "selected-module-detail",
+      "group": "investigation",
+      "label": "Selected Module Detail",
+      "route": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 80.92,
+      "targetValueMaskCount": 13,
+      "failingDimensions": [
+        "visual:identity-header",
+        "visual:tab-density",
+        "visual:fact-grid",
+        "visual:issue-stack"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/selected-module-detail.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/selected-module-detail.md"
+    },
+    {
+      "id": "module-priority-table",
+      "group": "module-priority",
+      "label": "Module Priority Table",
+      "route": "Lane C: Module Priority",
+      "owner": "Lane C: Module Priority owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 81.76,
+      "targetValueMaskCount": 100,
+      "failingDimensions": [
+        "visual:row-density",
+        "visual:badge-style",
+        "visual:selected-state",
+        "visual:table-column-contract"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/module-priority/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/module-priority-table.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/module-priority-table.md"
+    },
+    {
+      "id": "runtime-risk-overview",
+      "group": "runtime",
+      "label": "Runtime Risk Overview",
+      "route": "Lane B: Runtime",
+      "owner": "Lane B: Runtime owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 79.56,
+      "targetValueMaskCount": 7,
+      "failingDimensions": [
+        "visual:card-count",
+        "visual:card-density",
+        "visual:tone-border",
+        "visual:sparkline-placement"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/runtime/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-risk-overview.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-risk-overview.md"
+    },
+    {
+      "id": "shell-command-bar",
+      "group": "shell",
+      "label": "Global Command Bar",
+      "route": "Lane A: Shell",
+      "owner": "Lane A: Shell owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 80.09,
+      "targetValueMaskCount": 4,
+      "failingDimensions": [
+        "visual:control-density",
+        "visual:search-affordance",
+        "visual:settings-entry",
+        "visual:topbar-height"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/shell/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-command-bar.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-command-bar.md"
+    },
+    {
+      "id": "system-status-strip",
+      "group": "status",
+      "label": "System Status Strip",
+      "route": "Lane F: Status",
+      "owner": "Lane F: Status owner",
+      "priority": "high",
+      "score": 100,
+      "visualDiffPercent": 83.18,
+      "targetValueMaskCount": 5,
+      "failingDimensions": [
+        "visual:strip-height",
+        "visual:item-count",
+        "visual:progress-bar",
+        "visual:alert-chip-group"
+      ],
+      "writeScope": [
+        "apps/web/agent-runtime-observer/src/components/status/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "nextAction": "review visual drift",
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/system-status-strip.json",
+      "markdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/system-status-strip.md"
+    }
+  ]
+}

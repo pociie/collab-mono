@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "source-apply-work-packets/v1",
+  "id": "source-apply-work-packets-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "sourcePatchPlanId": "source-plan-2026-07-11-figma-settings-evidence-discovery",
+  "sourceApprovalId": "source-apply-approval-2026-07-11-figma-settings-evidence-discovery",
+  "approvalStatus": "approved",
+  "generatedAt": "2026-07-11T16:40:26.043Z",
+  "packets": [
+    {
+      "schemaVersion": "source-apply-work-packet/v1",
+      "id": "source-apply-task-figma-settings-module-priority-source-apply",
+      "requestId": "req-figma-settings-source-apply-inputs",
+      "taskId": "task-figma-settings-module-priority-source-apply",
+      "taskKind": "component",
+      "status": "approved",
+      "targetNodeId": "module-priority-table",
+      "targetPropertyIds": [
+        "module-table-source-apply-inputs",
+        "module-table-typography-preview",
+        "module-table-stroke-preview",
+        "module-table-effects-preview"
+      ],
+      "targetOverlayIds": [
+        "module-priority-table-root"
+      ],
+      "targetOverlaySelectors": [
+        "[data-component='module-priority-table']"
+      ],
+      "writeScopes": [
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "css-variable-source-patch-plan",
+      "sourcePatchPlanId": "source-plan-2026-07-11-figma-settings-evidence-discovery",
+      "sourceApprovalId": "source-apply-approval-2026-07-11-figma-settings-evidence-discovery",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceOperations": [
+        {
+          "variable": "--module-table-min-width",
+          "value": "1120px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-row-height",
+          "value": "36px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-cell-padding-y",
+          "value": "3px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-cell-padding-x",
+          "value": "9px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-font-family",
+          "value": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "tokenPath": "typography.family.mono"
+        },
+        {
+          "variable": "--module-table-body-font-weight",
+          "value": "680",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-line-height",
+          "value": "1.35",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-paragraph-spacing",
+          "value": "4px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-letter-spacing",
+          "value": "0.35px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-text-align",
+          "value": "right",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-text-decoration",
+          "value": "underline",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-text-overflow",
+          "value": "clip",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-white-space",
+          "value": "normal",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-fill-opacity",
+          "value": "0.56",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-selected-row-border-style",
+          "value": "dashed",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-selected-row-dash",
+          "value": "3px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-selected-row-gap",
+          "value": "2px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-panel-opacity",
+          "value": "0.82",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-panel-blend-mode",
+          "value": "multiply",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-panel-backdrop-blur",
+          "value": "6px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-panel-offset-x",
+          "value": "12px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-panel-offset-y",
+          "value": "-8px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-panel-rotation",
+          "value": "6deg",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-rank-column-width",
+          "value": "0px",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "validationGates": [
+        "npm --prefix tools/design-editor run smoke:figma-settings-controls",
+        "npm --prefix tools/design-editor run audit:design-settings-label-leaks -- 2026-07-11-figma-settings-evidence-discovery",
+        "npm --prefix tools/design-editor run audit:post-apply-visual-validation-readiness -- 2026-07-11-figma-settings-evidence-discovery",
+        "npm --prefix tools/agent-runtime-observer run typecheck"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "Promoted from current Figma settings preview evidence.",
+        "Destructive source apply remains blocked by pending source-apply-approval.json.",
+        "This packet is meant to unblock current-run readiness without weakening approval gates."
+      ]
+    }
+  ],
+  "assertions": {
+    "allPacketsReferenceLiveQueueTasks": true,
+    "allPacketsReferenceSourcePatchPlan": true,
+    "allPacketsReferenceApproval": true,
+    "allPacketsPreserveDynamicData": true,
+    "selectedTargetGroupPacketFound": true,
+    "pendingApprovalBlocksApply": true
+  }
+}

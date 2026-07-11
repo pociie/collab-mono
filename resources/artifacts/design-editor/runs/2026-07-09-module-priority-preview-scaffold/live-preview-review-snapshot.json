@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "live-preview-review-snapshot/v1",
+  "id": "live-preview-review-snapshot-initial-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "sourceSmokeId": "design-editor-overlay-smoke-initial-preview-scaffold",
+  "url": "http://127.0.0.1:5176/?designEditor=1",
+  "generatedAt": "2026-07-10T08:51:37.558Z",
+  "snapshot": {
+    "activeNodeId": "runtime-risk-overview",
+    "activeDecision": {
+      "previewPatchId": "preview-runtime-risk-overview-density",
+      "taskId": "task-runtime-risk-overview-editable-node",
+      "nodeId": "runtime-risk-overview",
+      "targetSelector": "[data-component='runtime-risk-overview']",
+      "reviewStatus": "rejected",
+      "sourceApplyStatus": "rejected",
+      "sourcePatchPlanIncluded": false,
+      "reversible": true,
+      "operationCount": 4,
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": "Dynamic metric values, helper text, risk counts, and sparkline points remain live."
+    },
+    "report": {
+      "schemaVersion": "preview-review-report/v1",
+      "id": "preview-review-report-initial-preview-scaffold",
+      "runId": "2026-07-09-module-priority-preview-scaffold",
+      "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "sourceApprovalStatus": "pending",
+      "summary": {
+        "previewCount": 6,
+        "acceptedCount": 5,
+        "pendingCount": 0,
+        "rejectedCount": 1,
+        "reversibleCount": 6,
+        "sourcePlannedCount": 5,
+        "sourceApplyBlockedCount": 5
+      },
+      "previewDecisions": [
+        {
+          "previewPatchId": "preview-module-table-density",
+          "taskId": "task-module-priority-editable-node",
+          "nodeId": "module-priority-table",
+          "targetSelector": "[data-component='module-priority-table']",
+          "reviewStatus": "accepted",
+          "sourceApplyStatus": "planned-pending-approval",
+          "sourcePatchPlanIncluded": true,
+          "reversible": true,
+          "operationCount": 6,
+          "dynamicDataPolicy": "preserve-runtime-values",
+          "notes": "Enabled only in Vite dev mode with ?designEditor=1."
+        },
+        {
+          "previewPatchId": "preview-runtime-static-correlation-chart",
+          "taskId": "task-runtime-static-correlation-editable-node",
+          "nodeId": "runtime-static-correlation",
+          "targetSelector": "[data-component='runtime-static-correlation']",
+          "reviewStatus": "accepted",
+          "sourceApplyStatus": "planned-pending-approval",
+          "sourcePatchPlanIncluded": true,
+          "reversible": true,
+          "operationCount": 4,
+          "dynamicDataPolicy": "preserve-runtime-values",
+          "notes": "Exact chart point coordinates and live tooltip values remain dynamic and are not patched."
+        },
+        {
+          "previewPatchId": "preview-selected-module-detail-density",
+          "taskId": "task-selected-module-detail-editable-node",
+          "nodeId": "selected-module-detail",
+          "targetSelector": "[data-component='selected-module-detail']",
+          "reviewStatus": "accepted",
+          "sourceApplyStatus": "planned-pending-approval",
+          "sourcePatchPlanIncluded": true,
+          "reversible": true,
+          "operationCount": 3,
+          "dynamicDataPolicy": "preserve-runtime-values",
+          "notes": "Dynamic module names, paths, issue text, and tab content values remain live."
+        },
+        {
+          "previewPatchId": "preview-evidence-timeline-density",
+          "taskId": "task-evidence-timeline-editable-node",
+          "nodeId": "evidence-timeline",
+          "targetSelector": "[data-component='evidence-timeline']",
+          "reviewStatus": "accepted",
+          "sourceApplyStatus": "planned-pending-approval",
+          "sourcePatchPlanIncluded": true,
+          "reversible": true,
+          "operationCount": 4,
+          "dynamicDataPolicy": "preserve-runtime-values",
+          "notes": "Dynamic event titles, summaries, timestamps, raw JSON, and filtering state remain live."
+        },
+        {
+          "previewPatchId": "preview-runtime-risk-overview-density",
+          "taskId": "task-runtime-risk-overview-editable-node",
+          "nodeId": "runtime-risk-overview",
+          "targetSelector": "[data-component='runtime-risk-overview']",
+          "reviewStatus": "rejected",
+          "sourceApplyStatus": "rejected",
+          "sourcePatchPlanIncluded": false,
+          "reversible": true,
+          "operationCount": 4,
+          "dynamicDataPolicy": "preserve-runtime-values",
+          "notes": "Dynamic metric values, helper text, risk counts, and sparkline points remain live."
+        },
+        {
+          "previewPatchId": "preview-system-status-strip-density",
+          "taskId": "task-system-status-strip-editable-node",
+          "nodeId": "system-status-strip",
+          "targetSelector": "[data-component='system-status-strip']",
+          "reviewStatus": "accepted",
+          "sourceApplyStatus": "planned-pending-approval",
+          "sourcePatchPlanIncluded": true,
+          "reversible": true,
+          "operationCount": 4,
+          "dynamicDataPolicy": "preserve-runtime-values",
+          "notes": "Dynamic source status, ingestion rates, trace counts, progress width, and alert counts remain live."
+        }
+      ],
+      "assertions": {
+        "allPreviewPatchesReviewed": true,
+        "allAcceptedPreviewsReferenceSourcePlan": true,
+        "allSourcePlanAcceptedPreviewsReviewed": true,
+        "allPreviewPatchesReversible": true,
+        "sourceApplyRemainsApprovalGated": true,
+        "dynamicDataPreserved": true
+      },
+      "notes": [
+        "This report records preview review state separately from source apply approval.",
+        "Accepted preview patches can be planned for source, but destructive source writes remain blocked by source-apply-approval.json.",
+        "Runtime module values, metric values, event text, chart points, workspace data, and alert counts remain excluded from preview review decisions."
+      ]
+    }
+  },
+  "interaction": {
+    "initialStatus": "accepted",
+    "pendingStatus": "pending-review",
+    "rejectedStatus": "rejected",
+    "finalAcceptedCount": 5,
+    "finalPendingCount": 0,
+    "finalRejectedCount": 1
+  },
+  "assertions": {
+    "snapshotFound": true,
+    "activeDecisionFound": true,
+    "pendingTransitionCaptured": true,
+    "rejectedTransitionCaptured": true,
+    "summaryUpdatedAfterRejection": true,
+    "dynamicDataPreserved": true,
+    "sourceApplyRemainsApprovalGated": true
+  }
+}

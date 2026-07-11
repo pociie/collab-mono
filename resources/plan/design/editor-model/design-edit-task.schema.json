@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-edit-task.schema.json",
+  "title": "Design Edit Task",
+  "type": "object",
+  "required": ["schemaVersion", "id", "requestId", "taskKind", "targetNodeId", "status", "writeScope"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-edit-task/v1" },
+    "id": { "type": "string" },
+    "requestId": { "type": "string" },
+    "taskKind": { "enum": ["component", "slot", "token", "layout", "state", "density", "adapter", "validation", "read-only-review"] },
+    "targetNodeId": { "type": "string" },
+    "targetPropertyIds": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "targetOverlayIds": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "targetOverlaySelectors": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "status": { "enum": ["queued", "running", "preview-ready", "accepted", "blocked", "completed"] },
+    "writeScope": { "type": "array", "items": { "type": "string" } },
+    "parallelSafety": { "enum": ["parallel-safe", "serial-required", "read-only", "blocked"], "default": "serial-required" },
+    "inputs": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "expectedOutputs": { "type": "array", "items": { "type": "string" }, "default": [] }
+  }
+}

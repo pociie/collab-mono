@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "source-apply-report/v1",
+  "id": "source-apply-report-initial-preview-scaffold",
+  "sourcePatchPlanId": "source-plan-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "mode": "dry-run",
+  "status": "pass",
+  "generatedAt": "2026-07-11T15:38:14.485Z",
+  "changedOperations": 24,
+  "totalOperations": 24,
+  "targetFiles": [
+    "tools/agent-runtime-observer/src/styles.css"
+  ],
+  "operations": [
+    {
+      "variable": "--module-table-min-width",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "900px",
+      "plannedValue": "1120px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-row-height",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "34px",
+      "plannedValue": "36px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-cell-padding-y",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "0px",
+      "plannedValue": "3px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-cell-padding-x",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "7px",
+      "plannedValue": "9px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-font-family",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "var(--font-sans)",
+      "plannedValue": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-body-font-weight",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "var(--weight-label)",
+      "plannedValue": "680",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-line-height",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "1.2",
+      "plannedValue": "1.35",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-paragraph-spacing",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "1px",
+      "plannedValue": "4px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-letter-spacing",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "0px",
+      "plannedValue": "0.35px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-text-align",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "left",
+      "plannedValue": "right",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-text-decoration",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "none",
+      "plannedValue": "underline",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-text-overflow",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "ellipsis",
+      "plannedValue": "clip",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-white-space",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "nowrap",
+      "plannedValue": "normal",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-fill-opacity",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "1",
+      "plannedValue": "0.56",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-selected-row-border-style",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "solid",
+      "plannedValue": "dashed",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-selected-row-dash",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "0px",
+      "plannedValue": "3px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-selected-row-gap",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "0px",
+      "plannedValue": "2px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-panel-opacity",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "1",
+      "plannedValue": "0.82",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-panel-blend-mode",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "normal",
+      "plannedValue": "multiply",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-panel-backdrop-blur",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "0px",
+      "plannedValue": "6px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-panel-offset-x",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "0px",
+      "plannedValue": "12px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-panel-offset-y",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "0px",
+      "plannedValue": "-8px",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-panel-rotation",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "0deg",
+      "plannedValue": "6deg",
+      "direction": "apply",
+      "changed": true
+    },
+    {
+      "variable": "--module-table-rank-column-width",
+      "targetFile": "tools/agent-runtime-observer/src/styles.css",
+      "currentValue": "32px",
+      "plannedValue": "0px",
+      "direction": "apply",
+      "changed": true
+    }
+  ],
+  "requiredCommands": [
+    "npm --prefix tools/agent-runtime-observer run design-editor:apply-source-apply-work -- 2026-07-11-figma-settings-evidence-discovery --apply --confirm-source-apply-work",
+    "npm --prefix tools/agent-runtime-observer run design-editor:run-visual-audit -- 2026-07-11-figma-settings-evidence-discovery",
+    "npm --prefix tools/agent-runtime-observer run design-editor:export-score-delta -- 2026-07-11-figma-settings-evidence-discovery",
+    "npm --prefix tools/agent-runtime-observer run design-editor:export-score-comparison -- 2026-07-11-figma-settings-evidence-discovery",
+    "npm --prefix tools/design-editor run audit:post-apply-visual-validation-readiness -- 2026-07-11-figma-settings-evidence-discovery",
+    "npm --prefix tools/design-editor run audit:figma-settings-plan-completion -- 2026-07-11-figma-settings-evidence-discovery"
+  ],
+  "notes": [
+    "dry-run only. No source files were modified.",
+    "Dynamic module values, metric values, event text, chart points, workspace data, and alert counts remain excluded from source apply."
+  ]
+}

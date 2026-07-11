@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "tools-design-editor-preview-host-smoke/v1",
+  "id": "tools-design-editor-preview-host-smoke-runtime-bridge",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "url": "http://127.0.0.1:5180/",
+  "status": "pass",
+  "generatedAt": "2026-07-10T12:00:35.564Z",
+  "result": {
+    "previewFrameFound": true,
+    "selectedNodeAvailable": true,
+    "embeddedPanelRemoved": true,
+    "hostConnected": true,
+    "measurementShown": true,
+    "liveOperationApplied": true,
+    "controlPreviewApplied": true,
+    "resetCompleted": true,
+    "screenshotPath": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/tools-design-editor-preview-host-smoke.png"
+  },
+  "notes": [
+    "This smoke verifies the external tools/design-editor UI can control the agent-runtime-observer preview host through postMessage.",
+    "It requires both the observer dev server on 127.0.0.1:5176 and the tools/design-editor dev server on 127.0.0.1:5180.",
+    "The test covers observer embedded-panel removal, handshake, component measurement, reversible live preview apply, control preset preview, and reset without source writes."
+  ]
+}

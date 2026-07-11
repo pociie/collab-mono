@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-apply-report.schema.json",
+  "title": "Source Apply Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "sourcePatchPlanId",
+    "runId",
+    "mode",
+    "status",
+    "generatedAt",
+    "changedOperations",
+    "totalOperations",
+    "targetFiles",
+    "operations",
+    "requiredCommands",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "source-apply-report/v1" },
+    "id": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "runId": { "type": "string" },
+    "mode": { "enum": ["dry-run", "apply", "revert-dry-run", "revert"] },
+    "status": { "enum": ["pass", "fail", "partial", "blocked"] },
+    "generatedAt": { "type": "string" },
+    "changedOperations": { "type": "number" },
+    "totalOperations": { "type": "number" },
+    "targetFiles": { "type": "array", "items": { "type": "string" } },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["variable", "targetFile", "currentValue", "plannedValue", "direction", "changed"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": { "type": "string" },
+          "targetFile": { "type": "string" },
+          "currentValue": { "type": "string" },
+          "plannedValue": { "type": "string" },
+          "direction": { "enum": ["apply", "revert"] },
+          "changed": { "type": "boolean" }
+        }
+      }
+    },
+    "requiredCommands": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

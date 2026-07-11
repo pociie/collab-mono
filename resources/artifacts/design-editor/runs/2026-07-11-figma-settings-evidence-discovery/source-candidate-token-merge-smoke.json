@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "design-editor/source-candidate-token-merge-smoke/v1",
+  "id": "source-candidate-token-merge-smoke-tools-design-editor-token-merge-smoke-mrg351u0",
+  "sourceRunId": "2026-07-09-module-priority-preview-scaffold",
+  "runId": "tools-design-editor-token-merge-smoke-mrg351u0",
+  "status": "pass",
+  "generatedAt": "2026-07-11T08:11:06.632Z",
+  "result": {
+    "tokenPacketId": "source-apply-candidate-source-candidate-work-runtime-risk-overview-mapped-token-reference",
+    "tokenVariable": "--runtime-overview-surface",
+    "tokenPath": "surface.panel",
+    "tokenValue": "#fafbfd",
+    "sourceAdapter": "token-reference",
+    "wroteSourceApplyWorkPackets": true,
+    "writesSource": false,
+    "sourceApplyWorkReportMode": "dry-run",
+    "tokenPathPreservedInSourceApplyWorkReport": true,
+    "sourceApplyWorkRevertReportMode": "revert-dry-run",
+    "tokenPathPreservedInSourceApplyWorkRevertReport": true,
+    "applicationSourceUnchanged": true,
+    "excludedPacketCount": 1
+  },
+  "notes": [
+    "The smoke uses a temporary copied run and removes it after validation.",
+    "It confirms tokenPath survives coordinator-approved source-candidate merge into source-apply-work-packets.json.",
+    "It confirms source-apply-work dry-run reports preserve tokenPath without destructive source writes.",
+    "It confirms source-apply-work revert dry-run reports preserve tokenPath without destructive source writes.",
+    "It confirms application source files are not modified by source-candidate merge apply."
+  ]
+}

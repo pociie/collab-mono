@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/score-delta-baseline.schema.json",
+  "title": "Score Delta Baseline",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "capturedAt",
+    "sourceSummaryId",
+    "scorecardGeneratedAt",
+    "averageCurrentScore",
+    "averageMaskedVisualSimilarity",
+    "averageDiffPercent",
+    "components",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "score-delta-baseline/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "capturedAt": { "type": "string" },
+    "sourceSummaryId": { "type": "string" },
+    "scorecardGeneratedAt": { "type": "string" },
+    "averageCurrentScore": { "type": "number" },
+    "averageMaskedVisualSimilarity": { "type": "number" },
+    "averageDiffPercent": { "type": "number" },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "currentScore", "maskedVisualSimilarity", "diffPercent"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "currentScore": { "type": ["number", "null"] },
+          "maskedVisualSimilarity": { "type": ["number", "null"] },
+          "diffPercent": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

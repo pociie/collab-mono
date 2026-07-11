@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/post-apply-visual-validation-readiness.schema.json",
+  "title": "Post Apply Visual Validation Readiness",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "status",
+    "planPath",
+    "checks",
+    "missingArtifacts",
+    "readyCommands",
+    "blockedCommands",
+    "nextActions",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "post-apply-visual-validation-readiness/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "status": { "enum": ["ready", "not-ready", "blocked"] },
+    "planPath": { "type": "string" },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "evidence", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "enum": ["pass", "missing", "blocked"] },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "missingArtifacts": { "type": "array", "items": { "type": "string" } },
+    "readyCommands": { "type": "array", "items": { "type": "string" } },
+    "blockedCommands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["command", "reason", "requires"],
+        "additionalProperties": false,
+        "properties": {
+          "command": { "type": "string" },
+          "reason": { "type": "string" },
+          "requires": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "nextActions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "owner", "summary", "produces"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "owner": { "type": "string" },
+          "summary": { "type": "string" },
+          "produces": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "readinessDoesNotWriteSource",
+        "destructiveApplyBlockedUntilApprovalArtifactsExist",
+        "visualAuditRequiresNonRevertedApply",
+        "postApprovalPlanValidationRequired",
+        "dynamicDataPolicyRequired",
+        "currentRunCompletionStillPartial"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "readinessDoesNotWriteSource": { "type": "boolean" },
+        "destructiveApplyBlockedUntilApprovalArtifactsExist": { "type": "boolean" },
+        "visualAuditRequiresNonRevertedApply": { "type": "boolean" },
+        "postApprovalPlanValidationRequired": { "type": "boolean" },
+        "dynamicDataPolicyRequired": { "type": "boolean" },
+        "currentRunCompletionStillPartial": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

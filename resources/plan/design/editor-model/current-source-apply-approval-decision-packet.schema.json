@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/current-source-apply-approval-decision-packet.schema.json",
+  "title": "Current Source Apply Approval Decision Packet",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceApprovalId",
+    "sourcePatchPlanId",
+    "sourceApplyWorkPacketsId",
+    "sourceApplyWorkReportId",
+    "postApplyVisualValidationReadinessId",
+    "currentApprovalStatus",
+    "currentApprovedModes",
+    "packetStatus",
+    "recommendedDecision",
+    "preApplyEvidence",
+    "availableDecisions",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "current-source-apply-approval-decision-packet/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "sourceApplyWorkPacketsId": { "type": "string" },
+    "sourceApplyWorkReportId": { "type": "string" },
+    "postApplyVisualValidationReadinessId": { "type": "string" },
+    "currentApprovalStatus": { "enum": ["pending", "approved", "rejected", "blocked"] },
+    "currentApprovedModes": {
+      "type": "array",
+      "items": { "enum": ["apply", "revert"] }
+    },
+    "packetStatus": {
+      "enum": [
+        "ready-for-manual-decision",
+        "approved-ready-for-source-apply",
+        "post-apply-complete",
+        "waiting-for-evidence",
+        "blocked-by-current-approval-state"
+      ]
+    },
+    "recommendedDecision": {
+      "enum": [
+        "manual-review-required",
+        "run-approved-source-apply",
+        "no-action-post-apply-complete",
+        "keep-pending-until-evidence-passes",
+        "no-decision-current-approval-blocked"
+      ]
+    },
+    "preApplyEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "artifact", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "enum": ["pass", "missing", "blocked", "fail"] },
+          "artifact": { "type": "string" },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    "availableDecisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "allowed",
+          "resultingStatus",
+          "resultingApprovedModes",
+          "requiresManualCoordinatorAction",
+          "writesSource",
+          "mutatesApproval",
+          "reason",
+          "reviewArtifacts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "allowed": { "type": "boolean" },
+          "resultingStatus": { "enum": ["pending", "approved", "rejected", "blocked"] },
+          "resultingApprovedModes": {
+            "type": "array",
+            "items": { "enum": ["apply", "revert"] }
+          },
+          "requiresManualCoordinatorAction": { "type": "boolean" },
+          "writesSource": { "type": "boolean" },
+          "mutatesApproval": { "type": "boolean" },
+          "reason": { "type": "string" },
+          "reviewArtifacts": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesApproval",
+        "referencesSourcePatchPlan",
+        "referencesSourceApplyWork",
+        "referencesPostApplyReadiness",
+        "preApplyEvidenceReady",
+        "decisionPacketDoesNotMutateApproval",
+        "decisionPacketDoesNotWriteSource",
+        "approvedDecisionsRequireManualCoordinatorAction",
+        "destructiveModesRemainUnavailableUntilApprovalChanges",
+        "postApplyVisualEvidenceStillRequired"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesApproval": { "type": "boolean" },
+        "referencesSourcePatchPlan": { "type": "boolean" },
+        "referencesSourceApplyWork": { "type": "boolean" },
+        "referencesPostApplyReadiness": { "type": "boolean" },
+        "preApplyEvidenceReady": { "type": "boolean" },
+        "decisionPacketDoesNotMutateApproval": { "type": "boolean" },
+        "decisionPacketDoesNotWriteSource": { "type": "boolean" },
+        "approvedDecisionsRequireManualCoordinatorAction": { "type": "boolean" },
+        "destructiveModesRemainUnavailableUntilApprovalChanges": { "type": "boolean" },
+        "postApplyVisualEvidenceStillRequired": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

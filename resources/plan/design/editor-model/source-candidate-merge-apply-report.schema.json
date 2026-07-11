@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-candidate-merge-apply-report.schema.json",
+  "title": "Source Candidate Merge Apply Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "appId",
+    "runId",
+    "generatedAt",
+    "sourceCandidateMergeProposalId",
+    "sourceCandidateWorkPacketsId",
+    "sourceApplyWorkPacketsId",
+    "sourceApprovalId",
+    "mode",
+    "status",
+    "writeTarget",
+    "sourceApplyAllowed",
+    "writesSource",
+    "wouldMutateSourceApplyWorkPackets",
+    "wroteSourceApplyWorkPackets",
+    "mergePacketCount",
+    "excludedPacketCount",
+    "sourceOperationCount",
+    "proposedPackets",
+    "excludedPackets",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-candidate-merge-apply-report/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "appId": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceCandidateMergeProposalId": { "type": "string", "minLength": 1 },
+    "sourceCandidateWorkPacketsId": { "type": "string", "minLength": 1 },
+    "sourceApplyWorkPacketsId": { "type": "string", "minLength": 1 },
+    "sourceApprovalId": { "type": "string", "minLength": 1 },
+    "mode": { "enum": ["dry-run", "apply"] },
+    "status": { "enum": ["pass", "blocked"] },
+    "writeTarget": { "type": "string", "minLength": 1 },
+    "sourceApplyAllowed": { "const": false },
+    "writesSource": { "const": false },
+    "wouldMutateSourceApplyWorkPackets": { "type": "boolean" },
+    "wroteSourceApplyWorkPackets": { "type": "boolean" },
+    "mergePacketCount": { "type": "number" },
+    "excludedPacketCount": { "type": "number" },
+    "sourceOperationCount": { "type": "number" },
+    "proposedPackets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceCandidateWorkPacketId",
+          "proposedSourceApplyPacketId",
+          "targetNodeId",
+          "writeScopes",
+          "sourceAdapter",
+          "sourceOperations",
+          "operationCount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sourceCandidateWorkPacketId": { "type": "string", "minLength": 1 },
+          "proposedSourceApplyPacketId": { "type": "string", "minLength": 1 },
+          "targetNodeId": { "type": "string", "minLength": 1 },
+          "writeScopes": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "sourceAdapter": { "type": "string", "minLength": 1 },
+          "sourceOperations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["variable", "value", "targetFile"],
+              "additionalProperties": false,
+              "properties": {
+                "variable": { "type": "string", "minLength": 1 },
+                "value": { "type": "string" },
+                "targetFile": { "type": "string", "minLength": 1 },
+                "tokenPath": { "type": "string" }
+              }
+            }
+          },
+          "operationCount": { "type": "number" }
+        }
+      }
+    },
+    "excludedPackets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceCandidateWorkPacketId",
+          "targetNodeId",
+          "status",
+          "candidateOperationIds",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sourceCandidateWorkPacketId": { "type": "string", "minLength": 1 },
+          "targetNodeId": { "type": "string", "minLength": 1 },
+          "status": {
+            "enum": [
+              "blocked-source-mapping",
+              "blocked-pending-approval",
+              "blocked-no-source-operations"
+            ]
+          },
+          "candidateOperationIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesMergeProposal",
+        "dryRunDoesNotMutateSourceApplyWorkPackets",
+        "dryRunDoesNotWriteSource",
+        "onlyReadyPacketsBecomeProposedPackets",
+        "blockedPacketsRemainExcluded",
+        "dynamicDataPreserved",
+        "explicitCoordinatorApplyStillRequired"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesMergeProposal": { "type": "boolean" },
+        "dryRunDoesNotMutateSourceApplyWorkPackets": { "type": "boolean" },
+        "dryRunDoesNotWriteSource": { "type": "boolean" },
+        "onlyReadyPacketsBecomeProposedPackets": { "type": "boolean" },
+        "blockedPacketsRemainExcluded": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" },
+        "explicitCoordinatorApplyStillRequired": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

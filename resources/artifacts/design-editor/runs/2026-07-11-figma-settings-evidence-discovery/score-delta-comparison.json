@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "score-delta-comparison/v1",
+  "id": "score-delta-comparison-initial-preview-scaffold",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "baselineId": "score-delta-baseline-initial-preview-scaffold",
+  "currentSummaryId": "score-delta-summary-initial-preview-scaffold",
+  "status": "regressed",
+  "sourceApplyStatus": "source-applied",
+  "baselineScorecardGeneratedAt": "2026-07-09T12:13:12.205Z",
+  "currentScorecardGeneratedAt": "2026-07-11T16:32:53.915Z",
+  "averageCurrentScoreDelta": 0,
+  "averageMaskedVisualSimilarityDelta": -77.82,
+  "averageDiffPercentDelta": 77.82,
+  "componentDeltas": [
+    {
+      "id": "module-priority-table",
+      "status": "compared",
+      "currentScoreDelta": 0,
+      "maskedVisualSimilarityDelta": -77.82,
+      "diffPercentDelta": 77.82
+    }
+  ],
+  "notes": [
+    "Source apply has been recorded, so score movement can be interpreted as a post-apply comparison.",
+    "Negative diff percent movement is generally favorable; positive masked visual similarity movement is generally favorable."
+  ]
+}

@@ -1,0 +1,29 @@
+schema: harness-agent/v1
+id: design-editor-validation-synthesizer
+status: report_only
+
+roleRef: validator
+
+purpose:
+  - Aggregate MCP tool, adapter, UI, queue, source apply, visual parity, schema, typecheck, test, and build evidence for each patch loop slice.
+
+fixedSkills:
+  - loop-operation
+
+capabilities:
+  required:
+    - schema_validation_review
+    - mcp_tool_smoke_review
+    - browser_preview_review
+    - completion_audit
+  forbidden:
+    - marking_unvalidated_source_apply_complete
+    - hiding_dynamic_data_differences
+    - treating_report_only_checks_as_hard_gates_without_approval
+
+communication:
+  allowedMethods:
+    - validation_report
+    - residual_risk_summary
+    - next_slice_recommendation
+

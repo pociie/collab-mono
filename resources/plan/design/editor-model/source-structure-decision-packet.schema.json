@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-structure-decision-packet.schema.json",
+  "title": "Source Structure Decision Packet",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceStructurePacketId",
+    "packetStatus",
+    "recommendedDecision",
+    "availableDecisions",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-structure-decision-packet/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceStructurePacketId": { "type": "string", "minLength": 1 },
+    "packetStatus": {
+      "enum": [
+        "ready-for-manual-decision",
+        "blocked-missing-anchor-evidence"
+      ]
+    },
+    "recommendedDecision": {
+      "enum": [
+        "manual-review-required",
+        "defer-until-anchor-evidence-passes"
+      ]
+    },
+    "availableDecisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "allowed",
+          "resultingStatus",
+          "resultingNextPacket",
+          "requiresManualCoordinatorAction",
+          "writesSource",
+          "mutatesSourceApplyWork",
+          "createsSourceOperations",
+          "reason",
+          "reviewArtifacts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "approve-source-structure-mapping",
+              "defer-source-structure-mapping",
+              "reject-source-structure-mapping"
+            ]
+          },
+          "label": { "type": "string", "minLength": 1 },
+          "allowed": { "type": "boolean" },
+          "resultingStatus": {
+            "enum": [
+              "approved-for-operation-planning",
+              "deferred",
+              "rejected"
+            ]
+          },
+          "resultingNextPacket": {
+            "enum": [
+              "source-structure-operation-plan",
+              "source-structure-evidence-task",
+              "none"
+            ]
+          },
+          "requiresManualCoordinatorAction": { "const": true },
+          "writesSource": { "const": false },
+          "mutatesSourceApplyWork": { "const": false },
+          "createsSourceOperations": { "const": false },
+          "reason": { "type": "string", "minLength": 1 },
+          "reviewArtifacts": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesSourceStructurePacket",
+        "sourceStructureEvidencePassed",
+        "decisionPacketDoesNotWriteSource",
+        "decisionPacketDoesNotMutateSourceApplyWork",
+        "approvedDecisionDoesNotCreateSourceOperations",
+        "approvedDecisionRequiresManualCoordinatorAction"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesSourceStructurePacket": { "type": "boolean" },
+        "sourceStructureEvidencePassed": { "type": "boolean" },
+        "decisionPacketDoesNotWriteSource": { "type": "boolean" },
+        "decisionPacketDoesNotMutateSourceApplyWork": { "type": "boolean" },
+        "approvedDecisionDoesNotCreateSourceOperations": { "type": "boolean" },
+        "approvedDecisionRequiresManualCoordinatorAction": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

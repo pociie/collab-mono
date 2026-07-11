@@ -1,0 +1,2112 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 5,
+  "id": "selected-module-detail",
+  "group": "investigation",
+  "label": "Selected Module Detail",
+  "route": "Lane E: Investigation",
+  "owner": "Lane E: Investigation owner",
+  "priority": "high",
+  "score": 100,
+  "nextAction": "review visual drift",
+  "selector": "[data-component='selected-module-detail']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/investigation/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "identity-header",
+    "tab-density",
+    "fact-grid",
+    "issue-stack"
+  ],
+  "failingDimensions": [
+    "visual:identity-header",
+    "visual:tab-density",
+    "visual:fact-grid",
+    "visual:issue-stack"
+  ],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Selected Module Detail (selected-module-detail) for Option E visual parity.\nRoute: Lane E: Investigation. Owner: Lane E: Investigation owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/investigation/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: identity-header, tab-density, fact-grid, issue-stack.\nVisual contracts: layoutRatio, detailStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/selected-module-detail.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/selected-module-detail.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/selected-module-detail.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/selected-module-detail.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/selected-module-detail.png",
+    "targetValueMaskCount": 13,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "detailStyle"
+      ],
+      "styleContractTypes": [
+        "detailStyle"
+      ],
+      "primaryStyleContract": "detailStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetFactCount": 6,
+          "targetIssueRows": 3,
+          "targetPanelHeight": 326
+        },
+        "detailStyle": {
+          "slotOrder": [
+            "selected-identity",
+            "selected-secondary",
+            "selected-overflow-action",
+            "detail-tabs",
+            "fact-grid",
+            "key-issues"
+          ],
+          "maskedValuePolicy": "ignore selected module identity, fact values, and issue copy"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "identity-block",
+        "selector": "[data-component='selected-detail-identity']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "선택 모듈 상세@collab/app-web심각react · warn",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.034,
+          "width": 0.411,
+          "height": 0.156
+        }
+      },
+      {
+        "id": "overflow-action",
+        "selector": "[data-component='selected-detail-overflow-action']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.922,
+          "y": 0.034,
+          "width": 0.049,
+          "height": 0.067
+        }
+      },
+      {
+        "id": "tabs",
+        "selector": "[data-component='selected-detail-tabs']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "개요의존성코드 메트릭변경 이력관련 이슈",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.215,
+          "width": 0.941,
+          "height": 0.052
+        }
+      },
+      {
+        "id": "fact-grid",
+        "selector": "[data-component='selected-detail-fact-grid']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "경로apps/web/reactwrapper / alias210 / 0최근 판단warn소스 상태combined workspace reports의존",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.485,
+          "width": 0.935,
+          "height": 0.35
+        }
+      },
+      {
+        "id": "facts",
+        "selector": "[data-component='selected-detail-fact']",
+        "expected": "present",
+        "visibleCount": 6,
+        "count": 6,
+        "pass": true,
+        "sample": "경로apps/web/react",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.488,
+          "width": 0.935,
+          "height": 0.052
+        }
+      },
+      {
+        "id": "issue-list",
+        "selector": "[data-component='selected-detail-issue-list']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.856,
+          "width": 0.935,
+          "height": 0.123
+        }
+      },
+      {
+        "id": "issue-rows",
+        "selector": "[data-component='selected-detail-issue-row']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.92,
+          "width": 0.935,
+          "height": 0.058
+        }
+      }
+    ],
+    "visualDiff": {
+      "id": "selected-module-detail",
+      "measured": true,
+      "diffPercent": 80.92,
+      "similarityPercent": 19.08,
+      "normalizedSize": {
+        "width": 128,
+        "height": 113
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 33,
+            "g": 37,
+            "b": 47
+          },
+          "background": {
+            "r": 28,
+            "g": 30,
+            "b": 40
+          },
+          "nonBackgroundCoverage": 0.157,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 113
+          },
+          "nonBackgroundCentroid": {
+            "x": 62.9,
+            "y": 42.8
+          }
+        },
+        "target": {
+          "average": {
+            "r": 243,
+            "g": 245,
+            "b": 247
+          },
+          "background": {
+            "r": 244,
+            "g": 247,
+            "b": 248
+          },
+          "nonBackgroundCoverage": 0.055,
+          "nonBackgroundBounds": {
+            "x": 3,
+            "y": 3,
+            "width": 121,
+            "height": 99
+          },
+          "nonBackgroundCentroid": {
+            "x": 26.1,
+            "y": 48.8
+          }
+        },
+        "changedCoverage": 0.988,
+        "changedBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 113
+        },
+        "topDiffBands": [
+          {
+            "band": 11,
+            "yStartRatio": 0.917,
+            "yEndRatio": 1,
+            "diffPercent": 85.04
+          },
+          {
+            "band": 0,
+            "yStartRatio": 0,
+            "yEndRatio": 0.083,
+            "diffPercent": 84.68
+          },
+          {
+            "band": 1,
+            "yStartRatio": 0.083,
+            "yEndRatio": 0.167,
+            "diffPercent": 84.35
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 80.92,
+      "similarityPercent": 19.08,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 601,
+        "left": 227,
+        "right": 597,
+        "bottom": 927,
+        "width": 370,
+        "height": 326
+      },
+      "requiredSlotsPass": true,
+      "slots": {
+        "selected-identity": {
+          "count": 1,
+          "visibleCount": 1,
+          "sampleText": "@collab/app-web심각",
+          "samples": [
+            {
+              "rect": {
+                "top": 631,
+                "left": 238,
+                "right": 390,
+                "bottom": 649,
+                "width": 152,
+                "height": 18
+              },
+              "visible": true,
+              "text": "@collab/app-web심각",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "760",
+                "lineHeight": "15.68px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-secondary": {
+          "count": 1,
+          "visibleCount": 1,
+          "sampleText": "react · warn",
+          "samples": [
+            {
+              "rect": {
+                "top": 651,
+                "left": 238,
+                "right": 390,
+                "bottom": 663,
+                "width": 152,
+                "height": 13
+              },
+              "visible": true,
+              "text": "react · warn",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "12.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-overflow-action": {
+          "count": 1,
+          "visibleCount": 1,
+          "sampleText": "",
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 568,
+                "right": 586,
+                "bottom": 634,
+                "width": 18,
+                "height": 22
+              },
+              "visible": true,
+              "text": "",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "detail-tabs": {
+          "count": 1,
+          "visibleCount": 1,
+          "sampleText": "개요의존성코드 메트릭변경 이력관련 이슈",
+          "samples": [
+            {
+              "rect": {
+                "top": 671,
+                "left": 238,
+                "right": 586,
+                "bottom": 688,
+                "width": 348,
+                "height": 17
+              },
+              "visible": true,
+              "text": "개요의존성코드 메트릭변경 이력관련 이슈",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-verdict": {
+          "count": 1,
+          "visibleCount": 1,
+          "sampleText": "warn",
+          "samples": [
+            {
+              "rect": {
+                "top": 719,
+                "left": 247,
+                "right": 392,
+                "bottom": 732,
+                "width": 145,
+                "height": 13
+              },
+              "visible": true,
+              "text": "warn",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "proposed-action": {
+          "count": 1,
+          "visibleCount": 1,
+          "sampleText": "cycle 제거 후 테스트 보강",
+          "samples": [
+            {
+              "rect": {
+                "top": 719,
+                "left": 415,
+                "right": 576,
+                "bottom": 732,
+                "width": 161,
+                "height": 13
+              },
+              "visible": true,
+              "text": "cycle 제거 후 테스트 보강",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(173, 182, 245)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "fact-grid": {
+          "count": 1,
+          "visibleCount": 1,
+          "sampleText": "경로apps/web/reactwrapper / alias210 / 0최근 판단warn소스 상태combined workspace reports의존",
+          "samples": [
+            {
+              "rect": {
+                "top": 759,
+                "left": 238,
+                "right": 584,
+                "bottom": 872,
+                "width": 346,
+                "height": 114
+              },
+              "visible": true,
+              "text": "경로apps/web/reactwrapper / alias210 / 0최근 판단warn소스 상태combined workspace reports의존",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(255, 255, 255, 0.07) rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "key-issues": {
+          "count": 1,
+          "visibleCount": 1,
+          "sampleText": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+          "samples": [
+            {
+              "rect": {
+                "top": 880,
+                "left": 238,
+                "right": 584,
+                "bottom": 920,
+                "width": 346,
+                "height": 40
+              },
+              "visible": true,
+              "text": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      },
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "rgb(22, 25, 34)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 7,
+        "visibleDetailSelectorCount": 7,
+        "missingRequiredDetails": [],
+        "details": {
+          "identity-block": {
+            "selector": "[data-component='selected-detail-identity']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 238,
+                  "right": 390,
+                  "bottom": 663,
+                  "width": 152,
+                  "height": 51
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.034,
+                  "width": 0.411,
+                  "height": 0.156
+                },
+                "text": "선택 모듈 상세@collab/app-web심각react · warn",
+                "component": "selected-detail-identity",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "overflow-action": {
+            "selector": "[data-component='selected-detail-overflow-action']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 568,
+                  "right": 586,
+                  "bottom": 634,
+                  "width": 18,
+                  "height": 22
+                },
+                "relativeRect": {
+                  "x": 0.922,
+                  "y": 0.034,
+                  "width": 0.049,
+                  "height": 0.067
+                },
+                "text": "",
+                "component": "selected-detail-overflow-action",
+                "slot": "selected-overflow-action",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "5px"
+                }
+              }
+            ]
+          },
+          "tabs": {
+            "selector": "[data-component='selected-detail-tabs']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 671,
+                  "left": 238,
+                  "right": 586,
+                  "bottom": 688,
+                  "width": 348,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.215,
+                  "width": 0.941,
+                  "height": 0.052
+                },
+                "text": "개요의존성코드 메트릭변경 이력관련 이슈",
+                "component": "selected-detail-tabs",
+                "slot": "detail-tabs",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "fact-grid": {
+            "selector": "[data-component='selected-detail-fact-grid']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 759,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 872,
+                  "width": 346,
+                  "height": 114
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.485,
+                  "width": 0.935,
+                  "height": 0.35
+                },
+                "text": "경로apps/web/reactwrapper / alias210 / 0최근 판단warn소스 상태combined workspace reports의존",
+                "component": "selected-detail-fact-grid",
+                "slot": "fact-grid",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(255, 255, 255, 0.07) rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "facts": {
+            "selector": "[data-component='selected-detail-fact']",
+            "expected": "present",
+            "count": 6,
+            "visibleCount": 6,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 760,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 777,
+                  "width": 346,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.488,
+                  "width": 0.935,
+                  "height": 0.052
+                },
+                "text": "경로apps/web/react",
+                "component": "selected-detail-fact",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 779,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 795,
+                  "width": 346,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.546,
+                  "width": 0.935,
+                  "height": 0.052
+                },
+                "text": "wrapper / alias210 / 0",
+                "component": "selected-detail-fact",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 797,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 814,
+                  "width": 346,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.601,
+                  "width": 0.935,
+                  "height": 0.052
+                },
+                "text": "최근 판단warn",
+                "component": "selected-detail-fact",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 816,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 833,
+                  "width": 346,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.66,
+                  "width": 0.935,
+                  "height": 0.052
+                },
+                "text": "소스 상태combined workspace reports",
+                "component": "selected-detail-fact",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 835,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 852,
+                  "width": 346,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.718,
+                  "width": 0.935,
+                  "height": 0.052
+                },
+                "text": "의존성 비용0 in / 5 out",
+                "component": "selected-detail-fact",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 854,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 871,
+                  "width": 346,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.776,
+                  "width": 0.935,
+                  "height": 0.052
+                },
+                "text": "테스트 비율0 files · 0%",
+                "component": "selected-detail-fact",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "issue-list": {
+            "selector": "[data-component='selected-detail-issue-list']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 880,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 920,
+                  "width": 346,
+                  "height": 40
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.856,
+                  "width": 0.935,
+                  "height": 0.123
+                },
+                "text": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+                "component": "selected-detail-issue-list",
+                "slot": "key-issues",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "issue-rows": {
+            "selector": "[data-component='selected-detail-issue-row']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 901,
+                  "left": 238,
+                  "right": 584,
+                  "bottom": 920,
+                  "width": 346,
+                  "height": 19
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.92,
+                  "width": 0.935,
+                  "height": 0.058
+                },
+                "text": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+                "component": "selected-detail-issue-row",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 1.135,
+        "targetAspect": 1.135,
+        "aspectDelta": 0,
+        "currentViewportShare": {
+          "width": 0.241,
+          "height": 0.318
+        },
+        "targetViewportShare": {
+          "width": 0.241,
+          "height": 0.318
+        },
+        "viewportShareDelta": {
+          "width": 0,
+          "height": 0,
+          "max": 0
+        },
+        "scoringDelta": 0,
+        "targetCrop": {
+          "x": 226,
+          "y": 597,
+          "width": 370,
+          "height": 326
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "targetFactCount": 6,
+          "targetIssueRows": 3,
+          "targetPanelHeight": 326
+        },
+        "detailStyle": {
+          "slotOrder": [
+            "selected-identity",
+            "selected-secondary",
+            "selected-overflow-action",
+            "detail-tabs",
+            "fact-grid",
+            "key-issues"
+          ],
+          "maskedValuePolicy": "ignore selected module identity, fact values, and issue copy"
+        }
+      }
+    },
+    "preflight": {
+      "id": "selected-module-detail",
+      "label": "Selected Module Detail",
+      "group": "investigation",
+      "score": 19,
+      "diffPercent": 80.92,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 226,
+          "y": 597,
+          "width": 370,
+          "height": 326
+        },
+        "currentRect": {
+          "top": 601,
+          "left": 227,
+          "right": 597,
+          "bottom": 927,
+          "width": 370,
+          "height": 326
+        },
+        "widthDeltaPercent": 0,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 39056,
+        "cropArea": 120620,
+        "ratio": 0.3238,
+        "percent": 32.4
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 7,
+        "targetMaskCount": 13,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "selected-name",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "selected-secondary",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "selected-fact-value",
+            "count": 6,
+            "visibleCount": 6,
+            "present": true
+          },
+          {
+            "slot": "selected-verdict",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "proposed-action",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "issue-label",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "issue-detail",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 8,
+          "dynamicSlotCount": 7,
+          "visibleRequiredSlotCount": 8
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 98.7,
+          "minChildHeight": 17,
+          "maxChildHeight": 228,
+          "interactiveCount": 7
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 368,
+          "clientHeight": 324,
+          "scrollWidth": 368,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 7,
+          "activeCount": 1,
+          "activeText": [
+            "개요"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 7,
+          "maskCoveragePercent": 32.4,
+          "targetMaskCount": 13
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 33,
+              "g": 37,
+              "b": 47
+            },
+            "background": {
+              "r": 28,
+              "g": 30,
+              "b": 40
+            },
+            "nonBackgroundCoverage": 0.157,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 113
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.9,
+              "y": 42.8
+            }
+          },
+          "target": {
+            "average": {
+              "r": 243,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 244,
+              "g": 247,
+              "b": 248
+            },
+            "nonBackgroundCoverage": 0.055,
+            "nonBackgroundBounds": {
+              "x": 3,
+              "y": 3,
+              "width": 121,
+              "height": 99
+            },
+            "nonBackgroundCentroid": {
+              "x": 26.1,
+              "y": 48.8
+            }
+          },
+          "changedCoverage": 0.988,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 113
+          },
+          "topDiffBands": [
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 85.04
+            },
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 84.68
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 84.35
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.92,
+        "currentDiffPercent": 80.92,
+        "diffDelta": 0,
+        "previousScore": 19,
+        "currentScore": 19,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 19,
+      "measured": true,
+      "diffPercent": 80.92,
+      "similarityPercent": 19.08,
+      "targetValueMaskCount": 13
+    },
+    "layoutRatioContract": {
+      "score": 100,
+      "measured": true,
+      "delta": 0,
+      "aspectDelta": 0,
+      "viewportShareDelta": {
+        "width": 0,
+        "height": 0,
+        "max": 0
+      },
+      "currentViewportShare": {
+        "width": 0.241,
+        "height": 0.318
+      },
+      "targetViewportShare": {
+        "width": 0.241,
+        "height": 0.318
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 100,
+      "detailSelectorCount": 7,
+      "visibleDetailSelectorCount": 7,
+      "missingRequiredDetails": []
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "detailStyle"
+      ],
+      "styleContractTypes": [
+        "detailStyle"
+      ],
+      "primaryStyleContract": "detailStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetFactCount": 6,
+          "targetIssueRows": 3,
+          "targetPanelHeight": 326
+        },
+        "detailStyle": {
+          "slotOrder": [
+            "selected-identity",
+            "selected-secondary",
+            "selected-overflow-action",
+            "detail-tabs",
+            "fact-grid",
+            "key-issues"
+          ],
+          "maskedValuePolicy": "ignore selected module identity, fact values, and issue copy"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": false,
+      "details": {
+        "identity-block": {
+          "selector": "[data-component='selected-detail-identity']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 238,
+                "right": 390,
+                "bottom": 663,
+                "width": 152,
+                "height": 51
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.034,
+                "width": 0.411,
+                "height": 0.156
+              },
+              "text": "선택 모듈 상세@collab/app-web심각react · warn",
+              "component": "selected-detail-identity",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "overflow-action": {
+          "selector": "[data-component='selected-detail-overflow-action']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 568,
+                "right": 586,
+                "bottom": 634,
+                "width": 18,
+                "height": 22
+              },
+              "relativeRect": {
+                "x": 0.922,
+                "y": 0.034,
+                "width": 0.049,
+                "height": 0.067
+              },
+              "text": "",
+              "component": "selected-detail-overflow-action",
+              "slot": "selected-overflow-action",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "tabs": {
+          "selector": "[data-component='selected-detail-tabs']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 671,
+                "left": 238,
+                "right": 586,
+                "bottom": 688,
+                "width": 348,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.215,
+                "width": 0.941,
+                "height": 0.052
+              },
+              "text": "개요의존성코드 메트릭변경 이력관련 이슈",
+              "component": "selected-detail-tabs",
+              "slot": "detail-tabs",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "fact-grid": {
+          "selector": "[data-component='selected-detail-fact-grid']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 759,
+                "left": 238,
+                "right": 584,
+                "bottom": 872,
+                "width": 346,
+                "height": 114
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.485,
+                "width": 0.935,
+                "height": 0.35
+              },
+              "text": "경로apps/web/reactwrapper / alias210 / 0최근 판단warn소스 상태combined workspace reports의존",
+              "component": "selected-detail-fact-grid",
+              "slot": "fact-grid",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(255, 255, 255, 0.07) rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "facts": {
+          "selector": "[data-component='selected-detail-fact']",
+          "expected": "present",
+          "count": 6,
+          "visibleCount": 6,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 760,
+                "left": 238,
+                "right": 584,
+                "bottom": 777,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.488,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "경로apps/web/react",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 779,
+                "left": 238,
+                "right": 584,
+                "bottom": 795,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.546,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "wrapper / alias210 / 0",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 797,
+                "left": 238,
+                "right": 584,
+                "bottom": 814,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.601,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "최근 판단warn",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 816,
+                "left": 238,
+                "right": 584,
+                "bottom": 833,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.66,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "소스 상태combined workspace reports",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 835,
+                "left": 238,
+                "right": 584,
+                "bottom": 852,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.718,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "의존성 비용0 in / 5 out",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 854,
+                "left": 238,
+                "right": 584,
+                "bottom": 871,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.776,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "테스트 비율0 files · 0%",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "issue-list": {
+          "selector": "[data-component='selected-detail-issue-list']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 880,
+                "left": 238,
+                "right": 584,
+                "bottom": 920,
+                "width": 346,
+                "height": 40
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.856,
+                "width": 0.935,
+                "height": 0.123
+              },
+              "text": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+              "component": "selected-detail-issue-list",
+              "slot": "key-issues",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "issue-rows": {
+          "selector": "[data-component='selected-detail-issue-row']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 901,
+                "left": 238,
+                "right": 584,
+                "bottom": 920,
+                "width": 346,
+                "height": 19
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.92,
+                "width": 0.935,
+                "height": 0.058
+              },
+              "text": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+              "component": "selected-detail-issue-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": false,
+      "details": {
+        "identity-block": {
+          "selector": "[data-component='selected-detail-identity']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 238,
+                "right": 390,
+                "bottom": 663,
+                "width": 152,
+                "height": 51
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.034,
+                "width": 0.411,
+                "height": 0.156
+              },
+              "text": "선택 모듈 상세@collab/app-web심각react · warn",
+              "component": "selected-detail-identity",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "overflow-action": {
+          "selector": "[data-component='selected-detail-overflow-action']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 568,
+                "right": 586,
+                "bottom": 634,
+                "width": 18,
+                "height": 22
+              },
+              "relativeRect": {
+                "x": 0.922,
+                "y": 0.034,
+                "width": 0.049,
+                "height": 0.067
+              },
+              "text": "",
+              "component": "selected-detail-overflow-action",
+              "slot": "selected-overflow-action",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "tabs": {
+          "selector": "[data-component='selected-detail-tabs']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 671,
+                "left": 238,
+                "right": 586,
+                "bottom": 688,
+                "width": 348,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.215,
+                "width": 0.941,
+                "height": 0.052
+              },
+              "text": "개요의존성코드 메트릭변경 이력관련 이슈",
+              "component": "selected-detail-tabs",
+              "slot": "detail-tabs",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "fact-grid": {
+          "selector": "[data-component='selected-detail-fact-grid']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 759,
+                "left": 238,
+                "right": 584,
+                "bottom": 872,
+                "width": 346,
+                "height": 114
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.485,
+                "width": 0.935,
+                "height": 0.35
+              },
+              "text": "경로apps/web/reactwrapper / alias210 / 0최근 판단warn소스 상태combined workspace reports의존",
+              "component": "selected-detail-fact-grid",
+              "slot": "fact-grid",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(255, 255, 255, 0.07) rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "facts": {
+          "selector": "[data-component='selected-detail-fact']",
+          "expected": "present",
+          "count": 6,
+          "visibleCount": 6,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 760,
+                "left": 238,
+                "right": 584,
+                "bottom": 777,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.488,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "경로apps/web/react",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 779,
+                "left": 238,
+                "right": 584,
+                "bottom": 795,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.546,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "wrapper / alias210 / 0",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 797,
+                "left": 238,
+                "right": 584,
+                "bottom": 814,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.601,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "최근 판단warn",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 816,
+                "left": 238,
+                "right": 584,
+                "bottom": 833,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.66,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "소스 상태combined workspace reports",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 835,
+                "left": 238,
+                "right": 584,
+                "bottom": 852,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.718,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "의존성 비용0 in / 5 out",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 854,
+                "left": 238,
+                "right": 584,
+                "bottom": 871,
+                "width": 346,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.776,
+                "width": 0.935,
+                "height": 0.052
+              },
+              "text": "테스트 비율0 files · 0%",
+              "component": "selected-detail-fact",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "issue-list": {
+          "selector": "[data-component='selected-detail-issue-list']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 880,
+                "left": 238,
+                "right": 584,
+                "bottom": 920,
+                "width": 346,
+                "height": 40
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.856,
+                "width": 0.935,
+                "height": 0.123
+              },
+              "text": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+              "component": "selected-detail-issue-list",
+              "slot": "key-issues",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "issue-rows": {
+          "selector": "[data-component='selected-detail-issue-row']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 901,
+                "left": 238,
+                "right": 584,
+                "bottom": 920,
+                "width": 346,
+                "height": 19
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.92,
+                "width": 0.935,
+                "height": 0.058
+              },
+              "text": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+              "component": "selected-detail-issue-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

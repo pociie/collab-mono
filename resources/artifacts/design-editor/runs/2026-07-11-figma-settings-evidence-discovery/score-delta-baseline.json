@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "score-delta-baseline/v1",
+  "id": "score-delta-baseline-initial-preview-scaffold",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "capturedAt": "2026-07-11T15:42:18.516Z",
+  "sourceSummaryId": "score-delta-summary-initial-preview-scaffold",
+  "scorecardGeneratedAt": "2026-07-09T12:13:12.205Z",
+  "averageCurrentScore": 100,
+  "averageMaskedVisualSimilarity": 96.06,
+  "averageDiffPercent": 3.94,
+  "components": [
+    {
+      "id": "module-priority-table",
+      "currentScore": 100,
+      "maskedVisualSimilarity": 96.06,
+      "diffPercent": 3.94
+    }
+  ],
+  "notes": [
+    "Baseline was initialized from the first available score delta summary.",
+    "Use this baseline to compare post-apply score movement in later design editor runs."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-queue-snapshot.schema.json",
+  "title": "Design Queue Snapshot",
+  "type": "object",
+  "required": ["schemaVersion", "id", "runId", "sourceSmokeId", "url", "generatedAt", "snapshot", "assertions"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-queue-snapshot/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "sourceSmokeId": { "type": "string" },
+    "url": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "snapshot": {
+      "type": "object",
+      "required": ["requests", "tasks", "batches"],
+      "additionalProperties": false,
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": { "$ref": "design-edit-request.schema.json" }
+        },
+        "tasks": {
+          "type": "array",
+          "items": { "$ref": "design-edit-task.schema.json" }
+        },
+        "batches": {
+          "type": "array",
+          "items": { "$ref": "design-edit-batch.schema.json" }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "selectedTargetGroupRequestFound",
+        "selectedTargetGroupTaskFound",
+        "selectedTargetGroupBatchReferenced",
+        "persistentStorageWritten",
+        "persistedSelectedTargetGroupRequestFound"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "selectedTargetGroupRequestFound": { "type": "boolean" },
+        "selectedTargetGroupTaskFound": { "type": "boolean" },
+        "selectedTargetGroupBatchReferenced": { "type": "boolean" },
+        "persistentStorageWritten": { "type": "boolean" },
+        "persistedSelectedTargetGroupRequestFound": { "type": "boolean" },
+        "mcpQueueWrite": { "type": "boolean" },
+        "sourceApplyRemainsApprovalGated": { "type": "boolean" },
+        "queueResetForGatewayDesignPrompt": { "type": "boolean" }
+      }
+    }
+  }
+}

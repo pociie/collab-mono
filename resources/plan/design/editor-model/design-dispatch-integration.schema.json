@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-dispatch-integration.schema.json",
+  "title": "Design Dispatch Integration",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceDispatchQueuePath",
+    "sourceDispatchGeneratedAt",
+    "sourceDispatchSummary",
+    "taskCount",
+    "matchedTaskCount",
+    "unmatchedTaskIds",
+    "dispatchItemCount",
+    "recommendations",
+    "batches",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-dispatch-integration/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourceDispatchQueuePath": { "type": "string" },
+    "sourceDispatchGeneratedAt": { "type": "string" },
+    "sourceDispatchSummary": { "type": "object" },
+    "taskCount": { "type": "number" },
+    "matchedTaskCount": { "type": "number" },
+    "unmatchedTaskIds": { "type": "array", "items": { "type": "string" } },
+    "dispatchItemCount": { "type": "number" },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "taskId",
+          "targetNodeId",
+          "dispatchItemId",
+          "dispatchClassification",
+          "dispatchPriority",
+          "lane",
+          "visualContracts",
+          "editorParallelSafety",
+          "effectiveBatchKind",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "taskId": { "type": "string" },
+          "targetNodeId": { "type": "string" },
+          "dispatchItemId": { "type": "string" },
+          "dispatchClassification": { "type": "string" },
+          "dispatchPriority": { "type": "string" },
+          "lane": { "type": "string" },
+          "visualContracts": { "type": "array", "items": { "type": "string" } },
+          "editorParallelSafety": { "type": "string" },
+          "effectiveBatchKind": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "batches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "batchId",
+          "sourceBatchKind",
+          "effectiveBatchKind",
+          "taskIds",
+          "dispatchClassifications",
+          "editorRequiresSerial",
+          "parityAllowsParallel",
+          "conflictReasons"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "batchId": { "type": "string" },
+          "sourceBatchKind": { "type": "string" },
+          "effectiveBatchKind": { "type": "string" },
+          "taskIds": { "type": "array", "items": { "type": "string" } },
+          "dispatchClassifications": { "type": "array", "items": { "type": "string" } },
+          "editorRequiresSerial": { "type": "boolean" },
+          "parityAllowsParallel": { "type": "boolean" },
+          "conflictReasons": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allEditableTasksMatchDispatchItems",
+        "sharedWriteScopeOverridesParallelDispatch",
+        "visualDispatchQueueIsAdvisoryOnly",
+        "dynamicDataPreserved",
+        "noDestructiveSourceWrite"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allEditableTasksMatchDispatchItems": { "type": "boolean" },
+        "sharedWriteScopeOverridesParallelDispatch": { "type": "boolean" },
+        "visualDispatchQueueIsAdvisoryOnly": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" },
+        "noDestructiveSourceWrite": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

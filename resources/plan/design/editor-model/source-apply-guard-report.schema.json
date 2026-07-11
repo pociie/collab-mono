@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-apply-guard-report.schema.json",
+  "title": "Source Apply Guard Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "sourceApprovalId",
+    "sourcePatchPlanId",
+    "approvalStatus",
+    "status",
+    "generatedAt",
+    "expectedGuardMessage",
+    "attempts",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "source-apply-guard-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "approvalStatus": { "type": "string" },
+    "status": { "enum": ["pass", "fail"] },
+    "generatedAt": { "type": "string" },
+    "expectedGuardMessage": { "type": "string" },
+    "attempts": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "mode",
+          "command",
+          "expectedToFail",
+          "exitCode",
+          "blocked",
+          "matchedApprovalGuard",
+          "outputSnippet"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mode": { "enum": ["apply", "revert"] },
+          "command": { "type": "string" },
+          "expectedToFail": { "type": "boolean" },
+          "exitCode": { "type": ["number", "null"] },
+          "blocked": { "type": "boolean" },
+          "matchedApprovalGuard": { "type": "boolean" },
+          "outputSnippet": { "type": "string" }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

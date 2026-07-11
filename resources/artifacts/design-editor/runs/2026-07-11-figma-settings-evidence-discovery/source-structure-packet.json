@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "design-editor/source-structure-packet/v1",
+  "id": "source-structure-packet-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T12:59:01.647Z",
+  "status": "requires-coordinator-approval",
+  "sourceApplyAllowed": false,
+  "writesSource": false,
+  "proposalReviewId": "structural-proposal-review-2026-07-11-figma-settings-evidence-discovery",
+  "sourceStructureMapId": "source-structure-map-2026-07-11-figma-settings-evidence-discovery",
+  "records": [
+    {
+      "candidateId": "candidate-selected-detail-remove-action",
+      "nodeId": "selected-module-detail",
+      "targetSelector": "[data-component=\"selected-module-detail\"] [data-slot=\"proposed-action\"]",
+      "targetFile": "tools/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+      "requestedChange": "remove",
+      "proposalStatus": "blocked",
+      "sourceAnchorStatus": "found",
+      "anchorConfidence": "high",
+      "requiredDecision": "source-structure-mapping-required",
+      "recommendedNextPacket": "source-structure-approval",
+      "sourceOperations": [],
+      "reason": "Structural proposal requires coordinator mapping before source work. Anchor status: found."
+    }
+  ],
+  "summary": {
+    "recordCount": 1,
+    "highConfidenceCount": 1,
+    "mediumConfidenceCount": 0,
+    "lowConfidenceCount": 0,
+    "sourceOperationCount": 0
+  },
+  "decisionBoundary": {
+    "requiredCoordinatorAction": "map-accepted-structure-to-source-operations",
+    "allowedNextActions": [
+      "approve-source-structure-mapping",
+      "defer-source-structure-mapping",
+      "reject-source-structure-mapping"
+    ],
+    "blockedActions": [
+      "write-source",
+      "mutate-source-apply-work",
+      "auto-approve-preview-structure"
+    ]
+  },
+  "assertions": {
+    "proposalReviewReferenced": true,
+    "sourceStructureMapReferenced": true,
+    "allRecordsRequireCoordinatorDecision": true,
+    "allRecordsHaveAnchorEvidence": true,
+    "noSourceOperationsExposed": true,
+    "sourceApplyRemainsApprovalGated": true,
+    "applicationSourceUnchanged": true
+  },
+  "notes": [
+    "This smoke exports the coordinator-facing source-structure packet shape.",
+    "The packet combines structural proposal intent with source anchor evidence, but it exposes no source operations.",
+    "A future approval packet must define concrete React/source operations and a revert plan before source apply can be considered."
+  ]
+}

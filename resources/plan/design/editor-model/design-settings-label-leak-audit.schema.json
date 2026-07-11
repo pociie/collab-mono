@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-settings-label-leak-audit.schema.json",
+  "title": "Design Settings Label Leak Audit",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "status",
+    "summary",
+    "validations",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/design-settings-label-leak-audit/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["pass", "fail"] },
+    "summary": {
+      "type": "object",
+      "required": ["artifactCount", "passedCount", "failedCount", "errorCount"],
+      "additionalProperties": false,
+      "properties": {
+        "artifactCount": { "type": "number" },
+        "passedCount": { "type": "number" },
+        "failedCount": { "type": "number" },
+        "errorCount": { "type": "number" }
+      }
+    },
+    "validations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "artifact", "status", "errorCount", "errors", "checkedPaths"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "artifact": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["pass", "fail"] },
+          "errorCount": { "type": "number" },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["source", "path", "message"],
+              "additionalProperties": false,
+              "properties": {
+                "source": { "type": "string", "minLength": 1 },
+                "path": { "type": "string", "minLength": 1 },
+                "message": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "checkedPaths": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allArtifactsParsed",
+        "allRequiredReportsPassed",
+        "allInternalMetadataHidden",
+        "allRawLabelsHidden",
+        "diagnosticsHiddenByDefault",
+        "componentPropertiesRemainApprovalGated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allArtifactsParsed": { "type": "boolean" },
+        "allRequiredReportsPassed": { "type": "boolean" },
+        "allInternalMetadataHidden": { "type": "boolean" },
+        "allRawLabelsHidden": { "type": "boolean" },
+        "diagnosticsHiddenByDefault": { "type": "boolean" },
+        "componentPropertiesRemainApprovalGated": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

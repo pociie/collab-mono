@@ -1,0 +1,4045 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.923Z",
+  "componentCount": 10,
+  "subpartCount": 88,
+  "reviewSubpartCount": 1,
+  "components": [
+    {
+      "id": "shell-sidebar",
+      "label": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "priority": "low",
+      "maskedSimilarity": 93,
+      "diffPercent": 7.08,
+      "layoutDelta": 0,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 14,
+        "visibleDetailSelectorCount": 14,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "navigationStyle"
+        ],
+        "styleContractTypes": [
+          "navigationStyle"
+        ],
+        "primaryStyleContract": "navigationStyle",
+        "contracts": {
+          "layoutRatio": {
+            "targetWidth": 206,
+            "groupCount": 5,
+            "targetActiveStates": [
+              "overview",
+              "refactor-intelligence"
+            ]
+          },
+          "navigationStyle": {
+            "brandLockup": [
+              "sidebar-brand-mark",
+              "sidebar-brand-copy"
+            ],
+            "navRhythm": "group label + icon/text rows + indented children",
+            "maskedValuePolicy": "no dynamic value masking; all differences are shell design drift"
+          }
+        }
+      },
+      "subpartCount": 14,
+      "visibleSubpartCount": 14,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 9.73
+        },
+        {
+          "band": 4,
+          "yStartRatio": 0.333,
+          "yEndRatio": 0.417,
+          "diffPercent": 9.57
+        },
+        {
+          "band": 3,
+          "yStartRatio": 0.25,
+          "yEndRatio": 0.333,
+          "diffPercent": 8.4
+        }
+      ],
+      "subparts": [
+        {
+          "id": "brand",
+          "selector": "[data-component='sidebar-brand']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "에이전트 런타임 Observer",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.014,
+            "width": 0.917,
+            "height": 0.019
+          }
+        },
+        {
+          "id": "brand-mark",
+          "selector": "[data-component='sidebar-brand-mark']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.014,
+            "width": 0.092,
+            "height": 0.019
+          }
+        },
+        {
+          "id": "brand-copy",
+          "selector": "[data-component='sidebar-brand-copy']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "에이전트 런타임 Observer",
+          "relativeRect": {
+            "x": 0.16,
+            "y": 0.018,
+            "width": 0.796,
+            "height": 0.011
+          }
+        },
+        {
+          "id": "nav",
+          "selector": "[data-component='sidebar-nav']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "개요전체 상태런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace아키텍처 상태리팩터링 인텔리전스의존성 그래프순",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.05,
+            "width": 0.917,
+            "height": 0.662
+          }
+        },
+        {
+          "id": "nav-groups",
+          "selector": "[data-component='sidebar-nav-group']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "개요전체 상태",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.05,
+            "width": 0.917,
+            "height": 0.041
+          }
+        },
+        {
+          "id": "nav-group-labels",
+          "selector": "[data-component='sidebar-nav-group-label']",
+          "expected": "present",
+          "visibleCount": 4,
+          "count": 4,
+          "pass": true,
+          "sample": "런타임 품질",
+          "relativeRect": {
+            "x": 0.073,
+            "y": 0.108,
+            "width": 0.85,
+            "height": 0.009
+          }
+        },
+        {
+          "id": "nav-links",
+          "selector": "[data-component='sidebar-nav-link']",
+          "expected": "present",
+          "visibleCount": 13,
+          "count": 13,
+          "pass": true,
+          "sample": "개요전체 상태",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.05,
+            "width": 0.917,
+            "height": 0.041
+          }
+        },
+        {
+          "id": "active-nav-link",
+          "selector": "[data-component='sidebar-nav-link'][data-active='true']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "개요전체 상태",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.05,
+            "width": 0.917,
+            "height": 0.041
+          }
+        },
+        {
+          "id": "nav-icons",
+          "selector": "[data-component='sidebar-nav-icon']",
+          "expected": "present",
+          "visibleCount": 13,
+          "count": 13,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.073,
+            "y": 0.063,
+            "width": 0.083,
+            "height": 0.017
+          }
+        },
+        {
+          "id": "nav-children",
+          "selector": "[data-component='sidebar-nav-children']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+          "relativeRect": {
+            "x": 0.121,
+            "y": 0.372,
+            "width": 0.835,
+            "height": 0.117
+          }
+        },
+        {
+          "id": "nav-child-links",
+          "selector": "[data-component='sidebar-nav-child']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "의존성 그래프",
+          "relativeRect": {
+            "x": 0.16,
+            "y": 0.372,
+            "width": 0.796,
+            "height": 0.023
+          }
+        },
+        {
+          "id": "settings-note",
+          "selector": "[data-component='sidebar-settings-note']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "설정Settings",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.854,
+            "width": 0.917,
+            "height": 0.033
+          }
+        },
+        {
+          "id": "settings-icon",
+          "selector": "[data-component='sidebar-settings-icon']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.073,
+            "y": 0.863,
+            "width": 0.083,
+            "height": 0.017
+          }
+        },
+        {
+          "id": "settings-copy",
+          "selector": "[data-component='sidebar-settings-copy']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "설정Settings",
+          "relativeRect": {
+            "x": 0.199,
+            "y": 0.856,
+            "width": 0.723,
+            "height": 0.029
+          }
+        }
+      ],
+      "reviewSubparts": []
+    },
+    {
+      "id": "shell-command-bar",
+      "label": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "priority": "high",
+      "maskedSimilarity": 20,
+      "diffPercent": 80.09,
+      "layoutDelta": 0,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 11,
+        "visibleDetailSelectorCount": 11,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "commandStyle"
+        ],
+        "styleContractTypes": [
+          "commandStyle"
+        ],
+        "primaryStyleContract": "commandStyle",
+        "contracts": {
+          "layoutRatio": {
+            "targetHeight": 45,
+            "controlOrder": [
+              "project",
+              "environment",
+              "live-state",
+              "refresh",
+              "search",
+              "actions"
+            ]
+          },
+          "commandStyle": {
+            "searchDominance": "search fills remaining center area",
+            "actionRhythm": "help, notification, avatar, settings",
+            "maskedValuePolicy": "ignore project/environment/time/search placeholder text values"
+          }
+        }
+      },
+      "subpartCount": 11,
+      "visibleSubpartCount": 11,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 9,
+          "yStartRatio": 0.75,
+          "yEndRatio": 0.833,
+          "diffPercent": 85.87
+        },
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 85.75
+        },
+        {
+          "band": 6,
+          "yStartRatio": 0.5,
+          "yEndRatio": 0.583,
+          "diffPercent": 74.69
+        }
+      ],
+      "subparts": [
+        {
+          "id": "project-control",
+          "selector": "[data-component='command-project-control']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "프로젝트front/collab-mono",
+          "relativeRect": {
+            "x": 0.011,
+            "y": 0.178,
+            "width": 0.129,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "environment-control",
+          "selector": "[data-component='command-environment-control']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "환경Local Analysis",
+          "relativeRect": {
+            "x": 0.147,
+            "y": 0.178,
+            "width": 0.113,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "live-state",
+          "selector": "[data-component='command-live-state']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "Local07:43:22idle",
+          "relativeRect": {
+            "x": 0.266,
+            "y": 0.178,
+            "width": 0.105,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "refresh-control",
+          "selector": "[data-component='command-refresh-control']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "Auto refresh",
+          "relativeRect": {
+            "x": 0.378,
+            "y": 0.178,
+            "width": 0.084,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "refresh-toggle",
+          "selector": "[data-component='command-refresh-toggle']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.432,
+            "y": 0.333,
+            "width": 0.019,
+            "height": 0.311
+          }
+        },
+        {
+          "id": "search",
+          "selector": "[data-component='command-search']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "⌕/",
+          "relativeRect": {
+            "x": 0.469,
+            "y": 0.178,
+            "width": 0.4,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "action-cluster",
+          "selector": "[data-component='command-action-cluster']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!",
+          "relativeRect": {
+            "x": 0.876,
+            "y": 0.178,
+            "width": 0.114,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "help-action",
+          "selector": "[data-component='command-help-action']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "?",
+          "relativeRect": {
+            "x": 0.887,
+            "y": 0.178,
+            "width": 0.021,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "notification-action",
+          "selector": "[data-component='command-notification-action']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "!5",
+          "relativeRect": {
+            "x": 0.914,
+            "y": 0.178,
+            "width": 0.021,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "user-avatar",
+          "selector": "[data-component='command-user-avatar']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "LO",
+          "relativeRect": {
+            "x": 0.941,
+            "y": 0.178,
+            "width": 0.021,
+            "height": 0.622
+          }
+        },
+        {
+          "id": "advanced-drawer",
+          "selector": "[data-component='command-advanced-drawer']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace",
+          "relativeRect": {
+            "x": 0.968,
+            "y": 0.178,
+            "width": 0.021,
+            "height": 0.622
+          }
+        }
+      ],
+      "reviewSubparts": []
+    },
+    {
+      "id": "runtime-risk-overview",
+      "label": "Runtime Risk Overview",
+      "group": "runtime",
+      "route": "Lane B: Runtime",
+      "priority": "high",
+      "maskedSimilarity": 20,
+      "diffPercent": 79.56,
+      "layoutDelta": 0.002,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 4,
+        "visibleDetailSelectorCount": 4,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "barStyle"
+        ],
+        "styleContractTypes": [
+          "barStyle"
+        ],
+        "primaryStyleContract": "barStyle",
+        "contracts": {
+          "layoutRatio": {
+            "rowHeight": 120,
+            "cardCount": 7,
+            "targetCardHeight": 79,
+            "targetCardGap": 10
+          },
+          "barStyle": {
+            "kind": "sparkline",
+            "lineOnly": true,
+            "targetStrokeWidth": 1.4,
+            "targetViewport": {
+              "width": 116,
+              "height": 34
+            },
+            "placement": "right-or-lower-support-slot"
+          }
+        }
+      },
+      "subpartCount": 6,
+      "visibleSubpartCount": 6,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 87.3
+        },
+        {
+          "band": 2,
+          "yStartRatio": 0.167,
+          "yEndRatio": 0.25,
+          "diffPercent": 86.74
+        },
+        {
+          "band": 1,
+          "yStartRatio": 0.083,
+          "yEndRatio": 0.167,
+          "diffPercent": 85.56
+        }
+      ],
+      "subparts": [
+        {
+          "id": "card-grid",
+          "selector": ".runtime-card-grid",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리컨텍스트 준비도16%insuffici",
+          "relativeRect": {
+            "x": 0.009,
+            "y": 0.287,
+            "width": 0.983,
+            "height": 0.631
+          }
+        },
+        {
+          "id": "metric-cards",
+          "selector": "[data-component='runtime-metric-card']",
+          "expected": "present",
+          "visibleCount": 7,
+          "count": 7,
+          "pass": true,
+          "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리",
+          "relativeRect": {
+            "x": 0.009,
+            "y": 0.287,
+            "width": 0.134,
+            "height": 0.648
+          }
+        },
+        {
+          "id": "card-copy",
+          "selector": "[data-component='runtime-card-copy']",
+          "expected": "present",
+          "visibleCount": 7,
+          "count": 7,
+          "pass": true,
+          "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced",
+          "relativeRect": {
+            "x": 0.017,
+            "y": 0.361,
+            "width": 0.117,
+            "height": 0.385
+          }
+        },
+        {
+          "id": "card-support",
+          "selector": "[data-component='runtime-card-support']",
+          "expected": "present",
+          "visibleCount": 7,
+          "count": 7,
+          "pass": true,
+          "sample": "부족/위험 context 정리",
+          "relativeRect": {
+            "x": 0.017,
+            "y": 0.779,
+            "width": 0.117,
+            "height": 0.164
+          }
+        },
+        {
+          "id": "sparklines",
+          "selector": "[data-component='metric-sparkline-svg']",
+          "expected": "optional",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.158,
+            "y": 0.705,
+            "width": 0.117,
+            "height": 0.164
+          }
+        },
+        {
+          "id": "sparkline-paths",
+          "selector": "[data-component='metric-sparkline-polyline']",
+          "expected": "optional",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.191,
+            "y": 0.713,
+            "width": 0.053,
+            "height": 0.131
+          }
+        }
+      ],
+      "reviewSubparts": []
+    },
+    {
+      "id": "module-priority-table",
+      "label": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "priority": "high",
+      "maskedSimilarity": 18,
+      "diffPercent": 81.76,
+      "layoutDelta": 0.028,
+      "identityCoverage": {
+        "score": 89,
+        "detailSelectorCount": 9,
+        "visibleDetailSelectorCount": 8,
+        "missingRequiredDetails": [
+          "filter-buttons"
+        ]
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "tableStyle"
+        ],
+        "styleContractTypes": [
+          "tableStyle"
+        ],
+        "primaryStyleContract": "tableStyle",
+        "contracts": {
+          "layoutRatio": {
+            "targetHeaderHeight": 63,
+            "targetVisibleRows": 8,
+            "targetRowHeight": 27,
+            "selectedRowRequired": true
+          },
+          "tableStyle": {
+            "headerCount": 13,
+            "filterButtonCount": 4,
+            "identityColumn": "module-primary + module-secondary",
+            "maskedValuePolicy": "ignore exact module names, metrics, and recommendation text"
+          }
+        }
+      },
+      "subpartCount": 11,
+      "visibleSubpartCount": 8,
+      "reviewSubpartCount": 1,
+      "topDiffBands": [
+        {
+          "band": 4,
+          "yStartRatio": 0.333,
+          "yEndRatio": 0.417,
+          "diffPercent": 85.65
+        },
+        {
+          "band": 3,
+          "yStartRatio": 0.25,
+          "yEndRatio": 0.333,
+          "diffPercent": 84.67
+        },
+        {
+          "band": 11,
+          "yStartRatio": 0.917,
+          "yEndRatio": 1,
+          "diffPercent": 84.36
+        }
+      ],
+      "subparts": [
+        {
+          "id": "filter-row",
+          "selector": "[data-component='module-filter-row']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "20개 표시위험전체 위험높음중간낮음정렬우선순위모듈Fan-inFan-out순환Hotspot테스트 비율전환 부채내림차순초기화",
+          "relativeRect": {
+            "x": 0.016,
+            "y": 0.151,
+            "width": 0.969,
+            "height": 0.129
+          }
+        },
+        {
+          "id": "filter-buttons",
+          "selector": "[data-component='module-filter-button']",
+          "expected": "present",
+          "visibleCount": 0,
+          "count": 0,
+          "pass": false,
+          "sample": ""
+        },
+        {
+          "id": "table-viewport",
+          "selector": "[data-component='module-table-viewport']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+          "relativeRect": {
+            "x": 0.016,
+            "y": 0.303,
+            "width": 0.969,
+            "height": 0.669
+          }
+        },
+        {
+          "id": "table-grid",
+          "selector": "[data-component='module-table-grid']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+          "relativeRect": {
+            "x": 0.017,
+            "y": 0.306,
+            "width": 1.584,
+            "height": 1.326
+          }
+        },
+        {
+          "id": "table-head",
+          "selector": "[data-component='module-table-head']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업",
+          "relativeRect": {
+            "x": 0.017,
+            "y": 0.306,
+            "width": 1.584,
+            "height": 0.091
+          }
+        },
+        {
+          "id": "table-body",
+          "selector": "[data-component='module-table-body']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강2@collab/app-te",
+          "relativeRect": {
+            "x": 0.017,
+            "y": 0.397,
+            "width": 1.584,
+            "height": 1.234
+          }
+        },
+        {
+          "id": "table-rows",
+          "selector": "[data-component='module-table-row']",
+          "expected": "present",
+          "visibleCount": 12,
+          "count": 12,
+          "pass": true,
+          "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+          "relativeRect": {
+            "x": 0.017,
+            "y": 0.397,
+            "width": 1.584,
+            "height": 0.103
+          }
+        },
+        {
+          "id": "selected-row",
+          "selector": "[data-component='module-table-row'][data-selected='true']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+          "relativeRect": {
+            "x": 0.017,
+            "y": 0.397,
+            "width": 1.584,
+            "height": 0.103
+          }
+        },
+        {
+          "id": "identity-cells",
+          "selector": "[data-component='module-identity-cell']",
+          "expected": "present",
+          "visibleCount": 12,
+          "count": 12,
+          "pass": true,
+          "sample": "@collab/app-webapps/web/react",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.403,
+            "width": 0.455,
+            "height": 0.089
+          }
+        },
+        {
+          "id": "mobile-card-list",
+          "selector": "[data-component='module-mobile-card-list']",
+          "expected": "optional",
+          "visibleCount": 0,
+          "count": 0,
+          "pass": true,
+          "sample": ""
+        },
+        {
+          "id": "mobile-cards",
+          "selector": "[data-component='module-mobile-card']",
+          "expected": "optional",
+          "visibleCount": 0,
+          "count": 0,
+          "pass": true,
+          "sample": ""
+        }
+      ],
+      "reviewSubparts": [
+        {
+          "id": "filter-buttons",
+          "selector": "[data-component='module-filter-button']",
+          "expected": "present",
+          "visibleCount": 0,
+          "count": 0,
+          "pass": false,
+          "sample": ""
+        }
+      ]
+    },
+    {
+      "id": "runtime-static-correlation",
+      "label": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "priority": "high",
+      "maskedSimilarity": 17,
+      "diffPercent": 83.19,
+      "layoutDelta": 0.02,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 9,
+        "visibleDetailSelectorCount": 9,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "chartStyle"
+        ],
+        "styleContractTypes": [
+          "chartStyle"
+        ],
+        "primaryStyleContract": "chartStyle",
+        "contracts": {
+          "layoutRatio": {
+            "chartToInsightRows": "auto minmax(0, 1fr) 56px",
+            "targetChartHeight": 205,
+            "targetInsightHeight": 56
+          },
+          "chartStyle": {
+            "gridLineCount": 6,
+            "axisLabelCount": 8,
+            "pointRadiusRange": [
+              4.4,
+              6.6
+            ],
+            "selectedTooltip": "visible",
+            "insightCardCount": 2,
+            "maskedValuePolicy": "ignore exact point coordinates derived from live/local metrics"
+          }
+        }
+      },
+      "subpartCount": 10,
+      "visibleSubpartCount": 10,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 1,
+          "yStartRatio": 0.083,
+          "yEndRatio": 0.167,
+          "diffPercent": 87.27
+        },
+        {
+          "band": 6,
+          "yStartRatio": 0.5,
+          "yEndRatio": 0.583,
+          "diffPercent": 86.76
+        },
+        {
+          "band": 7,
+          "yStartRatio": 0.583,
+          "yEndRatio": 0.667,
+          "diffPercent": 85.65
+        }
+      ],
+      "subparts": [
+        {
+          "id": "chart-viewport",
+          "selector": "[data-component='runtime-static-correlation-chart']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "런타임과 정적 위험 산점도각 점은 선택 가능한 모듈입니다. 위로 갈수록 런타임 우선순위가 높고, 오른쪽으로 갈수록 정적 구조 위험이 높습니다.모",
+          "relativeRect": {
+            "x": 0.033,
+            "y": 0.094,
+            "width": 0.933,
+            "height": 0.586
+          }
+        },
+        {
+          "id": "chart-grid-layer",
+          "selector": "[data-component='correlation-chart-grid']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.142,
+            "y": 0.174,
+            "width": 0.745,
+            "height": 0.397
+          }
+        },
+        {
+          "id": "chart-axis-layer",
+          "selector": "[data-component='correlation-chart-axis-labels']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "모듈 위험 (복잡도 + 테스트 + 마이그레이션)런타임 위험심각높음중간낮음낮음중간높음심각",
+          "relativeRect": {
+            "x": 0.042,
+            "y": 0.163,
+            "width": 0.821,
+            "height": 0.474
+          }
+        },
+        {
+          "id": "chart-point-layer",
+          "selector": "[data-component='correlation-chart-points']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "@collab/app-web",
+          "relativeRect": {
+            "x": 0.227,
+            "y": 0.154,
+            "width": 0.542,
+            "height": 0.277
+          }
+        },
+        {
+          "id": "chart-points",
+          "selector": "[data-component='correlation-chart-point']",
+          "expected": "present",
+          "visibleCount": 14,
+          "count": 14,
+          "pass": true,
+          "sample": "@collab/app-web",
+          "relativeRect": {
+            "x": 0.594,
+            "y": 0.154,
+            "width": 0.176,
+            "height": 0.057
+          }
+        },
+        {
+          "id": "selected-point",
+          "selector": "[data-component='correlation-chart-point'][data-selected='true']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "@collab/app-web",
+          "relativeRect": {
+            "x": 0.594,
+            "y": 0.154,
+            "width": 0.176,
+            "height": 0.057
+          }
+        },
+        {
+          "id": "selected-label",
+          "selector": "[data-slot='selected-label']",
+          "expected": "optional",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "@collab/app-web",
+          "relativeRect": {
+            "x": 0.594,
+            "y": 0.154,
+            "width": 0.176,
+            "height": 0.026
+          }
+        },
+        {
+          "id": "chart-tooltip",
+          "selector": "[data-component='correlation-chart-tooltip']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "@collab/app-web런타임: 심각모듈: 심각신뢰도: 68%맥락: 0%",
+          "relativeRect": {
+            "x": 0.582,
+            "y": 0.197,
+            "width": 0.342,
+            "height": 0.166
+          }
+        },
+        {
+          "id": "insight-grid",
+          "selector": "[data-component='correlation-insight-grid']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.우상단 (위험 중첩)@collab/app-web은 심각 런타임 ",
+          "relativeRect": {
+            "x": 0.033,
+            "y": 0.809,
+            "width": 0.933,
+            "height": 0.16
+          }
+        },
+        {
+          "id": "insight-cards",
+          "selector": "[data-component='correlation-insight-card']",
+          "expected": "present",
+          "visibleCount": 2,
+          "count": 2,
+          "pass": true,
+          "sample": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.",
+          "relativeRect": {
+            "x": 0.033,
+            "y": 0.809,
+            "width": 0.458,
+            "height": 0.189
+          }
+        }
+      ],
+      "reviewSubparts": []
+    },
+    {
+      "id": "architecture-signals",
+      "label": "Architecture Signals",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "priority": "high",
+      "maskedSimilarity": 20,
+      "diffPercent": 80.03,
+      "layoutDelta": 0.005,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 4,
+        "visibleDetailSelectorCount": 4,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "signalStyle"
+        ],
+        "styleContractTypes": [
+          "signalStyle"
+        ],
+        "primaryStyleContract": "signalStyle",
+        "contracts": {
+          "layoutRatio": {
+            "targetSignalCount": 5,
+            "targetPanelWidth": 228,
+            "targetPanelHeight": 350
+          },
+          "signalStyle": {
+            "labelValueHelperOrder": [
+              "signal-label",
+              "signal-value",
+              "signal-helper"
+            ],
+            "maskedValuePolicy": "ignore exact local signal counts and debt label"
+          }
+        }
+      },
+      "subpartCount": 4,
+      "visibleSubpartCount": 4,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 83.27
+        },
+        {
+          "band": 10,
+          "yStartRatio": 0.833,
+          "yEndRatio": 0.917,
+          "diffPercent": 82.96
+        },
+        {
+          "band": 8,
+          "yStartRatio": 0.667,
+          "yEndRatio": 0.75,
+          "diffPercent": 81.77
+        }
+      ],
+      "subparts": [
+        {
+          "id": "signal-rows",
+          "selector": "[data-component='architecture-signal']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "순환 의존1순환 의존 1개 포함",
+          "relativeRect": {
+            "x": 0.047,
+            "y": 0.094,
+            "width": 0.906,
+            "height": 0.14
+          }
+        },
+        {
+          "id": "signal-labels",
+          "selector": "[data-slot='signal-label']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "순환 의존",
+          "relativeRect": {
+            "x": 0.089,
+            "y": 0.12,
+            "width": 0.668,
+            "height": 0.051
+          }
+        },
+        {
+          "id": "signal-values",
+          "selector": "[data-slot='signal-value']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "1",
+          "relativeRect": {
+            "x": 0.791,
+            "y": 0.12,
+            "width": 0.119,
+            "height": 0.051
+          }
+        },
+        {
+          "id": "signal-helpers",
+          "selector": "[data-slot='signal-helper']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "순환 의존 1개 포함",
+          "relativeRect": {
+            "x": 0.089,
+            "y": 0.183,
+            "width": 0.821,
+            "height": 0.029
+          }
+        }
+      ],
+      "reviewSubparts": []
+    },
+    {
+      "id": "selected-module-detail",
+      "label": "Selected Module Detail",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "priority": "high",
+      "maskedSimilarity": 19,
+      "diffPercent": 80.92,
+      "layoutDelta": 0,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 7,
+        "visibleDetailSelectorCount": 7,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "detailStyle"
+        ],
+        "styleContractTypes": [
+          "detailStyle"
+        ],
+        "primaryStyleContract": "detailStyle",
+        "contracts": {
+          "layoutRatio": {
+            "targetFactCount": 6,
+            "targetIssueRows": 3,
+            "targetPanelHeight": 326
+          },
+          "detailStyle": {
+            "slotOrder": [
+              "selected-identity",
+              "selected-secondary",
+              "selected-overflow-action",
+              "detail-tabs",
+              "fact-grid",
+              "key-issues"
+            ],
+            "maskedValuePolicy": "ignore selected module identity, fact values, and issue copy"
+          }
+        }
+      },
+      "subpartCount": 7,
+      "visibleSubpartCount": 7,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 11,
+          "yStartRatio": 0.917,
+          "yEndRatio": 1,
+          "diffPercent": 85.04
+        },
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 84.68
+        },
+        {
+          "band": 1,
+          "yStartRatio": 0.083,
+          "yEndRatio": 0.167,
+          "diffPercent": 84.35
+        }
+      ],
+      "subparts": [
+        {
+          "id": "identity-block",
+          "selector": "[data-component='selected-detail-identity']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "선택 모듈 상세@collab/app-web심각react · warn",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.034,
+            "width": 0.411,
+            "height": 0.156
+          }
+        },
+        {
+          "id": "overflow-action",
+          "selector": "[data-component='selected-detail-overflow-action']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.922,
+            "y": 0.034,
+            "width": 0.049,
+            "height": 0.067
+          }
+        },
+        {
+          "id": "tabs",
+          "selector": "[data-component='selected-detail-tabs']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "개요의존성코드 메트릭변경 이력관련 이슈",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.215,
+            "width": 0.941,
+            "height": 0.052
+          }
+        },
+        {
+          "id": "fact-grid",
+          "selector": "[data-component='selected-detail-fact-grid']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "경로apps/web/reactwrapper / alias210 / 0최근 판단warn소스 상태combined workspace reports의존",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.485,
+            "width": 0.935,
+            "height": 0.35
+          }
+        },
+        {
+          "id": "facts",
+          "selector": "[data-component='selected-detail-fact']",
+          "expected": "present",
+          "visibleCount": 6,
+          "count": 6,
+          "pass": true,
+          "sample": "경로apps/web/react",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.488,
+            "width": 0.935,
+            "height": 0.052
+          }
+        },
+        {
+          "id": "issue-list",
+          "selector": "[data-component='selected-detail-issue-list']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.856,
+            "width": 0.935,
+            "height": 0.123
+          }
+        },
+        {
+          "id": "issue-rows",
+          "selector": "[data-component='selected-detail-issue-row']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.92,
+            "width": 0.935,
+            "height": 0.058
+          }
+        }
+      ],
+      "reviewSubparts": []
+    },
+    {
+      "id": "evidence-timeline",
+      "label": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "priority": "high",
+      "maskedSimilarity": 21,
+      "diffPercent": 79.2,
+      "layoutDelta": 0.02,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 9,
+        "visibleDetailSelectorCount": 9,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "timelineStyle"
+        ],
+        "styleContractTypes": [
+          "timelineStyle"
+        ],
+        "primaryStyleContract": "timelineStyle",
+        "contracts": {
+          "layoutRatio": {
+            "targetVisibleRows": 5,
+            "targetRowRhythm": "compact timeline rows below filter toolbar",
+            "targetPanelHeight": 326
+          },
+          "timelineStyle": {
+            "rowSlotOrder": [
+              "event-source",
+              "event-title",
+              "event-time",
+              "event-summary"
+            ],
+            "toolbarControls": [
+              "all-signal-filter",
+              "runtime",
+              "static",
+              "inspection"
+            ],
+            "maskedValuePolicy": "ignore event source/title/summary/time values"
+          }
+        }
+      },
+      "subpartCount": 9,
+      "visibleSubpartCount": 9,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 10,
+          "yStartRatio": 0.833,
+          "yEndRatio": 0.917,
+          "diffPercent": 87.2
+        },
+        {
+          "band": 11,
+          "yStartRatio": 0.917,
+          "yEndRatio": 1,
+          "diffPercent": 87.08
+        },
+        {
+          "band": 1,
+          "yStartRatio": 0.083,
+          "yEndRatio": 0.167,
+          "diffPercent": 82.08
+        }
+      ],
+      "subparts": [
+        {
+          "id": "timeline-header",
+          "selector": "[data-component='evidence-timeline-header']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "근거 타임라인@collab/app-web 관련 근거전체 신호 Runtime Static Inspection",
+          "relativeRect": {
+            "x": 0.027,
+            "y": 0.034,
+            "width": 0.946,
+            "height": 0.123
+          }
+        },
+        {
+          "id": "toolbar",
+          "selector": "[data-component='evidence-toolbar']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "전체 신호 Runtime Static Inspection",
+          "relativeRect": {
+            "x": 0.424,
+            "y": 0.034,
+            "width": 0.549,
+            "height": 0.064
+          }
+        },
+        {
+          "id": "filter-button",
+          "selector": "[data-component='evidence-filter-button']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "전체 신호",
+          "relativeRect": {
+            "x": 0.424,
+            "y": 0.034,
+            "width": 0.115,
+            "height": 0.064
+          }
+        },
+        {
+          "id": "filter-toggles",
+          "selector": "[data-component='evidence-filter-toggle']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "Runtime",
+          "relativeRect": {
+            "x": 0.549,
+            "y": 0.034,
+            "width": 0.134,
+            "height": 0.064
+          }
+        },
+        {
+          "id": "evidence-list",
+          "selector": "[data-component='evidence-list']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSONT",
+          "relativeRect": {
+            "x": 0.027,
+            "y": 0.178,
+            "width": 0.946,
+            "height": 0.681
+          }
+        },
+        {
+          "id": "evidence-rows",
+          "selector": "[data-component='evidence-row']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSON",
+          "relativeRect": {
+            "x": 0.029,
+            "y": 0.181,
+            "width": 0.941,
+            "height": 0.135
+          }
+        },
+        {
+          "id": "row-markers",
+          "selector": "[data-component='evidence-row-marker']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.049,
+            "y": 0.236,
+            "width": 0.017,
+            "height": 0.021
+          }
+        },
+        {
+          "id": "row-main",
+          "selector": "[data-component='evidence-row-main']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.",
+          "relativeRect": {
+            "x": 0.307,
+            "y": 0.202,
+            "width": 0.541,
+            "height": 0.089
+          }
+        },
+        {
+          "id": "row-title-line",
+          "selector": "[data-component='evidence-row-title-line']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "열린 조율 요청오후 06:08",
+          "relativeRect": {
+            "x": 0.307,
+            "y": 0.202,
+            "width": 0.541,
+            "height": 0.046
+          }
+        }
+      ],
+      "reviewSubparts": []
+    },
+    {
+      "id": "refactor-recommendations",
+      "label": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "priority": "high",
+      "maskedSimilarity": 18,
+      "diffPercent": 81.75,
+      "layoutDelta": 0,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 8,
+        "visibleDetailSelectorCount": 8,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "recommendationStyle"
+        ],
+        "styleContractTypes": [
+          "recommendationStyle"
+        ],
+        "primaryStyleContract": "recommendationStyle",
+        "contracts": {
+          "layoutRatio": {
+            "targetVisibleCards": 3,
+            "targetPanelHeight": 326,
+            "targetCardRhythm": "three compact cards visible in the first viewport"
+          },
+          "recommendationStyle": {
+            "cardSlotOrder": [
+              "recommendation-label",
+              "recommendation-title",
+              "recommendation-action",
+              "recommendation-impact",
+              "recommendation-effort",
+              "recommendation-rationale",
+              "recommendation-evidence-count"
+            ],
+            "maskedValuePolicy": "ignore recommendation title, rationale, and evidence count values"
+          }
+        }
+      },
+      "subpartCount": 8,
+      "visibleSubpartCount": 8,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 11,
+          "yStartRatio": 0.917,
+          "yEndRatio": 1,
+          "diffPercent": 86.79
+        },
+        {
+          "band": 10,
+          "yStartRatio": 0.833,
+          "yEndRatio": 0.917,
+          "diffPercent": 84.84
+        },
+        {
+          "band": 7,
+          "yStartRatio": 0.583,
+          "yEndRatio": 0.667,
+          "diffPercent": 84.7
+        }
+      ],
+      "subparts": [
+        {
+          "id": "panel-header",
+          "selector": "[data-component='recommendation-panel-header']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "리팩터링 추천다음 행동 후보AI 제안",
+          "relativeRect": {
+            "x": 0.023,
+            "y": 0.034,
+            "width": 0.955,
+            "height": 0.071
+          }
+        },
+        {
+          "id": "recommendation-list",
+          "selector": "[data-component='recommendation-list']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+          "relativeRect": {
+            "x": 0.023,
+            "y": 0.126,
+            "width": 0.955,
+            "height": 0.687
+          }
+        },
+        {
+          "id": "recommendation-cards",
+          "selector": "[data-component='recommendation-card']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+          "relativeRect": {
+            "x": 0.023,
+            "y": 0.126,
+            "width": 0.951,
+            "height": 0.227
+          }
+        },
+        {
+          "id": "card-head",
+          "selector": "[data-component='recommendation-card-head']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록",
+          "relativeRect": {
+            "x": 0.045,
+            "y": 0.156,
+            "width": 0.906,
+            "height": 0.074
+          }
+        },
+        {
+          "id": "card-icon",
+          "selector": "[data-component='recommendation-icon']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.045,
+            "y": 0.156,
+            "width": 0.025,
+            "height": 0.037
+          }
+        },
+        {
+          "id": "title-block",
+          "selector": "[data-component='recommendation-title-block']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "선택 모듈cycle 제거 후 테스트 보강",
+          "relativeRect": {
+            "x": 0.082,
+            "y": 0.156,
+            "width": 0.738,
+            "height": 0.04
+          }
+        },
+        {
+          "id": "card-body",
+          "selector": "[data-component='recommendation-card-body']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "영향도 높음작업량 큼@collab/app-web has priority 100 with 0% test ratio.2개 근거",
+          "relativeRect": {
+            "x": 0.045,
+            "y": 0.248,
+            "width": 0.906,
+            "height": 0.071
+          }
+        },
+        {
+          "id": "impact-effort-meta",
+          "selector": "[data-component='recommendation-meta']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "영향도 높음작업량 큼",
+          "relativeRect": {
+            "x": 0.045,
+            "y": 0.248,
+            "width": 0.16,
+            "height": 0.064
+          }
+        }
+      ],
+      "reviewSubparts": []
+    },
+    {
+      "id": "system-status-strip",
+      "label": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "priority": "high",
+      "maskedSimilarity": 17,
+      "diffPercent": 83.18,
+      "layoutDelta": 0.002,
+      "identityCoverage": {
+        "score": 100,
+        "detailSelectorCount": 8,
+        "visibleDetailSelectorCount": 8,
+        "missingRequiredDetails": []
+      },
+      "visualContracts": {
+        "measured": true,
+        "contractTypes": [
+          "layoutRatio",
+          "barStyle"
+        ],
+        "styleContractTypes": [
+          "barStyle"
+        ],
+        "primaryStyleContract": "barStyle",
+        "contracts": {
+          "layoutRatio": {
+            "stripHeight": 62,
+            "itemCount": 5,
+            "targetColumns": [
+              "data-source",
+              "ingestion-rate",
+              "trace-storage",
+              "inspection-status",
+              "active-alerts"
+            ]
+          },
+          "barStyle": {
+            "kind": "progress",
+            "trackHeight": 4,
+            "radius": 999,
+            "fillUsesCurrentTone": true,
+            "labelOrder": [
+              "status-label",
+              "status-value",
+              "progress-track",
+              "status-helper"
+            ]
+          }
+        }
+      },
+      "subpartCount": 8,
+      "visibleSubpartCount": 8,
+      "reviewSubpartCount": 0,
+      "topDiffBands": [
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 87.31
+        },
+        {
+          "band": 10,
+          "yStartRatio": 0.833,
+          "yEndRatio": 0.917,
+          "diffPercent": 86.77
+        },
+        {
+          "band": 2,
+          "yStartRatio": 0.167,
+          "yEndRatio": 0.25,
+          "diffPercent": 83.59
+        }
+      ],
+      "subparts": [
+        {
+          "id": "status-items",
+          "selector": "[data-component='status-strip-item']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "데이터 소스워크스페이스 리포트2개 리포트 · 소켓 대기",
+          "relativeRect": {
+            "x": 0.001,
+            "y": 0.016,
+            "width": 0.209,
+            "height": 0.968
+          }
+        },
+        {
+          "id": "status-body",
+          "selector": "[data-component='status-strip-item'][data-slot='status-item-body']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "데이터 소스워크스페이스 리포트2개 리포트 · 소켓 대기",
+          "relativeRect": {
+            "x": 0.001,
+            "y": 0.016,
+            "width": 0.209,
+            "height": 0.968
+          }
+        },
+        {
+          "id": "trace-progress",
+          "selector": "[data-component='trace-storage-progress']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "11 traces67% 완성도",
+          "relativeRect": {
+            "x": 0.391,
+            "y": 0.333,
+            "width": 0.169,
+            "height": 0.556
+          }
+        },
+        {
+          "id": "progress-track",
+          "selector": "[data-component='trace-storage-progress-track']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.391,
+            "y": 0.603,
+            "width": 0.169,
+            "height": 0.048
+          }
+        },
+        {
+          "id": "progress-fill",
+          "selector": "[data-component='trace-storage-progress-fill']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.391,
+            "y": 0.603,
+            "width": 0.113,
+            "height": 0.048
+          }
+        },
+        {
+          "id": "alert-copy",
+          "selector": "[data-component='status-alert-copy']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "4개4 risk · review queue",
+          "relativeRect": {
+            "x": 0.752,
+            "y": 0.397,
+            "width": 0.088,
+            "height": 0.413
+          }
+        },
+        {
+          "id": "alert-chip-group",
+          "selector": "[data-component='alert-chip-group']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "0경고4주의1정보",
+          "relativeRect": {
+            "x": 0.848,
+            "y": 0.46,
+            "width": 0.141,
+            "height": 0.286
+          }
+        },
+        {
+          "id": "alert-chips",
+          "selector": "[data-component='alert-chip']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "0경고",
+          "relativeRect": {
+            "x": 0.848,
+            "y": 0.46,
+            "width": 0.04,
+            "height": 0.286
+          }
+        }
+      ],
+      "reviewSubparts": []
+    }
+  ],
+  "subparts": [
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "brand",
+        "selector": "[data-component='sidebar-brand']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "에이전트 런타임 Observer",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.014,
+          "width": 0.917,
+          "height": 0.019
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "brand-mark",
+        "selector": "[data-component='sidebar-brand-mark']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.014,
+          "width": 0.092,
+          "height": 0.019
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "brand-copy",
+        "selector": "[data-component='sidebar-brand-copy']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "에이전트 런타임 Observer",
+        "relativeRect": {
+          "x": 0.16,
+          "y": 0.018,
+          "width": 0.796,
+          "height": 0.011
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "nav",
+        "selector": "[data-component='sidebar-nav']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "개요전체 상태런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace아키텍처 상태리팩터링 인텔리전스의존성 그래프순",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.05,
+          "width": 0.917,
+          "height": 0.662
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "nav-groups",
+        "selector": "[data-component='sidebar-nav-group']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "개요전체 상태",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.05,
+          "width": 0.917,
+          "height": 0.041
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "nav-group-labels",
+        "selector": "[data-component='sidebar-nav-group-label']",
+        "expected": "present",
+        "visibleCount": 4,
+        "count": 4,
+        "pass": true,
+        "sample": "런타임 품질",
+        "relativeRect": {
+          "x": 0.073,
+          "y": 0.108,
+          "width": 0.85,
+          "height": 0.009
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "nav-links",
+        "selector": "[data-component='sidebar-nav-link']",
+        "expected": "present",
+        "visibleCount": 13,
+        "count": 13,
+        "pass": true,
+        "sample": "개요전체 상태",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.05,
+          "width": 0.917,
+          "height": 0.041
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "active-nav-link",
+        "selector": "[data-component='sidebar-nav-link'][data-active='true']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "개요전체 상태",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.05,
+          "width": 0.917,
+          "height": 0.041
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "nav-icons",
+        "selector": "[data-component='sidebar-nav-icon']",
+        "expected": "present",
+        "visibleCount": 13,
+        "count": 13,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.073,
+          "y": 0.063,
+          "width": 0.083,
+          "height": 0.017
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "nav-children",
+        "selector": "[data-component='sidebar-nav-children']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+        "relativeRect": {
+          "x": 0.121,
+          "y": 0.372,
+          "width": 0.835,
+          "height": 0.117
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "nav-child-links",
+        "selector": "[data-component='sidebar-nav-child']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "의존성 그래프",
+        "relativeRect": {
+          "x": 0.16,
+          "y": 0.372,
+          "width": 0.796,
+          "height": 0.023
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "settings-note",
+        "selector": "[data-component='sidebar-settings-note']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "설정Settings",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.854,
+          "width": 0.917,
+          "height": 0.033
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "settings-icon",
+        "selector": "[data-component='sidebar-settings-icon']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.073,
+          "y": 0.863,
+          "width": 0.083,
+          "height": 0.017
+        }
+      }
+    },
+    {
+      "componentId": "shell-sidebar",
+      "componentLabel": "Sidebar Navigation",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "navigationStyle",
+      "diffPercent": 7.08,
+      "subpart": {
+        "id": "settings-copy",
+        "selector": "[data-component='sidebar-settings-copy']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "설정Settings",
+        "relativeRect": {
+          "x": 0.199,
+          "y": 0.856,
+          "width": 0.723,
+          "height": 0.029
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "project-control",
+        "selector": "[data-component='command-project-control']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "프로젝트front/collab-mono",
+        "relativeRect": {
+          "x": 0.011,
+          "y": 0.178,
+          "width": 0.129,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "environment-control",
+        "selector": "[data-component='command-environment-control']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "환경Local Analysis",
+        "relativeRect": {
+          "x": 0.147,
+          "y": 0.178,
+          "width": 0.113,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "live-state",
+        "selector": "[data-component='command-live-state']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "Local07:43:22idle",
+        "relativeRect": {
+          "x": 0.266,
+          "y": 0.178,
+          "width": 0.105,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "refresh-control",
+        "selector": "[data-component='command-refresh-control']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "Auto refresh",
+        "relativeRect": {
+          "x": 0.378,
+          "y": 0.178,
+          "width": 0.084,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "refresh-toggle",
+        "selector": "[data-component='command-refresh-toggle']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.432,
+          "y": 0.333,
+          "width": 0.019,
+          "height": 0.311
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "search",
+        "selector": "[data-component='command-search']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "⌕/",
+        "relativeRect": {
+          "x": 0.469,
+          "y": 0.178,
+          "width": 0.4,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "action-cluster",
+        "selector": "[data-component='command-action-cluster']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!",
+        "relativeRect": {
+          "x": 0.876,
+          "y": 0.178,
+          "width": 0.114,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "help-action",
+        "selector": "[data-component='command-help-action']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "?",
+        "relativeRect": {
+          "x": 0.887,
+          "y": 0.178,
+          "width": 0.021,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "notification-action",
+        "selector": "[data-component='command-notification-action']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "!5",
+        "relativeRect": {
+          "x": 0.914,
+          "y": 0.178,
+          "width": 0.021,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "user-avatar",
+        "selector": "[data-component='command-user-avatar']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "LO",
+        "relativeRect": {
+          "x": 0.941,
+          "y": 0.178,
+          "width": 0.021,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "shell-command-bar",
+      "componentLabel": "Global Command Bar",
+      "group": "shell",
+      "route": "Lane A: Shell",
+      "primaryStyleContract": "commandStyle",
+      "diffPercent": 80.09,
+      "subpart": {
+        "id": "advanced-drawer",
+        "selector": "[data-component='command-advanced-drawer']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace",
+        "relativeRect": {
+          "x": 0.968,
+          "y": 0.178,
+          "width": 0.021,
+          "height": 0.622
+        }
+      }
+    },
+    {
+      "componentId": "runtime-risk-overview",
+      "componentLabel": "Runtime Risk Overview",
+      "group": "runtime",
+      "route": "Lane B: Runtime",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 79.56,
+      "subpart": {
+        "id": "card-grid",
+        "selector": ".runtime-card-grid",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리컨텍스트 준비도16%insuffici",
+        "relativeRect": {
+          "x": 0.009,
+          "y": 0.287,
+          "width": 0.983,
+          "height": 0.631
+        }
+      }
+    },
+    {
+      "componentId": "runtime-risk-overview",
+      "componentLabel": "Runtime Risk Overview",
+      "group": "runtime",
+      "route": "Lane B: Runtime",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 79.56,
+      "subpart": {
+        "id": "metric-cards",
+        "selector": "[data-component='runtime-metric-card']",
+        "expected": "present",
+        "visibleCount": 7,
+        "count": 7,
+        "pass": true,
+        "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리",
+        "relativeRect": {
+          "x": 0.009,
+          "y": 0.287,
+          "width": 0.134,
+          "height": 0.648
+        }
+      }
+    },
+    {
+      "componentId": "runtime-risk-overview",
+      "componentLabel": "Runtime Risk Overview",
+      "group": "runtime",
+      "route": "Lane B: Runtime",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 79.56,
+      "subpart": {
+        "id": "card-copy",
+        "selector": "[data-component='runtime-card-copy']",
+        "expected": "present",
+        "visibleCount": 7,
+        "count": 7,
+        "pass": true,
+        "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.361,
+          "width": 0.117,
+          "height": 0.385
+        }
+      }
+    },
+    {
+      "componentId": "runtime-risk-overview",
+      "componentLabel": "Runtime Risk Overview",
+      "group": "runtime",
+      "route": "Lane B: Runtime",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 79.56,
+      "subpart": {
+        "id": "card-support",
+        "selector": "[data-component='runtime-card-support']",
+        "expected": "present",
+        "visibleCount": 7,
+        "count": 7,
+        "pass": true,
+        "sample": "부족/위험 context 정리",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.779,
+          "width": 0.117,
+          "height": 0.164
+        }
+      }
+    },
+    {
+      "componentId": "runtime-risk-overview",
+      "componentLabel": "Runtime Risk Overview",
+      "group": "runtime",
+      "route": "Lane B: Runtime",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 79.56,
+      "subpart": {
+        "id": "sparklines",
+        "selector": "[data-component='metric-sparkline-svg']",
+        "expected": "optional",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.158,
+          "y": 0.705,
+          "width": 0.117,
+          "height": 0.164
+        }
+      }
+    },
+    {
+      "componentId": "runtime-risk-overview",
+      "componentLabel": "Runtime Risk Overview",
+      "group": "runtime",
+      "route": "Lane B: Runtime",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 79.56,
+      "subpart": {
+        "id": "sparkline-paths",
+        "selector": "[data-component='metric-sparkline-polyline']",
+        "expected": "optional",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.191,
+          "y": 0.713,
+          "width": 0.053,
+          "height": 0.131
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "filter-row",
+        "selector": "[data-component='module-filter-row']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "20개 표시위험전체 위험높음중간낮음정렬우선순위모듈Fan-inFan-out순환Hotspot테스트 비율전환 부채내림차순초기화",
+        "relativeRect": {
+          "x": 0.016,
+          "y": 0.151,
+          "width": 0.969,
+          "height": 0.129
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "filter-buttons",
+        "selector": "[data-component='module-filter-button']",
+        "expected": "present",
+        "visibleCount": 0,
+        "count": 0,
+        "pass": false,
+        "sample": ""
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "table-viewport",
+        "selector": "[data-component='module-table-viewport']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+        "relativeRect": {
+          "x": 0.016,
+          "y": 0.303,
+          "width": 0.969,
+          "height": 0.669
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "table-grid",
+        "selector": "[data-component='module-table-grid']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.306,
+          "width": 1.584,
+          "height": 1.326
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "table-head",
+        "selector": "[data-component='module-table-head']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.306,
+          "width": 1.584,
+          "height": 0.091
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "table-body",
+        "selector": "[data-component='module-table-body']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강2@collab/app-te",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.397,
+          "width": 1.584,
+          "height": 1.234
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "table-rows",
+        "selector": "[data-component='module-table-row']",
+        "expected": "present",
+        "visibleCount": 12,
+        "count": 12,
+        "pass": true,
+        "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.397,
+          "width": 1.584,
+          "height": 0.103
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "selected-row",
+        "selector": "[data-component='module-table-row'][data-selected='true']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.397,
+          "width": 1.584,
+          "height": 0.103
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "identity-cells",
+        "selector": "[data-component='module-identity-cell']",
+        "expected": "present",
+        "visibleCount": 12,
+        "count": 12,
+        "pass": true,
+        "sample": "@collab/app-webapps/web/react",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.403,
+          "width": 0.455,
+          "height": 0.089
+        }
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "mobile-card-list",
+        "selector": "[data-component='module-mobile-card-list']",
+        "expected": "optional",
+        "visibleCount": 0,
+        "count": 0,
+        "pass": true,
+        "sample": ""
+      }
+    },
+    {
+      "componentId": "module-priority-table",
+      "componentLabel": "Module Priority Table",
+      "group": "module-priority",
+      "route": "Lane C: Module Priority",
+      "primaryStyleContract": "tableStyle",
+      "diffPercent": 81.76,
+      "subpart": {
+        "id": "mobile-cards",
+        "selector": "[data-component='module-mobile-card']",
+        "expected": "optional",
+        "visibleCount": 0,
+        "count": 0,
+        "pass": true,
+        "sample": ""
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "chart-viewport",
+        "selector": "[data-component='runtime-static-correlation-chart']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "런타임과 정적 위험 산점도각 점은 선택 가능한 모듈입니다. 위로 갈수록 런타임 우선순위가 높고, 오른쪽으로 갈수록 정적 구조 위험이 높습니다.모",
+        "relativeRect": {
+          "x": 0.033,
+          "y": 0.094,
+          "width": 0.933,
+          "height": 0.586
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "chart-grid-layer",
+        "selector": "[data-component='correlation-chart-grid']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.142,
+          "y": 0.174,
+          "width": 0.745,
+          "height": 0.397
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "chart-axis-layer",
+        "selector": "[data-component='correlation-chart-axis-labels']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "모듈 위험 (복잡도 + 테스트 + 마이그레이션)런타임 위험심각높음중간낮음낮음중간높음심각",
+        "relativeRect": {
+          "x": 0.042,
+          "y": 0.163,
+          "width": 0.821,
+          "height": 0.474
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "chart-point-layer",
+        "selector": "[data-component='correlation-chart-points']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "@collab/app-web",
+        "relativeRect": {
+          "x": 0.227,
+          "y": 0.154,
+          "width": 0.542,
+          "height": 0.277
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "chart-points",
+        "selector": "[data-component='correlation-chart-point']",
+        "expected": "present",
+        "visibleCount": 14,
+        "count": 14,
+        "pass": true,
+        "sample": "@collab/app-web",
+        "relativeRect": {
+          "x": 0.594,
+          "y": 0.154,
+          "width": 0.176,
+          "height": 0.057
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "selected-point",
+        "selector": "[data-component='correlation-chart-point'][data-selected='true']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "@collab/app-web",
+        "relativeRect": {
+          "x": 0.594,
+          "y": 0.154,
+          "width": 0.176,
+          "height": 0.057
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "selected-label",
+        "selector": "[data-slot='selected-label']",
+        "expected": "optional",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "@collab/app-web",
+        "relativeRect": {
+          "x": 0.594,
+          "y": 0.154,
+          "width": 0.176,
+          "height": 0.026
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "chart-tooltip",
+        "selector": "[data-component='correlation-chart-tooltip']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "@collab/app-web런타임: 심각모듈: 심각신뢰도: 68%맥락: 0%",
+        "relativeRect": {
+          "x": 0.582,
+          "y": 0.197,
+          "width": 0.342,
+          "height": 0.166
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "insight-grid",
+        "selector": "[data-component='correlation-insight-grid']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.우상단 (위험 중첩)@collab/app-web은 심각 런타임 ",
+        "relativeRect": {
+          "x": 0.033,
+          "y": 0.809,
+          "width": 0.933,
+          "height": 0.16
+        }
+      }
+    },
+    {
+      "componentId": "runtime-static-correlation",
+      "componentLabel": "Runtime + Static Correlation",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "chartStyle",
+      "diffPercent": 83.19,
+      "subpart": {
+        "id": "insight-cards",
+        "selector": "[data-component='correlation-insight-card']",
+        "expected": "present",
+        "visibleCount": 2,
+        "count": 2,
+        "pass": true,
+        "sample": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.",
+        "relativeRect": {
+          "x": 0.033,
+          "y": 0.809,
+          "width": 0.458,
+          "height": 0.189
+        }
+      }
+    },
+    {
+      "componentId": "architecture-signals",
+      "componentLabel": "Architecture Signals",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "signalStyle",
+      "diffPercent": 80.03,
+      "subpart": {
+        "id": "signal-rows",
+        "selector": "[data-component='architecture-signal']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "순환 의존1순환 의존 1개 포함",
+        "relativeRect": {
+          "x": 0.047,
+          "y": 0.094,
+          "width": 0.906,
+          "height": 0.14
+        }
+      }
+    },
+    {
+      "componentId": "architecture-signals",
+      "componentLabel": "Architecture Signals",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "signalStyle",
+      "diffPercent": 80.03,
+      "subpart": {
+        "id": "signal-labels",
+        "selector": "[data-slot='signal-label']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "순환 의존",
+        "relativeRect": {
+          "x": 0.089,
+          "y": 0.12,
+          "width": 0.668,
+          "height": 0.051
+        }
+      }
+    },
+    {
+      "componentId": "architecture-signals",
+      "componentLabel": "Architecture Signals",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "signalStyle",
+      "diffPercent": 80.03,
+      "subpart": {
+        "id": "signal-values",
+        "selector": "[data-slot='signal-value']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "1",
+        "relativeRect": {
+          "x": 0.791,
+          "y": 0.12,
+          "width": 0.119,
+          "height": 0.051
+        }
+      }
+    },
+    {
+      "componentId": "architecture-signals",
+      "componentLabel": "Architecture Signals",
+      "group": "analysis",
+      "route": "Lane D: Analysis",
+      "primaryStyleContract": "signalStyle",
+      "diffPercent": 80.03,
+      "subpart": {
+        "id": "signal-helpers",
+        "selector": "[data-slot='signal-helper']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "순환 의존 1개 포함",
+        "relativeRect": {
+          "x": 0.089,
+          "y": 0.183,
+          "width": 0.821,
+          "height": 0.029
+        }
+      }
+    },
+    {
+      "componentId": "selected-module-detail",
+      "componentLabel": "Selected Module Detail",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "detailStyle",
+      "diffPercent": 80.92,
+      "subpart": {
+        "id": "identity-block",
+        "selector": "[data-component='selected-detail-identity']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "선택 모듈 상세@collab/app-web심각react · warn",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.034,
+          "width": 0.411,
+          "height": 0.156
+        }
+      }
+    },
+    {
+      "componentId": "selected-module-detail",
+      "componentLabel": "Selected Module Detail",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "detailStyle",
+      "diffPercent": 80.92,
+      "subpart": {
+        "id": "overflow-action",
+        "selector": "[data-component='selected-detail-overflow-action']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.922,
+          "y": 0.034,
+          "width": 0.049,
+          "height": 0.067
+        }
+      }
+    },
+    {
+      "componentId": "selected-module-detail",
+      "componentLabel": "Selected Module Detail",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "detailStyle",
+      "diffPercent": 80.92,
+      "subpart": {
+        "id": "tabs",
+        "selector": "[data-component='selected-detail-tabs']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "개요의존성코드 메트릭변경 이력관련 이슈",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.215,
+          "width": 0.941,
+          "height": 0.052
+        }
+      }
+    },
+    {
+      "componentId": "selected-module-detail",
+      "componentLabel": "Selected Module Detail",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "detailStyle",
+      "diffPercent": 80.92,
+      "subpart": {
+        "id": "fact-grid",
+        "selector": "[data-component='selected-detail-fact-grid']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "경로apps/web/reactwrapper / alias210 / 0최근 판단warn소스 상태combined workspace reports의존",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.485,
+          "width": 0.935,
+          "height": 0.35
+        }
+      }
+    },
+    {
+      "componentId": "selected-module-detail",
+      "componentLabel": "Selected Module Detail",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "detailStyle",
+      "diffPercent": 80.92,
+      "subpart": {
+        "id": "facts",
+        "selector": "[data-component='selected-detail-fact']",
+        "expected": "present",
+        "visibleCount": 6,
+        "count": 6,
+        "pass": true,
+        "sample": "경로apps/web/react",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.488,
+          "width": 0.935,
+          "height": 0.052
+        }
+      }
+    },
+    {
+      "componentId": "selected-module-detail",
+      "componentLabel": "Selected Module Detail",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "detailStyle",
+      "diffPercent": 80.92,
+      "subpart": {
+        "id": "issue-list",
+        "selector": "[data-component='selected-detail-issue-list']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.856,
+          "width": 0.935,
+          "height": 0.123
+        }
+      }
+    },
+    {
+      "componentId": "selected-module-detail",
+      "componentLabel": "Selected Module Detail",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "detailStyle",
+      "diffPercent": 80.92,
+      "subpart": {
+        "id": "issue-rows",
+        "selector": "[data-component='selected-detail-issue-row']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.92,
+          "width": 0.935,
+          "height": 0.058
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "timeline-header",
+        "selector": "[data-component='evidence-timeline-header']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "근거 타임라인@collab/app-web 관련 근거전체 신호 Runtime Static Inspection",
+        "relativeRect": {
+          "x": 0.027,
+          "y": 0.034,
+          "width": 0.946,
+          "height": 0.123
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "toolbar",
+        "selector": "[data-component='evidence-toolbar']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "전체 신호 Runtime Static Inspection",
+        "relativeRect": {
+          "x": 0.424,
+          "y": 0.034,
+          "width": 0.549,
+          "height": 0.064
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "filter-button",
+        "selector": "[data-component='evidence-filter-button']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "전체 신호",
+        "relativeRect": {
+          "x": 0.424,
+          "y": 0.034,
+          "width": 0.115,
+          "height": 0.064
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "filter-toggles",
+        "selector": "[data-component='evidence-filter-toggle']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "Runtime",
+        "relativeRect": {
+          "x": 0.549,
+          "y": 0.034,
+          "width": 0.134,
+          "height": 0.064
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "evidence-list",
+        "selector": "[data-component='evidence-list']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSONT",
+        "relativeRect": {
+          "x": 0.027,
+          "y": 0.178,
+          "width": 0.946,
+          "height": 0.681
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "evidence-rows",
+        "selector": "[data-component='evidence-row']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSON",
+        "relativeRect": {
+          "x": 0.029,
+          "y": 0.181,
+          "width": 0.941,
+          "height": 0.135
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "row-markers",
+        "selector": "[data-component='evidence-row-marker']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.049,
+          "y": 0.236,
+          "width": 0.017,
+          "height": 0.021
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "row-main",
+        "selector": "[data-component='evidence-row-main']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.",
+        "relativeRect": {
+          "x": 0.307,
+          "y": 0.202,
+          "width": 0.541,
+          "height": 0.089
+        }
+      }
+    },
+    {
+      "componentId": "evidence-timeline",
+      "componentLabel": "Evidence Timeline",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "timelineStyle",
+      "diffPercent": 79.2,
+      "subpart": {
+        "id": "row-title-line",
+        "selector": "[data-component='evidence-row-title-line']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "열린 조율 요청오후 06:08",
+        "relativeRect": {
+          "x": 0.307,
+          "y": 0.202,
+          "width": 0.541,
+          "height": 0.046
+        }
+      }
+    },
+    {
+      "componentId": "refactor-recommendations",
+      "componentLabel": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "recommendationStyle",
+      "diffPercent": 81.75,
+      "subpart": {
+        "id": "panel-header",
+        "selector": "[data-component='recommendation-panel-header']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "리팩터링 추천다음 행동 후보AI 제안",
+        "relativeRect": {
+          "x": 0.023,
+          "y": 0.034,
+          "width": 0.955,
+          "height": 0.071
+        }
+      }
+    },
+    {
+      "componentId": "refactor-recommendations",
+      "componentLabel": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "recommendationStyle",
+      "diffPercent": 81.75,
+      "subpart": {
+        "id": "recommendation-list",
+        "selector": "[data-component='recommendation-list']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+        "relativeRect": {
+          "x": 0.023,
+          "y": 0.126,
+          "width": 0.955,
+          "height": 0.687
+        }
+      }
+    },
+    {
+      "componentId": "refactor-recommendations",
+      "componentLabel": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "recommendationStyle",
+      "diffPercent": 81.75,
+      "subpart": {
+        "id": "recommendation-cards",
+        "selector": "[data-component='recommendation-card']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+        "relativeRect": {
+          "x": 0.023,
+          "y": 0.126,
+          "width": 0.951,
+          "height": 0.227
+        }
+      }
+    },
+    {
+      "componentId": "refactor-recommendations",
+      "componentLabel": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "recommendationStyle",
+      "diffPercent": 81.75,
+      "subpart": {
+        "id": "card-head",
+        "selector": "[data-component='recommendation-card-head']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록",
+        "relativeRect": {
+          "x": 0.045,
+          "y": 0.156,
+          "width": 0.906,
+          "height": 0.074
+        }
+      }
+    },
+    {
+      "componentId": "refactor-recommendations",
+      "componentLabel": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "recommendationStyle",
+      "diffPercent": 81.75,
+      "subpart": {
+        "id": "card-icon",
+        "selector": "[data-component='recommendation-icon']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.045,
+          "y": 0.156,
+          "width": 0.025,
+          "height": 0.037
+        }
+      }
+    },
+    {
+      "componentId": "refactor-recommendations",
+      "componentLabel": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "recommendationStyle",
+      "diffPercent": 81.75,
+      "subpart": {
+        "id": "title-block",
+        "selector": "[data-component='recommendation-title-block']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "선택 모듈cycle 제거 후 테스트 보강",
+        "relativeRect": {
+          "x": 0.082,
+          "y": 0.156,
+          "width": 0.738,
+          "height": 0.04
+        }
+      }
+    },
+    {
+      "componentId": "refactor-recommendations",
+      "componentLabel": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "recommendationStyle",
+      "diffPercent": 81.75,
+      "subpart": {
+        "id": "card-body",
+        "selector": "[data-component='recommendation-card-body']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "영향도 높음작업량 큼@collab/app-web has priority 100 with 0% test ratio.2개 근거",
+        "relativeRect": {
+          "x": 0.045,
+          "y": 0.248,
+          "width": 0.906,
+          "height": 0.071
+        }
+      }
+    },
+    {
+      "componentId": "refactor-recommendations",
+      "componentLabel": "Refactor Recommendations",
+      "group": "investigation",
+      "route": "Lane E: Investigation",
+      "primaryStyleContract": "recommendationStyle",
+      "diffPercent": 81.75,
+      "subpart": {
+        "id": "impact-effort-meta",
+        "selector": "[data-component='recommendation-meta']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "영향도 높음작업량 큼",
+        "relativeRect": {
+          "x": 0.045,
+          "y": 0.248,
+          "width": 0.16,
+          "height": 0.064
+        }
+      }
+    },
+    {
+      "componentId": "system-status-strip",
+      "componentLabel": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 83.18,
+      "subpart": {
+        "id": "status-items",
+        "selector": "[data-component='status-strip-item']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "데이터 소스워크스페이스 리포트2개 리포트 · 소켓 대기",
+        "relativeRect": {
+          "x": 0.001,
+          "y": 0.016,
+          "width": 0.209,
+          "height": 0.968
+        }
+      }
+    },
+    {
+      "componentId": "system-status-strip",
+      "componentLabel": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 83.18,
+      "subpart": {
+        "id": "status-body",
+        "selector": "[data-component='status-strip-item'][data-slot='status-item-body']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "데이터 소스워크스페이스 리포트2개 리포트 · 소켓 대기",
+        "relativeRect": {
+          "x": 0.001,
+          "y": 0.016,
+          "width": 0.209,
+          "height": 0.968
+        }
+      }
+    },
+    {
+      "componentId": "system-status-strip",
+      "componentLabel": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 83.18,
+      "subpart": {
+        "id": "trace-progress",
+        "selector": "[data-component='trace-storage-progress']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "11 traces67% 완성도",
+        "relativeRect": {
+          "x": 0.391,
+          "y": 0.333,
+          "width": 0.169,
+          "height": 0.556
+        }
+      }
+    },
+    {
+      "componentId": "system-status-strip",
+      "componentLabel": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 83.18,
+      "subpart": {
+        "id": "progress-track",
+        "selector": "[data-component='trace-storage-progress-track']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.391,
+          "y": 0.603,
+          "width": 0.169,
+          "height": 0.048
+        }
+      }
+    },
+    {
+      "componentId": "system-status-strip",
+      "componentLabel": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 83.18,
+      "subpart": {
+        "id": "progress-fill",
+        "selector": "[data-component='trace-storage-progress-fill']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.391,
+          "y": 0.603,
+          "width": 0.113,
+          "height": 0.048
+        }
+      }
+    },
+    {
+      "componentId": "system-status-strip",
+      "componentLabel": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 83.18,
+      "subpart": {
+        "id": "alert-copy",
+        "selector": "[data-component='status-alert-copy']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "4개4 risk · review queue",
+        "relativeRect": {
+          "x": 0.752,
+          "y": 0.397,
+          "width": 0.088,
+          "height": 0.413
+        }
+      }
+    },
+    {
+      "componentId": "system-status-strip",
+      "componentLabel": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 83.18,
+      "subpart": {
+        "id": "alert-chip-group",
+        "selector": "[data-component='alert-chip-group']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "0경고4주의1정보",
+        "relativeRect": {
+          "x": 0.848,
+          "y": 0.46,
+          "width": 0.141,
+          "height": 0.286
+        }
+      }
+    },
+    {
+      "componentId": "system-status-strip",
+      "componentLabel": "System Status Strip",
+      "group": "status",
+      "route": "Lane F: Status",
+      "primaryStyleContract": "barStyle",
+      "diffPercent": 83.18,
+      "subpart": {
+        "id": "alert-chips",
+        "selector": "[data-component='alert-chip']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "0경고",
+        "relativeRect": {
+          "x": 0.848,
+          "y": 0.46,
+          "width": 0.04,
+          "height": 0.286
+        }
+      }
+    }
+  ]
+}

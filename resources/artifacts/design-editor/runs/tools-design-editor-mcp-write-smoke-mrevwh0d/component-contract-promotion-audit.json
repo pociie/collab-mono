@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "component-contract-promotion-audit/v1",
+  "id": "component-contract-promotion-audit-initial-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "generatedAt": "2026-07-09T12:13:06.025Z",
+  "contractSetPath": "resources/plan/design/frontend-design-source-loop/contracts/agent-runtime-observer-option-e-component-contracts.json",
+  "contractSetId": "agent-runtime-observer-option-e-component-contracts",
+  "surfaceId": "agent-runtime-observer",
+  "componentCount": 6,
+  "editableNodeCount": 6,
+  "matchedComponentCount": 6,
+  "missingEditableNodeIds": [],
+  "missingContractIds": [],
+  "components": [
+    {
+      "id": "module-priority-table",
+      "selectorMatchesEditableNode": true,
+      "sourceFilesCovered": true,
+      "dynamicValuesPreserved": true,
+      "validationGateCount": 4,
+      "slotCount": 6,
+      "anatomyCount": 4
+    },
+    {
+      "id": "runtime-static-correlation",
+      "selectorMatchesEditableNode": true,
+      "sourceFilesCovered": true,
+      "dynamicValuesPreserved": true,
+      "validationGateCount": 4,
+      "slotCount": 4,
+      "anatomyCount": 4
+    },
+    {
+      "id": "selected-module-detail",
+      "selectorMatchesEditableNode": true,
+      "sourceFilesCovered": true,
+      "dynamicValuesPreserved": true,
+      "validationGateCount": 3,
+      "slotCount": 5,
+      "anatomyCount": 4
+    },
+    {
+      "id": "evidence-timeline",
+      "selectorMatchesEditableNode": true,
+      "sourceFilesCovered": true,
+      "dynamicValuesPreserved": true,
+      "validationGateCount": 4,
+      "slotCount": 5,
+      "anatomyCount": 4
+    },
+    {
+      "id": "runtime-risk-overview",
+      "selectorMatchesEditableNode": true,
+      "sourceFilesCovered": true,
+      "dynamicValuesPreserved": true,
+      "validationGateCount": 3,
+      "slotCount": 4,
+      "anatomyCount": 4
+    },
+    {
+      "id": "system-status-strip",
+      "selectorMatchesEditableNode": true,
+      "sourceFilesCovered": true,
+      "dynamicValuesPreserved": true,
+      "validationGateCount": 4,
+      "slotCount": 4,
+      "anatomyCount": 4
+    }
+  ],
+  "assertions": {
+    "schemaShapeValid": true,
+    "allContractsMatchEditableNodes": true,
+    "allEditableNodesHaveContracts": true,
+    "allContractsPreserveDynamicData": true,
+    "allContractsHaveValidation": true,
+    "allContractsHaveAnatomyAndSlots": true
+  },
+  "notes": [
+    "This audit proves reference material was promoted into stable source-loop contracts for the first editable pilot components.",
+    "The audit intentionally checks dynamic data preservation instead of exact mock value parity.",
+    "Editable nodes inspected: module-priority-table, runtime-static-correlation, selected-module-detail, evidence-timeline, runtime-risk-overview, system-status-strip"
+  ]
+}

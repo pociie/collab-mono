@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-candidate-plan.schema.json",
+  "title": "Source Candidate Plan",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "appId",
+    "runId",
+    "generatedAt",
+    "sourceApplyAllowed",
+    "acceptedPreviewPatchIds",
+    "writeScopes",
+    "operations",
+    "summary",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-candidate-plan/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "appId": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceApplyAllowed": { "const": false },
+    "acceptedPreviewPatchIds": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "writeScopes": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidateId",
+          "nodeId",
+          "targetSelector",
+          "operationKind",
+          "guardrailLevel",
+          "guardrailChecks",
+          "sourceRisk",
+          "status",
+          "planAction",
+          "approvalRequired",
+          "sourceApplyAllowed",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": { "type": "string", "minLength": 1 },
+          "nodeId": { "type": "string", "minLength": 1 },
+          "targetSelector": { "type": "string" },
+          "operationKind": { "type": "string", "minLength": 1 },
+          "property": { "type": "string" },
+          "value": { "type": "string" },
+          "targetFile": { "type": "string" },
+          "sourceAdapter": { "type": "string" },
+          "tokenPath": { "type": "string" },
+          "guardrailLevel": {
+            "enum": [
+              "safe-css-variable",
+              "token-reference",
+              "responsive-layout-review",
+              "structural-review",
+              "blocked"
+            ]
+          },
+          "guardrailChecks": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "sourceRisk": { "enum": ["low", "medium", "high"] },
+          "status": { "enum": ["candidate", "blocked", "approval-required"] },
+          "planAction": { "enum": ["propose-source-operation", "needs-source-mapping", "blocked"] },
+          "approvalRequired": { "type": "boolean" },
+          "sourceApplyAllowed": { "const": false },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "candidateCount",
+        "operationCount",
+        "approvalRequired",
+        "blocked",
+        "writeScopeCount",
+        "acceptedPreviewCount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "candidateCount": { "type": "number" },
+        "operationCount": { "type": "number" },
+        "approvalRequired": { "type": "number" },
+        "blocked": { "type": "number" },
+        "writeScopeCount": { "type": "number" },
+        "acceptedPreviewCount": { "type": "number" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

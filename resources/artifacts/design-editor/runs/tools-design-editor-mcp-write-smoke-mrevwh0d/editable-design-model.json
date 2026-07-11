@@ -1,0 +1,587 @@
+{
+  "schemaVersion": "editable-design-model/v1",
+  "surfaceId": "agent-runtime-observer",
+  "sourcePlan": "resources/plan/design/frontend-design-loop-editor-development-plan.md",
+  "nodes": [
+    {
+      "id": "module-priority-table",
+      "label": "Module Priority Table",
+      "group": "module-priority",
+      "selector": "[data-component='module-priority-table']",
+      "componentFiles": [
+        "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "editableProperties": [
+        {
+          "id": "module-table-density",
+          "kind": "density",
+          "target": "[data-component='module-table-grid']",
+          "previewAdapter": "class-toggle",
+          "sourceAdapter": "module-priority-table-css",
+          "validationGate": "module-priority-table-visible-columns"
+        },
+        {
+          "id": "module-table-min-width",
+          "kind": "layout",
+          "target": "[data-component='module-table-grid']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "module-priority-table-css",
+          "validationGate": "module-priority-table-horizontal-overflow"
+        },
+        {
+          "id": "module-table-cell-padding",
+          "kind": "token",
+          "target": "[data-component='module-table-grid']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "module-priority-table-css",
+          "validationGate": "module-priority-table-readable-density"
+        },
+        {
+          "id": "module-table-selected-row-tone",
+          "kind": "state",
+          "target": "[data-component='module-table-row'][data-selected='true']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "module-priority-table-css",
+          "validationGate": "module-priority-table-selected-state"
+        }
+      ],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "subparts": [
+        {
+          "id": "filters",
+          "selector": "[data-component='module-priority-filters']",
+          "role": "risk and priority filter controls"
+        },
+        {
+          "id": "table-grid",
+          "selector": "[data-component='module-table-grid']",
+          "role": "scrollable rank table grid"
+        },
+        {
+          "id": "module-row",
+          "selector": "[data-component='module-table-row']",
+          "role": "ranked module evidence row"
+        },
+        {
+          "id": "selected-row",
+          "selector": "[data-component='module-table-row'][data-selected='true']",
+          "role": "selected module row state"
+        }
+      ],
+      "slots": [
+        {
+          "id": "module-name",
+          "role": "module identity",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "module-path",
+          "role": "module path and boundary context",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "runtime-risk",
+          "role": "runtime risk status text",
+          "valuePolicy": "derived"
+        },
+        {
+          "id": "context-readiness",
+          "role": "context readiness percent",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "confidence",
+          "role": "execution confidence percent",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "static-metrics",
+          "role": "fan in, fan out, cycles, hotspot, test ratio",
+          "valuePolicy": "dynamic"
+        }
+      ]
+    },
+    {
+      "id": "runtime-static-correlation",
+      "label": "Runtime + Static Correlation",
+      "group": "analysis",
+      "selector": "[data-component='runtime-static-correlation']",
+      "componentFiles": [
+        "apps/web/agent-runtime-observer/src/components/analysis/RuntimeStaticCorrelation.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "editableProperties": [
+        {
+          "id": "correlation-chart-grid-opacity",
+          "kind": "token",
+          "target": "[data-component='correlation-chart-grid']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "runtime-static-correlation-css",
+          "validationGate": "runtime-static-correlation-chart-grid"
+        },
+        {
+          "id": "correlation-chart-point-scale",
+          "kind": "token",
+          "target": "[data-component='correlation-chart-point']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "runtime-static-correlation-css",
+          "validationGate": "runtime-static-correlation-point-treatment"
+        },
+        {
+          "id": "correlation-chart-tooltip-density",
+          "kind": "density",
+          "target": "[data-component='correlation-chart-tooltip']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "runtime-static-correlation-css",
+          "validationGate": "runtime-static-correlation-tooltip-density"
+        },
+        {
+          "id": "correlation-insight-card-density",
+          "kind": "density",
+          "target": "[data-component='correlation-insight-grid']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "runtime-static-correlation-css",
+          "validationGate": "runtime-static-correlation-insight-layout"
+        }
+      ],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/analysis/RuntimeStaticCorrelation.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "subparts": [
+        {
+          "id": "chart-frame",
+          "selector": "[data-component='correlation-chart']",
+          "role": "correlation plot frame"
+        },
+        {
+          "id": "grid",
+          "selector": "[data-component='correlation-chart-grid']",
+          "role": "chart grid and axes"
+        },
+        {
+          "id": "points",
+          "selector": "[data-component='correlation-chart-point']",
+          "role": "module risk points"
+        },
+        {
+          "id": "insights",
+          "selector": "[data-component='correlation-insight-grid']",
+          "role": "correlation explanation cards"
+        }
+      ],
+      "slots": [
+        {
+          "id": "axis-labels",
+          "role": "runtime and static risk axis labels",
+          "valuePolicy": "static-label"
+        },
+        {
+          "id": "point-position",
+          "role": "risk score plotted position",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "tooltip-module",
+          "role": "selected point module evidence",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "insight-summary",
+          "role": "risk correlation explanation",
+          "valuePolicy": "derived"
+        }
+      ]
+    },
+    {
+      "id": "selected-module-detail",
+      "label": "Selected Module Detail",
+      "group": "investigation",
+      "selector": "[data-component='selected-module-detail']",
+      "componentFiles": [
+        "apps/web/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "editableProperties": [
+        {
+          "id": "selected-detail-tab-rhythm",
+          "kind": "density",
+          "target": "[data-component='selected-detail-tabs']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "selected-module-detail-css",
+          "validationGate": "selected-module-detail-tab-readability"
+        },
+        {
+          "id": "selected-detail-fact-density",
+          "kind": "density",
+          "target": "[data-component='selected-detail-fact-grid']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "selected-module-detail-css",
+          "validationGate": "selected-module-detail-fact-hierarchy"
+        },
+        {
+          "id": "selected-detail-issue-density",
+          "kind": "density",
+          "target": "[data-component='selected-detail-issue-list']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "selected-module-detail-css",
+          "validationGate": "selected-module-detail-issue-layout"
+        }
+      ],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "subparts": [
+        {
+          "id": "header",
+          "selector": "[data-component='selected-detail-header']",
+          "role": "selected module identity and status"
+        },
+        {
+          "id": "tabs",
+          "selector": "[data-component='selected-detail-tabs']",
+          "role": "detail category navigation"
+        },
+        {
+          "id": "fact-grid",
+          "selector": "[data-component='selected-detail-fact-grid']",
+          "role": "selected module facts"
+        },
+        {
+          "id": "issue-list",
+          "selector": "[data-component='selected-detail-issue-list']",
+          "role": "evidence-backed risk issues"
+        }
+      ],
+      "slots": [
+        {
+          "id": "module-title",
+          "role": "selected module name",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "status",
+          "role": "selected module risk level",
+          "valuePolicy": "derived"
+        },
+        {
+          "id": "tabs",
+          "role": "overview, dependencies, code metrics, change history, related issues",
+          "valuePolicy": "static-label"
+        },
+        {
+          "id": "facts",
+          "role": "dependency, risk, and test facts",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "issues",
+          "role": "related risk evidence",
+          "valuePolicy": "dynamic"
+        }
+      ]
+    },
+    {
+      "id": "evidence-timeline",
+      "label": "Evidence Timeline",
+      "group": "investigation",
+      "selector": "[data-component='evidence-timeline']",
+      "componentFiles": [
+        "apps/web/agent-runtime-observer/src/components/investigation/EvidenceTimeline.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "editableProperties": [
+        {
+          "id": "evidence-timeline-row-density",
+          "kind": "density",
+          "target": "[data-component='evidence-row']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "evidence-timeline-css",
+          "validationGate": "evidence-timeline-row-density"
+        },
+        {
+          "id": "evidence-timeline-marker-size",
+          "kind": "token",
+          "target": "[data-component='evidence-row-marker']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "evidence-timeline-css",
+          "validationGate": "evidence-timeline-marker-hierarchy"
+        },
+        {
+          "id": "evidence-timeline-source-width",
+          "kind": "layout",
+          "target": "[data-slot='event-source']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "evidence-timeline-css",
+          "validationGate": "evidence-timeline-source-width"
+        },
+        {
+          "id": "evidence-timeline-summary-rhythm",
+          "kind": "density",
+          "target": "[data-slot='event-summary']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "evidence-timeline-css",
+          "validationGate": "evidence-timeline-summary-clipping"
+        }
+      ],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/investigation/EvidenceTimeline.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "subparts": [
+        {
+          "id": "filters",
+          "selector": "[data-component='timeline-filter-controls']",
+          "role": "evidence kind filters"
+        },
+        {
+          "id": "event-list",
+          "selector": "[data-component='evidence-event-list']",
+          "role": "ordered evidence event list"
+        },
+        {
+          "id": "event-row",
+          "selector": "[data-component='evidence-row']",
+          "role": "single evidence event row"
+        },
+        {
+          "id": "marker",
+          "selector": "[data-component='evidence-row-marker']",
+          "role": "event severity marker"
+        }
+      ],
+      "slots": [
+        {
+          "id": "event-kind",
+          "role": "runtime, static, test, coordination, or code source",
+          "valuePolicy": "derived"
+        },
+        {
+          "id": "event-title",
+          "role": "event title",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "event-summary",
+          "role": "evidence summary",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "event-time",
+          "role": "event timestamp",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "event-source",
+          "role": "source reference",
+          "valuePolicy": "dynamic"
+        }
+      ]
+    },
+    {
+      "id": "runtime-risk-overview",
+      "label": "Runtime Risk Overview",
+      "group": "runtime",
+      "selector": "[data-component='runtime-risk-overview']",
+      "componentFiles": [
+        "apps/web/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "editableProperties": [
+        {
+          "id": "runtime-card-density",
+          "kind": "density",
+          "target": "[data-component='runtime-metric-card']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "runtime-risk-overview-css",
+          "validationGate": "runtime-risk-overview-card-rhythm"
+        },
+        {
+          "id": "runtime-card-value-scale",
+          "kind": "token",
+          "target": "[data-slot='metric-value']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "runtime-risk-overview-css",
+          "validationGate": "runtime-risk-overview-value-hierarchy"
+        },
+        {
+          "id": "runtime-sparkline-style",
+          "kind": "token",
+          "target": "[data-component='metric-sparkline-svg']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "runtime-risk-overview-css",
+          "validationGate": "runtime-risk-overview-sparkline-weight"
+        }
+      ],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "subparts": [
+        {
+          "id": "metric-card",
+          "selector": "[data-component='runtime-metric-card']",
+          "role": "risk summary metric card"
+        },
+        {
+          "id": "metric-value",
+          "selector": "[data-slot='metric-value']",
+          "role": "primary metric value"
+        },
+        {
+          "id": "sparkline",
+          "selector": "[data-component='metric-sparkline-svg']",
+          "role": "semantic runtime trend"
+        },
+        {
+          "id": "severity-rail",
+          "selector": "[data-component='runtime-metric-card']",
+          "role": "semantic severity treatment"
+        }
+      ],
+      "slots": [
+        {
+          "id": "metric-label",
+          "role": "risk card label",
+          "valuePolicy": "static-label"
+        },
+        {
+          "id": "metric-value",
+          "role": "runtime metric value",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "metric-helper",
+          "role": "metric status helper text",
+          "valuePolicy": "derived"
+        },
+        {
+          "id": "sparkline-points",
+          "role": "trend samples",
+          "valuePolicy": "dynamic"
+        }
+      ]
+    },
+    {
+      "id": "system-status-strip",
+      "label": "System Status Strip",
+      "group": "status",
+      "selector": "[data-component='system-status-strip']",
+      "componentFiles": [
+        "apps/web/agent-runtime-observer/src/components/status/SystemStatusStrip.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "editableProperties": [
+        {
+          "id": "status-strip-density",
+          "kind": "density",
+          "target": "[data-component='system-status-strip']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "system-status-strip-css",
+          "validationGate": "system-status-strip-height"
+        },
+        {
+          "id": "status-strip-item-min-width",
+          "kind": "layout",
+          "target": "[data-component='status-strip-item']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "system-status-strip-css",
+          "validationGate": "system-status-strip-horizontal-overflow"
+        },
+        {
+          "id": "status-progress-style",
+          "kind": "token",
+          "target": "[data-component='trace-storage-progress-track']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "system-status-strip-css",
+          "validationGate": "system-status-strip-progress-style"
+        },
+        {
+          "id": "status-alert-chip-density",
+          "kind": "density",
+          "target": "[data-component='alert-chip-group']",
+          "previewAdapter": "css-variable-override",
+          "sourceAdapter": "system-status-strip-css",
+          "validationGate": "system-status-strip-alert-chip-grouping"
+        }
+      ],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/status/SystemStatusStrip.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "subparts": [
+        {
+          "id": "status-item",
+          "selector": "[data-component='status-strip-item']",
+          "role": "individual system status cell"
+        },
+        {
+          "id": "data-source",
+          "selector": "[data-component='data-source-status']",
+          "role": "data source status"
+        },
+        {
+          "id": "trace-storage",
+          "selector": "[data-component='trace-storage-progress-track']",
+          "role": "trace storage status with progress"
+        },
+        {
+          "id": "alert-summary",
+          "selector": "[data-component='alert-chip-group']",
+          "role": "active alert grouping"
+        }
+      ],
+      "slots": [
+        {
+          "id": "status-label",
+          "role": "status item label",
+          "valuePolicy": "static-label"
+        },
+        {
+          "id": "status-value",
+          "role": "live status value",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "progress-value",
+          "role": "trace storage progress",
+          "valuePolicy": "dynamic"
+        },
+        {
+          "id": "alert-count",
+          "role": "active alert counts",
+          "valuePolicy": "dynamic"
+        }
+      ]
+    }
+  ]
+}

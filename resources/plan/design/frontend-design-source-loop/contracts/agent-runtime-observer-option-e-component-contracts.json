@@ -1,0 +1,228 @@
+{
+  "schemaVersion": "component-design-contract-set/v1",
+  "id": "agent-runtime-observer-option-e-component-contracts",
+  "surfaceId": "agent-runtime-observer",
+  "sourceReferences": [
+    "resources/plan/observer/visual-design-loop/04-components/option-e-component-contracts.md",
+    "resources/plan/observer/visual-design-loop/03-option-e-component-extraction/option-e-data-contract.md",
+    "resources/plan/observer/visual-design-loop/03-option-e-component-extraction/option-e-design-token-map.md",
+    "resources/plan/design/editor-model/agent-runtime-observer-editable-map.md",
+    "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/visual-loop-migration-audit.json"
+  ],
+  "components": [
+    {
+      "id": "module-priority-table",
+      "label": "Module Priority Table",
+      "group": "module-priority",
+      "selector": "[data-component='module-priority-table']",
+      "sourceFiles": [
+        "tools/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "anatomy": [
+        { "id": "filters", "role": "risk and priority filter controls", "selector": "[data-component='module-priority-filters']", "required": true },
+        { "id": "table-grid", "role": "scrollable rank table grid", "selector": "[data-component='module-table-grid']", "required": true },
+        { "id": "module-row", "role": "ranked module evidence row", "selector": "[data-component='module-table-row']", "required": true },
+        { "id": "selected-row", "role": "selected module row state", "selector": "[data-component='module-table-row'][data-selected='true']", "required": true }
+      ],
+      "slots": [
+        { "id": "module-name", "role": "module identity", "valuePolicy": "dynamic", "readingOrder": 0 },
+        { "id": "module-path", "role": "module path and boundary context", "valuePolicy": "dynamic", "readingOrder": 1 },
+        { "id": "runtime-risk", "role": "runtime risk status text", "valuePolicy": "derived", "readingOrder": 2 },
+        { "id": "context-readiness", "role": "context readiness percent", "valuePolicy": "dynamic", "readingOrder": 3 },
+        { "id": "confidence", "role": "execution confidence percent", "valuePolicy": "dynamic", "readingOrder": 4 },
+        { "id": "static-metrics", "role": "fan in, fan out, cycles, hotspot, test ratio", "valuePolicy": "dynamic", "readingOrder": 5 }
+      ],
+      "tokens": ["table.row.height", "table.cell.paddingX", "surface.selected", "status.rowTreatment", "text.code"],
+      "layout": {
+        "region": "primary work surface",
+        "density": "compact",
+        "scrollPolicy": "internal",
+        "responsiveNotes": "Preserve readable columns with horizontal scroll rather than clipping the right edge."
+      },
+      "states": ["default", "hover", "focus", "selected", "critical", "loading", "empty"],
+      "dynamicDataPolicy": {
+        "exactValuesRequired": false,
+        "maskSlots": ["module-name", "module-path", "context-readiness", "confidence", "static-metrics"]
+      },
+      "validation": ["module-priority-table-visible-columns", "module-priority-table-horizontal-overflow", "module-priority-table-readable-density", "module-priority-table-selected-state"]
+    },
+    {
+      "id": "runtime-static-correlation",
+      "label": "Runtime + Static Correlation",
+      "group": "analysis",
+      "selector": "[data-component='runtime-static-correlation']",
+      "sourceFiles": [
+        "tools/agent-runtime-observer/src/components/analysis/RuntimeStaticCorrelation.tsx",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "anatomy": [
+        { "id": "chart-frame", "role": "correlation plot frame", "selector": "[data-component='correlation-chart']", "required": true },
+        { "id": "grid", "role": "chart grid and axes", "selector": "[data-component='correlation-chart-grid']", "required": true },
+        { "id": "points", "role": "module risk points", "selector": "[data-component='correlation-chart-point']", "required": true },
+        { "id": "insights", "role": "correlation explanation cards", "selector": "[data-component='correlation-insight-grid']", "required": true }
+      ],
+      "slots": [
+        { "id": "axis-labels", "role": "runtime and static risk axis labels", "valuePolicy": "static-label", "readingOrder": 0 },
+        { "id": "point-position", "role": "risk score plotted position", "valuePolicy": "dynamic", "readingOrder": 1 },
+        { "id": "tooltip-module", "role": "selected point module evidence", "valuePolicy": "dynamic", "readingOrder": 2 },
+        { "id": "insight-summary", "role": "risk correlation explanation", "valuePolicy": "derived", "readingOrder": 3 }
+      ],
+      "tokens": ["chart.axis", "chart.point.status", "surface.panel", "border.default"],
+      "layout": {
+        "region": "analysis column",
+        "density": "standard",
+        "scrollPolicy": "none",
+        "responsiveNotes": "Keep the chart frame legible and preserve insight cards below or beside the plot depending on width."
+      },
+      "states": ["default", "selected", "empty", "loading"],
+      "dynamicDataPolicy": {
+        "exactValuesRequired": false,
+        "maskSlots": ["point-position", "tooltip-module", "insight-summary"]
+      },
+      "validation": ["runtime-static-correlation-chart-grid", "runtime-static-correlation-point-treatment", "runtime-static-correlation-tooltip-density", "runtime-static-correlation-insight-layout"]
+    },
+    {
+      "id": "selected-module-detail",
+      "label": "Selected Module Detail",
+      "group": "investigation",
+      "selector": "[data-component='selected-module-detail']",
+      "sourceFiles": [
+        "tools/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "anatomy": [
+        { "id": "header", "role": "selected module identity and status", "selector": "[data-component='selected-detail-header']", "required": true },
+        { "id": "tabs", "role": "detail category navigation", "selector": "[data-component='selected-detail-tabs']", "required": true },
+        { "id": "fact-grid", "role": "selected module facts", "selector": "[data-component='selected-detail-fact-grid']", "required": true },
+        { "id": "issue-list", "role": "evidence-backed risk issues", "selector": "[data-component='selected-detail-issue-list']", "required": true }
+      ],
+      "slots": [
+        { "id": "module-title", "role": "selected module name", "valuePolicy": "dynamic", "readingOrder": 0 },
+        { "id": "status", "role": "selected module risk level", "valuePolicy": "derived", "readingOrder": 1 },
+        { "id": "tabs", "role": "overview, dependencies, code metrics, change history, related issues", "valuePolicy": "static-label", "readingOrder": 2 },
+        { "id": "facts", "role": "dependency, risk, and test facts", "valuePolicy": "dynamic", "readingOrder": 3 },
+        { "id": "issues", "role": "related risk evidence", "valuePolicy": "dynamic", "readingOrder": 4 }
+      ],
+      "tokens": ["surface.panel", "surface.inset", "status.danger", "text.code", "border.subtle"],
+      "layout": {
+        "region": "investigation detail",
+        "density": "standard",
+        "scrollPolicy": "internal",
+        "responsiveNotes": "Tabs stay readable and content scrolls inside the detail panel when evidence grows."
+      },
+      "states": ["default", "selected", "critical", "loading", "empty"],
+      "dynamicDataPolicy": {
+        "exactValuesRequired": false,
+        "maskSlots": ["module-title", "facts", "issues"]
+      },
+      "validation": ["selected-module-detail-tab-readability", "selected-module-detail-fact-hierarchy", "selected-module-detail-issue-layout"]
+    },
+    {
+      "id": "evidence-timeline",
+      "label": "Evidence Timeline",
+      "group": "investigation",
+      "selector": "[data-component='evidence-timeline']",
+      "sourceFiles": [
+        "tools/agent-runtime-observer/src/components/investigation/EvidenceTimeline.tsx",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "anatomy": [
+        { "id": "filters", "role": "evidence kind filters", "selector": "[data-component='timeline-filter-controls']", "required": true },
+        { "id": "event-list", "role": "ordered evidence event list", "selector": "[data-component='evidence-event-list']", "required": true },
+        { "id": "event-row", "role": "single evidence event row", "selector": "[data-component='evidence-row']", "required": true },
+        { "id": "marker", "role": "event severity marker", "selector": "[data-component='evidence-row-marker']", "required": true }
+      ],
+      "slots": [
+        { "id": "event-kind", "role": "runtime, static, test, coordination, or code source", "valuePolicy": "derived", "readingOrder": 0 },
+        { "id": "event-title", "role": "event title", "valuePolicy": "dynamic", "readingOrder": 1 },
+        { "id": "event-summary", "role": "evidence summary", "valuePolicy": "dynamic", "readingOrder": 2 },
+        { "id": "event-time", "role": "event timestamp", "valuePolicy": "dynamic", "readingOrder": 3 },
+        { "id": "event-source", "role": "source reference", "valuePolicy": "dynamic", "readingOrder": 4 }
+      ],
+      "tokens": ["timeline.row.minHeight", "timeline.time.width", "status.marker", "status.rowTreatment", "text.code"],
+      "layout": {
+        "region": "investigation evidence",
+        "density": "compact",
+        "scrollPolicy": "internal",
+        "responsiveNotes": "Preserve event reading order and clamp long summaries without hiding source references."
+      },
+      "states": ["default", "critical", "warning", "info", "selected", "focus", "empty"],
+      "dynamicDataPolicy": {
+        "exactValuesRequired": false,
+        "maskSlots": ["event-title", "event-summary", "event-time", "event-source"]
+      },
+      "validation": ["evidence-timeline-row-density", "evidence-timeline-marker-hierarchy", "evidence-timeline-source-width", "evidence-timeline-summary-clipping"]
+    },
+    {
+      "id": "runtime-risk-overview",
+      "label": "Runtime Risk Overview",
+      "group": "runtime",
+      "selector": "[data-component='runtime-risk-overview']",
+      "sourceFiles": [
+        "tools/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "anatomy": [
+        { "id": "metric-card", "role": "risk summary metric card", "selector": "[data-component='runtime-metric-card']", "required": true },
+        { "id": "metric-value", "role": "primary metric value", "selector": "[data-slot='metric-value']", "required": true },
+        { "id": "sparkline", "role": "semantic runtime trend", "selector": "[data-component='metric-sparkline-svg']", "required": true },
+        { "id": "severity-rail", "role": "semantic severity treatment", "selector": "[data-component='runtime-metric-card']", "required": true }
+      ],
+      "slots": [
+        { "id": "metric-label", "role": "risk card label", "valuePolicy": "static-label", "readingOrder": 0 },
+        { "id": "metric-value", "role": "runtime metric value", "valuePolicy": "dynamic", "readingOrder": 1 },
+        { "id": "metric-helper", "role": "metric status helper text", "valuePolicy": "derived", "readingOrder": 2 },
+        { "id": "sparkline-points", "role": "trend samples", "valuePolicy": "dynamic", "readingOrder": 3 }
+      ],
+      "tokens": ["surface.panel", "status.danger", "status.warning", "status.success", "text.metric", "sparkline.semantic"],
+      "layout": {
+        "region": "top runtime summary",
+        "density": "compact",
+        "scrollPolicy": "responsive",
+        "responsiveNotes": "Cards wrap responsively while preserving severity text and metric hierarchy."
+      },
+      "states": ["default", "critical", "degraded", "stale", "loading"],
+      "dynamicDataPolicy": {
+        "exactValuesRequired": false,
+        "maskSlots": ["metric-value", "metric-helper", "sparkline-points"]
+      },
+      "validation": ["runtime-risk-overview-card-rhythm", "runtime-risk-overview-value-hierarchy", "runtime-risk-overview-sparkline-weight"]
+    },
+    {
+      "id": "system-status-strip",
+      "label": "System Status Strip",
+      "group": "status",
+      "selector": "[data-component='system-status-strip']",
+      "sourceFiles": [
+        "tools/agent-runtime-observer/src/components/status/SystemStatusStrip.tsx",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "anatomy": [
+        { "id": "status-item", "role": "individual system status cell", "selector": "[data-component='status-strip-item']", "required": true },
+        { "id": "data-source", "role": "data source status", "selector": "[data-component='data-source-status']", "required": true },
+        { "id": "trace-storage", "role": "trace storage status with progress", "selector": "[data-component='trace-storage-progress-track']", "required": true },
+        { "id": "alert-summary", "role": "active alert grouping", "selector": "[data-component='alert-chip-group']", "required": true }
+      ],
+      "slots": [
+        { "id": "status-label", "role": "status item label", "valuePolicy": "static-label", "readingOrder": 0 },
+        { "id": "status-value", "role": "live status value", "valuePolicy": "dynamic", "readingOrder": 1 },
+        { "id": "progress-value", "role": "trace storage progress", "valuePolicy": "dynamic", "readingOrder": 2 },
+        { "id": "alert-count", "role": "active alert counts", "valuePolicy": "dynamic", "readingOrder": 3 }
+      ],
+      "tokens": ["surface.panel", "divider.vertical", "status.success", "status.warning", "status.danger"],
+      "layout": {
+        "region": "bottom system health strip",
+        "density": "compact",
+        "scrollPolicy": "responsive",
+        "responsiveNotes": "Status cells preserve horizontal scan rhythm and may wrap or scroll on narrow viewports."
+      },
+      "states": ["healthy", "degraded", "stale", "disconnected", "warning", "critical"],
+      "dynamicDataPolicy": {
+        "exactValuesRequired": false,
+        "maskSlots": ["status-value", "progress-value", "alert-count"]
+      },
+      "validation": ["system-status-strip-height", "system-status-strip-horizontal-overflow", "system-status-strip-progress-style", "system-status-strip-alert-chip-grouping"]
+    }
+  ]
+}

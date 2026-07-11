@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EvidenceTimelinePanel Implementation</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<style>
+  body {
+    width: 411px;
+    height: 310px;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .evidence-timeline-panel {
+    width: 411px;
+    height: 310px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+  }
+
+  .timeline-inner {
+    padding: 9px 10px 7px;
+  }
+
+  .timeline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .timeline-title {
+    margin: 0;
+    color: var(--oe-teal);
+    font-size: 12px;
+    font-weight: 950;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .timeline-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 21px;
+    padding: 0 6px;
+    border: 1px solid var(--oe-line);
+    border-radius: 5px;
+    background: #fff;
+    color: #4d5e73;
+    font-size: 8px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .filter.all {
+    min-width: 62px;
+  }
+
+  .check {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--oe-teal);
+    color: #fff;
+    font-size: 7px;
+    line-height: 9px;
+    text-align: center;
+  }
+
+  .event-list {
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+  }
+
+  .event-row {
+    display: grid;
+    grid-template-columns: 84px 42px 1fr;
+    height: 39px;
+    border-top: 1px solid var(--oe-line-soft);
+  }
+
+  .event-row:first-child {
+    border-top: 0;
+  }
+
+  .event-row.danger {
+    background: #fff3f3;
+  }
+
+  .event-row.warning {
+    background: #fff8ed;
+  }
+
+  .event-row.info {
+    background: #f2f8ff;
+  }
+
+  .event-kind {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 0 7px;
+    color: #263246;
+    font-size: 7px;
+    font-weight: 850;
+  }
+
+  .marker {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .event-row.danger .event-kind {
+    color: var(--oe-danger);
+  }
+
+  .event-row.warning .event-kind {
+    color: var(--oe-warning);
+  }
+
+  .event-row.info .event-kind {
+    color: var(--oe-info);
+  }
+
+  .event-kind span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .event-time {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4d5d72;
+    font-family: var(--oe-font-code);
+    font-size: 8px;
+    font-weight: 850;
+  }
+
+  .event-copy {
+    min-width: 0;
+    padding: 5px 8px 4px 0;
+  }
+
+  .event-title {
+    display: block;
+    overflow: hidden;
+    color: #1c2637;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .event-summary {
+    display: block;
+    overflow: hidden;
+    margin-top: 1px;
+    color: var(--oe-muted);
+    font-size: 7px;
+    font-weight: 750;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .event-source {
+    display: block;
+    overflow: hidden;
+    margin-top: 1px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0 3px;
+    border: 1px solid var(--oe-line);
+    border-radius: 4px;
+    background: #fff;
+    color: #53667e;
+    font-family: var(--oe-font-code);
+    font-size: 6px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .footer {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--oe-teal);
+    font-size: 9px;
+    font-weight: 850;
+  }
+</style>
+</head>
+<body>
+<section class="evidence-timeline-panel" aria-label="Evidence timeline">
+  <div class="timeline-inner">
+    <header class="timeline-header">
+      <h2 class="timeline-title">Evidence Timeline</h2>
+      <nav class="timeline-filters" aria-label="Evidence timeline filters" id="filters"></nav>
+    </header>
+    <div class="event-list" id="events"></div>
+    <footer class="footer" id="footerAction"></footer>
+  </div>
+</section>
+<script src="../../shared/option-e-fixtures.js"></script>
+<script>
+  const model = window.optionEFixtures.evidenceTimeline;
+  const filters = document.querySelector("#filters");
+  const events = document.querySelector("#events");
+  const footer = document.querySelector("#footerAction");
+
+  filters.innerHTML = model.filters.map((filter) => `
+    <button class="filter ${filter.id}" type="button">
+      ${filter.active && filter.id !== "all" ? '<span class="check">✓</span>' : ""}
+      ${filter.label}
+    </button>
+  `).join("");
+
+  events.innerHTML = model.events.map((event) => `
+    <article class="event-row ${event.tone}" data-event-id="${event.id}">
+      <div class="event-kind"><span class="marker"></span><span>${event.kind}</span></div>
+      <time class="event-time">${event.time}</time>
+      <div class="event-copy">
+        <strong class="event-title">${event.title}</strong>
+        <span class="event-summary">${event.summary}</span>
+        <code class="event-source">${event.source}</code>
+      </div>
+    </article>
+  `).join("");
+
+  footer.textContent = model.footerAction;
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/design-brief.schema.json",
+  "title": "Design Brief",
+  "type": "object",
+  "required": ["id", "surface", "intent", "references", "nonGoals", "dynamicDataPolicy"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "surface": { "type": "string" },
+    "intent": { "type": "string" },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "role"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string" },
+          "role": { "type": "string" }
+        }
+      }
+    },
+    "targetUsers": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "designPrinciples": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "nonGoals": { "type": "array", "items": { "type": "string" } },
+    "dynamicDataPolicy": {
+      "type": "object",
+      "required": ["mockValuesAreAuthoritative", "acceptedDifferences"],
+      "additionalProperties": false,
+      "properties": {
+        "mockValuesAreAuthoritative": { "type": "boolean" },
+        "acceptedDifferences": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
+

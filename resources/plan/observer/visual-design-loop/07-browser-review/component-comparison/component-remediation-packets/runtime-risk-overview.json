@@ -1,0 +1,3712 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 7,
+  "id": "runtime-risk-overview",
+  "group": "runtime",
+  "label": "Runtime Risk Overview",
+  "route": "Lane B: Runtime",
+  "owner": "Lane B: Runtime owner",
+  "priority": "high",
+  "score": 100,
+  "nextAction": "review visual drift",
+  "selector": "[data-component='runtime-risk-overview']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/runtime/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "card-count",
+    "card-density",
+    "tone-border",
+    "sparkline-placement"
+  ],
+  "failingDimensions": [
+    "visual:card-count",
+    "visual:card-density",
+    "visual:tone-border",
+    "visual:sparkline-placement"
+  ],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Runtime Risk Overview (runtime-risk-overview) for Option E visual parity.\nRoute: Lane B: Runtime. Owner: Lane B: Runtime owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/runtime/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: card-count, card-density, tone-border, sparkline-placement.\nVisual contracts: layoutRatio, barStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/runtime-risk-overview.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/runtime-risk-overview.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/runtime-risk-overview.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/runtime-risk-overview.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/runtime-risk-overview.png",
+    "targetValueMaskCount": 7,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "barStyle"
+      ],
+      "styleContractTypes": [
+        "barStyle"
+      ],
+      "primaryStyleContract": "barStyle",
+      "contracts": {
+        "layoutRatio": {
+          "rowHeight": 120,
+          "cardCount": 7,
+          "targetCardHeight": 79,
+          "targetCardGap": 10
+        },
+        "barStyle": {
+          "kind": "sparkline",
+          "lineOnly": true,
+          "targetStrokeWidth": 1.4,
+          "targetViewport": {
+            "width": 116,
+            "height": 34
+          },
+          "placement": "right-or-lower-support-slot"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "card-grid",
+        "selector": ".runtime-card-grid",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리컨텍스트 준비도16%insuffici",
+        "relativeRect": {
+          "x": 0.009,
+          "y": 0.287,
+          "width": 0.983,
+          "height": 0.631
+        }
+      },
+      {
+        "id": "metric-cards",
+        "selector": "[data-component='runtime-metric-card']",
+        "expected": "present",
+        "visibleCount": 7,
+        "count": 7,
+        "pass": true,
+        "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리",
+        "relativeRect": {
+          "x": 0.009,
+          "y": 0.287,
+          "width": 0.134,
+          "height": 0.648
+        }
+      },
+      {
+        "id": "card-copy",
+        "selector": "[data-component='runtime-card-copy']",
+        "expected": "present",
+        "visibleCount": 7,
+        "count": 7,
+        "pass": true,
+        "sample": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.361,
+          "width": 0.117,
+          "height": 0.385
+        }
+      },
+      {
+        "id": "card-support",
+        "selector": "[data-component='runtime-card-support']",
+        "expected": "present",
+        "visibleCount": 7,
+        "count": 7,
+        "pass": true,
+        "sample": "부족/위험 context 정리",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.779,
+          "width": 0.117,
+          "height": 0.164
+        }
+      },
+      {
+        "id": "sparklines",
+        "selector": "[data-component='metric-sparkline-svg']",
+        "expected": "optional",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.158,
+          "y": 0.705,
+          "width": 0.117,
+          "height": 0.164
+        }
+      },
+      {
+        "id": "sparkline-paths",
+        "selector": "[data-component='metric-sparkline-polyline']",
+        "expected": "optional",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.191,
+          "y": 0.713,
+          "width": 0.053,
+          "height": 0.131
+        }
+      }
+    ],
+    "visualDiff": {
+      "id": "runtime-risk-overview",
+      "measured": true,
+      "diffPercent": 79.56,
+      "similarityPercent": 20.44,
+      "normalizedSize": {
+        "width": 128,
+        "height": 12
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 40,
+            "g": 39,
+            "b": 43
+          },
+          "background": {
+            "r": 43,
+            "g": 40,
+            "b": 47
+          },
+          "nonBackgroundCoverage": 0.435,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 12
+          },
+          "nonBackgroundCentroid": {
+            "x": 62.2,
+            "y": 4.2
+          }
+        },
+        "target": {
+          "average": {
+            "r": 242,
+            "g": 243,
+            "b": 246
+          },
+          "background": {
+            "r": 240,
+            "g": 242,
+            "b": 244
+          },
+          "nonBackgroundCoverage": 0.234,
+          "nonBackgroundBounds": {
+            "x": 1,
+            "y": 0,
+            "width": 124,
+            "height": 11
+          },
+          "nonBackgroundCentroid": {
+            "x": 62.2,
+            "y": 2.7
+          }
+        },
+        "changedCoverage": 1,
+        "changedBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 12
+        },
+        "topDiffBands": [
+          {
+            "band": 0,
+            "yStartRatio": 0,
+            "yEndRatio": 0.083,
+            "diffPercent": 87.3
+          },
+          {
+            "band": 2,
+            "yStartRatio": 0.167,
+            "yEndRatio": 0.25,
+            "diffPercent": 86.74
+          },
+          {
+            "band": 1,
+            "yStartRatio": 0.083,
+            "yEndRatio": 0.167,
+            "diffPercent": 85.56
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 79.56,
+      "similarityPercent": 20.44,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 113,
+        "left": 227,
+        "right": 1515,
+        "bottom": 235,
+        "width": 1288,
+        "height": 122
+      },
+      "requiredSlotsPass": true,
+      "slots": {
+        "metric-label": {
+          "count": 7,
+          "visibleCount": 7,
+          "sampleText": "전체 런타임 위험",
+          "samples": [
+            {
+              "rect": {
+                "top": 157,
+                "left": 249,
+                "right": 400,
+                "bottom": 166,
+                "width": 151,
+                "height": 9
+              },
+              "visible": true,
+              "text": "전체 런타임 위험",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 431,
+                "right": 583,
+                "bottom": 166,
+                "width": 151,
+                "height": 9
+              },
+              "visible": true,
+              "text": "컨텍스트 준비도",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 614,
+                "right": 765,
+                "bottom": 166,
+                "width": 151,
+                "height": 9
+              },
+              "visible": true,
+              "text": "실행 신뢰도",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 796,
+                "right": 947,
+                "bottom": 166,
+                "width": 151,
+                "height": 9
+              },
+              "visible": true,
+              "text": "조율 차단 요소",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 978,
+                "right": 1129,
+                "bottom": 166,
+                "width": 151,
+                "height": 9
+              },
+              "visible": true,
+              "text": "워크플로 상태",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 166,
+                "width": 151,
+                "height": 9
+              },
+              "visible": true,
+              "text": "Runtime Error Rate",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "metric-value": {
+          "count": 7,
+          "visibleCount": 7,
+          "sampleText": "높음",
+          "samples": [
+            {
+              "rect": {
+                "top": 171,
+                "left": 249,
+                "right": 400,
+                "bottom": 190,
+                "width": 151,
+                "height": 19
+              },
+              "visible": true,
+              "text": "높음",
+              "style": {
+                "fontSize": "19px",
+                "fontWeight": "760",
+                "lineHeight": "19px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 171,
+                "left": 431,
+                "right": 583,
+                "bottom": 190,
+                "width": 151,
+                "height": 19
+              },
+              "visible": true,
+              "text": "16%",
+              "style": {
+                "fontSize": "19px",
+                "fontWeight": "760",
+                "lineHeight": "19px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 171,
+                "left": 614,
+                "right": 765,
+                "bottom": 190,
+                "width": 151,
+                "height": 19
+              },
+              "visible": true,
+              "text": "86%",
+              "style": {
+                "fontSize": "19px",
+                "fontWeight": "760",
+                "lineHeight": "19px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 171,
+                "left": 796,
+                "right": 947,
+                "bottom": 190,
+                "width": 151,
+                "height": 19
+              },
+              "visible": true,
+              "text": "1",
+              "style": {
+                "fontSize": "19px",
+                "fontWeight": "760",
+                "lineHeight": "19px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 171,
+                "left": 978,
+                "right": 1129,
+                "bottom": 190,
+                "width": 151,
+                "height": 19
+              },
+              "visible": true,
+              "text": "75%",
+              "style": {
+                "fontSize": "19px",
+                "fontWeight": "760",
+                "lineHeight": "19px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 171,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 190,
+                "width": 151,
+                "height": 19
+              },
+              "visible": true,
+              "text": "18.2%",
+              "style": {
+                "fontSize": "19px",
+                "fontWeight": "760",
+                "lineHeight": "19px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "metric-helper": {
+          "count": 7,
+          "visibleCount": 7,
+          "sampleText": "3 missing · 0 risky · 0 misplaced",
+          "samples": [
+            {
+              "rect": {
+                "top": 192,
+                "left": 249,
+                "right": 400,
+                "bottom": 204,
+                "width": 151,
+                "height": 12
+              },
+              "visible": true,
+              "text": "3 missing · 0 risky · 0 misplaced",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "11.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 192,
+                "left": 431,
+                "right": 583,
+                "bottom": 204,
+                "width": 151,
+                "height": 12
+              },
+              "visible": true,
+              "text": "insufficient",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "11.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 192,
+                "left": 614,
+                "right": 765,
+                "bottom": 204,
+                "width": 151,
+                "height": 12
+              },
+              "visible": true,
+              "text": "threshold 75%",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "11.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 192,
+                "left": 796,
+                "right": 947,
+                "bottom": 204,
+                "width": 151,
+                "height": 12
+              },
+              "visible": true,
+              "text": "1 requests",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "11.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 192,
+                "left": 978,
+                "right": 1129,
+                "bottom": 204,
+                "width": 151,
+                "height": 12
+              },
+              "visible": true,
+              "text": "9 harness metrics",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "11.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 192,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 204,
+                "width": 151,
+                "height": 12
+              },
+              "visible": true,
+              "text": "2 flagged events",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "11.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      },
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "rgb(22, 25, 34)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 6,
+        "visibleDetailSelectorCount": 6,
+        "missingRequiredDetails": [],
+        "details": {
+          "card-grid": {
+            "selector": ".runtime-card-grid",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 148,
+                  "left": 238,
+                  "right": 1504,
+                  "bottom": 224,
+                  "width": 1266,
+                  "height": 77
+                },
+                "relativeRect": {
+                  "x": 0.009,
+                  "y": 0.287,
+                  "width": 0.983,
+                  "height": 0.631
+                },
+                "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리컨텍스트 준비도16%insuffici",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "metric-cards": {
+            "selector": "[data-component='runtime-metric-card']",
+            "expected": "present",
+            "count": 7,
+            "visibleCount": 7,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 148,
+                  "left": 238,
+                  "right": 410,
+                  "bottom": 227,
+                  "width": 172,
+                  "height": 79
+                },
+                "relativeRect": {
+                  "x": 0.009,
+                  "y": 0.287,
+                  "width": 0.134,
+                  "height": 0.648
+                },
+                "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리",
+                "component": "runtime-metric-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                  "borderColor": "color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) rgb(235, 122, 130)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 148,
+                  "left": 420,
+                  "right": 593,
+                  "bottom": 227,
+                  "width": 172,
+                  "height": 79
+                },
+                "relativeRect": {
+                  "x": 0.15,
+                  "y": 0.287,
+                  "width": 0.134,
+                  "height": 0.648
+                },
+                "text": "컨텍스트 준비도16%insufficient",
+                "component": "runtime-metric-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                  "borderColor": "color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) rgb(235, 122, 130)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 148,
+                  "left": 603,
+                  "right": 775,
+                  "bottom": 227,
+                  "width": 172,
+                  "height": 79
+                },
+                "relativeRect": {
+                  "x": 0.292,
+                  "y": 0.287,
+                  "width": 0.134,
+                  "height": 0.648
+                },
+                "text": "실행 신뢰도86%threshold 75%",
+                "component": "runtime-metric-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "color(srgb 0.158541 0.298781 0.252631 / 0.395765)",
+                  "borderColor": "color(srgb 0.455128 0.823718 0.625 / 0.293647) color(srgb 0.455128 0.823718 0.625 / 0.293647) color(srgb 0.455128 0.823718 0.625 / 0.293647) rgb(85, 200, 138)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 148,
+                  "left": 785,
+                  "right": 957,
+                  "bottom": 227,
+                  "width": 172,
+                  "height": 79
+                },
+                "relativeRect": {
+                  "x": 0.433,
+                  "y": 0.287,
+                  "width": 0.134,
+                  "height": 0.648
+                },
+                "text": "조율 차단 요소11 requests",
+                "component": "runtime-metric-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                  "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 148,
+                  "left": 967,
+                  "right": 1139,
+                  "bottom": 227,
+                  "width": 172,
+                  "height": 79
+                },
+                "relativeRect": {
+                  "x": 0.575,
+                  "y": 0.287,
+                  "width": 0.134,
+                  "height": 0.648
+                },
+                "text": "워크플로 상태75%9 harness metrics",
+                "component": "runtime-metric-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                  "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 148,
+                  "left": 1149,
+                  "right": 1322,
+                  "bottom": 227,
+                  "width": 172,
+                  "height": 79
+                },
+                "relativeRect": {
+                  "x": 0.716,
+                  "y": 0.287,
+                  "width": 0.134,
+                  "height": 0.648
+                },
+                "text": "Runtime Error Rate18.2%2 flagged events",
+                "component": "runtime-metric-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                  "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "card-copy": {
+            "selector": "[data-component='runtime-card-copy']",
+            "expected": "present",
+            "count": 7,
+            "visibleCount": 7,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 157,
+                  "left": 249,
+                  "right": 400,
+                  "bottom": 204,
+                  "width": 151,
+                  "height": 47
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.361,
+                  "width": 0.117,
+                  "height": 0.385
+                },
+                "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced",
+                "component": "runtime-card-copy",
+                "slot": "metric-card-copy",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 157,
+                  "left": 431,
+                  "right": 583,
+                  "bottom": 204,
+                  "width": 151,
+                  "height": 47
+                },
+                "relativeRect": {
+                  "x": 0.158,
+                  "y": 0.361,
+                  "width": 0.117,
+                  "height": 0.385
+                },
+                "text": "컨텍스트 준비도16%insufficient",
+                "component": "runtime-card-copy",
+                "slot": "metric-card-copy",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 157,
+                  "left": 614,
+                  "right": 765,
+                  "bottom": 204,
+                  "width": 151,
+                  "height": 47
+                },
+                "relativeRect": {
+                  "x": 0.3,
+                  "y": 0.361,
+                  "width": 0.117,
+                  "height": 0.385
+                },
+                "text": "실행 신뢰도86%threshold 75%",
+                "component": "runtime-card-copy",
+                "slot": "metric-card-copy",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 157,
+                  "left": 796,
+                  "right": 947,
+                  "bottom": 204,
+                  "width": 151,
+                  "height": 47
+                },
+                "relativeRect": {
+                  "x": 0.442,
+                  "y": 0.361,
+                  "width": 0.117,
+                  "height": 0.385
+                },
+                "text": "조율 차단 요소11 requests",
+                "component": "runtime-card-copy",
+                "slot": "metric-card-copy",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 157,
+                  "left": 978,
+                  "right": 1129,
+                  "bottom": 204,
+                  "width": 151,
+                  "height": 47
+                },
+                "relativeRect": {
+                  "x": 0.583,
+                  "y": 0.361,
+                  "width": 0.117,
+                  "height": 0.385
+                },
+                "text": "워크플로 상태75%9 harness metrics",
+                "component": "runtime-card-copy",
+                "slot": "metric-card-copy",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 157,
+                  "left": 1160,
+                  "right": 1312,
+                  "bottom": 204,
+                  "width": 151,
+                  "height": 47
+                },
+                "relativeRect": {
+                  "x": 0.724,
+                  "y": 0.361,
+                  "width": 0.117,
+                  "height": 0.385
+                },
+                "text": "Runtime Error Rate18.2%2 flagged events",
+                "component": "runtime-card-copy",
+                "slot": "metric-card-copy",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "card-support": {
+            "selector": "[data-component='runtime-card-support']",
+            "expected": "present",
+            "count": 7,
+            "visibleCount": 7,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 208,
+                  "left": 249,
+                  "right": 400,
+                  "bottom": 228,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.779,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "부족/위험 context 정리",
+                "component": "runtime-card-support",
+                "slot": "metric-card-support",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 431,
+                  "right": 583,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.158,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "runtime-card-support",
+                "slot": "metric-card-support",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 614,
+                  "right": 765,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.3,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "runtime-card-support",
+                "slot": "metric-card-support",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 796,
+                  "right": 947,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.442,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "runtime-card-support",
+                "slot": "metric-card-support",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 978,
+                  "right": 1129,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.583,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "runtime-card-support",
+                "slot": "metric-card-support",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 1160,
+                  "right": 1312,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.724,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "runtime-card-support",
+                "slot": "metric-card-support",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "sparklines": {
+            "selector": "[data-component='metric-sparkline-svg']",
+            "expected": "optional",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 431,
+                  "right": 583,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.158,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "metric-sparkline-svg",
+                "slot": "metric-sparkline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 614,
+                  "right": 765,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.3,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "metric-sparkline-svg",
+                "slot": "metric-sparkline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 796,
+                  "right": 947,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.442,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "metric-sparkline-svg",
+                "slot": "metric-sparkline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 978,
+                  "right": 1129,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.583,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "metric-sparkline-svg",
+                "slot": "metric-sparkline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 199,
+                  "left": 1160,
+                  "right": 1312,
+                  "bottom": 219,
+                  "width": 151,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.724,
+                  "y": 0.705,
+                  "width": 0.117,
+                  "height": 0.164
+                },
+                "text": "",
+                "component": "metric-sparkline-svg",
+                "slot": "metric-sparkline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "sparkline-paths": {
+            "selector": "[data-component='metric-sparkline-polyline']",
+            "expected": "optional",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 200,
+                  "left": 473,
+                  "right": 541,
+                  "bottom": 217,
+                  "width": 68,
+                  "height": 16
+                },
+                "relativeRect": {
+                  "x": 0.191,
+                  "y": 0.713,
+                  "width": 0.053,
+                  "height": 0.131
+                },
+                "text": "",
+                "component": "metric-sparkline-polyline",
+                "slot": "metric-sparkline-polyline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 200,
+                  "left": 655,
+                  "right": 723,
+                  "bottom": 217,
+                  "width": 68,
+                  "height": 16
+                },
+                "relativeRect": {
+                  "x": 0.332,
+                  "y": 0.713,
+                  "width": 0.053,
+                  "height": 0.131
+                },
+                "text": "",
+                "component": "metric-sparkline-polyline",
+                "slot": "metric-sparkline-polyline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 200,
+                  "left": 837,
+                  "right": 906,
+                  "bottom": 217,
+                  "width": 68,
+                  "height": 16
+                },
+                "relativeRect": {
+                  "x": 0.474,
+                  "y": 0.713,
+                  "width": 0.053,
+                  "height": 0.131
+                },
+                "text": "",
+                "component": "metric-sparkline-polyline",
+                "slot": "metric-sparkline-polyline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 200,
+                  "left": 1020,
+                  "right": 1088,
+                  "bottom": 217,
+                  "width": 68,
+                  "height": 16
+                },
+                "relativeRect": {
+                  "x": 0.616,
+                  "y": 0.713,
+                  "width": 0.053,
+                  "height": 0.131
+                },
+                "text": "",
+                "component": "metric-sparkline-polyline",
+                "slot": "metric-sparkline-polyline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 200,
+                  "left": 1202,
+                  "right": 1270,
+                  "bottom": 217,
+                  "width": 68,
+                  "height": 16
+                },
+                "relativeRect": {
+                  "x": 0.757,
+                  "y": 0.713,
+                  "width": 0.053,
+                  "height": 0.131
+                },
+                "text": "",
+                "component": "metric-sparkline-polyline",
+                "slot": "metric-sparkline-polyline",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(231, 180, 84)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 10.557,
+        "targetAspect": 10.767,
+        "aspectDelta": 0.209,
+        "currentViewportShare": {
+          "width": 0.839,
+          "height": 0.119
+        },
+        "targetViewportShare": {
+          "width": 0.841,
+          "height": 0.117
+        },
+        "viewportShareDelta": {
+          "width": 0.002,
+          "height": 0.002,
+          "max": 0.002
+        },
+        "scoringDelta": 0.002,
+        "targetCrop": {
+          "x": 226,
+          "y": 111,
+          "width": 1292,
+          "height": 120
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "rowHeight": 120,
+          "cardCount": 7,
+          "targetCardHeight": 79,
+          "targetCardGap": 10
+        },
+        "barStyle": {
+          "kind": "sparkline",
+          "lineOnly": true,
+          "targetStrokeWidth": 1.4,
+          "targetViewport": {
+            "width": 116,
+            "height": 34
+          },
+          "placement": "right-or-lower-support-slot"
+        }
+      }
+    },
+    "preflight": {
+      "id": "runtime-risk-overview",
+      "label": "Runtime Risk Overview",
+      "group": "runtime",
+      "score": 20,
+      "diffPercent": 79.56,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 226,
+          "y": 111,
+          "width": 1292,
+          "height": 120
+        },
+        "currentRect": {
+          "top": 113,
+          "left": 227,
+          "right": 1515,
+          "bottom": 235,
+          "width": 1288,
+          "height": 122
+        },
+        "widthDeltaPercent": 0.3,
+        "heightDeltaPercent": 1.7
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 64232,
+        "cropArea": 155040,
+        "ratio": 0.4143,
+        "percent": 41.4
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 2,
+        "targetMaskCount": 7,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "metric-value",
+            "count": 7,
+            "visibleCount": 7,
+            "present": true
+          },
+          {
+            "slot": "metric-helper",
+            "count": 7,
+            "visibleCount": 7,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 3,
+          "dynamicSlotCount": 2,
+          "visibleRequiredSlotCount": 3
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 2,
+          "averageChildHeight": 47,
+          "minChildHeight": 17,
+          "maxChildHeight": 77,
+          "interactiveCount": 0
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 1286,
+          "clientHeight": 120,
+          "scrollWidth": 1286,
+          "scrollHeight": 120,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 0,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 2,
+          "maskCoveragePercent": 41.4,
+          "targetMaskCount": 7
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 40,
+              "g": 39,
+              "b": 43
+            },
+            "background": {
+              "r": 43,
+              "g": 40,
+              "b": 47
+            },
+            "nonBackgroundCoverage": 0.435,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 12
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.2,
+              "y": 4.2
+            }
+          },
+          "target": {
+            "average": {
+              "r": 242,
+              "g": 243,
+              "b": 246
+            },
+            "background": {
+              "r": 240,
+              "g": 242,
+              "b": 244
+            },
+            "nonBackgroundCoverage": 0.234,
+            "nonBackgroundBounds": {
+              "x": 1,
+              "y": 0,
+              "width": 124,
+              "height": 11
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.2,
+              "y": 2.7
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 12
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 87.3
+            },
+            {
+              "band": 2,
+              "yStartRatio": 0.167,
+              "yEndRatio": 0.25,
+              "diffPercent": 86.74
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 85.56
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 79.56,
+        "currentDiffPercent": 79.56,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 20,
+      "measured": true,
+      "diffPercent": 79.56,
+      "similarityPercent": 20.44,
+      "targetValueMaskCount": 7
+    },
+    "layoutRatioContract": {
+      "score": 100,
+      "measured": true,
+      "delta": 0.002,
+      "aspectDelta": 0.209,
+      "viewportShareDelta": {
+        "width": 0.002,
+        "height": 0.002,
+        "max": 0.002
+      },
+      "currentViewportShare": {
+        "width": 0.839,
+        "height": 0.119
+      },
+      "targetViewportShare": {
+        "width": 0.841,
+        "height": 0.117
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 100,
+      "detailSelectorCount": 4,
+      "visibleDetailSelectorCount": 4,
+      "missingRequiredDetails": []
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "barStyle"
+      ],
+      "styleContractTypes": [
+        "barStyle"
+      ],
+      "primaryStyleContract": "barStyle",
+      "contracts": {
+        "layoutRatio": {
+          "rowHeight": 120,
+          "cardCount": 7,
+          "targetCardHeight": 79,
+          "targetCardGap": 10
+        },
+        "barStyle": {
+          "kind": "sparkline",
+          "lineOnly": true,
+          "targetStrokeWidth": 1.4,
+          "targetViewport": {
+            "width": 116,
+            "height": 34
+          },
+          "placement": "right-or-lower-support-slot"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": false,
+      "details": {
+        "card-grid": {
+          "selector": ".runtime-card-grid",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 148,
+                "left": 238,
+                "right": 1504,
+                "bottom": 224,
+                "width": 1266,
+                "height": 77
+              },
+              "relativeRect": {
+                "x": 0.009,
+                "y": 0.287,
+                "width": 0.983,
+                "height": 0.631
+              },
+              "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리컨텍스트 준비도16%insuffici",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "metric-cards": {
+          "selector": "[data-component='runtime-metric-card']",
+          "expected": "present",
+          "count": 7,
+          "visibleCount": 7,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 148,
+                "left": 238,
+                "right": 410,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.009,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) rgb(235, 122, 130)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 420,
+                "right": 593,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.15,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "컨텍스트 준비도16%insufficient",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) rgb(235, 122, 130)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 603,
+                "right": 775,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.292,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "실행 신뢰도86%threshold 75%",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "color(srgb 0.158541 0.298781 0.252631 / 0.395765)",
+                "borderColor": "color(srgb 0.455128 0.823718 0.625 / 0.293647) color(srgb 0.455128 0.823718 0.625 / 0.293647) color(srgb 0.455128 0.823718 0.625 / 0.293647) rgb(85, 200, 138)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 785,
+                "right": 957,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.433,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "조율 차단 요소11 requests",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 967,
+                "right": 1139,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.575,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "워크플로 상태75%9 harness metrics",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 1149,
+                "right": 1322,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.716,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "Runtime Error Rate18.2%2 flagged events",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "card-copy": {
+          "selector": "[data-component='runtime-card-copy']",
+          "expected": "present",
+          "count": 7,
+          "visibleCount": 7,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 157,
+                "left": 249,
+                "right": 400,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 431,
+                "right": 583,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.158,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "컨텍스트 준비도16%insufficient",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 614,
+                "right": 765,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.3,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "실행 신뢰도86%threshold 75%",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 796,
+                "right": 947,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.442,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "조율 차단 요소11 requests",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 978,
+                "right": 1129,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.583,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "워크플로 상태75%9 harness metrics",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.724,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "Runtime Error Rate18.2%2 flagged events",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "card-support": {
+          "selector": "[data-component='runtime-card-support']",
+          "expected": "present",
+          "count": 7,
+          "visibleCount": 7,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 208,
+                "left": 249,
+                "right": 400,
+                "bottom": 228,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.779,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "부족/위험 context 정리",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 431,
+                "right": 583,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.158,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 614,
+                "right": 765,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.3,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 796,
+                "right": 947,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.442,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 978,
+                "right": 1129,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.583,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.724,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "sparklines": {
+          "selector": "[data-component='metric-sparkline-svg']",
+          "expected": "optional",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 199,
+                "left": 431,
+                "right": 583,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.158,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 614,
+                "right": 765,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.3,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 796,
+                "right": 947,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.442,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 978,
+                "right": 1129,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.583,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.724,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "sparkline-paths": {
+          "selector": "[data-component='metric-sparkline-polyline']",
+          "expected": "optional",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 200,
+                "left": 473,
+                "right": 541,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.191,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 200,
+                "left": 655,
+                "right": 723,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.332,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 200,
+                "left": 837,
+                "right": 906,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.474,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 200,
+                "left": 1020,
+                "right": 1088,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.616,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 200,
+                "left": 1202,
+                "right": 1270,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.757,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": true,
+      "contract": {
+        "kind": "sparkline",
+        "lineOnly": true,
+        "targetStrokeWidth": 1.4,
+        "targetViewport": {
+          "width": 116,
+          "height": 34
+        },
+        "placement": "right-or-lower-support-slot"
+      },
+      "details": {
+        "card-grid": {
+          "selector": ".runtime-card-grid",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 148,
+                "left": 238,
+                "right": 1504,
+                "bottom": 224,
+                "width": 1266,
+                "height": 77
+              },
+              "relativeRect": {
+                "x": 0.009,
+                "y": 0.287,
+                "width": 0.983,
+                "height": 0.631
+              },
+              "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리컨텍스트 준비도16%insuffici",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "metric-cards": {
+          "selector": "[data-component='runtime-metric-card']",
+          "expected": "present",
+          "count": 7,
+          "visibleCount": 7,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 148,
+                "left": 238,
+                "right": 410,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.009,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced부족/위험 context 정리",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) rgb(235, 122, 130)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 420,
+                "right": 593,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.15,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "컨텍스트 준비도16%insufficient",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) color(srgb 0.935898 0.573718 0.599359 / 0.293647) rgb(235, 122, 130)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 603,
+                "right": 775,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.292,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "실행 신뢰도86%threshold 75%",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "color(srgb 0.158541 0.298781 0.252631 / 0.395765)",
+                "borderColor": "color(srgb 0.455128 0.823718 0.625 / 0.293647) color(srgb 0.455128 0.823718 0.625 / 0.293647) color(srgb 0.455128 0.823718 0.625 / 0.293647) rgb(85, 200, 138)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 785,
+                "right": 957,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.433,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "조율 차단 요소11 requests",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 967,
+                "right": 1139,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.575,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "워크플로 상태75%9 harness metrics",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 148,
+                "left": 1149,
+                "right": 1322,
+                "bottom": 227,
+                "width": 172,
+                "height": 79
+              },
+              "relativeRect": {
+                "x": 0.716,
+                "y": 0.287,
+                "width": 0.134,
+                "height": 0.648
+              },
+              "text": "Runtime Error Rate18.2%2 flagged events",
+              "component": "runtime-metric-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "color(srgb 0.326017 0.275839 0.190688 / 0.395765)",
+                "borderColor": "color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) color(srgb 0.923077 0.759615 0.451923 / 0.293647) rgb(231, 180, 84)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "card-copy": {
+          "selector": "[data-component='runtime-card-copy']",
+          "expected": "present",
+          "count": 7,
+          "visibleCount": 7,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 157,
+                "left": 249,
+                "right": 400,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "전체 런타임 위험높음3 missing · 0 risky · 0 misplaced",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 431,
+                "right": 583,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.158,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "컨텍스트 준비도16%insufficient",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 614,
+                "right": 765,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.3,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "실행 신뢰도86%threshold 75%",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 796,
+                "right": 947,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.442,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "조율 차단 요소11 requests",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 978,
+                "right": 1129,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.583,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "워크플로 상태75%9 harness metrics",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 157,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 204,
+                "width": 151,
+                "height": 47
+              },
+              "relativeRect": {
+                "x": 0.724,
+                "y": 0.361,
+                "width": 0.117,
+                "height": 0.385
+              },
+              "text": "Runtime Error Rate18.2%2 flagged events",
+              "component": "runtime-card-copy",
+              "slot": "metric-card-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "card-support": {
+          "selector": "[data-component='runtime-card-support']",
+          "expected": "present",
+          "count": 7,
+          "visibleCount": 7,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 208,
+                "left": 249,
+                "right": 400,
+                "bottom": 228,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.779,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "부족/위험 context 정리",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 431,
+                "right": 583,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.158,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 614,
+                "right": 765,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.3,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 796,
+                "right": 947,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.442,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 978,
+                "right": 1129,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.583,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.724,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "runtime-card-support",
+              "slot": "metric-card-support",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "sparklines": {
+          "selector": "[data-component='metric-sparkline-svg']",
+          "expected": "optional",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 199,
+                "left": 431,
+                "right": 583,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.158,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 614,
+                "right": 765,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.3,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 796,
+                "right": 947,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.442,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 978,
+                "right": 1129,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.583,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 199,
+                "left": 1160,
+                "right": 1312,
+                "bottom": 219,
+                "width": 151,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.724,
+                "y": 0.705,
+                "width": 0.117,
+                "height": 0.164
+              },
+              "text": "",
+              "component": "metric-sparkline-svg",
+              "slot": "metric-sparkline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "sparkline-paths": {
+          "selector": "[data-component='metric-sparkline-polyline']",
+          "expected": "optional",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 200,
+                "left": 473,
+                "right": 541,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.191,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 200,
+                "left": 655,
+                "right": 723,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.332,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 200,
+                "left": 837,
+                "right": 906,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.474,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 200,
+                "left": 1020,
+                "right": 1088,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.616,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 200,
+                "left": 1202,
+                "right": 1270,
+                "bottom": 217,
+                "width": 68,
+                "height": 16
+              },
+              "relativeRect": {
+                "x": 0.757,
+                "y": 0.713,
+                "width": 0.053,
+                "height": 0.131
+              },
+              "text": "",
+              "component": "metric-sparkline-polyline",
+              "slot": "metric-sparkline-polyline",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(231, 180, 84)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

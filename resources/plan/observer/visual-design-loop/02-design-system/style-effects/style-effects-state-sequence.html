@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+    :root { color-scheme: light; }
+    body { margin: 0; background: #eef3f8; color: #0f172a; font: 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .board { width: 1760px; min-height: 1080px; margin: 0; padding: 28px; box-sizing: border-box; }
+    .top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: 0; }
+    .sub { color: #64748b; margin-top: 6px; }
+    .meta { display: grid; grid-auto-flow: column; gap: 18px; align-items: center; color: #334155; }
+    .meta b { display:block; color:#0f172a; margin-top:2px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; overflow: hidden; }
+    .cardHead { padding: 16px; border-bottom: 1px solid #e5edf5; min-height: 92px; }
+    .num { display: inline-grid; place-items:center; width: 28px; height: 28px; border-radius: 7px; background: #eaf2ff; color:#1d4ed8; font-weight: 800; margin-right:8px; }
+    h2 { display: inline; margin: 0; font-size: 18px; }
+    .intent { margin-top: 8px; color:#64748b; line-height:1.45; }
+    .section { padding: 14px 16px; border-bottom: 1px solid #edf2f7; }
+    .label { font-size: 11px; font-weight: 800; color:#64748b; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+    .kv { display:grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 12px; color:#334155; }
+    .kv b { color:#0f172a; }
+    .toolbar { display:flex; gap:8px; align-items:center; }
+    .btn, .select { height: 30px; border: 1px solid #cbd5e1; background:#fff; border-radius:7px; padding: 0 10px; display:inline-flex; align-items:center; gap:7px; font-size:12px; color:#0f172a; }
+    .table { border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; background:#fff; }
+    .row { display:grid; grid-template-columns: 34px 1.7fr .9fr .7fr .7fr; align-items:center; border-top:1px solid #edf2f7; font-size:12px; }
+    .row:first-child { border-top:0; background:#f8fafc; color:#64748b; font-size:11px; font-weight:700; }
+    .code { font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; }
+    .critical { color:#dc2626; font-weight:700; }
+    .degraded { color:#d97706; font-weight:700; }
+    .sufficient { color:#059669; font-weight:700; }
+    .dot { display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+    .detail { border:1px solid #e2e8f0; border-radius:8px; background:#fff; }
+    .trace { font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; font-size: 11px; color:#334155; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; }
+    .footer { margin-top: 14px; display:grid; grid-template-columns: 1.3fr 1fr 1fr; gap:14px; }
+    .panel { background:#fff; border:1px solid #dbe3ee; border-radius:12px; padding:16px; }
+    .bars { display:flex; align-items:end; gap:12px; height:90px; }
+    .bar { width:42px; background:#cfe1ff; border:1px solid #9cc2ff; border-radius:5px 5px 0 0; position:relative; }
+    .bar span { position:absolute; top:100%; margin-top:6px; left:50%; transform:translateX(-50%); font-size:12px; font-weight:700; }
+    ul { margin: 8px 0 0; padding-left: 18px; color:#334155; line-height:1.5; }
+  
+  .sequence { display:grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .frame { background:#fff; border:1px solid #dbe3ee; border-radius:12px; padding:14px; }
+  .sample { height:54px; display:grid; grid-template-columns: 1fr auto auto; align-items:center; gap:14px; padding:0 12px; border:1px solid #e2e8f0; border-radius:8px; position:relative; }
+  .frame:nth-child(2) .sample { background:#f8fafc; }
+  .frame:nth-child(3) .sample { background:#eaf2ff; border:2px solid #2563eb; }
+  .frame:nth-child(3) .sample::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:#2563eb; }
+  .frame:nth-child(4) .sample { box-shadow:0 0 0 3px rgba(37,99,235,.22); border-color:#2563eb; }
+  .frame:nth-child(5) .sample { background:#eef2ff; transform: translateY(1px); }
+  .skeleton { height:10px; border-radius:6px; background:#e2e8f0; }
+  </style></head><body><main class="board" style="min-height:auto">
+    <div class="top"><div><h1>Style Effects State Sequence</h1><div class="sub">Use this static sequence when a GIF is unavailable. It shows the same row moving through interaction states.</div></div><div class="meta"><span>Artifact<b>Static sequence strip</b></span><span>GIF fallback<b>Optional later</b></span></div></div>
+    <section class="sequence">
+      <div class="frame"><div class="label">1. Default</div><div class="sample"><div><b class="code">vite:proxy /socket</b><div style="color:#64748b;font-size:12px">row state example</div></div><span class="critical">Critical</span><span>45%</span></div><ul><li>baseline surface</li></ul></div><div class="frame"><div class="label">2. Hover</div><div class="sample"><div><b class="code">vite:proxy /socket</b><div style="color:#64748b;font-size:12px">row state example</div></div><span class="critical">Critical</span><span>45%</span></div><ul><li>subtle background change</li></ul></div><div class="frame"><div class="label">3. Selected</div><div class="sample"><div><b class="code">vite:proxy /socket</b><div style="color:#64748b;font-size:12px">row state example</div></div><span class="critical">Critical</span><span>45%</span></div><ul><li>selected fill + left rail</li></ul></div><div class="frame"><div class="label">4. Focus</div><div class="sample"><div><b class="code">vite:proxy /socket</b><div style="color:#64748b;font-size:12px">row state example</div></div><span class="critical">Critical</span><span>45%</span></div><ul><li>visible focus ring</li></ul></div><div class="frame"><div class="label">5. Active</div><div class="sample"><div><b class="code">vite:proxy /socket</b><div style="color:#64748b;font-size:12px">row state example</div></div><span class="critical">Critical</span><span>45%</span></div><ul><li>pressed surface</li></ul></div><div class="frame"><div class="label">6. Loading</div><div class="sample"><div><div class="skeleton" style="width:120px"></div><div class="skeleton" style="width:80px;margin-top:8px"></div></div><div class="skeleton" style="width:44px"></div><div class="skeleton" style="width:34px"></div></div><ul><li>skeleton preserves rhythm</li></ul></div>
+    </section>
+  </main></body></html>

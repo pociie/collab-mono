@@ -1,0 +1,29 @@
+schema: harness-agent/v1
+id: queue-batch-agent
+status: report_only
+
+roleRef: planner
+
+purpose:
+  - Own request queue normalization, task decomposition, batch planning, and source apply handoff policy for design editor work.
+
+fixedSkills:
+  - loop-operation
+
+capabilities:
+  required:
+    - queue_state_model_review
+    - batch_conflict_detection
+    - source_apply_packet_planning
+    - parallel_execution_policy
+  forbidden:
+    - parallelizing_shared_write_scopes
+    - applying_source_from_raw_user_text
+    - skipping_preview_review
+
+communication:
+  allowedMethods:
+    - batch_plan
+    - conflict_matrix
+    - source_apply_handoff
+

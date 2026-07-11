@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-approval-readiness-report.schema.json",
+  "title": "Source Approval Readiness Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceApprovalId",
+    "sourcePatchPlanId",
+    "approvalStatus",
+    "approvedModes",
+    "readyForCoordinatorReview",
+    "destructiveApplyAllowed",
+    "destructiveRevertAllowed",
+    "requiredEvidence",
+    "missingEvidence",
+    "passedEvidenceCount",
+    "blockedEvidenceCount",
+    "failedEvidenceCount",
+    "assertions",
+    "recommendation",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "source-approval-readiness-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "approvalStatus": { "enum": ["pending", "approved", "rejected", "blocked"] },
+    "approvedModes": {
+      "type": "array",
+      "items": { "enum": ["apply", "revert"] }
+    },
+    "readyForCoordinatorReview": { "type": "boolean" },
+    "destructiveApplyAllowed": { "type": "boolean" },
+    "destructiveRevertAllowed": { "type": "boolean" },
+    "requiredEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "artifact", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "enum": ["pass", "fail", "blocked", "missing"] },
+          "artifact": { "type": "string" },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    "missingEvidence": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "passedEvidenceCount": { "type": "number" },
+    "blockedEvidenceCount": { "type": "number" },
+    "failedEvidenceCount": { "type": "number" },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "approvalReferencesSourcePatchPlan",
+        "reviewArtifactsExist",
+        "dryRunApplyPassed",
+        "dryRunRevertPassed",
+        "approvalGuardBlocksPendingWrites",
+        "sourceApplyWorkPreservesDynamicData",
+        "dispatchExecutionIsDryRun",
+        "visualAuditPassed",
+        "scoreDeltaDoesNotClaimSourceApply",
+        "destructiveWritesRemainGated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "approvalReferencesSourcePatchPlan": { "type": "boolean" },
+        "reviewArtifactsExist": { "type": "boolean" },
+        "dryRunApplyPassed": { "type": "boolean" },
+        "dryRunRevertPassed": { "type": "boolean" },
+        "approvalGuardBlocksPendingWrites": { "type": "boolean" },
+        "sourceApplyWorkPreservesDynamicData": { "type": "boolean" },
+        "dispatchExecutionIsDryRun": { "type": "boolean" },
+        "visualAuditPassed": { "type": "boolean" },
+        "scoreDeltaDoesNotClaimSourceApply": { "type": "boolean" },
+        "destructiveWritesRemainGated": { "type": "boolean" }
+      }
+    },
+    "recommendation": {
+      "enum": [
+        "ready-for-coordinator-review",
+        "keep-pending-until-evidence-passes",
+        "blocked-by-current-approval-state",
+        "approved-apply-available",
+        "approved-revert-available"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

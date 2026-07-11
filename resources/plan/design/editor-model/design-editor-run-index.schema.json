@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-editor-run-index.schema.json",
+  "title": "Design Editor Run Index",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "artifactRoot", "activeRunId", "activeRunManifest", "runComparisonPolicy", "planReferences", "runs", "assertions"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor-run-index/v1" },
+    "generatedAt": { "type": "string" },
+    "artifactRoot": { "type": "string" },
+    "activeRunId": { "type": "string" },
+    "activeRunManifest": { "type": "string" },
+    "runComparisonPolicy": {
+      "type": "object",
+      "required": ["strategy", "status", "baselineRunId", "selectedComparisonRunId", "candidateRunIds", "comparableRunIds", "requirements", "blockers"],
+      "additionalProperties": false,
+      "properties": {
+        "strategy": { "type": "string" },
+        "status": { "enum": ["ready", "insufficient-runs"] },
+        "baselineRunId": { "type": "string" },
+        "selectedComparisonRunId": { "type": ["string", "null"] },
+        "candidateRunIds": { "type": "array", "items": { "type": "string" } },
+        "comparableRunIds": { "type": "array", "items": { "type": "string" } },
+        "requirements": { "type": "array", "items": { "type": "string" } },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "summary"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "runId": { "type": "string" },
+              "summary": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "planReferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "role"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "type": "string" },
+          "role": { "type": "string" }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["runId", "runDir", "generatedAt", "status", "app", "pilot", "counts", "gates", "artifacts", "artifactHealth", "categories", "nextActions"],
+        "additionalProperties": false,
+        "properties": {
+          "runId": { "type": "string" },
+          "runDir": { "type": "string" },
+          "generatedAt": { "type": "string" },
+          "status": { "type": "string" },
+          "app": { "type": "string" },
+          "pilot": { "type": "string" },
+          "counts": {
+            "type": "object",
+            "required": ["requests", "tasks", "batches", "editableNodes", "previewPatches", "previewReviewAccepted", "livePreviewReviewSnapshots", "sourcePatchOperations", "responsibilityExtensionRecords", "lifecycleSupportedNodes", "validationChecks"],
+            "additionalProperties": false,
+            "properties": {
+              "requests": { "type": "number" },
+              "tasks": { "type": "number" },
+              "batches": { "type": "number" },
+              "editableNodes": { "type": "number" },
+              "previewPatches": { "type": "number" },
+              "previewReviewAccepted": { "type": "number" },
+              "livePreviewReviewSnapshots": { "type": "number" },
+              "sourcePatchOperations": { "type": "number" },
+              "responsibilityExtensionRecords": { "type": "number" },
+              "lifecycleSupportedNodes": { "type": "number" },
+              "validationChecks": { "type": "number" }
+            }
+          },
+          "gates": {
+            "type": "object",
+            "required": ["validation", "previewReview", "sourceApproval", "approvalReadiness", "sourceApplyGuard", "sourceApplyWork", "visualAudit", "scoreDeltaComparison"],
+            "additionalProperties": false,
+            "properties": {
+              "validation": { "type": "string" },
+              "previewReview": { "type": "string" },
+              "sourceApproval": { "type": "string" },
+              "approvalReadiness": { "type": "string" },
+              "sourceApplyGuard": { "type": "string" },
+              "sourceApplyWork": { "type": "string" },
+              "visualAudit": { "type": "string" },
+              "scoreDeltaComparison": { "type": "string" }
+            }
+          },
+          "artifacts": {
+            "type": "object",
+            "required": ["manifest", "refreshReport", "nextActionReport", "postApprovalExecutionPlan", "planCompletionAudit", "completionReport", "editableModel", "previewReview", "sourcePatchPlan", "sourceApproval", "sourceApprovalReadiness", "sourceApprovalDecision", "sourceApprovalProposal", "sourceApprovalProposalApply", "sourceApplyWorkPackets", "responsibilityExtensionReport", "lifecycleSupportReport", "schemaValidationReport", "validationResult", "visualAuditRun", "scoreDeltaComparison", "liveQueueSnapshot", "livePreviewReviewSnapshot"],
+            "additionalProperties": false,
+            "properties": {
+              "manifest": { "type": "string" },
+              "refreshReport": { "type": "string" },
+              "nextActionReport": { "type": "string" },
+              "postApprovalExecutionPlan": { "type": "string" },
+              "planCompletionAudit": { "type": "string" },
+              "completionReport": { "type": "string" },
+              "editableModel": { "type": "string" },
+              "previewReview": { "type": "string" },
+              "sourcePatchPlan": { "type": "string" },
+              "sourceApproval": { "type": "string" },
+              "sourceApprovalReadiness": { "type": "string" },
+              "sourceApprovalDecision": { "type": "string" },
+              "sourceApprovalProposal": { "type": "string" },
+              "sourceApprovalProposalApply": { "type": "string" },
+              "sourceApplyWorkPackets": { "type": "string" },
+              "responsibilityExtensionReport": { "type": "string" },
+              "lifecycleSupportReport": { "type": "string" },
+              "schemaValidationReport": { "type": "string" },
+              "validationResult": { "type": "string" },
+              "visualAuditRun": { "type": "string" },
+              "scoreDeltaComparison": { "type": "string" },
+              "liveQueueSnapshot": { "type": "string" },
+              "livePreviewReviewSnapshot": { "type": "string" }
+            }
+          },
+          "artifactHealth": {
+            "type": "object",
+            "required": ["checkedArtifacts", "missingArtifacts", "manifestInputArtifactsNewerThanManifest", "stale"],
+            "additionalProperties": false,
+            "properties": {
+              "checkedArtifacts": { "type": "number" },
+              "missingArtifacts": { "type": "array", "items": { "type": "string" } },
+              "manifestInputArtifactsNewerThanManifest": { "type": "array", "items": { "type": "string" } },
+              "stale": { "type": "boolean" }
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "status", "summary", "evidence"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string" },
+                "status": { "type": "string" },
+                "summary": { "type": "string" },
+                "evidence": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "nextActions": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": ["activeRunManifestExists", "activeRunValidationPasses", "activeRunHasCompletionReport", "activeRunHasNoMissingArtifacts", "activeRunManifestFresh", "activeRunComparisonPolicyDefined", "activeRunComparisonPolicyExplainsStatus", "activeRunPreservesSourceApplyGate", "runArtifactsRemainOutsidePlanDirectory"],
+      "additionalProperties": false,
+      "properties": {
+        "activeRunManifestExists": { "type": "boolean" },
+        "activeRunValidationPasses": { "type": "boolean" },
+        "activeRunHasCompletionReport": { "type": "boolean" },
+        "activeRunHasNoMissingArtifacts": { "type": "boolean" },
+        "activeRunManifestFresh": { "type": "boolean" },
+        "activeRunComparisonPolicyDefined": { "type": "boolean" },
+        "activeRunComparisonPolicyExplainsStatus": { "type": "boolean" },
+        "activeRunPreservesSourceApplyGate": { "type": "boolean" },
+        "runArtifactsRemainOutsidePlanDirectory": { "type": "boolean" }
+      }
+    }
+  }
+}

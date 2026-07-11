@@ -1,0 +1,1939 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 8,
+  "id": "shell-command-bar",
+  "group": "shell",
+  "label": "Global Command Bar",
+  "route": "Lane A: Shell",
+  "owner": "Lane A: Shell owner",
+  "priority": "high",
+  "score": 100,
+  "nextAction": "review visual drift",
+  "selector": "[data-component='shell-command-bar']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/shell/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "control-density",
+    "search-affordance",
+    "settings-entry",
+    "topbar-height"
+  ],
+  "failingDimensions": [
+    "visual:control-density",
+    "visual:search-affordance",
+    "visual:settings-entry",
+    "visual:topbar-height"
+  ],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Global Command Bar (shell-command-bar) for Option E visual parity.\nRoute: Lane A: Shell. Owner: Lane A: Shell owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/shell/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: control-density, search-affordance, settings-entry, topbar-height.\nVisual contracts: layoutRatio, commandStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/shell-command-bar.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/shell-command-bar.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/shell-command-bar.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/shell-command-bar.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/shell-command-bar.png",
+    "targetValueMaskCount": 4,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "commandStyle"
+      ],
+      "styleContractTypes": [
+        "commandStyle"
+      ],
+      "primaryStyleContract": "commandStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetHeight": 45,
+          "controlOrder": [
+            "project",
+            "environment",
+            "live-state",
+            "refresh",
+            "search",
+            "actions"
+          ]
+        },
+        "commandStyle": {
+          "searchDominance": "search fills remaining center area",
+          "actionRhythm": "help, notification, avatar, settings",
+          "maskedValuePolicy": "ignore project/environment/time/search placeholder text values"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "project-control",
+        "selector": "[data-component='command-project-control']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "프로젝트front/collab-mono",
+        "relativeRect": {
+          "x": 0.011,
+          "y": 0.178,
+          "width": 0.129,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "environment-control",
+        "selector": "[data-component='command-environment-control']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "환경Local Analysis",
+        "relativeRect": {
+          "x": 0.147,
+          "y": 0.178,
+          "width": 0.113,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "live-state",
+        "selector": "[data-component='command-live-state']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "Local07:43:22idle",
+        "relativeRect": {
+          "x": 0.266,
+          "y": 0.178,
+          "width": 0.105,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "refresh-control",
+        "selector": "[data-component='command-refresh-control']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "Auto refresh",
+        "relativeRect": {
+          "x": 0.378,
+          "y": 0.178,
+          "width": 0.084,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "refresh-toggle",
+        "selector": "[data-component='command-refresh-toggle']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.432,
+          "y": 0.333,
+          "width": 0.019,
+          "height": 0.311
+        }
+      },
+      {
+        "id": "search",
+        "selector": "[data-component='command-search']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "⌕/",
+        "relativeRect": {
+          "x": 0.469,
+          "y": 0.178,
+          "width": 0.4,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "action-cluster",
+        "selector": "[data-component='command-action-cluster']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!",
+        "relativeRect": {
+          "x": 0.876,
+          "y": 0.178,
+          "width": 0.114,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "help-action",
+        "selector": "[data-component='command-help-action']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "?",
+        "relativeRect": {
+          "x": 0.887,
+          "y": 0.178,
+          "width": 0.021,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "notification-action",
+        "selector": "[data-component='command-notification-action']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "!5",
+        "relativeRect": {
+          "x": 0.914,
+          "y": 0.178,
+          "width": 0.021,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "user-avatar",
+        "selector": "[data-component='command-user-avatar']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "LO",
+        "relativeRect": {
+          "x": 0.941,
+          "y": 0.178,
+          "width": 0.021,
+          "height": 0.622
+        }
+      },
+      {
+        "id": "advanced-drawer",
+        "selector": "[data-component='command-advanced-drawer']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace",
+        "relativeRect": {
+          "x": 0.968,
+          "y": 0.178,
+          "width": 0.021,
+          "height": 0.622
+        }
+      }
+    ],
+    "visualDiff": {
+      "id": "shell-command-bar",
+      "measured": true,
+      "diffPercent": 80.09,
+      "similarityPercent": 19.91,
+      "normalizedSize": {
+        "width": 128,
+        "height": 4
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 29,
+            "g": 33,
+            "b": 44
+          },
+          "background": {
+            "r": 38,
+            "g": 42,
+            "b": 57
+          },
+          "nonBackgroundCoverage": 0.631,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 4
+          },
+          "nonBackgroundCentroid": {
+            "x": 65.7,
+            "y": 1.5
+          }
+        },
+        "target": {
+          "average": {
+            "r": 237,
+            "g": 239,
+            "b": 243
+          },
+          "background": {
+            "r": 229,
+            "g": 228,
+            "b": 230
+          },
+          "nonBackgroundCoverage": 0.611,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 4
+          },
+          "nonBackgroundCentroid": {
+            "x": 65.1,
+            "y": 1.5
+          }
+        },
+        "changedCoverage": 1,
+        "changedBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 4
+        },
+        "topDiffBands": [
+          {
+            "band": 9,
+            "yStartRatio": 0.75,
+            "yEndRatio": 0.833,
+            "diffPercent": 85.87
+          },
+          {
+            "band": 0,
+            "yStartRatio": 0,
+            "yEndRatio": 0.083,
+            "diffPercent": 85.75
+          },
+          {
+            "band": 6,
+            "yStartRatio": 0.5,
+            "yEndRatio": 0.583,
+            "diffPercent": 74.69
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 80.09,
+      "similarityPercent": 19.91,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 0,
+        "left": 206,
+        "right": 1536,
+        "bottom": 45,
+        "width": 1330,
+        "height": 45
+      },
+      "requiredSlotsPass": true,
+      "slots": {},
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "color(srgb 0.0666667 0.0784314 0.109804 / 0.94)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 11,
+        "visibleDetailSelectorCount": 11,
+        "missingRequiredDetails": [],
+        "details": {
+          "project-control": {
+            "selector": "[data-component='command-project-control']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 220,
+                  "right": 392,
+                  "bottom": 36,
+                  "width": 172,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.011,
+                  "y": 0.178,
+                  "width": 0.129,
+                  "height": 0.622
+                },
+                "text": "프로젝트front/collab-mono",
+                "component": "command-project-control",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "environment-control": {
+            "selector": "[data-component='command-environment-control']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 401,
+                  "right": 551,
+                  "bottom": 36,
+                  "width": 150,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.147,
+                  "y": 0.178,
+                  "width": 0.113,
+                  "height": 0.622
+                },
+                "text": "환경Local Analysis",
+                "component": "command-environment-control",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "live-state": {
+            "selector": "[data-component='command-live-state']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 560,
+                  "right": 700,
+                  "bottom": 36,
+                  "width": 140,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.266,
+                  "y": 0.178,
+                  "width": 0.105,
+                  "height": 0.622
+                },
+                "text": "Local07:43:22idle",
+                "component": "command-live-state",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "color(srgb 0.2703 0.293442 0.41611 / 0.409882)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "refresh-control": {
+            "selector": "[data-component='command-refresh-control']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 709,
+                  "right": 821,
+                  "bottom": 36,
+                  "width": 112,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.378,
+                  "y": 0.178,
+                  "width": 0.084,
+                  "height": 0.622
+                },
+                "text": "Auto refresh",
+                "component": "command-refresh-control",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "refresh-toggle": {
+            "selector": "[data-component='command-refresh-toggle']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 15,
+                  "left": 781,
+                  "right": 806,
+                  "bottom": 29,
+                  "width": 25,
+                  "height": 14
+                },
+                "relativeRect": {
+                  "x": 0.432,
+                  "y": 0.333,
+                  "width": 0.019,
+                  "height": 0.311
+                },
+                "text": "",
+                "component": "command-refresh-toggle",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgb(155, 165, 240)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "999px"
+                }
+              }
+            ]
+          },
+          "search": {
+            "selector": "[data-component='command-search']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 830,
+                  "right": 1362,
+                  "bottom": 36,
+                  "width": 532,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.469,
+                  "y": 0.178,
+                  "width": 0.4,
+                  "height": 0.622
+                },
+                "text": "⌕/",
+                "component": "command-search",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(197, 200, 205)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "action-cluster": {
+            "selector": "[data-component='command-action-cluster']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 1371,
+                  "right": 1522,
+                  "bottom": 36,
+                  "width": 151,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.876,
+                  "y": 0.178,
+                  "width": 0.114,
+                  "height": 0.622
+                },
+                "text": "Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!",
+                "component": "command-action-cluster",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "help-action": {
+            "selector": "[data-component='command-help-action']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 1386,
+                  "right": 1414,
+                  "bottom": 36,
+                  "width": 28,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.887,
+                  "y": 0.178,
+                  "width": 0.021,
+                  "height": 0.622
+                },
+                "text": "?",
+                "component": "command-help-action",
+                "style": {
+                  "fontSize": "12px",
+                  "fontWeight": "680",
+                  "lineHeight": "19.8px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "notification-action": {
+            "selector": "[data-component='command-notification-action']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 1422,
+                  "right": 1450,
+                  "bottom": 36,
+                  "width": 28,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.914,
+                  "y": 0.178,
+                  "width": 0.021,
+                  "height": 0.622
+                },
+                "text": "!5",
+                "component": "command-notification-action",
+                "style": {
+                  "fontSize": "12px",
+                  "fontWeight": "680",
+                  "lineHeight": "19.8px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "user-avatar": {
+            "selector": "[data-component='command-user-avatar']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 1458,
+                  "right": 1486,
+                  "bottom": 36,
+                  "width": 28,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.941,
+                  "y": 0.178,
+                  "width": 0.021,
+                  "height": 0.622
+                },
+                "text": "LO",
+                "component": "command-user-avatar",
+                "style": {
+                  "fontSize": "12px",
+                  "fontWeight": "680",
+                  "lineHeight": "19.8px",
+                  "textTransform": "none",
+                  "color": "rgb(16, 19, 28)",
+                  "backgroundColor": "rgb(155, 165, 240)",
+                  "borderColor": "rgba(255, 255, 255, 0.14)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "advanced-drawer": {
+            "selector": "[data-component='command-advanced-drawer']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 8,
+                  "left": 1494,
+                  "right": 1522,
+                  "bottom": 36,
+                  "width": 28,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.968,
+                  "y": 0.178,
+                  "width": 0.021,
+                  "height": 0.622
+                },
+                "text": "⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace",
+                "component": "command-advanced-drawer",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 29.556,
+        "targetAspect": 29.556,
+        "aspectDelta": 0,
+        "currentViewportShare": {
+          "width": 0.866,
+          "height": 0.044
+        },
+        "targetViewportShare": {
+          "width": 0.866,
+          "height": 0.044
+        },
+        "viewportShareDelta": {
+          "width": 0,
+          "height": 0,
+          "max": 0
+        },
+        "scoringDelta": 0,
+        "targetCrop": {
+          "x": 206,
+          "y": 0,
+          "width": 1330,
+          "height": 45
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "targetHeight": 45,
+          "controlOrder": [
+            "project",
+            "environment",
+            "live-state",
+            "refresh",
+            "search",
+            "actions"
+          ]
+        },
+        "commandStyle": {
+          "searchDominance": "search fills remaining center area",
+          "actionRhythm": "help, notification, avatar, settings",
+          "maskedValuePolicy": "ignore project/environment/time/search placeholder text values"
+        }
+      }
+    },
+    "preflight": {
+      "id": "shell-command-bar",
+      "label": "Global Command Bar",
+      "group": "shell",
+      "score": 20,
+      "diffPercent": 80.09,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 206,
+          "y": 0,
+          "width": 1330,
+          "height": 45
+        },
+        "currentRect": {
+          "top": 0,
+          "left": 206,
+          "right": 1536,
+          "bottom": 45,
+          "width": 1330,
+          "height": 45
+        },
+        "widthDeltaPercent": 0,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 27504,
+        "cropArea": 59850,
+        "ratio": 0.4595,
+        "percent": 46
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 5,
+        "targetMaskCount": 4,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "command-project-value",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "command-environment-value",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "command-live-mode",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "command-live-time",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "command-search-placeholder",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 5,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 6,
+          "averageChildHeight": 28,
+          "minChildHeight": 28,
+          "maxChildHeight": 28,
+          "interactiveCount": 15
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "color(srgb 0.0666667 0.0784314 0.109804 / 0.94)",
+          "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+          "borderRadius": "0px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "color(srgb 0.0666667 0.0784314 0.109804 / 0.94)",
+          "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+          "borderRadius": "0px",
+          "boxShadow": "none"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 1330,
+          "clientHeight": 44,
+          "scrollWidth": 1330,
+          "scrollHeight": 44,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 15,
+          "activeCount": 1,
+          "activeText": [
+            "Combined"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 5,
+          "maskCoveragePercent": 46,
+          "targetMaskCount": 4
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 29,
+              "g": 33,
+              "b": 44
+            },
+            "background": {
+              "r": 38,
+              "g": 42,
+              "b": 57
+            },
+            "nonBackgroundCoverage": 0.631,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 4
+            },
+            "nonBackgroundCentroid": {
+              "x": 65.7,
+              "y": 1.5
+            }
+          },
+          "target": {
+            "average": {
+              "r": 237,
+              "g": 239,
+              "b": 243
+            },
+            "background": {
+              "r": 229,
+              "g": 228,
+              "b": 230
+            },
+            "nonBackgroundCoverage": 0.611,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 4
+            },
+            "nonBackgroundCentroid": {
+              "x": 65.1,
+              "y": 1.5
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 4
+          },
+          "topDiffBands": [
+            {
+              "band": 9,
+              "yStartRatio": 0.75,
+              "yEndRatio": 0.833,
+              "diffPercent": 85.87
+            },
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 85.75
+            },
+            {
+              "band": 6,
+              "yStartRatio": 0.5,
+              "yEndRatio": 0.583,
+              "diffPercent": 74.69
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.09,
+        "currentDiffPercent": 80.09,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 20,
+      "measured": true,
+      "diffPercent": 80.09,
+      "similarityPercent": 19.91,
+      "targetValueMaskCount": 4
+    },
+    "layoutRatioContract": {
+      "score": 100,
+      "measured": true,
+      "delta": 0,
+      "aspectDelta": 0,
+      "viewportShareDelta": {
+        "width": 0,
+        "height": 0,
+        "max": 0
+      },
+      "currentViewportShare": {
+        "width": 0.866,
+        "height": 0.044
+      },
+      "targetViewportShare": {
+        "width": 0.866,
+        "height": 0.044
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 100,
+      "detailSelectorCount": 11,
+      "visibleDetailSelectorCount": 11,
+      "missingRequiredDetails": []
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "commandStyle"
+      ],
+      "styleContractTypes": [
+        "commandStyle"
+      ],
+      "primaryStyleContract": "commandStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetHeight": 45,
+          "controlOrder": [
+            "project",
+            "environment",
+            "live-state",
+            "refresh",
+            "search",
+            "actions"
+          ]
+        },
+        "commandStyle": {
+          "searchDominance": "search fills remaining center area",
+          "actionRhythm": "help, notification, avatar, settings",
+          "maskedValuePolicy": "ignore project/environment/time/search placeholder text values"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": false,
+      "details": {
+        "project-control": {
+          "selector": "[data-component='command-project-control']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 220,
+                "right": 392,
+                "bottom": 36,
+                "width": 172,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.011,
+                "y": 0.178,
+                "width": 0.129,
+                "height": 0.622
+              },
+              "text": "프로젝트front/collab-mono",
+              "component": "command-project-control",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "environment-control": {
+          "selector": "[data-component='command-environment-control']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 401,
+                "right": 551,
+                "bottom": 36,
+                "width": 150,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.147,
+                "y": 0.178,
+                "width": 0.113,
+                "height": 0.622
+              },
+              "text": "환경Local Analysis",
+              "component": "command-environment-control",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "live-state": {
+          "selector": "[data-component='command-live-state']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 560,
+                "right": 700,
+                "bottom": 36,
+                "width": 140,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.266,
+                "y": 0.178,
+                "width": 0.105,
+                "height": 0.622
+              },
+              "text": "Local07:43:22idle",
+              "component": "command-live-state",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "color(srgb 0.2703 0.293442 0.41611 / 0.409882)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "refresh-control": {
+          "selector": "[data-component='command-refresh-control']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 709,
+                "right": 821,
+                "bottom": 36,
+                "width": 112,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.378,
+                "y": 0.178,
+                "width": 0.084,
+                "height": 0.622
+              },
+              "text": "Auto refresh",
+              "component": "command-refresh-control",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "refresh-toggle": {
+          "selector": "[data-component='command-refresh-toggle']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 15,
+                "left": 781,
+                "right": 806,
+                "bottom": 29,
+                "width": 25,
+                "height": 14
+              },
+              "relativeRect": {
+                "x": 0.432,
+                "y": 0.333,
+                "width": 0.019,
+                "height": 0.311
+              },
+              "text": "",
+              "component": "command-refresh-toggle",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(155, 165, 240)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "999px"
+              }
+            }
+          ]
+        },
+        "search": {
+          "selector": "[data-component='command-search']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 830,
+                "right": 1362,
+                "bottom": 36,
+                "width": 532,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.469,
+                "y": 0.178,
+                "width": 0.4,
+                "height": 0.622
+              },
+              "text": "⌕/",
+              "component": "command-search",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(197, 200, 205)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "action-cluster": {
+          "selector": "[data-component='command-action-cluster']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1371,
+                "right": 1522,
+                "bottom": 36,
+                "width": 151,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.876,
+                "y": 0.178,
+                "width": 0.114,
+                "height": 0.622
+              },
+              "text": "Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!",
+              "component": "command-action-cluster",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "help-action": {
+          "selector": "[data-component='command-help-action']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1386,
+                "right": 1414,
+                "bottom": 36,
+                "width": 28,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.887,
+                "y": 0.178,
+                "width": 0.021,
+                "height": 0.622
+              },
+              "text": "?",
+              "component": "command-help-action",
+              "style": {
+                "fontSize": "12px",
+                "fontWeight": "680",
+                "lineHeight": "19.8px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "notification-action": {
+          "selector": "[data-component='command-notification-action']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1422,
+                "right": 1450,
+                "bottom": 36,
+                "width": 28,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.914,
+                "y": 0.178,
+                "width": 0.021,
+                "height": 0.622
+              },
+              "text": "!5",
+              "component": "command-notification-action",
+              "style": {
+                "fontSize": "12px",
+                "fontWeight": "680",
+                "lineHeight": "19.8px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "user-avatar": {
+          "selector": "[data-component='command-user-avatar']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1458,
+                "right": 1486,
+                "bottom": 36,
+                "width": 28,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.941,
+                "y": 0.178,
+                "width": 0.021,
+                "height": 0.622
+              },
+              "text": "LO",
+              "component": "command-user-avatar",
+              "style": {
+                "fontSize": "12px",
+                "fontWeight": "680",
+                "lineHeight": "19.8px",
+                "textTransform": "none",
+                "color": "rgb(16, 19, 28)",
+                "backgroundColor": "rgb(155, 165, 240)",
+                "borderColor": "rgba(255, 255, 255, 0.14)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "advanced-drawer": {
+          "selector": "[data-component='command-advanced-drawer']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1494,
+                "right": 1522,
+                "bottom": 36,
+                "width": 28,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.968,
+                "y": 0.178,
+                "width": 0.021,
+                "height": 0.622
+              },
+              "text": "⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace",
+              "component": "command-advanced-drawer",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": false,
+      "details": {
+        "project-control": {
+          "selector": "[data-component='command-project-control']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 220,
+                "right": 392,
+                "bottom": 36,
+                "width": 172,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.011,
+                "y": 0.178,
+                "width": 0.129,
+                "height": 0.622
+              },
+              "text": "프로젝트front/collab-mono",
+              "component": "command-project-control",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "environment-control": {
+          "selector": "[data-component='command-environment-control']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 401,
+                "right": 551,
+                "bottom": 36,
+                "width": 150,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.147,
+                "y": 0.178,
+                "width": 0.113,
+                "height": 0.622
+              },
+              "text": "환경Local Analysis",
+              "component": "command-environment-control",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "live-state": {
+          "selector": "[data-component='command-live-state']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 560,
+                "right": 700,
+                "bottom": 36,
+                "width": 140,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.266,
+                "y": 0.178,
+                "width": 0.105,
+                "height": 0.622
+              },
+              "text": "Local07:43:22idle",
+              "component": "command-live-state",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "color(srgb 0.2703 0.293442 0.41611 / 0.409882)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "refresh-control": {
+          "selector": "[data-component='command-refresh-control']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 709,
+                "right": 821,
+                "bottom": 36,
+                "width": 112,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.378,
+                "y": 0.178,
+                "width": 0.084,
+                "height": 0.622
+              },
+              "text": "Auto refresh",
+              "component": "command-refresh-control",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "refresh-toggle": {
+          "selector": "[data-component='command-refresh-toggle']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 15,
+                "left": 781,
+                "right": 806,
+                "bottom": 29,
+                "width": 25,
+                "height": 14
+              },
+              "relativeRect": {
+                "x": 0.432,
+                "y": 0.333,
+                "width": 0.019,
+                "height": 0.311
+              },
+              "text": "",
+              "component": "command-refresh-toggle",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(155, 165, 240)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "999px"
+              }
+            }
+          ]
+        },
+        "search": {
+          "selector": "[data-component='command-search']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 830,
+                "right": 1362,
+                "bottom": 36,
+                "width": 532,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.469,
+                "y": 0.178,
+                "width": 0.4,
+                "height": 0.622
+              },
+              "text": "⌕/",
+              "component": "command-search",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(197, 200, 205)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "action-cluster": {
+          "selector": "[data-component='command-action-cluster']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1371,
+                "right": 1522,
+                "bottom": 36,
+                "width": 151,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.876,
+                "y": 0.178,
+                "width": 0.114,
+                "height": 0.622
+              },
+              "text": "Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!",
+              "component": "command-action-cluster",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "help-action": {
+          "selector": "[data-component='command-help-action']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1386,
+                "right": 1414,
+                "bottom": 36,
+                "width": 28,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.887,
+                "y": 0.178,
+                "width": 0.021,
+                "height": 0.622
+              },
+              "text": "?",
+              "component": "command-help-action",
+              "style": {
+                "fontSize": "12px",
+                "fontWeight": "680",
+                "lineHeight": "19.8px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "notification-action": {
+          "selector": "[data-component='command-notification-action']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1422,
+                "right": 1450,
+                "bottom": 36,
+                "width": 28,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.914,
+                "y": 0.178,
+                "width": 0.021,
+                "height": 0.622
+              },
+              "text": "!5",
+              "component": "command-notification-action",
+              "style": {
+                "fontSize": "12px",
+                "fontWeight": "680",
+                "lineHeight": "19.8px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "user-avatar": {
+          "selector": "[data-component='command-user-avatar']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1458,
+                "right": 1486,
+                "bottom": 36,
+                "width": 28,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.941,
+                "y": 0.178,
+                "width": 0.021,
+                "height": 0.622
+              },
+              "text": "LO",
+              "component": "command-user-avatar",
+              "style": {
+                "fontSize": "12px",
+                "fontWeight": "680",
+                "lineHeight": "19.8px",
+                "textTransform": "none",
+                "color": "rgb(16, 19, 28)",
+                "backgroundColor": "rgb(155, 165, 240)",
+                "borderColor": "rgba(255, 255, 255, 0.14)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "advanced-drawer": {
+          "selector": "[data-component='command-advanced-drawer']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 8,
+                "left": 1494,
+                "right": 1522,
+                "bottom": 36,
+                "width": 28,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.968,
+                "y": 0.178,
+                "width": 0.021,
+                "height": 0.622
+              },
+              "text": "⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace",
+              "component": "command-advanced-drawer",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

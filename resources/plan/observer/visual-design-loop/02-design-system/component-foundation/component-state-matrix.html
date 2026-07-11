@@ -1,0 +1,573 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Component State Matrix</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #eef3f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --surface-inset: #eef2f7;
+      --selected: #f4f8ff;
+      --selected-line: #93c5fd;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #d6dde8;
+      --soft-border: #e5edf5;
+      --focus: #2563eb;
+      --green: #059669;
+      --green-bg: #edfdf6;
+      --amber: #d97706;
+      --amber-bg: #fff7ed;
+      --orange: #ea580c;
+      --orange-bg: #fff4ed;
+      --red: #dc2626;
+      --red-bg: #fff1f2;
+      --muted-bg: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .board {
+      width: 1760px;
+      min-height: 1120px;
+      padding: 28px;
+    }
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .sub {
+      margin-top: 6px;
+      max-width: 980px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .meta {
+      display: grid;
+      grid-auto-flow: column;
+      gap: 18px;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .meta b {
+      display: block;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.45fr;
+      gap: 14px;
+    }
+    .panel,
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .panel {
+      padding: 16px;
+    }
+    .section {
+      padding: 16px;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .section:last-child { border-bottom: 0; }
+    .label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+    .primitiveGrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .primitive {
+      min-height: 98px;
+      padding: 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .primitive b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 7px;
+      border-radius: 999px;
+      vertical-align: 1px;
+    }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .orange { color: var(--orange); }
+    .green { color: var(--green); }
+    .dot.red { background: var(--red); }
+    .dot.amber { background: var(--amber); }
+    .dot.orange { background: var(--orange); }
+    .dot.green { background: var(--green); }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .button,
+    .iconButton,
+    .seg {
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .iconButton {
+      width: 32px;
+      padding: 0;
+      font-size: 15px;
+    }
+    .primary {
+      border-color: var(--focus);
+      background: var(--focus);
+      color: #fff;
+    }
+    .table {
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .row {
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: 42px 1.8fr 1.15fr .8fr 1.2fr;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      border-top: 1px solid #edf2f7;
+      position: relative;
+    }
+    .row:first-child {
+      min-height: 30px;
+      border-top: 0;
+      background: var(--surface-muted);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .row.selected,
+    .state.selected .sampleRow {
+      background: var(--selected);
+      box-shadow: inset 3px 0 0 var(--selected-line);
+    }
+    .row.critical,
+    .state.critical .sampleRow {
+      background: var(--red-bg);
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+    .row.blocked,
+    .state.blocked .sampleRow {
+      background: var(--red-bg);
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+    .row.stale,
+    .state.stale .sampleRow {
+      background: var(--amber-bg);
+      box-shadow: inset 3px 0 0 var(--amber);
+    }
+    .row.disconnected,
+    .state.disconnected .sampleRow {
+      background: #f8fafc;
+      box-shadow: inset 3px 0 0 #64748b;
+    }
+    .row.focus,
+    .state.focus .sampleRow {
+      outline: 3px solid rgba(37, 99, 235, .22);
+      outline-offset: 2px;
+      border-color: var(--focus);
+    }
+    .code {
+      font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .metricGrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .metric {
+      min-height: 88px;
+      padding: 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .value {
+      margin-top: 3px;
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+    .detailGrid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 12px;
+    }
+    .detail {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--selected);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .04);
+      line-height: 20px;
+    }
+    .trace {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-inset);
+      color: #334155;
+      font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 20px;
+      white-space: pre-wrap;
+    }
+    .timeline {
+      display: grid;
+      gap: 8px;
+    }
+    .event {
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .stateGrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .state {
+      min-height: 202px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .sampleRow {
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fff;
+      position: relative;
+    }
+    .state.hover .sampleRow { background: #f8fafc; }
+    .state.disabled { opacity: .58; }
+    .state.loading .sampleRow {
+      grid-template-columns: 1fr .5fr .35fr;
+    }
+    .skeleton {
+      display: block;
+      height: 10px;
+      border-radius: 999px;
+      background: #dbe3ee;
+    }
+    .emptyBox {
+      padding: 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #fbfdff;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .footer {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #334155;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <div class="top">
+      <div>
+        <h1>Component State Matrix</h1>
+        <div class="sub">State comparison for row treatment, status text, controls, and recovery surfaces. Static states are enough here; animation timing belongs to the motion stage.</div>
+      </div>
+      <div class="meta">
+        <span>Primary sample<b>TableRow</b></span>
+        <span>Focus rule<b>Separate from severity</b></span>
+        <span>Artifact<b>HTML + PNG</b></span>
+      </div>
+    </div>
+
+    <section class="stateGrid">
+      
+        <article class="state default">
+          <div class="label">01 Default</div>
+          
+    <div class="sampleRow">
+      <span><b class="code">agent-runtime/context-inspection</b><br><span class="small">Neutral row, card, and control surfaces.</span></span>
+      <span><span><span class="dot green"></span><b class="green">Default</b></span></span>
+      <span>45%</span>
+    </div>
+  
+          <div style="height:12px"></div>
+          <div class="small">Neutral row, card, and control surfaces.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state hover">
+          <div class="label">02 Hover</div>
+          
+    <div class="sampleRow">
+      <span><b class="code">agent-runtime/context-inspection</b><br><span class="small">Quiet surface change, weaker than selection.</span></span>
+      <span><span><span class="dot green"></span><b class="green">Hover</b></span></span>
+      <span>45%</span>
+    </div>
+  
+          <div style="height:12px"></div>
+          <div class="small">Quiet surface change, weaker than selection.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state focus">
+          <div class="label">03 Focus</div>
+          
+    <div class="sampleRow">
+      <span><b class="code">agent-runtime/context-inspection</b><br><span class="small">Visible keyboard focus, separate from severity.</span></span>
+      <span><span><span class="dot green"></span><b class="green">Focus</b></span></span>
+      <span>45%</span>
+    </div>
+  
+          <div style="height:12px"></div>
+          <div class="small">Visible keyboard focus, separate from severity.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state selected">
+          <div class="label">04 Selected</div>
+          
+    <div class="sampleRow">
+      <span><b class="code">agent-runtime/context-inspection</b><br><span class="small">Evidence inset surface and selected rail.</span></span>
+      <span><span><span class="dot green"></span><b class="green">Selected</b></span></span>
+      <span>45%</span>
+    </div>
+  
+          <div style="height:12px"></div>
+          <div class="small">Evidence inset surface and selected rail.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state critical">
+          <div class="label">05 Critical</div>
+          
+    <div class="sampleRow">
+      <span><b class="code">agent-runtime/context-inspection</b><br><span class="small">Immediate attention, still may be running.</span></span>
+      <span><span><span class="dot red"></span><b class="red">Critical</b></span></span>
+      <span>45%</span>
+    </div>
+  
+          <div style="height:12px"></div>
+          <div class="small">Immediate attention, still may be running.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state blocked">
+          <div class="label">06 Blocked</div>
+          
+    <div class="sampleRow">
+      <span><b class="code">agent-runtime/context-inspection</b><br><span class="small">Cannot proceed without input or approval.</span></span>
+      <span><span><span class="dot red"></span><b class="red">Blocked</b></span></span>
+      <span>45%</span>
+    </div>
+  
+          <div style="height:12px"></div>
+          <div class="small">Cannot proceed without input or approval.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button primary">Approve</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state stale">
+          <div class="label">07 Stale</div>
+          
+    <div class="sampleRow">
+      <span><b class="code">agent-runtime/context-inspection</b><br><span class="small">Freshness issue, not runtime failure.</span></span>
+      <span><span><span class="dot amber"></span><b class="amber">Stale</b></span></span>
+      <span>45%</span>
+    </div>
+  
+          <div style="height:12px"></div>
+          <div class="small">Freshness issue, not runtime failure.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state disconnected">
+          <div class="label">08 Disconnected</div>
+          
+    <div class="sampleRow">
+      <span><b class="code">agent-runtime/context-inspection</b><br><span class="small">Source unavailable, not module failure.</span></span>
+      <span><span><span class="dot red"></span><b class="red">Disconnected</b></span></span>
+      <span>45%</span>
+    </div>
+  
+          <div style="height:12px"></div>
+          <div class="small">Source unavailable, not module failure.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state loading">
+          <div class="label">09 Loading</div>
+          
+      <div class="sampleRow">
+        <span><span class="skeleton" style="width:180px"></span><span class="skeleton" style="width:120px;margin-top:8px"></span></span>
+        <span class="skeleton" style="width:72px"></span>
+        <span class="skeleton" style="width:42px"></span>
+      </div>
+    
+          <div style="height:12px"></div>
+          <div class="small">Skeleton preserves row and panel rhythm.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+        <article class="state empty">
+          <div class="label">10 Empty</div>
+          
+      <div class="emptyBox">
+        <b>No matching runtime events.</b><br>
+        Adjust filters or refresh the selected manifest snapshot.
+      </div>
+    
+          <div style="height:12px"></div>
+          <div class="small">Helpful recovery copy, no decorative illustration.</div>
+          <div style="height:12px"></div>
+          <div class="toolbar">
+            <button class="button">Inspect</button>
+            <button class="button ">Open detail</button>
+            <button class="iconButton" aria-label="More">...</button>
+          </div>
+        </article>
+      
+    </section>
+
+    <section class="footer">
+      <div class="panel"><div class="label">Must remain distinct</div><ul><li>Focus vs selected.</li><li>Critical vs blocked.</li><li>Stale vs disconnected.</li></ul></div>
+      <div class="panel"><div class="label">Low-badge check</div><ul><li>Status has text and marker.</li><li>No decorative chips or status pills.</li><li>Controls keep functional shapes.</li></ul></div>
+      <div class="panel"><div class="label">Implementation check</div><ul><li>Each state maps to a variant.</li><li>Loading and empty preserve rhythm.</li><li>Row treatment remains token-driven.</li></ul></div>
+    </section>
+  </main>
+</body>
+</html>

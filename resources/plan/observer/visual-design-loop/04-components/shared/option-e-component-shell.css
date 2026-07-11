@@ -1,0 +1,113 @@
+.component-page {
+  padding: 24px;
+}
+
+.component-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.component-hero h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+.component-hero p {
+  margin: 8px 0 0;
+  color: var(--oe-muted);
+  font-weight: 750;
+}
+
+.component-kicker {
+  color: var(--oe-teal);
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.component-note {
+  max-width: 760px;
+  margin-top: 14px;
+  color: var(--oe-muted);
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.component-note code,
+.comparison-checklist code {
+  padding: 2px 5px;
+  border: 1px solid var(--oe-line);
+  border-radius: 5px;
+  background: #fff;
+  font-family: var(--oe-font-code);
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.comparison-card {
+  min-width: 0;
+}
+
+.comparison-card h2 {
+  margin: 0 0 10px;
+  color: var(--oe-teal);
+  font-size: 15px;
+}
+
+.comparison-frame,
+.comparison-iframe {
+  width: 710px;
+  height: 349px;
+  overflow: hidden;
+  border: 1px solid var(--oe-line);
+  border-radius: var(--oe-radius-panel);
+  background: var(--oe-panel);
+  box-shadow: 0 12px 28px rgba(23, 32, 51, 0.1);
+}
+
+.comparison-iframe {
+  display: block;
+}
+
+.source-crop {
+  width: 710px;
+  height: 349px;
+  background-image: url("../../01-style-directions/option-e.png");
+  background-repeat: no-repeat;
+  background-size: 1536px 1024px;
+  background-position: -226px -235px;
+}
+
+.comparison-checklist {
+  max-width: 980px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--oe-line);
+  border-radius: var(--oe-radius-panel);
+  background: var(--oe-panel);
+}
+
+.comparison-checklist h2 {
+  margin: 0 0 8px;
+  color: var(--oe-teal);
+  font-size: 15px;
+}
+
+.comparison-checklist ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--oe-muted);
+  font-weight: 750;
+  line-height: 1.55;
+}

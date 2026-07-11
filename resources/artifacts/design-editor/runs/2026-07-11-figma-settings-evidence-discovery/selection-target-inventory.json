@@ -1,0 +1,55 @@
+{
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "nodeId": "module-priority-table",
+  "selectionKinds": [
+    {
+      "kind": "component",
+      "selectors": ["[data-component='module-priority-table']"],
+      "capabilities": ["resize", "align", "auto-layout", "typography", "fill", "stroke", "radius", "effects", "variables-styles", "component-properties", "state-preview"],
+      "status": "implemented"
+    },
+    {
+      "kind": "container",
+      "selectors": ["[data-component='module-table-viewport']", "[data-component='module-table-grid']", "[data-component='module-table-body']"],
+      "capabilities": ["resize", "align", "auto-layout", "fill", "stroke", "radius", "effects", "variables-styles"],
+      "status": "implemented"
+    },
+    {
+      "kind": "row",
+      "selectors": ["[data-component='module-table-head']", "[data-component='module-table-row']"],
+      "capabilities": ["auto-layout", "fill", "stroke", "radius", "effects", "variables-styles"],
+      "status": "implemented"
+    },
+    {
+      "kind": "cell",
+      "selectors": ["[data-component='module-identity-cell']", "[data-slot='module-context']", "[data-slot='module-confidence']", "[data-slot='module-recommended-action']"],
+      "capabilities": ["auto-layout", "typography", "fill", "stroke", "radius", "effects", "variables-styles"],
+      "status": "implemented"
+    },
+    {
+      "kind": "text",
+      "selectors": ["[data-slot='module-primary']", "[data-slot='module-secondary']"],
+      "capabilities": ["typography", "fill", "stroke", "effects", "variables-styles"],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "status": "implemented"
+    },
+    {
+      "kind": "state",
+      "selectors": ["[data-component='module-table-row'][data-selected='true']"],
+      "capabilities": ["fill", "stroke", "effects", "variables-styles", "component-properties", "state-preview"],
+      "status": "implemented"
+    }
+  ],
+  "gaps": [
+    {
+      "gap": "PreviewSelectionTarget.targetKind is narrower than DesignSelectionKind.",
+      "files": ["tools/design-editor/src/preview/previewMessages.ts", "tools/agent-runtime-observer/src/design-preview-host/RuntimeDesignBridge.tsx"],
+      "ownerLane": "selection-interaction-agent"
+    },
+    {
+      "gap": "Pointer hit testing must continue mapping user-facing targets without exposing anatomy ids in the UI.",
+      "files": ["tools/agent-runtime-observer/src/design-preview-host/RuntimeDesignBridge.tsx", "tools/design-editor/src/panels/DesignControlsPanel.tsx"],
+      "ownerLane": "selection-interaction-agent"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/visual-loop-migration-audit.schema.json",
+  "title": "Visual Loop Migration Audit",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceRoot",
+    "migrationMapPath",
+    "fileCount",
+    "summary",
+    "entries",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "visual-loop-migration-audit/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourceRoot": { "type": "string" },
+    "migrationMapPath": { "type": "string" },
+    "fileCount": { "type": "number" },
+    "summary": {
+      "type": "object",
+      "required": ["active", "reference", "archive", "generated"],
+      "additionalProperties": false,
+      "properties": {
+        "active": { "type": "number" },
+        "reference": { "type": "number" },
+        "archive": { "type": "number" },
+        "generated": { "type": "number" }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sourcePath", "status", "reason", "allowedUse", "targetAction"],
+        "additionalProperties": false,
+        "properties": {
+          "sourcePath": { "type": "string" },
+          "status": { "enum": ["active", "reference", "archive", "generated"] },
+          "reason": { "type": "string" },
+          "allowedUse": { "type": "string" },
+          "targetAction": { "type": "string" }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allFilesClassified",
+        "activeEntriesAreMarkdownOrContracts",
+        "generatedArtifactsNotPromotedAsSourceTruth",
+        "optionEReferenceSeparatedFromDynamicValues",
+        "migrationMapRemainsSourceContract"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allFilesClassified": { "type": "boolean" },
+        "activeEntriesAreMarkdownOrContracts": { "type": "boolean" },
+        "generatedArtifactsNotPromotedAsSourceTruth": { "type": "boolean" },
+        "optionEReferenceSeparatedFromDynamicValues": { "type": "boolean" },
+        "migrationMapRemainsSourceContract": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

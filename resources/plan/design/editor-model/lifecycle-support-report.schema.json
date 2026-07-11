@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/lifecycle-support-report.schema.json",
+  "title": "Lifecycle Support Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "referencePath",
+    "nodeCount",
+    "fullySupportedNodeCount",
+    "stateCounts",
+    "nodes",
+    "assertions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "lifecycle-support-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "referencePath": { "type": "string" },
+    "nodeCount": { "type": "number" },
+    "fullySupportedNodeCount": { "type": "number" },
+    "stateCounts": {
+      "type": "object",
+      "required": ["declared", "selectable", "measurable", "editable", "previewable", "patchable", "validatable", "batchable"],
+      "additionalProperties": false,
+      "properties": {
+        "declared": { "type": "number" },
+        "selectable": { "type": "number" },
+        "measurable": { "type": "number" },
+        "editable": { "type": "number" },
+        "previewable": { "type": "number" },
+        "patchable": { "type": "number" },
+        "validatable": { "type": "number" },
+        "batchable": { "type": "number" }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "states", "missingStates", "firstMissingState", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "states": {
+            "type": "object",
+            "required": ["declared", "selectable", "measurable", "editable", "previewable", "patchable", "validatable", "batchable"],
+            "additionalProperties": false,
+            "properties": {
+              "declared": { "type": "boolean" },
+              "selectable": { "type": "boolean" },
+              "measurable": { "type": "boolean" },
+              "editable": { "type": "boolean" },
+              "previewable": { "type": "boolean" },
+              "patchable": { "type": "boolean" },
+              "validatable": { "type": "boolean" },
+              "batchable": { "type": "boolean" }
+            }
+          },
+          "missingStates": { "type": "array", "items": { "type": "string" } },
+          "firstMissingState": { "type": ["string", "null"] },
+          "evidence": {
+            "type": "object",
+            "required": ["contractAudit", "selector", "editableProperties", "previewPatchIds", "sourcePatchPlanId", "validationGateCount", "batchIds"],
+            "additionalProperties": false,
+            "properties": {
+              "contractAudit": { "type": ["string", "null"] },
+              "selector": { "type": "string" },
+              "editableProperties": { "type": "array", "items": { "type": "string" } },
+              "previewPatchIds": { "type": "array", "items": { "type": "string" } },
+              "sourcePatchPlanId": { "type": ["string", "null"] },
+              "validationGateCount": { "type": "number" },
+              "batchIds": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referenceLinked",
+        "allNodesDeclaredBeforePatchable",
+        "allPatchableNodesPreviewable",
+        "allNodesPreserveDynamicData",
+        "allNodesHaveValidationState",
+        "allNodesHaveBatchState"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referenceLinked": { "type": "boolean" },
+        "allNodesDeclaredBeforePatchable": { "type": "boolean" },
+        "allPatchableNodesPreviewable": { "type": "boolean" },
+        "allNodesPreserveDynamicData": { "type": "boolean" },
+        "allNodesHaveValidationState": { "type": "boolean" },
+        "allNodesHaveBatchState": { "type": "boolean" }
+      }
+    }
+  }
+}

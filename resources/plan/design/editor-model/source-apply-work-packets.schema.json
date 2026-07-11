@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-apply-work-packets.schema.json",
+  "title": "Source Apply Work Packets",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "sourcePatchPlanId",
+    "sourceApprovalId",
+    "approvalStatus",
+    "generatedAt",
+    "packets",
+    "assertions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "source-apply-work-packets/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "approvalStatus": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "packets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "id",
+          "requestId",
+          "taskId",
+          "taskKind",
+          "status",
+          "targetNodeId",
+          "targetPropertyIds",
+          "targetOverlayIds",
+          "targetOverlaySelectors",
+          "writeScopes",
+          "sourceAdapter",
+          "sourcePatchPlanId",
+          "sourceApprovalId",
+          "requiredApprovalModes",
+          "sourceOperations",
+          "validationGates",
+          "dynamicDataPolicy",
+          "notes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": { "const": "source-apply-work-packet/v1" },
+          "id": { "type": "string" },
+          "requestId": { "type": "string" },
+          "taskId": { "type": "string" },
+          "taskKind": { "type": "string" },
+          "status": { "enum": ["ready-for-approval", "blocked-pending-approval", "blocked-no-source-operations", "approved"] },
+          "targetNodeId": { "type": "string" },
+          "targetPropertyIds": { "type": "array", "items": { "type": "string" } },
+          "targetOverlayIds": { "type": "array", "items": { "type": "string" } },
+          "targetOverlaySelectors": { "type": "array", "items": { "type": "string" } },
+          "writeScopes": { "type": "array", "items": { "type": "string" } },
+          "sourceAdapter": { "type": "string" },
+          "sourcePatchPlanId": { "type": "string" },
+          "sourceApprovalId": { "type": "string" },
+          "requiredApprovalModes": { "type": "array", "items": { "enum": ["apply", "revert"] } },
+          "sourceOperations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["variable", "value", "targetFile"],
+              "additionalProperties": false,
+              "properties": {
+                "variable": { "type": "string" },
+                "value": { "type": "string" },
+                "targetFile": { "type": "string" },
+                "tokenPath": { "type": "string" }
+              }
+            }
+          },
+          "validationGates": { "type": "array", "items": { "type": "string" } },
+          "dynamicDataPolicy": { "type": "string" },
+          "notes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allPacketsReferenceLiveQueueTasks",
+        "allPacketsReferenceSourcePatchPlan",
+        "allPacketsReferenceApproval",
+        "allPacketsPreserveDynamicData",
+        "selectedTargetGroupPacketFound",
+        "pendingApprovalBlocksApply"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allPacketsReferenceLiveQueueTasks": { "type": "boolean" },
+        "allPacketsReferenceSourcePatchPlan": { "type": "boolean" },
+        "allPacketsReferenceApproval": { "type": "boolean" },
+        "allPacketsPreserveDynamicData": { "type": "boolean" },
+        "selectedTargetGroupPacketFound": { "type": "boolean" },
+        "pendingApprovalBlocksApply": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-candidate-work-packets.schema.json",
+  "title": "Source Candidate Work Packets",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "appId",
+    "runId",
+    "generatedAt",
+    "sourceCandidatePlanId",
+    "sourceApprovalId",
+    "approvalStatus",
+    "sourceApplyAllowed",
+    "packets",
+    "assertions",
+    "summary",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-candidate-work-packets/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "appId": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceCandidatePlanId": { "type": "string", "minLength": 1 },
+    "sourceApprovalId": { "type": "string", "minLength": 1 },
+    "approvalStatus": { "type": "string", "minLength": 1 },
+    "sourceApplyAllowed": { "const": false },
+    "packets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "id",
+          "sourceCandidatePlanId",
+          "sourceApprovalId",
+          "status",
+          "targetNodeId",
+          "candidateOperationIds",
+          "writeScopes",
+          "sourceAdapter",
+          "requiredApprovalModes",
+          "sourceOperations",
+          "validationGates",
+          "dynamicDataPolicy",
+          "notes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": { "const": "design-editor/source-candidate-work-packet/v1" },
+          "id": { "type": "string", "minLength": 1 },
+          "sourceCandidatePlanId": { "type": "string", "minLength": 1 },
+          "sourceApprovalId": { "type": "string", "minLength": 1 },
+          "status": {
+            "enum": [
+              "ready-for-approval",
+              "blocked-source-mapping",
+              "blocked-pending-approval",
+              "blocked-no-source-operations"
+            ]
+          },
+          "targetNodeId": { "type": "string", "minLength": 1 },
+          "candidateOperationIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "writeScopes": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "sourceAdapter": { "type": "string", "minLength": 1 },
+          "requiredApprovalModes": {
+            "type": "array",
+            "items": { "enum": ["apply", "revert"] }
+          },
+          "sourceOperations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["variable", "value", "targetFile"],
+              "additionalProperties": false,
+              "properties": {
+                "variable": { "type": "string", "minLength": 1 },
+                "value": { "type": "string" },
+                "targetFile": { "type": "string", "minLength": 1 },
+                "tokenPath": { "type": "string" }
+              }
+            }
+          },
+          "validationGates": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "dynamicDataPolicy": { "const": "preserve-runtime-values" },
+          "notes": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allPacketsReferenceCandidatePlan",
+        "allPacketsReferenceApproval",
+        "allPacketsPreserveDynamicData",
+        "unsafeMappingsRemainBlocked",
+        "sourceApplyRemainsApprovalGated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allPacketsReferenceCandidatePlan": { "type": "boolean" },
+        "allPacketsReferenceApproval": { "type": "boolean" },
+        "allPacketsPreserveDynamicData": { "type": "boolean" },
+        "unsafeMappingsRemainBlocked": { "type": "boolean" },
+        "sourceApplyRemainsApprovalGated": { "type": "boolean" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "packetCount",
+        "readyForApproval",
+        "blockedSourceMapping",
+        "blockedPendingApproval",
+        "sourceOperationCount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "packetCount": { "type": "number" },
+        "readyForApproval": { "type": "number" },
+        "blockedSourceMapping": { "type": "number" },
+        "blockedPendingApproval": { "type": "number" },
+        "sourceOperationCount": { "type": "number" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

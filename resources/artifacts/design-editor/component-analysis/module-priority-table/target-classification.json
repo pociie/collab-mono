@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "design-editor/target-classification/v1",
+  "componentId": "module-priority-table",
+  "classificationPolicy": {
+    "editable": "Stable contract target, stable selector, runtime preview route, and at least one safe preview action.",
+    "inspectOnly": "Stable selector and runtime measurement but no safe edit action yet.",
+    "candidate": "Discovered but not promoted into the default anatomy graph.",
+    "blocked": "Unsafe dynamic data or missing selector/source-safety evidence."
+  },
+  "targets": [
+    { "id": "module-priority-table/root", "status": "editable", "actions": ["select", "highlight", "style", "resize"] },
+    { "id": "module-priority-table/filter-row", "status": "editable", "actions": ["select", "highlight", "visibility"] },
+    { "id": "module-priority-table/table-viewport", "status": "editable", "actions": ["select", "highlight", "style", "resize"] },
+    { "id": "module-priority-table/table-grid", "status": "editable", "actions": ["select", "highlight", "style", "resize"] },
+    { "id": "module-priority-table/header", "status": "editable", "actions": ["select", "highlight", "style", "visibility"] },
+    { "id": "module-priority-table/body", "status": "editable", "actions": ["select", "highlight", "style"] },
+    { "id": "module-priority-table/row", "status": "editable", "actions": ["select", "highlight", "style"] },
+    { "id": "module-priority-table/selected-row", "status": "editable", "actions": ["select", "highlight", "style", "visibility"] },
+    { "id": "module-priority-table/identity-cell", "status": "editable", "actions": ["select", "highlight", "style"] },
+    {
+      "id": "module-priority-table/primary-text",
+      "status": "editable-style-only",
+      "actions": ["select", "highlight", "style"],
+      "blockedActions": ["content"],
+      "reason": "Runtime module names are preserved."
+    },
+    {
+      "id": "module-priority-table/secondary-text",
+      "status": "editable-style-only",
+      "actions": ["select", "highlight", "style"],
+      "blockedActions": ["content"],
+      "reason": "Runtime path and role labels are preserved."
+    },
+    { "id": "module-priority-table/risk-badge", "status": "editable", "actions": ["select", "highlight", "style"] },
+    { "id": "module-priority-table/context-metric", "status": "editable", "actions": ["select", "highlight", "style"] },
+    { "id": "module-priority-table/confidence-metric", "status": "editable", "actions": ["select", "highlight", "style"] },
+    {
+      "id": "module-priority-table/action-cell",
+      "status": "editable-style-only",
+      "actions": ["select", "highlight", "style", "visibility"],
+      "blockedActions": ["content"],
+      "reason": "Recommended action text is runtime refactor guidance."
+    }
+  ],
+  "globallyBlockedActions": [
+    {
+      "action": "delete",
+      "reason": "Deletion is represented as preview-only visibility or a source proposal until approval-gated source apply exists."
+    },
+    {
+      "action": "reorder",
+      "reason": "Repeated row reordering needs source structure mapping and layout constraints before default exposure."
+    }
+  ]
+}

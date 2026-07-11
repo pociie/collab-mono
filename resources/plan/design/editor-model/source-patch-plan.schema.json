@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-patch-plan.schema.json",
+  "title": "Source Patch Plan",
+  "type": "object",
+  "required": ["schemaVersion", "id", "writeScopes", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "source-patch-plan/v1" },
+    "id": { "type": "string" },
+    "nodeId": { "type": "string" },
+    "acceptedPreviewPatchIds": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "acceptedPreview": { "type": "object", "additionalProperties": true },
+    "writeScopes": { "type": "array", "items": { "type": "string" } },
+    "status": { "enum": ["planned", "applied", "rejected", "blocked"] },
+    "cssVariableOperations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["variable", "value", "targetFile"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": { "type": "string" },
+          "value": { "type": "string" },
+          "targetFile": { "type": "string" },
+          "tokenPath": { "type": "string" }
+        }
+      },
+      "default": []
+    },
+    "requiredCommands": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "validationGateIds": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "validationGates": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "notes": { "type": "array", "items": { "type": "string" }, "default": [] }
+  }
+}

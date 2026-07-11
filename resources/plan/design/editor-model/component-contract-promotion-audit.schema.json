@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/component-contract-promotion-audit.schema.json",
+  "title": "Component Contract Promotion Audit",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "contractSetPath",
+    "contractSetId",
+    "surfaceId",
+    "componentCount",
+    "editableNodeCount",
+    "matchedComponentCount",
+    "missingEditableNodeIds",
+    "missingContractIds",
+    "components",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "component-contract-promotion-audit/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "contractSetPath": { "type": "string" },
+    "contractSetId": { "type": "string" },
+    "surfaceId": { "type": "string" },
+    "componentCount": { "type": "number" },
+    "editableNodeCount": { "type": "number" },
+    "matchedComponentCount": { "type": "number" },
+    "missingEditableNodeIds": { "type": "array", "items": { "type": "string" } },
+    "missingContractIds": { "type": "array", "items": { "type": "string" } },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "selectorMatchesEditableNode", "sourceFilesCovered", "dynamicValuesPreserved", "validationGateCount", "slotCount", "anatomyCount"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "selectorMatchesEditableNode": { "type": "boolean" },
+          "sourceFilesCovered": { "type": "boolean" },
+          "dynamicValuesPreserved": { "type": "boolean" },
+          "validationGateCount": { "type": "number" },
+          "slotCount": { "type": "number" },
+          "anatomyCount": { "type": "number" }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "schemaShapeValid",
+        "allContractsMatchEditableNodes",
+        "allEditableNodesHaveContracts",
+        "allContractsPreserveDynamicData",
+        "allContractsHaveValidation",
+        "allContractsHaveAnatomyAndSlots"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaShapeValid": { "type": "boolean" },
+        "allContractsMatchEditableNodes": { "type": "boolean" },
+        "allEditableNodesHaveContracts": { "type": "boolean" },
+        "allContractsPreserveDynamicData": { "type": "boolean" },
+        "allContractsHaveValidation": { "type": "boolean" },
+        "allContractsHaveAnatomyAndSlots": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

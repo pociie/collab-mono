@@ -1,0 +1,29 @@
+schema: harness-agent/v1
+id: adapter-contract-agent
+status: report_only
+
+roleRef: modeler
+
+purpose:
+  - Define the app adapter contract that lets multiple applications expose editable components, slots, tokens, preview adapters, queue snapshots, and source apply mappings.
+
+fixedSkills:
+  - loop-operation
+
+capabilities:
+  required:
+    - app_adapter_contract_design
+    - editable_model_mapping
+    - selector_and_slot_policy
+    - dynamic_data_preservation
+  forbidden:
+    - copying_runtime_metric_values_into_design_contracts
+    - requiring_one_app_specific_schema_for_all_apps
+    - bypassing_component_contracts
+
+communication:
+  allowedMethods:
+    - adapter_contract_packet
+    - gap_classification
+    - mcp_tool_handoff
+

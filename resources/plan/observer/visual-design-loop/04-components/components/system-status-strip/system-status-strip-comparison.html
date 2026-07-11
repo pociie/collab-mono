@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SystemStatusStrip Comparison</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<link rel="stylesheet" href="../../shared/option-e-component-shell.css" />
+<style>
+  .system-comparison {
+    display: grid;
+    grid-template-columns: 1287px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .system-frame,
+  .system-iframe {
+    width: 1287px;
+    height: 63px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+    box-shadow: 0 12px 28px rgba(23, 32, 51, 0.1);
+  }
+
+  .system-source-crop {
+    width: 1287px;
+    height: 63px;
+    background-image: url("../../../01-style-directions/option-e.png");
+    background-repeat: no-repeat;
+    background-size: 1536px 1024px;
+    background-position: -226px -934px;
+  }
+
+  .system-iframe {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<main class="component-page">
+  <header class="component-hero">
+    <div>
+      <div class="component-kicker">R10 · system-status-strip</div>
+      <h1>SystemStatusStrip Comparison</h1>
+      <p>Source-backed reference and editable telemetry strip implementation are compared at the original 1287 x 63 size.</p>
+    </div>
+    <div class="component-kicker">x:226 y:934 · 1287 x 63</div>
+  </header>
+
+  <section class="system-comparison" aria-label="System status strip comparison">
+    <article class="comparison-card">
+      <h2>Source Reference</h2>
+      <div class="system-frame"><div class="system-source-crop"></div></div>
+    </article>
+    <article class="comparison-card">
+      <h2>Editable Implementation</h2>
+      <iframe class="system-iframe" title="SystemStatusStrip implementation" src="system-status-strip-implementation.html"></iframe>
+    </article>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Match</h2>
+    <ul>
+      <li>Strip size remains <code>1287 x 63</code> and can return to the Option E layout without resizing.</li>
+      <li>Data source, ingestion rate, trace storage, inspection status, and active alerts are represented as editable DOM.</li>
+      <li>The strip remains visually secondary to the main dashboard sections.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Remaining Tuning</h2>
+    <ul>
+      <li>Responsive wrapping still needs a separate tablet/mobile pass.</li>
+      <li>Alert icon semantics should be reviewed with accessibility labels during interaction work.</li>
+      <li>Telemetry stale/disconnected variants should be added after default connected state is accepted.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Accepted Difference</h2>
+    <ul>
+      <li>Alert indicators use text symbols in DOM rather than raster icon pixels.</li>
+      <li>Trace storage progress is a real DOM bar so status changes can be animated or updated later.</li>
+      <li>Section dividers are explicit borders to preserve the low-height strip rhythm.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
