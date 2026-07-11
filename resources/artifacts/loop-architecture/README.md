@@ -10,7 +10,7 @@ Use this root document as the entry point.
 ## Directory Structure
 
 ```text
-resources/artifact/loop-architecture/
+resources/artifacts/loop-architecture/
   README.md
   core/
     loop-governance.md

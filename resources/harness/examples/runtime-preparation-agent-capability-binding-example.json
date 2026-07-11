@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "phaseId": "agent-runtime-preparation",
+  "phaseName": "Agent Runtime Preparation",
+  "candidateOwner": "agent_runtime",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": [
+    "generator_validator"
+  ],
+  "agentRoleRequirements": [
+    {
+      "role": "coordinator",
+      "responsibility": "Align route expectation, context package material, runtime preparation review, and interruption material before execution proceeds.",
+      "requiredCapabilities": [
+        "runtime_preparation_review",
+        "phase_interruption_materialization",
+        "project_boundary_awareness"
+      ],
+      "optionalCapabilities": [
+        "communication_policy_projection",
+        "observation_signal_collection"
+      ],
+      "forbiddenCapabilities": [
+        "conversation_intent_classification",
+        "websocket_publication",
+        "approval_policy_widening"
+      ],
+      "skillBindings": [
+        {
+          "skillId": "domain-collaboration-refactor",
+          "source": "resources_artifacts",
+          "purpose": "Keep ownership and collaboration boundaries explicit while adding runtime-facing phase evidence."
+        },
+        {
+          "skillId": "hexagonal-project-structure",
+          "source": "resources_artifacts",
+          "purpose": "Preserve public facade and adapter boundary rules during additive model changes."
+        }
+      ],
+      "toolGrants": [
+        {
+          "toolId": "filesystem_read",
+          "grant": "allowed",
+          "policyRef": "project_harness_boundary"
+        },
+        {
+          "toolId": "filesystem_write",
+          "grant": "requires_approval",
+          "policyRef": "implementation_change_scope"
+        },
+        {
+          "toolId": "runtime_sandbox_override",
+          "grant": "forbidden",
+          "policyRef": "framework_hard_guardrail"
+        }
+      ],
+      "hookBindings": [
+        {
+          "hookId": "pre_validation_boundary_review",
+          "timing": "before_validation",
+          "purpose": "Check that phase evidence does not require deep imports or persisted lifecycle changes."
+        },
+        {
+          "hookId": "interruption_resume_material_check",
+          "timing": "on_interruption",
+          "purpose": "Ensure interruption can resume from structured material instead of hidden memory."
+        }
+      ],
+      "outputContract": [
+        "runtime_preparation_review",
+        "phase_capability_fit",
+        "blocking_issue_summary",
+        "resume_material_ref"
+      ]
+    },
+    {
+      "role": "reviewer",
+      "responsibility": "Check that runtime preparation output remains report-only unless lifecycle hardening explicitly promotes a check.",
+      "requiredCapabilities": [
+        "governance_review",
+        "report_only_evidence_review"
+      ],
+      "optionalCapabilities": [
+        "quality_observation_mapping"
+      ],
+      "forbiddenCapabilities": [
+        "hard_gate_promotion",
+        "prompt_run_payload_change"
+      ],
+      "skillBindings": [
+        {
+          "skillId": "domain-collaboration-refactor",
+          "source": "resources_artifacts",
+          "purpose": "Review non-owner boundaries before accepting capability binding as reusable phase evidence."
+        }
+      ],
+      "toolGrants": [
+        {
+          "toolId": "validation_command",
+          "grant": "allowed",
+          "policyRef": "project_validation"
+        }
+      ],
+      "hookBindings": [
+        {
+          "hookId": "report_only_guardrail_review",
+          "timing": "after_validation",
+          "purpose": "Confirm report-only findings did not become hard gates."
+        }
+      ],
+      "outputContract": [
+        "boundary_review_result",
+        "report_only_guardrail_result"
+      ]
+    }
+  ],
+  "interruptionPolicy": {
+    "kinds": [
+      "missing_evidence",
+      "validation_failed",
+      "boundary_uncertain",
+      "tool_policy_blocked"
+    ],
+    "resumeMaterial": [
+      "phase_id",
+      "missing_evidence_refs",
+      "owner",
+      "required_next_action"
+    ]
+  },
+  "observation": {
+    "categories": [
+      "agent_role_fit",
+      "skill_usefulness",
+      "validation_outcome",
+      "governance_violation"
+    ],
+    "improvementRoutes": [
+      "skill_improvement_phase",
+      "loop_package_improvement_phase",
+      "model_change_proposal"
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "purpose": "Describe phase interruption and resume material without relying on hidden runtime state or informal human intervention.",
+  "interruptionKinds": [
+    {
+      "id": "missing_evidence",
+      "defaultOwner": "agent_runtime",
+      "description": "Required phase input evidence is absent or too weak to continue."
+    },
+    {
+      "id": "approval_required",
+      "defaultOwner": "chat_gateway",
+      "description": "A policy or user decision must be approved before continuation."
+    },
+    {
+      "id": "coordination_required",
+      "defaultOwner": "conversation",
+      "description": "Conversation-facing coordination is needed before continuation."
+    },
+    {
+      "id": "validation_failed",
+      "defaultOwner": "agent_runtime",
+      "description": "The phase output failed a validation or fitness check."
+    },
+    {
+      "id": "boundary_uncertain",
+      "defaultOwner": "agent_runtime",
+      "description": "Ownership or module boundary is unclear enough to stop promotion."
+    },
+    {
+      "id": "model_change_required",
+      "defaultOwner": "project_harness",
+      "description": "The requested behavior requires a model-change proposal before implementation."
+    },
+    {
+      "id": "tool_policy_blocked",
+      "defaultOwner": "agent_runtime",
+      "description": "Tool, MCP, sandbox, or approval policy blocks the requested operation."
+    },
+    {
+      "id": "budget_exhausted",
+      "defaultOwner": "agent_runtime",
+      "description": "Configured time, token, iteration, or revision budget is exhausted."
+    },
+    {
+      "id": "user_redirected",
+      "defaultOwner": "conversation",
+      "description": "The user changed direction and the phase must preserve resume material before switching."
+    },
+    {
+      "id": "user_cancelled",
+      "defaultOwner": "conversation",
+      "description": "The user cancelled the phase or loop."
+    }
+  ],
+  "ownerValues": [
+    "framework_harness",
+    "project_harness",
+    "agent_runtime",
+    "conversation",
+    "chat_gateway"
+  ],
+  "interruptionShape": {
+    "requiredFields": [
+      "kind",
+      "owner",
+      "summary",
+      "requiredNextAction",
+      "resumeMaterial"
+    ],
+    "statusValues": [
+      "waiting_resume",
+      "blocked",
+      "cancelled"
+    ]
+  },
+  "resumeMaterialShape": {
+    "requiredFields": [
+      "phaseId",
+      "owner",
+      "evidenceRefs",
+      "requiredNextAction"
+    ],
+    "recommendedFields": [
+      "missingEvidenceRefs",
+      "policyRefs",
+      "handoffRefs",
+      "coordinationRefs",
+      "validationRefs"
+    ]
+  },
+  "findingVocabulary": [
+    {
+      "id": "missing_interruption_records",
+      "description": "No phase interruption records were provided."
+    },
+    {
+      "id": "unknown_interruption_kind",
+      "description": "An interruption kind is not in the vocabulary."
+    },
+    {
+      "id": "unknown_interruption_owner",
+      "description": "An interruption owner is not in the accepted owner values."
+    },
+    {
+      "id": "missing_interruption_field",
+      "description": "An interruption record is missing a required field."
+    },
+    {
+      "id": "missing_resume_material",
+      "description": "An interruption cannot resume from structured material."
+    },
+    {
+      "id": "missing_resume_material_field",
+      "description": "Resume material is missing a required field."
+    },
+    {
+      "id": "hidden_state_dependency",
+      "description": "Resume material depends on remembered state instead of evidence refs."
+    }
+  ]
+}

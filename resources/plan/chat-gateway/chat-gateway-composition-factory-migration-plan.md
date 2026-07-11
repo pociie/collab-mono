@@ -2,11 +2,11 @@
 
 ## Purpose
 
-This document describes the next refactor step for `apps/services/chat-gateway`
+This document describes the next refactor step for `apps/components/chat-gateway`
 after the current boundary cleanup.
 
 The target is to move NestJS-specific use-case wiring out of
-`apps/services/chat-gateway/application/**` and into the composition layer while
+`apps/components/chat-gateway/application/**` and into the composition layer while
 preserving the module's current behavior.
 
 This is a model change, not a cosmetic rename.
@@ -56,8 +56,8 @@ Not allowed in application use cases after migration:
 
 Nest-specific concerns should move to:
 
-- `apps/services/chat-gateway/composition/**`;
-- `apps/services/chat-gateway/app.module.ts`;
+- `apps/components/chat-gateway/composition/**`;
+- `apps/components/chat-gateway/app.module.ts`;
 - inbound adapters when they are true transport handlers.
 
 ## Provider Factory Shape
@@ -263,7 +263,7 @@ After all application use cases are migrated, update
 
 Do this only after:
 
-- `rg "@nestjs/common|@nestjs/cqrs|@Injectable|@Inject\\(" apps/services/chat-gateway/application --glob '!**/*.test.ts'`
+- `rg "@nestjs/common|@nestjs/cqrs|@Injectable|@Inject\\(" apps/components/chat-gateway/application --glob '!**/*.test.ts'`
   returns no production application matches;
 - `npm --workspace @collab/app-chat-gateway run typecheck` passes;
 - `npm --workspace @collab/app-chat-gateway run test` passes;

@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "status": "report_only",
+  "purpose": "Canonical harness loop phase communication method and message contract vocabulary for A2A policy review.",
+  "sourceDocuments": [
+    "resources/plan/harness/harness-loop-phase-architecture-pattern-plan.md",
+    "resources/plan/harness/harness-loop-phase-contract-guideline.md",
+    "resources/plan/harness/harness-loop-phase-module-feature-addition-plan.md"
+  ],
+  "communicationMethods": [
+    {
+      "id": "direct_handoff",
+      "label": "Direct Handoff",
+      "summary": "One role transfers structured evidence and expected output to another role.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "phaseRef",
+        "evidenceRefs",
+        "expectedResponseContract"
+      ],
+      "warnWhen": [
+        "handoff contains hidden memory",
+        "expected response contract is natural-language only"
+      ]
+    },
+    {
+      "id": "orchestrator_delegation",
+      "label": "Orchestrator Delegation",
+      "summary": "An orchestrator assigns bounded work to one or more worker roles.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "phaseRef",
+        "purpose",
+        "budget"
+      ],
+      "warnWhen": [
+        "worker cap is missing",
+        "orchestrator also performs all worker work"
+      ]
+    },
+    {
+      "id": "parallel_report_aggregation",
+      "label": "Parallel Report Aggregation",
+      "summary": "Multiple roles review the same evidence independently and produce reports for synthesis.",
+      "requires": [
+        "sourceRole",
+        "targetGroup",
+        "phaseRef",
+        "evidenceRefs",
+        "aggregationRule"
+      ],
+      "warnWhen": [
+        "roles are not meaningfully distinct",
+        "aggregation rule is missing"
+      ]
+    },
+    {
+      "id": "evaluator_feedback",
+      "label": "Evaluator Feedback",
+      "summary": "An evaluator role returns bounded feedback to a generator or worker role.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "phaseRef",
+        "evaluationRubric",
+        "maximumRevisionCount"
+      ],
+      "warnWhen": [
+        "revision budget is missing",
+        "feedback can be ignored without interruption"
+      ]
+    },
+    {
+      "id": "quorum_decision",
+      "label": "Quorum Decision",
+      "summary": "A group decision is accepted only after a defined quorum, veto, or consensus rule.",
+      "requires": [
+        "targetGroup",
+        "phaseRef",
+        "quorumRule",
+        "disagreementPolicy"
+      ],
+      "warnWhen": [
+        "veto role is undefined",
+        "disagreement remains unresolved"
+      ]
+    },
+    {
+      "id": "route_mediation",
+      "label": "Route Mediation",
+      "summary": "Conversation-owned route evidence is mediated to runtime preparation through gateway boundaries.",
+      "requires": [
+        "phaseRef",
+        "routeEvidenceRef",
+        "owner",
+        "expectedResponseContract"
+      ],
+      "warnWhen": [
+        "gateway recalculates route meaning",
+        "runtime owns conversation intent classification"
+      ]
+    },
+    {
+      "id": "context_request",
+      "label": "Context Request",
+      "summary": "A role requests explicit context evidence before a phase can continue.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "phaseRef",
+        "requiredContextKinds",
+        "interruptionKind"
+      ],
+      "warnWhen": [
+        "request depends on hidden memory",
+        "resume material is missing"
+      ]
+    },
+    {
+      "id": "approval_request",
+      "label": "Approval Request",
+      "summary": "A phase requests explicit approval before continuing guarded work.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "phaseRef",
+        "approvalKind",
+        "interruptionKind"
+      ],
+      "warnWhen": [
+        "approval is represented as informal chat",
+        "client-visible waiting state is missing"
+      ]
+    },
+    {
+      "id": "coordination_negotiation",
+      "label": "Coordination Negotiation",
+      "summary": "Conversation-owned coordination material resolves disagreement, scope change, or required user decision.",
+      "requires": [
+        "phaseRef",
+        "coordinationRef",
+        "requiredDecision",
+        "resumeMaterial"
+      ],
+      "warnWhen": [
+        "runtime bypasses conversation coordination meaning",
+        "resolution action is not structured"
+      ]
+    },
+    {
+      "id": "final_synthesis",
+      "label": "Final Synthesis",
+      "summary": "A synthesis role combines accepted evidence into the phase output contract.",
+      "requires": [
+        "sourceRole",
+        "phaseRef",
+        "evidenceRefs",
+        "outputContract"
+      ],
+      "warnWhen": [
+        "lower-level evidence refs are lost",
+        "synthesis changes owner decisions"
+      ]
+    }
+  ],
+  "messageShape": {
+    "requiredFields": [
+      "sourceRole",
+      "targetRoleOrGroup",
+      "phaseRef",
+      "purpose",
+      "evidenceRefs",
+      "expectedResponseContract"
+    ],
+    "conditionalFields": [
+      "budget",
+      "deadline",
+      "aggregationRule",
+      "quorumRule",
+      "disagreementPolicy",
+      "interruptionKind",
+      "resumeMaterial"
+    ]
+  },
+  "ownerMapping": [
+    {
+      "owner": "conversation",
+      "owns": [
+        "route meaning",
+        "coordination meaning",
+        "user decision settlement"
+      ],
+      "mustNotOwn": [
+        "runtime execution semantics",
+        "tool execution",
+        "sandbox policy"
+      ]
+    },
+    {
+      "owner": "chat_gateway",
+      "owns": [
+        "service mediation",
+        "client-visible projection",
+        "approval and negotiation publication"
+      ],
+      "mustNotOwn": [
+        "route meaning",
+        "runtime execution semantics"
+      ]
+    },
+    {
+      "owner": "agent_runtime",
+      "owns": [
+        "agent role capability binding",
+        "runtime collaboration policy",
+        "runtime interruption cause",
+        "runtime observation evidence"
+      ],
+      "mustNotOwn": [
+        "conversation intent classification",
+        "websocket delivery",
+        "UI projection"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "arbitrary_message_exchange",
+      "meaning": "A2A communication is not represented by an allowed phase communication method.",
+      "typicalRemedy": "Select a communication method and add the required message fields."
+    },
+    {
+      "id": "missing_expected_response_contract",
+      "meaning": "A message has no structured output or response contract.",
+      "typicalRemedy": "Add expectedResponseContract before execution."
+    },
+    {
+      "id": "missing_evidence_refs",
+      "meaning": "A message depends on unstated or hidden evidence.",
+      "typicalRemedy": "Add explicit evidenceRefs or interruption resume material."
+    },
+    {
+      "id": "owner_bypass",
+      "meaning": "Communication bypasses the module that owns the meaning being exchanged.",
+      "typicalRemedy": "Route through the owning public read model, snapshot, or mediation boundary."
+    },
+    {
+      "id": "unbounded_feedback",
+      "meaning": "Evaluator feedback, delegation, or synthesis has no budget or revision cap.",
+      "typicalRemedy": "Add budget, deadline, maximumRevisionCount, or interruption policy."
+    },
+    {
+      "id": "missing_resume_material",
+      "meaning": "Communication can interrupt but cannot resume from structured material.",
+      "typicalRemedy": "Add resumeMaterial and owner."
+    }
+  ],
+  "guardrails": [
+    "Communication policy vocabulary is advisory until lifecycle hardening.",
+    "A2A communication must not bypass module ownership boundaries.",
+    "Messages must carry evidence refs and expected response contracts.",
+    "Communication policy must not create socket payload, persisted lifecycle, or hard gate behavior by itself."
+  ]
+}

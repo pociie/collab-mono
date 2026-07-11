@@ -27,8 +27,8 @@ It prevents workers from relying on stale conversation memory or loading every a
 Recommended report-only checks:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_architecture.py
-python3 resources/artifact/loop-architecture/scripts/check_loop_registry.py
+python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py
+python3 resources/artifacts/loop-architecture/scripts/check_loop_registry.py
 ```
 
 ## Stop Conditions

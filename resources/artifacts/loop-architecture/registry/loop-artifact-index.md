@@ -21,7 +21,7 @@ It helps workers choose an existing loop package before creating another one.
 
 | Package | Purpose | Entry | Local Skills |
 |---|---|---|---|
-| `resources/artifact/agent/reafactor/` | Supports refactor-loop work for agent-oriented contexts | [refactor-loop-governance-structure.md](../../agent/reafactor/refactor-loop-governance-structure.md) | `domain-collaboration-refactor`, `hexagonal-project-structure`, `behavior-preserving-test-design` |
+| `resources/artifacts/agents/refactor/` | Supports refactor-loop work for agent-oriented contexts | [refactor-loop-governance-structure.md](../../agents/refactor/refactor-loop-governance-structure.md) | `domain-collaboration-refactor`, `hexagonal-project-structure`, `behavior-preserving-test-design` |
 
 ## Registration Rules
 

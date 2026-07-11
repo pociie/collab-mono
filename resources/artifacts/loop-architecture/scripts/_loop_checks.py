@@ -11,7 +11,7 @@ from urllib.parse import unquote
 
 
 ROOT = Path(__file__).resolve().parents[4]
-LOOP_ARCHITECTURE = ROOT / "resources" / "artifact" / "loop-architecture"
+LOOP_ARCHITECTURE = ROOT / "resources" / "artifacts" / "loop-architecture"
 
 
 @dataclass(frozen=True)
