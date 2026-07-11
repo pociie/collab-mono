@@ -28,6 +28,10 @@ import type {
   HandoffReloadPlan,
   HandoffReloadRequest,
 } from '../handoff/handoff-continuation.js';
+import type {
+  A2AReviewerLifecyclePlanSnapshot,
+  A2AReviewerWorkerSynthesisSnapshot,
+} from '../runtime-collaboration/index.js';
 
 export type RuntimePreparationTraceStatus = 'running' | 'success' | 'failed';
 
@@ -44,7 +48,10 @@ export type RuntimePreparationTraceKind =
   | 'guardrail'
   | 'context_inspection'
   | 'confidence'
-  | 'dynamic_workflow_plan';
+  | 'dynamic_workflow_plan'
+  | 'phase_requirement'
+  | 'a2a_reviewer_lifecycle'
+  | 'a2a_reviewer_worker_synthesis';
 
 export type RuntimePreparationTraceItem = {
   readonly kind: RuntimePreparationTraceKind;
@@ -158,6 +165,32 @@ export type RuntimePreparationMaterializedDynamicWorkflow = {
   };
 };
 
+export type RuntimePreparationPhaseRequirementDecision =
+  | 'ready'
+  | 'review_required'
+  | 'interruption_required'
+  | 'blocked';
+
+export interface RuntimePreparationPhaseRequirementMaterial {
+  readonly phaseId: string;
+  readonly phaseName?: string;
+  readonly decision: RuntimePreparationPhaseRequirementDecision;
+  readonly agentRoleCount: number;
+  readonly skillBindingCount: number;
+  readonly toolGrantCount: number;
+  readonly hookBindingCount: number;
+  readonly artifactBindingCount: number;
+  readonly configurationDecisionCount: number;
+  readonly interruptionCount: number;
+  readonly validationRefCount: number;
+  readonly observationCategoryCount: number;
+  readonly findingCount: number;
+  readonly source: 'report_only';
+}
+
+export type RuntimePreparationA2AReviewerLifecycleMaterial = A2AReviewerLifecyclePlanSnapshot;
+export type RuntimePreparationA2AReviewerWorkerSynthesisMaterial = A2AReviewerWorkerSynthesisSnapshot;
+
 export interface RuntimePreparationDynamicWorkflowTraceStatusSnapshot {
   readonly status: RuntimePreparationTraceStatus;
   readonly planStatus?: string;
@@ -262,6 +295,34 @@ function statusForContextInspection(
   if (posture.requiresContextRecovery()) return 'failed';
   if (posture.warnsContextReadiness()) return 'running';
   return 'success';
+}
+
+function statusForPhaseRequirementDecision(
+  decision: RuntimePreparationPhaseRequirementDecision,
+): RuntimePreparationTraceStatus {
+  if (decision === 'blocked') return 'failed';
+  if (decision === 'interruption_required' || decision === 'review_required') return 'running';
+  return 'success';
+}
+
+function statusForA2AReviewerLifecycleDecision(
+  decision: A2AReviewerLifecyclePlanSnapshot['decision'],
+): RuntimePreparationTraceStatus {
+  if (decision === 'hardening_ready_report_only') return 'success';
+  if (decision === 'stopped_repeated_fingerprint' || decision === 'stopped_disagreement') {
+    return 'running';
+  }
+  return 'failed';
+}
+
+function statusForA2AReviewerWorkerSynthesisDecision(
+  decision: A2AReviewerWorkerSynthesisSnapshot['decision'],
+): RuntimePreparationTraceStatus {
+  if (decision === 'ready_for_synthesis_report_only') return 'success';
+  if (decision === 'stopped_repeated_fingerprint' || decision === 'stopped_disagreement') {
+    return 'running';
+  }
+  return 'failed';
 }
 
 export class RuntimePreparationDynamicWorkflowTraceStatus {
@@ -906,6 +967,66 @@ export class RuntimePreparationTrace {
       workflow: input.workflow,
       capabilityCards: input.capabilityCards,
     });
+  }
+
+  static phaseRequirement(input: {
+    readonly requirement: RuntimePreparationPhaseRequirementMaterial;
+  }): RuntimePreparationTraceItem {
+    const { requirement } = input;
+    return {
+      kind: 'phase_requirement',
+      status: statusForPhaseRequirementDecision(requirement.decision),
+      summary: [
+        `phase=${requirement.phaseId}`,
+        `decision=${requirement.decision}`,
+        `roles=${requirement.agentRoleCount}`,
+        `artifacts=${requirement.artifactBindingCount}`,
+        `interruptions=${requirement.interruptionCount}`,
+        `findings=${requirement.findingCount}`,
+      ].join(' · '),
+      detail: cloneTraceDetail(requirement),
+    };
+  }
+
+  static a2aReviewerLifecycle(input: {
+    readonly lifecycle: RuntimePreparationA2AReviewerLifecycleMaterial;
+  }): RuntimePreparationTraceItem {
+    const { lifecycle } = input;
+    return {
+      kind: 'a2a_reviewer_lifecycle',
+      status: statusForA2AReviewerLifecycleDecision(lifecycle.decision),
+      summary: [
+        `scenario=${lifecycle.scenarioId}`,
+        `decision=${lifecycle.decision}`,
+        `mode=${lifecycle.mode}`,
+        `roles=${lifecycle.roleCount}`,
+        `rollback=${lifecycle.controls.rollbackMode}`,
+        `boundary=${lifecycle.boundaryGrantKinds.length}`,
+        `stops=${lifecycle.stopReasons.length}`,
+      ].join(' · '),
+      detail: cloneTraceDetail(lifecycle),
+    };
+  }
+
+  static a2aReviewerWorkerSynthesis(input: {
+    readonly synthesis: RuntimePreparationA2AReviewerWorkerSynthesisMaterial;
+  }): RuntimePreparationTraceItem {
+    const { synthesis } = input;
+    return {
+      kind: 'a2a_reviewer_worker_synthesis',
+      status: statusForA2AReviewerWorkerSynthesisDecision(synthesis.decision),
+      summary: [
+        `scenario=${synthesis.scenarioId}`,
+        `decision=${synthesis.decision}`,
+        `state=${synthesis.synthesisState}`,
+        `workers=${synthesis.completedWorkerCount}`,
+        `disagreements=${synthesis.disagreementCount}`,
+        `rollback=${synthesis.rollbackMode}`,
+        `boundary=${synthesis.boundaryGrantKinds.length}`,
+        `stops=${synthesis.stopReasons.length}`,
+      ].join(' · '),
+      detail: cloneTraceDetail(synthesis),
+    };
   }
 }
 

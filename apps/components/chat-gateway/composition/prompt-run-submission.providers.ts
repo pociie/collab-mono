@@ -124,6 +124,7 @@ export const createPromptRunSubmissionWorkflows = (
   runtimeModelInteractions: RuntimeModelInteractions,
 ): PromptRunSubmissionWorkflows => new PromptRunSubmissionWorkflows(
   PromptRunSubmissionCollaborations.from({
+    tracePublisher: clientPublisher,
     opening: promptRunOpeningCollaboration({
       workspaceRootResolver,
       routeInstructionRequest,

@@ -23,8 +23,14 @@ import {
   type HandoffTraceSectionInput,
   GuardrailTraceSection,
   HandoffTraceSection,
+  type A2AReviewerLifecycleTraceSectionInput,
+  A2AReviewerLifecycleTraceSection,
+  type A2AReviewerWorkerSynthesisTraceSectionInput,
+  A2AReviewerWorkerSynthesisTraceSection,
   type HookDispatchTraceSectionInput,
   HookDispatchTraceSection,
+  type PhaseRequirementTraceSectionInput,
+  PhaseRequirementTraceSection,
   type PreparationTraceSection,
 } from './runtime-preparation-trace-section.js';
 
@@ -41,6 +47,9 @@ export interface RuntimePreparationTraceSections {
   readonly inspection: PreparationTraceSection<ContextInspectionTraceSectionInput>;
   readonly confidence: PreparationTraceSection<ConfidenceTraceSectionInput>;
   readonly dynamicWorkflow: PreparationTraceSection<DynamicWorkflowTraceSectionInput>;
+  readonly phaseRequirement: PreparationTraceSection<PhaseRequirementTraceSectionInput>;
+  readonly a2aReviewerLifecycle: PreparationTraceSection<A2AReviewerLifecycleTraceSectionInput>;
+  readonly a2aReviewerWorkerSynthesis: PreparationTraceSection<A2AReviewerWorkerSynthesisTraceSectionInput>;
 }
 
 export function createDefaultRuntimePreparationTraceSections(
@@ -55,6 +64,9 @@ export function createDefaultRuntimePreparationTraceSections(
     inspection: new ContextInspectionTraceSection(),
     confidence: new ConfidenceTraceSection(),
     dynamicWorkflow: new DynamicWorkflowTraceSection(),
+    phaseRequirement: new PhaseRequirementTraceSection(),
+    a2aReviewerLifecycle: new A2AReviewerLifecycleTraceSection(),
+    a2aReviewerWorkerSynthesis: new A2AReviewerWorkerSynthesisTraceSection(),
   };
 }
 
@@ -103,6 +115,18 @@ export class DefaultRuntimePreparationTraceProjector {
       plan: input.dynamicWorkflowPlan,
       workflow: input.dynamicWorkflow,
       capabilityCards: input.capabilityCards,
+    });
+    this.sections.phaseRequirement.record({
+      timeline,
+      phaseRequirements: input.phaseRequirements ?? [],
+    });
+    this.sections.a2aReviewerLifecycle.record({
+      timeline,
+      lifecycle: input.a2aReviewerLifecycle,
+    });
+    this.sections.a2aReviewerWorkerSynthesis.record({
+      timeline,
+      synthesis: input.a2aReviewerWorkerSynthesis,
     });
     return [...timeline.items()];
   }

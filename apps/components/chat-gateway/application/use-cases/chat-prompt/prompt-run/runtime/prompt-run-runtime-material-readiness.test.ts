@@ -65,6 +65,11 @@ const artifactBundle: RuntimeArtifactBundle = {
   source: 'compiled-artifact',
   scope: 'personal',
   entries: teamSettings.entries,
+  skillPackages: [{
+    name: 'loop-operation',
+    packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+    descriptorPath: 'resources/artifacts/loop-architecture/skill/loop-operation/SKILL.md',
+  }],
   mcpServers: [{
     name: 'fs',
     capabilitySnapshot: {
@@ -167,6 +172,16 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
       qualitySignalCount: 1,
       activeTaskStatus: 'running',
     });
+    expect(readiness.artifactReadinessSummary).toEqual({
+      status: 'skill_package_material_observed',
+      source: 'compiled-artifact',
+      scope: 'personal',
+      skillPackageRefCount: 1,
+      skillDescriptorPathCount: 1,
+      mcpCapabilitySnapshotCount: 0,
+      assistantHookTriggerCount: 0,
+      assistantHookPathCount: 0,
+    });
   });
 
   it('coordinates injected artifact and routing material readiness collaborators', async () => {
@@ -226,6 +241,11 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
     expect(readiness).toMatchObject({
       agentRuntimeProfile: profile,
       approvedArtifactBundle: artifactBundle,
+      artifactReadinessSummary: {
+        status: 'skill_package_material_observed',
+        skillPackageRefCount: 1,
+        skillDescriptorPathCount: 1,
+      },
       teamSettings: approvedTeamSettings,
       routingKnowledge: { query: 'Write docs' },
       runtimeKnowledgeEvidence: [{ id: 'evidence-1' }],

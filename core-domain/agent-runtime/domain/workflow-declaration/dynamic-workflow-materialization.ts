@@ -10,6 +10,62 @@ export type DynamicWorkflowMaterializationExpectedOutput =
 export type DynamicWorkflowMaterializationNodeTier = 'team' | 'personal' | 'dynamic';
 export type DynamicWorkflowMaterializationNodeSource = 'registered-agent' | 'ai-generated';
 
+export interface DynamicWorkflowArtifactSkillSelection {
+  readonly priority?: number;
+  readonly workAreas?: readonly string[];
+  readonly loadMode?: string;
+}
+
+export interface DynamicWorkflowArtifactSkillRef {
+  readonly name: string;
+  readonly packageRef?: string;
+  readonly standard?: string;
+  readonly descriptorPath?: string;
+  readonly source?: string;
+  readonly path?: string;
+  readonly description?: string;
+  readonly loadMode?: string;
+  readonly selection?: DynamicWorkflowArtifactSkillSelection;
+  readonly policyOverlay?: unknown;
+}
+
+export interface DynamicWorkflowArtifactMcpCapabilitySnapshot {
+  readonly tools: readonly string[];
+  readonly resources: readonly string[];
+  readonly prompts: readonly string[];
+  readonly requiresConsent?: boolean;
+  readonly descriptorHash?: string;
+  readonly approvedDescriptorHash?: string;
+  readonly source?: string;
+  readonly approvedSource?: string;
+  readonly version?: string;
+  readonly approvedVersion?: string;
+}
+
+export interface DynamicWorkflowArtifactMcpRef {
+  readonly name: string;
+  readonly serverName?: string;
+  readonly transport?: string;
+  readonly command?: string;
+  readonly args?: readonly string[];
+  readonly url?: string;
+  readonly trust?: string;
+  readonly source?: string;
+  readonly description?: string;
+  readonly requiresApproval?: boolean;
+  readonly capabilitySnapshot?: DynamicWorkflowArtifactMcpCapabilitySnapshot;
+}
+
+export interface DynamicWorkflowArtifactAssistantHookRef {
+  readonly name: string;
+  readonly source?: string;
+  readonly path?: string;
+  readonly description?: string;
+  readonly trigger?: string;
+  readonly loadMode?: string;
+  readonly policyOverlay?: unknown;
+}
+
 export interface DynamicWorkflowMaterializationAgentCandidate {
   readonly id: string;
   readonly name?: string;
@@ -19,6 +75,9 @@ export interface DynamicWorkflowMaterializationAgentCandidate {
   readonly skills?: readonly string[];
   readonly mcps?: readonly string[];
   readonly assistantHooks?: readonly string[];
+  readonly skillRefs?: readonly DynamicWorkflowArtifactSkillRef[];
+  readonly mcpRefs?: readonly DynamicWorkflowArtifactMcpRef[];
+  readonly assistantHookRefs?: readonly DynamicWorkflowArtifactAssistantHookRef[];
   readonly preferredRoutes?: readonly string[];
   readonly outputKinds?: readonly string[];
   readonly riskProfile?: string;
@@ -33,9 +92,56 @@ function cloneAgentCandidate(
     skills: candidate.skills ? [...candidate.skills] : undefined,
     mcps: candidate.mcps ? [...candidate.mcps] : undefined,
     assistantHooks: candidate.assistantHooks ? [...candidate.assistantHooks] : undefined,
+    skillRefs: candidate.skillRefs ? candidate.skillRefs.map(cloneArtifactSkillRef) : undefined,
+    mcpRefs: candidate.mcpRefs ? candidate.mcpRefs.map(cloneArtifactMcpRef) : undefined,
+    assistantHookRefs: candidate.assistantHookRefs
+      ? candidate.assistantHookRefs.map(cloneArtifactAssistantHookRef)
+      : undefined,
     preferredRoutes: candidate.preferredRoutes ? [...candidate.preferredRoutes] : undefined,
     outputKinds: candidate.outputKinds ? [...candidate.outputKinds] : undefined,
   };
+}
+
+function cloneArtifactSkillRef(
+  ref: DynamicWorkflowArtifactSkillRef,
+): DynamicWorkflowArtifactSkillRef {
+  return {
+    ...ref,
+    selection: ref.selection
+      ? {
+          ...ref.selection,
+          workAreas: ref.selection.workAreas ? [...ref.selection.workAreas] : undefined,
+        }
+      : undefined,
+  };
+}
+
+function cloneArtifactMcpCapabilitySnapshot(
+  snapshot: DynamicWorkflowArtifactMcpCapabilitySnapshot | undefined,
+): DynamicWorkflowArtifactMcpCapabilitySnapshot | undefined {
+  if (!snapshot) return undefined;
+  return {
+    ...snapshot,
+    tools: [...snapshot.tools],
+    resources: [...snapshot.resources],
+    prompts: [...snapshot.prompts],
+  };
+}
+
+function cloneArtifactMcpRef(
+  ref: DynamicWorkflowArtifactMcpRef,
+): DynamicWorkflowArtifactMcpRef {
+  return {
+    ...ref,
+    args: ref.args ? [...ref.args] : undefined,
+    capabilitySnapshot: cloneArtifactMcpCapabilitySnapshot(ref.capabilitySnapshot),
+  };
+}
+
+function cloneArtifactAssistantHookRef(
+  ref: DynamicWorkflowArtifactAssistantHookRef,
+): DynamicWorkflowArtifactAssistantHookRef {
+  return { ...ref };
 }
 
 export class DynamicWorkflowAgentCandidateRoster {
@@ -69,6 +175,9 @@ export interface DynamicWorkflowAgentCapabilityCard {
   readonly skills: readonly string[];
   readonly mcps: readonly string[];
   readonly assistantHooks: readonly string[];
+  readonly skillRefs?: readonly DynamicWorkflowArtifactSkillRef[];
+  readonly mcpRefs?: readonly DynamicWorkflowArtifactMcpRef[];
+  readonly assistantHookRefs?: readonly DynamicWorkflowArtifactAssistantHookRef[];
   readonly preferredRoutes: readonly string[];
   readonly outputKinds: readonly string[];
   readonly riskProfile?: string;
@@ -627,6 +736,15 @@ export class DynamicWorkflowAgentCapabilityCatalog {
           skills: candidate.skills ? [...candidate.skills] : [],
           mcps: candidate.mcps ? [...candidate.mcps] : [],
           assistantHooks: candidate.assistantHooks ? [...candidate.assistantHooks] : [],
+          ...(candidate.skillRefs?.length
+            ? { skillRefs: candidate.skillRefs.map(cloneArtifactSkillRef) }
+            : {}),
+          ...(candidate.mcpRefs?.length
+            ? { mcpRefs: candidate.mcpRefs.map(cloneArtifactMcpRef) }
+            : {}),
+          ...(candidate.assistantHookRefs?.length
+            ? { assistantHookRefs: candidate.assistantHookRefs.map(cloneArtifactAssistantHookRef) }
+            : {}),
           preferredRoutes: candidate.preferredRoutes ? [...candidate.preferredRoutes] : [],
           outputKinds: candidate.outputKinds ? [...candidate.outputKinds] : outputKindsFor(scope),
           riskProfile: candidate.riskProfile,

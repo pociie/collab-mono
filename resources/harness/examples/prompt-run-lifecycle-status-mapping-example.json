@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "phaseId": "chat-gateway-prompt-run-lifecycle-diagnostic-mapping",
+  "phaseName": "Chat Gateway Prompt Run Lifecycle Diagnostic Mapping",
+  "candidateOwner": "chat_gateway",
+  "proposalRef": "resources/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md",
+  "mappingMode": "internal_diagnostic_only",
+  "publicSocketPolicy": "unchanged",
+  "mappingRecords": [
+    {
+      "phaseLifecycleStatus": "candidate",
+      "promptRunDiagnosticStatus": "not_projected",
+      "owner": "chat_gateway",
+      "sourceProjectionRef": "apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-projection.ts",
+      "publicSocketEventImpact": "unchanged",
+      "publicSocketPayloadImpact": "unchanged",
+      "evidenceRefs": [
+        "resources/plan/harness/harness-loop-phase-lifecycle-hardening-acceptance-review.md"
+      ]
+    },
+    {
+      "phaseLifecycleStatus": "selected",
+      "promptRunDiagnosticStatus": "observed",
+      "owner": "chat_gateway",
+      "sourceProjectionRef": "apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-projection.ts",
+      "publicSocketEventImpact": "unchanged",
+      "publicSocketPayloadImpact": "unchanged",
+      "evidenceRefs": [
+        "resources/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md",
+        "apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-projection.ts"
+      ]
+    },
+    {
+      "phaseLifecycleStatus": "active",
+      "promptRunDiagnosticStatus": "observed",
+      "owner": "chat_gateway",
+      "sourceProjectionRef": "apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-projection.ts",
+      "publicSocketEventImpact": "unchanged",
+      "publicSocketPayloadImpact": "unchanged",
+      "evidenceRefs": [
+        "resources/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md",
+        "apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-projection.ts"
+      ]
+    },
+    {
+      "phaseLifecycleStatus": "interrupted",
+      "promptRunDiagnosticStatus": "waiting_interruption",
+      "owner": "chat_gateway",
+      "sourceProjectionRef": "apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-projection.ts",
+      "publicSocketEventImpact": "unchanged",
+      "publicSocketPayloadImpact": "unchanged",
+      "evidenceRefs": [
+        "resources/harness/examples/chat-gateway-phase-interruption-resume-example.json",
+        "apps/components/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-projection.ts"
+      ]
+    },
+    {
+      "phaseLifecycleStatus": "resumable",
+      "promptRunDiagnosticStatus": "resume_available",
+      "owner": "chat_gateway",
+      "sourceProjectionRef": "resources/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md#first-accepted-implementation-slice-after-approval",
+      "publicSocketEventImpact": "unchanged",
+      "publicSocketPayloadImpact": "unchanged",
+      "evidenceRefs": [
+        "resources/plan/harness/harness-loop-phase-lifecycle-hardening-acceptance-review.md",
+        "resources/harness/examples/lifecycle-hardening-transition-decision-example.json"
+      ]
+    },
+    {
+      "phaseLifecycleStatus": "completed",
+      "promptRunDiagnosticStatus": "terminal_observed",
+      "owner": "chat_gateway",
+      "sourceProjectionRef": "resources/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md#first-accepted-implementation-slice-after-approval",
+      "publicSocketEventImpact": "unchanged",
+      "publicSocketPayloadImpact": "unchanged",
+      "evidenceRefs": [
+        "resources/plan/harness/harness-loop-phase-lifecycle-hardening-acceptance-review.md"
+      ]
+    },
+    {
+      "phaseLifecycleStatus": "abandoned",
+      "promptRunDiagnosticStatus": "terminal_observed",
+      "owner": "chat_gateway",
+      "sourceProjectionRef": "resources/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md#first-accepted-implementation-slice-after-approval",
+      "publicSocketEventImpact": "unchanged",
+      "publicSocketPayloadImpact": "unchanged",
+      "evidenceRefs": [
+        "resources/plan/harness/harness-loop-phase-lifecycle-hardening-acceptance-review.md"
+      ]
+    }
+  ],
+  "recommendedNextAction": "Use this mapping as advisory evidence for internal diagnostic projection only; do not change public socket events or payloads."
+}

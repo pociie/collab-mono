@@ -142,6 +142,20 @@ describe('ExecutionModelProviderRoster', () => {
     ]);
   });
 
+  it('narrows candidates through provider aliases when the preferred provider is an alias', () => {
+    const roster = ExecutionModelProviderRoster.from({
+      providers: [
+        { id: 'claude-main', kind: 'anthropic', modelCount: 1 },
+        { id: 'openai-main', kind: 'openai', modelCount: 2 },
+      ],
+      preferredProviderId: 'openai',
+    });
+
+    expect(roster.candidates()).toEqual([
+      { id: 'openai-main', kind: 'openai', modelCount: 2 },
+    ]);
+  });
+
   it('keeps all providers when no preferred provider matches current configuration', () => {
     const roster = ExecutionModelProviderRoster.from({
       providers,

@@ -28,6 +28,9 @@ import type {
   HandoffReloadRequestStore,
 } from '../../../../ports/outbound/session/handoff-reload-request-store.js';
 import type {
+  RuntimeExecutionPreparationInput,
+} from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type {
   PromptRunContextRef,
 } from '../../../../../domain/prompt-run/index.js';
 import {
@@ -61,6 +64,7 @@ export interface PromptRunRuntimePreparationInput {
   readonly continuationState?: SessionContinuationState;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
+  readonly phaseRequirements?: RuntimeExecutionPreparationInput['phaseRequirements'];
   readonly requestRefId: string;
   readonly primaryFlowId: string;
   readonly userRequest: string;
@@ -99,6 +103,7 @@ export class PromptRunRuntimePreparation {
         handoffReloadPlan: input.handoffReloadPlan,
         handoffReloadRequests: this.context.handoffReloadRequests,
         runtimeKnowledgeEvidence: input.runtimeKnowledgeEvidence,
+        phaseRequirements: input.phaseRequirements,
         requestRefId: input.requestRefId,
         route: input.route,
         workAreaIds: input.runtimeClaim.workAreaIds,

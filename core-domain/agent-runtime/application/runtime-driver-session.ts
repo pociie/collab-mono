@@ -126,6 +126,7 @@ export class DefaultRuntimeDriverInitialEventProjector implements RuntimeDriverI
       this.manifestEvent(input.execution),
       this.contextAssemblyEvent(input.execution),
       this.toolProjectionEvent(input.toolProjection),
+      ...this.dynamicWorkflowEvents(input.execution),
       ...this.continuationEvents(input.execution),
       ...this.handoffEvents(input.execution),
     ];
@@ -165,6 +166,27 @@ export class DefaultRuntimeDriverInitialEventProjector implements RuntimeDriverI
     };
   }
 
+  private dynamicWorkflowEvents(input: AgentRuntimeDriverExecutionInput): readonly AgentRuntimeDriverEvent[] {
+    if (!input.dynamicWorkflow) return [];
+    const workflow = input.dynamicWorkflow;
+    const events: AgentRuntimeDriverEvent[] = [{
+      type: 'model_trace',
+      label: 'dynamic_workflow_diagnostic',
+      detail: {
+        workflowPlanId: workflow.workflowPlanId,
+        workflowId: workflow.id,
+        status: workflow.status,
+        nodeCount: workflow.nodes.length,
+        edgeCount: workflow.edges.length,
+        validationStatus: workflow.validation.status,
+        findingCount: workflow.validation.findings.length,
+      },
+    }];
+    const artifactDiagnostic = dynamicWorkflowArtifactDiagnostic(input);
+    if (artifactDiagnostic) events.push(artifactDiagnostic);
+    return events;
+  }
+
   private continuationEvents(input: AgentRuntimeDriverExecutionInput): readonly AgentRuntimeDriverEvent[] {
     return RuntimeDriverContinuationEvents.from({
       continuationState: input.continuationState,
@@ -177,6 +199,42 @@ export class DefaultRuntimeDriverInitialEventProjector implements RuntimeDriverI
       handoffReloadPlan: input.handoffReloadPlan,
     }).events() as readonly AgentRuntimeDriverEvent[];
   }
+}
+
+function dynamicWorkflowArtifactDiagnostic(
+  input: AgentRuntimeDriverExecutionInput,
+): AgentRuntimeDriverEvent | undefined {
+  const cards = input.dynamicWorkflowCapabilityCards ?? [];
+  if (cards.length === 0) return undefined;
+  const summary = cards.reduce((result, card) => {
+    const skillRefs = card.skillRefs ?? [];
+    return {
+      capabilityCardCount: result.capabilityCardCount + 1,
+      skillPackageRefCount: result.skillPackageRefCount + skillRefs.length,
+      skillPackageDescriptorPathCount: result.skillPackageDescriptorPathCount
+        + skillRefs.filter(ref => Boolean(ref.descriptorPath)).length,
+      selectedSkillPackageRefCount: result.selectedSkillPackageRefCount
+        + skillRefs.filter(ref => Boolean(ref.selection)).length,
+    };
+  }, {
+    capabilityCardCount: 0,
+    skillPackageRefCount: 0,
+    skillPackageDescriptorPathCount: 0,
+    selectedSkillPackageRefCount: 0,
+  });
+
+  if (summary.skillPackageRefCount === 0) return undefined;
+  return {
+    type: 'model_trace',
+    label: 'artifact_skill_package_diagnostic',
+    detail: {
+      workflowPlanId: input.dynamicWorkflow?.workflowPlanId,
+      workflowId: input.dynamicWorkflow?.id,
+      ...summary,
+      toolGrantPolicyDecision: 'not_selected',
+      hookLoadingDecision: 'not_selected',
+    },
+  };
 }
 
 export function runtimeDriverInitialEvents(

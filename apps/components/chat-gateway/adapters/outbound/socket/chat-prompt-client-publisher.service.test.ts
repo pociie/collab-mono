@@ -42,6 +42,30 @@ describe('ChatPromptClientPublisherService', () => {
     });
   });
 
+  it('publishes trace events through the generic diagnostic trace envelope', () => {
+    const publisher = new ChatPromptClientPublisherService();
+    const c = client();
+    const requestRef = { id: 'request-1' };
+    const taskRef = { id: 'task-1', status: 'pending' };
+    const traceEvent = {
+      type: 'route_workflow_expectation',
+      routeKind: 'model_response',
+      routeWorkflowExpectation: {
+        routeKind: 'model_response',
+      },
+    };
+
+    publisher.traceEvent(c, { event: traceEvent, requestRef, taskRef } as never);
+
+    expect(c.emit).toHaveBeenCalledWith('chat_trace_event', {
+      event: traceEvent,
+      requestRef,
+      taskRef: { ...taskRef, status: 'running' },
+    });
+    expect(c.emit.mock.calls[0]?.[1]).not.toHaveProperty('routeWorkflowExpectation');
+    expect(c.emit.mock.calls[0]?.[1]).not.toHaveProperty('routeContract');
+  });
+
   it('publishes approval and coordination lifecycle events with stable socket payloads', () => {
     const publisher = new ChatPromptClientPublisherService();
     const c = client();

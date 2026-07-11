@@ -54,6 +54,18 @@ export interface PromptRunRuntimeMaterialReadinessSnapshot {
   readonly runtimeKnowledgeEvidence: readonly PromptRunRuntimeWorkflowKnowledgeEvidence[];
   readonly routingContext: PromptRunRoutingContext;
   readonly routingContextSummary: PromptRunRoutingContextSummary;
+  readonly artifactReadinessSummary: PromptRunRuntimeArtifactReadinessSummary;
+}
+
+export interface PromptRunRuntimeArtifactReadinessSummary {
+  readonly status: 'artifact_bundle_absent' | 'skill_package_material_absent' | 'skill_package_material_observed';
+  readonly source?: RuntimeArtifactBundle['source'];
+  readonly scope?: RuntimeArtifactBundle['scope'];
+  readonly skillPackageRefCount: number;
+  readonly skillDescriptorPathCount: number;
+  readonly mcpCapabilitySnapshotCount: number;
+  readonly assistantHookTriggerCount: number;
+  readonly assistantHookPathCount: number;
 }
 
 export interface PromptRunRuntimeMaterialReadinessInput {
@@ -120,6 +132,34 @@ export class PromptRunRuntimeMaterialReadiness {
       runtimeKnowledgeEvidence,
       routingContext,
       routingContextSummary,
+      artifactReadinessSummary: summarizeArtifactReadiness(approvedArtifactBundle),
     };
   }
+}
+
+function summarizeArtifactReadiness(
+  artifactBundle: RuntimeArtifactBundle | undefined,
+): PromptRunRuntimeArtifactReadinessSummary {
+  const skillPackages = artifactBundle?.skillPackages ?? [];
+  const assistantHooks = artifactBundle?.assistantHooks ?? [];
+  const skillPackageRefCount = skillPackages.filter(skill => hasText(skill.packageRef)).length;
+  const skillDescriptorPathCount = skillPackages.filter(skill => hasText(skill.descriptorPath)).length;
+  return {
+    status: artifactBundle
+      ? skillPackageRefCount > 0 || skillDescriptorPathCount > 0
+        ? 'skill_package_material_observed'
+        : 'skill_package_material_absent'
+      : 'artifact_bundle_absent',
+    source: artifactBundle?.source,
+    scope: artifactBundle?.scope,
+    skillPackageRefCount,
+    skillDescriptorPathCount,
+    mcpCapabilitySnapshotCount: artifactBundle?.mcpCapabilitySnapshots?.length ?? 0,
+    assistantHookTriggerCount: assistantHooks.filter(hook => hasText(hook.trigger)).length,
+    assistantHookPathCount: assistantHooks.filter(hook => hasText(hook.path)).length,
+  };
+}
+
+function hasText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
 }

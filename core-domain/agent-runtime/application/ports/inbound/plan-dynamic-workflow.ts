@@ -3,6 +3,9 @@ import type { ContextInspectionReport } from './inspect-context.js';
 import type { ExecutionConfidenceReport } from '../../../domain/confidence/index.js';
 import type { RuntimeTaskProfile } from '../../../domain/confidence/index.js';
 import type {
+  AgentRuntimePhaseRequirementSnapshot,
+} from '../../../read-model.js';
+import type {
   DynamicAgentDescriptor,
   DynamicWorkflowAgentCapabilityCard,
   DynamicWorkflowDecision,
@@ -50,6 +53,7 @@ export interface PlanDynamicWorkflowInput {
   readonly availableAgents: readonly DynamicWorkflowAgentCandidate[];
   readonly primaryAgent?: DynamicWorkflowAgentCandidate;
   readonly spawnBudget?: number;
+  readonly phaseRequirements?: readonly AgentRuntimePhaseRequirementSnapshot[];
 }
 
 export interface PlanDynamicWorkflow {

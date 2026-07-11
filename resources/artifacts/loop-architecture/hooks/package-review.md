@@ -17,9 +17,9 @@ Use this hook when creating, changing, or reviewing a context-specific loop pack
 ## Script Support
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_package.py <package-path>
-python3 resources/artifact/loop-architecture/scripts/check_loop_skills.py <package-path>
-python3 resources/artifact/loop-architecture/scripts/check_loop_links.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/check_loop_package.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/check_loop_skills.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/check_loop_links.py <package-path>
 ```
 
 ## Report-Only Findings

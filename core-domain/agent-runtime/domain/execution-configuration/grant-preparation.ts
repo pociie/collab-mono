@@ -99,6 +99,7 @@ export class CapabilityGrantSourceSet {
 
 export interface CapabilityGrantPreparationInput {
   readonly sources: readonly CapabilityGrantSource[];
+  readonly selectedAgentSkillRefs?: readonly string[];
 }
 
 export interface CapabilityGrantSourceDecisionSnapshot {
@@ -193,13 +194,104 @@ export class CapabilityGrantSourceReview {
   }
 }
 
+export type SelectedAgentGrantPolicyDecision = 'approved' | 'denied';
+
+export interface SelectedAgentGrantPolicySourceDecisionSnapshot {
+  readonly sourceRef: string;
+  readonly decision: SelectedAgentGrantPolicyDecision;
+  readonly reason: string;
+}
+
+export interface SelectedAgentGrantPolicyReviewSnapshot {
+  readonly sourceCount: number;
+  readonly approvedSourceRefs: readonly string[];
+  readonly deniedSourceRefs: readonly string[];
+  readonly decisions: readonly SelectedAgentGrantPolicySourceDecisionSnapshot[];
+}
+
+export class SelectedAgentCapabilityGrantPolicy {
+  private constructor(private readonly selectedSkillRefs: readonly string[] | undefined) {}
+
+  static from(input: {
+    readonly selectedAgentSkillRefs?: readonly string[];
+  }): SelectedAgentCapabilityGrantPolicy {
+    return new SelectedAgentCapabilityGrantPolicy(
+      input.selectedAgentSkillRefs?.map(normalizeSkillRef).filter(Boolean),
+    );
+  }
+
+  review(sources: readonly CapabilityGrantSource[]): SelectedAgentGrantPolicyReview {
+    return SelectedAgentGrantPolicyReview.from({
+      sources,
+      selectedSkillRefs: this.selectedSkillRefs,
+    });
+  }
+
+  approvedSources(sources: readonly CapabilityGrantSource[]): readonly CapabilityGrantSource[] {
+    return this.review(sources).approvedSources();
+  }
+}
+
+export class SelectedAgentGrantPolicyReview {
+  private constructor(
+    private readonly sourceValues: readonly CapabilityGrantSource[],
+    private readonly decisionsValue: readonly SelectedAgentGrantPolicySourceDecisionSnapshot[],
+  ) {}
+
+  static from(input: {
+    readonly sources: readonly CapabilityGrantSource[];
+    readonly selectedSkillRefs?: readonly string[];
+  }): SelectedAgentGrantPolicyReview {
+    return new SelectedAgentGrantPolicyReview(
+      input.sources.map(source => ({ ...source })),
+      input.sources.map(source => selectedAgentDecisionFor(source, input.selectedSkillRefs)),
+    );
+  }
+
+  approvedSources(): readonly CapabilityGrantSource[] {
+    const approvedRefs = new Set(this.approvedSourceRefs());
+    return this.sourceValues
+      .filter(source => approvedRefs.has(grantSourceRef(source)))
+      .map(source => ({ ...source }));
+  }
+
+  approvedSourceRefs(): readonly string[] {
+    return this.decisionsValue
+      .filter(decision => decision.decision === 'approved')
+      .map(decision => decision.sourceRef);
+  }
+
+  deniedSourceRefs(): readonly string[] {
+    return this.decisionsValue
+      .filter(decision => decision.decision === 'denied')
+      .map(decision => decision.sourceRef);
+  }
+
+  decisions(): readonly SelectedAgentGrantPolicySourceDecisionSnapshot[] {
+    return this.decisionsValue.map(decision => ({ ...decision }));
+  }
+
+  snapshot(): SelectedAgentGrantPolicyReviewSnapshot {
+    return {
+      sourceCount: this.sourceValues.length,
+      approvedSourceRefs: this.approvedSourceRefs(),
+      deniedSourceRefs: this.deniedSourceRefs(),
+      decisions: this.decisions(),
+    };
+  }
+}
+
 export interface CapabilityGrantPreparation {
   prepare(input: CapabilityGrantPreparationInput): readonly Grant[];
 }
 
 export class DefaultCapabilityGrantPreparation implements CapabilityGrantPreparation {
   prepare(input: CapabilityGrantPreparationInput): readonly Grant[] {
-    return CapabilityGrantSourceReview.from(input.sources)
+    const approvedSources = SelectedAgentCapabilityGrantPolicy
+      .from({ selectedAgentSkillRefs: input.selectedAgentSkillRefs })
+      .approvedSources(input.sources);
+
+    return CapabilityGrantSourceReview.from(approvedSources)
       .preparableSources()
       .map(source => this.prepareGrant(source));
   }
@@ -239,3 +331,35 @@ export class DefaultApprovalRequirementPreparation implements ApprovalRequiremen
       }));
   }
 }
+
+const normalizeSkillRef = (value: string): string => value.trim();
+
+const selectedAgentDecisionFor = (
+  source: CapabilityGrantSource,
+  selectedSkillRefs: readonly string[] | undefined,
+): SelectedAgentGrantPolicySourceDecisionSnapshot => {
+  const sourceRef = grantSourceRef(source);
+  if (source.kind !== 'skill' || selectedSkillRefs === undefined) {
+    return {
+      sourceRef,
+      decision: 'approved',
+      reason: `${sourceRef} is outside selected-agent skill grant narrowing.`,
+    };
+  }
+
+  if (selectedSkillRefs.includes(normalizeSkillRef(source.name))) {
+    return {
+      sourceRef,
+      decision: 'approved',
+      reason: `${sourceRef} matches selected agent skillRefs.`,
+    };
+  }
+
+  return {
+    sourceRef,
+    decision: 'denied',
+    reason: `${sourceRef} is not present in selected agent skillRefs.`,
+  };
+};
+
+const grantSourceRef = (source: CapabilityGrantSource): string => `${source.kind}:${source.name}`;

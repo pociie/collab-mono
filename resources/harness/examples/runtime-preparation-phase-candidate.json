@@ -1,0 +1,60 @@
+{
+  "phaseId": "agent-runtime-preparation",
+  "phaseName": "Agent Runtime Preparation",
+  "candidateOwner": "agent_runtime",
+  "purpose": "Prepare runtime material and decide whether an executable runtime package can be assembled.",
+  "inputEvidenceKinds": [
+    "work_plan_ref",
+    "context_package_ref",
+    "handoff_package_ref",
+    "configuration_ref",
+    "gate_ref",
+    "clearance_result",
+    "previous_phase_output"
+  ],
+  "outputContractKinds": [
+    "runtime_preparation_review",
+    "material_presence",
+    "readiness",
+    "blocking_issues"
+  ],
+  "agentRoleCount": 3,
+  "agentRoles": [
+    "runtime_preparer",
+    "gate_reviewer",
+    "material_planner"
+  ],
+  "communicationMethods": [
+    "ref_material_plan",
+    "gate_review"
+  ],
+  "validationMethods": [
+    "domain_test",
+    "use_case_test",
+    "typecheck",
+    "policy"
+  ],
+  "interruptionKinds": [
+    "missing_evidence",
+    "validation_failed",
+    "tool_policy_blocked",
+    "boundary_uncertain"
+  ],
+  "observationKinds": [
+    "missing_material_count",
+    "blocking_issue_count",
+    "readiness_denial_reason",
+    "clearance_interruption_reason"
+  ],
+  "ownershipNotes": [
+    "Agent Runtime owns runtime preparation.",
+    "Concrete provider and filesystem behavior stay outside domain."
+  ],
+  "orderedDependencies": [
+    "admit_plan",
+    "attach_material",
+    "apply_gate",
+    "apply_clearance",
+    "review_readiness"
+  ]
+}

@@ -4,13 +4,13 @@
 
 This draft refines the boundary from
 [chat-gateway-responsibility-boundary.md](./chat-gateway-responsibility-boundary.md)
-into interface-oriented design guidance for `apps/services/chat-gateway`.
+into interface-oriented design guidance for `apps/components/chat-gateway`.
 
 The goal is not to create an interface for every gateway class.
 The goal is to identify where prompt-run mediation, route mediation, pre-execution interruption, workspace approval, coordination, status projection, and transport publishing should collaborate so that gateway application use cases become thinner and the module stops duplicating `conversation` or `agent-runtime` responsibilities.
 
 This document follows the guidance in
-[domain-collaboration-refactor](../../skills/domain-collaboration-refactor/SKILL.md).
+[typescript-interface-usecase-design](../../skills/typescript-interface-usecase-design.md).
 
 ## Design Position
 
@@ -678,12 +678,12 @@ These capabilities may be implemented by Nest providers, but the public names sh
 
 Automatable checks:
 
-- `apps/services/chat-gateway/domain/**` must not import `@nestjs/*`, `socket.io`, `@dapr/*`, `fs`, `path`, SDK, CLI, or model driver packages.
-- `apps/services/chat-gateway/domain/**` must not import concrete outbound adapters.
-- `apps/services/chat-gateway/adapters/inbound/**` should delegate to application use cases and avoid direct prompt-run settlement logic.
-- `apps/services/chat-gateway/adapters/outbound/**` should implement outbound/client ports and must not import use-case implementations, inbound adapters, or composition wiring.
-- `apps/services/chat-gateway/application/use-cases/**` should use conversation/runtime ports rather than importing deep implementation files from feature modules.
-- `apps/services/chat-gateway/**` should not use `Parameters<>`,
+- `apps/components/chat-gateway/domain/**` must not import `@nestjs/*`, `socket.io`, `@dapr/*`, `fs`, `path`, SDK, CLI, or model driver packages.
+- `apps/components/chat-gateway/domain/**` must not import concrete outbound adapters.
+- `apps/components/chat-gateway/adapters/inbound/**` should delegate to application use cases and avoid direct prompt-run settlement logic.
+- `apps/components/chat-gateway/adapters/outbound/**` should implement outbound/client ports and must not import use-case implementations, inbound adapters, or composition wiring.
+- `apps/components/chat-gateway/application/use-cases/**` should use conversation/runtime ports rather than importing deep implementation files from feature modules.
+- `apps/components/chat-gateway/**` should not use `Parameters<>`,
   `ReturnType<>`, `Pick<>`, or `typeof implementation` aliases to derive
   reusable collaboration contracts from concrete methods or DTO fragments.
   Transport adapters should use public inbound request/response types, and
@@ -1453,7 +1453,7 @@ Current alignment notes:
   `feature-agent-runtime/composition` directly.
 - the chat-gateway port boundary fitness now enforces these decisions:
   `application/contracts` must not reappear, external feature composition
-  imports must stay under `apps/services/chat-gateway/composition`, and
+  imports must stay under `apps/components/chat-gateway/composition`, and
   production collaboration contracts must be named domain/application
   concepts instead of being derived through `Pick<>`, `Omit<>`, `Partial<>`,
   `ReturnType<>`, `Parameters<>`, or `typeof implementation` aliases.

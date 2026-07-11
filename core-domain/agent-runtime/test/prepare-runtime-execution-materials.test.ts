@@ -53,6 +53,9 @@ import {
   DynamicWorkflowReviewEscalationDecision,
   DynamicWorkflowPreparationMaterial,
 } from '../domain/workflow-declaration/index.js';
+import {
+  projectAgentRuntimePhaseRequirementSnapshot,
+} from '../read-model.js';
 
 describe('prepare runtime execution materials', () => {
   it('projects runtime preparation requests into context assembly input', () => {
@@ -121,6 +124,50 @@ describe('prepare runtime execution materials', () => {
         items: [],
       },
     });
+  });
+
+  it('preserves report-only phase requirements in final runtime preparation', () => {
+    const phaseRequirement = projectAgentRuntimePhaseRequirementSnapshot({
+      phaseId: 'phase-runtime-prep',
+      phaseName: 'Runtime preparation review',
+      primaryPattern: 'fan_out_fan_in',
+      roleRequirements: [{
+        role: 'reviewer',
+        responsibility: 'review runtime preparation evidence',
+        requiredCapabilities: ['runtime_trace_review'],
+        outputContract: ['phase requirement trace finding'],
+      }],
+      artifactBindings: [{
+        artifactId: 'artifact-runtime-prep',
+        artifactKind: 'planning_document',
+        source: 'resources_harness',
+        path: 'resources/plan/harness/runtime-phase-requirement-consumption-follow-up.md',
+        purpose: 'runtime trace evidence',
+        fitnessEvidence: {
+          status: 'advisory_findings',
+          evidenceRefs: ['resources/plan/harness/runtime-phase-requirement-consumption-follow-up.md'],
+          checkedBy: ['test_scope_reviewer'],
+        },
+      }],
+      validationRefs: ['core-domain/agent-runtime/test/prepare-runtime-execution-materials.test.ts'],
+      findings: ['operator cannot diagnose phase requirement during runtime preparation'],
+    });
+
+    const preparation = RuntimeExecutionPreparationResultMaterial.from({
+      request: {
+        ...request(),
+        phaseRequirements: [phaseRequirement],
+      },
+      assembly: assemblyPreparation(),
+      manifest: manifest(),
+      guardrails: guardrailPreparation(),
+      inspection: inspection(),
+      confidence: confidencePreparation(),
+      dynamicWorkflow: dynamicWorkflowPreparation(),
+      runtimePreparation: runtimePreparation(),
+    }).preparation();
+
+    expect(preparation.phaseRequirements).toEqual([phaseRequirement]);
   });
 
   it('assembles final runtime preparation with injected trace projection', () => {

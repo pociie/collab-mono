@@ -62,6 +62,10 @@ describe('RuntimeTextExecutionContext', () => {
         handoffPackage: { id: 'handoff-1' },
         handoffReloadPlan: { shouldReload: false },
         dynamicWorkflow: { id: 'workflow-1' },
+        capabilityCards: [{
+          id: 'reviewer',
+          skillRefs: [{ name: 'review-skill', packageRef: 'pkg-review' }],
+        }],
       } as never,
       route: 'model_response',
       instruction: 'Answer me',
@@ -110,6 +114,10 @@ describe('RuntimeTextExecutionContext', () => {
         kind: 'text',
         summary: '모델 응답 생성을 완료했습니다.',
       },
+      dynamicWorkflowCapabilityCards: [{
+        id: 'reviewer',
+        skillRefs: [{ name: 'review-skill', packageRef: 'pkg-review' }],
+      }],
       selection: {
         surface: 'local_cli',
       },
