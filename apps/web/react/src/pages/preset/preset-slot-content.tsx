@@ -6,6 +6,7 @@ import { EngineeringPanel } from './panels/engineering/EngineeringPanel';
 import { GeneralPanel } from './panels/general/GeneralPanel';
 import { PluginsPanel } from './panels/plugins';
 import { StoragePanel } from './panels/storage';
+import { ToolsPanel } from './panels/tools/ToolsPanel';
 import type { PresetSlotProps } from './preset-slots';
 import { CATEGORIES } from './preset-view-model';
 import { usePresetStore } from './store/preset-store';
@@ -50,6 +51,7 @@ export function PresetCategoryWorkspace({ prefs, onPrefChange, titleId }: Preset
         {activeCategory === 'engineering' && <EngineeringPanel />}
         {activeCategory === 'storage' && <StoragePanel />}
         {activeCategory === 'plugins' && <PluginsPanel />}
+        {activeCategory === 'tools' && <ToolsPanel />}
       </div>
     </div>
   );

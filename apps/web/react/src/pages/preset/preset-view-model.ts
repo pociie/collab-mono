@@ -1,6 +1,6 @@
 import type { IconName } from '@/features/display/ui/Icon';
 
-export type CategoryId = 'general' | 'design' | 'engineering' | 'storage' | 'plugins';
+export type CategoryId = 'general' | 'design' | 'engineering' | 'storage' | 'plugins' | 'tools';
 
 export interface Category {
   id:    CategoryId;
@@ -45,5 +45,12 @@ export const CATEGORIES: Category[] = [
     icon:  'sparkles',
     title: '플러그인',
     desc:  'RSC 뷰어와 편집 확장을 검색하고 팀 단위로 활성화합니다.',
+  },
+  {
+    id:    'tools',
+    label: '도구',
+    icon:  'grid',
+    title: '도구',
+    desc:  '작업에 필요한 로컬 도구를 열고 현재 애플리케이션과 연결합니다.',
   },
 ];

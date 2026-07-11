@@ -46,7 +46,7 @@ function PluginRow({ plugin, isActive, onToggle }: PluginRowProps) {
         </div>
         <p>{plugin.desc}</p>
         <div className="stm-plugin-row__meta">
-          <span>By {plugin.author}</span>
+          <span>제작 {plugin.author}</span>
         </div>
       </div>
 

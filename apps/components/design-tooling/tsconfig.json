@@ -1,0 +1,24 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@collab/app-tool-runtime": ["../tool-runtime/index.ts"],
+      "@collab/app-tool-runtime/read-model": ["../tool-runtime/read-model.ts"],
+      "@collab/app-tool-runtime/inbound": ["../tool-runtime/inbound.ts"],
+      "@collab/app-tool-runtime/composition": ["../tool-runtime/composition/index.ts"],
+      "@collab/app-tool-runtime/generated": ["../tool-runtime/generated/index.ts"],
+      "@collab/app-tool-runtime/*": ["../tool-runtime/*"]
+    }
+  },
+  "references": [
+    { "path": "../tool-runtime" }
+  ],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}
+

@@ -2,7 +2,7 @@ import { ModeControl }    from '@/features/display/design/mode';
 import { ThemeControl }   from '@/features/display/design/color-theme';
 import { SidebarControl } from '@/features/display/design/side-control';
 import { FontControl } from '@/features/display/design/font';
-import type { DisplayPrefs } from '@shared/display/prefs';
+import type { DisplayPrefs } from '@collab/app-display-system/read-model';
 
 interface DesignPanelProps {
   prefs:        DisplayPrefs;

@@ -1,0 +1,42 @@
+{
+  "name": "@collab/app-tool-runtime",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./inbound": {
+      "import": "./dist/inbound.js",
+      "types": "./dist/inbound.d.ts"
+    },
+    "./read-model": {
+      "import": "./dist/read-model.js",
+      "types": "./dist/read-model.d.ts"
+    },
+    "./composition": {
+      "import": "./dist/composition/index.js",
+      "types": "./dist/composition/index.d.ts"
+    },
+    "./generated": {
+      "import": "./dist/generated/index.js",
+      "types": "./dist/generated/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "npm --prefix ../display-system run build && npm --prefix ../design-preview run build && tsc -p tsconfig.json",
+    "generate:registry": "node scripts/generate-tool-registry.mjs",
+    "typecheck": "npm --prefix ../display-system run build && npm --prefix ../design-preview run build && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@collab/app-design-preview": "*",
+    "@collab/app-display-system": "*"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.8"
+  }
+}
