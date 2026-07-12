@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-candidate-merge-proposal.schema.json",
+  "title": "Source Candidate Merge Proposal",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "appId",
+    "runId",
+    "generatedAt",
+    "sourceCandidateWorkPacketsId",
+    "sourceApplyWorkPacketsId",
+    "sourceApprovalId",
+    "proposalStatus",
+    "sourceApplyAllowed",
+    "writesSource",
+    "mergePackets",
+    "excludedPackets",
+    "summary",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-candidate-merge-proposal/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "appId": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceCandidateWorkPacketsId": { "type": "string", "minLength": 1 },
+    "sourceApplyWorkPacketsId": { "type": "string", "minLength": 1 },
+    "sourceApprovalId": { "type": "string", "minLength": 1 },
+    "proposalStatus": { "enum": ["draft", "blocked"] },
+    "sourceApplyAllowed": { "const": false },
+    "writesSource": { "const": false },
+    "mergePackets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceCandidateWorkPacketId",
+          "targetNodeId",
+          "sourceAdapter",
+          "writeScopes",
+          "sourceOperations",
+          "requiredApprovalModes",
+          "dynamicDataPolicy"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sourceCandidateWorkPacketId": { "type": "string", "minLength": 1 },
+          "targetNodeId": { "type": "string", "minLength": 1 },
+          "sourceAdapter": { "type": "string", "minLength": 1 },
+          "writeScopes": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "sourceOperations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["variable", "value", "targetFile"],
+              "additionalProperties": false,
+              "properties": {
+                "variable": { "type": "string", "minLength": 1 },
+                "value": { "type": "string" },
+                "targetFile": { "type": "string", "minLength": 1 },
+                "tokenPath": { "type": "string" }
+              }
+            }
+          },
+          "requiredApprovalModes": {
+            "type": "array",
+            "items": { "enum": ["apply", "revert"] }
+          },
+          "dynamicDataPolicy": { "const": "preserve-runtime-values" }
+        }
+      }
+    },
+    "excludedPackets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceCandidateWorkPacketId",
+          "targetNodeId",
+          "status",
+          "candidateOperationIds",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sourceCandidateWorkPacketId": { "type": "string", "minLength": 1 },
+          "targetNodeId": { "type": "string", "minLength": 1 },
+          "status": {
+            "enum": [
+              "ready-for-approval",
+              "blocked-source-mapping",
+              "blocked-pending-approval",
+              "blocked-no-source-operations"
+            ]
+          },
+          "candidateOperationIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "readyPacketCount",
+        "excludedPacketCount",
+        "sourceOperationCount",
+        "targetWriteScopeCount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "readyPacketCount": { "type": "number" },
+        "excludedPacketCount": { "type": "number" },
+        "sourceOperationCount": { "type": "number" },
+        "targetWriteScopeCount": { "type": "number" }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "proposalDoesNotWriteSource",
+        "proposalDoesNotMutateSourceApplyWorkPackets",
+        "onlyReadyPacketsProposed",
+        "blockedPacketsExcluded",
+        "allProposedPacketsPreserveDynamicData",
+        "sourceApplyRemainsApprovalGated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "proposalDoesNotWriteSource": { "type": "boolean" },
+        "proposalDoesNotMutateSourceApplyWorkPackets": { "type": "boolean" },
+        "onlyReadyPacketsProposed": { "type": "boolean" },
+        "blockedPacketsExcluded": { "type": "boolean" },
+        "allProposedPacketsPreserveDynamicData": { "type": "boolean" },
+        "sourceApplyRemainsApprovalGated": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/plan-completion-audit.schema.json",
+  "title": "Plan Completion Audit",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "planPath",
+    "status",
+    "summary",
+    "criteria",
+    "remainingWork",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "plan-completion-audit/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "planPath": { "type": "string" },
+    "status": { "enum": ["complete", "partial", "blocked"] },
+    "summary": {
+      "type": "object",
+      "required": ["totalCriteria", "achievedCount", "pendingCount", "blockedCount"],
+      "additionalProperties": false,
+      "properties": {
+        "totalCriteria": { "type": "number" },
+        "achievedCount": { "type": "number" },
+        "pendingCount": { "type": "number" },
+        "blockedCount": { "type": "number" }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "requirement", "status", "evidence", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "requirement": { "type": "string" },
+          "status": { "enum": ["achieved", "pending", "blocked"] },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "remainingWork": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "summary", "owner", "unblocksCriteria", "evidenceToProduce"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "summary": { "type": "string" },
+          "owner": { "type": "string" },
+          "unblocksCriteria": { "type": "array", "items": { "type": "string" } },
+          "evidenceToProduce": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allCriteriaMapped",
+        "completionNotClaimedWhilePending",
+        "sourceWritesRemainApprovalGated",
+        "dynamicDataPreserved",
+        "postApprovalPlanValidationPassed",
+        "postApplyReadinessConsumesPostApprovalPlanValidation",
+        "remainingWorkRequiresNonRevertedApply",
+        "auditDoesNotWriteSource"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allCriteriaMapped": { "type": "boolean" },
+        "completionNotClaimedWhilePending": { "type": "boolean" },
+        "sourceWritesRemainApprovalGated": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" },
+        "postApprovalPlanValidationPassed": { "type": "boolean" },
+        "postApplyReadinessConsumesPostApprovalPlanValidation": { "type": "boolean" },
+        "remainingWorkRequiresNonRevertedApply": { "type": "boolean" },
+        "auditDoesNotWriteSource": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

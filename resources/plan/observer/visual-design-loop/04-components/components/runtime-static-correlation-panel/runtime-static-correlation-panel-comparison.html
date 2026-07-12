@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RuntimeStaticCorrelationPanel Comparison</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<link rel="stylesheet" href="../../shared/option-e-component-shell.css" />
+<style>
+  .correlation-comparison {
+    display: grid;
+    grid-template-columns: 327px 327px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .correlation-frame,
+  .correlation-iframe {
+    width: 327px;
+    height: 349px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+    box-shadow: 0 12px 28px rgba(23, 32, 51, 0.1);
+  }
+
+  .correlation-source-crop {
+    width: 327px;
+    height: 349px;
+    background-image: url("../../../01-style-directions/option-e.png");
+    background-repeat: no-repeat;
+    background-size: 1536px 1024px;
+    background-position: -948px -235px;
+  }
+
+  .correlation-iframe {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<main class="component-page">
+  <header class="component-hero">
+    <div>
+      <div class="component-kicker">R5 · runtime-static-correlation-panel</div>
+      <h1>RuntimeStaticCorrelationPanel Comparison</h1>
+      <p>Source-backed reference and editable SVG/DOM implementation are compared at the original 327 x 349 size.</p>
+    </div>
+    <div class="component-kicker">x:948 y:235 · 327 x 349</div>
+  </header>
+
+  <section class="correlation-comparison" aria-label="Runtime static correlation comparison">
+    <article class="comparison-card">
+      <h2>Source Reference</h2>
+      <div class="correlation-frame"><div class="correlation-source-crop"></div></div>
+    </article>
+    <article class="comparison-card">
+      <h2>Editable Implementation</h2>
+      <iframe class="correlation-iframe" title="RuntimeStaticCorrelationPanel implementation" src="runtime-static-correlation-panel-implementation.html"></iframe>
+    </article>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Match</h2>
+    <ul>
+      <li>Panel size remains <code>327 x 349</code> and can return to the Option E layout without resizing.</li>
+      <li>Axis labels, risk severity labels, scatter points, selected tooltip, and two insight cards are represented.</li>
+      <li>The selected point maps to the same module as the selected table row and selected detail panel.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Remaining Tuning</h2>
+    <ul>
+      <li>Point placement should be tuned against real module risk scores once backend metrics are available.</li>
+      <li>Tooltip density may need alternate compact/expanded states when point hover interactions are added.</li>
+      <li>Axis labels are intentionally small to preserve chart area; readability should be reviewed in full app context.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Accepted Difference</h2>
+    <ul>
+      <li>Editable implementation uses SVG points instead of raster pixels so point size and state are tunable.</li>
+      <li>Selected point state uses stroke and tooltip, not color alone.</li>
+      <li>Insight cards keep the source meaning but may not be pixel-identical to the generated image.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

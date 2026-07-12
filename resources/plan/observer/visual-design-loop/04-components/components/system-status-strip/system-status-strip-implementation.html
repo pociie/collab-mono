@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SystemStatusStrip Implementation</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<style>
+  body {
+    width: 1287px;
+    height: 63px;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .system-status-strip {
+    width: 1287px;
+    height: 63px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+  }
+
+  .strip-grid {
+    display: grid;
+    grid-template-columns: 240px 224px 250px 210px 1fr;
+    align-items: center;
+    height: 100%;
+  }
+
+  .status-section {
+    min-width: 0;
+    height: 38px;
+    padding: 0 18px;
+    border-left: 1px solid var(--oe-line);
+  }
+
+  .status-section:first-child {
+    border-left: 0;
+  }
+
+  .label {
+    display: block;
+    overflow: hidden;
+    margin-bottom: 6px;
+    color: #65768c;
+    font-size: 8px;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .value {
+    color: #1f2b3d;
+    font-size: 14px;
+    font-weight: 950;
+    line-height: 1;
+  }
+
+  .value.success {
+    color: var(--oe-success);
+  }
+
+  .status-text {
+    color: var(--oe-muted);
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .status-text.success {
+    color: var(--oe-success);
+  }
+
+  .source-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .source-name {
+    color: #1f2b3d;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .connected {
+    height: 18px;
+    padding: 0 10px;
+    border: 1px solid #cdece1;
+    border-radius: 5px;
+    background: #f4fbf8;
+    color: var(--oe-success);
+    font-size: 7px;
+    font-weight: 900;
+    line-height: 16px;
+  }
+
+  .subtle {
+    display: block;
+    overflow: hidden;
+    margin-top: 5px;
+    color: var(--oe-subtle);
+    font-size: 7px;
+    font-weight: 750;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .storage-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .progress {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e8eef3;
+  }
+
+  .progress span {
+    display: block;
+    width: var(--percent);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--oe-teal);
+  }
+
+  .alerts {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 14px;
+  }
+
+  .alert-item {
+    display: grid;
+    grid-template-columns: 24px auto;
+    gap: 8px;
+    align-items: center;
+    min-width: 58px;
+  }
+
+  .alert-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 950;
+    line-height: 24px;
+    text-align: center;
+  }
+
+  .alert-icon.danger {
+    background: #ffe6e6;
+    color: var(--oe-danger);
+  }
+
+  .alert-icon.warning {
+    background: #fff2d4;
+    color: var(--oe-warning);
+  }
+
+  .alert-icon.info {
+    background: #e4f0ff;
+    color: var(--oe-info);
+  }
+
+  .alert-count {
+    display: block;
+    color: #1f2b3d;
+    font-size: 12px;
+    font-weight: 950;
+    line-height: 1;
+  }
+
+  .alert-label {
+    display: block;
+    margin-top: 3px;
+    color: var(--oe-muted);
+    font-size: 7px;
+    font-weight: 800;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+<section class="system-status-strip" aria-label="System status">
+  <div class="strip-grid">
+    <article class="status-section" aria-label="Data source">
+      <span class="label">Data Source</span>
+      <div class="source-control">
+        <strong class="source-name" id="sourceName"></strong>
+        <span class="connected" id="sourceStatus"></span>
+      </div>
+      <span class="subtle" id="sourceLastSeen"></span>
+    </article>
+
+    <article class="status-section" aria-label="Ingestion rate">
+      <span class="label">Ingestion Rate</span>
+      <div class="main-row">
+        <strong class="value" id="ingestionRate"></strong>
+        <span class="status-text success" id="ingestionStatus"></span>
+      </div>
+    </article>
+
+    <article class="status-section" aria-label="Trace storage">
+      <span class="label">Trace Storage</span>
+      <div class="storage-row">
+        <strong class="value" id="traceStorage"></strong>
+        <span class="progress" aria-hidden="true"><span id="traceProgress"></span></span>
+        <span class="status-text" id="tracePercent"></span>
+      </div>
+    </article>
+
+    <article class="status-section" aria-label="Inspection status">
+      <span class="label">Inspection Status</span>
+      <strong class="value success" id="inspectionStatus"></strong>
+      <span class="subtle" id="inspectionUpdated"></span>
+    </article>
+
+    <article class="status-section" aria-label="Active alerts">
+      <span class="label">Active Alerts</span>
+      <div class="alerts" id="alerts"></div>
+    </article>
+  </div>
+</section>
+<script src="../../shared/option-e-fixtures.js"></script>
+<script>
+  const model = window.optionEFixtures.systemStatus;
+  document.querySelector("#sourceName").textContent = model.dataSource.name;
+  document.querySelector("#sourceStatus").textContent = model.dataSource.status;
+  document.querySelector("#sourceLastSeen").textContent = model.dataSource.lastSeen;
+  document.querySelector("#ingestionRate").textContent = `${model.ingestionRate.eventsPerSecond.toLocaleString()} events/s`;
+  document.querySelector("#ingestionStatus").textContent = `● ${model.ingestionRate.status}`;
+  document.querySelector("#traceStorage").textContent = `${model.traceStorage.usedGb} GB / ${model.traceStorage.totalGb} GB`;
+  document.querySelector("#traceProgress").style.setProperty("--percent", `${model.traceStorage.percent}%`);
+  document.querySelector("#tracePercent").textContent = `${model.traceStorage.percent}%`;
+  document.querySelector("#inspectionStatus").textContent = model.inspectionStatus.status;
+  document.querySelector("#inspectionUpdated").textContent = model.inspectionStatus.updatedAt;
+  document.querySelector("#alerts").innerHTML = [
+    { tone: "danger", symbol: "▲", count: model.activeAlerts.danger, label: "경고" },
+    { tone: "warning", symbol: "▲", count: model.activeAlerts.warning, label: "주의" },
+    { tone: "info", symbol: "▲", count: model.activeAlerts.info, label: "정보" },
+  ].map((item) => `
+    <span class="alert-item ${item.tone}">
+      <span class="alert-icon ${item.tone}">${item.symbol}</span>
+      <span><strong class="alert-count">${item.count}</strong><span class="alert-label">${item.label}</span></span>
+    </span>
+  `).join("");
+</script>
+</body>
+</html>

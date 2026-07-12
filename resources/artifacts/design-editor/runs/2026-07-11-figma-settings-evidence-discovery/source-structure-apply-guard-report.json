@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "design-editor/source-structure-apply-guard-report/v1",
+  "id": "source-structure-apply-guard-report-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T16:40:09.829Z",
+  "sourceStructureApplyPlanId": "source-structure-apply-plan-2026-07-11-figma-settings-evidence-discovery",
+  "status": "blocked",
+  "sourceApplyAllowed": false,
+  "writesSource": false,
+  "mutatesSourceApplyWork": false,
+  "createsSourceApplyPacket": false,
+  "attemptedCommands": [
+    {
+      "id": "source-structure-apply-guard-source-structure-apply-action-operation-candidate-selected-detail-remove-action-apply",
+      "actionId": "source-structure-apply-action-operation-candidate-selected-detail-remove-action",
+      "command": "source-structure apply source-structure-patch-operation-candidate-selected-detail-remove-action --write-source",
+      "mode": "apply",
+      "status": "blocked-missing-explicit-source-structure-approval",
+      "reason": "Source-structure apply/revert commands require a later explicit approval and apply packet before writes can be enabled."
+    },
+    {
+      "id": "source-structure-apply-guard-source-structure-apply-action-operation-candidate-selected-detail-remove-action-revert",
+      "actionId": "source-structure-apply-action-operation-candidate-selected-detail-remove-action",
+      "command": "source-structure revert source-structure-patch-operation-candidate-selected-detail-remove-action --write-source",
+      "mode": "revert",
+      "status": "blocked-missing-explicit-source-structure-approval",
+      "reason": "Source-structure apply/revert commands require a later explicit approval and apply packet before writes can be enabled."
+    }
+  ],
+  "summary": {
+    "attemptedCommandCount": 2,
+    "blockedCommandCount": 2,
+    "sourceWriteCount": 0
+  },
+  "assertions": {
+    "referencesApplyPlan": true,
+    "applyPlanRequiresExplicitApproval": true,
+    "allApplyCommandsBlocked": true,
+    "allRevertCommandsBlocked": true,
+    "noSourceWrites": true,
+    "noSourceApplyWorkMutation": true,
+    "noSourceApplyPacketCreated": true,
+    "runtimeExpressionImpactStillGuarded": true,
+    "applicationSourceUnchanged": true
+  },
+  "notes": [
+    "This smoke exports a non-executing source-structure apply guard report.",
+    "Blocked apply/revert command shapes are recorded as evidence only; no command is executed and no source-apply packet is created.",
+    "A future source-structure apply tool must require explicit approval and snippet re-check evidence before writes are allowed."
+  ]
+}

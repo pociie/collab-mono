@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/features/display/ui/Icon';
-import type { DisplayPrefs } from '@shared/display/prefs';
+import type { DisplayPrefs } from '@collab/app-display-system/read-model';
 import { PresetSettingsBoard } from '../preset-settings.client';
 
 interface PresetSettingsModalProps {

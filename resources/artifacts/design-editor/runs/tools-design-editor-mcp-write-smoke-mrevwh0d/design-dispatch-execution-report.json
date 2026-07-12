@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "design-dispatch-execution-report/v1",
+  "id": "design-dispatch-execution-report-initial-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "mode": "dry-run",
+  "status": "pass",
+  "generatedAt": "2026-07-09T12:13:05.834Z",
+  "dispatchIntegrationId": "design-dispatch-integration-initial-preview-scaffold",
+  "batchCount": 1,
+  "stageCount": 1,
+  "taskCount": 6,
+  "blockedStageCount": 0,
+  "stages": [
+    {
+      "stageId": "dispatch-stage-01-batch-module-priority-preview-scaffold",
+      "batchId": "batch-module-priority-preview-scaffold",
+      "executionMode": "serial",
+      "status": "ready",
+      "taskIds": [
+        "task-module-priority-editable-node",
+        "task-runtime-static-correlation-editable-node",
+        "task-selected-module-detail-editable-node",
+        "task-evidence-timeline-editable-node",
+        "task-runtime-risk-overview-editable-node",
+        "task-system-status-strip-editable-node"
+      ],
+      "validationAfterStage": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm run --silent observer:visual-audit"
+      ],
+      "reason": "Editable node work touches contracts, preview provider, source patch planner, and shared stylesheet. Editor write-scope safety overrides advisory parity dispatch classification for this batch."
+    }
+  ],
+  "assertions": {
+    "allDispatchBatchesHaveStages": true,
+    "allStageTasksReferenceEditTasks": true,
+    "serialStagesDoNotRunInParallel": true,
+    "validationScheduledAfterEachStage": true,
+    "dryRunDoesNotMutateSource": true,
+    "dynamicDataPreserved": true
+  },
+  "notes": [
+    "Dry-run dispatch execution converts advisory dispatch integration into ordered stages without mutating source files.",
+    "Serial stages remain serial when editor write-scope safety overrides visual parity dispatch advice.",
+    "Dynamic values, metric values, event text, chart points, workspace data, and alert counts remain outside dispatch execution."
+  ]
+}

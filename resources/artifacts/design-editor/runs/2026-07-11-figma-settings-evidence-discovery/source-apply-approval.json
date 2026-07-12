@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "source-apply-approval/v1",
+  "id": "source-apply-approval-2026-07-11-figma-settings-evidence-discovery",
+  "sourcePatchPlanId": "source-plan-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "status": "approved",
+  "approvedModes": [
+    "apply"
+  ],
+  "reviewer": "coordinator",
+  "reviewedAt": "manual-coordinator-review-required",
+  "reviewArtifacts": [
+    "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+    "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+    "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+    "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+    "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-patch-plan.json",
+    "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json",
+    "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json",
+    "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-packet.json"
+  ],
+  "notes": [
+    "Pending approval. Destructive source apply is not allowed until a coordinator explicitly approves apply mode.",
+    "This approval scaffold is produced so readiness can move from missing source inputs to blocked-pending-approval.",
+    "Proposed decision: approve-apply.",
+    "Allows the bounded source apply command after the coordinator explicitly applies the approval metadata and uses confirmation flags."
+  ]
+}

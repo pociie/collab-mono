@@ -1,0 +1,2606 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.953Z",
+  "sourceScorecardGeneratedAt": "2026-07-11T16:32:53.926Z",
+  "summary": {
+    "total": 10,
+    "serialFirst": 1,
+    "parallelSafe": 9,
+    "readOnlyReview": 0,
+    "monitor": 0
+  },
+  "items": [
+    {
+      "id": "shell-sidebar",
+      "label": "Sidebar Navigation",
+      "group": "shell",
+      "lane": "Lane A: Shell",
+      "owner": "Lane A: Shell owner",
+      "classification": "parallel-safe",
+      "reason": "below active polish threshold 95",
+      "priority": "low",
+      "maskedSimilarity": 93,
+      "diffPercent": 7.08,
+      "layoutDelta": 0,
+      "identityCoverage": 100,
+      "primaryStyleContract": "navigationStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "navigationStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 9.73
+        },
+        {
+          "band": 4,
+          "yStartRatio": 0.333,
+          "yEndRatio": 0.417,
+          "diffPercent": 9.57
+        },
+        {
+          "band": 3,
+          "yStartRatio": 0.25,
+          "yEndRatio": 0.333,
+          "diffPercent": 8.4
+        }
+      ],
+      "candidateSubparts": [
+        {
+          "id": "nav",
+          "selector": "[data-component='sidebar-nav']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "개요전체 상태런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace아키텍처 상태리팩터링 인텔리전스의존성 그래프순",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.05,
+            "width": 0.917,
+            "height": 0.662
+          },
+          "hotspotOverlap": 0.2
+        },
+        {
+          "id": "nav-children",
+          "selector": "[data-component='sidebar-nav-children']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+          "relativeRect": {
+            "x": 0.121,
+            "y": 0.372,
+            "width": 0.835,
+            "height": 0.117
+          },
+          "hotspotOverlap": 0.045
+        },
+        {
+          "id": "nav-links",
+          "selector": "[data-component='sidebar-nav-link']",
+          "expected": "present",
+          "visibleCount": 13,
+          "count": 13,
+          "pass": true,
+          "sample": "개요전체 상태",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.05,
+            "width": 0.917,
+            "height": 0.041
+          },
+          "hotspotOverlap": 0.033
+        },
+        {
+          "id": "nav-groups",
+          "selector": "[data-component='sidebar-nav-group']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "개요전체 상태",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.05,
+            "width": 0.917,
+            "height": 0.041
+          },
+          "hotspotOverlap": 0.033
+        },
+        {
+          "id": "active-nav-link",
+          "selector": "[data-component='sidebar-nav-link'][data-active='true']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "개요전체 상태",
+          "relativeRect": {
+            "x": 0.039,
+            "y": 0.05,
+            "width": 0.917,
+            "height": 0.041
+          },
+          "hotspotOverlap": 0.033
+        },
+        {
+          "id": "nav-child-links",
+          "selector": "[data-component='sidebar-nav-child']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "의존성 그래프",
+          "relativeRect": {
+            "x": 0.16,
+            "y": 0.372,
+            "width": 0.796,
+            "height": 0.023
+          },
+          "hotspotOverlap": 0.023
+        }
+      ],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-sidebar.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-sidebar.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/shell-sidebar.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/shell-sidebar.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/shell-sidebar.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 0,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 243.7,
+          "minChildHeight": 19,
+          "maxChildHeight": 678,
+          "interactiveCount": 18
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgb(247, 247, 248) rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+          "borderRadius": "0px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgb(247, 247, 248) rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+          "borderRadius": "0px",
+          "boxShadow": "none"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 205,
+          "clientHeight": 1024,
+          "scrollWidth": 205,
+          "scrollHeight": 1024,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": true,
+          "interactiveCount": 18,
+          "activeCount": 1,
+          "activeText": [
+            "개요전체 상태"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 0,
+          "maskCoveragePercent": 0,
+          "targetMaskCount": 0
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 28,
+              "g": 31,
+              "b": 40
+            },
+            "background": {
+              "r": 23,
+              "g": 26,
+              "b": 35
+            },
+            "nonBackgroundCoverage": 0.107,
+            "nonBackgroundBounds": {
+              "x": 5,
+              "y": 11,
+              "width": 118,
+              "height": 551
+            },
+            "nonBackgroundCentroid": {
+              "x": 52.2,
+              "y": 165.6
+            }
+          },
+          "target": {
+            "average": {
+              "r": 8,
+              "g": 37,
+              "b": 44
+            },
+            "background": {
+              "r": 5,
+              "g": 32,
+              "b": 39
+            },
+            "nonBackgroundCoverage": 0.128,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 636
+            },
+            "nonBackgroundCentroid": {
+              "x": 56.6,
+              "y": 186
+            }
+          },
+          "changedCoverage": 0.142,
+          "changedBounds": {
+            "x": 4,
+            "y": 0,
+            "width": 124,
+            "height": 636
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 9.73
+            },
+            {
+              "band": 4,
+              "yStartRatio": 0.333,
+              "yEndRatio": 0.417,
+              "diffPercent": 9.57
+            },
+            {
+              "band": 3,
+              "yStartRatio": 0.25,
+              "yEndRatio": 0.333,
+              "diffPercent": 8.4
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 7.08,
+        "currentDiffPercent": 7.08,
+        "diffDelta": 0,
+        "previousScore": 93,
+        "currentScore": 93,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/shell/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: shell-sidebar\nLane: Lane A: Shell\nClassification: parallel-safe\nReason: below active polish threshold 95\nPrimary style contract: navigationStyle\nScorecard: structural 100%, masked 93%, diff 7.08%\nSubpart matrix rows to inspect: nav, nav-children, nav-links, nav-groups, active-nav-link, nav-child-links\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/shell-sidebar.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/shell-sidebar.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/shell/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "shell-command-bar",
+      "label": "Global Command Bar",
+      "group": "shell",
+      "lane": "Lane A: Shell",
+      "owner": "Lane A: Shell owner",
+      "classification": "parallel-safe",
+      "reason": "normal remediation candidate with component-local scope",
+      "priority": "high",
+      "maskedSimilarity": 20,
+      "diffPercent": 80.09,
+      "layoutDelta": 0,
+      "identityCoverage": 100,
+      "primaryStyleContract": "commandStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "commandStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 9,
+          "yStartRatio": 0.75,
+          "yEndRatio": 0.833,
+          "diffPercent": 85.87
+        },
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 85.75
+        },
+        {
+          "band": 6,
+          "yStartRatio": 0.5,
+          "yEndRatio": 0.583,
+          "diffPercent": 74.69
+        }
+      ],
+      "candidateSubparts": [
+        {
+          "id": "action-cluster",
+          "selector": "[data-component='command-action-cluster']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!",
+          "relativeRect": {
+            "x": 0.876,
+            "y": 0.178,
+            "width": 0.114,
+            "height": 0.622
+          },
+          "hotspotOverlap": 0.133
+        },
+        {
+          "id": "advanced-drawer",
+          "selector": "[data-component='command-advanced-drawer']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace",
+          "relativeRect": {
+            "x": 0.968,
+            "y": 0.178,
+            "width": 0.021,
+            "height": 0.622
+          },
+          "hotspotOverlap": 0.133
+        },
+        {
+          "id": "environment-control",
+          "selector": "[data-component='command-environment-control']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "환경Local Analysis",
+          "relativeRect": {
+            "x": 0.147,
+            "y": 0.178,
+            "width": 0.113,
+            "height": 0.622
+          },
+          "hotspotOverlap": 0.133
+        },
+        {
+          "id": "help-action",
+          "selector": "[data-component='command-help-action']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "?",
+          "relativeRect": {
+            "x": 0.887,
+            "y": 0.178,
+            "width": 0.021,
+            "height": 0.622
+          },
+          "hotspotOverlap": 0.133
+        },
+        {
+          "id": "live-state",
+          "selector": "[data-component='command-live-state']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "Local07:43:22idle",
+          "relativeRect": {
+            "x": 0.266,
+            "y": 0.178,
+            "width": 0.105,
+            "height": 0.622
+          },
+          "hotspotOverlap": 0.133
+        },
+        {
+          "id": "notification-action",
+          "selector": "[data-component='command-notification-action']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "!5",
+          "relativeRect": {
+            "x": 0.914,
+            "y": 0.178,
+            "width": 0.021,
+            "height": 0.622
+          },
+          "hotspotOverlap": 0.133
+        }
+      ],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-command-bar.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/shell-command-bar.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/shell-command-bar.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/shell-command-bar.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/shell-command-bar.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 5,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 6,
+          "averageChildHeight": 28,
+          "minChildHeight": 28,
+          "maxChildHeight": 28,
+          "interactiveCount": 15
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "color(srgb 0.0666667 0.0784314 0.109804 / 0.94)",
+          "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+          "borderRadius": "0px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "color(srgb 0.0666667 0.0784314 0.109804 / 0.94)",
+          "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+          "borderRadius": "0px",
+          "boxShadow": "none"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 1330,
+          "clientHeight": 44,
+          "scrollWidth": 1330,
+          "scrollHeight": 44,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 15,
+          "activeCount": 1,
+          "activeText": [
+            "Combined"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 5,
+          "maskCoveragePercent": 46,
+          "targetMaskCount": 4
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 29,
+              "g": 33,
+              "b": 44
+            },
+            "background": {
+              "r": 38,
+              "g": 42,
+              "b": 57
+            },
+            "nonBackgroundCoverage": 0.631,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 4
+            },
+            "nonBackgroundCentroid": {
+              "x": 65.7,
+              "y": 1.5
+            }
+          },
+          "target": {
+            "average": {
+              "r": 237,
+              "g": 239,
+              "b": 243
+            },
+            "background": {
+              "r": 229,
+              "g": 228,
+              "b": 230
+            },
+            "nonBackgroundCoverage": 0.611,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 4
+            },
+            "nonBackgroundCentroid": {
+              "x": 65.1,
+              "y": 1.5
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 4
+          },
+          "topDiffBands": [
+            {
+              "band": 9,
+              "yStartRatio": 0.75,
+              "yEndRatio": 0.833,
+              "diffPercent": 85.87
+            },
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 85.75
+            },
+            {
+              "band": 6,
+              "yStartRatio": 0.5,
+              "yEndRatio": 0.583,
+              "diffPercent": 74.69
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.09,
+        "currentDiffPercent": 80.09,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/shell/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: shell-command-bar\nLane: Lane A: Shell\nClassification: parallel-safe\nReason: normal remediation candidate with component-local scope\nPrimary style contract: commandStyle\nScorecard: structural 100%, masked 20%, diff 80.09%\nSubpart matrix rows to inspect: action-cluster, advanced-drawer, environment-control, help-action, live-state, notification-action\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/shell-command-bar.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/shell-command-bar.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/shell/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "runtime-risk-overview",
+      "label": "Runtime Risk Overview",
+      "group": "runtime",
+      "lane": "Lane B: Runtime",
+      "owner": "Lane B: Runtime owner",
+      "classification": "parallel-safe",
+      "reason": "normal remediation candidate with component-local scope",
+      "priority": "high",
+      "maskedSimilarity": 20,
+      "diffPercent": 79.56,
+      "layoutDelta": 0.002,
+      "identityCoverage": 100,
+      "primaryStyleContract": "barStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "barStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 87.3
+        },
+        {
+          "band": 2,
+          "yStartRatio": 0.167,
+          "yEndRatio": 0.25,
+          "diffPercent": 86.74
+        },
+        {
+          "band": 1,
+          "yStartRatio": 0.083,
+          "yEndRatio": 0.167,
+          "diffPercent": 85.56
+        }
+      ],
+      "candidateSubparts": [],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-risk-overview.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-risk-overview.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/runtime-risk-overview.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/runtime-risk-overview.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/runtime-risk-overview.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 3,
+          "dynamicSlotCount": 2,
+          "visibleRequiredSlotCount": 3
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 2,
+          "averageChildHeight": 47,
+          "minChildHeight": 17,
+          "maxChildHeight": 77,
+          "interactiveCount": 0
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 1286,
+          "clientHeight": 120,
+          "scrollWidth": 1286,
+          "scrollHeight": 120,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 0,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 2,
+          "maskCoveragePercent": 41.4,
+          "targetMaskCount": 7
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 40,
+              "g": 39,
+              "b": 43
+            },
+            "background": {
+              "r": 43,
+              "g": 40,
+              "b": 47
+            },
+            "nonBackgroundCoverage": 0.435,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 12
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.2,
+              "y": 4.2
+            }
+          },
+          "target": {
+            "average": {
+              "r": 242,
+              "g": 243,
+              "b": 246
+            },
+            "background": {
+              "r": 240,
+              "g": 242,
+              "b": 244
+            },
+            "nonBackgroundCoverage": 0.234,
+            "nonBackgroundBounds": {
+              "x": 1,
+              "y": 0,
+              "width": 124,
+              "height": 11
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.2,
+              "y": 2.7
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 12
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 87.3
+            },
+            {
+              "band": 2,
+              "yStartRatio": 0.167,
+              "yEndRatio": 0.25,
+              "diffPercent": 86.74
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 85.56
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 79.56,
+        "currentDiffPercent": 79.56,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/runtime/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: runtime-risk-overview\nLane: Lane B: Runtime\nClassification: parallel-safe\nReason: normal remediation candidate with component-local scope\nPrimary style contract: barStyle\nScorecard: structural 100%, masked 20%, diff 79.56%\nSubpart matrix rows to inspect: none\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/runtime-risk-overview.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/runtime-risk-overview.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/runtime/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "module-priority-table",
+      "label": "Module Priority Table",
+      "group": "module-priority",
+      "lane": "Lane C: Module Priority",
+      "owner": "Lane C: Module Priority owner",
+      "classification": "serial-first",
+      "reason": "selector or component identity repair must precede visual work",
+      "priority": "high",
+      "maskedSimilarity": 18,
+      "diffPercent": 81.76,
+      "layoutDelta": 0.028,
+      "identityCoverage": 89,
+      "primaryStyleContract": "tableStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "tableStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 4,
+          "yStartRatio": 0.333,
+          "yEndRatio": 0.417,
+          "diffPercent": 85.65
+        },
+        {
+          "band": 3,
+          "yStartRatio": 0.25,
+          "yEndRatio": 0.333,
+          "diffPercent": 84.67
+        },
+        {
+          "band": 11,
+          "yStartRatio": 0.917,
+          "yEndRatio": 1,
+          "diffPercent": 84.36
+        }
+      ],
+      "candidateSubparts": [
+        {
+          "id": "filter-buttons",
+          "selector": "[data-component='module-filter-button']",
+          "expected": "present",
+          "visibleCount": 0,
+          "count": 0,
+          "pass": false,
+          "sample": ""
+        }
+      ],
+      "reviewSubparts": [
+        {
+          "id": "filter-buttons",
+          "selector": "[data-component='module-filter-button']",
+          "expected": "present",
+          "visibleCount": 0,
+          "count": 0,
+          "pass": false,
+          "sample": ""
+        }
+      ],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/module-priority-table.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/module-priority-table.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/module-priority-table.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/module-priority-table.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/module-priority-table.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 2,
+          "dynamicSlotCount": 15,
+          "visibleRequiredSlotCount": 2
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 104,
+          "minChildHeight": 33,
+          "maxChildHeight": 234,
+          "interactiveCount": 16
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 705,
+          "clientHeight": 348,
+          "scrollWidth": 705,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 16,
+          "activeCount": 1,
+          "activeText": [
+            "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 15,
+          "maskCoveragePercent": 21.7,
+          "targetMaskCount": 100
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 31,
+              "g": 34,
+              "b": 45
+            },
+            "background": {
+              "r": 39,
+              "g": 40,
+              "b": 49
+            },
+            "nonBackgroundCoverage": 0.325,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 68
+            },
+            "nonBackgroundCentroid": {
+              "x": 59.5,
+              "y": 20.3
+            }
+          },
+          "target": {
+            "average": {
+              "r": 245,
+              "g": 245,
+              "b": 246
+            },
+            "background": {
+              "r": 246,
+              "g": 248,
+              "b": 249
+            },
+            "nonBackgroundCoverage": 0.214,
+            "nonBackgroundBounds": {
+              "x": 2,
+              "y": 1,
+              "width": 126,
+              "height": 64
+            },
+            "nonBackgroundCentroid": {
+              "x": 51,
+              "y": 34.5
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 68
+          },
+          "topDiffBands": [
+            {
+              "band": 4,
+              "yStartRatio": 0.333,
+              "yEndRatio": 0.417,
+              "diffPercent": 85.65
+            },
+            {
+              "band": 3,
+              "yStartRatio": 0.25,
+              "yEndRatio": 0.333,
+              "diffPercent": 84.67
+            },
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 84.36
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 81.76,
+        "currentDiffPercent": 81.76,
+        "diffDelta": 0,
+        "previousScore": 18,
+        "currentScore": 18,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/module-priority/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: module-priority-table\nLane: Lane C: Module Priority\nClassification: serial-first\nReason: selector or component identity repair must precede visual work\nPrimary style contract: tableStyle\nScorecard: structural 100%, masked 18%, diff 81.76%\nSubpart matrix rows to inspect: filter-buttons\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/module-priority-table.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/module-priority-table.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/module-priority/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "runtime-static-correlation",
+      "label": "Runtime + Static Correlation",
+      "group": "analysis",
+      "lane": "Lane D: Analysis",
+      "owner": "Lane D: Analysis owner",
+      "classification": "parallel-safe",
+      "reason": "normal remediation candidate with component-local scope",
+      "priority": "high",
+      "maskedSimilarity": 17,
+      "diffPercent": 83.19,
+      "layoutDelta": 0.02,
+      "identityCoverage": 100,
+      "primaryStyleContract": "chartStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "chartStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 1,
+          "yStartRatio": 0.083,
+          "yEndRatio": 0.167,
+          "diffPercent": 87.27
+        },
+        {
+          "band": 6,
+          "yStartRatio": 0.5,
+          "yEndRatio": 0.583,
+          "diffPercent": 86.76
+        },
+        {
+          "band": 7,
+          "yStartRatio": 0.583,
+          "yEndRatio": 0.667,
+          "diffPercent": 85.65
+        }
+      ],
+      "candidateSubparts": [
+        {
+          "id": "chart-viewport",
+          "selector": "[data-component='runtime-static-correlation-chart']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "런타임과 정적 위험 산점도각 점은 선택 가능한 모듈입니다. 위로 갈수록 런타임 우선순위가 높고, 오른쪽으로 갈수록 정적 구조 위험이 높습니다.모",
+          "relativeRect": {
+            "x": 0.033,
+            "y": 0.094,
+            "width": 0.933,
+            "height": 0.586
+          },
+          "hotspotOverlap": 0.24
+        },
+        {
+          "id": "chart-axis-layer",
+          "selector": "[data-component='correlation-chart-axis-labels']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "모듈 위험 (복잡도 + 테스트 + 마이그레이션)런타임 위험심각높음중간낮음낮음중간높음심각",
+          "relativeRect": {
+            "x": 0.042,
+            "y": 0.163,
+            "width": 0.821,
+            "height": 0.474
+          },
+          "hotspotOverlap": 0.141
+        },
+        {
+          "id": "chart-grid-layer",
+          "selector": "[data-component='correlation-chart-grid']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.142,
+            "y": 0.174,
+            "width": 0.745,
+            "height": 0.397
+          },
+          "hotspotOverlap": 0.071
+        },
+        {
+          "id": "chart-points",
+          "selector": "[data-component='correlation-chart-point']",
+          "expected": "present",
+          "visibleCount": 14,
+          "count": 14,
+          "pass": true,
+          "sample": "@collab/app-web",
+          "relativeRect": {
+            "x": 0.594,
+            "y": 0.154,
+            "width": 0.176,
+            "height": 0.057
+          },
+          "hotspotOverlap": 0.013
+        },
+        {
+          "id": "chart-point-layer",
+          "selector": "[data-component='correlation-chart-points']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "@collab/app-web",
+          "relativeRect": {
+            "x": 0.227,
+            "y": 0.154,
+            "width": 0.542,
+            "height": 0.277
+          },
+          "hotspotOverlap": 0.013
+        },
+        {
+          "id": "selected-label",
+          "selector": "[data-slot='selected-label']",
+          "expected": "optional",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "@collab/app-web",
+          "relativeRect": {
+            "x": 0.594,
+            "y": 0.154,
+            "width": 0.176,
+            "height": 0.026
+          },
+          "hotspotOverlap": 0.013
+        }
+      ],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-static-correlation.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/runtime-static-correlation.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/runtime-static-correlation.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/runtime-static-correlation.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/runtime-static-correlation.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 0,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 92,
+          "minChildHeight": 15,
+          "maxChildHeight": 205,
+          "interactiveCount": 14
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 328,
+          "clientHeight": 348,
+          "scrollWidth": 328,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 14,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 0,
+          "maskCoveragePercent": 17.7,
+          "targetMaskCount": 3
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 29,
+              "g": 32,
+              "b": 41
+            },
+            "background": {
+              "r": 25,
+              "g": 28,
+              "b": 38
+            },
+            "nonBackgroundCoverage": 0.097,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 149
+            },
+            "nonBackgroundCentroid": {
+              "x": 59.5,
+              "y": 94.9
+            }
+          },
+          "target": {
+            "average": {
+              "r": 245,
+              "g": 246,
+              "b": 247
+            },
+            "background": {
+              "r": 252,
+              "g": 252,
+              "b": 253
+            },
+            "nonBackgroundCoverage": 0.256,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 144
+            },
+            "nonBackgroundCentroid": {
+              "x": 72.1,
+              "y": 92.4
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 149
+          },
+          "topDiffBands": [
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 87.27
+            },
+            {
+              "band": 6,
+              "yStartRatio": 0.5,
+              "yEndRatio": 0.583,
+              "diffPercent": 86.76
+            },
+            {
+              "band": 7,
+              "yStartRatio": 0.583,
+              "yEndRatio": 0.667,
+              "diffPercent": 85.65
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 83.19,
+        "currentDiffPercent": 83.19,
+        "diffDelta": 0,
+        "previousScore": 17,
+        "currentScore": 17,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/analysis/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: runtime-static-correlation\nLane: Lane D: Analysis\nClassification: parallel-safe\nReason: normal remediation candidate with component-local scope\nPrimary style contract: chartStyle\nScorecard: structural 100%, masked 17%, diff 83.19%\nSubpart matrix rows to inspect: chart-viewport, chart-axis-layer, chart-grid-layer, chart-points, chart-point-layer, selected-label\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/runtime-static-correlation.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/runtime-static-correlation.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/analysis/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "architecture-signals",
+      "label": "Architecture Signals",
+      "group": "analysis",
+      "lane": "Lane D: Analysis",
+      "owner": "Lane D: Analysis owner",
+      "classification": "parallel-safe",
+      "reason": "normal remediation candidate with component-local scope",
+      "priority": "high",
+      "maskedSimilarity": 20,
+      "diffPercent": 80.03,
+      "layoutDelta": 0.005,
+      "identityCoverage": 100,
+      "primaryStyleContract": "signalStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "signalStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 83.27
+        },
+        {
+          "band": 10,
+          "yStartRatio": 0.833,
+          "yEndRatio": 0.917,
+          "diffPercent": 82.96
+        },
+        {
+          "band": 8,
+          "yStartRatio": 0.667,
+          "yEndRatio": 0.75,
+          "diffPercent": 81.77
+        }
+      ],
+      "candidateSubparts": [],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/architecture-signals.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/architecture-signals.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/architecture-signals.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/architecture-signals.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/architecture-signals.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 3,
+          "dynamicSlotCount": 2,
+          "visibleRequiredSlotCount": 3
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 105,
+          "minChildHeight": 15,
+          "maxChildHeight": 275,
+          "interactiveCount": 1
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 233,
+          "clientHeight": 348,
+          "scrollWidth": 233,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 1,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 2,
+          "maskCoveragePercent": 15.8,
+          "targetMaskCount": 10
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 39,
+              "g": 38,
+              "b": 47
+            },
+            "background": {
+              "r": 22,
+              "g": 25,
+              "b": 33
+            },
+            "nonBackgroundCoverage": 0.651,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 1,
+              "width": 128,
+              "height": 195
+            },
+            "nonBackgroundCentroid": {
+              "x": 63.2,
+              "y": 96.4
+            }
+          },
+          "target": {
+            "average": {
+              "r": 244,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 249,
+              "g": 251,
+              "b": 252
+            },
+            "nonBackgroundCoverage": 0.204,
+            "nonBackgroundBounds": {
+              "x": 5,
+              "y": 5,
+              "width": 120,
+              "height": 190
+            },
+            "nonBackgroundCentroid": {
+              "x": 57.4,
+              "y": 93.7
+            }
+          },
+          "changedCoverage": 0.997,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 196
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 83.27
+            },
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 82.96
+            },
+            {
+              "band": 8,
+              "yStartRatio": 0.667,
+              "yEndRatio": 0.75,
+              "diffPercent": 81.77
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.03,
+        "currentDiffPercent": 80.03,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/analysis/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: architecture-signals\nLane: Lane D: Analysis\nClassification: parallel-safe\nReason: normal remediation candidate with component-local scope\nPrimary style contract: signalStyle\nScorecard: structural 100%, masked 20%, diff 80.03%\nSubpart matrix rows to inspect: none\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/architecture-signals.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/architecture-signals.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/analysis/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "selected-module-detail",
+      "label": "Selected Module Detail",
+      "group": "investigation",
+      "lane": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "classification": "parallel-safe",
+      "reason": "normal remediation candidate with component-local scope",
+      "priority": "high",
+      "maskedSimilarity": 19,
+      "diffPercent": 80.92,
+      "layoutDelta": 0,
+      "identityCoverage": 100,
+      "primaryStyleContract": "detailStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "detailStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 11,
+          "yStartRatio": 0.917,
+          "yEndRatio": 1,
+          "diffPercent": 85.04
+        },
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 84.68
+        },
+        {
+          "band": 1,
+          "yStartRatio": 0.083,
+          "yEndRatio": 0.167,
+          "diffPercent": 84.35
+        }
+      ],
+      "candidateSubparts": [
+        {
+          "id": "identity-block",
+          "selector": "[data-component='selected-detail-identity']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "선택 모듈 상세@collab/app-web심각react · warn",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.034,
+            "width": 0.411,
+            "height": 0.156
+          },
+          "hotspotOverlap": 0.133
+        },
+        {
+          "id": "overflow-action",
+          "selector": "[data-component='selected-detail-overflow-action']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "",
+          "relativeRect": {
+            "x": 0.922,
+            "y": 0.034,
+            "width": 0.049,
+            "height": 0.067
+          },
+          "hotspotOverlap": 0.067
+        },
+        {
+          "id": "issue-list",
+          "selector": "[data-component='selected-detail-issue-list']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.856,
+            "width": 0.935,
+            "height": 0.123
+          },
+          "hotspotOverlap": 0.062
+        },
+        {
+          "id": "issue-rows",
+          "selector": "[data-component='selected-detail-issue-row']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "순환 의존cycle을 먼저 제거해야 영향 범위를 통제할 수 있습니다.",
+          "relativeRect": {
+            "x": 0.03,
+            "y": 0.92,
+            "width": 0.935,
+            "height": 0.058
+          },
+          "hotspotOverlap": 0.058
+        }
+      ],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/selected-module-detail.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/selected-module-detail.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/selected-module-detail.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/selected-module-detail.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/selected-module-detail.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 8,
+          "dynamicSlotCount": 7,
+          "visibleRequiredSlotCount": 8
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 98.7,
+          "minChildHeight": 17,
+          "maxChildHeight": 228,
+          "interactiveCount": 7
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 368,
+          "clientHeight": 324,
+          "scrollWidth": 368,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 7,
+          "activeCount": 1,
+          "activeText": [
+            "개요"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 7,
+          "maskCoveragePercent": 32.4,
+          "targetMaskCount": 13
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 33,
+              "g": 37,
+              "b": 47
+            },
+            "background": {
+              "r": 28,
+              "g": 30,
+              "b": 40
+            },
+            "nonBackgroundCoverage": 0.157,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 113
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.9,
+              "y": 42.8
+            }
+          },
+          "target": {
+            "average": {
+              "r": 243,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 244,
+              "g": 247,
+              "b": 248
+            },
+            "nonBackgroundCoverage": 0.055,
+            "nonBackgroundBounds": {
+              "x": 3,
+              "y": 3,
+              "width": 121,
+              "height": 99
+            },
+            "nonBackgroundCentroid": {
+              "x": 26.1,
+              "y": 48.8
+            }
+          },
+          "changedCoverage": 0.988,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 113
+          },
+          "topDiffBands": [
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 85.04
+            },
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 84.68
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 84.35
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.92,
+        "currentDiffPercent": 80.92,
+        "diffDelta": 0,
+        "previousScore": 19,
+        "currentScore": 19,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: selected-module-detail\nLane: Lane E: Investigation\nClassification: parallel-safe\nReason: normal remediation candidate with component-local scope\nPrimary style contract: detailStyle\nScorecard: structural 100%, masked 19%, diff 80.92%\nSubpart matrix rows to inspect: identity-block, overflow-action, issue-list, issue-rows\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/selected-module-detail.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/selected-module-detail.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/investigation/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "evidence-timeline",
+      "label": "Evidence Timeline",
+      "group": "investigation",
+      "lane": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "classification": "parallel-safe",
+      "reason": "normal remediation candidate with component-local scope",
+      "priority": "high",
+      "maskedSimilarity": 21,
+      "diffPercent": 79.2,
+      "layoutDelta": 0.02,
+      "identityCoverage": 100,
+      "primaryStyleContract": "timelineStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "timelineStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 10,
+          "yStartRatio": 0.833,
+          "yEndRatio": 0.917,
+          "diffPercent": 87.2
+        },
+        {
+          "band": 11,
+          "yStartRatio": 0.917,
+          "yEndRatio": 1,
+          "diffPercent": 87.08
+        },
+        {
+          "band": 1,
+          "yStartRatio": 0.083,
+          "yEndRatio": 0.167,
+          "diffPercent": 82.08
+        }
+      ],
+      "candidateSubparts": [
+        {
+          "id": "timeline-header",
+          "selector": "[data-component='evidence-timeline-header']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "근거 타임라인@collab/app-web 관련 근거전체 신호 Runtime Static Inspection",
+          "relativeRect": {
+            "x": 0.027,
+            "y": 0.034,
+            "width": 0.946,
+            "height": 0.123
+          },
+          "hotspotOverlap": 0.074
+        },
+        {
+          "id": "evidence-list",
+          "selector": "[data-component='evidence-list']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSONT",
+          "relativeRect": {
+            "x": 0.027,
+            "y": 0.178,
+            "width": 0.946,
+            "height": 0.681
+          },
+          "hotspotOverlap": 0.026
+        },
+        {
+          "id": "filter-toggles",
+          "selector": "[data-component='evidence-filter-toggle']",
+          "expected": "present",
+          "visibleCount": 3,
+          "count": 3,
+          "pass": true,
+          "sample": "Runtime",
+          "relativeRect": {
+            "x": 0.549,
+            "y": 0.034,
+            "width": 0.134,
+            "height": 0.064
+          },
+          "hotspotOverlap": 0.015
+        },
+        {
+          "id": "filter-button",
+          "selector": "[data-component='evidence-filter-button']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "전체 신호",
+          "relativeRect": {
+            "x": 0.424,
+            "y": 0.034,
+            "width": 0.115,
+            "height": 0.064
+          },
+          "hotspotOverlap": 0.015
+        },
+        {
+          "id": "toolbar",
+          "selector": "[data-component='evidence-toolbar']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "전체 신호 Runtime Static Inspection",
+          "relativeRect": {
+            "x": 0.424,
+            "y": 0.034,
+            "width": 0.549,
+            "height": 0.064
+          },
+          "hotspotOverlap": 0.015
+        }
+      ],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/evidence-timeline.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/evidence-timeline.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/evidence-timeline.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/evidence-timeline.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/evidence-timeline.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 4,
+          "dynamicSlotCount": 4,
+          "visibleRequiredSlotCount": 4
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 96.7,
+          "minChildHeight": 28,
+          "maxChildHeight": 222,
+          "interactiveCount": 10
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 408,
+          "clientHeight": 324,
+          "scrollWidth": 408,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 10,
+          "activeCount": 1,
+          "activeText": [
+            "전체 신호"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 4,
+          "maskCoveragePercent": 47.3,
+          "targetMaskCount": 10
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 35,
+              "g": 38,
+              "b": 49
+            },
+            "background": {
+              "r": 26,
+              "g": 30,
+              "b": 39
+            },
+            "nonBackgroundCoverage": 0.572,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 110
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.9,
+              "y": 50.3
+            }
+          },
+          "target": {
+            "average": {
+              "r": 241,
+              "g": 242,
+              "b": 245
+            },
+            "background": {
+              "r": 242,
+              "g": 245,
+              "b": 247
+            },
+            "nonBackgroundCoverage": 0.031,
+            "nonBackgroundBounds": {
+              "x": 9,
+              "y": 2,
+              "width": 119,
+              "height": 101
+            },
+            "nonBackgroundCentroid": {
+              "x": 52.8,
+              "y": 39.3
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 110
+          },
+          "topDiffBands": [
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 87.2
+            },
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 87.08
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 82.08
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 79.2,
+        "currentDiffPercent": 79.2,
+        "diffDelta": 0,
+        "previousScore": 21,
+        "currentScore": 21,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: evidence-timeline\nLane: Lane E: Investigation\nClassification: parallel-safe\nReason: normal remediation candidate with component-local scope\nPrimary style contract: timelineStyle\nScorecard: structural 100%, masked 21%, diff 79.2%\nSubpart matrix rows to inspect: timeline-header, evidence-list, filter-toggles, filter-button, toolbar\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/evidence-timeline.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/evidence-timeline.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/investigation/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "refactor-recommendations",
+      "label": "Refactor Recommendations",
+      "group": "investigation",
+      "lane": "Lane E: Investigation",
+      "owner": "Lane E: Investigation owner",
+      "classification": "parallel-safe",
+      "reason": "normal remediation candidate with component-local scope",
+      "priority": "high",
+      "maskedSimilarity": 18,
+      "diffPercent": 81.75,
+      "layoutDelta": 0,
+      "identityCoverage": 100,
+      "primaryStyleContract": "recommendationStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "recommendationStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 11,
+          "yStartRatio": 0.917,
+          "yEndRatio": 1,
+          "diffPercent": 86.79
+        },
+        {
+          "band": 10,
+          "yStartRatio": 0.833,
+          "yEndRatio": 0.917,
+          "diffPercent": 84.84
+        },
+        {
+          "band": 7,
+          "yStartRatio": 0.583,
+          "yEndRatio": 0.667,
+          "diffPercent": 84.7
+        }
+      ],
+      "candidateSubparts": [
+        {
+          "id": "recommendation-list",
+          "selector": "[data-component='recommendation-list']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+          "relativeRect": {
+            "x": 0.023,
+            "y": 0.126,
+            "width": 0.955,
+            "height": 0.687
+          },
+          "hotspotOverlap": 0.084
+        }
+      ],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/refactor-recommendations.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/refactor-recommendations.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/refactor-recommendations.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/refactor-recommendations.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/refactor-recommendations.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 7,
+          "dynamicSlotCount": 3,
+          "visibleRequiredSlotCount": 7
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 4,
+          "averageChildHeight": 72,
+          "minChildHeight": 13,
+          "maxChildHeight": 224,
+          "interactiveCount": 4
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 486,
+          "clientHeight": 324,
+          "scrollWidth": 486,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 4,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 3,
+          "maskCoveragePercent": 19.2,
+          "targetMaskCount": 6
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 30,
+              "g": 34,
+              "b": 45
+            },
+            "background": {
+              "r": 30,
+              "g": 33,
+              "b": 45
+            },
+            "nonBackgroundCoverage": 0.05,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 86
+            },
+            "nonBackgroundCentroid": {
+              "x": 56.7,
+              "y": 41.7
+            }
+          },
+          "target": {
+            "average": {
+              "r": 243,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 245,
+              "g": 247,
+              "b": 248
+            },
+            "nonBackgroundCoverage": 0.066,
+            "nonBackgroundBounds": {
+              "x": 3,
+              "y": 2,
+              "width": 120,
+              "height": 78
+            },
+            "nonBackgroundCentroid": {
+              "x": 44.2,
+              "y": 38.2
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 86
+          },
+          "topDiffBands": [
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 86.79
+            },
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 84.84
+            },
+            {
+              "band": 7,
+              "yStartRatio": 0.583,
+              "yEndRatio": 0.667,
+              "diffPercent": 84.7
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 81.75,
+        "currentDiffPercent": 81.75,
+        "diffDelta": 0,
+        "previousScore": 18,
+        "currentScore": 18,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/investigation/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: refactor-recommendations\nLane: Lane E: Investigation\nClassification: parallel-safe\nReason: normal remediation candidate with component-local scope\nPrimary style contract: recommendationStyle\nScorecard: structural 100%, masked 18%, diff 81.75%\nSubpart matrix rows to inspect: recommendation-list\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/refactor-recommendations.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/refactor-recommendations.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/investigation/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    },
+    {
+      "id": "system-status-strip",
+      "label": "System Status Strip",
+      "group": "status",
+      "lane": "Lane F: Status",
+      "owner": "Lane F: Status owner",
+      "classification": "parallel-safe",
+      "reason": "normal remediation candidate with component-local scope",
+      "priority": "high",
+      "maskedSimilarity": 17,
+      "diffPercent": 83.18,
+      "layoutDelta": 0.002,
+      "identityCoverage": 100,
+      "primaryStyleContract": "barStyle",
+      "visualContracts": [
+        "layoutRatio",
+        "barStyle"
+      ],
+      "topDiffBands": [
+        {
+          "band": 0,
+          "yStartRatio": 0,
+          "yEndRatio": 0.083,
+          "diffPercent": 87.31
+        },
+        {
+          "band": 10,
+          "yStartRatio": 0.833,
+          "yEndRatio": 0.917,
+          "diffPercent": 86.77
+        },
+        {
+          "band": 2,
+          "yStartRatio": 0.167,
+          "yEndRatio": 0.25,
+          "diffPercent": 83.59
+        }
+      ],
+      "candidateSubparts": [
+        {
+          "id": "status-body",
+          "selector": "[data-component='status-strip-item'][data-slot='status-item-body']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "데이터 소스워크스페이스 리포트2개 리포트 · 소켓 대기",
+          "relativeRect": {
+            "x": 0.001,
+            "y": 0.016,
+            "width": 0.209,
+            "height": 0.968
+          },
+          "hotspotOverlap": 0.234
+        },
+        {
+          "id": "status-items",
+          "selector": "[data-component='status-strip-item']",
+          "expected": "present",
+          "visibleCount": 5,
+          "count": 5,
+          "pass": true,
+          "sample": "데이터 소스워크스페이스 리포트2개 리포트 · 소켓 대기",
+          "relativeRect": {
+            "x": 0.001,
+            "y": 0.016,
+            "width": 0.209,
+            "height": 0.968
+          },
+          "hotspotOverlap": 0.234
+        },
+        {
+          "id": "trace-progress",
+          "selector": "[data-component='trace-storage-progress']",
+          "expected": "present",
+          "visibleCount": 1,
+          "count": 1,
+          "pass": true,
+          "sample": "11 traces67% 완성도",
+          "relativeRect": {
+            "x": 0.391,
+            "y": 0.333,
+            "width": 0.169,
+            "height": 0.556
+          },
+          "hotspotOverlap": 0.056
+        }
+      ],
+      "reviewSubparts": [],
+      "packetPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/system-status-strip.json",
+      "packetMarkdownPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-remediation-packets/system-status-strip.md",
+      "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/system-status-strip.png",
+      "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/system-status-strip.png",
+      "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/system-status-strip.png",
+      "preflightStatus": "pass",
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 3,
+          "dynamicSlotCount": 2,
+          "visibleRequiredSlotCount": 3
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 5,
+          "averageChildHeight": 61,
+          "minChildHeight": 61,
+          "maxChildHeight": 61,
+          "interactiveCount": 0
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 1286,
+          "clientHeight": 61,
+          "scrollWidth": 1286,
+          "scrollHeight": 61,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1.016,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 0,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 2,
+          "maskCoveragePercent": 44.2,
+          "targetMaskCount": 5
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 27,
+              "g": 30,
+              "b": 38
+            },
+            "background": {
+              "r": 26,
+              "g": 30,
+              "b": 39
+            },
+            "nonBackgroundCoverage": 0.06,
+            "nonBackgroundBounds": {
+              "x": 1,
+              "y": 1,
+              "width": 126,
+              "height": 3
+            },
+            "nonBackgroundCentroid": {
+              "x": 68.1,
+              "y": 2.1
+            }
+          },
+          "target": {
+            "average": {
+              "r": 241,
+              "g": 244,
+              "b": 247
+            },
+            "background": {
+              "r": 243,
+              "g": 245,
+              "b": 247
+            },
+            "nonBackgroundCoverage": 0.047,
+            "nonBackgroundBounds": {
+              "x": 2,
+              "y": 1,
+              "width": 119,
+              "height": 4
+            },
+            "nonBackgroundCentroid": {
+              "x": 61.6,
+              "y": 1.9
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 6
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 87.31
+            },
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 86.77
+            },
+            {
+              "band": 2,
+              "yStartRatio": 0.167,
+              "yEndRatio": 0.25,
+              "diffPercent": 83.59
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 83.18,
+        "currentDiffPercent": 83.18,
+        "diffDelta": 0,
+        "previousScore": 17,
+        "currentScore": 17,
+        "status": "pass"
+      },
+      "allowedWriteScope": [
+        "apps/web/agent-runtime-observer/src/components/status/",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "forbiddenFiles": [
+        "resources/plan/observer/visual-design-loop/08-loop-quality-improvement/option-e-component-comparison-registry.json",
+        "apps/web/agent-runtime-observer/src/contracts/optionEComponentRegistry.ts",
+        "resources/plan/observer/visual-design-loop/07-browser-review/scripts/validate-agent-runtime-observer-app.cjs"
+      ],
+      "validationCommands": [
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm run --silent observer:visual-audit"
+      ],
+      "dispatchPrompt": "Component ids: system-status-strip\nLane: Lane F: Status\nClassification: parallel-safe\nReason: normal remediation candidate with component-local scope\nPrimary style contract: barStyle\nScorecard: structural 100%, masked 17%, diff 83.18%\nSubpart matrix rows to inspect: status-body, status-items, trace-progress\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/system-status-strip.png\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/system-status-strip.png\nAllowed write scope: apps/web/agent-runtime-observer/src/components/status/, apps/web/agent-runtime-observer/src/styles.css\nDo not change exact live/local metric values for parity."
+    }
+  ]
+}

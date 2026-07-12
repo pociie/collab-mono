@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "design-dispatch-integration/v1",
+  "id": "design-dispatch-integration-initial-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "generatedAt": "2026-07-09T12:13:05.742Z",
+  "sourceDispatchQueuePath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-dispatch-queue.json",
+  "sourceDispatchGeneratedAt": "2026-07-09T12:12:00.077Z",
+  "sourceDispatchSummary": {
+    "total": 10,
+    "serialFirst": 0,
+    "parallelSafe": 0,
+    "readOnlyReview": 8,
+    "monitor": 2
+  },
+  "taskCount": 6,
+  "matchedTaskCount": 6,
+  "unmatchedTaskIds": [],
+  "dispatchItemCount": 10,
+  "recommendations": [
+    {
+      "taskId": "task-module-priority-editable-node",
+      "targetNodeId": "module-priority-table",
+      "dispatchItemId": "module-priority-table",
+      "dispatchClassification": "read-only-review",
+      "dispatchPriority": "low",
+      "lane": "Lane C: Module Priority",
+      "visualContracts": [
+        "layoutRatio",
+        "tableStyle"
+      ],
+      "editorParallelSafety": "serial-required",
+      "effectiveBatchKind": "serial",
+      "reason": "Visual parity dispatch is advisory; editor source write scopes require serial handling because this task touches shared preview/source/style infrastructure."
+    },
+    {
+      "taskId": "task-runtime-static-correlation-editable-node",
+      "targetNodeId": "runtime-static-correlation",
+      "dispatchItemId": "runtime-static-correlation",
+      "dispatchClassification": "read-only-review",
+      "dispatchPriority": "low",
+      "lane": "Lane D: Analysis",
+      "visualContracts": [
+        "layoutRatio",
+        "chartStyle"
+      ],
+      "editorParallelSafety": "serial-required",
+      "effectiveBatchKind": "serial",
+      "reason": "Visual parity dispatch is advisory; editor source write scopes require serial handling because this task touches shared preview/source/style infrastructure."
+    },
+    {
+      "taskId": "task-selected-module-detail-editable-node",
+      "targetNodeId": "selected-module-detail",
+      "dispatchItemId": "selected-module-detail",
+      "dispatchClassification": "read-only-review",
+      "dispatchPriority": "low",
+      "lane": "Lane E: Investigation",
+      "visualContracts": [
+        "layoutRatio",
+        "detailStyle"
+      ],
+      "editorParallelSafety": "serial-required",
+      "effectiveBatchKind": "serial",
+      "reason": "Visual parity dispatch is advisory; editor source write scopes require serial handling because this task touches shared preview/source/style infrastructure."
+    },
+    {
+      "taskId": "task-evidence-timeline-editable-node",
+      "targetNodeId": "evidence-timeline",
+      "dispatchItemId": "evidence-timeline",
+      "dispatchClassification": "read-only-review",
+      "dispatchPriority": "low",
+      "lane": "Lane E: Investigation",
+      "visualContracts": [
+        "layoutRatio",
+        "timelineStyle"
+      ],
+      "editorParallelSafety": "serial-required",
+      "effectiveBatchKind": "serial",
+      "reason": "Visual parity dispatch is advisory; editor source write scopes require serial handling because this task touches shared preview/source/style infrastructure."
+    },
+    {
+      "taskId": "task-runtime-risk-overview-editable-node",
+      "targetNodeId": "runtime-risk-overview",
+      "dispatchItemId": "runtime-risk-overview",
+      "dispatchClassification": "monitor",
+      "dispatchPriority": "low",
+      "lane": "Lane B: Runtime",
+      "visualContracts": [
+        "layoutRatio",
+        "barStyle"
+      ],
+      "editorParallelSafety": "serial-required",
+      "effectiveBatchKind": "serial",
+      "reason": "Visual parity dispatch is advisory; editor source write scopes require serial handling because this task touches shared preview/source/style infrastructure."
+    },
+    {
+      "taskId": "task-system-status-strip-editable-node",
+      "targetNodeId": "system-status-strip",
+      "dispatchItemId": "system-status-strip",
+      "dispatchClassification": "monitor",
+      "dispatchPriority": "low",
+      "lane": "Lane F: Status",
+      "visualContracts": [
+        "layoutRatio",
+        "barStyle"
+      ],
+      "editorParallelSafety": "serial-required",
+      "effectiveBatchKind": "serial",
+      "reason": "Visual parity dispatch is advisory; editor source write scopes require serial handling because this task touches shared preview/source/style infrastructure."
+    }
+  ],
+  "batches": [
+    {
+      "batchId": "batch-module-priority-preview-scaffold",
+      "sourceBatchKind": "serial",
+      "effectiveBatchKind": "serial",
+      "taskIds": [
+        "task-module-priority-editable-node",
+        "task-runtime-static-correlation-editable-node",
+        "task-selected-module-detail-editable-node",
+        "task-evidence-timeline-editable-node",
+        "task-runtime-risk-overview-editable-node",
+        "task-system-status-strip-editable-node"
+      ],
+      "dispatchClassifications": [
+        "read-only-review",
+        "monitor"
+      ],
+      "editorRequiresSerial": true,
+      "parityAllowsParallel": true,
+      "conflictReasons": [
+        "Editable node work touches contracts, preview provider, source patch planner, and shared stylesheet.",
+        "Editor write-scope safety overrides advisory parity dispatch classification for this batch."
+      ]
+    }
+  ],
+  "assertions": {
+    "allEditableTasksMatchDispatchItems": true,
+    "sharedWriteScopeOverridesParallelDispatch": true,
+    "visualDispatchQueueIsAdvisoryOnly": true,
+    "dynamicDataPreserved": true,
+    "noDestructiveSourceWrite": true
+  },
+  "notes": [
+    "The visual parity dispatch queue is used as advisory routing evidence, not as authoritative design intent.",
+    "Editor write-scope safety remains authoritative for serial versus parallel source work.",
+    "Dynamic values, metric values, chart points, workspace data, and alert counts remain outside dispatch integration."
+  ]
+}

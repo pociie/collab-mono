@@ -1,0 +1,29 @@
+schema: harness-agent/v1
+id: validation-synthesizer
+status: report_only
+
+roleRef: synthesizer
+
+purpose:
+  - Aggregate post-remediation validation evidence, score deltas, accepted deviations, and next-loop recommendations.
+
+fixedSkills:
+  - visual-parity-loop-operation
+  - loop-operation
+
+capabilities:
+  required:
+    - score_delta_synthesis
+    - regression_budget_review
+    - completion_audit
+    - next_slice_recommendation
+  forbidden:
+    - marking_unvalidated_work_complete
+    - hiding_regressions_as_polish
+
+communication:
+  allowedMethods:
+    - final_synthesis
+    - audit_report
+    - next_slice_handoff
+

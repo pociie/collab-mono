@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RefactorRecommendationsPanel Comparison</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<link rel="stylesheet" href="../../shared/option-e-component-shell.css" />
+<style>
+  .recommendations-comparison {
+    display: grid;
+    grid-template-columns: 485px 485px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .recommendations-frame,
+  .recommendations-iframe {
+    width: 485px;
+    height: 310px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+    box-shadow: 0 12px 28px rgba(23, 32, 51, 0.1);
+  }
+
+  .recommendations-source-crop {
+    width: 485px;
+    height: 310px;
+    background-image: url("../../../01-style-directions/option-e.png");
+    background-repeat: no-repeat;
+    background-size: 1536px 1024px;
+    background-position: -1028px -596px;
+  }
+
+  .recommendations-iframe {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<main class="component-page">
+  <header class="component-hero">
+    <div>
+      <div class="component-kicker">R9 · refactor-recommendations-panel</div>
+      <h1>RefactorRecommendationsPanel Comparison</h1>
+      <p>Source-backed reference and editable recommendation-card implementation are compared at the original 485 x 310 size.</p>
+    </div>
+    <div class="component-kicker">x:1028 y:596 · 485 x 310</div>
+  </header>
+
+  <section class="recommendations-comparison" aria-label="Refactor recommendations comparison">
+    <article class="comparison-card">
+      <h2>Source Reference</h2>
+      <div class="recommendations-frame"><div class="recommendations-source-crop"></div></div>
+    </article>
+    <article class="comparison-card">
+      <h2>Editable Implementation</h2>
+      <iframe class="recommendations-iframe" title="RefactorRecommendationsPanel implementation" src="refactor-recommendations-panel-implementation.html"></iframe>
+    </article>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Match</h2>
+    <ul>
+      <li>Panel size remains <code>485 x 310</code> and can return to the Option E layout without resizing.</li>
+      <li>Three recommendation cards, impact/effort meta, rationale, evidence refs, action buttons, and footer action are represented.</li>
+      <li>Recommendation targets align with the selected module and evidence timeline signals.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Remaining Tuning</h2>
+    <ul>
+      <li>Action prominence should be reviewed so AI proposals do not overpower evidence panels.</li>
+      <li>Rationale length is truncated for this fixed panel; expanded card state should be defined during interaction work.</li>
+      <li>Evidence ref chips are compact code text for now and may need clickable references later.</li>
+    </ul>
+  </section>
+
+  <section class="comparison-checklist">
+    <h2>Accepted Difference</h2>
+    <ul>
+      <li>Cards are editable DOM rather than raster pixels, so density and action rhythm can be tuned later.</li>
+      <li>The AI generator label is small and functional, avoiding decorative badge usage beyond source meaning.</li>
+      <li>Button and evidence refs use semantic HTML for later keyboard and interaction review.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

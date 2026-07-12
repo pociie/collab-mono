@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ArchitectureSignalsPanel Implementation</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<style>
+  body {
+    width: 229px;
+    height: 349px;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .architecture-signals-panel {
+    width: 229px;
+    height: 349px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+  }
+
+  .panel-inner {
+    padding: 10px 10px 9px;
+  }
+
+  .panel-title {
+    margin: 0 0 10px;
+    color: var(--oe-teal);
+    font-size: 11px;
+    font-weight: 950;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .signal-list {
+    display: grid;
+    gap: 7px;
+  }
+
+  .signal-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px;
+    align-items: center;
+    min-height: 45px;
+    padding: 8px 9px;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .signal-card.danger {
+    border-color: #f5c7c7;
+    background: #fffafa;
+  }
+
+  .signal-label {
+    display: block;
+    overflow: hidden;
+    color: #263246;
+    font-size: 9px;
+    font-weight: 850;
+    line-height: 1.18;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .signal-summary {
+    display: block;
+    overflow: hidden;
+    margin-top: 3px;
+    color: var(--oe-muted);
+    font-size: 7px;
+    font-weight: 750;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .signal-value {
+    min-width: 34px;
+    color: #1c2637;
+    font-size: 15px;
+    font-weight: 950;
+    line-height: 1;
+    text-align: right;
+  }
+
+  .signal-card.warning .signal-value {
+    color: var(--oe-warning);
+  }
+
+  .signal-card.danger .signal-value {
+    color: var(--oe-danger);
+  }
+
+  .signal-card.featured {
+    min-height: 51px;
+  }
+
+  .action-button {
+    width: 100%;
+    height: 27px;
+    margin-top: 10px;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+    color: #405268;
+    font-size: 8px;
+    font-weight: 850;
+  }
+</style>
+</head>
+<body>
+<section class="architecture-signals-panel" aria-label="Architecture signals">
+  <div class="panel-inner">
+    <h2 class="panel-title">Architecture Signals</h2>
+    <div class="signal-list" id="signals"></div>
+    <button class="action-button" type="button" id="action"></button>
+  </div>
+</section>
+<script src="../../shared/option-e-fixtures.js"></script>
+<script>
+  const model = window.optionEFixtures.architectureSignals;
+  document.querySelector("#signals").innerHTML = model.signals.map((signal) => `
+    <article class="signal-card ${signal.tone} ${signal.featured ? "featured" : ""}" data-signal-id="${signal.id}">
+      <div>
+        <strong class="signal-label">${signal.label}</strong>
+        <span class="signal-summary">${signal.summary}</span>
+      </div>
+      <strong class="signal-value">${signal.value}</strong>
+    </article>
+  `).join("");
+  document.querySelector("#action").textContent = model.action.label;
+</script>
+</body>
+</html>

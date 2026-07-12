@@ -1,0 +1,40 @@
+{
+  "name": "@collab/app-design-preview",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./inbound": {
+      "import": "./dist/inbound.js",
+      "types": "./dist/inbound.d.ts"
+    },
+    "./read-model": {
+      "import": "./dist/read-model.js",
+      "types": "./dist/read-model.d.ts"
+    },
+    "./composition": {
+      "import": "./dist/composition/index.js",
+      "types": "./dist/composition/index.d.ts"
+    },
+    "./react": {
+      "import": "./dist/composition/react-preview-host.js",
+      "types": "./dist/composition/react-preview-host.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.8"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

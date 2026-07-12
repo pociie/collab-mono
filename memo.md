@@ -539,3 +539,19 @@ https://github.com/orgs/anthropics/repositories
 모호한 경우 문서의 내용 처럼 모듈이 표현될 수 있도록 문서를 다시 확인하고 구체적인 계획을 수립한 뒤 작업을 진행해야 해.
 
 [chat-gateway](apps/services/chat-gateway/) 모듈의 리팩토링 작업을 진행하고 싶어. [chat-gateway-responsibility-boundary.md](resources/plan/chat-gateway/chat-gateway-responsibility-boundary.md)[chat-gateway-domain-collaboration-interface-draft.md](resources/plan/chat-gateway/chat-gateway-domain-collaboration-interface-draft.md)  계획 문서를 참고해서 작업을 시작해줘.
+
+
+
+2. 기능 패치    
+    - 
+3. 추출 루프 - 기능 패치 워크플로 구축
+
+4. 하네스 모니터 및 채팅 사용
+5. 개발 - 모니터 도구 반영 워크플로 생성
+6. 
+ 
+
+ [agent-runtime-observer](/Users/judangs/project/personal/front/collab-mono/apps/web/agent-runtime-observer/) 에서 
+
+1. 내가 작업하기 편한 디자인 편집 도구
+2. 리액트 애플리케이션 프론트 페이지 개발 .. 

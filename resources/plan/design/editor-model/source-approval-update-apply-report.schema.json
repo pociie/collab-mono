@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-approval-update-apply-report.schema.json",
+  "title": "Source Approval Update Apply Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceApprovalId",
+    "sourceApprovalUpdateProposalId",
+    "sourcePatchPlanId",
+    "mode",
+    "status",
+    "writeTarget",
+    "baselineMatchesCurrentApproval",
+    "changedFields",
+    "totalFields",
+    "requiresManualApply",
+    "destructiveWriteAllowed",
+    "wroteApproval",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "source-approval-update-apply-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "sourceApprovalUpdateProposalId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "mode": { "enum": ["dry-run", "apply"] },
+    "status": { "enum": ["pass", "blocked"] },
+    "writeTarget": { "type": "string" },
+    "baselineMatchesCurrentApproval": { "type": "boolean" },
+    "changedFields": { "type": "number" },
+    "totalFields": { "type": "number" },
+    "requiresManualApply": { "type": "boolean" },
+    "destructiveWriteAllowed": { "type": "boolean" },
+    "wroteApproval": { "type": "boolean" },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesProposal",
+        "referencesApproval",
+        "baselineMatchesCurrentApproval",
+        "dryRunDoesNotWriteApproval",
+        "applyRequiresExplicitConfirmation",
+        "proposedApprovalSchemaPreserved",
+        "dynamicDataExcluded"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesProposal": { "type": "boolean" },
+        "referencesApproval": { "type": "boolean" },
+        "baselineMatchesCurrentApproval": { "type": "boolean" },
+        "dryRunDoesNotWriteApproval": { "type": "boolean" },
+        "applyRequiresExplicitConfirmation": { "type": "boolean" },
+        "proposedApprovalSchemaPreserved": { "type": "boolean" },
+        "dynamicDataExcluded": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

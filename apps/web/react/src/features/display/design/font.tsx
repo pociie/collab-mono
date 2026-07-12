@@ -1,11 +1,11 @@
 import {
   FONT_FAMILIES,
   FONT_SCALES,
-} from '@shared/display/fonts';
+} from '@collab/app-display-system/read-model';
 import type {
   FontFamilyName,
   FontScaleName,
-} from '@shared/display/fonts';
+} from '@collab/app-display-system/read-model';
 import { SettingsRadio } from '@/features/layout/frame/SettingsPanelPrimitives';
 
 interface FontControlProps {

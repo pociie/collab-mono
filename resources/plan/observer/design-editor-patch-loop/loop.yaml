@@ -1,0 +1,73 @@
+schema: harness-loop/v1
+id: design-editor-patch-loop
+status: draft
+
+purpose:
+  - Extract the embedded design editor into reusable MCP tools and app adapters.
+  - Keep visible editor controls focused on design-system editables rather than internal tool configuration.
+  - Align agent-runtime-observer and the design editor UI with apps/web/react design primitives.
+
+contextBoundary:
+  includes:
+    - design editor tool extraction
+    - app adapter contracts
+    - editor UI simplification
+    - queue and batch planning
+    - source apply orchestration
+    - validation and loop evidence
+  excludes:
+    - backend runtime metric correctness
+    - visual target scoring rule ownership
+    - arbitrary DOM pixel editing
+    - product behavior changes unrelated to design editing
+
+guaranteedReferences:
+  - README.md
+  - plans/design-editor-patch-loop-plan.md
+  - agents/coordinator.yaml
+  - agents/mcp-tool-architect.yaml
+  - agents/adapter-contract-agent.yaml
+  - agents/design-system-ui-agent.yaml
+  - agents/queue-batch-agent.yaml
+  - agents/validation-synthesizer.yaml
+
+commonLoopReferences:
+  - resources/artifacts/loop-architecture/core/loop-governance.md
+  - resources/artifacts/loop-architecture/core/loop-execution-guardrails.md
+  - resources/artifacts/loop-architecture/core/loop-composition-guide.md
+  - resources/artifacts/loop-architecture/package/loop-context-contract.md
+  - resources/artifacts/loop-architecture/hooks/slice-execution.md
+  - resources/artifacts/loop-architecture/hooks/validation.md
+
+phaseProfile:
+  - id: evidence-intake
+    mode: pipeline
+    owner: coordinator
+  - id: adapter-contract-design
+    mode: fan_out_fan_in
+    owner: adapter-contract-agent
+  - id: mcp-tool-extraction
+    mode: serial_with_parallel_review
+    owner: mcp-tool-architect
+  - id: ui-simplification-and-react-design-system
+    mode: fan_out_fan_in
+    owner: design-system-ui-agent
+  - id: queue-batch-and-apply-flow
+    mode: supervisor
+    owner: queue-batch-agent
+  - id: validation-synthesis
+    mode: generator_validator
+    owner: validation-synthesizer
+
+parallelPolicy:
+  allowedWhen:
+    - write scopes do not overlap
+    - schema changes are already approved
+    - app adapter work is isolated by application
+    - UI primitive work does not mutate MCP contracts
+  serialWhen:
+    - MCP tool input/output schema changes
+    - shared React design primitives change
+    - source apply approval model changes
+    - queue or batch state machine changes
+    - validation gates or completion criteria change

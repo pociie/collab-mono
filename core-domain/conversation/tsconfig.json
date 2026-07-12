@@ -9,7 +9,10 @@
       "@collab/engine": ["../../shared/index.ts"],
       "@collab/engine/*": ["../../shared/*"],
       "@collab/feature-workspace-model": ["../workspace/index.ts"],
-      "@collab/feature-workspace-model/*": ["../workspace/*"]
+      "@collab/feature-workspace-model/inbound": ["../workspace/inbound.ts"],
+      "@collab/feature-workspace-model/read-model": ["../workspace/read-model.ts"],
+      "@collab/feature-workspace-model/composition": ["../workspace/composition/index.ts"],
+      "@collab/feature-workspace-model/*": ["../workspace/*.ts"]
     }
   },
   "references": [

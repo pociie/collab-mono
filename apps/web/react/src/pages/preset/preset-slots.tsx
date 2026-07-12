@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
-import type { DisplayPrefs } from '@shared/display/prefs';
+import type { DisplayPrefs } from '@collab/app-display-system/read-model';
 import type { PresetSlotId } from './layout-config';
 import { PRESET_SLOT_IDS } from './layout-config';
 import { PresetCategoryNavigation, PresetCategoryWorkspace } from './preset-slot-content';

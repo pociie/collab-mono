@@ -1,0 +1,2831 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 6,
+  "id": "module-priority-table",
+  "group": "module-priority",
+  "label": "Module Priority Table",
+  "route": "Lane C: Module Priority",
+  "owner": "Lane C: Module Priority owner",
+  "priority": "high",
+  "score": 100,
+  "nextAction": "review visual drift",
+  "selector": "[data-component='module-priority-table']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/module-priority/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "row-density",
+    "badge-style",
+    "selected-state",
+    "table-column-contract"
+  ],
+  "failingDimensions": [
+    "visual:row-density",
+    "visual:badge-style",
+    "visual:selected-state",
+    "visual:table-column-contract"
+  ],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Module Priority Table (module-priority-table) for Option E visual parity.\nRoute: Lane C: Module Priority. Owner: Lane C: Module Priority owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/module-priority/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: row-density, badge-style, selected-state, table-column-contract.\nVisual contracts: layoutRatio, tableStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/module-priority-table.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/module-priority-table.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/module-priority-table.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/module-priority-table.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/module-priority-table.png",
+    "targetValueMaskCount": 100,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "tableStyle"
+      ],
+      "styleContractTypes": [
+        "tableStyle"
+      ],
+      "primaryStyleContract": "tableStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetHeaderHeight": 63,
+          "targetVisibleRows": 8,
+          "targetRowHeight": 27,
+          "selectedRowRequired": true
+        },
+        "tableStyle": {
+          "headerCount": 13,
+          "filterButtonCount": 4,
+          "identityColumn": "module-primary + module-secondary",
+          "maskedValuePolicy": "ignore exact module names, metrics, and recommendation text"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "filter-row",
+        "selector": "[data-component='module-filter-row']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "20개 표시위험전체 위험높음중간낮음정렬우선순위모듈Fan-inFan-out순환Hotspot테스트 비율전환 부채내림차순초기화",
+        "relativeRect": {
+          "x": 0.016,
+          "y": 0.151,
+          "width": 0.969,
+          "height": 0.129
+        }
+      },
+      {
+        "id": "filter-buttons",
+        "selector": "[data-component='module-filter-button']",
+        "expected": "present",
+        "visibleCount": 0,
+        "count": 0,
+        "pass": false,
+        "sample": ""
+      },
+      {
+        "id": "table-viewport",
+        "selector": "[data-component='module-table-viewport']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+        "relativeRect": {
+          "x": 0.016,
+          "y": 0.303,
+          "width": 0.969,
+          "height": 0.669
+        }
+      },
+      {
+        "id": "table-grid",
+        "selector": "[data-component='module-table-grid']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.306,
+          "width": 1.584,
+          "height": 1.326
+        }
+      },
+      {
+        "id": "table-head",
+        "selector": "[data-component='module-table-head']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.306,
+          "width": 1.584,
+          "height": 0.091
+        }
+      },
+      {
+        "id": "table-body",
+        "selector": "[data-component='module-table-body']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강2@collab/app-te",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.397,
+          "width": 1.584,
+          "height": 1.234
+        }
+      },
+      {
+        "id": "table-rows",
+        "selector": "[data-component='module-table-row']",
+        "expected": "present",
+        "visibleCount": 12,
+        "count": 12,
+        "pass": true,
+        "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.397,
+          "width": 1.584,
+          "height": 0.103
+        }
+      },
+      {
+        "id": "selected-row",
+        "selector": "[data-component='module-table-row'][data-selected='true']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+        "relativeRect": {
+          "x": 0.017,
+          "y": 0.397,
+          "width": 1.584,
+          "height": 0.103
+        }
+      },
+      {
+        "id": "identity-cells",
+        "selector": "[data-component='module-identity-cell']",
+        "expected": "present",
+        "visibleCount": 12,
+        "count": 12,
+        "pass": true,
+        "sample": "@collab/app-webapps/web/react",
+        "relativeRect": {
+          "x": 0.03,
+          "y": 0.403,
+          "width": 0.455,
+          "height": 0.089
+        }
+      },
+      {
+        "id": "mobile-card-list",
+        "selector": "[data-component='module-mobile-card-list']",
+        "expected": "optional",
+        "visibleCount": 0,
+        "count": 0,
+        "pass": true,
+        "sample": ""
+      },
+      {
+        "id": "mobile-cards",
+        "selector": "[data-component='module-mobile-card']",
+        "expected": "optional",
+        "visibleCount": 0,
+        "count": 0,
+        "pass": true,
+        "sample": ""
+      }
+    ],
+    "visualDiff": {
+      "id": "module-priority-table",
+      "measured": true,
+      "diffPercent": 81.76,
+      "similarityPercent": 18.24,
+      "normalizedSize": {
+        "width": 128,
+        "height": 68
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 31,
+            "g": 34,
+            "b": 45
+          },
+          "background": {
+            "r": 39,
+            "g": 40,
+            "b": 49
+          },
+          "nonBackgroundCoverage": 0.325,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 68
+          },
+          "nonBackgroundCentroid": {
+            "x": 59.5,
+            "y": 20.3
+          }
+        },
+        "target": {
+          "average": {
+            "r": 245,
+            "g": 245,
+            "b": 246
+          },
+          "background": {
+            "r": 246,
+            "g": 248,
+            "b": 249
+          },
+          "nonBackgroundCoverage": 0.214,
+          "nonBackgroundBounds": {
+            "x": 2,
+            "y": 1,
+            "width": 126,
+            "height": 64
+          },
+          "nonBackgroundCentroid": {
+            "x": 51,
+            "y": 34.5
+          }
+        },
+        "changedCoverage": 1,
+        "changedBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 68
+        },
+        "topDiffBands": [
+          {
+            "band": 4,
+            "yStartRatio": 0.333,
+            "yEndRatio": 0.417,
+            "diffPercent": 85.65
+          },
+          {
+            "band": 3,
+            "yStartRatio": 0.25,
+            "yEndRatio": 0.333,
+            "diffPercent": 84.67
+          },
+          {
+            "band": 11,
+            "yStartRatio": 0.917,
+            "yEndRatio": 1,
+            "diffPercent": 84.36
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 81.76,
+      "similarityPercent": 18.24,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 243,
+        "left": 227,
+        "right": 934,
+        "bottom": 593,
+        "width": 707,
+        "height": 350
+      },
+      "requiredSlotsPass": true,
+      "slots": {
+        "module-primary": {
+          "count": 12,
+          "visibleCount": 12,
+          "sampleText": "@collab/app-web",
+          "samples": [
+            {
+              "rect": {
+                "top": 387,
+                "left": 257,
+                "right": 561,
+                "bottom": 399,
+                "width": 304,
+                "height": 12
+              },
+              "visible": true,
+              "text": "@collab/app-web",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "900",
+                "lineHeight": "12.32px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 423,
+                "left": 257,
+                "right": 561,
+                "bottom": 435,
+                "width": 304,
+                "height": 12
+              },
+              "visible": true,
+              "text": "@collab/app-team-api",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "900",
+                "lineHeight": "12.32px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 459,
+                "left": 257,
+                "right": 561,
+                "bottom": 471,
+                "width": 304,
+                "height": 12
+              },
+              "visible": true,
+              "text": "@collab/app-chat-gateway",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "900",
+                "lineHeight": "12.32px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 495,
+                "left": 257,
+                "right": 561,
+                "bottom": 507,
+                "width": 304,
+                "height": 12
+              },
+              "visible": true,
+              "text": "@collab/feature-team-collaboration",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "900",
+                "lineHeight": "12.32px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 531,
+                "left": 257,
+                "right": 561,
+                "bottom": 543,
+                "width": 304,
+                "height": 12
+              },
+              "visible": true,
+              "text": "@collab/feature-workspace-model",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "900",
+                "lineHeight": "12.32px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 567,
+                "left": 257,
+                "right": 561,
+                "bottom": 579,
+                "width": 304,
+                "height": 12
+              },
+              "visible": true,
+              "text": "@collab/service-reporting",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "900",
+                "lineHeight": "12.32px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "module-secondary": {
+          "count": 12,
+          "visibleCount": 12,
+          "sampleText": "apps/web/react",
+          "samples": [
+            {
+              "rect": {
+                "top": 401,
+                "left": 257,
+                "right": 561,
+                "bottom": 411,
+                "width": 304,
+                "height": 10
+              },
+              "visible": true,
+              "text": "apps/web/react",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "10.35px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 437,
+                "left": 257,
+                "right": 561,
+                "bottom": 447,
+                "width": 304,
+                "height": 10
+              },
+              "visible": true,
+              "text": "apps/services/team-api",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "10.35px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 473,
+                "left": 257,
+                "right": 561,
+                "bottom": 483,
+                "width": 304,
+                "height": 10
+              },
+              "visible": true,
+              "text": "apps/services/chat-gateway",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "10.35px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 509,
+                "left": 257,
+                "right": 561,
+                "bottom": 519,
+                "width": 304,
+                "height": 10
+              },
+              "visible": true,
+              "text": "features/team-collaboration",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "10.35px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 545,
+                "left": 257,
+                "right": 561,
+                "bottom": 555,
+                "width": 304,
+                "height": 10
+              },
+              "visible": true,
+              "text": "features/workspace-model",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "10.35px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 581,
+                "left": 257,
+                "right": 561,
+                "bottom": 591,
+                "width": 304,
+                "height": 10
+              },
+              "visible": true,
+              "text": "services/reporting",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "10.35px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      },
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "rgb(22, 25, 34)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 11,
+        "visibleDetailSelectorCount": 8,
+        "missingRequiredDetails": [
+          "filter-buttons"
+        ],
+        "details": {
+          "filter-row": {
+            "selector": "[data-component='module-filter-row']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 296,
+                  "left": 238,
+                  "right": 923,
+                  "bottom": 341,
+                  "width": 685,
+                  "height": 45
+                },
+                "relativeRect": {
+                  "x": 0.016,
+                  "y": 0.151,
+                  "width": 0.969,
+                  "height": 0.129
+                },
+                "text": "20개 표시위험전체 위험높음중간낮음정렬우선순위모듈Fan-inFan-out순환Hotspot테스트 비율전환 부채내림차순초기화",
+                "component": "module-filter-row",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "filter-buttons": {
+            "selector": "[data-component='module-filter-button']",
+            "expected": "present",
+            "count": 0,
+            "visibleCount": 0,
+            "pass": false,
+            "samples": []
+          },
+          "table-viewport": {
+            "selector": "[data-component='module-table-viewport']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 349,
+                  "left": 238,
+                  "right": 923,
+                  "bottom": 582,
+                  "width": 685,
+                  "height": 234
+                },
+                "relativeRect": {
+                  "x": 0.016,
+                  "y": 0.303,
+                  "width": 0.969,
+                  "height": 0.669
+                },
+                "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+                "component": "module-table-viewport",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "7px"
+                }
+              }
+            ]
+          },
+          "table-grid": {
+            "selector": "[data-component='module-table-grid']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 350,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 814,
+                  "width": 1120,
+                  "height": 464
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.306,
+                  "width": 1.584,
+                  "height": 1.326
+                },
+                "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+                "component": "module-table-grid",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "table-head": {
+            "selector": "[data-component='module-table-head']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 350,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 382,
+                  "width": 1120,
+                  "height": 32
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.306,
+                  "width": 1.584,
+                  "height": 0.091
+                },
+                "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업",
+                "component": "module-table-head",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgb(11, 13, 19)",
+                  "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "table-body": {
+            "selector": "[data-component='module-table-body']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 382,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 814,
+                  "width": 1120,
+                  "height": 432
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.397,
+                  "width": 1.584,
+                  "height": 1.234
+                },
+                "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강2@collab/app-te",
+                "component": "module-table-body",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "table-rows": {
+            "selector": "[data-component='module-table-row']",
+            "expected": "present",
+            "count": 12,
+            "visibleCount": 12,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 382,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 418,
+                  "width": 1120,
+                  "height": 36
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.397,
+                  "width": 1.584,
+                  "height": 0.103
+                },
+                "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+                "component": "module-table-row",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "color(srgb 0.205988 0.226067 0.316068 / 0.54102)",
+                  "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 418,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 454,
+                  "width": 1120,
+                  "height": 36
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.5,
+                  "width": 1.584,
+                  "height": 0.103
+                },
+                "text": "2@collab/app-team-apiapps/services/team-api높음3%81%203없음60%16characterization tes",
+                "component": "module-table-row",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 454,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 490,
+                  "width": 1120,
+                  "height": 36
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.603,
+                  "width": 1.584,
+                  "height": 0.103
+                },
+                "text": "3@collab/app-chat-gatewayapps/services/chat-gateway높음6%81%103없음8434%20리팩토링 후보로 승",
+                "component": "module-table-row",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 490,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 526,
+                  "width": 1120,
+                  "height": 36
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.706,
+                  "width": 1.584,
+                  "height": 0.103
+                },
+                "text": "4@collab/feature-team-collaborationfeatures/team-collaboration높음3%82%212없음71%34c",
+                "component": "module-table-row",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 526,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 562,
+                  "width": 1120,
+                  "height": 36
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.809,
+                  "width": 1.584,
+                  "height": 0.103
+                },
+                "text": "5@collab/feature-workspace-modelfeatures/workspace-model높음4%82%233없음106%40charac",
+                "component": "module-table-row",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 562,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 598,
+                  "width": 1120,
+                  "height": 36
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.911,
+                  "width": 1.584,
+                  "height": 0.103
+                },
+                "text": "6@collab/service-reportingservices/reporting높음4%84%221없음32%20characterization te",
+                "component": "module-table-row",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(231, 180, 84)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "selected-row": {
+            "selector": "[data-component='module-table-row'][data-selected='true']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 382,
+                  "left": 239,
+                  "right": 1359,
+                  "bottom": 418,
+                  "width": 1120,
+                  "height": 36
+                },
+                "relativeRect": {
+                  "x": 0.017,
+                  "y": 0.397,
+                  "width": 1.584,
+                  "height": 0.103
+                },
+                "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+                "component": "module-table-row",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "color(srgb 0.205988 0.226067 0.316068 / 0.54102)",
+                  "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "identity-cells": {
+            "selector": "[data-component='module-identity-cell']",
+            "expected": "present",
+            "count": 12,
+            "visibleCount": 12,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 384,
+                  "left": 248,
+                  "right": 570,
+                  "bottom": 414,
+                  "width": 322,
+                  "height": 31
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.403,
+                  "width": 0.455,
+                  "height": 0.089
+                },
+                "text": "@collab/app-webapps/web/react",
+                "component": "module-identity-cell",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 420,
+                  "left": 248,
+                  "right": 570,
+                  "bottom": 450,
+                  "width": 322,
+                  "height": 31
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.506,
+                  "width": 0.455,
+                  "height": 0.089
+                },
+                "text": "@collab/app-team-apiapps/services/team-api",
+                "component": "module-identity-cell",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 456,
+                  "left": 248,
+                  "right": 570,
+                  "bottom": 486,
+                  "width": 322,
+                  "height": 31
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.609,
+                  "width": 0.455,
+                  "height": 0.089
+                },
+                "text": "@collab/app-chat-gatewayapps/services/chat-gateway",
+                "component": "module-identity-cell",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 492,
+                  "left": 248,
+                  "right": 570,
+                  "bottom": 522,
+                  "width": 322,
+                  "height": 31
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.711,
+                  "width": 0.455,
+                  "height": 0.089
+                },
+                "text": "@collab/feature-team-collaborationfeatures/team-collaboration",
+                "component": "module-identity-cell",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 528,
+                  "left": 248,
+                  "right": 570,
+                  "bottom": 558,
+                  "width": 322,
+                  "height": 31
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.814,
+                  "width": 0.455,
+                  "height": 0.089
+                },
+                "text": "@collab/feature-workspace-modelfeatures/workspace-model",
+                "component": "module-identity-cell",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 564,
+                  "left": 248,
+                  "right": 570,
+                  "bottom": 594,
+                  "width": 322,
+                  "height": 31
+                },
+                "relativeRect": {
+                  "x": 0.03,
+                  "y": 0.917,
+                  "width": 0.455,
+                  "height": 0.089
+                },
+                "text": "@collab/service-reportingservices/reporting",
+                "component": "module-identity-cell",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "680",
+                  "lineHeight": "12.8px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "mobile-card-list": {
+            "selector": "[data-component='module-mobile-card-list']",
+            "expected": "optional",
+            "count": 0,
+            "visibleCount": 0,
+            "pass": true,
+            "samples": []
+          },
+          "mobile-cards": {
+            "selector": "[data-component='module-mobile-card']",
+            "expected": "optional",
+            "count": 0,
+            "visibleCount": 0,
+            "pass": true,
+            "samples": []
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 2.02,
+        "targetAspect": 1.894,
+        "aspectDelta": 0.126,
+        "currentViewportShare": {
+          "width": 0.46,
+          "height": 0.342
+        },
+        "targetViewportShare": {
+          "width": 0.432,
+          "height": 0.342
+        },
+        "viewportShareDelta": {
+          "width": 0.028,
+          "height": 0,
+          "max": 0.028
+        },
+        "scoringDelta": 0.028,
+        "targetCrop": {
+          "x": 226,
+          "y": 239,
+          "width": 663,
+          "height": 350
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "targetHeaderHeight": 63,
+          "targetVisibleRows": 8,
+          "targetRowHeight": 27,
+          "selectedRowRequired": true
+        },
+        "tableStyle": {
+          "headerCount": 13,
+          "filterButtonCount": 4,
+          "identityColumn": "module-primary + module-secondary",
+          "maskedValuePolicy": "ignore exact module names, metrics, and recommendation text"
+        }
+      }
+    },
+    "preflight": {
+      "id": "module-priority-table",
+      "label": "Module Priority Table",
+      "group": "module-priority",
+      "score": 18,
+      "diffPercent": 81.76,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 226,
+          "y": 239,
+          "width": 663,
+          "height": 350
+        },
+        "currentRect": {
+          "top": 243,
+          "left": 227,
+          "right": 934,
+          "bottom": 593,
+          "width": 707,
+          "height": 350
+        },
+        "widthDeltaPercent": 6.6,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 50360,
+        "cropArea": 232050,
+        "ratio": 0.217,
+        "percent": 21.7
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 15,
+        "targetMaskCount": 100,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "module-filter-count",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "module-rank",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-primary",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-secondary",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-runtime-risk",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-context",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-confidence",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-coordination",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-fan-in",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-fan-out",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-cycles",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-hotspot",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-test-ratio",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-migration-debt",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-recommended-action",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 2,
+          "dynamicSlotCount": 15,
+          "visibleRequiredSlotCount": 2
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 104,
+          "minChildHeight": 33,
+          "maxChildHeight": 234,
+          "interactiveCount": 16
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 705,
+          "clientHeight": 348,
+          "scrollWidth": 705,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 16,
+          "activeCount": 1,
+          "activeText": [
+            "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 15,
+          "maskCoveragePercent": 21.7,
+          "targetMaskCount": 100
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 31,
+              "g": 34,
+              "b": 45
+            },
+            "background": {
+              "r": 39,
+              "g": 40,
+              "b": 49
+            },
+            "nonBackgroundCoverage": 0.325,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 68
+            },
+            "nonBackgroundCentroid": {
+              "x": 59.5,
+              "y": 20.3
+            }
+          },
+          "target": {
+            "average": {
+              "r": 245,
+              "g": 245,
+              "b": 246
+            },
+            "background": {
+              "r": 246,
+              "g": 248,
+              "b": 249
+            },
+            "nonBackgroundCoverage": 0.214,
+            "nonBackgroundBounds": {
+              "x": 2,
+              "y": 1,
+              "width": 126,
+              "height": 64
+            },
+            "nonBackgroundCentroid": {
+              "x": 51,
+              "y": 34.5
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 68
+          },
+          "topDiffBands": [
+            {
+              "band": 4,
+              "yStartRatio": 0.333,
+              "yEndRatio": 0.417,
+              "diffPercent": 85.65
+            },
+            {
+              "band": 3,
+              "yStartRatio": 0.25,
+              "yEndRatio": 0.333,
+              "diffPercent": 84.67
+            },
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 84.36
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 81.76,
+        "currentDiffPercent": 81.76,
+        "diffDelta": 0,
+        "previousScore": 18,
+        "currentScore": 18,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 18,
+      "measured": true,
+      "diffPercent": 81.76,
+      "similarityPercent": 18.24,
+      "targetValueMaskCount": 100
+    },
+    "layoutRatioContract": {
+      "score": 75,
+      "measured": true,
+      "delta": 0.028,
+      "aspectDelta": 0.126,
+      "viewportShareDelta": {
+        "width": 0.028,
+        "height": 0,
+        "max": 0.028
+      },
+      "currentViewportShare": {
+        "width": 0.46,
+        "height": 0.342
+      },
+      "targetViewportShare": {
+        "width": 0.432,
+        "height": 0.342
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 89,
+      "detailSelectorCount": 9,
+      "visibleDetailSelectorCount": 8,
+      "missingRequiredDetails": [
+        "filter-buttons"
+      ]
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "tableStyle"
+      ],
+      "styleContractTypes": [
+        "tableStyle"
+      ],
+      "primaryStyleContract": "tableStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetHeaderHeight": 63,
+          "targetVisibleRows": 8,
+          "targetRowHeight": 27,
+          "selectedRowRequired": true
+        },
+        "tableStyle": {
+          "headerCount": 13,
+          "filterButtonCount": 4,
+          "identityColumn": "module-primary + module-secondary",
+          "maskedValuePolicy": "ignore exact module names, metrics, and recommendation text"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": false,
+      "details": {
+        "filter-row": {
+          "selector": "[data-component='module-filter-row']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 296,
+                "left": 238,
+                "right": 923,
+                "bottom": 341,
+                "width": 685,
+                "height": 45
+              },
+              "relativeRect": {
+                "x": 0.016,
+                "y": 0.151,
+                "width": 0.969,
+                "height": 0.129
+              },
+              "text": "20개 표시위험전체 위험높음중간낮음정렬우선순위모듈Fan-inFan-out순환Hotspot테스트 비율전환 부채내림차순초기화",
+              "component": "module-filter-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "filter-buttons": {
+          "selector": "[data-component='module-filter-button']",
+          "expected": "present",
+          "count": 0,
+          "visibleCount": 0,
+          "pass": false,
+          "samples": []
+        },
+        "table-viewport": {
+          "selector": "[data-component='module-table-viewport']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 349,
+                "left": 238,
+                "right": 923,
+                "bottom": 582,
+                "width": 685,
+                "height": 234
+              },
+              "relativeRect": {
+                "x": 0.016,
+                "y": 0.303,
+                "width": 0.969,
+                "height": 0.669
+              },
+              "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+              "component": "module-table-viewport",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "7px"
+              }
+            }
+          ]
+        },
+        "table-grid": {
+          "selector": "[data-component='module-table-grid']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 350,
+                "left": 239,
+                "right": 1359,
+                "bottom": 814,
+                "width": 1120,
+                "height": 464
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.306,
+                "width": 1.584,
+                "height": 1.326
+              },
+              "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+              "component": "module-table-grid",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "table-head": {
+          "selector": "[data-component='module-table-head']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 350,
+                "left": 239,
+                "right": 1359,
+                "bottom": 382,
+                "width": 1120,
+                "height": 32
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.306,
+                "width": 1.584,
+                "height": 0.091
+              },
+              "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업",
+              "component": "module-table-head",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(11, 13, 19)",
+                "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "table-body": {
+          "selector": "[data-component='module-table-body']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 382,
+                "left": 239,
+                "right": 1359,
+                "bottom": 814,
+                "width": 1120,
+                "height": 432
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.397,
+                "width": 1.584,
+                "height": 1.234
+              },
+              "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강2@collab/app-te",
+              "component": "module-table-body",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "table-rows": {
+          "selector": "[data-component='module-table-row']",
+          "expected": "present",
+          "count": 12,
+          "visibleCount": 12,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 382,
+                "left": 239,
+                "right": 1359,
+                "bottom": 418,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.397,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "color(srgb 0.205988 0.226067 0.316068 / 0.54102)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 418,
+                "left": 239,
+                "right": 1359,
+                "bottom": 454,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.5,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "2@collab/app-team-apiapps/services/team-api높음3%81%203없음60%16characterization tes",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 454,
+                "left": 239,
+                "right": 1359,
+                "bottom": 490,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.603,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "3@collab/app-chat-gatewayapps/services/chat-gateway높음6%81%103없음8434%20리팩토링 후보로 승",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 490,
+                "left": 239,
+                "right": 1359,
+                "bottom": 526,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.706,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "4@collab/feature-team-collaborationfeatures/team-collaboration높음3%82%212없음71%34c",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 526,
+                "left": 239,
+                "right": 1359,
+                "bottom": 562,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.809,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "5@collab/feature-workspace-modelfeatures/workspace-model높음4%82%233없음106%40charac",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 562,
+                "left": 239,
+                "right": 1359,
+                "bottom": 598,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.911,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "6@collab/service-reportingservices/reporting높음4%84%221없음32%20characterization te",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-row": {
+          "selector": "[data-component='module-table-row'][data-selected='true']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 382,
+                "left": 239,
+                "right": 1359,
+                "bottom": 418,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.397,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "color(srgb 0.205988 0.226067 0.316068 / 0.54102)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "identity-cells": {
+          "selector": "[data-component='module-identity-cell']",
+          "expected": "present",
+          "count": 12,
+          "visibleCount": 12,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 384,
+                "left": 248,
+                "right": 570,
+                "bottom": 414,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.403,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/app-webapps/web/react",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 420,
+                "left": 248,
+                "right": 570,
+                "bottom": 450,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.506,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/app-team-apiapps/services/team-api",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 456,
+                "left": 248,
+                "right": 570,
+                "bottom": 486,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.609,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/app-chat-gatewayapps/services/chat-gateway",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 492,
+                "left": 248,
+                "right": 570,
+                "bottom": 522,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.711,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/feature-team-collaborationfeatures/team-collaboration",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 528,
+                "left": 248,
+                "right": 570,
+                "bottom": 558,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.814,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/feature-workspace-modelfeatures/workspace-model",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 564,
+                "left": 248,
+                "right": 570,
+                "bottom": 594,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.917,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/service-reportingservices/reporting",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "mobile-card-list": {
+          "selector": "[data-component='module-mobile-card-list']",
+          "expected": "optional",
+          "count": 0,
+          "visibleCount": 0,
+          "pass": true,
+          "samples": []
+        },
+        "mobile-cards": {
+          "selector": "[data-component='module-mobile-card']",
+          "expected": "optional",
+          "count": 0,
+          "visibleCount": 0,
+          "pass": true,
+          "samples": []
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": false,
+      "details": {
+        "filter-row": {
+          "selector": "[data-component='module-filter-row']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 296,
+                "left": 238,
+                "right": 923,
+                "bottom": 341,
+                "width": 685,
+                "height": 45
+              },
+              "relativeRect": {
+                "x": 0.016,
+                "y": 0.151,
+                "width": 0.969,
+                "height": 0.129
+              },
+              "text": "20개 표시위험전체 위험높음중간낮음정렬우선순위모듈Fan-inFan-out순환Hotspot테스트 비율전환 부채내림차순초기화",
+              "component": "module-filter-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "filter-buttons": {
+          "selector": "[data-component='module-filter-button']",
+          "expected": "present",
+          "count": 0,
+          "visibleCount": 0,
+          "pass": false,
+          "samples": []
+        },
+        "table-viewport": {
+          "selector": "[data-component='module-table-viewport']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 349,
+                "left": 238,
+                "right": 923,
+                "bottom": 582,
+                "width": 685,
+                "height": 234
+              },
+              "relativeRect": {
+                "x": 0.016,
+                "y": 0.303,
+                "width": 0.969,
+                "height": 0.669
+              },
+              "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+              "component": "module-table-viewport",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "7px"
+              }
+            }
+          ]
+        },
+        "table-grid": {
+          "selector": "[data-component='module-table-grid']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 350,
+                "left": 239,
+                "right": 1359,
+                "bottom": 814,
+                "width": 1120,
+                "height": 464
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.306,
+                "width": 1.584,
+                "height": 1.326
+              },
+              "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업1@collab/app-webapps/web/react심각0%68%305있음530%20cyc",
+              "component": "module-table-grid",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "table-head": {
+          "selector": "[data-component='module-table-head']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 350,
+                "left": 239,
+                "right": 1359,
+                "bottom": 382,
+                "width": 1120,
+                "height": 32
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.306,
+                "width": 1.584,
+                "height": 0.091
+              },
+              "text": "#모듈위험맥락신뢰도조율InOut순환핫스팟테스트부채작업",
+              "component": "module-table-head",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(11, 13, 19)",
+                "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "table-body": {
+          "selector": "[data-component='module-table-body']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 382,
+                "left": 239,
+                "right": 1359,
+                "bottom": 814,
+                "width": 1120,
+                "height": 432
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.397,
+                "width": 1.584,
+                "height": 1.234
+              },
+              "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강2@collab/app-te",
+              "component": "module-table-body",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "table-rows": {
+          "selector": "[data-component='module-table-row']",
+          "expected": "present",
+          "count": 12,
+          "visibleCount": 12,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 382,
+                "left": 239,
+                "right": 1359,
+                "bottom": 418,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.397,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "color(srgb 0.205988 0.226067 0.316068 / 0.54102)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 418,
+                "left": 239,
+                "right": 1359,
+                "bottom": 454,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.5,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "2@collab/app-team-apiapps/services/team-api높음3%81%203없음60%16characterization tes",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 454,
+                "left": 239,
+                "right": 1359,
+                "bottom": 490,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.603,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "3@collab/app-chat-gatewayapps/services/chat-gateway높음6%81%103없음8434%20리팩토링 후보로 승",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 490,
+                "left": 239,
+                "right": 1359,
+                "bottom": 526,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.706,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "4@collab/feature-team-collaborationfeatures/team-collaboration높음3%82%212없음71%34c",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 526,
+                "left": 239,
+                "right": 1359,
+                "bottom": 562,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.809,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "5@collab/feature-workspace-modelfeatures/workspace-model높음4%82%233없음106%40charac",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 562,
+                "left": 239,
+                "right": 1359,
+                "bottom": 598,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.911,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "6@collab/service-reportingservices/reporting높음4%84%221없음32%20characterization te",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(231, 180, 84)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-row": {
+          "selector": "[data-component='module-table-row'][data-selected='true']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 382,
+                "left": 239,
+                "right": 1359,
+                "bottom": 418,
+                "width": 1120,
+                "height": 36
+              },
+              "relativeRect": {
+                "x": 0.017,
+                "y": 0.397,
+                "width": 1.584,
+                "height": 0.103
+              },
+              "text": "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강",
+              "component": "module-table-row",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "color(srgb 0.205988 0.226067 0.316068 / 0.54102)",
+                "borderColor": "rgb(255, 255, 255) rgb(255, 255, 255) rgba(255, 255, 255, 0.07) rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "identity-cells": {
+          "selector": "[data-component='module-identity-cell']",
+          "expected": "present",
+          "count": 12,
+          "visibleCount": 12,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 384,
+                "left": 248,
+                "right": 570,
+                "bottom": 414,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.403,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/app-webapps/web/react",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 420,
+                "left": 248,
+                "right": 570,
+                "bottom": 450,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.506,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/app-team-apiapps/services/team-api",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 456,
+                "left": 248,
+                "right": 570,
+                "bottom": 486,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.609,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/app-chat-gatewayapps/services/chat-gateway",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 492,
+                "left": 248,
+                "right": 570,
+                "bottom": 522,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.711,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/feature-team-collaborationfeatures/team-collaboration",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 528,
+                "left": 248,
+                "right": 570,
+                "bottom": 558,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.814,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/feature-workspace-modelfeatures/workspace-model",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 564,
+                "left": 248,
+                "right": 570,
+                "bottom": 594,
+                "width": 322,
+                "height": 31
+              },
+              "relativeRect": {
+                "x": 0.03,
+                "y": 0.917,
+                "width": 0.455,
+                "height": 0.089
+              },
+              "text": "@collab/service-reportingservices/reporting",
+              "component": "module-identity-cell",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "680",
+                "lineHeight": "12.8px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "mobile-card-list": {
+          "selector": "[data-component='module-mobile-card-list']",
+          "expected": "optional",
+          "count": 0,
+          "visibleCount": 0,
+          "pass": true,
+          "samples": []
+        },
+        "mobile-cards": {
+          "selector": "[data-component='module-mobile-card']",
+          "expected": "optional",
+          "count": 0,
+          "visibleCount": 0,
+          "pass": true,
+          "samples": []
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

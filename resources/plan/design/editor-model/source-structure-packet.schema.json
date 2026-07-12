@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-structure-packet.schema.json",
+  "title": "Source Structure Packet",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "status",
+    "sourceApplyAllowed",
+    "writesSource",
+    "proposalReviewId",
+    "sourceStructureMapId",
+    "records",
+    "summary",
+    "decisionBoundary",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-structure-packet/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "status": { "const": "requires-coordinator-approval" },
+    "sourceApplyAllowed": { "const": false },
+    "writesSource": { "const": false },
+    "proposalReviewId": { "type": "string", "minLength": 1 },
+    "sourceStructureMapId": { "type": "string", "minLength": 1 },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidateId",
+          "nodeId",
+          "targetSelector",
+          "targetFile",
+          "proposalStatus",
+          "sourceAnchorStatus",
+          "anchorConfidence",
+          "requiredDecision",
+          "recommendedNextPacket",
+          "sourceOperations",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": { "type": "string", "minLength": 1 },
+          "nodeId": { "type": "string", "minLength": 1 },
+          "targetSelector": { "type": "string" },
+          "targetFile": { "type": "string", "minLength": 1 },
+          "requestedChange": { "type": "string" },
+          "proposalStatus": { "const": "blocked" },
+          "sourceAnchorStatus": { "enum": ["found", "partial", "missing"] },
+          "anchorConfidence": { "enum": ["high", "medium", "low"] },
+          "requiredDecision": {
+            "enum": [
+              "source-structure-mapping-required",
+              "coordinator-approval-required"
+            ]
+          },
+          "recommendedNextPacket": { "const": "source-structure-approval" },
+          "sourceOperations": { "type": "array", "maxItems": 0 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "recordCount",
+        "highConfidenceCount",
+        "mediumConfidenceCount",
+        "lowConfidenceCount",
+        "sourceOperationCount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "recordCount": { "type": "number" },
+        "highConfidenceCount": { "type": "number" },
+        "mediumConfidenceCount": { "type": "number" },
+        "lowConfidenceCount": { "type": "number" },
+        "sourceOperationCount": { "const": 0 }
+      }
+    },
+    "decisionBoundary": {
+      "type": "object",
+      "required": [
+        "requiredCoordinatorAction",
+        "allowedNextActions",
+        "blockedActions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "requiredCoordinatorAction": { "const": "map-accepted-structure-to-source-operations" },
+        "allowedNextActions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "approve-source-structure-mapping",
+              "defer-source-structure-mapping",
+              "reject-source-structure-mapping"
+            ]
+          }
+        },
+        "blockedActions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "write-source",
+              "mutate-source-apply-work",
+              "auto-approve-preview-structure"
+            ]
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "proposalReviewReferenced",
+        "sourceStructureMapReferenced",
+        "allRecordsRequireCoordinatorDecision",
+        "allRecordsHaveAnchorEvidence",
+        "noSourceOperationsExposed",
+        "sourceApplyRemainsApprovalGated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "proposalReviewReferenced": { "type": "boolean" },
+        "sourceStructureMapReferenced": { "type": "boolean" },
+        "allRecordsRequireCoordinatorDecision": { "type": "boolean" },
+        "allRecordsHaveAnchorEvidence": { "type": "boolean" },
+        "noSourceOperationsExposed": { "type": "boolean" },
+        "sourceApplyRemainsApprovalGated": { "const": true },
+        "applicationSourceUnchanged": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

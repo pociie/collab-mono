@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-editor-run-comparison-report.schema.json",
+  "title": "Design Editor Run Comparison Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "generatedAt",
+    "runIndexPath",
+    "status",
+    "strategy",
+    "baselineRunId",
+    "comparisonRunId",
+    "policyStatus",
+    "requirements",
+    "blockers",
+    "countDeltas",
+    "gateComparison",
+    "scoreComparison",
+    "evidence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor-run-comparison-report/v1" },
+    "id": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "runIndexPath": { "type": "string" },
+    "status": { "enum": ["compared", "blocked"] },
+    "strategy": { "type": "string" },
+    "baselineRunId": { "type": "string" },
+    "comparisonRunId": { "type": ["string", "null"] },
+    "policyStatus": { "type": "string" },
+    "requirements": { "type": "array", "items": { "type": "string" } },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "runId": { "type": "string" },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    "countDeltas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "baseline", "comparison", "delta"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "baseline": { "type": ["number", "null"] },
+          "comparison": { "type": ["number", "null"] },
+          "delta": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "gateComparison": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "baseline", "comparison", "changed"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "baseline": { "type": ["string", "null"] },
+          "comparison": { "type": ["string", "null"] },
+          "changed": { "type": "boolean" }
+        }
+      }
+    },
+    "scoreComparison": {
+      "type": "object",
+      "required": ["baselineStatus", "comparisonStatus", "averageCurrentScoreDelta", "averageMaskedVisualSimilarityDelta", "averageDiffPercentDelta"],
+      "additionalProperties": false,
+      "properties": {
+        "baselineStatus": { "type": ["string", "null"] },
+        "comparisonStatus": { "type": ["string", "null"] },
+        "averageCurrentScoreDelta": { "type": ["number", "null"] },
+        "averageMaskedVisualSimilarityDelta": { "type": ["number", "null"] },
+        "averageDiffPercentDelta": { "type": ["number", "null"] }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["runIndex", "baselineManifest", "comparisonManifest", "baselineScoreDeltaComparison", "comparisonScoreDeltaComparison"],
+      "additionalProperties": false,
+      "properties": {
+        "runIndex": { "type": "string" },
+        "baselineManifest": { "type": "string" },
+        "comparisonManifest": { "type": ["string", "null"] },
+        "baselineScoreDeltaComparison": { "type": ["string", "null"] },
+        "comparisonScoreDeltaComparison": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

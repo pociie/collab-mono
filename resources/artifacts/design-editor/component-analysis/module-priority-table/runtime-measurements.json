@@ -1,0 +1,211 @@
+{
+  "schemaVersion": "design-editor/runtime-measurements/v1",
+  "componentId": "module-priority-table",
+  "url": "http://127.0.0.1:5176/?designPreviewHost=1",
+  "setup": [
+    "open Settings drawer",
+    "click Analyze Workspace"
+  ],
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "generatedAt": "2026-07-11T01:27:59.407Z",
+  "measurements": [
+    {
+      "targetId": "module-priority-table/root",
+      "selector": "[data-component='module-priority-table']",
+      "matchCount": 1,
+      "rect": {
+        "top": 239,
+        "left": 227,
+        "width": 710,
+        "height": 350,
+        "right": 937,
+        "bottom": 589
+      }
+    },
+    {
+      "targetId": "module-priority-table/filter-row",
+      "selector": "[data-component='module-filter-row']",
+      "matchCount": 1,
+      "rect": {
+        "top": 288,
+        "left": 238,
+        "width": 688,
+        "height": 23,
+        "right": 926,
+        "bottom": 311
+      }
+    },
+    {
+      "targetId": "module-priority-table/table-viewport",
+      "selector": "[data-component='module-table-viewport']",
+      "matchCount": 1,
+      "rect": {
+        "top": 319,
+        "left": 238,
+        "width": 688,
+        "height": 259,
+        "right": 926,
+        "bottom": 578
+      }
+    },
+    {
+      "targetId": "module-priority-table/table-grid",
+      "selector": "[data-component='module-table-grid']",
+      "matchCount": 1,
+      "rect": {
+        "top": 320,
+        "left": 239,
+        "width": 980,
+        "height": 610,
+        "right": 1219,
+        "bottom": 930
+      }
+    },
+    {
+      "targetId": "module-priority-table/header",
+      "selector": "[data-component='module-table-head']",
+      "matchCount": 1,
+      "rect": {
+        "top": 320,
+        "left": 240,
+        "width": 979,
+        "height": 29,
+        "right": 1219,
+        "bottom": 349
+      }
+    },
+    {
+      "targetId": "module-priority-table/body",
+      "selector": "[data-component='module-table-body']",
+      "matchCount": 1,
+      "rect": {
+        "top": 350,
+        "left": 240,
+        "width": 979,
+        "height": 580,
+        "right": 1219,
+        "bottom": 930
+      }
+    },
+    {
+      "targetId": "module-priority-table/row",
+      "selector": "[data-component='module-table-row']",
+      "matchCount": 20,
+      "rect": {
+        "top": 350,
+        "left": 240,
+        "width": 979,
+        "height": 29,
+        "right": 1219,
+        "bottom": 379
+      }
+    },
+    {
+      "targetId": "module-priority-table/selected-row",
+      "selector": "[data-component='module-table-row'][data-selected='true']",
+      "matchCount": 1,
+      "rect": {
+        "top": 350,
+        "left": 240,
+        "width": 979,
+        "height": 29,
+        "right": 1219,
+        "bottom": 379
+      }
+    },
+    {
+      "targetId": "module-priority-table/identity-cell",
+      "selector": "[data-component='module-identity-cell']",
+      "matchCount": 20,
+      "rect": {
+        "top": 354,
+        "left": 284,
+        "width": 171,
+        "height": 21,
+        "right": 455,
+        "bottom": 375
+      }
+    },
+    {
+      "targetId": "module-priority-table/primary-text",
+      "selector": "[data-slot='module-primary']",
+      "matchCount": 20,
+      "rect": {
+        "top": 354,
+        "left": 284,
+        "width": 171,
+        "height": 10,
+        "right": 455,
+        "bottom": 364
+      }
+    },
+    {
+      "targetId": "module-priority-table/secondary-text",
+      "selector": "[data-slot='module-secondary']",
+      "matchCount": 20,
+      "rect": {
+        "top": 365,
+        "left": 284,
+        "width": 171,
+        "height": 9,
+        "right": 455,
+        "bottom": 375
+      }
+    },
+    {
+      "targetId": "module-priority-table/risk-badge",
+      "selector": "[data-slot='module-runtime-risk']",
+      "matchCount": 20,
+      "rect": {
+        "top": 360,
+        "left": 471,
+        "width": 38,
+        "height": 9,
+        "right": 510,
+        "bottom": 368
+      }
+    },
+    {
+      "targetId": "module-priority-table/context-metric",
+      "selector": "[data-slot='module-context']",
+      "matchCount": 20,
+      "rect": {
+        "top": 359,
+        "left": 552,
+        "width": 14,
+        "height": 10,
+        "right": 567,
+        "bottom": 369
+      }
+    },
+    {
+      "targetId": "module-priority-table/confidence-metric",
+      "selector": "[data-slot='module-confidence']",
+      "matchCount": 20,
+      "rect": {
+        "top": 359,
+        "left": 622,
+        "width": 20,
+        "height": 10,
+        "right": 643,
+        "bottom": 369
+      }
+    },
+    {
+      "targetId": "module-priority-table/action-cell",
+      "selector": "[data-slot='module-recommended-action']",
+      "matchCount": 20,
+      "rect": {
+        "top": 355,
+        "left": 1108,
+        "width": 62,
+        "height": 19,
+        "right": 1170,
+        "bottom": 374
+      }
+    }
+  ]
+}

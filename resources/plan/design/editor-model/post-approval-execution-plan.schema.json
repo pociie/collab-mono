@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/post-approval-execution-plan.schema.json",
+  "title": "Post Approval Execution Plan",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "status",
+    "currentGateSummary",
+    "approvalDecisionOptions",
+    "executionStages",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "post-approval-execution-plan/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "status": {
+      "enum": [
+        "waiting-for-manual-approval",
+        "ready-after-approval",
+        "blocked",
+        "complete"
+      ]
+    },
+    "currentGateSummary": {
+      "type": "object",
+      "required": [
+        "validation",
+        "sourceApproval",
+        "approvalReadiness",
+        "sourceApplyWork",
+        "sourceApplyGuard",
+        "scoreDeltaComparison"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "validation": { "type": "string" },
+        "sourceApproval": { "type": "string" },
+        "approvalReadiness": { "type": "string" },
+        "sourceApplyWork": { "type": "string" },
+        "sourceApplyGuard": { "type": "string" },
+        "scoreDeltaComparison": { "type": "string" }
+      }
+    },
+    "approvalDecisionOptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "decisionId",
+          "label",
+          "allowed",
+          "resultingStatus",
+          "resultingApprovedModes",
+          "proposalCommand",
+          "dryRunApprovalUpdateCommand",
+          "applyApprovalUpdateCommand",
+          "destructiveSourceWriteEnabledAfterManualApply"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "decisionId": { "type": "string" },
+          "label": { "type": "string" },
+          "allowed": { "type": "boolean" },
+          "resultingStatus": { "type": "string" },
+          "resultingApprovedModes": { "type": "array", "items": { "type": "string" } },
+          "proposalCommand": { "type": "string" },
+          "dryRunApprovalUpdateCommand": { "type": "string" },
+          "applyApprovalUpdateCommand": { "type": "string" },
+          "destructiveSourceWriteEnabledAfterManualApply": { "type": "boolean" }
+        }
+      }
+    },
+    "executionStages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "order",
+          "owner",
+          "status",
+          "purpose",
+          "requiredBefore",
+          "evidence",
+          "commands",
+          "blockedCommands"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "order": { "type": "number" },
+          "owner": { "type": "string" },
+          "status": {
+            "enum": [
+              "ready",
+              "waiting-for-approval",
+              "blocked",
+              "follow-up",
+              "complete"
+            ]
+          },
+          "purpose": { "type": "string" },
+          "requiredBefore": { "type": "array", "items": { "type": "string" } },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "commands": { "type": "array", "items": { "type": "string" } },
+          "blockedCommands": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesNextActionReport",
+        "approvalReadinessPassed",
+        "approvalDecisionOptionsAvailable",
+        "destructiveWritesCurrentlyBlocked",
+        "includesBoundedSourceApply",
+        "includesPostApplyValidation",
+        "dynamicDataPreserved",
+        "planDoesNotWriteSource"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesNextActionReport": { "type": "boolean" },
+        "approvalReadinessPassed": { "type": "boolean" },
+        "approvalDecisionOptionsAvailable": { "type": "boolean" },
+        "destructiveWritesCurrentlyBlocked": { "type": "boolean" },
+        "includesBoundedSourceApply": { "type": "boolean" },
+        "includesPostApplyValidation": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" },
+        "planDoesNotWriteSource": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

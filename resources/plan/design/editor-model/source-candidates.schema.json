@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-candidates.schema.json",
+  "title": "Source Candidates",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "appId",
+    "runId",
+    "generatedAt",
+    "sourceApplyAllowed",
+    "candidates",
+    "summary",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-candidates/v1" },
+    "id": { "type": "string" },
+    "appId": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourceApplyAllowed": { "const": false },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "nodeId",
+          "targetSelector",
+          "operationKind",
+          "guardrailLevel",
+          "guardrailChecks",
+          "sourceRisk",
+          "status",
+          "sourceApplyAllowed",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "nodeId": { "type": "string" },
+          "targetSelector": { "type": "string" },
+          "operationKind": { "type": "string" },
+          "property": { "type": "string" },
+          "value": { "type": "string" },
+          "targetFile": { "type": "string" },
+          "sourceAdapter": { "type": "string" },
+          "tokenPath": { "type": "string" },
+          "guardrailLevel": {
+            "enum": [
+              "safe-css-variable",
+              "token-reference",
+              "responsive-layout-review",
+              "structural-review",
+              "blocked"
+            ]
+          },
+          "guardrailChecks": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "sourceRisk": { "enum": ["low", "medium", "high"] },
+          "status": { "enum": ["candidate", "blocked", "approval-required"] },
+          "sourceApplyAllowed": { "const": false },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total", "approvalRequired", "blocked"],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "type": "number" },
+        "approvalRequired": { "type": "number" },
+        "blocked": { "type": "number" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

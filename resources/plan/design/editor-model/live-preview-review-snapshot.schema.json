@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/live-preview-review-snapshot.schema.json",
+  "title": "Live Preview Review Snapshot",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "sourceSmokeId",
+    "url",
+    "generatedAt",
+    "snapshot",
+    "interaction",
+    "assertions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "live-preview-review-snapshot/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "sourceSmokeId": { "type": "string" },
+    "url": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "snapshot": {
+      "type": "object",
+      "required": ["activeNodeId", "activeDecision", "report"],
+      "additionalProperties": false,
+      "properties": {
+        "activeNodeId": { "type": "string" },
+        "activeDecision": { "type": ["object", "null"] },
+        "report": { "type": "object" }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "required": ["initialStatus", "pendingStatus", "rejectedStatus", "finalAcceptedCount", "finalPendingCount", "finalRejectedCount"],
+      "additionalProperties": false,
+      "properties": {
+        "initialStatus": { "type": "string" },
+        "pendingStatus": { "type": "string" },
+        "rejectedStatus": { "type": "string" },
+        "finalAcceptedCount": { "type": "number" },
+        "finalPendingCount": { "type": "number" },
+        "finalRejectedCount": { "type": "number" }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "snapshotFound",
+        "activeDecisionFound",
+        "pendingTransitionCaptured",
+        "rejectedTransitionCaptured",
+        "summaryUpdatedAfterRejection",
+        "dynamicDataPreserved",
+        "sourceApplyRemainsApprovalGated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "snapshotFound": { "type": "boolean" },
+        "activeDecisionFound": { "type": "boolean" },
+        "pendingTransitionCaptured": { "type": "boolean" },
+        "rejectedTransitionCaptured": { "type": "boolean" },
+        "summaryUpdatedAfterRejection": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" },
+        "sourceApplyRemainsApprovalGated": { "type": "boolean" }
+      }
+    }
+  }
+}

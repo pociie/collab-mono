@@ -8,6 +8,8 @@ import { registerDocumentTools } from './tools/document-tools.js';
 import { registerDashboardTools } from './tools/dashboard-tools.js';
 import { registerPresetTools } from './tools/preset-tools.js';
 import { registerChatTools } from './tools/chat-tools.js';
+import { registerDesignEditorTools } from './tools/design-editor-tools.js';
+import { registerDesignToolingTools } from './tools/design-tooling-tools.js';
 
 export function createCollabAgentMcpServer() {
   const env = loadEnv();
@@ -24,6 +26,8 @@ export function createCollabAgentMcpServer() {
   registerDashboardTools(server, context);
   registerPresetTools(server, context);
   registerChatTools(server, context);
+  registerDesignToolingTools(server, context);
+  registerDesignEditorTools(server, context);
 
   return server;
 }

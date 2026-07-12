@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/score-delta-summary.schema.json",
+  "title": "Score Delta Summary",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "sourcePatchPlanId",
+    "sourceApprovalId",
+    "sourceApplyReportId",
+    "sourceRevertReportId",
+    "scorecardPath",
+    "scorecardGeneratedAt",
+    "status",
+    "measuredComponentCount",
+    "targetComponentCount",
+    "averageCurrentScore",
+    "averageMaskedVisualSimilarity",
+    "averageDiffPercent",
+    "changedOperations",
+    "revertChangedOperations",
+    "components",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "score-delta-summary/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "sourceApplyReportId": { "type": "string" },
+    "sourceRevertReportId": { "type": "string" },
+    "scorecardPath": { "type": "string" },
+    "scorecardGeneratedAt": { "type": "string" },
+    "status": { "enum": ["no-source-apply", "source-applied", "blocked"] },
+    "measuredComponentCount": { "type": "number" },
+    "targetComponentCount": { "type": "number" },
+    "averageCurrentScore": { "type": "number" },
+    "averageMaskedVisualSimilarity": { "type": "number" },
+    "averageDiffPercent": { "type": "number" },
+    "changedOperations": { "type": "number" },
+    "revertChangedOperations": { "type": "number" },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "currentScore",
+          "maskedVisualSimilarity",
+          "diffPercent",
+          "structuralContractScore",
+          "layoutRatioScore",
+          "componentIdentityCoverageScore"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "enum": ["measured", "missing-scorecard-entry"] },
+          "currentScore": { "type": ["number", "null"] },
+          "maskedVisualSimilarity": { "type": ["number", "null"] },
+          "diffPercent": { "type": ["number", "null"] },
+          "structuralContractScore": { "type": ["number", "null"] },
+          "layoutRatioScore": { "type": ["number", "null"] },
+          "componentIdentityCoverageScore": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

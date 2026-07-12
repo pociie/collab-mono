@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/component-design-contract.schema.json",
+  "title": "Component Design Contract",
+  "type": "object",
+  "required": ["id", "label", "group", "selector", "anatomy", "slots", "layout", "states", "dynamicDataPolicy"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "label": { "type": "string" },
+    "group": { "type": "string" },
+    "selector": { "type": "string" },
+    "sourceFiles": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "anatomy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "selector"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "type": "string" },
+          "selector": { "type": "string" },
+          "required": { "type": "boolean", "default": true }
+        }
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "valuePolicy"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "type": "string" },
+          "valuePolicy": { "enum": ["dynamic", "static-label", "derived", "masked"] },
+          "readingOrder": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "tokens": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "layout": {
+      "type": "object",
+      "required": ["region", "density", "scrollPolicy"],
+      "additionalProperties": false,
+      "properties": {
+        "region": { "type": "string" },
+        "density": { "enum": ["compact", "standard", "spacious"] },
+        "scrollPolicy": { "enum": ["none", "internal", "page", "responsive"] },
+        "responsiveNotes": { "type": "string", "default": "" }
+      }
+    },
+    "states": { "type": "array", "items": { "type": "string" } },
+    "dynamicDataPolicy": {
+      "type": "object",
+      "required": ["exactValuesRequired", "maskSlots"],
+      "additionalProperties": false,
+      "properties": {
+        "exactValuesRequired": { "type": "boolean" },
+        "maskSlots": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "validation": { "type": "array", "items": { "type": "string" }, "default": [] }
+  }
+}
+

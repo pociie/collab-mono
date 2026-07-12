@@ -1,0 +1,2724 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 1,
+  "id": "architecture-signals",
+  "group": "analysis",
+  "label": "Architecture Signals",
+  "route": "Lane D: Analysis",
+  "owner": "Lane D: Analysis owner",
+  "priority": "high",
+  "score": 100,
+  "nextAction": "review visual drift",
+  "selector": "[data-component='architecture-signals']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/analysis/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "signal-card-stack",
+    "tone-border",
+    "metric-hierarchy",
+    "action-affordance"
+  ],
+  "failingDimensions": [
+    "visual:signal-card-stack",
+    "visual:tone-border",
+    "visual:metric-hierarchy",
+    "visual:action-affordance"
+  ],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Architecture Signals (architecture-signals) for Option E visual parity.\nRoute: Lane D: Analysis. Owner: Lane D: Analysis owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/analysis/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: signal-card-stack, tone-border, metric-hierarchy, action-affordance.\nVisual contracts: layoutRatio, signalStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/architecture-signals.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/architecture-signals.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/architecture-signals.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/architecture-signals.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/architecture-signals.png",
+    "targetValueMaskCount": 10,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "signalStyle"
+      ],
+      "styleContractTypes": [
+        "signalStyle"
+      ],
+      "primaryStyleContract": "signalStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetSignalCount": 5,
+          "targetPanelWidth": 228,
+          "targetPanelHeight": 350
+        },
+        "signalStyle": {
+          "labelValueHelperOrder": [
+            "signal-label",
+            "signal-value",
+            "signal-helper"
+          ],
+          "maskedValuePolicy": "ignore exact local signal counts and debt label"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "signal-rows",
+        "selector": "[data-component='architecture-signal']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "순환 의존1순환 의존 1개 포함",
+        "relativeRect": {
+          "x": 0.047,
+          "y": 0.094,
+          "width": 0.906,
+          "height": 0.14
+        }
+      },
+      {
+        "id": "signal-labels",
+        "selector": "[data-slot='signal-label']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "순환 의존",
+        "relativeRect": {
+          "x": 0.089,
+          "y": 0.12,
+          "width": 0.668,
+          "height": 0.051
+        }
+      },
+      {
+        "id": "signal-values",
+        "selector": "[data-slot='signal-value']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "1",
+        "relativeRect": {
+          "x": 0.791,
+          "y": 0.12,
+          "width": 0.119,
+          "height": 0.051
+        }
+      },
+      {
+        "id": "signal-helpers",
+        "selector": "[data-slot='signal-helper']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "순환 의존 1개 포함",
+        "relativeRect": {
+          "x": 0.089,
+          "y": 0.183,
+          "width": 0.821,
+          "height": 0.029
+        }
+      }
+    ],
+    "visualDiff": {
+      "id": "architecture-signals",
+      "measured": true,
+      "diffPercent": 80.03,
+      "similarityPercent": 19.97,
+      "normalizedSize": {
+        "width": 128,
+        "height": 196
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 39,
+            "g": 38,
+            "b": 47
+          },
+          "background": {
+            "r": 22,
+            "g": 25,
+            "b": 33
+          },
+          "nonBackgroundCoverage": 0.651,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 1,
+            "width": 128,
+            "height": 195
+          },
+          "nonBackgroundCentroid": {
+            "x": 63.2,
+            "y": 96.4
+          }
+        },
+        "target": {
+          "average": {
+            "r": 244,
+            "g": 245,
+            "b": 247
+          },
+          "background": {
+            "r": 249,
+            "g": 251,
+            "b": 252
+          },
+          "nonBackgroundCoverage": 0.204,
+          "nonBackgroundBounds": {
+            "x": 5,
+            "y": 5,
+            "width": 120,
+            "height": 190
+          },
+          "nonBackgroundCentroid": {
+            "x": 57.4,
+            "y": 93.7
+          }
+        },
+        "changedCoverage": 0.997,
+        "changedBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 196
+        },
+        "topDiffBands": [
+          {
+            "band": 0,
+            "yStartRatio": 0,
+            "yEndRatio": 0.083,
+            "diffPercent": 83.27
+          },
+          {
+            "band": 10,
+            "yStartRatio": 0.833,
+            "yEndRatio": 0.917,
+            "diffPercent": 82.96
+          },
+          {
+            "band": 8,
+            "yStartRatio": 0.667,
+            "yEndRatio": 0.75,
+            "diffPercent": 81.77
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 80.03,
+      "similarityPercent": 19.97,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 243,
+        "left": 1280,
+        "right": 1515,
+        "bottom": 593,
+        "width": 235,
+        "height": 350
+      },
+      "requiredSlotsPass": true,
+      "slots": {
+        "signal-label": {
+          "count": 5,
+          "visibleCount": 5,
+          "sampleText": "순환 의존",
+          "samples": [
+            {
+              "rect": {
+                "top": 285,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 303,
+                "width": 157,
+                "height": 18
+              },
+              "visible": true,
+              "text": "순환 의존",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 341,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 359,
+                "width": 157,
+                "height": 18
+              },
+              "visible": true,
+              "text": "높은 Fan-in",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 398,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 416,
+                "width": 157,
+                "height": 18
+              },
+              "visible": true,
+              "text": "중복 핫스팟",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 454,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 472,
+                "width": 157,
+                "height": 18
+              },
+              "visible": true,
+              "text": "낮은 테스트 비율",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 511,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 529,
+                "width": 157,
+                "height": 18
+              },
+              "visible": true,
+              "text": "마이그레이션 부채",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "signal-value": {
+          "count": 5,
+          "visibleCount": 5,
+          "sampleText": "1",
+          "samples": [
+            {
+              "rect": {
+                "top": 285,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 303,
+                "width": 28,
+                "height": 18
+              },
+              "visible": true,
+              "text": "1",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 341,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 359,
+                "width": 28,
+                "height": 18
+              },
+              "visible": true,
+              "text": "0",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 398,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 416,
+                "width": 28,
+                "height": 18
+              },
+              "visible": true,
+              "text": "276",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 454,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 472,
+                "width": 28,
+                "height": 18
+              },
+              "visible": true,
+              "text": "18",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 511,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 529,
+                "width": 28,
+                "height": 18
+              },
+              "visible": true,
+              "text": "높음",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "signal-helper": {
+          "count": 5,
+          "visibleCount": 5,
+          "sampleText": "순환 의존 1개 포함",
+          "samples": [
+            {
+              "rect": {
+                "top": 307,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 316,
+                "width": 193,
+                "height": 10
+              },
+              "visible": true,
+              "text": "순환 의존 1개 포함",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 363,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 373,
+                "width": 193,
+                "height": 10
+              },
+              "visible": true,
+              "text": "Fan-in > 10 모듈 0개",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 420,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 429,
+                "width": 193,
+                "height": 10
+              },
+              "visible": true,
+              "text": "핫스팟 점수 276",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 476,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 486,
+                "width": 193,
+                "height": 10
+              },
+              "visible": true,
+              "text": "Test Ratio < 30% 모듈 18개",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 533,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 542,
+                "width": 193,
+                "height": 10
+              },
+              "visible": true,
+              "text": "즉시 조치 필요 2개",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      },
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "rgb(22, 25, 34)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 4,
+        "visibleDetailSelectorCount": 4,
+        "missingRequiredDetails": [],
+        "details": {
+          "signal-rows": {
+            "selector": "[data-component='architecture-signal']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 276,
+                  "left": 1291,
+                  "right": 1504,
+                  "bottom": 324,
+                  "width": 213,
+                  "height": 49
+                },
+                "relativeRect": {
+                  "x": 0.047,
+                  "y": 0.094,
+                  "width": 0.906,
+                  "height": 0.14
+                },
+                "text": "순환 의존1순환 의존 1개 포함",
+                "component": "architecture-signal",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                  "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 332,
+                  "left": 1291,
+                  "right": 1504,
+                  "bottom": 381,
+                  "width": 213,
+                  "height": 49
+                },
+                "relativeRect": {
+                  "x": 0.047,
+                  "y": 0.254,
+                  "width": 0.906,
+                  "height": 0.14
+                },
+                "text": "높은 Fan-in0Fan-in > 10 모듈 0개",
+                "component": "architecture-signal",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "color(srgb 0.158541 0.298781 0.252631 / 0.395765)",
+                  "borderColor": "color(srgb 0.466781 0.827488 0.63302 / 0.275059)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 389,
+                  "left": 1291,
+                  "right": 1504,
+                  "bottom": 437,
+                  "width": 213,
+                  "height": 49
+                },
+                "relativeRect": {
+                  "x": 0.047,
+                  "y": 0.417,
+                  "width": 0.906,
+                  "height": 0.14
+                },
+                "text": "중복 핫스팟276핫스팟 점수 276",
+                "component": "architecture-signal",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                  "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 445,
+                  "left": 1291,
+                  "right": 1504,
+                  "bottom": 494,
+                  "width": 213,
+                  "height": 49
+                },
+                "relativeRect": {
+                  "x": 0.047,
+                  "y": 0.577,
+                  "width": 0.906,
+                  "height": 0.14
+                },
+                "text": "낮은 테스트 비율18Test Ratio < 30% 모듈 18개",
+                "component": "architecture-signal",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                  "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 502,
+                  "left": 1291,
+                  "right": 1504,
+                  "bottom": 550,
+                  "width": 213,
+                  "height": 49
+                },
+                "relativeRect": {
+                  "x": 0.047,
+                  "y": 0.74,
+                  "width": 0.906,
+                  "height": 0.14
+                },
+                "text": "마이그레이션 부채높음즉시 조치 필요 2개",
+                "component": "architecture-signal",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                  "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "signal-labels": {
+            "selector": "[data-slot='signal-label']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 285,
+                  "left": 1301,
+                  "right": 1458,
+                  "bottom": 303,
+                  "width": 157,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.12,
+                  "width": 0.668,
+                  "height": 0.051
+                },
+                "text": "순환 의존",
+                "slot": "signal-label",
+                "style": {
+                  "fontSize": "0px",
+                  "fontWeight": "680",
+                  "lineHeight": "0px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 341,
+                  "left": 1301,
+                  "right": 1458,
+                  "bottom": 359,
+                  "width": 157,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.28,
+                  "width": 0.668,
+                  "height": 0.051
+                },
+                "text": "높은 Fan-in",
+                "slot": "signal-label",
+                "style": {
+                  "fontSize": "0px",
+                  "fontWeight": "680",
+                  "lineHeight": "0px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 398,
+                  "left": 1301,
+                  "right": 1458,
+                  "bottom": 416,
+                  "width": 157,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.443,
+                  "width": 0.668,
+                  "height": 0.051
+                },
+                "text": "중복 핫스팟",
+                "slot": "signal-label",
+                "style": {
+                  "fontSize": "0px",
+                  "fontWeight": "680",
+                  "lineHeight": "0px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 454,
+                  "left": 1301,
+                  "right": 1458,
+                  "bottom": 472,
+                  "width": 157,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.603,
+                  "width": 0.668,
+                  "height": 0.051
+                },
+                "text": "낮은 테스트 비율",
+                "slot": "signal-label",
+                "style": {
+                  "fontSize": "0px",
+                  "fontWeight": "680",
+                  "lineHeight": "0px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 511,
+                  "left": 1301,
+                  "right": 1458,
+                  "bottom": 529,
+                  "width": 157,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.766,
+                  "width": 0.668,
+                  "height": 0.051
+                },
+                "text": "마이그레이션 부채",
+                "slot": "signal-label",
+                "style": {
+                  "fontSize": "0px",
+                  "fontWeight": "680",
+                  "lineHeight": "0px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "signal-values": {
+            "selector": "[data-slot='signal-value']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 285,
+                  "left": 1466,
+                  "right": 1494,
+                  "bottom": 303,
+                  "width": 28,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.791,
+                  "y": 0.12,
+                  "width": 0.119,
+                  "height": 0.051
+                },
+                "text": "1",
+                "slot": "signal-value",
+                "style": {
+                  "fontSize": "16px",
+                  "fontWeight": "760",
+                  "lineHeight": "16px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 341,
+                  "left": 1466,
+                  "right": 1494,
+                  "bottom": 359,
+                  "width": 28,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.791,
+                  "y": 0.28,
+                  "width": 0.119,
+                  "height": 0.051
+                },
+                "text": "0",
+                "slot": "signal-value",
+                "style": {
+                  "fontSize": "16px",
+                  "fontWeight": "760",
+                  "lineHeight": "16px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 398,
+                  "left": 1466,
+                  "right": 1494,
+                  "bottom": 416,
+                  "width": 28,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.791,
+                  "y": 0.443,
+                  "width": 0.119,
+                  "height": 0.051
+                },
+                "text": "276",
+                "slot": "signal-value",
+                "style": {
+                  "fontSize": "16px",
+                  "fontWeight": "760",
+                  "lineHeight": "16px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 454,
+                  "left": 1466,
+                  "right": 1494,
+                  "bottom": 472,
+                  "width": 28,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.791,
+                  "y": 0.603,
+                  "width": 0.119,
+                  "height": 0.051
+                },
+                "text": "18",
+                "slot": "signal-value",
+                "style": {
+                  "fontSize": "16px",
+                  "fontWeight": "760",
+                  "lineHeight": "16px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 511,
+                  "left": 1466,
+                  "right": 1494,
+                  "bottom": 529,
+                  "width": 28,
+                  "height": 18
+                },
+                "relativeRect": {
+                  "x": 0.791,
+                  "y": 0.766,
+                  "width": 0.119,
+                  "height": 0.051
+                },
+                "text": "높음",
+                "slot": "signal-value",
+                "style": {
+                  "fontSize": "16px",
+                  "fontWeight": "760",
+                  "lineHeight": "16px",
+                  "textTransform": "none",
+                  "color": "rgb(255, 255, 255)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(255, 255, 255)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "signal-helpers": {
+            "selector": "[data-slot='signal-helper']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 307,
+                  "left": 1301,
+                  "right": 1494,
+                  "bottom": 316,
+                  "width": 193,
+                  "height": 10
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.183,
+                  "width": 0.821,
+                  "height": 0.029
+                },
+                "text": "순환 의존 1개 포함",
+                "slot": "signal-helper",
+                "style": {
+                  "fontSize": "9.5px",
+                  "fontWeight": "520",
+                  "lineHeight": "11.4px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 363,
+                  "left": 1301,
+                  "right": 1494,
+                  "bottom": 373,
+                  "width": 193,
+                  "height": 10
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.343,
+                  "width": 0.821,
+                  "height": 0.029
+                },
+                "text": "Fan-in > 10 모듈 0개",
+                "slot": "signal-helper",
+                "style": {
+                  "fontSize": "9.5px",
+                  "fontWeight": "520",
+                  "lineHeight": "11.4px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 420,
+                  "left": 1301,
+                  "right": 1494,
+                  "bottom": 429,
+                  "width": 193,
+                  "height": 10
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.506,
+                  "width": 0.821,
+                  "height": 0.029
+                },
+                "text": "핫스팟 점수 276",
+                "slot": "signal-helper",
+                "style": {
+                  "fontSize": "9.5px",
+                  "fontWeight": "520",
+                  "lineHeight": "11.4px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 476,
+                  "left": 1301,
+                  "right": 1494,
+                  "bottom": 486,
+                  "width": 193,
+                  "height": 10
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.666,
+                  "width": 0.821,
+                  "height": 0.029
+                },
+                "text": "Test Ratio < 30% 모듈 18개",
+                "slot": "signal-helper",
+                "style": {
+                  "fontSize": "9.5px",
+                  "fontWeight": "520",
+                  "lineHeight": "11.4px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 533,
+                  "left": 1301,
+                  "right": 1494,
+                  "bottom": 542,
+                  "width": 193,
+                  "height": 10
+                },
+                "relativeRect": {
+                  "x": 0.089,
+                  "y": 0.829,
+                  "width": 0.821,
+                  "height": 0.029
+                },
+                "text": "즉시 조치 필요 2개",
+                "slot": "signal-helper",
+                "style": {
+                  "fontSize": "9.5px",
+                  "fontWeight": "520",
+                  "lineHeight": "11.4px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 0.671,
+        "targetAspect": 0.651,
+        "aspectDelta": 0.02,
+        "currentViewportShare": {
+          "width": 0.153,
+          "height": 0.342
+        },
+        "targetViewportShare": {
+          "width": 0.148,
+          "height": 0.342
+        },
+        "viewportShareDelta": {
+          "width": 0.005,
+          "height": 0,
+          "max": 0.005
+        },
+        "scoringDelta": 0.005,
+        "targetCrop": {
+          "x": 1276,
+          "y": 239,
+          "width": 228,
+          "height": 350
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "targetSignalCount": 5,
+          "targetPanelWidth": 228,
+          "targetPanelHeight": 350
+        },
+        "signalStyle": {
+          "labelValueHelperOrder": [
+            "signal-label",
+            "signal-value",
+            "signal-helper"
+          ],
+          "maskedValuePolicy": "ignore exact local signal counts and debt label"
+        }
+      }
+    },
+    "preflight": {
+      "id": "architecture-signals",
+      "label": "Architecture Signals",
+      "group": "analysis",
+      "score": 20,
+      "diffPercent": 80.03,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 1276,
+          "y": 239,
+          "width": 228,
+          "height": 350
+        },
+        "currentRect": {
+          "top": 243,
+          "left": 1280,
+          "right": 1515,
+          "bottom": 593,
+          "width": 235,
+          "height": 350
+        },
+        "widthDeltaPercent": 3.1,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 12574,
+        "cropArea": 79800,
+        "ratio": 0.1576,
+        "percent": 15.8
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 2,
+        "targetMaskCount": 10,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "signal-value",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "signal-helper",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 3,
+          "dynamicSlotCount": 2,
+          "visibleRequiredSlotCount": 3
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 105,
+          "minChildHeight": 15,
+          "maxChildHeight": 275,
+          "interactiveCount": 1
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 233,
+          "clientHeight": 348,
+          "scrollWidth": 233,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 1,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 2,
+          "maskCoveragePercent": 15.8,
+          "targetMaskCount": 10
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 39,
+              "g": 38,
+              "b": 47
+            },
+            "background": {
+              "r": 22,
+              "g": 25,
+              "b": 33
+            },
+            "nonBackgroundCoverage": 0.651,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 1,
+              "width": 128,
+              "height": 195
+            },
+            "nonBackgroundCentroid": {
+              "x": 63.2,
+              "y": 96.4
+            }
+          },
+          "target": {
+            "average": {
+              "r": 244,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 249,
+              "g": 251,
+              "b": 252
+            },
+            "nonBackgroundCoverage": 0.204,
+            "nonBackgroundBounds": {
+              "x": 5,
+              "y": 5,
+              "width": 120,
+              "height": 190
+            },
+            "nonBackgroundCentroid": {
+              "x": 57.4,
+              "y": 93.7
+            }
+          },
+          "changedCoverage": 0.997,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 196
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 83.27
+            },
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 82.96
+            },
+            {
+              "band": 8,
+              "yStartRatio": 0.667,
+              "yEndRatio": 0.75,
+              "diffPercent": 81.77
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.03,
+        "currentDiffPercent": 80.03,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 20,
+      "measured": true,
+      "diffPercent": 80.03,
+      "similarityPercent": 19.97,
+      "targetValueMaskCount": 10
+    },
+    "layoutRatioContract": {
+      "score": 100,
+      "measured": true,
+      "delta": 0.005,
+      "aspectDelta": 0.02,
+      "viewportShareDelta": {
+        "width": 0.005,
+        "height": 0,
+        "max": 0.005
+      },
+      "currentViewportShare": {
+        "width": 0.153,
+        "height": 0.342
+      },
+      "targetViewportShare": {
+        "width": 0.148,
+        "height": 0.342
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 100,
+      "detailSelectorCount": 4,
+      "visibleDetailSelectorCount": 4,
+      "missingRequiredDetails": []
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "signalStyle"
+      ],
+      "styleContractTypes": [
+        "signalStyle"
+      ],
+      "primaryStyleContract": "signalStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetSignalCount": 5,
+          "targetPanelWidth": 228,
+          "targetPanelHeight": 350
+        },
+        "signalStyle": {
+          "labelValueHelperOrder": [
+            "signal-label",
+            "signal-value",
+            "signal-helper"
+          ],
+          "maskedValuePolicy": "ignore exact local signal counts and debt label"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": false,
+      "details": {
+        "signal-rows": {
+          "selector": "[data-component='architecture-signal']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 276,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 324,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.094,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "순환 의존1순환 의존 1개 포함",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 332,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 381,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.254,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "높은 Fan-in0Fan-in > 10 모듈 0개",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "color(srgb 0.158541 0.298781 0.252631 / 0.395765)",
+                "borderColor": "color(srgb 0.466781 0.827488 0.63302 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 389,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 437,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.417,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "중복 핫스팟276핫스팟 점수 276",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 445,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 494,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.577,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "낮은 테스트 비율18Test Ratio < 30% 모듈 18개",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 502,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 550,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.74,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "마이그레이션 부채높음즉시 조치 필요 2개",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "signal-labels": {
+          "selector": "[data-slot='signal-label']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 285,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 303,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.12,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "순환 의존",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 341,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 359,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.28,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "높은 Fan-in",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 398,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 416,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.443,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "중복 핫스팟",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 454,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 472,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.603,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "낮은 테스트 비율",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 511,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 529,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.766,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "마이그레이션 부채",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "signal-values": {
+          "selector": "[data-slot='signal-value']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 285,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 303,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.12,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "1",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 341,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 359,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.28,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "0",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 398,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 416,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.443,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "276",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 454,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 472,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.603,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "18",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 511,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 529,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.766,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "높음",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "signal-helpers": {
+          "selector": "[data-slot='signal-helper']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 307,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 316,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.183,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "순환 의존 1개 포함",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 363,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 373,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.343,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "Fan-in > 10 모듈 0개",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 420,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 429,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.506,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "핫스팟 점수 276",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 476,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 486,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.666,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "Test Ratio < 30% 모듈 18개",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 533,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 542,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.829,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "즉시 조치 필요 2개",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": false,
+      "details": {
+        "signal-rows": {
+          "selector": "[data-component='architecture-signal']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 276,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 324,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.094,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "순환 의존1순환 의존 1개 포함",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 332,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 381,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.254,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "높은 Fan-in0Fan-in > 10 모듈 0개",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "color(srgb 0.158541 0.298781 0.252631 / 0.395765)",
+                "borderColor": "color(srgb 0.466781 0.827488 0.63302 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 389,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 437,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.417,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "중복 핫스팟276핫스팟 점수 276",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 445,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 494,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.577,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "낮은 테스트 비율18Test Ratio < 30% 모듈 18개",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 502,
+                "left": 1291,
+                "right": 1504,
+                "bottom": 550,
+                "width": 213,
+                "height": 49
+              },
+              "relativeRect": {
+                "x": 0.047,
+                "y": 0.74,
+                "width": 0.906,
+                "height": 0.14
+              },
+              "text": "마이그레이션 부채높음즉시 조치 필요 2개",
+              "component": "architecture-signal",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "color(srgb 0.937268 0.582834 0.607927 / 0.275059)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "signal-labels": {
+          "selector": "[data-slot='signal-label']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 285,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 303,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.12,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "순환 의존",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 341,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 359,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.28,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "높은 Fan-in",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 398,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 416,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.443,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "중복 핫스팟",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 454,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 472,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.603,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "낮은 테스트 비율",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 511,
+                "left": 1301,
+                "right": 1458,
+                "bottom": 529,
+                "width": 157,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.766,
+                "width": 0.668,
+                "height": 0.051
+              },
+              "text": "마이그레이션 부채",
+              "slot": "signal-label",
+              "style": {
+                "fontSize": "0px",
+                "fontWeight": "680",
+                "lineHeight": "0px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "signal-values": {
+          "selector": "[data-slot='signal-value']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 285,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 303,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.12,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "1",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 341,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 359,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.28,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "0",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 398,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 416,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.443,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "276",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 454,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 472,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.603,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "18",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 511,
+                "left": 1466,
+                "right": 1494,
+                "bottom": 529,
+                "width": 28,
+                "height": 18
+              },
+              "relativeRect": {
+                "x": 0.791,
+                "y": 0.766,
+                "width": 0.119,
+                "height": 0.051
+              },
+              "text": "높음",
+              "slot": "signal-value",
+              "style": {
+                "fontSize": "16px",
+                "fontWeight": "760",
+                "lineHeight": "16px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "signal-helpers": {
+          "selector": "[data-slot='signal-helper']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 307,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 316,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.183,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "순환 의존 1개 포함",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 363,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 373,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.343,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "Fan-in > 10 모듈 0개",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 420,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 429,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.506,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "핫스팟 점수 276",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 476,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 486,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.666,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "Test Ratio < 30% 모듈 18개",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 533,
+                "left": 1301,
+                "right": 1494,
+                "bottom": 542,
+                "width": 193,
+                "height": 10
+              },
+              "relativeRect": {
+                "x": 0.089,
+                "y": 0.829,
+                "width": 0.821,
+                "height": 0.029
+              },
+              "text": "즉시 조치 필요 2개",
+              "slot": "signal-helper",
+              "style": {
+                "fontSize": "9.5px",
+                "fontWeight": "520",
+                "lineHeight": "11.4px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

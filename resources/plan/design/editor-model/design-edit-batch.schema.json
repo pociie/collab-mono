@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-edit-batch.schema.json",
+  "title": "Design Edit Batch",
+  "type": "object",
+  "required": ["schemaVersion", "id", "batchKind", "taskIds", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-edit-batch/v1" },
+    "id": { "type": "string" },
+    "batchKind": { "enum": ["serial", "parallel-safe", "read-only-review", "monitor", "blocked"] },
+    "taskIds": { "type": "array", "items": { "type": "string" } },
+    "status": { "enum": ["planned", "running", "preview-ready", "accepted", "completed", "blocked"] },
+    "conflictReasons": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "validationRequired": { "type": "boolean", "default": true }
+  }
+}
+

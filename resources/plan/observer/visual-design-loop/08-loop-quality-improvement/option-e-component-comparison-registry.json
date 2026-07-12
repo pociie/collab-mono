@@ -1,0 +1,570 @@
+{
+  "version": 1,
+  "targetImage": "resources/plan/observer/visual-design-loop/01-style-directions/option-e.png",
+  "viewport": {
+    "width": 1536,
+    "height": 1024
+  },
+  "artifactRoot": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison",
+  "valueMasking": {
+    "globalSelectors": [
+      "[data-slot='metric-value']",
+      "[data-slot='status-value']",
+      "[data-slot='event-time']",
+      ".notification-command strong",
+      ".alert-chip strong"
+    ]
+  },
+  "components": [
+    {
+      "id": "shell-sidebar",
+      "group": "shell",
+      "label": "Sidebar Navigation",
+      "selector": "[data-component='shell-sidebar']",
+      "targetCrop": { "x": 0, "y": 0, "width": 206, "height": 1024 },
+      "requiredSlots": [],
+      "dynamicSlots": [],
+      "comparison": ["navigation-density", "brand-lockup", "active-state", "sidebar-width"],
+      "detailSelectors": [
+        { "id": "brand", "selector": "[data-component='sidebar-brand']" },
+        { "id": "brand-mark", "selector": "[data-component='sidebar-brand-mark']" },
+        { "id": "brand-copy", "selector": "[data-component='sidebar-brand-copy']" },
+        { "id": "nav", "selector": "[data-component='sidebar-nav']" },
+        { "id": "nav-groups", "selector": "[data-component='sidebar-nav-group']" },
+        { "id": "nav-group-labels", "selector": "[data-component='sidebar-nav-group-label']" },
+        { "id": "nav-links", "selector": "[data-component='sidebar-nav-link']" },
+        { "id": "active-nav-link", "selector": "[data-component='sidebar-nav-link'][data-active='true']" },
+        { "id": "nav-icons", "selector": "[data-component='sidebar-nav-icon']" },
+        { "id": "nav-children", "selector": "[data-component='sidebar-nav-children']" },
+        { "id": "nav-child-links", "selector": "[data-component='sidebar-nav-child']" },
+        { "id": "settings-note", "selector": "[data-component='sidebar-settings-note']" },
+        { "id": "settings-icon", "selector": "[data-component='sidebar-settings-icon']" },
+        { "id": "settings-copy", "selector": "[data-component='sidebar-settings-copy']" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "targetWidth": 206,
+          "groupCount": 5,
+          "targetActiveStates": ["overview", "refactor-intelligence"]
+        },
+        "navigationStyle": {
+          "brandLockup": ["sidebar-brand-mark", "sidebar-brand-copy"],
+          "navRhythm": "group label + icon/text rows + indented children",
+          "maskedValuePolicy": "no dynamic value masking; all differences are shell design drift"
+        }
+      },
+      "packetRoute": "Lane A: Shell"
+    },
+    {
+      "id": "shell-command-bar",
+      "group": "shell",
+      "label": "Global Command Bar",
+      "selector": "[data-component='shell-command-bar']",
+      "targetCrop": { "x": 206, "y": 0, "width": 1330, "height": 45 },
+      "requiredSlots": [],
+      "dynamicSlots": [
+        "command-project-value",
+        "command-environment-value",
+        "command-live-mode",
+        "command-live-time",
+        "command-search-placeholder"
+      ],
+      "targetValueMasks": [
+        { "x": 92, "y": 9, "width": 210, "height": 26 },
+        { "x": 335, "y": 9, "width": 190, "height": 26 },
+        { "x": 432, "y": 11, "width": 92, "height": 22 },
+        { "x": 600, "y": 8, "width": 520, "height": 29 }
+      ],
+      "comparison": ["control-density", "search-affordance", "settings-entry", "topbar-height"],
+      "detailSelectors": [
+        { "id": "project-control", "selector": "[data-component='command-project-control']" },
+        { "id": "environment-control", "selector": "[data-component='command-environment-control']" },
+        { "id": "live-state", "selector": "[data-component='command-live-state']" },
+        { "id": "refresh-control", "selector": "[data-component='command-refresh-control']" },
+        { "id": "refresh-toggle", "selector": "[data-component='command-refresh-toggle']" },
+        { "id": "search", "selector": "[data-component='command-search']" },
+        { "id": "action-cluster", "selector": "[data-component='command-action-cluster']" },
+        { "id": "help-action", "selector": "[data-component='command-help-action']" },
+        { "id": "notification-action", "selector": "[data-component='command-notification-action']" },
+        { "id": "user-avatar", "selector": "[data-component='command-user-avatar']" },
+        { "id": "advanced-drawer", "selector": "[data-component='command-advanced-drawer']" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "targetHeight": 45,
+          "controlOrder": ["project", "environment", "live-state", "refresh", "search", "actions"]
+        },
+        "commandStyle": {
+          "searchDominance": "search fills remaining center area",
+          "actionRhythm": "help, notification, avatar, settings",
+          "maskedValuePolicy": "ignore project/environment/time/search placeholder text values"
+        }
+      },
+      "packetRoute": "Lane A: Shell"
+    },
+    {
+      "id": "runtime-risk-overview",
+      "group": "runtime",
+      "label": "Runtime Risk Overview",
+      "selector": "[data-component='runtime-risk-overview']",
+      "targetCrop": { "x": 226, "y": 111, "width": 1292, "height": 120 },
+      "requiredSlots": ["metric-label", "metric-value", "metric-helper"],
+      "dynamicSlots": ["metric-value", "metric-helper"],
+      "targetValueMasks": [
+        { "x": 10, "y": 32, "width": 148, "height": 62 },
+        { "x": 194, "y": 32, "width": 148, "height": 62 },
+        { "x": 378, "y": 32, "width": 148, "height": 62 },
+        { "x": 562, "y": 32, "width": 148, "height": 62 },
+        { "x": 746, "y": 32, "width": 148, "height": 62 },
+        { "x": 930, "y": 32, "width": 148, "height": 62 },
+        { "x": 1114, "y": 32, "width": 148, "height": 62 }
+      ],
+      "comparison": ["card-count", "card-density", "tone-border", "sparkline-placement"],
+      "detailSelectors": [
+        { "id": "card-grid", "selector": ".runtime-card-grid" },
+        { "id": "metric-cards", "selector": "[data-component='runtime-metric-card']" },
+        { "id": "card-copy", "selector": "[data-component='runtime-card-copy']" },
+        { "id": "card-support", "selector": "[data-component='runtime-card-support']" },
+        { "id": "sparklines", "selector": "[data-component='metric-sparkline-svg']", "expected": "optional" },
+        { "id": "sparkline-paths", "selector": "[data-component='metric-sparkline-polyline']", "expected": "optional" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "rowHeight": 120,
+          "cardCount": 7,
+          "targetCardHeight": 79,
+          "targetCardGap": 10
+        },
+        "barStyle": {
+          "kind": "sparkline",
+          "lineOnly": true,
+          "targetStrokeWidth": 1.4,
+          "targetViewport": { "width": 116, "height": 34 },
+          "placement": "right-or-lower-support-slot"
+        }
+      },
+      "packetRoute": "Lane B: Runtime"
+    },
+    {
+      "id": "module-priority-table",
+      "group": "module-priority",
+      "label": "Module Priority Table",
+      "selector": "[data-component='module-priority-table']",
+      "targetCrop": { "x": 226, "y": 239, "width": 663, "height": 350 },
+      "requiredSlots": ["module-primary", "module-secondary"],
+      "dynamicSlots": [
+        "module-filter-count",
+        "module-rank",
+        "module-primary",
+        "module-secondary",
+        "module-runtime-risk",
+        "module-context",
+        "module-confidence",
+        "module-coordination",
+        "module-fan-in",
+        "module-fan-out",
+        "module-cycles",
+        "module-hotspot",
+        "module-test-ratio",
+        "module-migration-debt",
+        "module-recommended-action"
+      ],
+      "targetValueMasks": [
+        { "x": 43, "y": 32, "width": 18, "height": 13 },
+        { "x": 95, "y": 32, "width": 18, "height": 13 },
+        { "x": 160, "y": 32, "width": 18, "height": 13 },
+        { "x": 225, "y": 32, "width": 18, "height": 13 },
+        { "x": 18, "y": 86, "width": 12, "height": 14 },
+        { "x": 38, "y": 84, "width": 106, "height": 22 },
+        { "x": 152, "y": 88, "width": 42, "height": 18 },
+        { "x": 222, "y": 88, "width": 26, "height": 14 },
+        { "x": 286, "y": 88, "width": 26, "height": 14 },
+        { "x": 340, "y": 88, "width": 12, "height": 14 },
+        { "x": 394, "y": 88, "width": 18, "height": 14 },
+        { "x": 444, "y": 88, "width": 18, "height": 14 },
+        { "x": 497, "y": 88, "width": 20, "height": 18 },
+        { "x": 545, "y": 88, "width": 16, "height": 14 },
+        { "x": 586, "y": 88, "width": 42, "height": 14 },
+        { "x": 638, "y": 88, "width": 25, "height": 14 },
+        { "x": 18, "y": 113, "width": 12, "height": 14 },
+        { "x": 38, "y": 111, "width": 106, "height": 22 },
+        { "x": 152, "y": 115, "width": 42, "height": 18 },
+        { "x": 222, "y": 115, "width": 26, "height": 14 },
+        { "x": 286, "y": 115, "width": 26, "height": 14 },
+        { "x": 340, "y": 115, "width": 12, "height": 14 },
+        { "x": 394, "y": 115, "width": 18, "height": 14 },
+        { "x": 444, "y": 115, "width": 18, "height": 14 },
+        { "x": 497, "y": 115, "width": 20, "height": 18 },
+        { "x": 545, "y": 115, "width": 16, "height": 14 },
+        { "x": 586, "y": 115, "width": 42, "height": 14 },
+        { "x": 638, "y": 115, "width": 25, "height": 14 },
+        { "x": 18, "y": 140, "width": 12, "height": 14 },
+        { "x": 38, "y": 138, "width": 106, "height": 22 },
+        { "x": 152, "y": 142, "width": 42, "height": 18 },
+        { "x": 222, "y": 142, "width": 26, "height": 14 },
+        { "x": 286, "y": 142, "width": 26, "height": 14 },
+        { "x": 340, "y": 142, "width": 12, "height": 14 },
+        { "x": 394, "y": 142, "width": 18, "height": 14 },
+        { "x": 444, "y": 142, "width": 18, "height": 14 },
+        { "x": 497, "y": 142, "width": 20, "height": 18 },
+        { "x": 545, "y": 142, "width": 16, "height": 14 },
+        { "x": 586, "y": 142, "width": 42, "height": 14 },
+        { "x": 638, "y": 142, "width": 25, "height": 14 },
+        { "x": 18, "y": 167, "width": 12, "height": 14 },
+        { "x": 38, "y": 165, "width": 106, "height": 22 },
+        { "x": 152, "y": 169, "width": 42, "height": 18 },
+        { "x": 222, "y": 169, "width": 26, "height": 14 },
+        { "x": 286, "y": 169, "width": 26, "height": 14 },
+        { "x": 340, "y": 169, "width": 12, "height": 14 },
+        { "x": 394, "y": 169, "width": 18, "height": 14 },
+        { "x": 444, "y": 169, "width": 18, "height": 14 },
+        { "x": 497, "y": 169, "width": 20, "height": 18 },
+        { "x": 545, "y": 169, "width": 16, "height": 14 },
+        { "x": 586, "y": 169, "width": 42, "height": 14 },
+        { "x": 638, "y": 169, "width": 25, "height": 14 },
+        { "x": 18, "y": 194, "width": 12, "height": 14 },
+        { "x": 38, "y": 192, "width": 106, "height": 22 },
+        { "x": 152, "y": 196, "width": 42, "height": 18 },
+        { "x": 222, "y": 196, "width": 26, "height": 14 },
+        { "x": 286, "y": 196, "width": 26, "height": 14 },
+        { "x": 340, "y": 196, "width": 12, "height": 14 },
+        { "x": 394, "y": 196, "width": 18, "height": 14 },
+        { "x": 444, "y": 196, "width": 18, "height": 14 },
+        { "x": 497, "y": 196, "width": 20, "height": 18 },
+        { "x": 545, "y": 196, "width": 16, "height": 14 },
+        { "x": 586, "y": 196, "width": 42, "height": 14 },
+        { "x": 638, "y": 196, "width": 25, "height": 14 },
+        { "x": 18, "y": 221, "width": 12, "height": 14 },
+        { "x": 38, "y": 219, "width": 106, "height": 22 },
+        { "x": 152, "y": 223, "width": 42, "height": 18 },
+        { "x": 222, "y": 223, "width": 26, "height": 14 },
+        { "x": 286, "y": 223, "width": 26, "height": 14 },
+        { "x": 340, "y": 223, "width": 12, "height": 14 },
+        { "x": 394, "y": 223, "width": 18, "height": 14 },
+        { "x": 444, "y": 223, "width": 18, "height": 14 },
+        { "x": 497, "y": 223, "width": 20, "height": 18 },
+        { "x": 545, "y": 223, "width": 16, "height": 14 },
+        { "x": 586, "y": 223, "width": 42, "height": 14 },
+        { "x": 638, "y": 223, "width": 25, "height": 14 },
+        { "x": 18, "y": 248, "width": 12, "height": 14 },
+        { "x": 38, "y": 246, "width": 106, "height": 22 },
+        { "x": 152, "y": 250, "width": 42, "height": 18 },
+        { "x": 222, "y": 250, "width": 26, "height": 14 },
+        { "x": 286, "y": 250, "width": 26, "height": 14 },
+        { "x": 340, "y": 250, "width": 12, "height": 14 },
+        { "x": 394, "y": 250, "width": 18, "height": 14 },
+        { "x": 444, "y": 250, "width": 18, "height": 14 },
+        { "x": 497, "y": 250, "width": 20, "height": 18 },
+        { "x": 545, "y": 250, "width": 16, "height": 14 },
+        { "x": 586, "y": 250, "width": 42, "height": 14 },
+        { "x": 638, "y": 250, "width": 25, "height": 14 },
+        { "x": 18, "y": 275, "width": 12, "height": 14 },
+        { "x": 38, "y": 273, "width": 106, "height": 22 },
+        { "x": 152, "y": 277, "width": 42, "height": 18 },
+        { "x": 222, "y": 277, "width": 26, "height": 14 },
+        { "x": 286, "y": 277, "width": 26, "height": 14 },
+        { "x": 340, "y": 277, "width": 12, "height": 14 },
+        { "x": 394, "y": 277, "width": 18, "height": 14 },
+        { "x": 444, "y": 277, "width": 18, "height": 14 },
+        { "x": 497, "y": 277, "width": 20, "height": 18 },
+        { "x": 545, "y": 277, "width": 16, "height": 14 },
+        { "x": 586, "y": 277, "width": 42, "height": 14 },
+        { "x": 638, "y": 277, "width": 25, "height": 14 }
+      ],
+      "comparison": ["row-density", "badge-style", "selected-state", "table-column-contract"],
+      "detailSelectors": [
+        { "id": "filter-row", "selector": "[data-component='module-filter-row']" },
+        { "id": "filter-buttons", "selector": "[data-component='module-filter-button']" },
+        { "id": "table-viewport", "selector": "[data-component='module-table-viewport']" },
+        { "id": "table-grid", "selector": "[data-component='module-table-grid']" },
+        { "id": "table-head", "selector": "[data-component='module-table-head']" },
+        { "id": "table-body", "selector": "[data-component='module-table-body']" },
+        { "id": "table-rows", "selector": "[data-component='module-table-row']" },
+        { "id": "selected-row", "selector": "[data-component='module-table-row'][data-selected='true']" },
+        { "id": "identity-cells", "selector": "[data-component='module-identity-cell']" },
+        { "id": "mobile-card-list", "selector": "[data-component='module-mobile-card-list']", "expected": "optional" },
+        { "id": "mobile-cards", "selector": "[data-component='module-mobile-card']", "expected": "optional" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "targetHeaderHeight": 63,
+          "targetVisibleRows": 8,
+          "targetRowHeight": 27,
+          "selectedRowRequired": true
+        },
+        "tableStyle": {
+          "headerCount": 13,
+          "filterButtonCount": 4,
+          "identityColumn": "module-primary + module-secondary",
+          "maskedValuePolicy": "ignore exact module names, metrics, and recommendation text"
+        }
+      },
+      "packetRoute": "Lane C: Module Priority"
+    },
+    {
+      "id": "runtime-static-correlation",
+      "group": "analysis",
+      "label": "Runtime + Static Correlation",
+      "selector": "[data-component='runtime-static-correlation']",
+      "targetCrop": { "x": 898, "y": 239, "width": 300, "height": 350 },
+      "requiredSlots": [],
+      "dynamicSlots": [],
+      "targetValueMasks": [
+        { "x": 180, "y": 118, "width": 104, "height": 62 },
+        { "x": 16, "y": 270, "width": 126, "height": 48 },
+        { "x": 154, "y": 270, "width": 126, "height": 48 }
+      ],
+      "comparison": ["chart-grid", "axis-labels", "point-density", "insight-card-layout"],
+      "detailSelectors": [
+        { "id": "chart-viewport", "selector": "[data-component='runtime-static-correlation-chart']" },
+        { "id": "chart-grid-layer", "selector": "[data-component='correlation-chart-grid']" },
+        { "id": "chart-axis-layer", "selector": "[data-component='correlation-chart-axis-labels']" },
+        { "id": "chart-point-layer", "selector": "[data-component='correlation-chart-points']" },
+        { "id": "chart-points", "selector": "[data-component='correlation-chart-point']" },
+        { "id": "selected-point", "selector": "[data-component='correlation-chart-point'][data-selected='true']" },
+        { "id": "selected-label", "selector": "[data-slot='selected-label']", "expected": "optional" },
+        { "id": "chart-tooltip", "selector": "[data-component='correlation-chart-tooltip']" },
+        { "id": "insight-grid", "selector": "[data-component='correlation-insight-grid']" },
+        { "id": "insight-cards", "selector": "[data-component='correlation-insight-card']" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "chartToInsightRows": "auto minmax(0, 1fr) 56px",
+          "targetChartHeight": 205,
+          "targetInsightHeight": 56
+        },
+        "chartStyle": {
+          "gridLineCount": 6,
+          "axisLabelCount": 8,
+          "pointRadiusRange": [4.4, 6.6],
+          "selectedTooltip": "visible",
+          "insightCardCount": 2,
+          "maskedValuePolicy": "ignore exact point coordinates derived from live/local metrics"
+        }
+      },
+      "packetRoute": "Lane D: Analysis"
+    },
+    {
+      "id": "architecture-signals",
+      "group": "analysis",
+      "label": "Architecture Signals",
+      "selector": "[data-component='architecture-signals']",
+      "targetCrop": { "x": 1276, "y": 239, "width": 228, "height": 350 },
+      "requiredSlots": ["signal-label", "signal-value", "signal-helper"],
+      "dynamicSlots": ["signal-value", "signal-helper"],
+      "targetValueMasks": [
+        { "x": 20, "y": 58, "width": 126, "height": 15 },
+        { "x": 198, "y": 38, "width": 22, "height": 22 },
+        { "x": 20, "y": 114, "width": 126, "height": 15 },
+        { "x": 194, "y": 94, "width": 26, "height": 22 },
+        { "x": 20, "y": 170, "width": 126, "height": 15 },
+        { "x": 194, "y": 150, "width": 26, "height": 22 },
+        { "x": 20, "y": 226, "width": 126, "height": 15 },
+        { "x": 194, "y": 206, "width": 26, "height": 22 },
+        { "x": 20, "y": 282, "width": 126, "height": 15 },
+        { "x": 178, "y": 262, "width": 42, "height": 22 }
+      ],
+      "comparison": ["signal-card-stack", "tone-border", "metric-hierarchy", "action-affordance"],
+      "detailSelectors": [
+        { "id": "signal-rows", "selector": "[data-component='architecture-signal']" },
+        { "id": "signal-labels", "selector": "[data-slot='signal-label']" },
+        { "id": "signal-values", "selector": "[data-slot='signal-value']" },
+        { "id": "signal-helpers", "selector": "[data-slot='signal-helper']" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "targetSignalCount": 5,
+          "targetPanelWidth": 228,
+          "targetPanelHeight": 350
+        },
+        "signalStyle": {
+          "labelValueHelperOrder": ["signal-label", "signal-value", "signal-helper"],
+          "maskedValuePolicy": "ignore exact local signal counts and debt label"
+        }
+      },
+      "packetRoute": "Lane D: Analysis"
+    },
+    {
+      "id": "selected-module-detail",
+      "group": "investigation",
+      "label": "Selected Module Detail",
+      "selector": "[data-component='selected-module-detail']",
+      "targetCrop": { "x": 226, "y": 597, "width": 370, "height": 326 },
+      "requiredSlots": ["selected-identity", "selected-secondary", "selected-overflow-action", "detail-tabs", "selected-verdict", "proposed-action", "fact-grid", "key-issues"],
+      "dynamicSlots": [
+        "selected-name",
+        "selected-secondary",
+        "selected-fact-value",
+        "selected-verdict",
+        "proposed-action",
+        "issue-label",
+        "issue-detail"
+      ],
+      "targetValueMasks": [
+        { "x": 12, "y": 30, "width": 152, "height": 20 },
+        { "x": 12, "y": 52, "width": 152, "height": 13 },
+        { "x": 88, "y": 107, "width": 220, "height": 12 },
+        { "x": 88, "y": 126, "width": 220, "height": 12 },
+        { "x": 88, "y": 145, "width": 220, "height": 12 },
+        { "x": 88, "y": 164, "width": 220, "height": 12 },
+        { "x": 88, "y": 183, "width": 220, "height": 12 },
+        { "x": 88, "y": 202, "width": 220, "height": 12 },
+        { "x": 36, "y": 234, "width": 280, "height": 13 },
+        { "x": 36, "y": 248, "width": 280, "height": 13 },
+        { "x": 36, "y": 262, "width": 280, "height": 13 },
+        { "x": 36, "y": 276, "width": 280, "height": 13 },
+        { "x": 36, "y": 290, "width": 280, "height": 13 }
+      ],
+      "comparison": ["identity-header", "tab-density", "fact-grid", "issue-stack"],
+      "detailSelectors": [
+        { "id": "identity-block", "selector": "[data-component='selected-detail-identity']" },
+        { "id": "overflow-action", "selector": "[data-component='selected-detail-overflow-action']" },
+        { "id": "tabs", "selector": "[data-component='selected-detail-tabs']" },
+        { "id": "fact-grid", "selector": "[data-component='selected-detail-fact-grid']" },
+        { "id": "facts", "selector": "[data-component='selected-detail-fact']" },
+        { "id": "issue-list", "selector": "[data-component='selected-detail-issue-list']" },
+        { "id": "issue-rows", "selector": "[data-component='selected-detail-issue-row']" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "targetFactCount": 6,
+          "targetIssueRows": 3,
+          "targetPanelHeight": 326
+        },
+        "detailStyle": {
+          "slotOrder": ["selected-identity", "selected-secondary", "selected-overflow-action", "detail-tabs", "fact-grid", "key-issues"],
+          "maskedValuePolicy": "ignore selected module identity, fact values, and issue copy"
+        }
+      },
+      "packetRoute": "Lane E: Investigation"
+    },
+    {
+      "id": "evidence-timeline",
+      "group": "investigation",
+      "label": "Evidence Timeline",
+      "selector": "[data-component='evidence-timeline']",
+      "targetCrop": { "x": 588, "y": 597, "width": 379, "height": 326 },
+      "requiredSlots": ["event-source", "event-title", "event-summary", "event-time"],
+      "dynamicSlots": ["event-source", "event-title", "event-summary", "event-time"],
+      "targetValueMasks": [
+        { "x": 38, "y": 46, "width": 70, "height": 16 },
+        { "x": 112, "y": 40, "width": 220, "height": 48 },
+        { "x": 38, "y": 92, "width": 70, "height": 16 },
+        { "x": 112, "y": 86, "width": 220, "height": 48 },
+        { "x": 38, "y": 138, "width": 70, "height": 16 },
+        { "x": 112, "y": 132, "width": 220, "height": 48 },
+        { "x": 38, "y": 184, "width": 70, "height": 16 },
+        { "x": 112, "y": 178, "width": 220, "height": 48 },
+        { "x": 38, "y": 230, "width": 70, "height": 16 },
+        { "x": 112, "y": 224, "width": 220, "height": 48 }
+      ],
+      "comparison": ["toolbar-controls", "timeline-row-density", "source-label-style", "time-placement"],
+      "detailSelectors": [
+        { "id": "timeline-header", "selector": "[data-component='evidence-timeline-header']" },
+        { "id": "toolbar", "selector": "[data-component='evidence-toolbar']" },
+        { "id": "filter-button", "selector": "[data-component='evidence-filter-button']" },
+        { "id": "filter-toggles", "selector": "[data-component='evidence-filter-toggle']" },
+        { "id": "evidence-list", "selector": "[data-component='evidence-list']" },
+        { "id": "evidence-rows", "selector": "[data-component='evidence-row']" },
+        { "id": "row-markers", "selector": "[data-component='evidence-row-marker']" },
+        { "id": "row-main", "selector": "[data-component='evidence-row-main']" },
+        { "id": "row-title-line", "selector": "[data-component='evidence-row-title-line']" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "targetVisibleRows": 5,
+          "targetRowRhythm": "compact timeline rows below filter toolbar",
+          "targetPanelHeight": 326
+        },
+        "timelineStyle": {
+          "rowSlotOrder": ["event-source", "event-title", "event-time", "event-summary"],
+          "toolbarControls": ["all-signal-filter", "runtime", "static", "inspection"],
+          "maskedValuePolicy": "ignore event source/title/summary/time values"
+        }
+      },
+      "packetRoute": "Lane E: Investigation"
+    },
+    {
+      "id": "refactor-recommendations",
+      "group": "investigation",
+      "label": "Refactor Recommendations",
+      "selector": "[data-component='refactor-recommendations']",
+      "targetCrop": { "x": 1027, "y": 597, "width": 488, "height": 326 },
+      "requiredSlots": ["recommendation-label", "recommendation-title", "recommendation-impact", "recommendation-effort", "recommendation-rationale", "recommendation-action", "recommendation-evidence-count"],
+      "dynamicSlots": ["recommendation-title", "recommendation-rationale", "recommendation-evidence-count"],
+      "targetValueMasks": [
+        { "x": 42, "y": 42, "width": 190, "height": 18 },
+        { "x": 138, "y": 68, "width": 230, "height": 32 },
+        { "x": 42, "y": 136, "width": 160, "height": 18 },
+        { "x": 138, "y": 162, "width": 230, "height": 32 },
+        { "x": 42, "y": 230, "width": 120, "height": 18 },
+        { "x": 138, "y": 256, "width": 230, "height": 32 }
+      ],
+      "comparison": ["recommendation-card-density", "impact-effort-pills", "action-button", "evidence-count-placement"],
+      "detailSelectors": [
+        { "id": "panel-header", "selector": "[data-component='recommendation-panel-header']" },
+        { "id": "recommendation-list", "selector": "[data-component='recommendation-list']" },
+        { "id": "recommendation-cards", "selector": "[data-component='recommendation-card']" },
+        { "id": "card-head", "selector": "[data-component='recommendation-card-head']" },
+        { "id": "card-icon", "selector": "[data-component='recommendation-icon']" },
+        { "id": "title-block", "selector": "[data-component='recommendation-title-block']" },
+        { "id": "card-body", "selector": "[data-component='recommendation-card-body']" },
+        { "id": "impact-effort-meta", "selector": "[data-component='recommendation-meta']" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "targetVisibleCards": 3,
+          "targetPanelHeight": 326,
+          "targetCardRhythm": "three compact cards visible in the first viewport"
+        },
+        "recommendationStyle": {
+          "cardSlotOrder": ["recommendation-label", "recommendation-title", "recommendation-action", "recommendation-impact", "recommendation-effort", "recommendation-rationale", "recommendation-evidence-count"],
+          "maskedValuePolicy": "ignore recommendation title, rationale, and evidence count values"
+        }
+      },
+      "packetRoute": "Lane E: Investigation"
+    },
+    {
+      "id": "system-status-strip",
+      "group": "status",
+      "label": "System Status Strip",
+      "selector": "[data-component='system-status-strip']",
+      "targetCrop": { "x": 226, "y": 932, "width": 1292, "height": 62 },
+      "requiredSlots": ["status-label", "status-value", "status-helper"],
+      "dynamicSlots": ["status-value", "status-helper"],
+      "targetValueMasks": [
+        { "x": 10, "y": 20, "width": 236, "height": 32 },
+        { "x": 260, "y": 20, "width": 236, "height": 32 },
+        { "x": 510, "y": 20, "width": 236, "height": 32 },
+        { "x": 760, "y": 20, "width": 236, "height": 32 },
+        { "x": 1010, "y": 20, "width": 162, "height": 32 }
+      ],
+      "comparison": ["strip-height", "item-count", "progress-bar", "alert-chip-group"],
+      "detailSelectors": [
+        { "id": "status-items", "selector": "[data-component='status-strip-item']" },
+        { "id": "status-body", "selector": "[data-component='status-strip-item'][data-slot='status-item-body']" },
+        { "id": "trace-progress", "selector": "[data-component='trace-storage-progress']" },
+        { "id": "progress-track", "selector": "[data-component='trace-storage-progress-track']" },
+        { "id": "progress-fill", "selector": "[data-component='trace-storage-progress-fill']" },
+        { "id": "alert-copy", "selector": "[data-component='status-alert-copy']" },
+        { "id": "alert-chip-group", "selector": "[data-component='alert-chip-group']" },
+        { "id": "alert-chips", "selector": "[data-component='alert-chip']" }
+      ],
+      "visualContracts": {
+        "layoutRatio": {
+          "stripHeight": 62,
+          "itemCount": 5,
+          "targetColumns": ["data-source", "ingestion-rate", "trace-storage", "inspection-status", "active-alerts"]
+        },
+        "barStyle": {
+          "kind": "progress",
+          "trackHeight": 4,
+          "radius": 999,
+          "fillUsesCurrentTone": true,
+          "labelOrder": ["status-label", "status-value", "progress-track", "status-helper"]
+        }
+      },
+      "packetRoute": "Lane F: Status"
+    }
+  ]
+}

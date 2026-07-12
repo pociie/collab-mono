@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "tools-design-editor-mcp-write-flow-smoke/v1",
+  "id": "tools-design-editor-mcp-write-flow-smoke",
+  "sourceRunId": "2026-07-09-module-priority-preview-scaffold",
+  "runId": "tools-design-editor-mcp-write-smoke-mrevwh0d",
+  "url": "http://127.0.0.1:5180/?runId=tools-design-editor-mcp-write-smoke-mrevwh0d",
+  "status": "pass",
+  "generatedAt": "2026-07-10T12:00:46.337Z",
+  "result": {
+    "beforeRequestCount": 2,
+    "afterRequestCount": 3,
+    "afterTaskCount": 8,
+    "afterBatchCount": 1,
+    "beforePatchCount": 6,
+    "afterPatchCount": 7,
+    "beforeDecisionCount": 6,
+    "afterDecisionCount": 7,
+    "beforeRejectedCount": 0,
+    "rejectedCount": 1,
+    "acceptedCount": 6,
+    "queueSourceApplyGuardPreserved": true,
+    "sourceApplyArtifactsUnchanged": true,
+    "screenshotPath": "resources/artifacts/design-editor/runs/tools-design-editor-mcp-write-smoke-mrevwh0d/tools-design-editor-mcp-write-flow-smoke.png"
+  },
+  "notes": [
+    "This smoke uses a copied temporary run so repeated MCP write-flow validation does not mutate the baseline run artifacts.",
+    "It verifies queue enqueue, batch planning, preview patch creation, and preview review through the tools/design-editor UI and MCP bridge.",
+    "It does not call source apply or source revert tools."
+  ]
+}

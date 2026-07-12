@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "schema-validation-report/v1",
+  "id": "current-source-apply-approval-decision-validation-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T16:47:42.648Z",
+  "summary": {
+    "artifactCount": 6,
+    "schemaCount": 5,
+    "passedCount": 6,
+    "failedCount": 0,
+    "errorCount": 0
+  },
+  "validations": [
+    {
+      "id": "current-source-apply-approval-decision-packet",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-packet.json",
+      "schema": "resources/plan/design/editor-model/current-source-apply-approval-decision-packet.schema.json",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "source-approval-update-proposal",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-approval-update-proposal.json",
+      "schema": "resources/plan/design/editor-model/source-approval-update-proposal.schema.json",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "source-approval-update-apply-report",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-approval-update-apply-report.json",
+      "schema": "resources/plan/design/editor-model/source-approval-update-apply-report.schema.json",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "post-apply-visual-validation-readiness",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+      "schema": "resources/plan/design/editor-model/post-apply-visual-validation-readiness.schema.json",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "source-apply-approval",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-approval.json",
+      "schema": "resources/plan/design/editor-model/source-apply-approval.schema.json",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "current-source-apply-approval-cross-references",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-packet.json",
+      "schema": "resources/plan/design/editor-model/current-source-apply-approval-decision-packet.schema.json",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    }
+  ],
+  "assertions": {
+    "allArtifactsParsed": true,
+    "allMappedArtifactsValidated": true,
+    "allSchemasParsed": true,
+    "allValidationsPassed": true
+  },
+  "notes": [
+    "This validator is scoped to the current-run approval decision path for Figma settings.",
+    "It verifies that approval decision, proposal, and dry-run proposal apply artifacts remain non-mutating.",
+    "It intentionally does not approve source apply or write source files."
+  ]
+}

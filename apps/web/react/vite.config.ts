@@ -11,8 +11,20 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@':           path.resolve(__dirname, './src'),
-      '@shared':     path.resolve(__dirname, '../shared'),
+      '@': path.resolve(__dirname, './src'),
+      '@shared': path.resolve(__dirname, '../shared'),
+      '@collab/app-display-system/react': path.resolve(__dirname, '../../components/display-system/composition/react-display-system.tsx'),
+      '@collab/app-display-system/composition': path.resolve(__dirname, '../../components/display-system/composition/index.ts'),
+      '@collab/app-display-system/read-model': path.resolve(__dirname, '../../components/display-system/read-model.ts'),
+      '@collab/app-display-system/inbound': path.resolve(__dirname, '../../components/display-system/inbound.ts'),
+      '@collab/app-display-system/styles': path.resolve(__dirname, '../../components/display-system/styles'),
+      '@collab/app-display-system': path.resolve(__dirname, '../../components/display-system/index.ts'),
+      '@collab/app-tool-runtime/composition': path.resolve(__dirname, '../../components/tool-runtime/composition/index.ts'),
+      '@collab/app-tool-runtime/read-model': path.resolve(__dirname, '../../components/tool-runtime/read-model.ts'),
+      '@collab/app-tool-runtime/inbound': path.resolve(__dirname, '../../components/tool-runtime/inbound.ts'),
+      '@collab/app-tool-runtime/generated': path.resolve(__dirname, '../../components/tool-runtime/generated/index.ts'),
+      '@collab/app-tool-runtime': path.resolve(__dirname, '../../components/tool-runtime/index.ts'),
+      '@collab/app-team-api': path.resolve(__dirname, '../../components/admin/index.ts'),
     },
   },
   server: {

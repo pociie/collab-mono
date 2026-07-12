@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-structure-work-packets.schema.json",
+  "title": "Source Structure Work Packets",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceStructureOperationPlanId",
+    "sourceApplyAllowed",
+    "writesSource",
+    "mutatesSourceApplyWork",
+    "packets",
+    "summary",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-structure-work-packets/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceStructureOperationPlanId": { "type": "string", "minLength": 1 },
+    "sourceApplyAllowed": { "const": false },
+    "writesSource": { "const": false },
+    "mutatesSourceApplyWork": { "const": false },
+    "packets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "id",
+          "operationPlanId",
+          "operationId",
+          "candidateId",
+          "nodeId",
+          "targetFile",
+          "targetSelector",
+          "operationType",
+          "status",
+          "requiredNextPacket",
+          "requiredApprovalModes",
+          "sourceAnchors",
+          "implementationSteps",
+          "patchAuthoringRequirements",
+          "revertPlan",
+          "dynamicDataPolicy",
+          "sourceApplyAllowed",
+          "writesSource",
+          "mutatesSourceApplyWork",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": { "const": "design-editor/source-structure-work-packet/v1" },
+          "id": { "type": "string", "minLength": 1 },
+          "operationPlanId": { "type": "string", "minLength": 1 },
+          "operationId": { "type": "string", "minLength": 1 },
+          "candidateId": { "type": "string", "minLength": 1 },
+          "nodeId": { "type": "string", "minLength": 1 },
+          "targetFile": { "type": "string", "minLength": 1 },
+          "targetSelector": { "type": "string" },
+          "operationType": { "enum": ["remove-jsx-subtree-by-anchor", "manual-structure-edit"] },
+          "status": { "enum": ["ready-for-exact-patch-authoring", "blocked-by-operation-plan"] },
+          "requiredNextPacket": { "const": "exact-source-patch-authoring" },
+          "requiredApprovalModes": {
+            "type": "array",
+            "items": { "enum": ["source-structure-apply", "source-structure-revert"] }
+          },
+          "sourceAnchors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["attribute", "value", "foundInSource"],
+              "additionalProperties": false,
+              "properties": {
+                "attribute": { "type": "string", "minLength": 1 },
+                "value": { "type": "string", "minLength": 1 },
+                "foundInSource": { "type": "boolean" }
+              }
+            }
+          },
+          "implementationSteps": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "patchAuthoringRequirements": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "revertPlan": {
+            "type": "object",
+            "required": ["required", "strategy", "notes"],
+            "additionalProperties": false,
+            "properties": {
+              "required": { "const": true },
+              "strategy": { "const": "restore-recorded-source-snippet-before-apply" },
+              "notes": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "dynamicDataPolicy": { "const": "preserve-runtime-values" },
+          "sourceApplyAllowed": { "const": false },
+          "writesSource": { "const": false },
+          "mutatesSourceApplyWork": { "const": false },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["packetCount", "readyForPatchAuthoringCount", "blockedPacketCount", "sourceWriteCount"],
+      "additionalProperties": false,
+      "properties": {
+        "packetCount": { "type": "number" },
+        "readyForPatchAuthoringCount": { "type": "number" },
+        "blockedPacketCount": { "type": "number" },
+        "sourceWriteCount": { "const": 0 }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesOperationPlan",
+        "operationPlanReadyForReview",
+        "allPacketsPreserveDynamicData",
+        "allPacketsRequirePatchAuthoring",
+        "allPacketsHaveRevertRequirement",
+        "noSourceWrites",
+        "noSourceApplyWorkMutation",
+        "applicationSourceUnchanged"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesOperationPlan": { "type": "boolean" },
+        "operationPlanReadyForReview": { "type": "boolean" },
+        "allPacketsPreserveDynamicData": { "type": "boolean" },
+        "allPacketsRequirePatchAuthoring": { "type": "boolean" },
+        "allPacketsHaveRevertRequirement": { "type": "boolean" },
+        "noSourceWrites": { "type": "boolean" },
+        "noSourceApplyWorkMutation": { "type": "boolean" },
+        "applicationSourceUnchanged": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

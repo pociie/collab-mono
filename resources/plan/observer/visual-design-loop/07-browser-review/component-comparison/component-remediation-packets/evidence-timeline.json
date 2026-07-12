@@ -1,0 +1,3674 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 3,
+  "id": "evidence-timeline",
+  "group": "investigation",
+  "label": "Evidence Timeline",
+  "route": "Lane E: Investigation",
+  "owner": "Lane E: Investigation owner",
+  "priority": "high",
+  "score": 100,
+  "nextAction": "review visual drift",
+  "selector": "[data-component='evidence-timeline']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/investigation/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "toolbar-controls",
+    "timeline-row-density",
+    "source-label-style",
+    "time-placement"
+  ],
+  "failingDimensions": [
+    "visual:toolbar-controls",
+    "visual:timeline-row-density",
+    "visual:source-label-style",
+    "visual:time-placement"
+  ],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Evidence Timeline (evidence-timeline) for Option E visual parity.\nRoute: Lane E: Investigation. Owner: Lane E: Investigation owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/investigation/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: toolbar-controls, timeline-row-density, source-label-style, time-placement.\nVisual contracts: layoutRatio, timelineStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/evidence-timeline.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/evidence-timeline.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/evidence-timeline.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/evidence-timeline.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/evidence-timeline.png",
+    "targetValueMaskCount": 10,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "timelineStyle"
+      ],
+      "styleContractTypes": [
+        "timelineStyle"
+      ],
+      "primaryStyleContract": "timelineStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetVisibleRows": 5,
+          "targetRowRhythm": "compact timeline rows below filter toolbar",
+          "targetPanelHeight": 326
+        },
+        "timelineStyle": {
+          "rowSlotOrder": [
+            "event-source",
+            "event-title",
+            "event-time",
+            "event-summary"
+          ],
+          "toolbarControls": [
+            "all-signal-filter",
+            "runtime",
+            "static",
+            "inspection"
+          ],
+          "maskedValuePolicy": "ignore event source/title/summary/time values"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "timeline-header",
+        "selector": "[data-component='evidence-timeline-header']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "근거 타임라인@collab/app-web 관련 근거전체 신호 Runtime Static Inspection",
+        "relativeRect": {
+          "x": 0.027,
+          "y": 0.034,
+          "width": 0.946,
+          "height": 0.123
+        }
+      },
+      {
+        "id": "toolbar",
+        "selector": "[data-component='evidence-toolbar']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "전체 신호 Runtime Static Inspection",
+        "relativeRect": {
+          "x": 0.424,
+          "y": 0.034,
+          "width": 0.549,
+          "height": 0.064
+        }
+      },
+      {
+        "id": "filter-button",
+        "selector": "[data-component='evidence-filter-button']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "전체 신호",
+        "relativeRect": {
+          "x": 0.424,
+          "y": 0.034,
+          "width": 0.115,
+          "height": 0.064
+        }
+      },
+      {
+        "id": "filter-toggles",
+        "selector": "[data-component='evidence-filter-toggle']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "Runtime",
+        "relativeRect": {
+          "x": 0.549,
+          "y": 0.034,
+          "width": 0.134,
+          "height": 0.064
+        }
+      },
+      {
+        "id": "evidence-list",
+        "selector": "[data-component='evidence-list']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSONT",
+        "relativeRect": {
+          "x": 0.027,
+          "y": 0.178,
+          "width": 0.946,
+          "height": 0.681
+        }
+      },
+      {
+        "id": "evidence-rows",
+        "selector": "[data-component='evidence-row']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSON",
+        "relativeRect": {
+          "x": 0.029,
+          "y": 0.181,
+          "width": 0.941,
+          "height": 0.135
+        }
+      },
+      {
+        "id": "row-markers",
+        "selector": "[data-component='evidence-row-marker']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.049,
+          "y": 0.236,
+          "width": 0.017,
+          "height": 0.021
+        }
+      },
+      {
+        "id": "row-main",
+        "selector": "[data-component='evidence-row-main']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.",
+        "relativeRect": {
+          "x": 0.307,
+          "y": 0.202,
+          "width": 0.541,
+          "height": 0.089
+        }
+      },
+      {
+        "id": "row-title-line",
+        "selector": "[data-component='evidence-row-title-line']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "열린 조율 요청오후 06:08",
+        "relativeRect": {
+          "x": 0.307,
+          "y": 0.202,
+          "width": 0.541,
+          "height": 0.046
+        }
+      }
+    ],
+    "visualDiff": {
+      "id": "evidence-timeline",
+      "measured": true,
+      "diffPercent": 79.2,
+      "similarityPercent": 20.8,
+      "normalizedSize": {
+        "width": 128,
+        "height": 110
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 35,
+            "g": 38,
+            "b": 49
+          },
+          "background": {
+            "r": 26,
+            "g": 30,
+            "b": 39
+          },
+          "nonBackgroundCoverage": 0.572,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 110
+          },
+          "nonBackgroundCentroid": {
+            "x": 62.9,
+            "y": 50.3
+          }
+        },
+        "target": {
+          "average": {
+            "r": 241,
+            "g": 242,
+            "b": 245
+          },
+          "background": {
+            "r": 242,
+            "g": 245,
+            "b": 247
+          },
+          "nonBackgroundCoverage": 0.031,
+          "nonBackgroundBounds": {
+            "x": 9,
+            "y": 2,
+            "width": 119,
+            "height": 101
+          },
+          "nonBackgroundCentroid": {
+            "x": 52.8,
+            "y": 39.3
+          }
+        },
+        "changedCoverage": 1,
+        "changedBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 110
+        },
+        "topDiffBands": [
+          {
+            "band": 10,
+            "yStartRatio": 0.833,
+            "yEndRatio": 0.917,
+            "diffPercent": 87.2
+          },
+          {
+            "band": 11,
+            "yStartRatio": 0.917,
+            "yEndRatio": 1,
+            "diffPercent": 87.08
+          },
+          {
+            "band": 1,
+            "yStartRatio": 0.083,
+            "yEndRatio": 0.167,
+            "diffPercent": 82.08
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 79.2,
+      "similarityPercent": 20.8,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 601,
+        "left": 607,
+        "right": 1017,
+        "bottom": 927,
+        "width": 410,
+        "height": 326
+      },
+      "requiredSlotsPass": true,
+      "slots": {
+        "event-source": {
+          "count": 5,
+          "visibleCount": 5,
+          "sampleText": "Coordination",
+          "samples": [
+            {
+              "rect": {
+                "top": 676,
+                "left": 645,
+                "right": 727,
+                "bottom": 686,
+                "width": 82,
+                "height": 10
+              },
+              "visible": true,
+              "text": "Coordination",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.9px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 720,
+                "left": 645,
+                "right": 727,
+                "bottom": 730,
+                "width": 82,
+                "height": 10
+              },
+              "visible": true,
+              "text": "Test Coverage",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.9px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 764,
+                "left": 645,
+                "right": 727,
+                "bottom": 774,
+                "width": 82,
+                "height": 10
+              },
+              "visible": true,
+              "text": "Test Coverage",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.9px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 809,
+                "left": 645,
+                "right": 727,
+                "bottom": 818,
+                "width": 82,
+                "height": 10
+              },
+              "visible": true,
+              "text": "Coordination",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.9px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 853,
+                "left": 645,
+                "right": 727,
+                "bottom": 863,
+                "width": 82,
+                "height": 10
+              },
+              "visible": true,
+              "text": "Runtime Trace",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.9px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "event-title": {
+          "count": 5,
+          "visibleCount": 5,
+          "sampleText": "열린 조율 요청",
+          "samples": [
+            {
+              "rect": {
+                "top": 668,
+                "left": 733,
+                "right": 905,
+                "bottom": 680,
+                "width": 172,
+                "height": 13
+              },
+              "visible": true,
+              "text": "열린 조율 요청",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 712,
+                "left": 733,
+                "right": 905,
+                "bottom": 725,
+                "width": 172,
+                "height": 13
+              },
+              "visible": true,
+              "text": "낮은 테스트 비율",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 756,
+                "left": 733,
+                "right": 905,
+                "bottom": 769,
+                "width": 172,
+                "height": 13
+              },
+              "visible": true,
+              "text": "낮은 테스트 비율",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 800,
+                "left": 733,
+                "right": 905,
+                "bottom": 813,
+                "width": 172,
+                "height": 13
+              },
+              "visible": true,
+              "text": "열린 조율 요청",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 845,
+                "left": 733,
+                "right": 905,
+                "bottom": 857,
+                "width": 172,
+                "height": 13
+              },
+              "visible": true,
+              "text": "런타임 관찰",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "event-summary": {
+          "count": 5,
+          "visibleCount": 5,
+          "sampleText": "Route model_response / chain selected 3 agents.",
+          "samples": [
+            {
+              "rect": {
+                "top": 684,
+                "left": 733,
+                "right": 955,
+                "bottom": 696,
+                "width": 222,
+                "height": 12
+              },
+              "visible": true,
+              "text": "Route model_response / chain selected 3 agents.",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "12px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 728,
+                "left": 733,
+                "right": 955,
+                "bottom": 740,
+                "width": 222,
+                "height": 12
+              },
+              "visible": true,
+              "text": "3 required context kinds are missing from the context evidence report.",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "12px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 772,
+                "left": 733,
+                "right": 955,
+                "bottom": 784,
+                "width": 222,
+                "height": 12
+              },
+              "visible": true,
+              "text": "Context sufficiency is incomplete for the reported route contract.",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "12px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 816,
+                "left": 733,
+                "right": 955,
+                "bottom": 828,
+                "width": 222,
+                "height": 12
+              },
+              "visible": true,
+              "text": "Routing confidence 86% from context evidence report.",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "12px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 860,
+                "left": 733,
+                "right": 955,
+                "bottom": 872,
+                "width": 222,
+                "height": 12
+              },
+              "visible": true,
+              "text": "orchestrator_run_started observed 1 times in context evidence report.",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "12px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "event-time": {
+          "count": 5,
+          "visibleCount": 5,
+          "sampleText": "오후 06:08",
+          "samples": [
+            {
+              "rect": {
+                "top": 667,
+                "left": 913,
+                "right": 955,
+                "bottom": 682,
+                "width": 42,
+                "height": 15
+              },
+              "visible": true,
+              "text": "오후 06:08",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "520",
+                "lineHeight": "14.85px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 711,
+                "left": 913,
+                "right": 955,
+                "bottom": 726,
+                "width": 42,
+                "height": 15
+              },
+              "visible": true,
+              "text": "오후 06:08",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "520",
+                "lineHeight": "14.85px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 755,
+                "left": 913,
+                "right": 955,
+                "bottom": 770,
+                "width": 42,
+                "height": 15
+              },
+              "visible": true,
+              "text": "오후 06:08",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "520",
+                "lineHeight": "14.85px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 799,
+                "left": 913,
+                "right": 955,
+                "bottom": 814,
+                "width": 42,
+                "height": 15
+              },
+              "visible": true,
+              "text": "오후 06:08",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "520",
+                "lineHeight": "14.85px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 844,
+                "left": 913,
+                "right": 955,
+                "bottom": 858,
+                "width": 42,
+                "height": 15
+              },
+              "visible": true,
+              "text": "오후 06:08",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "520",
+                "lineHeight": "14.85px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      },
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "rgb(22, 25, 34)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 9,
+        "visibleDetailSelectorCount": 9,
+        "missingRequiredDetails": [],
+        "details": {
+          "timeline-header": {
+            "selector": "[data-component='evidence-timeline-header']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 618,
+                  "right": 1006,
+                  "bottom": 652,
+                  "width": 388,
+                  "height": 40
+                },
+                "relativeRect": {
+                  "x": 0.027,
+                  "y": 0.034,
+                  "width": 0.946,
+                  "height": 0.123
+                },
+                "text": "근거 타임라인@collab/app-web 관련 근거전체 신호 Runtime Static Inspection",
+                "component": "evidence-timeline-header",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "toolbar": {
+            "selector": "[data-component='evidence-toolbar']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 781,
+                  "right": 1006,
+                  "bottom": 633,
+                  "width": 225,
+                  "height": 21
+                },
+                "relativeRect": {
+                  "x": 0.424,
+                  "y": 0.034,
+                  "width": 0.549,
+                  "height": 0.064
+                },
+                "text": "전체 신호 Runtime Static Inspection",
+                "component": "evidence-toolbar",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "filter-button": {
+            "selector": "[data-component='evidence-filter-button']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 781,
+                  "right": 828,
+                  "bottom": 633,
+                  "width": 47,
+                  "height": 21
+                },
+                "relativeRect": {
+                  "x": 0.424,
+                  "y": 0.034,
+                  "width": 0.115,
+                  "height": 0.064
+                },
+                "text": "전체 신호",
+                "component": "evidence-filter-button",
+                "style": {
+                  "fontSize": "9px",
+                  "fontWeight": "680",
+                  "lineHeight": "14.85px",
+                  "textTransform": "none",
+                  "color": "rgb(173, 182, 245)",
+                  "backgroundColor": "color(srgb 0.2703 0.293442 0.41611 / 0.409882)",
+                  "borderColor": "color(srgb 0.668089 0.70128 0.950213 / 0.330824)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "filter-toggles": {
+            "selector": "[data-component='evidence-filter-toggle']",
+            "expected": "present",
+            "count": 3,
+            "visibleCount": 3,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 832,
+                  "right": 888,
+                  "bottom": 633,
+                  "width": 55,
+                  "height": 21
+                },
+                "relativeRect": {
+                  "x": 0.549,
+                  "y": 0.034,
+                  "width": 0.134,
+                  "height": 0.064
+                },
+                "text": "Runtime",
+                "component": "evidence-filter-toggle",
+                "style": {
+                  "fontSize": "8.5px",
+                  "fontWeight": "520",
+                  "lineHeight": "14.025px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 892,
+                  "right": 938,
+                  "bottom": 633,
+                  "width": 46,
+                  "height": 21
+                },
+                "relativeRect": {
+                  "x": 0.695,
+                  "y": 0.034,
+                  "width": 0.112,
+                  "height": 0.064
+                },
+                "text": "Static",
+                "component": "evidence-filter-toggle",
+                "style": {
+                  "fontSize": "8.5px",
+                  "fontWeight": "520",
+                  "lineHeight": "14.025px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 942,
+                  "right": 1006,
+                  "bottom": 633,
+                  "width": 64,
+                  "height": 21
+                },
+                "relativeRect": {
+                  "x": 0.817,
+                  "y": 0.034,
+                  "width": 0.156,
+                  "height": 0.064
+                },
+                "text": "Inspection",
+                "component": "evidence-filter-toggle",
+                "style": {
+                  "fontSize": "8.5px",
+                  "fontWeight": "520",
+                  "lineHeight": "14.025px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "5px"
+                }
+              }
+            ]
+          },
+          "evidence-list": {
+            "selector": "[data-component='evidence-list']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 659,
+                  "left": 618,
+                  "right": 1006,
+                  "bottom": 881,
+                  "width": 388,
+                  "height": 222
+                },
+                "relativeRect": {
+                  "x": 0.027,
+                  "y": 0.178,
+                  "width": 0.946,
+                  "height": 0.681
+                },
+                "text": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSONT",
+                "component": "evidence-list",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "evidence-rows": {
+            "selector": "[data-component='evidence-row']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 660,
+                  "left": 619,
+                  "right": 1005,
+                  "bottom": 704,
+                  "width": 386,
+                  "height": 44
+                },
+                "relativeRect": {
+                  "x": 0.029,
+                  "y": 0.181,
+                  "width": 0.941,
+                  "height": 0.135
+                },
+                "text": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSON",
+                "component": "evidence-row",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(104, 169, 238)",
+                  "backgroundColor": "color(srgb 0.180336 0.263221 0.36734 / 0.395765)",
+                  "borderColor": "rgb(104, 169, 238) rgb(104, 169, 238) rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 704,
+                  "left": 619,
+                  "right": 1005,
+                  "bottom": 748,
+                  "width": 386,
+                  "height": 44
+                },
+                "relativeRect": {
+                  "x": 0.029,
+                  "y": 0.316,
+                  "width": 0.941,
+                  "height": 0.135
+                },
+                "text": "Test Coverage낮은 테스트 비율오후 06:083 required context kinds are missing from the cont",
+                "component": "evidence-row",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                  "borderColor": "rgb(235, 122, 130) rgb(235, 122, 130) rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 748,
+                  "left": 619,
+                  "right": 1005,
+                  "bottom": 792,
+                  "width": 386,
+                  "height": 44
+                },
+                "relativeRect": {
+                  "x": 0.029,
+                  "y": 0.451,
+                  "width": 0.941,
+                  "height": 0.135
+                },
+                "text": "Test Coverage낮은 테스트 비율오후 06:08Context sufficiency is incomplete for the reported",
+                "component": "evidence-row",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                  "borderColor": "rgb(235, 122, 130) rgb(235, 122, 130) rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 792,
+                  "left": 619,
+                  "right": 1005,
+                  "bottom": 836,
+                  "width": 386,
+                  "height": 44
+                },
+                "relativeRect": {
+                  "x": 0.029,
+                  "y": 0.586,
+                  "width": 0.941,
+                  "height": 0.135
+                },
+                "text": "Coordination열린 조율 요청오후 06:08Routing confidence 86% from context evidence report.",
+                "component": "evidence-row",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(104, 169, 238)",
+                  "backgroundColor": "color(srgb 0.180336 0.263221 0.36734 / 0.395765)",
+                  "borderColor": "rgb(104, 169, 238) rgb(104, 169, 238) rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 836,
+                  "left": 619,
+                  "right": 1005,
+                  "bottom": 880,
+                  "width": 386,
+                  "height": 44
+                },
+                "relativeRect": {
+                  "x": 0.029,
+                  "y": 0.721,
+                  "width": 0.941,
+                  "height": 0.135
+                },
+                "text": "Runtime Trace런타임 관찰오후 06:08orchestrator_run_started observed 1 times in context ",
+                "component": "evidence-row",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "row-markers": {
+            "selector": "[data-component='evidence-row-marker']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 678,
+                  "left": 627,
+                  "right": 634,
+                  "bottom": 685,
+                  "width": 7,
+                  "height": 7
+                },
+                "relativeRect": {
+                  "x": 0.049,
+                  "y": 0.236,
+                  "width": 0.017,
+                  "height": 0.021
+                },
+                "text": "",
+                "component": "evidence-row-marker",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(104, 169, 238)",
+                  "backgroundColor": "rgb(104, 169, 238)",
+                  "borderColor": "rgb(104, 169, 238)",
+                  "borderRadius": "999px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 722,
+                  "left": 627,
+                  "right": 634,
+                  "bottom": 729,
+                  "width": 7,
+                  "height": 7
+                },
+                "relativeRect": {
+                  "x": 0.049,
+                  "y": 0.371,
+                  "width": 0.017,
+                  "height": 0.021
+                },
+                "text": "",
+                "component": "evidence-row-marker",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgb(235, 122, 130)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "999px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 766,
+                  "left": 627,
+                  "right": 634,
+                  "bottom": 773,
+                  "width": 7,
+                  "height": 7
+                },
+                "relativeRect": {
+                  "x": 0.049,
+                  "y": 0.506,
+                  "width": 0.017,
+                  "height": 0.021
+                },
+                "text": "",
+                "component": "evidence-row-marker",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgb(235, 122, 130)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "999px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 810,
+                  "left": 627,
+                  "right": 634,
+                  "bottom": 817,
+                  "width": 7,
+                  "height": 7
+                },
+                "relativeRect": {
+                  "x": 0.049,
+                  "y": 0.641,
+                  "width": 0.017,
+                  "height": 0.021
+                },
+                "text": "",
+                "component": "evidence-row-marker",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(104, 169, 238)",
+                  "backgroundColor": "rgb(104, 169, 238)",
+                  "borderColor": "rgb(104, 169, 238)",
+                  "borderRadius": "999px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 855,
+                  "left": 627,
+                  "right": 634,
+                  "bottom": 862,
+                  "width": 7,
+                  "height": 7
+                },
+                "relativeRect": {
+                  "x": 0.049,
+                  "y": 0.779,
+                  "width": 0.017,
+                  "height": 0.021
+                },
+                "text": "",
+                "component": "evidence-row-marker",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgb(217, 219, 223)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "999px"
+                }
+              }
+            ]
+          },
+          "row-main": {
+            "selector": "[data-component='evidence-row-main']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 667,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 696,
+                  "width": 222,
+                  "height": 29
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.202,
+                  "width": 0.541,
+                  "height": 0.089
+                },
+                "text": "열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.",
+                "component": "evidence-row-main",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(104, 169, 238)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(104, 169, 238)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 711,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 740,
+                  "width": 222,
+                  "height": 29
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.337,
+                  "width": 0.541,
+                  "height": 0.089
+                },
+                "text": "낮은 테스트 비율오후 06:083 required context kinds are missing from the context evidence ",
+                "component": "evidence-row-main",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 755,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 784,
+                  "width": 222,
+                  "height": 29
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.472,
+                  "width": 0.541,
+                  "height": 0.089
+                },
+                "text": "낮은 테스트 비율오후 06:08Context sufficiency is incomplete for the reported route contra",
+                "component": "evidence-row-main",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 799,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 828,
+                  "width": 222,
+                  "height": 29
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.607,
+                  "width": 0.541,
+                  "height": 0.089
+                },
+                "text": "열린 조율 요청오후 06:08Routing confidence 86% from context evidence report.",
+                "component": "evidence-row-main",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(104, 169, 238)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(104, 169, 238)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 844,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 872,
+                  "width": 222,
+                  "height": 29
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.745,
+                  "width": 0.541,
+                  "height": 0.089
+                },
+                "text": "런타임 관찰오후 06:08orchestrator_run_started observed 1 times in context evidence repo",
+                "component": "evidence-row-main",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "row-title-line": {
+            "selector": "[data-component='evidence-row-title-line']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 667,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 682,
+                  "width": 222,
+                  "height": 15
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.202,
+                  "width": 0.541,
+                  "height": 0.046
+                },
+                "text": "열린 조율 요청오후 06:08",
+                "component": "evidence-row-title-line",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(104, 169, 238)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(104, 169, 238)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 711,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 726,
+                  "width": 222,
+                  "height": 15
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.337,
+                  "width": 0.541,
+                  "height": 0.046
+                },
+                "text": "낮은 테스트 비율오후 06:08",
+                "component": "evidence-row-title-line",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 755,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 770,
+                  "width": 222,
+                  "height": 15
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.472,
+                  "width": 0.541,
+                  "height": 0.046
+                },
+                "text": "낮은 테스트 비율오후 06:08",
+                "component": "evidence-row-title-line",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 799,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 814,
+                  "width": 222,
+                  "height": 15
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.607,
+                  "width": 0.541,
+                  "height": 0.046
+                },
+                "text": "열린 조율 요청오후 06:08",
+                "component": "evidence-row-title-line",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(104, 169, 238)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(104, 169, 238)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 844,
+                  "left": 733,
+                  "right": 955,
+                  "bottom": 858,
+                  "width": 222,
+                  "height": 15
+                },
+                "relativeRect": {
+                  "x": 0.307,
+                  "y": 0.745,
+                  "width": 0.541,
+                  "height": 0.046
+                },
+                "text": "런타임 관찰오후 06:08",
+                "component": "evidence-row-title-line",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 1.258,
+        "targetAspect": 1.163,
+        "aspectDelta": 0.095,
+        "currentViewportShare": {
+          "width": 0.267,
+          "height": 0.318
+        },
+        "targetViewportShare": {
+          "width": 0.247,
+          "height": 0.318
+        },
+        "viewportShareDelta": {
+          "width": 0.02,
+          "height": 0,
+          "max": 0.02
+        },
+        "scoringDelta": 0.02,
+        "targetCrop": {
+          "x": 588,
+          "y": 597,
+          "width": 379,
+          "height": 326
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "targetVisibleRows": 5,
+          "targetRowRhythm": "compact timeline rows below filter toolbar",
+          "targetPanelHeight": 326
+        },
+        "timelineStyle": {
+          "rowSlotOrder": [
+            "event-source",
+            "event-title",
+            "event-time",
+            "event-summary"
+          ],
+          "toolbarControls": [
+            "all-signal-filter",
+            "runtime",
+            "static",
+            "inspection"
+          ],
+          "maskedValuePolicy": "ignore event source/title/summary/time values"
+        }
+      }
+    },
+    "preflight": {
+      "id": "evidence-timeline",
+      "label": "Evidence Timeline",
+      "group": "investigation",
+      "score": 21,
+      "diffPercent": 79.2,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 588,
+          "y": 597,
+          "width": 379,
+          "height": 326
+        },
+        "currentRect": {
+          "top": 601,
+          "left": 607,
+          "right": 1017,
+          "bottom": 927,
+          "width": 410,
+          "height": 326
+        },
+        "widthDeltaPercent": 8.2,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 58400,
+        "cropArea": 123554,
+        "ratio": 0.4727,
+        "percent": 47.3
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 4,
+        "targetMaskCount": 10,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "event-source",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "event-title",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "event-summary",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "event-time",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 4,
+          "dynamicSlotCount": 4,
+          "visibleRequiredSlotCount": 4
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 96.7,
+          "minChildHeight": 28,
+          "maxChildHeight": 222,
+          "interactiveCount": 10
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 408,
+          "clientHeight": 324,
+          "scrollWidth": 408,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 10,
+          "activeCount": 1,
+          "activeText": [
+            "전체 신호"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 4,
+          "maskCoveragePercent": 47.3,
+          "targetMaskCount": 10
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 35,
+              "g": 38,
+              "b": 49
+            },
+            "background": {
+              "r": 26,
+              "g": 30,
+              "b": 39
+            },
+            "nonBackgroundCoverage": 0.572,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 110
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.9,
+              "y": 50.3
+            }
+          },
+          "target": {
+            "average": {
+              "r": 241,
+              "g": 242,
+              "b": 245
+            },
+            "background": {
+              "r": 242,
+              "g": 245,
+              "b": 247
+            },
+            "nonBackgroundCoverage": 0.031,
+            "nonBackgroundBounds": {
+              "x": 9,
+              "y": 2,
+              "width": 119,
+              "height": 101
+            },
+            "nonBackgroundCentroid": {
+              "x": 52.8,
+              "y": 39.3
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 110
+          },
+          "topDiffBands": [
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 87.2
+            },
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 87.08
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 82.08
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 79.2,
+        "currentDiffPercent": 79.2,
+        "diffDelta": 0,
+        "previousScore": 21,
+        "currentScore": 21,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 21,
+      "measured": true,
+      "diffPercent": 79.2,
+      "similarityPercent": 20.8,
+      "targetValueMaskCount": 10
+    },
+    "layoutRatioContract": {
+      "score": 90,
+      "measured": true,
+      "delta": 0.02,
+      "aspectDelta": 0.095,
+      "viewportShareDelta": {
+        "width": 0.02,
+        "height": 0,
+        "max": 0.02
+      },
+      "currentViewportShare": {
+        "width": 0.267,
+        "height": 0.318
+      },
+      "targetViewportShare": {
+        "width": 0.247,
+        "height": 0.318
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 100,
+      "detailSelectorCount": 9,
+      "visibleDetailSelectorCount": 9,
+      "missingRequiredDetails": []
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "timelineStyle"
+      ],
+      "styleContractTypes": [
+        "timelineStyle"
+      ],
+      "primaryStyleContract": "timelineStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetVisibleRows": 5,
+          "targetRowRhythm": "compact timeline rows below filter toolbar",
+          "targetPanelHeight": 326
+        },
+        "timelineStyle": {
+          "rowSlotOrder": [
+            "event-source",
+            "event-title",
+            "event-time",
+            "event-summary"
+          ],
+          "toolbarControls": [
+            "all-signal-filter",
+            "runtime",
+            "static",
+            "inspection"
+          ],
+          "maskedValuePolicy": "ignore event source/title/summary/time values"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": false,
+      "details": {
+        "timeline-header": {
+          "selector": "[data-component='evidence-timeline-header']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 618,
+                "right": 1006,
+                "bottom": 652,
+                "width": 388,
+                "height": 40
+              },
+              "relativeRect": {
+                "x": 0.027,
+                "y": 0.034,
+                "width": 0.946,
+                "height": 0.123
+              },
+              "text": "근거 타임라인@collab/app-web 관련 근거전체 신호 Runtime Static Inspection",
+              "component": "evidence-timeline-header",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "toolbar": {
+          "selector": "[data-component='evidence-toolbar']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 781,
+                "right": 1006,
+                "bottom": 633,
+                "width": 225,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.424,
+                "y": 0.034,
+                "width": 0.549,
+                "height": 0.064
+              },
+              "text": "전체 신호 Runtime Static Inspection",
+              "component": "evidence-toolbar",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "filter-button": {
+          "selector": "[data-component='evidence-filter-button']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 781,
+                "right": 828,
+                "bottom": 633,
+                "width": 47,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.424,
+                "y": 0.034,
+                "width": 0.115,
+                "height": 0.064
+              },
+              "text": "전체 신호",
+              "component": "evidence-filter-button",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "14.85px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "color(srgb 0.2703 0.293442 0.41611 / 0.409882)",
+                "borderColor": "color(srgb 0.668089 0.70128 0.950213 / 0.330824)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "filter-toggles": {
+          "selector": "[data-component='evidence-filter-toggle']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 832,
+                "right": 888,
+                "bottom": 633,
+                "width": 55,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.549,
+                "y": 0.034,
+                "width": 0.134,
+                "height": 0.064
+              },
+              "text": "Runtime",
+              "component": "evidence-filter-toggle",
+              "style": {
+                "fontSize": "8.5px",
+                "fontWeight": "520",
+                "lineHeight": "14.025px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 612,
+                "left": 892,
+                "right": 938,
+                "bottom": 633,
+                "width": 46,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.695,
+                "y": 0.034,
+                "width": 0.112,
+                "height": 0.064
+              },
+              "text": "Static",
+              "component": "evidence-filter-toggle",
+              "style": {
+                "fontSize": "8.5px",
+                "fontWeight": "520",
+                "lineHeight": "14.025px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 612,
+                "left": 942,
+                "right": 1006,
+                "bottom": 633,
+                "width": 64,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.817,
+                "y": 0.034,
+                "width": 0.156,
+                "height": 0.064
+              },
+              "text": "Inspection",
+              "component": "evidence-filter-toggle",
+              "style": {
+                "fontSize": "8.5px",
+                "fontWeight": "520",
+                "lineHeight": "14.025px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "evidence-list": {
+          "selector": "[data-component='evidence-list']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 659,
+                "left": 618,
+                "right": 1006,
+                "bottom": 881,
+                "width": 388,
+                "height": 222
+              },
+              "relativeRect": {
+                "x": 0.027,
+                "y": 0.178,
+                "width": 0.946,
+                "height": 0.681
+              },
+              "text": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSONT",
+              "component": "evidence-list",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "evidence-rows": {
+          "selector": "[data-component='evidence-row']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 660,
+                "left": 619,
+                "right": 1005,
+                "bottom": 704,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.181,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSON",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "color(srgb 0.180336 0.263221 0.36734 / 0.395765)",
+                "borderColor": "rgb(104, 169, 238) rgb(104, 169, 238) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 704,
+                "left": 619,
+                "right": 1005,
+                "bottom": 748,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.316,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Test Coverage낮은 테스트 비율오후 06:083 required context kinds are missing from the cont",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "rgb(235, 122, 130) rgb(235, 122, 130) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 748,
+                "left": 619,
+                "right": 1005,
+                "bottom": 792,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.451,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Test Coverage낮은 테스트 비율오후 06:08Context sufficiency is incomplete for the reported",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "rgb(235, 122, 130) rgb(235, 122, 130) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 792,
+                "left": 619,
+                "right": 1005,
+                "bottom": 836,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.586,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Coordination열린 조율 요청오후 06:08Routing confidence 86% from context evidence report.",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "color(srgb 0.180336 0.263221 0.36734 / 0.395765)",
+                "borderColor": "rgb(104, 169, 238) rgb(104, 169, 238) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 836,
+                "left": 619,
+                "right": 1005,
+                "bottom": 880,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.721,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Runtime Trace런타임 관찰오후 06:08orchestrator_run_started observed 1 times in context ",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "row-markers": {
+          "selector": "[data-component='evidence-row-marker']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 678,
+                "left": 627,
+                "right": 634,
+                "bottom": 685,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.236,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgb(104, 169, 238)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "999px"
+              }
+            },
+            {
+              "rect": {
+                "top": 722,
+                "left": 627,
+                "right": 634,
+                "bottom": 729,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.371,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgb(235, 122, 130)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "999px"
+              }
+            },
+            {
+              "rect": {
+                "top": 766,
+                "left": 627,
+                "right": 634,
+                "bottom": 773,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.506,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgb(235, 122, 130)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "999px"
+              }
+            },
+            {
+              "rect": {
+                "top": 810,
+                "left": 627,
+                "right": 634,
+                "bottom": 817,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.641,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgb(104, 169, 238)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "999px"
+              }
+            },
+            {
+              "rect": {
+                "top": 855,
+                "left": 627,
+                "right": 634,
+                "bottom": 862,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.779,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(217, 219, 223)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "999px"
+              }
+            }
+          ]
+        },
+        "row-main": {
+          "selector": "[data-component='evidence-row-main']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 667,
+                "left": 733,
+                "right": 955,
+                "bottom": 696,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.202,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 711,
+                "left": 733,
+                "right": 955,
+                "bottom": 740,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.337,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "낮은 테스트 비율오후 06:083 required context kinds are missing from the context evidence ",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 755,
+                "left": 733,
+                "right": 955,
+                "bottom": 784,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.472,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "낮은 테스트 비율오후 06:08Context sufficiency is incomplete for the reported route contra",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 799,
+                "left": 733,
+                "right": 955,
+                "bottom": 828,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.607,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "열린 조율 요청오후 06:08Routing confidence 86% from context evidence report.",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 844,
+                "left": 733,
+                "right": 955,
+                "bottom": 872,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.745,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "런타임 관찰오후 06:08orchestrator_run_started observed 1 times in context evidence repo",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "row-title-line": {
+          "selector": "[data-component='evidence-row-title-line']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 667,
+                "left": 733,
+                "right": 955,
+                "bottom": 682,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.202,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "열린 조율 요청오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 711,
+                "left": 733,
+                "right": 955,
+                "bottom": 726,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.337,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "낮은 테스트 비율오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 755,
+                "left": 733,
+                "right": 955,
+                "bottom": 770,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.472,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "낮은 테스트 비율오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 799,
+                "left": 733,
+                "right": 955,
+                "bottom": 814,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.607,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "열린 조율 요청오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 844,
+                "left": 733,
+                "right": 955,
+                "bottom": 858,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.745,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "런타임 관찰오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": false,
+      "details": {
+        "timeline-header": {
+          "selector": "[data-component='evidence-timeline-header']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 618,
+                "right": 1006,
+                "bottom": 652,
+                "width": 388,
+                "height": 40
+              },
+              "relativeRect": {
+                "x": 0.027,
+                "y": 0.034,
+                "width": 0.946,
+                "height": 0.123
+              },
+              "text": "근거 타임라인@collab/app-web 관련 근거전체 신호 Runtime Static Inspection",
+              "component": "evidence-timeline-header",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "toolbar": {
+          "selector": "[data-component='evidence-toolbar']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 781,
+                "right": 1006,
+                "bottom": 633,
+                "width": 225,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.424,
+                "y": 0.034,
+                "width": 0.549,
+                "height": 0.064
+              },
+              "text": "전체 신호 Runtime Static Inspection",
+              "component": "evidence-toolbar",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "filter-button": {
+          "selector": "[data-component='evidence-filter-button']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 781,
+                "right": 828,
+                "bottom": 633,
+                "width": 47,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.424,
+                "y": 0.034,
+                "width": 0.115,
+                "height": 0.064
+              },
+              "text": "전체 신호",
+              "component": "evidence-filter-button",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "14.85px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "color(srgb 0.2703 0.293442 0.41611 / 0.409882)",
+                "borderColor": "color(srgb 0.668089 0.70128 0.950213 / 0.330824)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "filter-toggles": {
+          "selector": "[data-component='evidence-filter-toggle']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 832,
+                "right": 888,
+                "bottom": 633,
+                "width": 55,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.549,
+                "y": 0.034,
+                "width": 0.134,
+                "height": 0.064
+              },
+              "text": "Runtime",
+              "component": "evidence-filter-toggle",
+              "style": {
+                "fontSize": "8.5px",
+                "fontWeight": "520",
+                "lineHeight": "14.025px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 612,
+                "left": 892,
+                "right": 938,
+                "bottom": 633,
+                "width": 46,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.695,
+                "y": 0.034,
+                "width": 0.112,
+                "height": 0.064
+              },
+              "text": "Static",
+              "component": "evidence-filter-toggle",
+              "style": {
+                "fontSize": "8.5px",
+                "fontWeight": "520",
+                "lineHeight": "14.025px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 612,
+                "left": 942,
+                "right": 1006,
+                "bottom": 633,
+                "width": 64,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.817,
+                "y": 0.034,
+                "width": 0.156,
+                "height": 0.064
+              },
+              "text": "Inspection",
+              "component": "evidence-filter-toggle",
+              "style": {
+                "fontSize": "8.5px",
+                "fontWeight": "520",
+                "lineHeight": "14.025px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "evidence-list": {
+          "selector": "[data-component='evidence-list']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 659,
+                "left": 618,
+                "right": 1006,
+                "bottom": 881,
+                "width": 388,
+                "height": 222
+              },
+              "relativeRect": {
+                "x": 0.027,
+                "y": 0.178,
+                "width": 0.946,
+                "height": 0.681
+              },
+              "text": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSONT",
+              "component": "evidence-list",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "evidence-rows": {
+          "selector": "[data-component='evidence-row']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 660,
+                "left": 619,
+                "right": 1005,
+                "bottom": 704,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.181,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Coordination열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.JSON",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "color(srgb 0.180336 0.263221 0.36734 / 0.395765)",
+                "borderColor": "rgb(104, 169, 238) rgb(104, 169, 238) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 704,
+                "left": 619,
+                "right": 1005,
+                "bottom": 748,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.316,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Test Coverage낮은 테스트 비율오후 06:083 required context kinds are missing from the cont",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "rgb(235, 122, 130) rgb(235, 122, 130) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 748,
+                "left": 619,
+                "right": 1005,
+                "bottom": 792,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.451,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Test Coverage낮은 테스트 비율오후 06:08Context sufficiency is incomplete for the reported",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "color(srgb 0.330605 0.209307 0.243454 / 0.395765)",
+                "borderColor": "rgb(235, 122, 130) rgb(235, 122, 130) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 792,
+                "left": 619,
+                "right": 1005,
+                "bottom": 836,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.586,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Coordination열린 조율 요청오후 06:08Routing confidence 86% from context evidence report.",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "color(srgb 0.180336 0.263221 0.36734 / 0.395765)",
+                "borderColor": "rgb(104, 169, 238) rgb(104, 169, 238) rgba(255, 255, 255, 0.07)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 836,
+                "left": 619,
+                "right": 1005,
+                "bottom": 880,
+                "width": 386,
+                "height": 44
+              },
+              "relativeRect": {
+                "x": 0.029,
+                "y": 0.721,
+                "width": 0.941,
+                "height": 0.135
+              },
+              "text": "Runtime Trace런타임 관찰오후 06:08orchestrator_run_started observed 1 times in context ",
+              "component": "evidence-row",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "row-markers": {
+          "selector": "[data-component='evidence-row-marker']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 678,
+                "left": 627,
+                "right": 634,
+                "bottom": 685,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.236,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgb(104, 169, 238)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "999px"
+              }
+            },
+            {
+              "rect": {
+                "top": 722,
+                "left": 627,
+                "right": 634,
+                "bottom": 729,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.371,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgb(235, 122, 130)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "999px"
+              }
+            },
+            {
+              "rect": {
+                "top": 766,
+                "left": 627,
+                "right": 634,
+                "bottom": 773,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.506,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgb(235, 122, 130)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "999px"
+              }
+            },
+            {
+              "rect": {
+                "top": 810,
+                "left": 627,
+                "right": 634,
+                "bottom": 817,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.641,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgb(104, 169, 238)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "999px"
+              }
+            },
+            {
+              "rect": {
+                "top": 855,
+                "left": 627,
+                "right": 634,
+                "bottom": 862,
+                "width": 7,
+                "height": 7
+              },
+              "relativeRect": {
+                "x": 0.049,
+                "y": 0.779,
+                "width": 0.017,
+                "height": 0.021
+              },
+              "text": "",
+              "component": "evidence-row-marker",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgb(217, 219, 223)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "999px"
+              }
+            }
+          ]
+        },
+        "row-main": {
+          "selector": "[data-component='evidence-row-main']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 667,
+                "left": 733,
+                "right": 955,
+                "bottom": 696,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.202,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "열린 조율 요청오후 06:08Route model_response / chain selected 3 agents.",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 711,
+                "left": 733,
+                "right": 955,
+                "bottom": 740,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.337,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "낮은 테스트 비율오후 06:083 required context kinds are missing from the context evidence ",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 755,
+                "left": 733,
+                "right": 955,
+                "bottom": 784,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.472,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "낮은 테스트 비율오후 06:08Context sufficiency is incomplete for the reported route contra",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 799,
+                "left": 733,
+                "right": 955,
+                "bottom": 828,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.607,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "열린 조율 요청오후 06:08Routing confidence 86% from context evidence report.",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 844,
+                "left": 733,
+                "right": 955,
+                "bottom": 872,
+                "width": 222,
+                "height": 29
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.745,
+                "width": 0.541,
+                "height": 0.089
+              },
+              "text": "런타임 관찰오후 06:08orchestrator_run_started observed 1 times in context evidence repo",
+              "component": "evidence-row-main",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "row-title-line": {
+          "selector": "[data-component='evidence-row-title-line']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 667,
+                "left": 733,
+                "right": 955,
+                "bottom": 682,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.202,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "열린 조율 요청오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 711,
+                "left": 733,
+                "right": 955,
+                "bottom": 726,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.337,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "낮은 테스트 비율오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 755,
+                "left": 733,
+                "right": 955,
+                "bottom": 770,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.472,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "낮은 테스트 비율오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 799,
+                "left": 733,
+                "right": 955,
+                "bottom": 814,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.607,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "열린 조율 요청오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(104, 169, 238)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(104, 169, 238)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 844,
+                "left": 733,
+                "right": 955,
+                "bottom": 858,
+                "width": 222,
+                "height": 15
+              },
+              "relativeRect": {
+                "x": 0.307,
+                "y": 0.745,
+                "width": 0.541,
+                "height": 0.046
+              },
+              "text": "런타임 관찰오후 06:08",
+              "component": "evidence-row-title-line",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

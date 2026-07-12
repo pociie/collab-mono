@@ -1,0 +1,290 @@
+{
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "nodeIds": [
+    "module-priority-table",
+    "runtime-risk-overview",
+    "selected-module-detail",
+    "evidence-timeline",
+    "runtime-static-correlation",
+    "system-status-strip"
+  ],
+  "capabilityMatrix": [
+    {
+      "section": "position-size",
+      "previewAdapters": [
+        "css-variable",
+        "inline-style",
+        "attribute"
+      ],
+      "sourceMapping": "partial",
+      "implementedThisRun": [
+        "paired W/H size preview",
+        "paired X/Y offset preview",
+        "bounded rotation preview",
+        "camelCase inline style normalization for maxHeight preview application",
+        "proportional W/H update when Lock ratio is enabled",
+        "default-visible lock ratio control",
+        "module priority layer order preview with blocked structural source guardrail",
+        "module priority position offset and rotation variables classified as responsive-layout-review source candidates",
+        "runtime overview height source candidate",
+        "selected detail panel height source candidate",
+        "evidence timeline panel height source candidate",
+        "correlation panel and chart height source candidates",
+        "status strip height and item width source candidates"
+      ],
+      "gaps": [
+        "coordinator-approved position transform source mapping",
+        "coordinator-approved layer ordering source mapping"
+      ]
+    },
+    {
+      "section": "auto-layout",
+      "previewAdapters": [
+        "css-variable",
+        "attribute",
+        "compound"
+      ],
+      "sourceMapping": "partial",
+      "implementedThisRun": [
+        "runtime overview gap control",
+        "runtime overview quad padding control",
+        "selected detail tab and content rhythm controls",
+        "evidence timeline row height, padding, and source column controls",
+        "correlation panel gap and insight padding controls",
+        "status strip item padding and alert chip gap controls"
+      ],
+      "gaps": [
+        "hug/fill semantics",
+        "wrap/grid flow mapping"
+      ]
+    },
+    {
+      "section": "typography",
+      "previewAdapters": [
+        "css-variable"
+      ],
+      "sourceMapping": "partial",
+      "implementedThisRun": [
+        "runtime metric value size control for selected text targets",
+        "selected detail title and fact value typography controls",
+        "evidence timeline summary typography control",
+        "correlation tooltip typography control",
+        "status strip value typography control",
+        "module priority letter spacing control",
+        "module priority decoration control",
+        "module priority truncation and wrap control",
+        "rapid settings change accumulation through panel state ref",
+        "module priority font family control",
+        "module priority vertical alignment control",
+        "module priority paragraph spacing control"
+      ],
+      "gaps": []
+    },
+    {
+      "section": "fill",
+      "previewAdapters": [
+        "css-variable",
+        "attribute"
+      ],
+      "sourceMapping": "partial",
+      "implementedThisRun": [
+        "two-stop selected-row gradient editor",
+        "multi-stop gradient editor",
+        "runtime overview surface color",
+        "selected detail panel surface",
+        "evidence row surface",
+        "correlation panel surface",
+        "status strip surface"
+      ],
+      "gaps": [
+        "image fill",
+        "gradient source token persistence"
+      ]
+    },
+    {
+      "section": "stroke",
+      "previewAdapters": [
+        "css-variable",
+        "attribute"
+      ],
+      "sourceMapping": "partial",
+      "implementedThisRun": [
+        "stroke weight source candidate",
+        "stroke style",
+        "stroke side preview",
+        "dash/gap fallback",
+        "runtime overview stroke color",
+        "selected detail panel stroke color",
+        "evidence list stroke color",
+        "correlation grid opacity control",
+        "status strip divider stroke color"
+      ],
+      "gaps": [
+        "exact dash/gap rendering",
+        "position fallback",
+        "full side-specific source mapping"
+      ]
+    },
+    {
+      "section": "radius",
+      "previewAdapters": [
+        "inline-style",
+        "css-variable"
+      ],
+      "sourceMapping": "partial",
+      "implementedThisRun": [
+        "runtime overview corner radius source candidate",
+        "selected detail panel radius source candidate",
+        "evidence list radius source candidate",
+        "correlation panel radius source candidate",
+        "status strip radius source candidate",
+        "quad radius serialization for panel radius controls"
+      ],
+      "gaps": [
+        "corner smoothing"
+      ]
+    },
+    {
+      "section": "effects",
+      "previewAdapters": [
+        "inline-style",
+        "css-variable"
+      ],
+      "sourceMapping": "partial",
+      "implementedThisRun": [
+        "runtime overview shadow",
+        "runtime overview opacity",
+        "runtime overview blend mode",
+        "runtime overview background blur",
+        "selected detail panel shadow",
+        "evidence timeline panel shadow",
+        "evidence marker size",
+        "correlation point scale and panel shadow",
+        "status strip progress height and strip shadow"
+      ],
+      "gaps": [
+        "inner shadow",
+        "layer blur"
+      ]
+    },
+    {
+      "section": "variables-styles",
+      "previewAdapters": [
+        "css-variable"
+      ],
+      "sourceMapping": "partial",
+      "implementedThisRun": [
+        "surface color token registry",
+        "typography size token registry",
+        "effect shadow token registry",
+        "layout spacing token registry",
+        "visible token picker",
+        "resolved token preview",
+        "token source binding metadata",
+        "tokenPath candidate preservation",
+        "approval-gated token reference source candidates",
+        "selected detail surface and spacing token pickers",
+        "evidence timeline typography and effect token pickers",
+        "correlation surface and typography token pickers",
+        "status strip surface and spacing token pickers"
+      ],
+      "gaps": [
+        "source-file token apply execution",
+        "coordinator-confirmed token source apply execution"
+      ]
+    },
+    {
+      "section": "component-properties",
+      "previewAdapters": [
+        "attribute",
+        "css-variable"
+      ],
+      "sourceMapping": "blocked-component-prop-candidate",
+      "implementedThisRun": [
+        "density variant preview",
+        "tone variant preview",
+        "rank visibility boolean preview",
+        "selected-row emphasis boolean preview",
+        "component-prop sourceAdapter candidates",
+        "component-property-source-mapping-required guardrail"
+      ],
+      "gaps": [
+        "instance swap",
+        "coordinator-approved variant source mapping",
+        "component prop source apply execution"
+      ]
+    },
+    {
+      "section": "interaction-state",
+      "previewAdapters": [
+        "attribute"
+      ],
+      "sourceMapping": "blocked-interaction-state-candidate",
+      "implementedThisRun": [
+        "module priority state preview attribute",
+        "dedicated state preview stack",
+        "interaction-state-source-mapping-required guardrail"
+      ],
+      "gaps": [
+        "coordinator-approved component state source mapping",
+        "prototype transition mapping"
+      ]
+    }
+  ],
+  "sourceGuardrails": {
+    "candidateFields": [
+      "guardrailLevel",
+      "guardrailChecks",
+      "sourceRisk"
+    ],
+    "levels": [
+      "safe-css-variable",
+      "token-reference",
+      "responsive-layout-review",
+      "structural-review",
+      "blocked"
+    ],
+    "validatorCoverage": [
+      "approval-required candidates must include source-approval-required",
+      "blocked candidates must declare high source risk",
+      "token-reference candidates and plan operations must preserve tokenPath",
+      "structural-review candidates and plan operations must remain blocked until coordinator mapping approval",
+      "sourceApplyAllowed remains false at candidate, plan, and work-packet levels",
+      "work packet validation gates inherit candidate guardrail checks",
+      "work packets, merge proposals, and merge apply reports retain token-reference sourceAdapter when tokenPath operations exist",
+      "source-candidate token merge smoke verifies tokenPath reaches source-apply-work-packets without application source writes",
+      "source apply work apply/revert dry-run reports preserve tokenPath for token-reference operations",
+      "source apply work execution smoke verifies explicitly approved bounded multi-packet CSS variable apply/revert restores application source and preserves tokenPath provenance",
+      "post-apply validation bridge smoke verifies source execution evidence can be paired with executed visual audit and source-applied score comparison evidence",
+      "module priority position offset and rotation variables are responsive-layout-review candidates instead of low-risk safe CSS-variable source candidates",
+      "structural proposal review smoke verifies structural-review candidates export as review-only artifacts with no source operations",
+      "run artifact schema validation passes with current queue and source apply report assertions"
+    ]
+  },
+  "selectionAnatomy": {
+    "graphNodeIds": [
+      "module-priority-table",
+      "runtime-risk-overview",
+      "selected-module-detail",
+      "evidence-timeline",
+      "runtime-static-correlation",
+      "system-status-strip"
+    ],
+    "targetKinds": [
+      "component",
+      "container",
+      "row",
+      "cell",
+      "text",
+      "icon",
+      "chart",
+      "state"
+    ],
+    "smokeCoverage": [
+      "evidence timeline filter toggle resolves as Cell",
+      "runtime/static correlation insight grid resolves as Container",
+      "system status value resolves as Text"
+    ]
+  },
+  "sourceApplyBoundary": "Preview operations may produce source candidates and work packet metadata, but source writes remain approval-gated and cannot execute from the editor preview."
+}

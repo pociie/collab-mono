@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/responsibility-extension-report.schema.json",
+  "title": "Responsibility Extension Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "responsibilityReferencePath",
+    "sourceArtifacts",
+    "recordCount",
+    "gapTypeCounts",
+    "ownerCounts",
+    "records",
+    "assertions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "responsibility-extension-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "responsibilityReferencePath": { "type": "string" },
+    "sourceArtifacts": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "recordCount": { "type": "number" },
+    "gapTypeCounts": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "ownerCounts": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "requestId",
+          "requestText",
+          "targetNodeIds",
+          "gapType",
+          "firstMissingLifecycleStep",
+          "responsibleLayer",
+          "changedContracts",
+          "changedTooling",
+          "changedValidation",
+          "writeScope",
+          "previewSupport",
+          "sourceApplySupport",
+          "validationResult",
+          "followUp",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "requestId": { "type": "string" },
+          "requestText": { "type": "string" },
+          "targetNodeIds": { "type": "array", "items": { "type": "string" } },
+          "gapType": { "type": "string" },
+          "firstMissingLifecycleStep": { "type": "string" },
+          "responsibleLayer": { "type": "string" },
+          "changedContracts": { "type": "array", "items": { "type": "string" } },
+          "changedTooling": { "type": "array", "items": { "type": "string" } },
+          "changedValidation": { "type": "array", "items": { "type": "string" } },
+          "writeScope": { "type": "array", "items": { "type": "string" } },
+          "previewSupport": { "type": "string" },
+          "sourceApplySupport": { "type": "string" },
+          "validationResult": { "type": "string" },
+          "followUp": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referenceLinked",
+        "allRecordsHaveGapType",
+        "allRecordsHaveResponsibleLayer",
+        "allSourceApplyGapsRemainApprovalGated",
+        "dynamicDataPolicyPreserved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referenceLinked": { "type": "boolean" },
+        "allRecordsHaveGapType": { "type": "boolean" },
+        "allRecordsHaveResponsibleLayer": { "type": "boolean" },
+        "allSourceApplyGapsRemainApprovalGated": { "type": "boolean" },
+        "dynamicDataPolicyPreserved": { "type": "boolean" }
+      }
+    }
+  }
+}

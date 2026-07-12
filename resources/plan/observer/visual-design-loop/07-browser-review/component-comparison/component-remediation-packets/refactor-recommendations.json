@@ -1,0 +1,3070 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 4,
+  "id": "refactor-recommendations",
+  "group": "investigation",
+  "label": "Refactor Recommendations",
+  "route": "Lane E: Investigation",
+  "owner": "Lane E: Investigation owner",
+  "priority": "high",
+  "score": 100,
+  "nextAction": "review visual drift",
+  "selector": "[data-component='refactor-recommendations']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/investigation/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "recommendation-card-density",
+    "impact-effort-pills",
+    "action-button",
+    "evidence-count-placement"
+  ],
+  "failingDimensions": [
+    "visual:recommendation-card-density",
+    "visual:impact-effort-pills",
+    "visual:action-button",
+    "visual:evidence-count-placement"
+  ],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Refactor Recommendations (refactor-recommendations) for Option E visual parity.\nRoute: Lane E: Investigation. Owner: Lane E: Investigation owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/investigation/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: recommendation-card-density, impact-effort-pills, action-button, evidence-count-placement.\nVisual contracts: layoutRatio, recommendationStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/refactor-recommendations.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/refactor-recommendations.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/refactor-recommendations.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/refactor-recommendations.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/refactor-recommendations.png",
+    "targetValueMaskCount": 6,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "recommendationStyle"
+      ],
+      "styleContractTypes": [
+        "recommendationStyle"
+      ],
+      "primaryStyleContract": "recommendationStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetVisibleCards": 3,
+          "targetPanelHeight": 326,
+          "targetCardRhythm": "three compact cards visible in the first viewport"
+        },
+        "recommendationStyle": {
+          "cardSlotOrder": [
+            "recommendation-label",
+            "recommendation-title",
+            "recommendation-action",
+            "recommendation-impact",
+            "recommendation-effort",
+            "recommendation-rationale",
+            "recommendation-evidence-count"
+          ],
+          "maskedValuePolicy": "ignore recommendation title, rationale, and evidence count values"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "panel-header",
+        "selector": "[data-component='recommendation-panel-header']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "리팩터링 추천다음 행동 후보AI 제안",
+        "relativeRect": {
+          "x": 0.023,
+          "y": 0.034,
+          "width": 0.955,
+          "height": 0.071
+        }
+      },
+      {
+        "id": "recommendation-list",
+        "selector": "[data-component='recommendation-list']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+        "relativeRect": {
+          "x": 0.023,
+          "y": 0.126,
+          "width": 0.955,
+          "height": 0.687
+        }
+      },
+      {
+        "id": "recommendation-cards",
+        "selector": "[data-component='recommendation-card']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+        "relativeRect": {
+          "x": 0.023,
+          "y": 0.126,
+          "width": 0.951,
+          "height": 0.227
+        }
+      },
+      {
+        "id": "card-head",
+        "selector": "[data-component='recommendation-card-head']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "선택 모듈cycle 제거 후 테스트 보강큐 등록",
+        "relativeRect": {
+          "x": 0.045,
+          "y": 0.156,
+          "width": 0.906,
+          "height": 0.074
+        }
+      },
+      {
+        "id": "card-icon",
+        "selector": "[data-component='recommendation-icon']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.045,
+          "y": 0.156,
+          "width": 0.025,
+          "height": 0.037
+        }
+      },
+      {
+        "id": "title-block",
+        "selector": "[data-component='recommendation-title-block']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "선택 모듈cycle 제거 후 테스트 보강",
+        "relativeRect": {
+          "x": 0.082,
+          "y": 0.156,
+          "width": 0.738,
+          "height": 0.04
+        }
+      },
+      {
+        "id": "card-body",
+        "selector": "[data-component='recommendation-card-body']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "영향도 높음작업량 큼@collab/app-web has priority 100 with 0% test ratio.2개 근거",
+        "relativeRect": {
+          "x": 0.045,
+          "y": 0.248,
+          "width": 0.906,
+          "height": 0.071
+        }
+      },
+      {
+        "id": "impact-effort-meta",
+        "selector": "[data-component='recommendation-meta']",
+        "expected": "present",
+        "visibleCount": 3,
+        "count": 3,
+        "pass": true,
+        "sample": "영향도 높음작업량 큼",
+        "relativeRect": {
+          "x": 0.045,
+          "y": 0.248,
+          "width": 0.16,
+          "height": 0.064
+        }
+      }
+    ],
+    "visualDiff": {
+      "id": "refactor-recommendations",
+      "measured": true,
+      "diffPercent": 81.75,
+      "similarityPercent": 18.25,
+      "normalizedSize": {
+        "width": 128,
+        "height": 86
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 30,
+            "g": 34,
+            "b": 45
+          },
+          "background": {
+            "r": 30,
+            "g": 33,
+            "b": 45
+          },
+          "nonBackgroundCoverage": 0.05,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 86
+          },
+          "nonBackgroundCentroid": {
+            "x": 56.7,
+            "y": 41.7
+          }
+        },
+        "target": {
+          "average": {
+            "r": 243,
+            "g": 245,
+            "b": 247
+          },
+          "background": {
+            "r": 245,
+            "g": 247,
+            "b": 248
+          },
+          "nonBackgroundCoverage": 0.066,
+          "nonBackgroundBounds": {
+            "x": 3,
+            "y": 2,
+            "width": 120,
+            "height": 78
+          },
+          "nonBackgroundCentroid": {
+            "x": 44.2,
+            "y": 38.2
+          }
+        },
+        "changedCoverage": 1,
+        "changedBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 86
+        },
+        "topDiffBands": [
+          {
+            "band": 11,
+            "yStartRatio": 0.917,
+            "yEndRatio": 1,
+            "diffPercent": 86.79
+          },
+          {
+            "band": 10,
+            "yStartRatio": 0.833,
+            "yEndRatio": 0.917,
+            "diffPercent": 84.84
+          },
+          {
+            "band": 7,
+            "yStartRatio": 0.583,
+            "yEndRatio": 0.667,
+            "diffPercent": 84.7
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 81.75,
+      "similarityPercent": 18.25,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 601,
+        "left": 1027,
+        "right": 1515,
+        "bottom": 927,
+        "width": 488,
+        "height": 326
+      },
+      "requiredSlotsPass": true,
+      "slots": {
+        "recommendation-label": {
+          "count": 3,
+          "visibleCount": 3,
+          "sampleText": "선택 모듈",
+          "samples": [
+            {
+              "rect": {
+                "top": 651,
+                "left": 1066,
+                "right": 1067,
+                "bottom": 652,
+                "width": 1,
+                "height": 1
+              },
+              "visible": true,
+              "text": "선택 모듈",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 734,
+                "left": 1066,
+                "right": 1067,
+                "bottom": 735,
+                "width": 1,
+                "height": 1
+              },
+              "visible": true,
+              "text": "조율",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 817,
+                "left": 1066,
+                "right": 1067,
+                "bottom": 818,
+                "width": 1,
+                "height": 1
+              },
+              "visible": true,
+              "text": "워크플로 작업",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-title": {
+          "count": 3,
+          "visibleCount": 3,
+          "sampleText": "cycle 제거 후 테스트 보강",
+          "samples": [
+            {
+              "rect": {
+                "top": 652,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 665,
+                "width": 360,
+                "height": 13
+              },
+              "visible": true,
+              "text": "cycle 제거 후 테스트 보강",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "760",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 735,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 748,
+                "width": 360,
+                "height": 13
+              },
+              "visible": true,
+              "text": "context_request",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "760",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 818,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 831,
+                "width": 360,
+                "height": 13
+              },
+              "visible": true,
+              "text": "Context",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "760",
+                "lineHeight": "12.65px",
+                "textTransform": "none",
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(255, 255, 255)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-impact": {
+          "count": 3,
+          "visibleCount": 3,
+          "sampleText": "영향도 높음",
+          "samples": [
+            {
+              "rect": {
+                "top": 682,
+                "left": 1049,
+                "right": 1072,
+                "bottom": 703,
+                "width": 23,
+                "height": 21
+              },
+              "visible": true,
+              "text": "영향도 높음",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 765,
+                "left": 1049,
+                "right": 1072,
+                "bottom": 786,
+                "width": 23,
+                "height": 21
+              },
+              "visible": true,
+              "text": "영향도 높음",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 848,
+                "left": 1049,
+                "right": 1072,
+                "bottom": 869,
+                "width": 23,
+                "height": 21
+              },
+              "visible": true,
+              "text": "영향도 중간",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-effort": {
+          "count": 3,
+          "visibleCount": 3,
+          "sampleText": "작업량 큼",
+          "samples": [
+            {
+              "rect": {
+                "top": 682,
+                "left": 1086,
+                "right": 1109,
+                "bottom": 703,
+                "width": 23,
+                "height": 21
+              },
+              "visible": true,
+              "text": "작업량 큼",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 765,
+                "left": 1086,
+                "right": 1109,
+                "bottom": 786,
+                "width": 23,
+                "height": 21
+              },
+              "visible": true,
+              "text": "작업량 큼",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 848,
+                "left": 1086,
+                "right": 1109,
+                "bottom": 869,
+                "width": 23,
+                "height": 21
+              },
+              "visible": true,
+              "text": "작업량 중간",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9.45px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-rationale": {
+          "count": 3,
+          "visibleCount": 3,
+          "sampleText": "@collab/app-web has priority 100 with 0% test ratio.",
+          "samples": [
+            {
+              "rect": {
+                "top": 682,
+                "left": 1137,
+                "right": 1491,
+                "bottom": 694,
+                "width": 354,
+                "height": 11
+              },
+              "visible": true,
+              "text": "@collab/app-web has priority 100 with 0% test ratio.",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "520",
+                "lineHeight": "11.25px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 765,
+                "left": 1137,
+                "right": 1491,
+                "bottom": 787,
+                "width": 354,
+                "height": 23
+              },
+              "visible": true,
+              "text": "Coordination response was recorded, but the original run completed with missing ",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "520",
+                "lineHeight": "11.25px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 848,
+                "left": 1137,
+                "right": 1491,
+                "bottom": 870,
+                "width": 354,
+                "height": 23
+              },
+              "visible": true,
+              "text": "plan evidence missing · plan context is required but not materialized. · Choose ",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "520",
+                "lineHeight": "11.25px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-action": {
+          "count": 3,
+          "visibleCount": 3,
+          "sampleText": "큐 등록",
+          "samples": [
+            {
+              "rect": {
+                "top": 652,
+                "left": 1433,
+                "right": 1491,
+                "bottom": 673,
+                "width": 58,
+                "height": 21
+              },
+              "visible": true,
+              "text": "큐 등록",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "color(srgb 0.6633 0.69697 0.949495 / 0.349412)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 735,
+                "left": 1433,
+                "right": 1491,
+                "bottom": 756,
+                "width": 58,
+                "height": 21
+              },
+              "visible": true,
+              "text": "큐 등록",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "color(srgb 0.6633 0.69697 0.949495 / 0.349412)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 818,
+                "left": 1433,
+                "right": 1491,
+                "bottom": 839,
+                "width": 58,
+                "height": 21
+              },
+              "visible": true,
+              "text": "큐 등록",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "color(srgb 0.6633 0.69697 0.949495 / 0.349412)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "recommendation-evidence-count": {
+          "count": 3,
+          "visibleCount": 3,
+          "sampleText": "2개 근거",
+          "samples": [
+            {
+              "rect": {
+                "top": 708,
+                "left": 1492,
+                "right": 1493,
+                "bottom": 709,
+                "width": 1,
+                "height": 1
+              },
+              "visible": true,
+              "text": "2개 근거",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 791,
+                "left": 1492,
+                "right": 1493,
+                "bottom": 792,
+                "width": 1,
+                "height": 1
+              },
+              "visible": true,
+              "text": "2개 근거",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 874,
+                "left": 1492,
+                "right": 1493,
+                "bottom": 875,
+                "width": 1,
+                "height": 1
+              },
+              "visible": true,
+              "text": "2개 근거",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      },
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "rgb(22, 25, 34)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 8,
+        "visibleDetailSelectorCount": 8,
+        "missingRequiredDetails": [],
+        "details": {
+          "panel-header": {
+            "selector": "[data-component='recommendation-panel-header']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 612,
+                  "left": 1038,
+                  "right": 1504,
+                  "bottom": 635,
+                  "width": 466,
+                  "height": 23
+                },
+                "relativeRect": {
+                  "x": 0.023,
+                  "y": 0.034,
+                  "width": 0.955,
+                  "height": 0.071
+                },
+                "text": "리팩터링 추천다음 행동 후보AI 제안",
+                "component": "recommendation-panel-header",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "recommendation-list": {
+            "selector": "[data-component='recommendation-list']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 642,
+                  "left": 1038,
+                  "right": 1504,
+                  "bottom": 866,
+                  "width": 466,
+                  "height": 224
+                },
+                "relativeRect": {
+                  "x": 0.023,
+                  "y": 0.126,
+                  "width": 0.955,
+                  "height": 0.687
+                },
+                "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+                "component": "recommendation-list",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "recommendation-cards": {
+            "selector": "[data-component='recommendation-card']",
+            "expected": "present",
+            "count": 3,
+            "visibleCount": 3,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 642,
+                  "left": 1038,
+                  "right": 1502,
+                  "bottom": 716,
+                  "width": 464,
+                  "height": 74
+                },
+                "relativeRect": {
+                  "x": 0.023,
+                  "y": 0.126,
+                  "width": 0.951,
+                  "height": 0.227
+                },
+                "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+                "component": "recommendation-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 725,
+                  "left": 1038,
+                  "right": 1502,
+                  "bottom": 799,
+                  "width": 464,
+                  "height": 74
+                },
+                "relativeRect": {
+                  "x": 0.023,
+                  "y": 0.38,
+                  "width": 0.951,
+                  "height": 0.227
+                },
+                "text": "조율context_request큐 등록영향도 높음작업량 큼Coordination response was recorded, but the orig",
+                "component": "recommendation-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 808,
+                  "left": 1038,
+                  "right": 1502,
+                  "bottom": 882,
+                  "width": 464,
+                  "height": 74
+                },
+                "relativeRect": {
+                  "x": 0.023,
+                  "y": 0.635,
+                  "width": 0.951,
+                  "height": 0.227
+                },
+                "text": "워크플로 작업Context큐 등록영향도 중간작업량 중간plan evidence missing · plan context is required b",
+                "component": "recommendation-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          },
+          "card-head": {
+            "selector": "[data-component='recommendation-card-head']",
+            "expected": "present",
+            "count": 3,
+            "visibleCount": 3,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 652,
+                  "left": 1049,
+                  "right": 1491,
+                  "bottom": 675,
+                  "width": 442,
+                  "height": 24
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.156,
+                  "width": 0.906,
+                  "height": 0.074
+                },
+                "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록",
+                "component": "recommendation-card-head",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 735,
+                  "left": 1049,
+                  "right": 1491,
+                  "bottom": 758,
+                  "width": 442,
+                  "height": 23
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.411,
+                  "width": 0.906,
+                  "height": 0.071
+                },
+                "text": "조율context_request큐 등록",
+                "component": "recommendation-card-head",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 818,
+                  "left": 1049,
+                  "right": 1491,
+                  "bottom": 841,
+                  "width": 442,
+                  "height": 23
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.666,
+                  "width": 0.906,
+                  "height": 0.071
+                },
+                "text": "워크플로 작업Context큐 등록",
+                "component": "recommendation-card-head",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "card-icon": {
+            "selector": "[data-component='recommendation-icon']",
+            "expected": "present",
+            "count": 3,
+            "visibleCount": 3,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 652,
+                  "left": 1049,
+                  "right": 1061,
+                  "bottom": 664,
+                  "width": 12,
+                  "height": 12
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.156,
+                  "width": 0.025,
+                  "height": 0.037
+                },
+                "text": "",
+                "component": "recommendation-icon",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "3px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 735,
+                  "left": 1049,
+                  "right": 1061,
+                  "bottom": 747,
+                  "width": 12,
+                  "height": 12
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.411,
+                  "width": 0.025,
+                  "height": 0.037
+                },
+                "text": "",
+                "component": "recommendation-icon",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "3px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 818,
+                  "left": 1049,
+                  "right": 1061,
+                  "bottom": 830,
+                  "width": 12,
+                  "height": 12
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.666,
+                  "width": 0.025,
+                  "height": 0.037
+                },
+                "text": "",
+                "component": "recommendation-icon",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "3px"
+                }
+              }
+            ]
+          },
+          "title-block": {
+            "selector": "[data-component='recommendation-title-block']",
+            "expected": "present",
+            "count": 3,
+            "visibleCount": 3,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 652,
+                  "left": 1067,
+                  "right": 1427,
+                  "bottom": 665,
+                  "width": 360,
+                  "height": 13
+                },
+                "relativeRect": {
+                  "x": 0.082,
+                  "y": 0.156,
+                  "width": 0.738,
+                  "height": 0.04
+                },
+                "text": "선택 모듈cycle 제거 후 테스트 보강",
+                "component": "recommendation-title-block",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 735,
+                  "left": 1067,
+                  "right": 1427,
+                  "bottom": 748,
+                  "width": 360,
+                  "height": 13
+                },
+                "relativeRect": {
+                  "x": 0.082,
+                  "y": 0.411,
+                  "width": 0.738,
+                  "height": 0.04
+                },
+                "text": "조율context_request",
+                "component": "recommendation-title-block",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 818,
+                  "left": 1067,
+                  "right": 1427,
+                  "bottom": 831,
+                  "width": 360,
+                  "height": 13
+                },
+                "relativeRect": {
+                  "x": 0.082,
+                  "y": 0.666,
+                  "width": 0.738,
+                  "height": 0.04
+                },
+                "text": "워크플로 작업Context",
+                "component": "recommendation-title-block",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "card-body": {
+            "selector": "[data-component='recommendation-card-body']",
+            "expected": "present",
+            "count": 3,
+            "visibleCount": 3,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 682,
+                  "left": 1049,
+                  "right": 1491,
+                  "bottom": 706,
+                  "width": 442,
+                  "height": 23
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.248,
+                  "width": 0.906,
+                  "height": 0.071
+                },
+                "text": "영향도 높음작업량 큼@collab/app-web has priority 100 with 0% test ratio.2개 근거",
+                "component": "recommendation-card-body",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 765,
+                  "left": 1049,
+                  "right": 1491,
+                  "bottom": 789,
+                  "width": 442,
+                  "height": 24
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.503,
+                  "width": 0.906,
+                  "height": 0.074
+                },
+                "text": "영향도 높음작업량 큼Coordination response was recorded, but the original run completed wi",
+                "component": "recommendation-card-body",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 848,
+                  "left": 1049,
+                  "right": 1491,
+                  "bottom": 872,
+                  "width": 442,
+                  "height": 24
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.758,
+                  "width": 0.906,
+                  "height": 0.074
+                },
+                "text": "영향도 중간작업량 중간plan evidence missing · plan context is required but not materialize",
+                "component": "recommendation-card-body",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "impact-effort-meta": {
+            "selector": "[data-component='recommendation-meta']",
+            "expected": "present",
+            "count": 3,
+            "visibleCount": 3,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 682,
+                  "left": 1049,
+                  "right": 1127,
+                  "bottom": 703,
+                  "width": 78,
+                  "height": 21
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.248,
+                  "width": 0.16,
+                  "height": 0.064
+                },
+                "text": "영향도 높음작업량 큼",
+                "component": "recommendation-meta",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 765,
+                  "left": 1049,
+                  "right": 1127,
+                  "bottom": 786,
+                  "width": 78,
+                  "height": 21
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.503,
+                  "width": 0.16,
+                  "height": 0.064
+                },
+                "text": "영향도 높음작업량 큼",
+                "component": "recommendation-meta",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(235, 122, 130)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(235, 122, 130)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 848,
+                  "left": 1049,
+                  "right": 1127,
+                  "bottom": 869,
+                  "width": 78,
+                  "height": 21
+                },
+                "relativeRect": {
+                  "x": 0.045,
+                  "y": 0.758,
+                  "width": 0.16,
+                  "height": 0.064
+                },
+                "text": "영향도 중간작업량 중간",
+                "component": "recommendation-meta",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(85, 200, 138)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(85, 200, 138)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 1.497,
+        "targetAspect": 1.497,
+        "aspectDelta": 0,
+        "currentViewportShare": {
+          "width": 0.318,
+          "height": 0.318
+        },
+        "targetViewportShare": {
+          "width": 0.318,
+          "height": 0.318
+        },
+        "viewportShareDelta": {
+          "width": 0,
+          "height": 0,
+          "max": 0
+        },
+        "scoringDelta": 0,
+        "targetCrop": {
+          "x": 1027,
+          "y": 597,
+          "width": 488,
+          "height": 326
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "targetVisibleCards": 3,
+          "targetPanelHeight": 326,
+          "targetCardRhythm": "three compact cards visible in the first viewport"
+        },
+        "recommendationStyle": {
+          "cardSlotOrder": [
+            "recommendation-label",
+            "recommendation-title",
+            "recommendation-action",
+            "recommendation-impact",
+            "recommendation-effort",
+            "recommendation-rationale",
+            "recommendation-evidence-count"
+          ],
+          "maskedValuePolicy": "ignore recommendation title, rationale, and evidence count values"
+        }
+      }
+    },
+    "preflight": {
+      "id": "refactor-recommendations",
+      "label": "Refactor Recommendations",
+      "group": "investigation",
+      "score": 18,
+      "diffPercent": 81.75,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 1027,
+          "y": 597,
+          "width": 488,
+          "height": 326
+        },
+        "currentRect": {
+          "top": 601,
+          "left": 1027,
+          "right": 1515,
+          "bottom": 927,
+          "width": 488,
+          "height": 326
+        },
+        "widthDeltaPercent": 0,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 30540,
+        "cropArea": 159088,
+        "ratio": 0.192,
+        "percent": 19.2
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 3,
+        "targetMaskCount": 6,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "recommendation-title",
+            "count": 3,
+            "visibleCount": 3,
+            "present": true
+          },
+          {
+            "slot": "recommendation-rationale",
+            "count": 3,
+            "visibleCount": 3,
+            "present": true
+          },
+          {
+            "slot": "recommendation-evidence-count",
+            "count": 3,
+            "visibleCount": 3,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 7,
+          "dynamicSlotCount": 3,
+          "visibleRequiredSlotCount": 7
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 4,
+          "averageChildHeight": 72,
+          "minChildHeight": 13,
+          "maxChildHeight": 224,
+          "interactiveCount": 4
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 486,
+          "clientHeight": 324,
+          "scrollWidth": 486,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 4,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 3,
+          "maskCoveragePercent": 19.2,
+          "targetMaskCount": 6
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 30,
+              "g": 34,
+              "b": 45
+            },
+            "background": {
+              "r": 30,
+              "g": 33,
+              "b": 45
+            },
+            "nonBackgroundCoverage": 0.05,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 86
+            },
+            "nonBackgroundCentroid": {
+              "x": 56.7,
+              "y": 41.7
+            }
+          },
+          "target": {
+            "average": {
+              "r": 243,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 245,
+              "g": 247,
+              "b": 248
+            },
+            "nonBackgroundCoverage": 0.066,
+            "nonBackgroundBounds": {
+              "x": 3,
+              "y": 2,
+              "width": 120,
+              "height": 78
+            },
+            "nonBackgroundCentroid": {
+              "x": 44.2,
+              "y": 38.2
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 86
+          },
+          "topDiffBands": [
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 86.79
+            },
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 84.84
+            },
+            {
+              "band": 7,
+              "yStartRatio": 0.583,
+              "yEndRatio": 0.667,
+              "diffPercent": 84.7
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 81.75,
+        "currentDiffPercent": 81.75,
+        "diffDelta": 0,
+        "previousScore": 18,
+        "currentScore": 18,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 18,
+      "measured": true,
+      "diffPercent": 81.75,
+      "similarityPercent": 18.25,
+      "targetValueMaskCount": 6
+    },
+    "layoutRatioContract": {
+      "score": 100,
+      "measured": true,
+      "delta": 0,
+      "aspectDelta": 0,
+      "viewportShareDelta": {
+        "width": 0,
+        "height": 0,
+        "max": 0
+      },
+      "currentViewportShare": {
+        "width": 0.318,
+        "height": 0.318
+      },
+      "targetViewportShare": {
+        "width": 0.318,
+        "height": 0.318
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 100,
+      "detailSelectorCount": 8,
+      "visibleDetailSelectorCount": 8,
+      "missingRequiredDetails": []
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "recommendationStyle"
+      ],
+      "styleContractTypes": [
+        "recommendationStyle"
+      ],
+      "primaryStyleContract": "recommendationStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetVisibleCards": 3,
+          "targetPanelHeight": 326,
+          "targetCardRhythm": "three compact cards visible in the first viewport"
+        },
+        "recommendationStyle": {
+          "cardSlotOrder": [
+            "recommendation-label",
+            "recommendation-title",
+            "recommendation-action",
+            "recommendation-impact",
+            "recommendation-effort",
+            "recommendation-rationale",
+            "recommendation-evidence-count"
+          ],
+          "maskedValuePolicy": "ignore recommendation title, rationale, and evidence count values"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": false,
+      "details": {
+        "panel-header": {
+          "selector": "[data-component='recommendation-panel-header']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 1038,
+                "right": 1504,
+                "bottom": 635,
+                "width": 466,
+                "height": 23
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.034,
+                "width": 0.955,
+                "height": 0.071
+              },
+              "text": "리팩터링 추천다음 행동 후보AI 제안",
+              "component": "recommendation-panel-header",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-list": {
+          "selector": "[data-component='recommendation-list']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 642,
+                "left": 1038,
+                "right": 1504,
+                "bottom": 866,
+                "width": 466,
+                "height": 224
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.126,
+                "width": 0.955,
+                "height": 0.687
+              },
+              "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+              "component": "recommendation-list",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-cards": {
+          "selector": "[data-component='recommendation-card']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 642,
+                "left": 1038,
+                "right": 1502,
+                "bottom": 716,
+                "width": 464,
+                "height": 74
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.126,
+                "width": 0.951,
+                "height": 0.227
+              },
+              "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+              "component": "recommendation-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 725,
+                "left": 1038,
+                "right": 1502,
+                "bottom": 799,
+                "width": 464,
+                "height": 74
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.38,
+                "width": 0.951,
+                "height": 0.227
+              },
+              "text": "조율context_request큐 등록영향도 높음작업량 큼Coordination response was recorded, but the orig",
+              "component": "recommendation-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 808,
+                "left": 1038,
+                "right": 1502,
+                "bottom": 882,
+                "width": 464,
+                "height": 74
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.635,
+                "width": 0.951,
+                "height": 0.227
+              },
+              "text": "워크플로 작업Context큐 등록영향도 중간작업량 중간plan evidence missing · plan context is required b",
+              "component": "recommendation-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "card-head": {
+          "selector": "[data-component='recommendation-card-head']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 652,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 675,
+                "width": 442,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.156,
+                "width": 0.906,
+                "height": 0.074
+              },
+              "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록",
+              "component": "recommendation-card-head",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 735,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 758,
+                "width": 442,
+                "height": 23
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.411,
+                "width": 0.906,
+                "height": 0.071
+              },
+              "text": "조율context_request큐 등록",
+              "component": "recommendation-card-head",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 818,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 841,
+                "width": 442,
+                "height": 23
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.666,
+                "width": 0.906,
+                "height": 0.071
+              },
+              "text": "워크플로 작업Context큐 등록",
+              "component": "recommendation-card-head",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "card-icon": {
+          "selector": "[data-component='recommendation-icon']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 652,
+                "left": 1049,
+                "right": 1061,
+                "bottom": 664,
+                "width": 12,
+                "height": 12
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.156,
+                "width": 0.025,
+                "height": 0.037
+              },
+              "text": "",
+              "component": "recommendation-icon",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "3px"
+              }
+            },
+            {
+              "rect": {
+                "top": 735,
+                "left": 1049,
+                "right": 1061,
+                "bottom": 747,
+                "width": 12,
+                "height": 12
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.411,
+                "width": 0.025,
+                "height": 0.037
+              },
+              "text": "",
+              "component": "recommendation-icon",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "3px"
+              }
+            },
+            {
+              "rect": {
+                "top": 818,
+                "left": 1049,
+                "right": 1061,
+                "bottom": 830,
+                "width": 12,
+                "height": 12
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.666,
+                "width": 0.025,
+                "height": 0.037
+              },
+              "text": "",
+              "component": "recommendation-icon",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "3px"
+              }
+            }
+          ]
+        },
+        "title-block": {
+          "selector": "[data-component='recommendation-title-block']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 652,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 665,
+                "width": 360,
+                "height": 13
+              },
+              "relativeRect": {
+                "x": 0.082,
+                "y": 0.156,
+                "width": 0.738,
+                "height": 0.04
+              },
+              "text": "선택 모듈cycle 제거 후 테스트 보강",
+              "component": "recommendation-title-block",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 735,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 748,
+                "width": 360,
+                "height": 13
+              },
+              "relativeRect": {
+                "x": 0.082,
+                "y": 0.411,
+                "width": 0.738,
+                "height": 0.04
+              },
+              "text": "조율context_request",
+              "component": "recommendation-title-block",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 818,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 831,
+                "width": 360,
+                "height": 13
+              },
+              "relativeRect": {
+                "x": 0.082,
+                "y": 0.666,
+                "width": 0.738,
+                "height": 0.04
+              },
+              "text": "워크플로 작업Context",
+              "component": "recommendation-title-block",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "card-body": {
+          "selector": "[data-component='recommendation-card-body']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 682,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 706,
+                "width": 442,
+                "height": 23
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.248,
+                "width": 0.906,
+                "height": 0.071
+              },
+              "text": "영향도 높음작업량 큼@collab/app-web has priority 100 with 0% test ratio.2개 근거",
+              "component": "recommendation-card-body",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 765,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 789,
+                "width": 442,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.503,
+                "width": 0.906,
+                "height": 0.074
+              },
+              "text": "영향도 높음작업량 큼Coordination response was recorded, but the original run completed wi",
+              "component": "recommendation-card-body",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 848,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 872,
+                "width": 442,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.758,
+                "width": 0.906,
+                "height": 0.074
+              },
+              "text": "영향도 중간작업량 중간plan evidence missing · plan context is required but not materialize",
+              "component": "recommendation-card-body",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "impact-effort-meta": {
+          "selector": "[data-component='recommendation-meta']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 682,
+                "left": 1049,
+                "right": 1127,
+                "bottom": 703,
+                "width": 78,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.248,
+                "width": 0.16,
+                "height": 0.064
+              },
+              "text": "영향도 높음작업량 큼",
+              "component": "recommendation-meta",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 765,
+                "left": 1049,
+                "right": 1127,
+                "bottom": 786,
+                "width": 78,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.503,
+                "width": 0.16,
+                "height": 0.064
+              },
+              "text": "영향도 높음작업량 큼",
+              "component": "recommendation-meta",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 848,
+                "left": 1049,
+                "right": 1127,
+                "bottom": 869,
+                "width": 78,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.758,
+                "width": 0.16,
+                "height": 0.064
+              },
+              "text": "영향도 중간작업량 중간",
+              "component": "recommendation-meta",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": false,
+      "details": {
+        "panel-header": {
+          "selector": "[data-component='recommendation-panel-header']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 612,
+                "left": 1038,
+                "right": 1504,
+                "bottom": 635,
+                "width": 466,
+                "height": 23
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.034,
+                "width": 0.955,
+                "height": 0.071
+              },
+              "text": "리팩터링 추천다음 행동 후보AI 제안",
+              "component": "recommendation-panel-header",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-list": {
+          "selector": "[data-component='recommendation-list']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 642,
+                "left": 1038,
+                "right": 1504,
+                "bottom": 866,
+                "width": 466,
+                "height": 224
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.126,
+                "width": 0.955,
+                "height": 0.687
+              },
+              "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+              "component": "recommendation-list",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "recommendation-cards": {
+          "selector": "[data-component='recommendation-card']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 642,
+                "left": 1038,
+                "right": 1502,
+                "bottom": 716,
+                "width": 464,
+                "height": 74
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.126,
+                "width": 0.951,
+                "height": 0.227
+              },
+              "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록영향도 높음작업량 큼@collab/app-web has priority 100 with 0% te",
+              "component": "recommendation-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 725,
+                "left": 1038,
+                "right": 1502,
+                "bottom": 799,
+                "width": 464,
+                "height": 74
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.38,
+                "width": 0.951,
+                "height": 0.227
+              },
+              "text": "조율context_request큐 등록영향도 높음작업량 큼Coordination response was recorded, but the orig",
+              "component": "recommendation-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 808,
+                "left": 1038,
+                "right": 1502,
+                "bottom": 882,
+                "width": 464,
+                "height": 74
+              },
+              "relativeRect": {
+                "x": 0.023,
+                "y": 0.635,
+                "width": 0.951,
+                "height": 0.227
+              },
+              "text": "워크플로 작업Context큐 등록영향도 중간작업량 중간plan evidence missing · plan context is required b",
+              "component": "recommendation-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        },
+        "card-head": {
+          "selector": "[data-component='recommendation-card-head']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 652,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 675,
+                "width": 442,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.156,
+                "width": 0.906,
+                "height": 0.074
+              },
+              "text": "선택 모듈cycle 제거 후 테스트 보강큐 등록",
+              "component": "recommendation-card-head",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 735,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 758,
+                "width": 442,
+                "height": 23
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.411,
+                "width": 0.906,
+                "height": 0.071
+              },
+              "text": "조율context_request큐 등록",
+              "component": "recommendation-card-head",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 818,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 841,
+                "width": 442,
+                "height": 23
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.666,
+                "width": 0.906,
+                "height": 0.071
+              },
+              "text": "워크플로 작업Context큐 등록",
+              "component": "recommendation-card-head",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "card-icon": {
+          "selector": "[data-component='recommendation-icon']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 652,
+                "left": 1049,
+                "right": 1061,
+                "bottom": 664,
+                "width": 12,
+                "height": 12
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.156,
+                "width": 0.025,
+                "height": 0.037
+              },
+              "text": "",
+              "component": "recommendation-icon",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "3px"
+              }
+            },
+            {
+              "rect": {
+                "top": 735,
+                "left": 1049,
+                "right": 1061,
+                "bottom": 747,
+                "width": 12,
+                "height": 12
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.411,
+                "width": 0.025,
+                "height": 0.037
+              },
+              "text": "",
+              "component": "recommendation-icon",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "3px"
+              }
+            },
+            {
+              "rect": {
+                "top": 818,
+                "left": 1049,
+                "right": 1061,
+                "bottom": 830,
+                "width": 12,
+                "height": 12
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.666,
+                "width": 0.025,
+                "height": 0.037
+              },
+              "text": "",
+              "component": "recommendation-icon",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "3px"
+              }
+            }
+          ]
+        },
+        "title-block": {
+          "selector": "[data-component='recommendation-title-block']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 652,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 665,
+                "width": 360,
+                "height": 13
+              },
+              "relativeRect": {
+                "x": 0.082,
+                "y": 0.156,
+                "width": 0.738,
+                "height": 0.04
+              },
+              "text": "선택 모듈cycle 제거 후 테스트 보강",
+              "component": "recommendation-title-block",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 735,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 748,
+                "width": 360,
+                "height": 13
+              },
+              "relativeRect": {
+                "x": 0.082,
+                "y": 0.411,
+                "width": 0.738,
+                "height": 0.04
+              },
+              "text": "조율context_request",
+              "component": "recommendation-title-block",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 818,
+                "left": 1067,
+                "right": 1427,
+                "bottom": 831,
+                "width": 360,
+                "height": 13
+              },
+              "relativeRect": {
+                "x": 0.082,
+                "y": 0.666,
+                "width": 0.738,
+                "height": 0.04
+              },
+              "text": "워크플로 작업Context",
+              "component": "recommendation-title-block",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "card-body": {
+          "selector": "[data-component='recommendation-card-body']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 682,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 706,
+                "width": 442,
+                "height": 23
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.248,
+                "width": 0.906,
+                "height": 0.071
+              },
+              "text": "영향도 높음작업량 큼@collab/app-web has priority 100 with 0% test ratio.2개 근거",
+              "component": "recommendation-card-body",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 765,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 789,
+                "width": 442,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.503,
+                "width": 0.906,
+                "height": 0.074
+              },
+              "text": "영향도 높음작업량 큼Coordination response was recorded, but the original run completed wi",
+              "component": "recommendation-card-body",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 848,
+                "left": 1049,
+                "right": 1491,
+                "bottom": 872,
+                "width": 442,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.758,
+                "width": 0.906,
+                "height": 0.074
+              },
+              "text": "영향도 중간작업량 중간plan evidence missing · plan context is required but not materialize",
+              "component": "recommendation-card-body",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "impact-effort-meta": {
+          "selector": "[data-component='recommendation-meta']",
+          "expected": "present",
+          "count": 3,
+          "visibleCount": 3,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 682,
+                "left": 1049,
+                "right": 1127,
+                "bottom": 703,
+                "width": 78,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.248,
+                "width": 0.16,
+                "height": 0.064
+              },
+              "text": "영향도 높음작업량 큼",
+              "component": "recommendation-meta",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 765,
+                "left": 1049,
+                "right": 1127,
+                "bottom": 786,
+                "width": 78,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.503,
+                "width": 0.16,
+                "height": 0.064
+              },
+              "text": "영향도 높음작업량 큼",
+              "component": "recommendation-meta",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(235, 122, 130)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(235, 122, 130)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 848,
+                "left": 1049,
+                "right": 1127,
+                "bottom": 869,
+                "width": 78,
+                "height": 21
+              },
+              "relativeRect": {
+                "x": 0.045,
+                "y": 0.758,
+                "width": 0.16,
+                "height": 0.064
+              },
+              "text": "영향도 중간작업량 중간",
+              "component": "recommendation-meta",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(85, 200, 138)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(85, 200, 138)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

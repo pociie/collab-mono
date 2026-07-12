@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-dispatch-execution-report.schema.json",
+  "title": "Design Dispatch Execution Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "mode",
+    "status",
+    "generatedAt",
+    "dispatchIntegrationId",
+    "batchCount",
+    "stageCount",
+    "taskCount",
+    "blockedStageCount",
+    "stages",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-dispatch-execution-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "mode": { "enum": ["dry-run", "execute"] },
+    "status": { "enum": ["pass", "blocked", "fail"] },
+    "generatedAt": { "type": "string" },
+    "dispatchIntegrationId": { "type": "string" },
+    "batchCount": { "type": "number" },
+    "stageCount": { "type": "number" },
+    "taskCount": { "type": "number" },
+    "blockedStageCount": { "type": "number" },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stageId", "batchId", "executionMode", "status", "taskIds", "validationAfterStage", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "stageId": { "type": "string" },
+          "batchId": { "type": "string" },
+          "executionMode": { "enum": ["serial", "parallel", "monitor", "read-only-review", "blocked"] },
+          "status": { "enum": ["ready", "blocked"] },
+          "taskIds": { "type": "array", "items": { "type": "string" } },
+          "validationAfterStage": { "type": "array", "items": { "type": "string" } },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allDispatchBatchesHaveStages",
+        "allStageTasksReferenceEditTasks",
+        "serialStagesDoNotRunInParallel",
+        "validationScheduledAfterEachStage",
+        "dryRunDoesNotMutateSource",
+        "dynamicDataPreserved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allDispatchBatchesHaveStages": { "type": "boolean" },
+        "allStageTasksReferenceEditTasks": { "type": "boolean" },
+        "serialStagesDoNotRunInParallel": { "type": "boolean" },
+        "validationScheduledAfterEachStage": { "type": "boolean" },
+        "dryRunDoesNotMutateSource": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

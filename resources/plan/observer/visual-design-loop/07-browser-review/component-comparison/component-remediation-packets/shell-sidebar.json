@@ -1,0 +1,4045 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 10,
+  "id": "shell-sidebar",
+  "group": "shell",
+  "label": "Sidebar Navigation",
+  "route": "Lane A: Shell",
+  "owner": "Lane A: Shell owner",
+  "priority": "low",
+  "score": 100,
+  "nextAction": "monitor",
+  "selector": "[data-component='shell-sidebar']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/shell/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "navigation-density",
+    "brand-lockup",
+    "active-state",
+    "sidebar-width"
+  ],
+  "failingDimensions": [],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Sidebar Navigation (shell-sidebar) for Option E visual parity.\nRoute: Lane A: Shell. Owner: Lane A: Shell owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/shell/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: navigation-density, brand-lockup, active-state, sidebar-width.\nVisual contracts: layoutRatio, navigationStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/shell-sidebar.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/shell-sidebar.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/shell-sidebar.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/shell-sidebar.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/shell-sidebar.png",
+    "targetValueMaskCount": 0,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "navigationStyle"
+      ],
+      "styleContractTypes": [
+        "navigationStyle"
+      ],
+      "primaryStyleContract": "navigationStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetWidth": 206,
+          "groupCount": 5,
+          "targetActiveStates": [
+            "overview",
+            "refactor-intelligence"
+          ]
+        },
+        "navigationStyle": {
+          "brandLockup": [
+            "sidebar-brand-mark",
+            "sidebar-brand-copy"
+          ],
+          "navRhythm": "group label + icon/text rows + indented children",
+          "maskedValuePolicy": "no dynamic value masking; all differences are shell design drift"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "brand",
+        "selector": "[data-component='sidebar-brand']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "에이전트 런타임 Observer",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.014,
+          "width": 0.917,
+          "height": 0.019
+        }
+      },
+      {
+        "id": "brand-mark",
+        "selector": "[data-component='sidebar-brand-mark']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.014,
+          "width": 0.092,
+          "height": 0.019
+        }
+      },
+      {
+        "id": "brand-copy",
+        "selector": "[data-component='sidebar-brand-copy']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "에이전트 런타임 Observer",
+        "relativeRect": {
+          "x": 0.16,
+          "y": 0.018,
+          "width": 0.796,
+          "height": 0.011
+        }
+      },
+      {
+        "id": "nav",
+        "selector": "[data-component='sidebar-nav']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "개요전체 상태런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace아키텍처 상태리팩터링 인텔리전스의존성 그래프순",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.05,
+          "width": 0.917,
+          "height": 0.662
+        }
+      },
+      {
+        "id": "nav-groups",
+        "selector": "[data-component='sidebar-nav-group']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "개요전체 상태",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.05,
+          "width": 0.917,
+          "height": 0.041
+        }
+      },
+      {
+        "id": "nav-group-labels",
+        "selector": "[data-component='sidebar-nav-group-label']",
+        "expected": "present",
+        "visibleCount": 4,
+        "count": 4,
+        "pass": true,
+        "sample": "런타임 품질",
+        "relativeRect": {
+          "x": 0.073,
+          "y": 0.108,
+          "width": 0.85,
+          "height": 0.009
+        }
+      },
+      {
+        "id": "nav-links",
+        "selector": "[data-component='sidebar-nav-link']",
+        "expected": "present",
+        "visibleCount": 13,
+        "count": 13,
+        "pass": true,
+        "sample": "개요전체 상태",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.05,
+          "width": 0.917,
+          "height": 0.041
+        }
+      },
+      {
+        "id": "active-nav-link",
+        "selector": "[data-component='sidebar-nav-link'][data-active='true']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "개요전체 상태",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.05,
+          "width": 0.917,
+          "height": 0.041
+        }
+      },
+      {
+        "id": "nav-icons",
+        "selector": "[data-component='sidebar-nav-icon']",
+        "expected": "present",
+        "visibleCount": 13,
+        "count": 13,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.073,
+          "y": 0.063,
+          "width": 0.083,
+          "height": 0.017
+        }
+      },
+      {
+        "id": "nav-children",
+        "selector": "[data-component='sidebar-nav-children']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+        "relativeRect": {
+          "x": 0.121,
+          "y": 0.372,
+          "width": 0.835,
+          "height": 0.117
+        }
+      },
+      {
+        "id": "nav-child-links",
+        "selector": "[data-component='sidebar-nav-child']",
+        "expected": "present",
+        "visibleCount": 5,
+        "count": 5,
+        "pass": true,
+        "sample": "의존성 그래프",
+        "relativeRect": {
+          "x": 0.16,
+          "y": 0.372,
+          "width": 0.796,
+          "height": 0.023
+        }
+      },
+      {
+        "id": "settings-note",
+        "selector": "[data-component='sidebar-settings-note']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "설정Settings",
+        "relativeRect": {
+          "x": 0.039,
+          "y": 0.854,
+          "width": 0.917,
+          "height": 0.033
+        }
+      },
+      {
+        "id": "settings-icon",
+        "selector": "[data-component='sidebar-settings-icon']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.073,
+          "y": 0.863,
+          "width": 0.083,
+          "height": 0.017
+        }
+      },
+      {
+        "id": "settings-copy",
+        "selector": "[data-component='sidebar-settings-copy']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "설정Settings",
+        "relativeRect": {
+          "x": 0.199,
+          "y": 0.856,
+          "width": 0.723,
+          "height": 0.029
+        }
+      }
+    ],
+    "visualDiff": {
+      "id": "shell-sidebar",
+      "measured": true,
+      "diffPercent": 7.08,
+      "similarityPercent": 92.92,
+      "normalizedSize": {
+        "width": 128,
+        "height": 636
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 28,
+            "g": 31,
+            "b": 40
+          },
+          "background": {
+            "r": 23,
+            "g": 26,
+            "b": 35
+          },
+          "nonBackgroundCoverage": 0.107,
+          "nonBackgroundBounds": {
+            "x": 5,
+            "y": 11,
+            "width": 118,
+            "height": 551
+          },
+          "nonBackgroundCentroid": {
+            "x": 52.2,
+            "y": 165.6
+          }
+        },
+        "target": {
+          "average": {
+            "r": 8,
+            "g": 37,
+            "b": 44
+          },
+          "background": {
+            "r": 5,
+            "g": 32,
+            "b": 39
+          },
+          "nonBackgroundCoverage": 0.128,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 636
+          },
+          "nonBackgroundCentroid": {
+            "x": 56.6,
+            "y": 186
+          }
+        },
+        "changedCoverage": 0.142,
+        "changedBounds": {
+          "x": 4,
+          "y": 0,
+          "width": 124,
+          "height": 636
+        },
+        "topDiffBands": [
+          {
+            "band": 0,
+            "yStartRatio": 0,
+            "yEndRatio": 0.083,
+            "diffPercent": 9.73
+          },
+          {
+            "band": 4,
+            "yStartRatio": 0.333,
+            "yEndRatio": 0.417,
+            "diffPercent": 9.57
+          },
+          {
+            "band": 3,
+            "yStartRatio": 0.25,
+            "yEndRatio": 0.333,
+            "diffPercent": 8.4
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 7.08,
+      "similarityPercent": 92.92,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 0,
+        "left": 0,
+        "right": 206,
+        "bottom": 1024,
+        "width": 206,
+        "height": 1024
+      },
+      "requiredSlotsPass": true,
+      "slots": {},
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "rgb(22, 25, 34)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 14,
+        "visibleDetailSelectorCount": 14,
+        "missingRequiredDetails": [],
+        "details": {
+          "brand": {
+            "selector": "[data-component='sidebar-brand']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 14,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 33,
+                  "width": 189,
+                  "height": 19
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.014,
+                  "width": 0.917,
+                  "height": 0.019
+                },
+                "text": "에이전트 런타임 Observer",
+                "component": "sidebar-brand",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "brand-mark": {
+            "selector": "[data-component='sidebar-brand-mark']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 14,
+                  "left": 8,
+                  "right": 27,
+                  "bottom": 33,
+                  "width": 19,
+                  "height": 19
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.014,
+                  "width": 0.092,
+                  "height": 0.019
+                },
+                "text": "",
+                "component": "sidebar-brand-mark",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(155, 165, 240)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              }
+            ]
+          },
+          "brand-copy": {
+            "selector": "[data-component='sidebar-brand-copy']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 18,
+                  "left": 33,
+                  "right": 197,
+                  "bottom": 29,
+                  "width": 164,
+                  "height": 11
+                },
+                "relativeRect": {
+                  "x": 0.16,
+                  "y": 0.018,
+                  "width": 0.796,
+                  "height": 0.011
+                },
+                "text": "에이전트 런타임 Observer",
+                "component": "sidebar-brand-copy",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "nav": {
+            "selector": "[data-component='sidebar-nav']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 51,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 729,
+                  "width": 189,
+                  "height": 678
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.05,
+                  "width": 0.917,
+                  "height": 0.662
+                },
+                "text": "개요전체 상태런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace아키텍처 상태리팩터링 인텔리전스의존성 그래프순",
+                "component": "sidebar-nav",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "nav-groups": {
+            "selector": "[data-component='sidebar-nav-group']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 51,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 93,
+                  "width": 189,
+                  "height": 42
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.05,
+                  "width": 0.917,
+                  "height": 0.041
+                },
+                "text": "개요전체 상태",
+                "component": "sidebar-nav-group",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 111,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 316,
+                  "width": 189,
+                  "height": 205
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.108,
+                  "width": 0.917,
+                  "height": 0.2
+                },
+                "text": "런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace",
+                "component": "sidebar-nav-group",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 334,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 507,
+                  "width": 189,
+                  "height": 173
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.326,
+                  "width": 0.917,
+                  "height": 0.169
+                },
+                "text": "아키텍처 상태리팩터링 인텔리전스의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+                "component": "sidebar-nav-group",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 525,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 634,
+                  "width": 189,
+                  "height": 109
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.513,
+                  "width": 0.917,
+                  "height": 0.106
+                },
+                "text": "AI 점검위험 개요추천 작업예산 / 큐",
+                "component": "sidebar-nav-group",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 652,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 729,
+                  "width": 189,
+                  "height": 77
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.637,
+                  "width": 0.917,
+                  "height": 0.075
+                },
+                "text": "데이터와 연동데이터 소스리포트 가져오기",
+                "component": "sidebar-nav-group",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "nav-group-labels": {
+            "selector": "[data-component='sidebar-nav-group-label']",
+            "expected": "present",
+            "count": 4,
+            "visibleCount": 4,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 111,
+                  "left": 15,
+                  "right": 190,
+                  "bottom": 120,
+                  "width": 175,
+                  "height": 9
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.108,
+                  "width": 0.85,
+                  "height": 0.009
+                },
+                "text": "런타임 품질",
+                "component": "sidebar-nav-group-label",
+                "style": {
+                  "fontSize": "9px",
+                  "fontWeight": "680",
+                  "lineHeight": "9px",
+                  "textTransform": "uppercase",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 334,
+                  "left": 15,
+                  "right": 190,
+                  "bottom": 343,
+                  "width": 175,
+                  "height": 9
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.326,
+                  "width": 0.85,
+                  "height": 0.009
+                },
+                "text": "아키텍처 상태",
+                "component": "sidebar-nav-group-label",
+                "style": {
+                  "fontSize": "9px",
+                  "fontWeight": "680",
+                  "lineHeight": "9px",
+                  "textTransform": "uppercase",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 525,
+                  "left": 15,
+                  "right": 190,
+                  "bottom": 534,
+                  "width": 175,
+                  "height": 9
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.513,
+                  "width": 0.85,
+                  "height": 0.009
+                },
+                "text": "AI 점검",
+                "component": "sidebar-nav-group-label",
+                "style": {
+                  "fontSize": "9px",
+                  "fontWeight": "680",
+                  "lineHeight": "9px",
+                  "textTransform": "uppercase",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 652,
+                  "left": 15,
+                  "right": 190,
+                  "bottom": 661,
+                  "width": 175,
+                  "height": 9
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.637,
+                  "width": 0.85,
+                  "height": 0.009
+                },
+                "text": "데이터와 연동",
+                "component": "sidebar-nav-group-label",
+                "style": {
+                  "fontSize": "9px",
+                  "fontWeight": "680",
+                  "lineHeight": "9px",
+                  "textTransform": "uppercase",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "nav-links": {
+            "selector": "[data-component='sidebar-nav-link']",
+            "expected": "present",
+            "count": 13,
+            "visibleCount": 13,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 51,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 93,
+                  "width": 189,
+                  "height": 42
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.05,
+                  "width": 0.917,
+                  "height": 0.041
+                },
+                "text": "개요전체 상태",
+                "component": "sidebar-nav-link",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "680",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(173, 182, 245)",
+                  "backgroundColor": "rgba(155, 165, 240, 0.18)",
+                  "borderColor": "color(srgb 0.655102 0.689592 0.948265 / 0.386588)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 128,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 156,
+                  "width": 189,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.125,
+                  "width": 0.917,
+                  "height": 0.027
+                },
+                "text": "하네스 모니터",
+                "component": "sidebar-nav-link",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 160,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 188,
+                  "width": 189,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.156,
+                  "width": 0.917,
+                  "height": 0.027
+                },
+                "text": "컨텍스트 준비도",
+                "component": "sidebar-nav-link",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 192,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 220,
+                  "width": 189,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.188,
+                  "width": 0.917,
+                  "height": 0.027
+                },
+                "text": "실행 신뢰도",
+                "component": "sidebar-nav-link",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 224,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 252,
+                  "width": 189,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.219,
+                  "width": 0.917,
+                  "height": 0.027
+                },
+                "text": "조율 상태",
+                "component": "sidebar-nav-link",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 256,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 284,
+                  "width": 189,
+                  "height": 28
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.25,
+                  "width": 0.917,
+                  "height": 0.027
+                },
+                "text": "워크플로 상태",
+                "component": "sidebar-nav-link",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              }
+            ]
+          },
+          "active-nav-link": {
+            "selector": "[data-component='sidebar-nav-link'][data-active='true']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 51,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 93,
+                  "width": 189,
+                  "height": 42
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.05,
+                  "width": 0.917,
+                  "height": 0.041
+                },
+                "text": "개요전체 상태",
+                "component": "sidebar-nav-link",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "680",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(173, 182, 245)",
+                  "backgroundColor": "rgba(155, 165, 240, 0.18)",
+                  "borderColor": "color(srgb 0.655102 0.689592 0.948265 / 0.386588)",
+                  "borderRadius": "5px"
+                }
+              }
+            ]
+          },
+          "nav-icons": {
+            "selector": "[data-component='sidebar-nav-icon']",
+            "expected": "present",
+            "count": 13,
+            "visibleCount": 13,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 64,
+                  "left": 15,
+                  "right": 32,
+                  "bottom": 81,
+                  "width": 17,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.063,
+                  "width": 0.083,
+                  "height": 0.017
+                },
+                "text": "",
+                "component": "sidebar-nav-icon",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "680",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(173, 182, 245)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "4px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 134,
+                  "left": 15,
+                  "right": 32,
+                  "bottom": 151,
+                  "width": 17,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.131,
+                  "width": 0.083,
+                  "height": 0.017
+                },
+                "text": "",
+                "component": "sidebar-nav-icon",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "4px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 166,
+                  "left": 15,
+                  "right": 32,
+                  "bottom": 183,
+                  "width": 17,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.162,
+                  "width": 0.083,
+                  "height": 0.017
+                },
+                "text": "",
+                "component": "sidebar-nav-icon",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "4px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 198,
+                  "left": 15,
+                  "right": 32,
+                  "bottom": 215,
+                  "width": 17,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.193,
+                  "width": 0.083,
+                  "height": 0.017
+                },
+                "text": "",
+                "component": "sidebar-nav-icon",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "4px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 230,
+                  "left": 15,
+                  "right": 32,
+                  "bottom": 247,
+                  "width": 17,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.225,
+                  "width": 0.083,
+                  "height": 0.017
+                },
+                "text": "",
+                "component": "sidebar-nav-icon",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "4px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 262,
+                  "left": 15,
+                  "right": 32,
+                  "bottom": 279,
+                  "width": 17,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.256,
+                  "width": 0.083,
+                  "height": 0.017
+                },
+                "text": "",
+                "component": "sidebar-nav-icon",
+                "style": {
+                  "fontSize": "11px",
+                  "fontWeight": "520",
+                  "lineHeight": "18.15px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "4px"
+                }
+              }
+            ]
+          },
+          "nav-children": {
+            "selector": "[data-component='sidebar-nav-children']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 381,
+                  "left": 25,
+                  "right": 197,
+                  "bottom": 501,
+                  "width": 172,
+                  "height": 120
+                },
+                "relativeRect": {
+                  "x": 0.121,
+                  "y": 0.372,
+                  "width": 0.835,
+                  "height": 0.117
+                },
+                "text": "의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+                "component": "sidebar-nav-children",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "nav-child-links": {
+            "selector": "[data-component='sidebar-nav-child']",
+            "expected": "present",
+            "count": 5,
+            "visibleCount": 5,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 381,
+                  "left": 33,
+                  "right": 197,
+                  "bottom": 405,
+                  "width": 164,
+                  "height": 24
+                },
+                "relativeRect": {
+                  "x": 0.16,
+                  "y": 0.372,
+                  "width": 0.796,
+                  "height": 0.023
+                },
+                "text": "의존성 그래프",
+                "component": "sidebar-nav-child",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "520",
+                  "lineHeight": "16.5px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 405,
+                  "left": 33,
+                  "right": 197,
+                  "bottom": 429,
+                  "width": 164,
+                  "height": 24
+                },
+                "relativeRect": {
+                  "x": 0.16,
+                  "y": 0.396,
+                  "width": 0.796,
+                  "height": 0.023
+                },
+                "text": "순환 감지",
+                "component": "sidebar-nav-child",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "520",
+                  "lineHeight": "16.5px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 429,
+                  "left": 33,
+                  "right": 197,
+                  "bottom": 453,
+                  "width": 164,
+                  "height": 24
+                },
+                "relativeRect": {
+                  "x": 0.16,
+                  "y": 0.419,
+                  "width": 0.796,
+                  "height": 0.023
+                },
+                "text": "핫스팟",
+                "component": "sidebar-nav-child",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "520",
+                  "lineHeight": "16.5px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 453,
+                  "left": 33,
+                  "right": 197,
+                  "bottom": 477,
+                  "width": 164,
+                  "height": 24
+                },
+                "relativeRect": {
+                  "x": 0.16,
+                  "y": 0.442,
+                  "width": 0.796,
+                  "height": 0.023
+                },
+                "text": "테스트 커버리지",
+                "component": "sidebar-nav-child",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "520",
+                  "lineHeight": "16.5px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 477,
+                  "left": 33,
+                  "right": 197,
+                  "bottom": 501,
+                  "width": 164,
+                  "height": 24
+                },
+                "relativeRect": {
+                  "x": 0.16,
+                  "y": 0.466,
+                  "width": 0.796,
+                  "height": 0.023
+                },
+                "text": "마이그레이션 부채",
+                "component": "sidebar-nav-child",
+                "style": {
+                  "fontSize": "10px",
+                  "fontWeight": "520",
+                  "lineHeight": "16.5px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "5px"
+                }
+              }
+            ]
+          },
+          "settings-note": {
+            "selector": "[data-component='sidebar-settings-note']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 875,
+                  "left": 8,
+                  "right": 197,
+                  "bottom": 909,
+                  "width": 189,
+                  "height": 34
+                },
+                "relativeRect": {
+                  "x": 0.039,
+                  "y": 0.854,
+                  "width": 0.917,
+                  "height": 0.033
+                },
+                "text": "설정Settings",
+                "component": "sidebar-settings-note",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "settings-icon": {
+            "selector": "[data-component='sidebar-settings-icon']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 884,
+                  "left": 15,
+                  "right": 32,
+                  "bottom": 901,
+                  "width": 17,
+                  "height": 17
+                },
+                "relativeRect": {
+                  "x": 0.073,
+                  "y": 0.863,
+                  "width": 0.083,
+                  "height": 0.017
+                },
+                "text": "",
+                "component": "sidebar-settings-icon",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgba(0, 0, 0, 0)",
+                  "borderRadius": "4px"
+                }
+              }
+            ]
+          },
+          "settings-copy": {
+            "selector": "[data-component='sidebar-settings-copy']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 877,
+                  "left": 41,
+                  "right": 190,
+                  "bottom": 907,
+                  "width": 149,
+                  "height": 30
+                },
+                "relativeRect": {
+                  "x": 0.199,
+                  "y": 0.856,
+                  "width": 0.723,
+                  "height": 0.029
+                },
+                "text": "설정Settings",
+                "component": "sidebar-settings-copy",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 0.201,
+        "targetAspect": 0.201,
+        "aspectDelta": 0,
+        "currentViewportShare": {
+          "width": 0.134,
+          "height": 1
+        },
+        "targetViewportShare": {
+          "width": 0.134,
+          "height": 1
+        },
+        "viewportShareDelta": {
+          "width": 0,
+          "height": 0,
+          "max": 0
+        },
+        "scoringDelta": 0,
+        "targetCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 206,
+          "height": 1024
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "targetWidth": 206,
+          "groupCount": 5,
+          "targetActiveStates": [
+            "overview",
+            "refactor-intelligence"
+          ]
+        },
+        "navigationStyle": {
+          "brandLockup": [
+            "sidebar-brand-mark",
+            "sidebar-brand-copy"
+          ],
+          "navRhythm": "group label + icon/text rows + indented children",
+          "maskedValuePolicy": "no dynamic value masking; all differences are shell design drift"
+        }
+      }
+    },
+    "preflight": {
+      "id": "shell-sidebar",
+      "label": "Sidebar Navigation",
+      "group": "shell",
+      "score": 93,
+      "diffPercent": 7.08,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 206,
+          "height": 1024
+        },
+        "currentRect": {
+          "top": 0,
+          "left": 0,
+          "right": 206,
+          "bottom": 1024,
+          "width": 206,
+          "height": 1024
+        },
+        "widthDeltaPercent": 0,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 0,
+        "cropArea": 210944,
+        "ratio": 0,
+        "percent": 0
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 0,
+        "targetMaskCount": 0,
+        "missingDynamicSlots": [],
+        "slots": []
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 0,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 243.7,
+          "minChildHeight": 19,
+          "maxChildHeight": 678,
+          "interactiveCount": 18
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgb(247, 247, 248) rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+          "borderRadius": "0px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgb(247, 247, 248) rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+          "borderRadius": "0px",
+          "boxShadow": "none"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 205,
+          "clientHeight": 1024,
+          "scrollWidth": 205,
+          "scrollHeight": 1024,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": true,
+          "interactiveCount": 18,
+          "activeCount": 1,
+          "activeText": [
+            "개요전체 상태"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 0,
+          "maskCoveragePercent": 0,
+          "targetMaskCount": 0
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 28,
+              "g": 31,
+              "b": 40
+            },
+            "background": {
+              "r": 23,
+              "g": 26,
+              "b": 35
+            },
+            "nonBackgroundCoverage": 0.107,
+            "nonBackgroundBounds": {
+              "x": 5,
+              "y": 11,
+              "width": 118,
+              "height": 551
+            },
+            "nonBackgroundCentroid": {
+              "x": 52.2,
+              "y": 165.6
+            }
+          },
+          "target": {
+            "average": {
+              "r": 8,
+              "g": 37,
+              "b": 44
+            },
+            "background": {
+              "r": 5,
+              "g": 32,
+              "b": 39
+            },
+            "nonBackgroundCoverage": 0.128,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 636
+            },
+            "nonBackgroundCentroid": {
+              "x": 56.6,
+              "y": 186
+            }
+          },
+          "changedCoverage": 0.142,
+          "changedBounds": {
+            "x": 4,
+            "y": 0,
+            "width": 124,
+            "height": 636
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 9.73
+            },
+            {
+              "band": 4,
+              "yStartRatio": 0.333,
+              "yEndRatio": 0.417,
+              "diffPercent": 9.57
+            },
+            {
+              "band": 3,
+              "yStartRatio": 0.25,
+              "yEndRatio": 0.333,
+              "diffPercent": 8.4
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 7.08,
+        "currentDiffPercent": 7.08,
+        "diffDelta": 0,
+        "previousScore": 93,
+        "currentScore": 93,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 93,
+      "measured": true,
+      "diffPercent": 7.08,
+      "similarityPercent": 92.92,
+      "targetValueMaskCount": 0
+    },
+    "layoutRatioContract": {
+      "score": 100,
+      "measured": true,
+      "delta": 0,
+      "aspectDelta": 0,
+      "viewportShareDelta": {
+        "width": 0,
+        "height": 0,
+        "max": 0
+      },
+      "currentViewportShare": {
+        "width": 0.134,
+        "height": 1
+      },
+      "targetViewportShare": {
+        "width": 0.134,
+        "height": 1
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 100,
+      "detailSelectorCount": 14,
+      "visibleDetailSelectorCount": 14,
+      "missingRequiredDetails": []
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "navigationStyle"
+      ],
+      "styleContractTypes": [
+        "navigationStyle"
+      ],
+      "primaryStyleContract": "navigationStyle",
+      "contracts": {
+        "layoutRatio": {
+          "targetWidth": 206,
+          "groupCount": 5,
+          "targetActiveStates": [
+            "overview",
+            "refactor-intelligence"
+          ]
+        },
+        "navigationStyle": {
+          "brandLockup": [
+            "sidebar-brand-mark",
+            "sidebar-brand-copy"
+          ],
+          "navRhythm": "group label + icon/text rows + indented children",
+          "maskedValuePolicy": "no dynamic value masking; all differences are shell design drift"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": false,
+      "details": {
+        "brand": {
+          "selector": "[data-component='sidebar-brand']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 14,
+                "left": 8,
+                "right": 197,
+                "bottom": 33,
+                "width": 189,
+                "height": 19
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.014,
+                "width": 0.917,
+                "height": 0.019
+              },
+              "text": "에이전트 런타임 Observer",
+              "component": "sidebar-brand",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "brand-mark": {
+          "selector": "[data-component='sidebar-brand-mark']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 14,
+                "left": 8,
+                "right": 27,
+                "bottom": 33,
+                "width": 19,
+                "height": 19
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.014,
+                "width": 0.092,
+                "height": 0.019
+              },
+              "text": "",
+              "component": "sidebar-brand-mark",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(155, 165, 240)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "brand-copy": {
+          "selector": "[data-component='sidebar-brand-copy']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 18,
+                "left": 33,
+                "right": 197,
+                "bottom": 29,
+                "width": 164,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.018,
+                "width": 0.796,
+                "height": 0.011
+              },
+              "text": "에이전트 런타임 Observer",
+              "component": "sidebar-brand-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav": {
+          "selector": "[data-component='sidebar-nav']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 51,
+                "left": 8,
+                "right": 197,
+                "bottom": 729,
+                "width": 189,
+                "height": 678
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.05,
+                "width": 0.917,
+                "height": 0.662
+              },
+              "text": "개요전체 상태런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace아키텍처 상태리팩터링 인텔리전스의존성 그래프순",
+              "component": "sidebar-nav",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav-groups": {
+          "selector": "[data-component='sidebar-nav-group']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 51,
+                "left": 8,
+                "right": 197,
+                "bottom": 93,
+                "width": 189,
+                "height": 42
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.05,
+                "width": 0.917,
+                "height": 0.041
+              },
+              "text": "개요전체 상태",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 111,
+                "left": 8,
+                "right": 197,
+                "bottom": 316,
+                "width": 189,
+                "height": 205
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.108,
+                "width": 0.917,
+                "height": 0.2
+              },
+              "text": "런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 334,
+                "left": 8,
+                "right": 197,
+                "bottom": 507,
+                "width": 189,
+                "height": 173
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.326,
+                "width": 0.917,
+                "height": 0.169
+              },
+              "text": "아키텍처 상태리팩터링 인텔리전스의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 525,
+                "left": 8,
+                "right": 197,
+                "bottom": 634,
+                "width": 189,
+                "height": 109
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.513,
+                "width": 0.917,
+                "height": 0.106
+              },
+              "text": "AI 점검위험 개요추천 작업예산 / 큐",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 652,
+                "left": 8,
+                "right": 197,
+                "bottom": 729,
+                "width": 189,
+                "height": 77
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.637,
+                "width": 0.917,
+                "height": 0.075
+              },
+              "text": "데이터와 연동데이터 소스리포트 가져오기",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav-group-labels": {
+          "selector": "[data-component='sidebar-nav-group-label']",
+          "expected": "present",
+          "count": 4,
+          "visibleCount": 4,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 111,
+                "left": 15,
+                "right": 190,
+                "bottom": 120,
+                "width": 175,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.108,
+                "width": 0.85,
+                "height": 0.009
+              },
+              "text": "런타임 품질",
+              "component": "sidebar-nav-group-label",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 334,
+                "left": 15,
+                "right": 190,
+                "bottom": 343,
+                "width": 175,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.326,
+                "width": 0.85,
+                "height": 0.009
+              },
+              "text": "아키텍처 상태",
+              "component": "sidebar-nav-group-label",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 525,
+                "left": 15,
+                "right": 190,
+                "bottom": 534,
+                "width": 175,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.513,
+                "width": 0.85,
+                "height": 0.009
+              },
+              "text": "AI 점검",
+              "component": "sidebar-nav-group-label",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 652,
+                "left": 15,
+                "right": 190,
+                "bottom": 661,
+                "width": 175,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.637,
+                "width": 0.85,
+                "height": 0.009
+              },
+              "text": "데이터와 연동",
+              "component": "sidebar-nav-group-label",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav-links": {
+          "selector": "[data-component='sidebar-nav-link']",
+          "expected": "present",
+          "count": 13,
+          "visibleCount": 13,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 51,
+                "left": 8,
+                "right": 197,
+                "bottom": 93,
+                "width": 189,
+                "height": 42
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.05,
+                "width": 0.917,
+                "height": 0.041
+              },
+              "text": "개요전체 상태",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgba(155, 165, 240, 0.18)",
+                "borderColor": "color(srgb 0.655102 0.689592 0.948265 / 0.386588)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 128,
+                "left": 8,
+                "right": 197,
+                "bottom": 156,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.125,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "하네스 모니터",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 160,
+                "left": 8,
+                "right": 197,
+                "bottom": 188,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.156,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "컨텍스트 준비도",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 192,
+                "left": 8,
+                "right": 197,
+                "bottom": 220,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.188,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "실행 신뢰도",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 224,
+                "left": 8,
+                "right": 197,
+                "bottom": 252,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.219,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "조율 상태",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 256,
+                "left": 8,
+                "right": 197,
+                "bottom": 284,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.25,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "워크플로 상태",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "active-nav-link": {
+          "selector": "[data-component='sidebar-nav-link'][data-active='true']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 51,
+                "left": 8,
+                "right": 197,
+                "bottom": 93,
+                "width": 189,
+                "height": 42
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.05,
+                "width": 0.917,
+                "height": 0.041
+              },
+              "text": "개요전체 상태",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgba(155, 165, 240, 0.18)",
+                "borderColor": "color(srgb 0.655102 0.689592 0.948265 / 0.386588)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "nav-icons": {
+          "selector": "[data-component='sidebar-nav-icon']",
+          "expected": "present",
+          "count": 13,
+          "visibleCount": 13,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 64,
+                "left": 15,
+                "right": 32,
+                "bottom": 81,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.063,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 134,
+                "left": 15,
+                "right": 32,
+                "bottom": 151,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.131,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 166,
+                "left": 15,
+                "right": 32,
+                "bottom": 183,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.162,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 198,
+                "left": 15,
+                "right": 32,
+                "bottom": 215,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.193,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 230,
+                "left": 15,
+                "right": 32,
+                "bottom": 247,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.225,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 262,
+                "left": 15,
+                "right": 32,
+                "bottom": 279,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.256,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            }
+          ]
+        },
+        "nav-children": {
+          "selector": "[data-component='sidebar-nav-children']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 381,
+                "left": 25,
+                "right": 197,
+                "bottom": 501,
+                "width": 172,
+                "height": 120
+              },
+              "relativeRect": {
+                "x": 0.121,
+                "y": 0.372,
+                "width": 0.835,
+                "height": 0.117
+              },
+              "text": "의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+              "component": "sidebar-nav-children",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav-child-links": {
+          "selector": "[data-component='sidebar-nav-child']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 381,
+                "left": 33,
+                "right": 197,
+                "bottom": 405,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.372,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "의존성 그래프",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 405,
+                "left": 33,
+                "right": 197,
+                "bottom": 429,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.396,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "순환 감지",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 429,
+                "left": 33,
+                "right": 197,
+                "bottom": 453,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.419,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "핫스팟",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 453,
+                "left": 33,
+                "right": 197,
+                "bottom": 477,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.442,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "테스트 커버리지",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 477,
+                "left": 33,
+                "right": 197,
+                "bottom": 501,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.466,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "마이그레이션 부채",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "settings-note": {
+          "selector": "[data-component='sidebar-settings-note']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 875,
+                "left": 8,
+                "right": 197,
+                "bottom": 909,
+                "width": 189,
+                "height": 34
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.854,
+                "width": 0.917,
+                "height": 0.033
+              },
+              "text": "설정Settings",
+              "component": "sidebar-settings-note",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "settings-icon": {
+          "selector": "[data-component='sidebar-settings-icon']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 884,
+                "left": 15,
+                "right": 32,
+                "bottom": 901,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.863,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-settings-icon",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            }
+          ]
+        },
+        "settings-copy": {
+          "selector": "[data-component='sidebar-settings-copy']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 877,
+                "left": 41,
+                "right": 190,
+                "bottom": 907,
+                "width": 149,
+                "height": 30
+              },
+              "relativeRect": {
+                "x": 0.199,
+                "y": 0.856,
+                "width": 0.723,
+                "height": 0.029
+              },
+              "text": "설정Settings",
+              "component": "sidebar-settings-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": false,
+      "details": {
+        "brand": {
+          "selector": "[data-component='sidebar-brand']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 14,
+                "left": 8,
+                "right": 197,
+                "bottom": 33,
+                "width": 189,
+                "height": 19
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.014,
+                "width": 0.917,
+                "height": 0.019
+              },
+              "text": "에이전트 런타임 Observer",
+              "component": "sidebar-brand",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "brand-mark": {
+          "selector": "[data-component='sidebar-brand-mark']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 14,
+                "left": 8,
+                "right": 27,
+                "bottom": 33,
+                "width": 19,
+                "height": 19
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.014,
+                "width": 0.092,
+                "height": 0.019
+              },
+              "text": "",
+              "component": "sidebar-brand-mark",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(155, 165, 240)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "brand-copy": {
+          "selector": "[data-component='sidebar-brand-copy']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 18,
+                "left": 33,
+                "right": 197,
+                "bottom": 29,
+                "width": 164,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.018,
+                "width": 0.796,
+                "height": 0.011
+              },
+              "text": "에이전트 런타임 Observer",
+              "component": "sidebar-brand-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav": {
+          "selector": "[data-component='sidebar-nav']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 51,
+                "left": 8,
+                "right": 197,
+                "bottom": 729,
+                "width": 189,
+                "height": 678
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.05,
+                "width": 0.917,
+                "height": 0.662
+              },
+              "text": "개요전체 상태런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace아키텍처 상태리팩터링 인텔리전스의존성 그래프순",
+              "component": "sidebar-nav",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav-groups": {
+          "selector": "[data-component='sidebar-nav-group']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 51,
+                "left": 8,
+                "right": 197,
+                "bottom": 93,
+                "width": 189,
+                "height": 42
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.05,
+                "width": 0.917,
+                "height": 0.041
+              },
+              "text": "개요전체 상태",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 111,
+                "left": 8,
+                "right": 197,
+                "bottom": 316,
+                "width": 189,
+                "height": 205
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.108,
+                "width": 0.917,
+                "height": 0.2
+              },
+              "text": "런타임 품질하네스 모니터컨텍스트 준비도실행 신뢰도조율 상태워크플로 상태런타임 Trace",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 334,
+                "left": 8,
+                "right": 197,
+                "bottom": 507,
+                "width": 189,
+                "height": 173
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.326,
+                "width": 0.917,
+                "height": 0.169
+              },
+              "text": "아키텍처 상태리팩터링 인텔리전스의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 525,
+                "left": 8,
+                "right": 197,
+                "bottom": 634,
+                "width": 189,
+                "height": 109
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.513,
+                "width": 0.917,
+                "height": 0.106
+              },
+              "text": "AI 점검위험 개요추천 작업예산 / 큐",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 652,
+                "left": 8,
+                "right": 197,
+                "bottom": 729,
+                "width": 189,
+                "height": 77
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.637,
+                "width": 0.917,
+                "height": 0.075
+              },
+              "text": "데이터와 연동데이터 소스리포트 가져오기",
+              "component": "sidebar-nav-group",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav-group-labels": {
+          "selector": "[data-component='sidebar-nav-group-label']",
+          "expected": "present",
+          "count": 4,
+          "visibleCount": 4,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 111,
+                "left": 15,
+                "right": 190,
+                "bottom": 120,
+                "width": 175,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.108,
+                "width": 0.85,
+                "height": 0.009
+              },
+              "text": "런타임 품질",
+              "component": "sidebar-nav-group-label",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 334,
+                "left": 15,
+                "right": 190,
+                "bottom": 343,
+                "width": 175,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.326,
+                "width": 0.85,
+                "height": 0.009
+              },
+              "text": "아키텍처 상태",
+              "component": "sidebar-nav-group-label",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 525,
+                "left": 15,
+                "right": 190,
+                "bottom": 534,
+                "width": 175,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.513,
+                "width": 0.85,
+                "height": 0.009
+              },
+              "text": "AI 점검",
+              "component": "sidebar-nav-group-label",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 652,
+                "left": 15,
+                "right": 190,
+                "bottom": 661,
+                "width": 175,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.637,
+                "width": 0.85,
+                "height": 0.009
+              },
+              "text": "데이터와 연동",
+              "component": "sidebar-nav-group-label",
+              "style": {
+                "fontSize": "9px",
+                "fontWeight": "680",
+                "lineHeight": "9px",
+                "textTransform": "uppercase",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav-links": {
+          "selector": "[data-component='sidebar-nav-link']",
+          "expected": "present",
+          "count": 13,
+          "visibleCount": 13,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 51,
+                "left": 8,
+                "right": 197,
+                "bottom": 93,
+                "width": 189,
+                "height": 42
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.05,
+                "width": 0.917,
+                "height": 0.041
+              },
+              "text": "개요전체 상태",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgba(155, 165, 240, 0.18)",
+                "borderColor": "color(srgb 0.655102 0.689592 0.948265 / 0.386588)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 128,
+                "left": 8,
+                "right": 197,
+                "bottom": 156,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.125,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "하네스 모니터",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 160,
+                "left": 8,
+                "right": 197,
+                "bottom": 188,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.156,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "컨텍스트 준비도",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 192,
+                "left": 8,
+                "right": 197,
+                "bottom": 220,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.188,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "실행 신뢰도",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 224,
+                "left": 8,
+                "right": 197,
+                "bottom": 252,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.219,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "조율 상태",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 256,
+                "left": 8,
+                "right": 197,
+                "bottom": 284,
+                "width": 189,
+                "height": 28
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.25,
+                "width": 0.917,
+                "height": 0.027
+              },
+              "text": "워크플로 상태",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "active-nav-link": {
+          "selector": "[data-component='sidebar-nav-link'][data-active='true']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 51,
+                "left": 8,
+                "right": 197,
+                "bottom": 93,
+                "width": 189,
+                "height": 42
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.05,
+                "width": 0.917,
+                "height": 0.041
+              },
+              "text": "개요전체 상태",
+              "component": "sidebar-nav-link",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgba(155, 165, 240, 0.18)",
+                "borderColor": "color(srgb 0.655102 0.689592 0.948265 / 0.386588)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "nav-icons": {
+          "selector": "[data-component='sidebar-nav-icon']",
+          "expected": "present",
+          "count": 13,
+          "visibleCount": 13,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 64,
+                "left": 15,
+                "right": 32,
+                "bottom": 81,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.063,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "680",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(173, 182, 245)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 134,
+                "left": 15,
+                "right": 32,
+                "bottom": 151,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.131,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 166,
+                "left": 15,
+                "right": 32,
+                "bottom": 183,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.162,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 198,
+                "left": 15,
+                "right": 32,
+                "bottom": 215,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.193,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 230,
+                "left": 15,
+                "right": 32,
+                "bottom": 247,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.225,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            },
+            {
+              "rect": {
+                "top": 262,
+                "left": 15,
+                "right": 32,
+                "bottom": 279,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.256,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-nav-icon",
+              "style": {
+                "fontSize": "11px",
+                "fontWeight": "520",
+                "lineHeight": "18.15px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            }
+          ]
+        },
+        "nav-children": {
+          "selector": "[data-component='sidebar-nav-children']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 381,
+                "left": 25,
+                "right": 197,
+                "bottom": 501,
+                "width": 172,
+                "height": 120
+              },
+              "relativeRect": {
+                "x": 0.121,
+                "y": 0.372,
+                "width": 0.835,
+                "height": 0.117
+              },
+              "text": "의존성 그래프순환 감지핫스팟테스트 커버리지마이그레이션 부채",
+              "component": "sidebar-nav-children",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "nav-child-links": {
+          "selector": "[data-component='sidebar-nav-child']",
+          "expected": "present",
+          "count": 5,
+          "visibleCount": 5,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 381,
+                "left": 33,
+                "right": 197,
+                "bottom": 405,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.372,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "의존성 그래프",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 405,
+                "left": 33,
+                "right": 197,
+                "bottom": 429,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.396,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "순환 감지",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 429,
+                "left": 33,
+                "right": 197,
+                "bottom": 453,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.419,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "핫스팟",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 453,
+                "left": 33,
+                "right": 197,
+                "bottom": 477,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.442,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "테스트 커버리지",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            },
+            {
+              "rect": {
+                "top": 477,
+                "left": 33,
+                "right": 197,
+                "bottom": 501,
+                "width": 164,
+                "height": 24
+              },
+              "relativeRect": {
+                "x": 0.16,
+                "y": 0.466,
+                "width": 0.796,
+                "height": 0.023
+              },
+              "text": "마이그레이션 부채",
+              "component": "sidebar-nav-child",
+              "style": {
+                "fontSize": "10px",
+                "fontWeight": "520",
+                "lineHeight": "16.5px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "5px"
+              }
+            }
+          ]
+        },
+        "settings-note": {
+          "selector": "[data-component='sidebar-settings-note']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 875,
+                "left": 8,
+                "right": 197,
+                "bottom": 909,
+                "width": 189,
+                "height": 34
+              },
+              "relativeRect": {
+                "x": 0.039,
+                "y": 0.854,
+                "width": 0.917,
+                "height": 0.033
+              },
+              "text": "설정Settings",
+              "component": "sidebar-settings-note",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "settings-icon": {
+          "selector": "[data-component='sidebar-settings-icon']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 884,
+                "left": 15,
+                "right": 32,
+                "bottom": 901,
+                "width": 17,
+                "height": 17
+              },
+              "relativeRect": {
+                "x": 0.073,
+                "y": 0.863,
+                "width": 0.083,
+                "height": 0.017
+              },
+              "text": "",
+              "component": "sidebar-settings-icon",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgba(0, 0, 0, 0)",
+                "borderRadius": "4px"
+              }
+            }
+          ]
+        },
+        "settings-copy": {
+          "selector": "[data-component='sidebar-settings-copy']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 877,
+                "left": 41,
+                "right": 190,
+                "bottom": 907,
+                "width": 149,
+                "height": 30
+              },
+              "relativeRect": {
+                "x": 0.199,
+                "y": 0.856,
+                "width": 0.723,
+                "height": 0.029
+              },
+              "text": "설정Settings",
+              "component": "sidebar-settings-copy",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

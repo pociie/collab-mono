@@ -1,0 +1,566 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Component Foundation Overview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #eef3f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --surface-inset: #eef2f7;
+      --selected: #f4f8ff;
+      --selected-line: #93c5fd;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #d6dde8;
+      --soft-border: #e5edf5;
+      --focus: #2563eb;
+      --green: #059669;
+      --green-bg: #edfdf6;
+      --amber: #d97706;
+      --amber-bg: #fff7ed;
+      --orange: #ea580c;
+      --orange-bg: #fff4ed;
+      --red: #dc2626;
+      --red-bg: #fff1f2;
+      --muted-bg: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .board {
+      width: 1760px;
+      min-height: 1120px;
+      padding: 28px;
+    }
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .sub {
+      margin-top: 6px;
+      max-width: 980px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .meta {
+      display: grid;
+      grid-auto-flow: column;
+      gap: 18px;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .meta b {
+      display: block;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.45fr;
+      gap: 14px;
+    }
+    .panel,
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .panel {
+      padding: 16px;
+    }
+    .section {
+      padding: 16px;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .section:last-child { border-bottom: 0; }
+    .label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+    .primitiveGrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .primitive {
+      min-height: 98px;
+      padding: 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .primitive b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 7px;
+      border-radius: 999px;
+      vertical-align: 1px;
+    }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .orange { color: var(--orange); }
+    .green { color: var(--green); }
+    .dot.red { background: var(--red); }
+    .dot.amber { background: var(--amber); }
+    .dot.orange { background: var(--orange); }
+    .dot.green { background: var(--green); }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .button,
+    .iconButton,
+    .seg {
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .iconButton {
+      width: 32px;
+      padding: 0;
+      font-size: 15px;
+    }
+    .primary {
+      border-color: var(--focus);
+      background: var(--focus);
+      color: #fff;
+    }
+    .table {
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .row {
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: 42px 1.8fr 1.15fr .8fr 1.2fr;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      border-top: 1px solid #edf2f7;
+      position: relative;
+    }
+    .row:first-child {
+      min-height: 30px;
+      border-top: 0;
+      background: var(--surface-muted);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .row.selected,
+    .state.selected .sampleRow {
+      background: var(--selected);
+      box-shadow: inset 3px 0 0 var(--selected-line);
+    }
+    .row.critical,
+    .state.critical .sampleRow {
+      background: var(--red-bg);
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+    .row.blocked,
+    .state.blocked .sampleRow {
+      background: var(--red-bg);
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+    .row.stale,
+    .state.stale .sampleRow {
+      background: var(--amber-bg);
+      box-shadow: inset 3px 0 0 var(--amber);
+    }
+    .row.disconnected,
+    .state.disconnected .sampleRow {
+      background: #f8fafc;
+      box-shadow: inset 3px 0 0 #64748b;
+    }
+    .row.focus,
+    .state.focus .sampleRow {
+      outline: 3px solid rgba(37, 99, 235, .22);
+      outline-offset: 2px;
+      border-color: var(--focus);
+    }
+    .code {
+      font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .metricGrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .metric {
+      min-height: 88px;
+      padding: 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .value {
+      margin-top: 3px;
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+    .detailGrid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 12px;
+    }
+    .detail {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--selected);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .04);
+      line-height: 20px;
+    }
+    .trace {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-inset);
+      color: #334155;
+      font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 20px;
+      white-space: pre-wrap;
+    }
+    .timeline {
+      display: grid;
+      gap: 8px;
+    }
+    .event {
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fbfdff;
+    }
+    .stateGrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .state {
+      min-height: 202px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .sampleRow {
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 8px;
+      background: #fff;
+      position: relative;
+    }
+    .state.hover .sampleRow { background: #f8fafc; }
+    .state.disabled { opacity: .58; }
+    .state.loading .sampleRow {
+      grid-template-columns: 1fr .5fr .35fr;
+    }
+    .skeleton {
+      display: block;
+      height: 10px;
+      border-radius: 999px;
+      background: #dbe3ee;
+    }
+    .emptyBox {
+      padding: 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #fbfdff;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .footer {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #334155;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <div class="top">
+      <div>
+        <h1>Component Foundation Overview</h1>
+        <div class="sub">Reusable primitives for Agent Runtime Observer. The board translates selected design decisions into components that can serve overview, investigation, coordination, and raw trace review.</div>
+      </div>
+      <div class="meta">
+        <span>Status<b>Row Treatment</b></span>
+        <span>Density<b>Evidence Expanded</b></span>
+        <span>Effects<b>Evidence Inset</b></span>
+        <span>Badge policy<b>Low-badge</b></span>
+      </div>
+    </div>
+
+    <section class="grid">
+      <div>
+        
+    <section class="card">
+      <div class="section">
+        <h2>Status And State</h2>
+        <div class="primitiveGrid">
+          
+            <div class="primitive">
+              <b>StateIndicator</b>
+              <div class="small">marker plus accessible label</div>
+            </div>
+          
+            <div class="primitive">
+              <b>InlineStatusText</b>
+              <div class="small">explicit status wording</div>
+            </div>
+          
+            <div class="primitive">
+              <b>StatusRowTreatment</b>
+              <div class="small">row surface and left rail</div>
+            </div>
+          
+            <div class="primitive">
+              <b>StatusDetailCopy</b>
+              <div class="small">meaning and next action</div>
+            </div>
+          
+        </div>
+      </div>
+    </section>
+  
+    <section class="card">
+      <div class="section">
+        <h2>Data And Metrics</h2>
+        <div class="primitiveGrid">
+          
+            <div class="primitive">
+              <b>MetricCard</b>
+              <div class="small">value, trend, and status summary</div>
+            </div>
+          
+            <div class="primitive">
+              <b>MetricDelta</b>
+              <div class="small">change since previous run</div>
+            </div>
+          
+            <div class="primitive">
+              <b>DataTable</b>
+              <div class="small">module and workflow comparison</div>
+            </div>
+          
+            <div class="primitive">
+              <b>TableRow</b>
+              <div class="small">status, score, action, evidence</div>
+            </div>
+          
+        </div>
+      </div>
+    </section>
+  
+    <section class="card">
+      <div class="section">
+        <h2>Controls</h2>
+        <div class="primitiveGrid">
+          
+            <div class="primitive">
+              <b>Button</b>
+              <div class="small">explicit command</div>
+            </div>
+          
+            <div class="primitive">
+              <b>IconButton</b>
+              <div class="small">tool command</div>
+            </div>
+          
+            <div class="primitive">
+              <b>Toolbar</b>
+              <div class="small">controls near data</div>
+            </div>
+          
+            <div class="primitive">
+              <b>FilterControl</b>
+              <div class="small">functional filter state</div>
+            </div>
+          
+        </div>
+      </div>
+    </section>
+  
+    <section class="card">
+      <div class="section">
+        <h2>Investigation Workspace</h2>
+        <div class="primitiveGrid">
+          
+            <div class="primitive">
+              <b>DetailPane</b>
+              <div class="small">selected entity evidence</div>
+            </div>
+          
+            <div class="primitive">
+              <b>EvidenceTimeline</b>
+              <div class="small">ordered execution events</div>
+            </div>
+          
+            <div class="primitive">
+              <b>RecommendationCard</b>
+              <div class="small">proposal and rationale</div>
+            </div>
+          
+            <div class="primitive">
+              <b>RawTraceDrawer</b>
+              <div class="small">inspectable runtime trace</div>
+            </div>
+          
+        </div>
+      </div>
+    </section>
+  
+      </div>
+      <div>
+        <section class="card">
+          <div class="section">
+            <div class="label">Toolbar and controls</div>
+            <div class="toolbar">
+              <button class="iconButton" aria-label="Refresh">R</button>
+              <button class="button">All modules</button>
+              <button class="button">At risk</button>
+              <button class="button">Missing context</button>
+              <button class="button primary">Request review</button>
+            </div>
+          </div>
+          <div class="section">
+            <div class="label">Metric cards</div>
+            <div class="metricGrid">
+              <div class="metric">
+                <div class="small">Low confidence ratio</div>
+                <div class="value red">18%</div>
+                <div class="small"><span><span class="dot red"></span><b class="red">Critical attention</b></span></div>
+              </div>
+              <div class="metric">
+                <div class="small">Context budget warning</div>
+                <div class="value amber">7</div>
+                <div class="small"><span><span class="dot amber"></span><b class="amber">Partial context</b></span></div>
+              </div>
+              <div class="metric">
+                <div class="small">Recovered decisions</div>
+                <div class="value green">64%</div>
+                <div class="small"><span><span class="dot green"></span><b class="green">Can continue</b></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="label">Data table and row treatment</div>
+            <div class="table">
+              <div class="row"><span>Rank</span><span>Module</span><span>Status</span><span>Score</span><span>Next</span></div>
+              <div class="row critical"><span>1</span><span class="code">agent-runtime/context-inspection</span><span><span><span class="dot red"></span><b class="red">Critical</b></span></span><span>45%</span><span>Review missing context</span></div>
+              <div class="row stale"><span>2</span><span class="code">conversation/routing-observation</span><span><span><span class="dot amber"></span><b class="amber">Stale</b></span></span><span>68%</span><span>Refresh route evidence</span></div>
+              <div class="row selected"><span>3</span><span class="code">workflow/quality-profile</span><span><span><span class="dot green"></span><b class="green">Selected</b></span></span><span>82%</span><span>Continue review</span></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="label">Investigation workspace primitives</div>
+            <div class="detailGrid">
+              <div class="detail">
+                <b>ContextInspectionReport is risky.</b><br>
+                Missing context and exceeded budget kinds should be reviewed before the next execution step.
+                <div style="height:16px"></div>
+                <button class="button primary">Request context</button>
+              </div>
+              <div class="trace">{ "event": "context_inspection", "status": "critical", "missingContext": ["route contract", "approval policy"] }</div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="label">Evidence timeline</div>
+            <div class="timeline">
+              <div class="event"><span><span><span class="dot red"></span><b class="red">critical</b></span></span><b>Confidence gate failed</b><span class="small">09:42</span></div>
+              <div class="event"><span><span><span class="dot amber"></span><b class="amber">partial</b></span></span><b>Context inspection complete</b><span class="small">09:44</span></div>
+              <div class="event"><span><span><span class="dot orange"></span><b class="orange">required</b></span></span><b>Approval required</b><span class="small">09:46</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="footer">
+      <div class="panel"><div class="label">Contract rule</div><ul><li>Use primitives before feature-specific components.</li><li>Do not introduce a default StatusPill.</li><li>Map names directly to implementation files.</li></ul></div>
+      <div class="panel"><div class="label">State rule</div><ul><li>Focus is separate from severity.</li><li>Selected row can combine with critical rail.</li><li>Loading preserves row and panel size.</li></ul></div>
+      <div class="panel"><div class="label">Layout rule</div><ul><li>Row height 44px.</li><li>Panel padding 20px.</li><li>Raw trace padding 16px.</li></ul></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/validation-result.schema.json",
+  "title": "Validation Result",
+  "type": "object",
+  "required": ["schemaVersion", "id", "sourcePatchPlanId", "status", "checks"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "validation-result/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "status": { "enum": ["pass", "fail", "partial", "blocked"] },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "enum": ["pass", "fail", "partial", "blocked"] },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "scoreDeltaPath": { "type": "string", "default": "" }
+  }
+}

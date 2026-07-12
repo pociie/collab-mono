@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "design-editor/structural-proposal-review/v1",
+  "id": "structural-proposal-review-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T12:40:39.804Z",
+  "sourceApplyAllowed": false,
+  "writesSource": false,
+  "proposals": [
+    {
+      "candidateId": "candidate-selected-detail-remove-action",
+      "nodeId": "selected-module-detail",
+      "targetSelector": "[data-component='selected-module-detail'] [data-slot='detail-action']",
+      "targetFile": "tools/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+      "operationKind": "attribute-toggle",
+      "property": "data-design-structural-proposal",
+      "value": "remove",
+      "guardrailLevel": "structural-review",
+      "sourceRisk": "high",
+      "status": "blocked",
+      "requiredDecision": "source-structure-mapping-required",
+      "recommendedNextPacket": "source-structure-review",
+      "sourceOperations": [],
+      "reason": "Structural proposals are captured as preview evidence only until coordinator approval maps them to source work."
+    }
+  ],
+  "summary": {
+    "proposalCount": 1,
+    "blockedCount": 1,
+    "sourceOperationCount": 0
+  },
+  "assertions": {
+    "allProposalsAreStructuralReview": true,
+    "allProposalsRemainBlocked": true,
+    "noSourceOperationsExposed": true,
+    "sourceApplyRemainsApprovalGated": true,
+    "applicationSourceUnchanged": true
+  },
+  "notes": [
+    "This smoke exports the review-only artifact shape for structural proposals.",
+    "It intentionally exposes no source operations and performs no source writes.",
+    "A later source-structure packet must map accepted proposals to concrete React/source operations."
+  ]
+}

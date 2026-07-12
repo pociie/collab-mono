@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-approval-update-proposal.schema.json",
+  "title": "Source Approval Update Proposal",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceApprovalId",
+    "sourceApprovalDecisionPacketId",
+    "sourcePatchPlanId",
+    "selectedDecisionId",
+    "proposalStatus",
+    "writeTarget",
+    "currentApproval",
+    "proposedApproval",
+    "changeSummary",
+    "requiresManualApply",
+    "writesSource",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "source-approval-update-proposal/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "sourceApprovalDecisionPacketId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "selectedDecisionId": { "type": "string" },
+    "proposalStatus": { "enum": ["draft", "blocked"] },
+    "writeTarget": { "type": "string" },
+    "currentApproval": { "$ref": "#/$defs/approvalSnapshot" },
+    "proposedApproval": { "$ref": "#/$defs/approvalSnapshot" },
+    "changeSummary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "currentValue", "proposedValue", "changed"],
+        "additionalProperties": false,
+        "properties": {
+          "field": { "type": "string" },
+          "currentValue": {},
+          "proposedValue": {},
+          "changed": { "type": "boolean" }
+        }
+      }
+    },
+    "requiresManualApply": { "type": "boolean" },
+    "writesSource": { "type": "boolean" },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesDecisionPacket",
+        "referencesApproval",
+        "selectedDecisionAllowed",
+        "proposalDoesNotMutateApproval",
+        "proposalDoesNotWriteSource",
+        "proposedApprovalReferencesSourcePatchPlan",
+        "manualApplyRequired"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesDecisionPacket": { "type": "boolean" },
+        "referencesApproval": { "type": "boolean" },
+        "selectedDecisionAllowed": { "type": "boolean" },
+        "proposalDoesNotMutateApproval": { "type": "boolean" },
+        "proposalDoesNotWriteSource": { "type": "boolean" },
+        "proposedApprovalReferencesSourcePatchPlan": { "type": "boolean" },
+        "manualApplyRequired": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "approvalSnapshot": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "id",
+        "sourcePatchPlanId",
+        "runId",
+        "status",
+        "approvedModes",
+        "reviewer",
+        "reviewedAt",
+        "reviewArtifacts",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": "source-apply-approval/v1" },
+        "id": { "type": "string" },
+        "sourcePatchPlanId": { "type": "string" },
+        "runId": { "type": "string" },
+        "status": { "enum": ["pending", "approved", "rejected", "blocked"] },
+        "approvedModes": {
+          "type": "array",
+          "items": { "enum": ["apply", "revert"] }
+        },
+        "reviewer": { "type": "string" },
+        "reviewedAt": { "type": "string" },
+        "reviewArtifacts": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

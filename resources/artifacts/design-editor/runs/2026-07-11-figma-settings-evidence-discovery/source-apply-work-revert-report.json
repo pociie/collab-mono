@@ -1,0 +1,250 @@
+{
+  "schemaVersion": "source-apply-work-report/v1",
+  "id": "source-apply-work-revert-report-initial-preview-scaffold",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "mode": "revert-dry-run",
+  "status": "blocked-pending-approval",
+  "generatedAt": "2026-07-11T15:38:15.053Z",
+  "sourceApplyWorkPacketsId": "source-apply-work-packets-2026-07-11-figma-settings-evidence-discovery",
+  "sourcePatchPlanId": "source-plan-2026-07-11-figma-settings-evidence-discovery",
+  "sourceApprovalId": "source-apply-approval-2026-07-11-figma-settings-evidence-discovery",
+  "approvalStatus": "pending",
+  "destructiveWriteRequested": false,
+  "destructiveWriteAllowed": false,
+  "packetCount": 1,
+  "blockedPacketCount": 1,
+  "readyPacketCount": 0,
+  "operationCount": 24,
+  "changedOperations": 0,
+  "targetFiles": [
+    "tools/agent-runtime-observer/src/styles.css"
+  ],
+  "packets": [
+    {
+      "packetId": "source-apply-task-figma-settings-module-priority-source-apply",
+      "requestId": "req-figma-settings-source-apply-inputs",
+      "taskId": "task-figma-settings-module-priority-source-apply",
+      "targetNodeId": "module-priority-table",
+      "targetPropertyIds": [
+        "module-table-source-apply-inputs",
+        "module-table-typography-preview",
+        "module-table-stroke-preview",
+        "module-table-effects-preview"
+      ],
+      "targetOverlayIds": [
+        "module-priority-table-root"
+      ],
+      "status": "blocked-pending-approval",
+      "operationCount": 24,
+      "changedOperations": 0,
+      "operations": [
+        {
+          "variable": "--module-table-min-width",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "900px",
+          "plannedValue": "900px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-row-height",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "34px",
+          "plannedValue": "34px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-cell-padding-y",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "0px",
+          "plannedValue": "0px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-cell-padding-x",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "7px",
+          "plannedValue": "7px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-font-family",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "var(--font-sans)",
+          "plannedValue": "var(--font-sans)",
+          "direction": "revert",
+          "changed": false,
+          "tokenPath": "typography.family.mono"
+        },
+        {
+          "variable": "--module-table-body-font-weight",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "var(--weight-label)",
+          "plannedValue": "var(--weight-label)",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-line-height",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "1.2",
+          "plannedValue": "1.2",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-paragraph-spacing",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "1px",
+          "plannedValue": "1px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-letter-spacing",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "0px",
+          "plannedValue": "0px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-text-align",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "left",
+          "plannedValue": "left",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-text-decoration",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "none",
+          "plannedValue": "none",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-text-overflow",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "ellipsis",
+          "plannedValue": "ellipsis",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-white-space",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "nowrap",
+          "plannedValue": "nowrap",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-fill-opacity",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "1",
+          "plannedValue": "1",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-selected-row-border-style",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "solid",
+          "plannedValue": "solid",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-selected-row-dash",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "0px",
+          "plannedValue": "0px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-selected-row-gap",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "0px",
+          "plannedValue": "0px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-panel-opacity",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "1",
+          "plannedValue": "1",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-panel-blend-mode",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "normal",
+          "plannedValue": "normal",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-panel-backdrop-blur",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "0px",
+          "plannedValue": "0px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-panel-offset-x",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "0px",
+          "plannedValue": "0px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-panel-offset-y",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "0px",
+          "plannedValue": "0px",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-panel-rotation",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "0deg",
+          "plannedValue": "0deg",
+          "direction": "revert",
+          "changed": false
+        },
+        {
+          "variable": "--module-table-rank-column-width",
+          "targetFile": "tools/agent-runtime-observer/src/styles.css",
+          "currentValue": "32px",
+          "plannedValue": "32px",
+          "direction": "revert",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "assertions": {
+    "allPacketsReferenceWorkPacketBundle": true,
+    "allPacketsReferenceSourcePatchPlan": true,
+    "allPacketsReferenceApproval": true,
+    "allPacketOperationsResolveCssVariables": true,
+    "selectedTargetGroupPacketCovered": true,
+    "dynamicDataPreserved": true,
+    "noSourceWriteWithoutApproval": true
+  },
+  "notes": [
+    "revert-dry-run only. No source files were modified.",
+    "Runtime data, metric values, event text, chart points, workspace data, and alert counts remain excluded from packet execution."
+  ]
+}

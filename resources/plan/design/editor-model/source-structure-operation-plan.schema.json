@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-structure-operation-plan.schema.json",
+  "title": "Source Structure Operation Plan",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "status",
+    "sourceStructureDecisionPacketId",
+    "sourceStructurePacketId",
+    "sourceApplyAllowed",
+    "writesSource",
+    "mutatesSourceApplyWork",
+    "operations",
+    "summary",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-structure-operation-plan/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": [
+        "ready-for-coordinator-review",
+        "blocked-by-decision"
+      ]
+    },
+    "sourceStructureDecisionPacketId": { "type": "string", "minLength": 1 },
+    "sourceStructurePacketId": { "type": "string", "minLength": 1 },
+    "sourceApplyAllowed": { "const": false },
+    "writesSource": { "const": false },
+    "mutatesSourceApplyWork": { "const": false },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "candidateId",
+          "nodeId",
+          "targetFile",
+          "targetSelector",
+          "operationType",
+          "status",
+          "sourceAnchorStatus",
+          "anchorConfidence",
+          "anchorSearch",
+          "implementationSteps",
+          "revertPlan",
+          "dynamicDataPolicy",
+          "sourceApplyAllowed",
+          "writesSource",
+          "mutatesSourceApplyWork",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "candidateId": { "type": "string", "minLength": 1 },
+          "nodeId": { "type": "string", "minLength": 1 },
+          "targetFile": { "type": "string", "minLength": 1 },
+          "targetSelector": { "type": "string" },
+          "operationType": {
+            "enum": [
+              "remove-jsx-subtree-by-anchor",
+              "manual-structure-edit"
+            ]
+          },
+          "status": { "const": "draft" },
+          "sourceAnchorStatus": { "enum": ["found", "partial", "missing"] },
+          "anchorConfidence": { "enum": ["high", "medium", "low"] },
+          "anchorSearch": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["attribute", "value", "foundInSource"],
+              "additionalProperties": false,
+              "properties": {
+                "attribute": { "type": "string", "minLength": 1 },
+                "value": { "type": "string", "minLength": 1 },
+                "foundInSource": { "type": "boolean" }
+              }
+            }
+          },
+          "implementationSteps": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "revertPlan": {
+            "type": "object",
+            "required": ["required", "strategy", "notes"],
+            "additionalProperties": false,
+            "properties": {
+              "required": { "const": true },
+              "strategy": { "const": "restore-recorded-source-snippet-before-apply" },
+              "notes": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "dynamicDataPolicy": { "const": "preserve-runtime-values" },
+          "sourceApplyAllowed": { "const": false },
+          "writesSource": { "const": false },
+          "mutatesSourceApplyWork": { "const": false },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "operationCount",
+        "reversibleOperationCount",
+        "blockedOperationCount",
+        "sourceWriteCount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "operationCount": { "type": "number" },
+        "reversibleOperationCount": { "type": "number" },
+        "blockedOperationCount": { "type": "number" },
+        "sourceWriteCount": { "const": 0 }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesDecisionPacket",
+        "referencesSourceStructurePacket",
+        "approvedMappingDecisionPresent",
+        "noSourceWrites",
+        "noSourceApplyWorkMutation",
+        "allOperationsHaveRevertPlan",
+        "dynamicDataPreserved",
+        "applicationSourceUnchanged"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesDecisionPacket": { "type": "boolean" },
+        "referencesSourceStructurePacket": { "type": "boolean" },
+        "approvedMappingDecisionPresent": { "type": "boolean" },
+        "noSourceWrites": { "type": "boolean" },
+        "noSourceApplyWorkMutation": { "type": "boolean" },
+        "allOperationsHaveRevertPlan": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" },
+        "applicationSourceUnchanged": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

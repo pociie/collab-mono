@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/source-loop-editable-design-model.schema.json",
+  "title": "Editable Design Model Intent",
+  "type": "object",
+  "required": ["componentId", "editableProperties", "previewRequirements", "sourceApplyRequirements", "validationRequirements"],
+  "additionalProperties": false,
+  "properties": {
+    "componentId": { "type": "string" },
+    "editableProperties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "target"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["token", "layout", "slot", "state", "density", "visibility"] },
+          "target": { "type": "string" },
+          "allowedValues": { "type": "array", "items": { "type": "string" }, "default": [] }
+        }
+      }
+    },
+    "previewRequirements": { "type": "array", "items": { "type": "string" } },
+    "sourceApplyRequirements": { "type": "array", "items": { "type": "string" } },
+    "validationRequirements": { "type": "array", "items": { "type": "string" } }
+  }
+}
+

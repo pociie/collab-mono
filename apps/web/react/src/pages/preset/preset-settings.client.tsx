@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { DisplayPrefs } from '@shared/display/prefs';
+import type { DisplayPrefs } from '@collab/app-display-system/read-model';
 import type { PresetNavigationMode } from './layout-config';
 import { usePresetSlots } from './preset-slots';
 import { PRESET_SETTINGS_SECTIONS } from './sections';
+import { PresetToolRuntimeProvider } from './runtime/PresetToolRuntimeProvider';
 import { usePresetStore } from './store/preset-store';
 import { useTeamAgentSettings, usePersonalAgentSettings } from '@/application/queries/use-agent-settings';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
@@ -65,7 +66,9 @@ export function PresetSettingsBoard({ prefs, onPrefChange, titleId }: PresetSett
 
   return (
     <div ref={containerRef} className={styles.board} data-preset-layout={navigationMode}>
-      <SettingsSection key={navigationMode} slots={slots} />
+      <PresetToolRuntimeProvider>
+        <SettingsSection key={navigationMode} slots={slots} />
+      </PresetToolRuntimeProvider>
     </div>
   );
 }

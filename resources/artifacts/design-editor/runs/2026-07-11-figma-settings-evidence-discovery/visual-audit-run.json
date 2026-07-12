@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "visual-audit-run/v1",
+  "id": "visual-audit-run-initial-preview-scaffold",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "mode": "executed",
+  "status": "pass",
+  "command": "npm run --silent observer:visual-audit",
+  "generatedAt": "2026-07-11T16:33:10.772Z",
+  "scorecardPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-scorecard.json",
+  "scorecardGeneratedAt": "2026-07-11T16:32:53.915Z",
+  "scorecardComponentCount": 10,
+  "preflightPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/preflight-report.json",
+  "preflightGeneratedAt": "2026-07-11T16:32:53.926Z",
+  "preflightStatus": "review",
+  "preflightComponentCount": 10,
+  "preflightReviewComponentCount": 0,
+  "auditCheckCount": 57,
+  "failedCheckCount": 0,
+  "failedCheckNames": [],
+  "stdoutCaptured": true,
+  "stderrCaptured": false,
+  "reviewArtifacts": [
+    "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-scorecard.json",
+    "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/preflight-report.json",
+    "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/",
+    "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/"
+  ],
+  "notes": [
+    "Visual audit command was executed before exporting this run summary.",
+    "Use --run to execute npm run --silent observer:visual-audit before exporting this summary."
+  ]
+}

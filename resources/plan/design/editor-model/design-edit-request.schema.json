@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/design-edit-request.schema.json",
+  "title": "Design Edit Request",
+  "type": "object",
+  "required": ["schemaVersion", "id", "createdAt", "surfaceId", "requestText", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-edit-request/v1" },
+    "id": { "type": "string" },
+    "createdAt": { "type": "string" },
+    "surfaceId": { "type": "string" },
+    "requestText": { "type": "string" },
+    "status": { "enum": ["queued", "decomposed", "previewing", "accepted", "rejected", "blocked", "completed"] },
+    "targetNodeIds": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "targetPropertyIds": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "targetOverlayIds": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "targetOverlaySelectors": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "gapClassification": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "design-contract-gap",
+          "information-slot-gap",
+          "token-taxonomy-gap",
+          "layout-contract-gap",
+          "selector-gap",
+          "measurement-gap",
+          "masking-gap",
+          "editable-model-gap",
+          "preview-gap",
+          "source-apply-gap",
+          "validation-gap",
+          "batching-gap",
+          "governance-gap"
+        ]
+      },
+      "default": []
+    },
+    "notes": { "type": "string", "default": "" }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "design-editor/anatomy-candidates/v1",
+  "componentId": "module-priority-table",
+  "architecture": "contract-first anatomy graph + runtime DOM verification + CSS manifest controls",
+  "generatedFrom": [
+    "tools/design-editor/src/anatomy/modulePriorityAnatomy.ts",
+    "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx"
+  ],
+  "candidates": [
+    { "id": "module-priority-table/root", "label": "Table panel root", "kind": "root", "selector": "[data-component='module-priority-table']", "classification": "editable" },
+    { "id": "module-priority-table/filter-row", "label": "Filter controls", "kind": "container", "selector": "[data-component='module-filter-row']", "classification": "editable" },
+    { "id": "module-priority-table/table-viewport", "label": "Table viewport", "kind": "container", "selector": "[data-component='module-table-viewport']", "classification": "editable" },
+    { "id": "module-priority-table/table-grid", "label": "Table grid", "kind": "container", "selector": "[data-component='module-table-grid']", "classification": "editable" },
+    { "id": "module-priority-table/header", "label": "Header row", "kind": "row", "selector": "[data-component='module-table-head']", "classification": "editable" },
+    { "id": "module-priority-table/body", "label": "Body rows", "kind": "container", "selector": "[data-component='module-table-body']", "classification": "editable" },
+    { "id": "module-priority-table/row", "label": "Module row group", "kind": "row", "selector": "[data-component='module-table-row']", "classification": "editable" },
+    { "id": "module-priority-table/selected-row", "label": "Selected row state", "kind": "state", "selector": "[data-component='module-table-row'][data-selected='true']", "classification": "editable" },
+    { "id": "module-priority-table/identity-cell", "label": "Module identity cell", "kind": "cell", "selector": "[data-component='module-identity-cell']", "classification": "editable" },
+    { "id": "module-priority-table/primary-text", "label": "Module primary text", "kind": "text", "selector": "[data-slot='module-primary']", "classification": "editable-style-only" },
+    { "id": "module-priority-table/secondary-text", "label": "Module secondary text", "kind": "text", "selector": "[data-slot='module-secondary']", "classification": "editable-style-only" },
+    { "id": "module-priority-table/risk-badge", "label": "Runtime risk badge", "kind": "slot", "selector": "[data-slot='module-runtime-risk']", "classification": "editable" },
+    { "id": "module-priority-table/context-metric", "label": "Context metric", "kind": "cell", "selector": "[data-slot='module-context']", "classification": "editable" },
+    { "id": "module-priority-table/confidence-metric", "label": "Confidence metric", "kind": "cell", "selector": "[data-slot='module-confidence']", "classification": "editable" },
+    { "id": "module-priority-table/action-cell", "label": "Recommended action cell", "kind": "cell", "selector": "[data-slot='module-recommended-action']", "classification": "editable-style-only" }
+  ]
+}

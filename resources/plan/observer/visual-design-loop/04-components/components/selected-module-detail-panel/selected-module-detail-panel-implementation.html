@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SelectedModuleDetailPanel Implementation</title>
+<link rel="stylesheet" href="../../shared/option-e-tokens.css" />
+<style>
+  body {
+    width: 371px;
+    height: 310px;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .selected-module-detail-panel {
+    width: 371px;
+    height: 310px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: var(--oe-panel);
+  }
+
+  .panel-inner {
+    padding: 8px 10px 7px;
+  }
+
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .panel-title {
+    margin: 0;
+    color: var(--oe-teal);
+    font-size: 11px;
+    font-weight: 950;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .menu-button {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #5b6b7d;
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .module-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 7px;
+  }
+
+  .module-name {
+    margin: 0;
+    overflow: hidden;
+    color: #1f2b3d;
+    font-size: 15px;
+    font-weight: 950;
+    line-height: 1.05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .module-desc {
+    display: block;
+    margin-top: 4px;
+    overflow: hidden;
+    color: var(--oe-muted);
+    font-size: 9px;
+    font-weight: 750;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-label {
+    min-width: 44px;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid #ffcccc;
+    border-radius: 4px;
+    background: #fff7f7;
+    color: var(--oe-danger);
+    font-size: 8px;
+    font-weight: 900;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 22px;
+    border-bottom: 1px solid var(--oe-line);
+  }
+
+  .tab {
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: #5b6d82;
+    font-size: 8px;
+    font-weight: 850;
+  }
+
+  .tab.active {
+    border-bottom-color: var(--oe-teal);
+    color: var(--oe-teal);
+  }
+
+  .fact-list {
+    margin-top: 6px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: 5px;
+    background: #fff;
+  }
+
+  .fact-row {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    height: 14px;
+    border-top: 1px solid var(--oe-line-soft);
+  }
+
+  .fact-row:first-child {
+    border-top: 0;
+  }
+
+  .fact-label,
+  .fact-value {
+    overflow: hidden;
+    padding: 2px 7px;
+    font-size: 6px;
+    font-weight: 800;
+    line-height: 1.05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fact-label {
+    color: #53667d;
+    background: #f8fbfd;
+  }
+
+  .fact-value {
+    color: #233044;
+  }
+
+  .fact-value.danger {
+    color: var(--oe-danger);
+  }
+
+  .fact-value.warning {
+    color: var(--oe-warning);
+  }
+
+  .fact-value.code {
+    font-family: var(--oe-font-code);
+    font-size: 5px;
+  }
+
+  .issue-list {
+    margin-top: 6px;
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: 5px;
+  }
+
+  .issue-row {
+    display: grid;
+    grid-template-columns: 15px 1fr;
+    height: 16px;
+    border-top: 1px solid var(--oe-line-soft);
+    background: #fff;
+  }
+
+  .issue-row:first-child {
+    border-top: 0;
+  }
+
+  .issue-row.danger {
+    background: #fff5f5;
+  }
+
+  .issue-row.warning {
+    background: #fff9ef;
+  }
+
+  .issue-marker {
+    width: 6px;
+    height: 6px;
+    margin: 5px auto 0;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .issue-row.danger .issue-marker {
+    color: var(--oe-danger);
+  }
+
+  .issue-row.warning .issue-marker {
+    color: var(--oe-warning);
+  }
+
+  .issue-copy {
+    min-width: 0;
+    overflow: hidden;
+    padding: 2px 6px 2px 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .issue-title {
+    display: inline;
+    color: #263246;
+    font-size: 6px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .issue-evidence {
+    display: inline;
+    margin-left: 3px;
+    color: var(--oe-muted);
+    font-size: 6px;
+    font-weight: 750;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+<section class="selected-module-detail-panel" aria-label="Selected module detail">
+  <div class="panel-inner">
+    <header class="panel-heading">
+      <h2 class="panel-title">Selected Module Detail</h2>
+      <button class="menu-button" type="button" aria-label="Open selected module detail menu">⋮</button>
+    </header>
+
+    <div class="module-header">
+      <div>
+        <h3 class="module-name" id="moduleName"></h3>
+        <span class="module-desc" id="moduleDescription"></span>
+      </div>
+      <strong class="status-label" id="moduleStatus"></strong>
+    </div>
+
+    <nav class="tabs" aria-label="Selected module detail tabs" id="tabs"></nav>
+    <div class="fact-list" id="facts" aria-label="Module facts"></div>
+    <div class="issue-list" id="issues" aria-label="Module risk issues"></div>
+  </div>
+</section>
+<script src="../../shared/option-e-fixtures.js"></script>
+<script>
+  const model = window.optionEFixtures.selectedModuleDetail;
+  document.querySelector("#moduleName").textContent = model.moduleName;
+  document.querySelector("#moduleDescription").textContent = model.description;
+  document.querySelector("#moduleStatus").textContent = model.status;
+
+  document.querySelector("#tabs").innerHTML = model.tabs.map((tab) => `
+    <button class="tab ${tab.active ? "active" : ""}" type="button">${tab.label}</button>
+  `).join("");
+
+  document.querySelector("#facts").innerHTML = model.facts.map((fact) => `
+    <div class="fact-row">
+      <span class="fact-label">${fact.label}</span>
+      <span class="fact-value ${fact.tone || ""} ${fact.label === "경로" ? "code" : ""}">${fact.value}</span>
+    </div>
+  `).join("");
+
+  document.querySelector("#issues").innerHTML = model.issues.map((issue) => `
+    <article class="issue-row ${issue.severity}">
+      <span class="issue-marker"></span>
+      <div class="issue-copy">
+        <strong class="issue-title">${issue.title}</strong>
+        <span class="issue-evidence">${issue.evidence}</span>
+      </div>
+    </article>
+  `).join("");
+</script>
+</body>
+</html>

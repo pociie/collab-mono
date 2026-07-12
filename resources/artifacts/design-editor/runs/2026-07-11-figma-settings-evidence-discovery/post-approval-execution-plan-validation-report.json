@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "schema-validation-report/v1",
+  "id": "post-approval-execution-plan-validation-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T16:47:42.743Z",
+  "summary": {
+    "artifactCount": 11,
+    "schemaCount": 1,
+    "passedCount": 11,
+    "failedCount": 0,
+    "errorCount": 0
+  },
+  "validations": [
+    {
+      "id": "plan-references-current-run",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-approval-execution-plan.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "required-stage-order",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-approval-execution-plan.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "current-gate-summary-matches-inputs",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-approval-execution-plan.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "current-validation-summary-recorded",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-approval-execution-plan.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "approval-update-commands-are-run-scoped",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-approval-execution-plan.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "destructive-source-apply-blocked-before-approval",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-approval-execution-plan.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "decision-validation-passed",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-validation-report.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "readiness-remains-non-mutating",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "dynamic-data-preserved",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "source-apply-work-has-current-operations",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    },
+    {
+      "id": "plan-is-non-mutating",
+      "artifact": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-approval-execution-plan.json",
+      "schema": "semantic/post-approval-execution-plan",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    }
+  ],
+  "assertions": {
+    "allArtifactsParsed": true,
+    "allMappedArtifactsValidated": true,
+    "allSchemasParsed": true,
+    "allValidationsPassed": true,
+    "approvalUpdateCommandsScopedToRun": true,
+    "destructiveSourceApplyBlockedBeforeApproval": true,
+    "planRemainsNonMutating": true,
+    "currentValidationSummaryRecorded": true,
+    "sourceApplyWorkHasCurrentOperations": true
+  },
+  "notes": [
+    "This semantic validator checks the approval/source-apply runbook against current-run artifacts.",
+    "It does not mutate approval metadata, queue state, source files, or visual audit artifacts."
+  ]
+}

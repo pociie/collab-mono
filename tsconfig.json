@@ -16,6 +16,9 @@
     { "path": "./apps/components/report" },
     { "path": "./apps/components/provenance" },
     { "path": "./apps/components/chat-gateway" },
+    { "path": "./apps/components/design-preview" },
+    { "path": "./apps/components/tool-runtime" },
+    { "path": "./apps/components/design-tooling" },
     { "path": "./apps/components/admin" },
     { "path": "./apps/components/board" },
     { "path": "./apps/components/plugin-catalog" }

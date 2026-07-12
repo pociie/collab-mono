@@ -1,0 +1,2237 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.926Z",
+  "registryVersion": 1,
+  "advisory": true,
+  "summary": {
+    "status": "review",
+    "componentCount": 10,
+    "reviewComponentCount": 0,
+    "artifactFreshness": "pass",
+    "captureFingerprint": "pass",
+    "parallelWriteRisk": "review"
+  },
+  "artifactFreshness": {
+    "status": "pass",
+    "scorecardMtime": 1783787573922.552,
+    "sourceNewestMtime": 1783787504056.8176,
+    "note": "Generated scorecard is newer than tracked app source, registry, and validation script inputs."
+  },
+  "captureFingerprint": {
+    "status": "pass",
+    "url": "http://127.0.0.1:5181/?observerAutoAnalyze=1&workspacePath=%2FUsers%2Fjudangs%2Fproject%2Fpersonal%2Ffront%2Fcollab-mono&monitoringMode=combined",
+    "viewport": {
+      "width": 1536,
+      "height": 1024
+    },
+    "scroll": {
+      "x": 0,
+      "y": 0
+    },
+    "commandBarText": "프로젝트front/collab-mono환경Local AnalysisLocal07:43:22idleAuto refresh⌕/Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!5LO⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace reports · front/collab-monoConnectDisconnect워크스페이스 범위분석 대상준비됨워크스페이스 경로CombinedHarnessRefactorHarness workflow quality + refactor priority스냅샷 요청워크스페이스 분석데이터 가져오기오프라인 근거선택 사항JSON 가져오기런타임 JSON가져오기초기화",
+    "statusText": "데이터 소스워크스페이스 리포트2개 리포트 · 소켓 대기수집 속도11 sampledreport-backed analysis, no socket rateTrace 저장소11 traces67% 완성도점검 상태insufficient0개 예산 유형활성 알림4개4 risk · review queue0경고4주의1정보",
+    "selectedText": "@collab/app-web심각",
+    "modeTexts": [
+      "Local Analysis",
+      "Local",
+      "프로젝트front/collab-mono환경Local AnalysisLocal07:43:22idleAuto refresh⌕/Local combined workspace reportsLoaded 2 workspace reports · front/collab-mono?!5LO⚙Gateway ConnectionSocket runtime streamDisconnectedSocket URLLoaded 2 workspace reports · front/collab-monoConnectDisconnect워크스페이스 범위분석 대상준비됨워크스페이스 경로CombinedHarnessRefactorHarness workflow quality + refactor priority스냅샷 요청워크스페이스 분석데이터 가져오기오프라인 근거선택 사항JSON 가져오기런타임 JSON가져오기초기화"
+    ],
+    "hasLocalAnalysis": true,
+    "hasStandbyOrIdle": false,
+    "hasFixtureText": false,
+    "hasOpenDialog": false
+  },
+  "parallelWriteRisk": {
+    "status": "review",
+    "candidateIds": [
+      "shell-sidebar",
+      "shell-command-bar",
+      "runtime-risk-overview",
+      "module-priority-table",
+      "runtime-static-correlation",
+      "architecture-signals",
+      "selected-module-detail",
+      "evidence-timeline",
+      "refactor-recommendations",
+      "system-status-strip"
+    ],
+    "overlappingScopes": [
+      {
+        "scope": "apps/web/agent-runtime-observer/src/components/shell/",
+        "owners": [
+          "shell-sidebar",
+          "shell-command-bar"
+        ]
+      },
+      {
+        "scope": "apps/web/agent-runtime-observer/src/styles.css",
+        "owners": [
+          "shell-sidebar",
+          "shell-command-bar",
+          "runtime-risk-overview",
+          "module-priority-table",
+          "runtime-static-correlation",
+          "architecture-signals",
+          "selected-module-detail",
+          "evidence-timeline",
+          "refactor-recommendations",
+          "system-status-strip"
+        ]
+      },
+      {
+        "scope": "apps/web/agent-runtime-observer/src/components/analysis/",
+        "owners": [
+          "runtime-static-correlation",
+          "architecture-signals"
+        ]
+      },
+      {
+        "scope": "apps/web/agent-runtime-observer/src/components/investigation/",
+        "owners": [
+          "selected-module-detail",
+          "evidence-timeline",
+          "refactor-recommendations"
+        ]
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "shell-sidebar",
+      "label": "Sidebar Navigation",
+      "group": "shell",
+      "score": 93,
+      "diffPercent": 7.08,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 0,
+          "y": 0,
+          "width": 206,
+          "height": 1024
+        },
+        "currentRect": {
+          "top": 0,
+          "left": 0,
+          "right": 206,
+          "bottom": 1024,
+          "width": 206,
+          "height": 1024
+        },
+        "widthDeltaPercent": 0,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 0,
+        "cropArea": 210944,
+        "ratio": 0,
+        "percent": 0
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 0,
+        "targetMaskCount": 0,
+        "missingDynamicSlots": [],
+        "slots": []
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 0,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 243.7,
+          "minChildHeight": 19,
+          "maxChildHeight": 678,
+          "interactiveCount": 18
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgb(247, 247, 248) rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+          "borderRadius": "0px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgb(247, 247, 248) rgba(255, 255, 255, 0.07) rgb(247, 247, 248) rgb(247, 247, 248)",
+          "borderRadius": "0px",
+          "boxShadow": "none"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 205,
+          "clientHeight": 1024,
+          "scrollWidth": 205,
+          "scrollHeight": 1024,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": true,
+          "interactiveCount": 18,
+          "activeCount": 1,
+          "activeText": [
+            "개요전체 상태"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 0,
+          "maskCoveragePercent": 0,
+          "targetMaskCount": 0
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 28,
+              "g": 31,
+              "b": 40
+            },
+            "background": {
+              "r": 23,
+              "g": 26,
+              "b": 35
+            },
+            "nonBackgroundCoverage": 0.107,
+            "nonBackgroundBounds": {
+              "x": 5,
+              "y": 11,
+              "width": 118,
+              "height": 551
+            },
+            "nonBackgroundCentroid": {
+              "x": 52.2,
+              "y": 165.6
+            }
+          },
+          "target": {
+            "average": {
+              "r": 8,
+              "g": 37,
+              "b": 44
+            },
+            "background": {
+              "r": 5,
+              "g": 32,
+              "b": 39
+            },
+            "nonBackgroundCoverage": 0.128,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 636
+            },
+            "nonBackgroundCentroid": {
+              "x": 56.6,
+              "y": 186
+            }
+          },
+          "changedCoverage": 0.142,
+          "changedBounds": {
+            "x": 4,
+            "y": 0,
+            "width": 124,
+            "height": 636
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 9.73
+            },
+            {
+              "band": 4,
+              "yStartRatio": 0.333,
+              "yEndRatio": 0.417,
+              "diffPercent": 9.57
+            },
+            {
+              "band": 3,
+              "yStartRatio": 0.25,
+              "yEndRatio": 0.333,
+              "diffPercent": 8.4
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 7.08,
+        "currentDiffPercent": 7.08,
+        "diffDelta": 0,
+        "previousScore": 93,
+        "currentScore": 93,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "shell-command-bar",
+      "label": "Global Command Bar",
+      "group": "shell",
+      "score": 20,
+      "diffPercent": 80.09,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 206,
+          "y": 0,
+          "width": 1330,
+          "height": 45
+        },
+        "currentRect": {
+          "top": 0,
+          "left": 206,
+          "right": 1536,
+          "bottom": 45,
+          "width": 1330,
+          "height": 45
+        },
+        "widthDeltaPercent": 0,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 27504,
+        "cropArea": 59850,
+        "ratio": 0.4595,
+        "percent": 46
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 5,
+        "targetMaskCount": 4,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "command-project-value",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "command-environment-value",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "command-live-mode",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "command-live-time",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "command-search-placeholder",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 5,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 6,
+          "averageChildHeight": 28,
+          "minChildHeight": 28,
+          "maxChildHeight": 28,
+          "interactiveCount": 15
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "color(srgb 0.0666667 0.0784314 0.109804 / 0.94)",
+          "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+          "borderRadius": "0px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "color(srgb 0.0666667 0.0784314 0.109804 / 0.94)",
+          "borderColor": "rgb(247, 247, 248) rgb(247, 247, 248) rgba(255, 255, 255, 0.07)",
+          "borderRadius": "0px",
+          "boxShadow": "none"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 1330,
+          "clientHeight": 44,
+          "scrollWidth": 1330,
+          "scrollHeight": 44,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 15,
+          "activeCount": 1,
+          "activeText": [
+            "Combined"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 5,
+          "maskCoveragePercent": 46,
+          "targetMaskCount": 4
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 29,
+              "g": 33,
+              "b": 44
+            },
+            "background": {
+              "r": 38,
+              "g": 42,
+              "b": 57
+            },
+            "nonBackgroundCoverage": 0.631,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 4
+            },
+            "nonBackgroundCentroid": {
+              "x": 65.7,
+              "y": 1.5
+            }
+          },
+          "target": {
+            "average": {
+              "r": 237,
+              "g": 239,
+              "b": 243
+            },
+            "background": {
+              "r": 229,
+              "g": 228,
+              "b": 230
+            },
+            "nonBackgroundCoverage": 0.611,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 4
+            },
+            "nonBackgroundCentroid": {
+              "x": 65.1,
+              "y": 1.5
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 4
+          },
+          "topDiffBands": [
+            {
+              "band": 9,
+              "yStartRatio": 0.75,
+              "yEndRatio": 0.833,
+              "diffPercent": 85.87
+            },
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 85.75
+            },
+            {
+              "band": 6,
+              "yStartRatio": 0.5,
+              "yEndRatio": 0.583,
+              "diffPercent": 74.69
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.09,
+        "currentDiffPercent": 80.09,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "runtime-risk-overview",
+      "label": "Runtime Risk Overview",
+      "group": "runtime",
+      "score": 20,
+      "diffPercent": 79.56,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 226,
+          "y": 111,
+          "width": 1292,
+          "height": 120
+        },
+        "currentRect": {
+          "top": 113,
+          "left": 227,
+          "right": 1515,
+          "bottom": 235,
+          "width": 1288,
+          "height": 122
+        },
+        "widthDeltaPercent": 0.3,
+        "heightDeltaPercent": 1.7
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 64232,
+        "cropArea": 155040,
+        "ratio": 0.4143,
+        "percent": 41.4
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 2,
+        "targetMaskCount": 7,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "metric-value",
+            "count": 7,
+            "visibleCount": 7,
+            "present": true
+          },
+          {
+            "slot": "metric-helper",
+            "count": 7,
+            "visibleCount": 7,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 3,
+          "dynamicSlotCount": 2,
+          "visibleRequiredSlotCount": 3
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 2,
+          "averageChildHeight": 47,
+          "minChildHeight": 17,
+          "maxChildHeight": 77,
+          "interactiveCount": 0
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 1286,
+          "clientHeight": 120,
+          "scrollWidth": 1286,
+          "scrollHeight": 120,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 0,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 2,
+          "maskCoveragePercent": 41.4,
+          "targetMaskCount": 7
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 40,
+              "g": 39,
+              "b": 43
+            },
+            "background": {
+              "r": 43,
+              "g": 40,
+              "b": 47
+            },
+            "nonBackgroundCoverage": 0.435,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 12
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.2,
+              "y": 4.2
+            }
+          },
+          "target": {
+            "average": {
+              "r": 242,
+              "g": 243,
+              "b": 246
+            },
+            "background": {
+              "r": 240,
+              "g": 242,
+              "b": 244
+            },
+            "nonBackgroundCoverage": 0.234,
+            "nonBackgroundBounds": {
+              "x": 1,
+              "y": 0,
+              "width": 124,
+              "height": 11
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.2,
+              "y": 2.7
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 12
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 87.3
+            },
+            {
+              "band": 2,
+              "yStartRatio": 0.167,
+              "yEndRatio": 0.25,
+              "diffPercent": 86.74
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 85.56
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 79.56,
+        "currentDiffPercent": 79.56,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "module-priority-table",
+      "label": "Module Priority Table",
+      "group": "module-priority",
+      "score": 18,
+      "diffPercent": 81.76,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 226,
+          "y": 239,
+          "width": 663,
+          "height": 350
+        },
+        "currentRect": {
+          "top": 243,
+          "left": 227,
+          "right": 934,
+          "bottom": 593,
+          "width": 707,
+          "height": 350
+        },
+        "widthDeltaPercent": 6.6,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 50360,
+        "cropArea": 232050,
+        "ratio": 0.217,
+        "percent": 21.7
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 15,
+        "targetMaskCount": 100,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "module-filter-count",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "module-rank",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-primary",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-secondary",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-runtime-risk",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-context",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-confidence",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-coordination",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-fan-in",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-fan-out",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-cycles",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-hotspot",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-test-ratio",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-migration-debt",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          },
+          {
+            "slot": "module-recommended-action",
+            "count": 12,
+            "visibleCount": 12,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 2,
+          "dynamicSlotCount": 15,
+          "visibleRequiredSlotCount": 2
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 104,
+          "minChildHeight": 33,
+          "maxChildHeight": 234,
+          "interactiveCount": 16
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 705,
+          "clientHeight": 348,
+          "scrollWidth": 705,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 16,
+          "activeCount": 1,
+          "activeText": [
+            "1@collab/app-webapps/web/react심각0%68%305있음530%20cycle 제거 후 테스트 보강"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 15,
+          "maskCoveragePercent": 21.7,
+          "targetMaskCount": 100
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 31,
+              "g": 34,
+              "b": 45
+            },
+            "background": {
+              "r": 39,
+              "g": 40,
+              "b": 49
+            },
+            "nonBackgroundCoverage": 0.325,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 68
+            },
+            "nonBackgroundCentroid": {
+              "x": 59.5,
+              "y": 20.3
+            }
+          },
+          "target": {
+            "average": {
+              "r": 245,
+              "g": 245,
+              "b": 246
+            },
+            "background": {
+              "r": 246,
+              "g": 248,
+              "b": 249
+            },
+            "nonBackgroundCoverage": 0.214,
+            "nonBackgroundBounds": {
+              "x": 2,
+              "y": 1,
+              "width": 126,
+              "height": 64
+            },
+            "nonBackgroundCentroid": {
+              "x": 51,
+              "y": 34.5
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 68
+          },
+          "topDiffBands": [
+            {
+              "band": 4,
+              "yStartRatio": 0.333,
+              "yEndRatio": 0.417,
+              "diffPercent": 85.65
+            },
+            {
+              "band": 3,
+              "yStartRatio": 0.25,
+              "yEndRatio": 0.333,
+              "diffPercent": 84.67
+            },
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 84.36
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 81.76,
+        "currentDiffPercent": 81.76,
+        "diffDelta": 0,
+        "previousScore": 18,
+        "currentScore": 18,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "runtime-static-correlation",
+      "label": "Runtime + Static Correlation",
+      "group": "analysis",
+      "score": 17,
+      "diffPercent": 83.19,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 898,
+          "y": 239,
+          "width": 300,
+          "height": 350
+        },
+        "currentRect": {
+          "top": 243,
+          "left": 942,
+          "right": 1272,
+          "bottom": 593,
+          "width": 330,
+          "height": 350
+        },
+        "widthDeltaPercent": 10,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 18544,
+        "cropArea": 105000,
+        "ratio": 0.1766,
+        "percent": 17.7
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 0,
+        "targetMaskCount": 3,
+        "missingDynamicSlots": [],
+        "slots": []
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 0,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 92,
+          "minChildHeight": 15,
+          "maxChildHeight": 205,
+          "interactiveCount": 14
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 328,
+          "clientHeight": 348,
+          "scrollWidth": 328,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 14,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 0,
+          "maskCoveragePercent": 17.7,
+          "targetMaskCount": 3
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 29,
+              "g": 32,
+              "b": 41
+            },
+            "background": {
+              "r": 25,
+              "g": 28,
+              "b": 38
+            },
+            "nonBackgroundCoverage": 0.097,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 149
+            },
+            "nonBackgroundCentroid": {
+              "x": 59.5,
+              "y": 94.9
+            }
+          },
+          "target": {
+            "average": {
+              "r": 245,
+              "g": 246,
+              "b": 247
+            },
+            "background": {
+              "r": 252,
+              "g": 252,
+              "b": 253
+            },
+            "nonBackgroundCoverage": 0.256,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 144
+            },
+            "nonBackgroundCentroid": {
+              "x": 72.1,
+              "y": 92.4
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 149
+          },
+          "topDiffBands": [
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 87.27
+            },
+            {
+              "band": 6,
+              "yStartRatio": 0.5,
+              "yEndRatio": 0.583,
+              "diffPercent": 86.76
+            },
+            {
+              "band": 7,
+              "yStartRatio": 0.583,
+              "yEndRatio": 0.667,
+              "diffPercent": 85.65
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 83.19,
+        "currentDiffPercent": 83.19,
+        "diffDelta": 0,
+        "previousScore": 17,
+        "currentScore": 17,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "architecture-signals",
+      "label": "Architecture Signals",
+      "group": "analysis",
+      "score": 20,
+      "diffPercent": 80.03,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 1276,
+          "y": 239,
+          "width": 228,
+          "height": 350
+        },
+        "currentRect": {
+          "top": 243,
+          "left": 1280,
+          "right": 1515,
+          "bottom": 593,
+          "width": 235,
+          "height": 350
+        },
+        "widthDeltaPercent": 3.1,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 12574,
+        "cropArea": 79800,
+        "ratio": 0.1576,
+        "percent": 15.8
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 2,
+        "targetMaskCount": 10,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "signal-value",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "signal-helper",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 3,
+          "dynamicSlotCount": 2,
+          "visibleRequiredSlotCount": 3
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 105,
+          "minChildHeight": 15,
+          "maxChildHeight": 275,
+          "interactiveCount": 1
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 233,
+          "clientHeight": 348,
+          "scrollWidth": 233,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 1,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 2,
+          "maskCoveragePercent": 15.8,
+          "targetMaskCount": 10
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 39,
+              "g": 38,
+              "b": 47
+            },
+            "background": {
+              "r": 22,
+              "g": 25,
+              "b": 33
+            },
+            "nonBackgroundCoverage": 0.651,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 1,
+              "width": 128,
+              "height": 195
+            },
+            "nonBackgroundCentroid": {
+              "x": 63.2,
+              "y": 96.4
+            }
+          },
+          "target": {
+            "average": {
+              "r": 244,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 249,
+              "g": 251,
+              "b": 252
+            },
+            "nonBackgroundCoverage": 0.204,
+            "nonBackgroundBounds": {
+              "x": 5,
+              "y": 5,
+              "width": 120,
+              "height": 190
+            },
+            "nonBackgroundCentroid": {
+              "x": 57.4,
+              "y": 93.7
+            }
+          },
+          "changedCoverage": 0.997,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 196
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 83.27
+            },
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 82.96
+            },
+            {
+              "band": 8,
+              "yStartRatio": 0.667,
+              "yEndRatio": 0.75,
+              "diffPercent": 81.77
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.03,
+        "currentDiffPercent": 80.03,
+        "diffDelta": 0,
+        "previousScore": 20,
+        "currentScore": 20,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "selected-module-detail",
+      "label": "Selected Module Detail",
+      "group": "investigation",
+      "score": 19,
+      "diffPercent": 80.92,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 226,
+          "y": 597,
+          "width": 370,
+          "height": 326
+        },
+        "currentRect": {
+          "top": 601,
+          "left": 227,
+          "right": 597,
+          "bottom": 927,
+          "width": 370,
+          "height": 326
+        },
+        "widthDeltaPercent": 0,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 39056,
+        "cropArea": 120620,
+        "ratio": 0.3238,
+        "percent": 32.4
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 7,
+        "targetMaskCount": 13,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "selected-name",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "selected-secondary",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "selected-fact-value",
+            "count": 6,
+            "visibleCount": 6,
+            "present": true
+          },
+          {
+            "slot": "selected-verdict",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "proposed-action",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "issue-label",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          },
+          {
+            "slot": "issue-detail",
+            "count": 1,
+            "visibleCount": 1,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 8,
+          "dynamicSlotCount": 7,
+          "visibleRequiredSlotCount": 8
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 98.7,
+          "minChildHeight": 17,
+          "maxChildHeight": 228,
+          "interactiveCount": 7
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 368,
+          "clientHeight": 324,
+          "scrollWidth": 368,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 7,
+          "activeCount": 1,
+          "activeText": [
+            "개요"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 7,
+          "maskCoveragePercent": 32.4,
+          "targetMaskCount": 13
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 33,
+              "g": 37,
+              "b": 47
+            },
+            "background": {
+              "r": 28,
+              "g": 30,
+              "b": 40
+            },
+            "nonBackgroundCoverage": 0.157,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 113
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.9,
+              "y": 42.8
+            }
+          },
+          "target": {
+            "average": {
+              "r": 243,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 244,
+              "g": 247,
+              "b": 248
+            },
+            "nonBackgroundCoverage": 0.055,
+            "nonBackgroundBounds": {
+              "x": 3,
+              "y": 3,
+              "width": 121,
+              "height": 99
+            },
+            "nonBackgroundCentroid": {
+              "x": 26.1,
+              "y": 48.8
+            }
+          },
+          "changedCoverage": 0.988,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 113
+          },
+          "topDiffBands": [
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 85.04
+            },
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 84.68
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 84.35
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 80.92,
+        "currentDiffPercent": 80.92,
+        "diffDelta": 0,
+        "previousScore": 19,
+        "currentScore": 19,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "evidence-timeline",
+      "label": "Evidence Timeline",
+      "group": "investigation",
+      "score": 21,
+      "diffPercent": 79.2,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 588,
+          "y": 597,
+          "width": 379,
+          "height": 326
+        },
+        "currentRect": {
+          "top": 601,
+          "left": 607,
+          "right": 1017,
+          "bottom": 927,
+          "width": 410,
+          "height": 326
+        },
+        "widthDeltaPercent": 8.2,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 58400,
+        "cropArea": 123554,
+        "ratio": 0.4727,
+        "percent": 47.3
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 4,
+        "targetMaskCount": 10,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "event-source",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "event-title",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "event-summary",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "event-time",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 4,
+          "dynamicSlotCount": 4,
+          "visibleRequiredSlotCount": 4
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 96.7,
+          "minChildHeight": 28,
+          "maxChildHeight": 222,
+          "interactiveCount": 10
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 408,
+          "clientHeight": 324,
+          "scrollWidth": 408,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 10,
+          "activeCount": 1,
+          "activeText": [
+            "전체 신호"
+          ]
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 4,
+          "maskCoveragePercent": 47.3,
+          "targetMaskCount": 10
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 35,
+              "g": 38,
+              "b": 49
+            },
+            "background": {
+              "r": 26,
+              "g": 30,
+              "b": 39
+            },
+            "nonBackgroundCoverage": 0.572,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 110
+            },
+            "nonBackgroundCentroid": {
+              "x": 62.9,
+              "y": 50.3
+            }
+          },
+          "target": {
+            "average": {
+              "r": 241,
+              "g": 242,
+              "b": 245
+            },
+            "background": {
+              "r": 242,
+              "g": 245,
+              "b": 247
+            },
+            "nonBackgroundCoverage": 0.031,
+            "nonBackgroundBounds": {
+              "x": 9,
+              "y": 2,
+              "width": 119,
+              "height": 101
+            },
+            "nonBackgroundCentroid": {
+              "x": 52.8,
+              "y": 39.3
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 110
+          },
+          "topDiffBands": [
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 87.2
+            },
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 87.08
+            },
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 82.08
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 79.2,
+        "currentDiffPercent": 79.2,
+        "diffDelta": 0,
+        "previousScore": 21,
+        "currentScore": 21,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "refactor-recommendations",
+      "label": "Refactor Recommendations",
+      "group": "investigation",
+      "score": 18,
+      "diffPercent": 81.75,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 1027,
+          "y": 597,
+          "width": 488,
+          "height": 326
+        },
+        "currentRect": {
+          "top": 601,
+          "left": 1027,
+          "right": 1515,
+          "bottom": 927,
+          "width": 488,
+          "height": 326
+        },
+        "widthDeltaPercent": 0,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 30540,
+        "cropArea": 159088,
+        "ratio": 0.192,
+        "percent": 19.2
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 3,
+        "targetMaskCount": 6,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "recommendation-title",
+            "count": 3,
+            "visibleCount": 3,
+            "present": true
+          },
+          {
+            "slot": "recommendation-rationale",
+            "count": 3,
+            "visibleCount": 3,
+            "present": true
+          },
+          {
+            "slot": "recommendation-evidence-count",
+            "count": 3,
+            "visibleCount": 3,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 7,
+          "dynamicSlotCount": 3,
+          "visibleRequiredSlotCount": 7
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 4,
+          "averageChildHeight": 72,
+          "minChildHeight": 13,
+          "maxChildHeight": 224,
+          "interactiveCount": 4
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 486,
+          "clientHeight": 324,
+          "scrollWidth": 486,
+          "scrollHeight": 324,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 4,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 3,
+          "maskCoveragePercent": 19.2,
+          "targetMaskCount": 6
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 30,
+              "g": 34,
+              "b": 45
+            },
+            "background": {
+              "r": 30,
+              "g": 33,
+              "b": 45
+            },
+            "nonBackgroundCoverage": 0.05,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 86
+            },
+            "nonBackgroundCentroid": {
+              "x": 56.7,
+              "y": 41.7
+            }
+          },
+          "target": {
+            "average": {
+              "r": 243,
+              "g": 245,
+              "b": 247
+            },
+            "background": {
+              "r": 245,
+              "g": 247,
+              "b": 248
+            },
+            "nonBackgroundCoverage": 0.066,
+            "nonBackgroundBounds": {
+              "x": 3,
+              "y": 2,
+              "width": 120,
+              "height": 78
+            },
+            "nonBackgroundCentroid": {
+              "x": 44.2,
+              "y": 38.2
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 86
+          },
+          "topDiffBands": [
+            {
+              "band": 11,
+              "yStartRatio": 0.917,
+              "yEndRatio": 1,
+              "diffPercent": 86.79
+            },
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 84.84
+            },
+            {
+              "band": 7,
+              "yStartRatio": 0.583,
+              "yEndRatio": 0.667,
+              "diffPercent": 84.7
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 81.75,
+        "currentDiffPercent": 81.75,
+        "diffDelta": 0,
+        "previousScore": 18,
+        "currentScore": 18,
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "id": "system-status-strip",
+      "label": "System Status Strip",
+      "group": "status",
+      "score": 17,
+      "diffPercent": 83.18,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 226,
+          "y": 932,
+          "width": 1292,
+          "height": 62
+        },
+        "currentRect": {
+          "top": 935,
+          "left": 227,
+          "right": 1515,
+          "bottom": 999,
+          "width": 1288,
+          "height": 63
+        },
+        "widthDeltaPercent": 0.3,
+        "heightDeltaPercent": 1.6
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 35392,
+        "cropArea": 80104,
+        "ratio": 0.4418,
+        "percent": 44.2
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 2,
+        "targetMaskCount": 5,
+        "missingDynamicSlots": [],
+        "slots": [
+          {
+            "slot": "status-value",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          },
+          {
+            "slot": "status-helper",
+            "count": 5,
+            "visibleCount": 5,
+            "present": true
+          }
+        ]
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 3,
+          "dynamicSlotCount": 2,
+          "visibleRequiredSlotCount": 3
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 5,
+          "averageChildHeight": 61,
+          "minChildHeight": 61,
+          "maxChildHeight": 61,
+          "interactiveCount": 0
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 1286,
+          "clientHeight": 61,
+          "scrollWidth": 1286,
+          "scrollHeight": 61,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1.016,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 0,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 2,
+          "maskCoveragePercent": 44.2,
+          "targetMaskCount": 5
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 27,
+              "g": 30,
+              "b": 38
+            },
+            "background": {
+              "r": 26,
+              "g": 30,
+              "b": 39
+            },
+            "nonBackgroundCoverage": 0.06,
+            "nonBackgroundBounds": {
+              "x": 1,
+              "y": 1,
+              "width": 126,
+              "height": 3
+            },
+            "nonBackgroundCentroid": {
+              "x": 68.1,
+              "y": 2.1
+            }
+          },
+          "target": {
+            "average": {
+              "r": 241,
+              "g": 244,
+              "b": 247
+            },
+            "background": {
+              "r": 243,
+              "g": 245,
+              "b": 247
+            },
+            "nonBackgroundCoverage": 0.047,
+            "nonBackgroundBounds": {
+              "x": 2,
+              "y": 1,
+              "width": 119,
+              "height": 4
+            },
+            "nonBackgroundCentroid": {
+              "x": 61.6,
+              "y": 1.9
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 6
+          },
+          "topDiffBands": [
+            {
+              "band": 0,
+              "yStartRatio": 0,
+              "yEndRatio": 0.083,
+              "diffPercent": 87.31
+            },
+            {
+              "band": 10,
+              "yStartRatio": 0.833,
+              "yEndRatio": 0.917,
+              "diffPercent": 86.77
+            },
+            {
+              "band": 2,
+              "yStartRatio": 0.167,
+              "yEndRatio": 0.25,
+              "diffPercent": 83.59
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 83.18,
+        "currentDiffPercent": 83.18,
+        "diffDelta": 0,
+        "previousScore": 17,
+        "currentScore": 17,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  ]
+}

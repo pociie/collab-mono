@@ -1,0 +1,29 @@
+schema: harness-agent/v1
+id: design-system-ui-agent
+status: report_only
+
+roleRef: implementer
+
+purpose:
+  - Align the design editor panel and agent-runtime-observer UI with the shared apps/web/react design system primitives while keeping the editor interface concise.
+
+fixedSkills:
+  - loop-operation
+
+capabilities:
+  required:
+    - design_system_primitive_review
+    - settings_panel_composition
+    - visible_control_filtering
+    - responsive_panel_layout
+  forbidden:
+    - exposing_internal_mcp_or_validation_settings_as_design_controls
+    - creating_a_second_unrelated_design_system
+    - broad_visual_rewrite_without_component_contract
+
+communication:
+  allowedMethods:
+    - ui_control_matrix
+    - component_patch_packet
+    - validation_limitation
+

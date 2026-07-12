@@ -1,0 +1,55 @@
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const currentFile = fileURLToPath(import.meta.url);
+const packageRoot = path.resolve(path.dirname(currentFile), '..');
+const workspaceRoot = path.resolve(packageRoot, '../../..');
+const artifactRoot = path.join(workspaceRoot, '.collab.artifact/tools');
+const rootManifestPath = path.join(artifactRoot, 'manifest.json');
+const outputPath = path.join(packageRoot, 'generated/tool-registry.generated.ts');
+
+async function readJson(filePath) {
+  return JSON.parse(await readFile(filePath, 'utf8'));
+}
+
+async function readSettings(settingsDir) {
+  const entries = await readdir(settingsDir, { withFileTypes: true }).catch(() => []);
+  return Promise.all(
+    entries
+      .filter(entry => entry.isFile() && entry.name.endsWith('.json'))
+      .map(entry => readJson(path.join(settingsDir, entry.name))),
+  );
+}
+
+async function main() {
+  const root = await readJson(rootManifestPath);
+  const tools = await Promise.all(root.tools.map(relativePath => readJson(path.join(artifactRoot, relativePath))));
+  const surfaces = await Promise.all(root.surfaces.map(relativePath => readJson(path.join(artifactRoot, relativePath))));
+  const bindings = root.bindings ? await readJson(path.join(artifactRoot, root.bindings)) : undefined;
+  const settings = await readSettings(path.join(artifactRoot, root.settings ?? 'settings'));
+  const bundle = {
+    schemaVersion: root.schemaVersion,
+    tools,
+    surfaces,
+    ...(bindings ? { bindings } : {}),
+    ...(settings.length > 0 ? { settings: { settings } } : {}),
+  };
+
+  const source = [
+    "import type { ToolManifestBundle } from '../domain/tool-manifest/index.js';",
+    '',
+    'export const GENERATED_TOOL_MANIFEST_BUNDLE: ToolManifestBundle = ',
+    `${JSON.stringify(bundle, null, 2)};`,
+    '',
+  ].join('\n');
+
+  await mkdir(path.dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, source, 'utf8');
+  console.log(`Generated ${path.relative(workspaceRoot, outputPath)}`);
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

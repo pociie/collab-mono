@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-apply-work-report.schema.json",
+  "title": "Source Apply Work Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "mode",
+    "status",
+    "generatedAt",
+    "sourceApplyWorkPacketsId",
+    "sourcePatchPlanId",
+    "sourceApprovalId",
+    "approvalStatus",
+    "destructiveWriteRequested",
+    "destructiveWriteAllowed",
+    "packetCount",
+    "blockedPacketCount",
+    "readyPacketCount",
+    "operationCount",
+    "changedOperations",
+    "targetFiles",
+    "packets",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "source-apply-work-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "mode": { "enum": ["dry-run", "apply", "revert-dry-run", "revert"] },
+    "status": { "enum": ["pass", "blocked-pending-approval", "fail"] },
+    "generatedAt": { "type": "string" },
+    "sourceApplyWorkPacketsId": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "approvalStatus": { "type": "string" },
+    "destructiveWriteRequested": { "type": "boolean" },
+    "destructiveWriteAllowed": { "type": "boolean" },
+    "packetCount": { "type": "number" },
+    "blockedPacketCount": { "type": "number" },
+    "readyPacketCount": { "type": "number" },
+    "operationCount": { "type": "number" },
+    "changedOperations": { "type": "number" },
+    "targetFiles": { "type": "array", "items": { "type": "string" } },
+    "packets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "packetId",
+          "requestId",
+          "taskId",
+          "targetNodeId",
+          "targetPropertyIds",
+          "targetOverlayIds",
+          "status",
+          "operationCount",
+          "changedOperations",
+          "operations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "packetId": { "type": "string" },
+          "requestId": { "type": "string" },
+          "taskId": { "type": "string" },
+          "targetNodeId": { "type": "string" },
+          "targetPropertyIds": { "type": "array", "items": { "type": "string" } },
+          "targetOverlayIds": { "type": "array", "items": { "type": "string" } },
+          "status": { "enum": ["ready", "blocked-pending-approval"] },
+          "operationCount": { "type": "number" },
+          "changedOperations": { "type": "number" },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["variable", "targetFile", "currentValue", "plannedValue", "direction", "changed"],
+              "additionalProperties": false,
+              "properties": {
+                "variable": { "type": "string" },
+                "targetFile": { "type": "string" },
+                "tokenPath": { "type": "string" },
+                "currentValue": { "type": "string" },
+                "plannedValue": { "type": "string" },
+                "direction": { "enum": ["apply", "revert"] },
+                "changed": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allPacketsReferenceWorkPacketBundle",
+        "allPacketsReferenceSourcePatchPlan",
+        "allPacketsReferenceApproval",
+        "allPacketOperationsResolveCssVariables",
+        "selectedTargetGroupPacketCovered",
+        "dynamicDataPreserved",
+        "noSourceWriteWithoutApproval"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allPacketsReferenceWorkPacketBundle": { "type": "boolean" },
+        "allPacketsReferenceSourcePatchPlan": { "type": "boolean" },
+        "allPacketsReferenceApproval": { "type": "boolean" },
+        "allPacketOperationsResolveCssVariables": { "type": "boolean" },
+        "selectedTargetGroupPacketCovered": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" },
+        "noSourceWriteWithoutApproval": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

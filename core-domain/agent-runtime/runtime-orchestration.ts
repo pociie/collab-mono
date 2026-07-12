@@ -5,6 +5,7 @@ export type {
   AgentRuntimeDriverEvent,
   AgentRuntimeDriverExecutionInput,
   AgentRuntimeDriverFactory,
+  AgentRuntimeDriverFactory as RuntimeAgentRuntimeDriverFactory,
   AgentRuntimeDriverResult,
   AgentRuntimeOutput,
   ExecutionSurface,

@@ -1,0 +1,753 @@
+{
+  "schemaVersion": "source-apply-work-packets/v1",
+  "id": "source-apply-work-packets-initial-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+  "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+  "approvalStatus": "approved",
+  "generatedAt": "2026-07-09T12:13:06.120Z",
+  "packets": [
+    {
+      "schemaVersion": "source-apply-work-packet/v1",
+      "id": "source-apply-task-req-initial-preview-scaffold-module-priority-table",
+      "requestId": "req-initial-preview-scaffold",
+      "taskId": "task-req-initial-preview-scaffold-module-priority-table",
+      "taskKind": "component",
+      "status": "approved",
+      "targetNodeId": "module-priority-table",
+      "targetPropertyIds": [
+        "module-table-density",
+        "module-table-min-width",
+        "module-table-cell-padding",
+        "module-table-selected-row-tone"
+      ],
+      "targetOverlayIds": [],
+      "targetOverlaySelectors": [],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/design-editor/DesignPreviewProvider.tsx",
+        "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+        "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "css-variable-source-patch-plan",
+      "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceOperations": [
+        {
+          "variable": "--module-table-row-height",
+          "value": "29px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-header-font-size",
+          "value": "8px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-body-font-size",
+          "value": "10px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-min-width",
+          "value": "980px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-cell-padding-x",
+          "value": "5px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-selected-row-bg",
+          "value": "linear-gradient(90deg, rgba(255, 242, 242, 0.96), rgba(255, 250, 248, 0.98))",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-selected-row-hover-bg",
+          "value": "linear-gradient(90deg, rgba(255, 238, 238, 0.98), rgba(255, 249, 246, 0.98))",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--module-table-selected-row-border-color",
+          "value": "rgba(202, 61, 67, 0.72)",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:smoke-overlay -- 'http://127.0.0.1:5178/?designEditor=1'",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "Promoted from a selected component queue request.",
+        "This packet is reviewable but destructive source apply remains gated by source-apply-approval.json.",
+        "Runtime data, metric values, event text, chart points, workspace data, and alert counts are excluded."
+      ]
+    },
+    {
+      "schemaVersion": "source-apply-work-packet/v1",
+      "id": "source-apply-task-req-initial-preview-scaffold-runtime-static-correlation",
+      "requestId": "req-initial-preview-scaffold",
+      "taskId": "task-req-initial-preview-scaffold-runtime-static-correlation",
+      "taskKind": "component",
+      "status": "approved",
+      "targetNodeId": "runtime-static-correlation",
+      "targetPropertyIds": [
+        "correlation-chart-grid-opacity",
+        "correlation-chart-point-scale",
+        "correlation-chart-tooltip-density",
+        "correlation-insight-card-density"
+      ],
+      "targetOverlayIds": [],
+      "targetOverlaySelectors": [],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/design-editor/DesignPreviewProvider.tsx",
+        "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+        "apps/web/agent-runtime-observer/src/components/analysis/RuntimeStaticCorrelation.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "css-variable-source-patch-plan",
+      "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceOperations": [
+        {
+          "variable": "--correlation-chart-grid-opacity",
+          "value": "1",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--correlation-chart-point-scale",
+          "value": "1",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--correlation-chart-tooltip-text-size",
+          "value": "8px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--correlation-chart-tooltip-title-size",
+          "value": "8.8px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--correlation-insight-card-padding-y",
+          "value": "7px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--correlation-insight-card-padding-x",
+          "value": "8px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:smoke-overlay -- 'http://127.0.0.1:5178/?designEditor=1'",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "Promoted from a selected component queue request.",
+        "This packet is reviewable but destructive source apply remains gated by source-apply-approval.json.",
+        "Runtime data, metric values, event text, chart points, workspace data, and alert counts are excluded."
+      ]
+    },
+    {
+      "schemaVersion": "source-apply-work-packet/v1",
+      "id": "source-apply-task-req-initial-preview-scaffold-selected-module-detail",
+      "requestId": "req-initial-preview-scaffold",
+      "taskId": "task-req-initial-preview-scaffold-selected-module-detail",
+      "taskKind": "density",
+      "status": "approved",
+      "targetNodeId": "selected-module-detail",
+      "targetPropertyIds": [
+        "selected-detail-tab-rhythm",
+        "selected-detail-fact-density",
+        "selected-detail-issue-density"
+      ],
+      "targetOverlayIds": [],
+      "targetOverlaySelectors": [],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/design-editor/DesignPreviewProvider.tsx",
+        "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+        "apps/web/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "css-variable-source-patch-plan",
+      "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceOperations": [
+        {
+          "variable": "--selected-detail-tab-gap",
+          "value": "12px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--selected-detail-tab-padding-bottom",
+          "value": "5px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--selected-detail-fact-row-padding-y",
+          "value": "3px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--selected-detail-fact-label-width",
+          "value": "82px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--selected-detail-decision-gap",
+          "value": "6px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--selected-detail-issue-row-padding-y",
+          "value": "2px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--selected-detail-issue-gap",
+          "value": "4px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--selected-detail-issue-dot-size",
+          "value": "5px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:smoke-overlay -- 'http://127.0.0.1:5178/?designEditor=1'",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "Promoted from a selected component queue request.",
+        "This packet is reviewable but destructive source apply remains gated by source-apply-approval.json.",
+        "Runtime data, metric values, event text, chart points, workspace data, and alert counts are excluded."
+      ]
+    },
+    {
+      "schemaVersion": "source-apply-work-packet/v1",
+      "id": "source-apply-task-req-initial-preview-scaffold-evidence-timeline",
+      "requestId": "req-initial-preview-scaffold",
+      "taskId": "task-req-initial-preview-scaffold-evidence-timeline",
+      "taskKind": "component",
+      "status": "approved",
+      "targetNodeId": "evidence-timeline",
+      "targetPropertyIds": [
+        "evidence-timeline-row-density",
+        "evidence-timeline-marker-size",
+        "evidence-timeline-source-width",
+        "evidence-timeline-summary-rhythm"
+      ],
+      "targetOverlayIds": [],
+      "targetOverlaySelectors": [],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/design-editor/DesignPreviewProvider.tsx",
+        "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+        "apps/web/agent-runtime-observer/src/components/investigation/EvidenceTimeline.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "css-variable-source-patch-plan",
+      "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceOperations": [
+        {
+          "variable": "--evidence-row-min-height",
+          "value": "42px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--evidence-row-padding-y",
+          "value": "5px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--evidence-row-padding-x",
+          "value": "8px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--evidence-row-gap",
+          "value": "6px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--evidence-row-marker-size",
+          "value": "7px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--evidence-row-source-width",
+          "value": "82px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--evidence-summary-margin-top",
+          "value": "2px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--evidence-summary-line-height",
+          "value": "1.2",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:smoke-overlay -- 'http://127.0.0.1:5178/?designEditor=1'",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "Promoted from a selected component queue request.",
+        "This packet is reviewable but destructive source apply remains gated by source-apply-approval.json.",
+        "Runtime data, metric values, event text, chart points, workspace data, and alert counts are excluded."
+      ]
+    },
+    {
+      "schemaVersion": "source-apply-work-packet/v1",
+      "id": "source-apply-task-req-initial-preview-scaffold-runtime-risk-overview",
+      "requestId": "req-initial-preview-scaffold",
+      "taskId": "task-req-initial-preview-scaffold-runtime-risk-overview",
+      "taskKind": "component",
+      "status": "approved",
+      "targetNodeId": "runtime-risk-overview",
+      "targetPropertyIds": [
+        "runtime-card-density",
+        "runtime-card-value-scale",
+        "runtime-sparkline-style"
+      ],
+      "targetOverlayIds": [],
+      "targetOverlaySelectors": [],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/design-editor/DesignPreviewProvider.tsx",
+        "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+        "apps/web/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "css-variable-source-patch-plan",
+      "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceOperations": [
+        {
+          "variable": "--runtime-card-height",
+          "value": "79px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-card-padding-y",
+          "value": "8px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-card-padding-x",
+          "value": "9px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-card-gap",
+          "value": "10px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-card-value-font-size",
+          "value": "var(--type-metric-value)",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-card-value-margin-top",
+          "value": "5px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-sparkline-height",
+          "value": "20px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-sparkline-opacity",
+          "value": "0.88",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-sparkline-stroke-width",
+          "value": "2",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:smoke-overlay -- 'http://127.0.0.1:5178/?designEditor=1'",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "Promoted from a selected component queue request.",
+        "This packet is reviewable but destructive source apply remains gated by source-apply-approval.json.",
+        "Runtime data, metric values, event text, chart points, workspace data, and alert counts are excluded."
+      ]
+    },
+    {
+      "schemaVersion": "source-apply-work-packet/v1",
+      "id": "source-apply-task-req-initial-preview-scaffold-system-status-strip",
+      "requestId": "req-initial-preview-scaffold",
+      "taskId": "task-req-initial-preview-scaffold-system-status-strip",
+      "taskKind": "component",
+      "status": "approved",
+      "targetNodeId": "system-status-strip",
+      "targetPropertyIds": [
+        "status-strip-density",
+        "status-strip-item-min-width",
+        "status-progress-style",
+        "status-alert-chip-density"
+      ],
+      "targetOverlayIds": [],
+      "targetOverlaySelectors": [],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/design-editor/DesignPreviewProvider.tsx",
+        "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+        "apps/web/agent-runtime-observer/src/components/status/SystemStatusStrip.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "css-variable-source-patch-plan",
+      "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceOperations": [
+        {
+          "variable": "--status-strip-min-height",
+          "value": "56px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-strip-item-min-width",
+          "value": "175px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-strip-item-padding-y",
+          "value": "7px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-strip-item-padding-x",
+          "value": "12px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-strip-item-gap",
+          "value": "3px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-strip-value-font-size",
+          "value": "13px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-progress-track-height",
+          "value": "3px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-progress-track-radius",
+          "value": "999px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-alert-chip-gap",
+          "value": "5px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-alert-chip-icon-size",
+          "value": "18px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-alert-chip-font-size",
+          "value": "10px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--status-alert-chip-group-gap",
+          "value": "14px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:smoke-overlay -- 'http://127.0.0.1:5178/?designEditor=1'",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "Promoted from a selected component queue request.",
+        "This packet is reviewable but destructive source apply remains gated by source-apply-approval.json.",
+        "Runtime data, metric values, event text, chart points, workspace data, and alert counts are excluded."
+      ]
+    },
+    {
+      "schemaVersion": "source-apply-work-packet/v1",
+      "id": "source-apply-task-req-design-editor-02-runtime-risk-overview",
+      "requestId": "req-design-editor-02",
+      "taskId": "task-req-design-editor-02-runtime-risk-overview",
+      "taskKind": "token",
+      "status": "approved",
+      "targetNodeId": "runtime-risk-overview",
+      "targetPropertyIds": [
+        "runtime-card-value-scale"
+      ],
+      "targetOverlayIds": [
+        "runtime-card-value-scale::0",
+        "runtime-card-value-scale::1"
+      ],
+      "targetOverlaySelectors": [
+        "[data-slot='metric-value']"
+      ],
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/components/design-editor/DesignPreviewProvider.tsx",
+        "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+        "apps/web/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx",
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "css-variable-source-patch-plan",
+      "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceOperations": [
+        {
+          "variable": "--runtime-card-value-font-size",
+          "value": "var(--type-metric-value)",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        },
+        {
+          "variable": "--runtime-card-value-margin-top",
+          "value": "5px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:smoke-overlay -- 'http://127.0.0.1:5178/?designEditor=1'",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "Promoted from a selected overlay target group request.",
+        "This packet is reviewable but destructive source apply remains gated by source-apply-approval.json.",
+        "Runtime data, metric values, event text, chart points, workspace data, and alert counts are excluded."
+      ]
+    }
+  ],
+  "assertions": {
+    "allPacketsReferenceLiveQueueTasks": true,
+    "allPacketsReferenceSourcePatchPlan": true,
+    "allPacketsReferenceApproval": true,
+    "allPacketsPreserveDynamicData": true,
+    "selectedTargetGroupPacketFound": true,
+    "pendingApprovalBlocksApply": true
+  }
+}

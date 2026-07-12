@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "validation-result/v1",
+  "id": "validation-result-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "sourcePatchPlanId": "source-plan-2026-07-11-figma-settings-evidence-discovery",
+  "status": "pass",
+  "checks": [
+    {
+      "id": "source-apply-approved",
+      "status": "pass",
+      "evidence": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-approval.json"
+    },
+    {
+      "id": "non-reverted-source-apply-recorded",
+      "status": "pass",
+      "evidence": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json"
+    },
+    {
+      "id": "visual-audit-executed",
+      "status": "pass",
+      "evidence": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/visual-audit-run.json"
+    },
+    {
+      "id": "score-movement-recorded",
+      "status": "pass",
+      "evidence": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/score-delta-comparison.json"
+    },
+    {
+      "id": "schema-validation-passed",
+      "status": "pass",
+      "evidence": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/schema-validation-report.json"
+    }
+  ],
+  "scoreDeltaPath": "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/score-delta.md"
+}

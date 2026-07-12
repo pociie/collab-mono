@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "collab-tools/v1",
+  "tools": ["tools/design-editor.json", "tools/agent-runtime-observer.json"],
+  "surfaces": ["surfaces/agent-runtime-observer.json"],
+  "bindings": "bindings/local-bindings.json",
+  "settings": "settings"
+}

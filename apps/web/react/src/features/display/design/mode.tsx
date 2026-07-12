@@ -1,5 +1,5 @@
 import { SettingsRadio } from '@/features/layout/frame/SettingsPanelPrimitives';
-import type { ThemeMode } from '@shared/display/prefs';
+import type { ThemeMode } from '@collab/app-display-system/read-model';
 
 interface ModeControlProps {
   value:    ThemeMode;

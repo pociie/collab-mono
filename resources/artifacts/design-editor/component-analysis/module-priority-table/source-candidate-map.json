@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "design-editor/source-candidate-map/v1",
+  "componentId": "module-priority-table",
+  "implementation": {
+    "candidateModel": "tools/design-editor/src/source/sourceCandidateModel.ts",
+    "diagnosticsPanel": "tools/design-editor/src/panels/SourceCandidatePanel.tsx",
+    "previewEmitter": "tools/design-editor/src/preview/PreviewFrame.tsx",
+    "mcpExportTool": "designEditor.exportSourceCandidates",
+    "mcpPlanDraftTool": "designEditor.exportSourceCandidatePlan",
+    "mcpWorkPacketDraftTool": "designEditor.exportSourceCandidateWorkPackets",
+    "mcpMergeProposalTool": "designEditor.exportSourceCandidateMergeProposal",
+    "mcpMergeApplyReportTool": "designEditor.exportSourceCandidateMergeApplyReport",
+    "coordinatorMergeApprovalScript": "apps/web/agent-runtime-observer/scripts/export-source-candidate-merge-approval.mjs",
+    "coordinatorMergeApplyScript": "apps/web/agent-runtime-observer/scripts/apply-source-candidate-merge.mjs",
+    "runArtifact": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidates.json",
+    "sourceCandidatePlanArtifact": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-plan.json",
+    "sourceCandidateWorkPacketsArtifact": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-work-packets.json",
+    "sourceCandidateMergeProposalArtifact": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-merge-proposal.json",
+    "sourceCandidateMergeApprovalArtifact": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-merge-approval.json",
+    "sourceCandidateMergeApplyReportArtifact": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-merge-apply-report.json",
+    "sourceApplyWorkPacketsArtifact": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-apply-work-packets.json",
+    "schema": "resources/plan/design/editor-model/source-candidates.schema.json",
+    "schemaValidationReport": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidates-schema-validation-report.json",
+    "sourceCandidatePlanSchema": "resources/plan/design/editor-model/source-candidate-plan.schema.json",
+    "sourceCandidatePlanValidationReport": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-plan-schema-validation-report.json",
+    "sourceCandidateWorkPacketsSchema": "resources/plan/design/editor-model/source-candidate-work-packets.schema.json",
+    "sourceCandidateWorkPacketsValidationReport": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-work-packets-schema-validation-report.json",
+    "sourceCandidateMergeProposalSchema": "resources/plan/design/editor-model/source-candidate-merge-proposal.schema.json",
+    "sourceCandidateMergeProposalValidationReport": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-merge-proposal-schema-validation-report.json",
+    "sourceCandidateMergeApprovalSchema": "resources/plan/design/editor-model/source-candidate-merge-approval.schema.json",
+    "sourceCandidateMergeApplyReportSchema": "resources/plan/design/editor-model/source-candidate-merge-apply-report.schema.json",
+    "sourceCandidateMergeApplyReportValidationReport": "resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-merge-apply-report-schema-validation-report.json"
+  },
+  "mappingRules": [
+    {
+      "previewKind": "css-variable",
+      "condition": "operation.property matches declared style manifest cssVariable",
+      "targetFile": "apps/web/agent-runtime-observer/src/styles.css",
+      "status": "approval-required",
+      "sourceApplyAllowed": false
+    },
+    {
+      "previewKind": "inline-style",
+      "condition": "operation.property is min-width and targetSelector is [data-component='module-table-grid']",
+      "targetFile": "apps/web/agent-runtime-observer/src/styles.css",
+      "status": "approval-required",
+      "workPacketStatus": "ready-for-approval",
+      "sourceVariable": "--module-table-min-width",
+      "sourceAdapter": "module-priority-table-css",
+      "sourceApplyAllowed": false
+    },
+    {
+      "previewKind": "inline-style",
+      "condition": "operation.property is width and targetSelector is [data-component='module-table-grid']",
+      "targetFile": "apps/web/agent-runtime-observer/src/styles.css",
+      "status": "approval-required",
+      "workPacketStatus": "blocked-source-mapping",
+      "sourceApplyAllowed": false,
+      "reason": "Persisting fixed table width would bypass the responsive --module-table-min-width contract."
+    },
+    {
+      "previewKind": "inline-style",
+      "condition": "operation.property is display",
+      "targetFile": "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx",
+      "status": "blocked",
+      "sourceApplyAllowed": false
+    }
+  ],
+  "guardrails": [
+    "Candidates are diagnostics only and do not write source.",
+    "Candidates can be exported as a run artifact through MCP without source apply.",
+    "Candidates can be serialized with accepted preview decisions into a source plan draft without source apply.",
+    "Candidate plan operations can be promoted into a separate source candidate work packet draft without overwriting queue-promoted source-apply-work-packets.json.",
+    "Ready source candidate work packets can be serialized into a non-mutating merge proposal.",
+    "Merge proposal packets require source-candidate-merge-approval.json before dry-run apply can report a pass state.",
+    "Pending merge approval keeps dry-run apply reports blocked and wouldMutateSourceApplyWorkPackets false.",
+    "Merge proposal packets can be serialized into a dry-run apply report without mutating source-apply-work-packets.json or source files.",
+    "Confirmed coordinator merge apply can mutate source-apply-work-packets.json only after approve-merge and --confirm-source-candidate-merge.",
+    "Confirmed coordinator merge apply updates the existing module-priority-table bounded packet to --module-table-min-width=1040px and does not write application source files.",
+    "Inline min-width previews for the module table grid map to --module-table-min-width after source-structure review.",
+    "Inline width previews for the module table grid stay blocked and produce no executable sourceOperations.",
+    "Blocked fixed-width packets are excluded from source-candidate-merge-proposal.json.",
+    "Layout resize previews require responsive review before source mapping.",
+    "Visibility/delete-like previews remain blocked until structural source approval exists.",
+    "Dynamic runtime values remain preserved."
+  ],
+  "validatedBy": [
+    "npm --prefix tools/design-editor run smoke:shell",
+    "npm --prefix tools/design-editor run smoke:preview-host",
+    "npm --prefix tools/design-editor run validate:source-candidates",
+    "npm --prefix tools/design-editor run validate:source-candidate-plan",
+    "npm --prefix tools/design-editor run validate:source-candidate-work-packets",
+    "npm --prefix tools/design-editor run validate:source-candidate-merge-proposal",
+    "npm --prefix tools/design-editor run validate:source-candidate-merge-apply-report",
+    "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-candidate-merge-approval -- --decision approve-merge",
+    "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-candidate-merge-confirmed",
+    "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+    "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas"
+  ]
+}

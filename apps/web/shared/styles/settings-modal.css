@@ -569,7 +569,8 @@
 }
 
 /* ── Plugin browser ───────────────────────────────────────────── */
-.stm-content-body[data-category="plugins"] {
+.stm-content-body[data-category="plugins"],
+.stm-content-body[data-category="tools"] {
   overflow: hidden;
   padding: 0;
 }
@@ -905,6 +906,74 @@
   background: var(--bg-subtle);
   color: var(--fg-subtle);
   cursor: not-allowed;
+}
+
+.stm-tool-card .stm-plugin-row__heading span,
+.stm-tool-card .stm-plugin-row__meta[aria-label] {
+  display: none;
+}
+
+.stm-tool-card__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stm-tool-card__title .stm-plugin-row__logo {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+}
+
+.stm-tool-card__actions {
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: auto;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+
+.stm-tool-card__actions .stm-plugin-action {
+  width: auto;
+  min-width: 94px;
+}
+
+.stm-tool-linked-apps {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stm-tool-linked-apps > strong {
+  color: var(--fg);
+  font-size: var(--fs-12);
+}
+
+.stm-tool-linked-apps__list {
+  display: grid;
+  gap: 8px;
+}
+
+.stm-tool-linked-app {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+}
+
+.stm-tool-linked-app[data-disabled="true"] {
+  opacity: 0.62;
+}
+
+.stm-tool-linked-app span {
+  color: var(--fg);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
 }
 
 .stm-plugin-empty {
@@ -2013,7 +2082,8 @@
   }
 
   .stm-content-body[data-category="engineering"],
-  .stm-content-body[data-category="plugins"] {
+  .stm-content-body[data-category="plugins"],
+  .stm-content-body[data-category="tools"] {
     padding: 0;
   }
 

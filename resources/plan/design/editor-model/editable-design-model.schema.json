@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/editable-design-model.schema.json",
+  "title": "Editable Design Model",
+  "type": "object",
+  "required": ["schemaVersion", "surfaceId", "nodes"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "editable-design-model/v1" },
+    "surfaceId": { "type": "string" },
+    "sourcePlan": { "type": "string" },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/designNode" }
+    }
+  },
+  "$defs": {
+    "designNode": {
+      "type": "object",
+      "required": ["id", "label", "group", "selector", "editableProperties", "writeScopes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "group": { "type": "string" },
+        "selector": { "type": "string" },
+        "componentFiles": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "subparts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "selector", "role"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "selector": { "type": "string" },
+              "role": { "type": "string" }
+            }
+          },
+          "default": []
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "role", "valuePolicy"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "role": { "type": "string" },
+              "valuePolicy": { "enum": ["dynamic", "static-label", "derived", "masked"] }
+            }
+          },
+          "default": []
+        },
+        "editableProperties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "target", "previewAdapter"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "kind": { "enum": ["token", "layout", "slot", "state", "density", "visibility"] },
+              "target": { "type": "string" },
+              "previewAdapter": { "type": "string" },
+              "sourceAdapter": { "type": "string" },
+              "validationGate": { "type": "string" }
+            }
+          }
+        },
+        "writeScopes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "validationGates": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    }
+  }
+}
+

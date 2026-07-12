@@ -1,0 +1,35 @@
+schema: frontend-design-source-loop/v1
+status: draft
+owner: resources/plan/design/
+purpose: >
+  Maintain compact, reusable frontend design contracts that can be measured by
+  visual parity tooling and edited by the design editor tool.
+source_inputs:
+  - path: resources/plan/observer/visual-design-loop/
+    role: source archive
+  - path: resources/artifacts/agent-loop/design/visual-parity-remediation/
+    role: comparison and validation loop
+  - path: resources/plan/design/design-loop-responsibility-extension-reference.md
+    role: responsibility and gap classifier
+active_outputs:
+  - path: resources/plan/design/frontend-design-source-loop/active-contract-index.md
+  - path: resources/plan/design/frontend-design-source-loop/migration-map.md
+contract_types:
+  - design-brief
+  - component-design-contract
+  - editable-design-model-intent
+  - token-taxonomy
+  - slot-taxonomy
+  - interaction-state-taxonomy
+promotion_gates:
+  - dynamic values are separated from visual structure
+  - component identity is stable
+  - selector or slot strategy is known
+  - validation or measurement path exists or is explicitly tracked as missing
+  - source apply scope can be bounded before the editor persists changes
+regression_rules:
+  - never treat target mock values as required live data
+  - never let this source loop own run-specific scorecards
+  - never promote legacy notes without converting them into stable contracts
+  - never bypass responsibility gap classification for new capabilities
+

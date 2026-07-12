@@ -1,0 +1,389 @@
+{
+  "schemaVersion": "design-queue-snapshot/v1",
+  "id": "live-queue-snapshot-initial-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "sourceSmokeId": "design-editor-overlay-smoke-initial-preview-scaffold",
+  "url": "http://127.0.0.1:5176/?designEditor=1",
+  "generatedAt": "2026-07-10T12:00:44.486Z",
+  "snapshot": {
+    "requests": [
+      {
+        "schemaVersion": "design-edit-request/v1",
+        "id": "req-initial-preview-scaffold",
+        "createdAt": "2026-07-09T00:00:00+09:00",
+        "surfaceId": "agent-runtime-observer",
+        "requestText": "Expose editable design nodes and reversible preview controls for the first observer pilot components.",
+        "status": "previewing",
+        "targetNodeIds": [
+          "module-priority-table",
+          "runtime-static-correlation",
+          "selected-module-detail",
+          "evidence-timeline",
+          "runtime-risk-overview",
+          "system-status-strip"
+        ],
+        "targetPropertyIds": [],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "gapClassification": [
+          "editable-model-gap",
+          "preview-gap",
+          "source-apply-gap",
+          "batching-gap"
+        ],
+        "notes": "Initial scaffold request mirrored from the design-editor run artifact."
+      },
+      {
+        "schemaVersion": "design-edit-request/v1",
+        "id": "req-design-editor-02",
+        "createdAt": "2026-07-09T00:00:00+09:00",
+        "surfaceId": "agent-runtime-observer",
+        "requestText": "Group edit 2 selected Runtime Risk Overview targets.",
+        "status": "queued",
+        "targetNodeIds": [
+          "runtime-risk-overview"
+        ],
+        "targetPropertyIds": [
+          "runtime-card-value-scale"
+        ],
+        "targetOverlayIds": [
+          "runtime-card-value-scale::0",
+          "runtime-card-value-scale::1"
+        ],
+        "targetOverlaySelectors": [
+          "[data-slot='metric-value']"
+        ],
+        "gapClassification": [
+          "editable-model-gap",
+          "preview-gap",
+          "source-apply-gap",
+          "batching-gap"
+        ],
+        "notes": "Queued from selected design overlay targets. Group operations preserve live runtime values and only target editable design properties."
+      },
+      {
+        "schemaVersion": "design-edit-request/v1",
+        "id": "req-mcp-module-priority-table-mrevwibp",
+        "createdAt": "2026-07-10T12:00:44.485Z",
+        "surfaceId": "agent-runtime-observer",
+        "requestText": "Tune Module Priority Table design presets and prepare preview patch evidence.",
+        "status": "queued",
+        "targetNodeIds": [
+          "module-priority-table"
+        ],
+        "targetPropertyIds": [
+          "module-table-density",
+          "module-table-min-width",
+          "module-table-cell-padding",
+          "module-table-selected-row-tone"
+        ],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "gapClassification": [
+          "editable-model-gap",
+          "preview-gap",
+          "source-apply-gap",
+          "batching-gap"
+        ],
+        "notes": "Queued from tools/design-editor UI. Source apply remains approval-gated."
+      }
+    ],
+    "tasks": [
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-req-initial-preview-scaffold-module-priority-table",
+        "requestId": "req-initial-preview-scaffold",
+        "taskKind": "component",
+        "targetNodeId": "module-priority-table",
+        "targetPropertyIds": [
+          "module-table-density",
+          "module-table-min-width",
+          "module-table-cell-padding",
+          "module-table-selected-row-tone"
+        ],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "status": "preview-ready",
+        "writeScope": [
+          "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+          "apps/web/agent-runtime-observer/src/contracts/editableDesignModel.ts",
+          "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx",
+          "apps/web/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          "resources/plan/design/editor-model/design-edit-request.schema.json",
+          "resources/plan/design/editor-model/design-edit-task.schema.json",
+          "resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md"
+        ],
+        "expectedOutputs": [
+          "decomposed design edit task",
+          "preview-ready component control",
+          "bounded source patch plan candidate"
+        ]
+      },
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-req-initial-preview-scaffold-runtime-static-correlation",
+        "requestId": "req-initial-preview-scaffold",
+        "taskKind": "component",
+        "targetNodeId": "runtime-static-correlation",
+        "targetPropertyIds": [
+          "correlation-chart-grid-opacity",
+          "correlation-chart-point-scale",
+          "correlation-chart-tooltip-density",
+          "correlation-insight-card-density"
+        ],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "status": "preview-ready",
+        "writeScope": [
+          "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+          "apps/web/agent-runtime-observer/src/contracts/editableDesignModel.ts",
+          "apps/web/agent-runtime-observer/src/components/analysis/RuntimeStaticCorrelation.tsx",
+          "apps/web/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          "resources/plan/design/editor-model/design-edit-request.schema.json",
+          "resources/plan/design/editor-model/design-edit-task.schema.json",
+          "resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md"
+        ],
+        "expectedOutputs": [
+          "decomposed design edit task",
+          "preview-ready component control",
+          "bounded source patch plan candidate"
+        ]
+      },
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-req-initial-preview-scaffold-selected-module-detail",
+        "requestId": "req-initial-preview-scaffold",
+        "taskKind": "density",
+        "targetNodeId": "selected-module-detail",
+        "targetPropertyIds": [
+          "selected-detail-tab-rhythm",
+          "selected-detail-fact-density",
+          "selected-detail-issue-density"
+        ],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "status": "preview-ready",
+        "writeScope": [
+          "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+          "apps/web/agent-runtime-observer/src/contracts/editableDesignModel.ts",
+          "apps/web/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+          "apps/web/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          "resources/plan/design/editor-model/design-edit-request.schema.json",
+          "resources/plan/design/editor-model/design-edit-task.schema.json",
+          "resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md"
+        ],
+        "expectedOutputs": [
+          "decomposed design edit task",
+          "preview-ready component control",
+          "bounded source patch plan candidate"
+        ]
+      },
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-req-initial-preview-scaffold-evidence-timeline",
+        "requestId": "req-initial-preview-scaffold",
+        "taskKind": "component",
+        "targetNodeId": "evidence-timeline",
+        "targetPropertyIds": [
+          "evidence-timeline-row-density",
+          "evidence-timeline-marker-size",
+          "evidence-timeline-source-width",
+          "evidence-timeline-summary-rhythm"
+        ],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "status": "preview-ready",
+        "writeScope": [
+          "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+          "apps/web/agent-runtime-observer/src/contracts/editableDesignModel.ts",
+          "apps/web/agent-runtime-observer/src/components/investigation/EvidenceTimeline.tsx",
+          "apps/web/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          "resources/plan/design/editor-model/design-edit-request.schema.json",
+          "resources/plan/design/editor-model/design-edit-task.schema.json",
+          "resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md"
+        ],
+        "expectedOutputs": [
+          "decomposed design edit task",
+          "preview-ready component control",
+          "bounded source patch plan candidate"
+        ]
+      },
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-req-initial-preview-scaffold-runtime-risk-overview",
+        "requestId": "req-initial-preview-scaffold",
+        "taskKind": "component",
+        "targetNodeId": "runtime-risk-overview",
+        "targetPropertyIds": [
+          "runtime-card-density",
+          "runtime-card-value-scale",
+          "runtime-sparkline-style"
+        ],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "status": "preview-ready",
+        "writeScope": [
+          "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+          "apps/web/agent-runtime-observer/src/contracts/editableDesignModel.ts",
+          "apps/web/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx",
+          "apps/web/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          "resources/plan/design/editor-model/design-edit-request.schema.json",
+          "resources/plan/design/editor-model/design-edit-task.schema.json",
+          "resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md"
+        ],
+        "expectedOutputs": [
+          "decomposed design edit task",
+          "preview-ready component control",
+          "bounded source patch plan candidate"
+        ]
+      },
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-req-initial-preview-scaffold-system-status-strip",
+        "requestId": "req-initial-preview-scaffold",
+        "taskKind": "component",
+        "targetNodeId": "system-status-strip",
+        "targetPropertyIds": [
+          "status-strip-density",
+          "status-strip-item-min-width",
+          "status-progress-style",
+          "status-alert-chip-density"
+        ],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "status": "preview-ready",
+        "writeScope": [
+          "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+          "apps/web/agent-runtime-observer/src/contracts/editableDesignModel.ts",
+          "apps/web/agent-runtime-observer/src/components/status/SystemStatusStrip.tsx",
+          "apps/web/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          "resources/plan/design/editor-model/design-edit-request.schema.json",
+          "resources/plan/design/editor-model/design-edit-task.schema.json",
+          "resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md"
+        ],
+        "expectedOutputs": [
+          "decomposed design edit task",
+          "preview-ready component control",
+          "bounded source patch plan candidate"
+        ]
+      },
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-req-design-editor-02-runtime-risk-overview",
+        "requestId": "req-design-editor-02",
+        "taskKind": "token",
+        "targetNodeId": "runtime-risk-overview",
+        "targetPropertyIds": [
+          "runtime-card-value-scale"
+        ],
+        "targetOverlayIds": [
+          "runtime-card-value-scale::0",
+          "runtime-card-value-scale::1"
+        ],
+        "targetOverlaySelectors": [
+          "[data-slot='metric-value']"
+        ],
+        "status": "queued",
+        "writeScope": [
+          "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+          "apps/web/agent-runtime-observer/src/contracts/editableDesignModel.ts",
+          "apps/web/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx",
+          "apps/web/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          "resources/plan/design/editor-model/design-edit-request.schema.json",
+          "resources/plan/design/editor-model/design-edit-task.schema.json",
+          "resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md"
+        ],
+        "expectedOutputs": [
+          "group edit task for selected overlay targets",
+          "preview-ready component control",
+          "bounded source patch plan candidate"
+        ]
+      },
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-req-mcp-module-priority-table-mrevwibp-module-priority-table",
+        "requestId": "req-mcp-module-priority-table-mrevwibp",
+        "taskKind": "component",
+        "targetNodeId": "module-priority-table",
+        "targetPropertyIds": [
+          "module-table-density",
+          "module-table-min-width",
+          "module-table-cell-padding",
+          "module-table-selected-row-tone"
+        ],
+        "targetOverlayIds": [],
+        "targetOverlaySelectors": [],
+        "status": "queued",
+        "writeScope": [
+          "apps/web/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.ts",
+          "apps/web/agent-runtime-observer/src/contracts/editableDesignModel.ts",
+          "apps/web/agent-runtime-observer/src/components/module-priority/ModulePriorityTable.tsx",
+          "apps/web/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          "resources/plan/design/editor-model/design-edit-request.schema.json",
+          "resources/plan/design/editor-model/design-edit-task.schema.json",
+          "resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md"
+        ],
+        "expectedOutputs": [
+          "decomposed design edit task",
+          "preview-ready component control",
+          "bounded source patch plan candidate"
+        ]
+      }
+    ],
+    "batches": [
+      {
+        "schemaVersion": "design-edit-batch/v1",
+        "id": "batch-design-editor-serial-preview",
+        "batchKind": "serial",
+        "taskIds": [
+          "task-req-initial-preview-scaffold-module-priority-table",
+          "task-req-initial-preview-scaffold-runtime-static-correlation",
+          "task-req-initial-preview-scaffold-selected-module-detail",
+          "task-req-initial-preview-scaffold-evidence-timeline",
+          "task-req-initial-preview-scaffold-runtime-risk-overview",
+          "task-req-initial-preview-scaffold-system-status-strip",
+          "task-req-design-editor-02-runtime-risk-overview",
+          "task-req-mcp-module-priority-table-mrevwibp-module-priority-table"
+        ],
+        "status": "planned",
+        "conflictReasons": [
+          "Tasks touch shared preview infrastructure, source patch planning, or the shared application stylesheet."
+        ],
+        "validationRequired": true
+      }
+    ]
+  },
+  "assertions": {
+    "selectedTargetGroupRequestFound": true,
+    "selectedTargetGroupTaskFound": true,
+    "selectedTargetGroupBatchReferenced": true,
+    "persistentStorageWritten": true,
+    "persistedSelectedTargetGroupRequestFound": true,
+    "mcpQueueWrite": true,
+    "sourceApplyRemainsApprovalGated": true
+  }
+}

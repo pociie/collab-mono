@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/next-action-report.schema.json",
+  "title": "Next Action Report",
+  "type": "object",
+  "required": ["schemaVersion", "id", "runId", "generatedAt", "status", "currentGateSummary", "actions", "assertions", "notes"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "next-action-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "status": { "enum": ["ready-for-manual-approval-decision", "blocked", "complete", "needs-refresh"] },
+    "currentGateSummary": {
+      "type": "object",
+      "required": ["validation", "previewReview", "sourceApproval", "approvalReadiness", "sourceApplyGuard", "sourceApplyWork", "scoreDeltaComparison"],
+      "additionalProperties": false,
+      "properties": {
+        "validation": { "type": "string" },
+        "previewReview": { "type": "string" },
+        "sourceApproval": { "type": "string" },
+        "approvalReadiness": { "type": "string" },
+        "sourceApplyGuard": { "type": "string" },
+        "sourceApplyWork": { "type": "string" },
+        "scoreDeltaComparison": { "type": "string" }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "priority", "status", "owner", "summary", "reason", "evidence", "allowedCommands", "blockedCommands"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "priority": { "type": "number" },
+          "status": { "enum": ["ready", "blocked", "pending-approval", "follow-up"] },
+          "owner": { "type": "string" },
+          "summary": { "type": "string" },
+          "reason": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "allowedCommands": { "type": "array", "items": { "type": "string" } },
+          "blockedCommands": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": ["manualDecisionRequired", "destructiveWritesRemainBlocked", "readinessEvidencePassed", "dynamicDataPreserved", "refreshArtifactsCurrent"],
+      "additionalProperties": false,
+      "properties": {
+        "manualDecisionRequired": { "type": "boolean" },
+        "destructiveWritesRemainBlocked": { "type": "boolean" },
+        "readinessEvidencePassed": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" },
+        "refreshArtifactsCurrent": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

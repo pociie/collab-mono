@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/preview-patch.schema.json",
+  "title": "Preview Patch",
+  "type": "object",
+  "required": ["schemaVersion", "id", "taskId", "targetSelector", "operations", "reversible"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "preview-patch/v1" },
+    "id": { "type": "string" },
+    "taskId": { "type": "string" },
+    "targetSelector": { "type": "string" },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "name", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "enum": ["css-variable", "class-toggle", "inline-style", "attribute"] },
+          "name": { "type": "string" },
+          "value": { "type": "string" }
+        }
+      }
+    },
+    "reversible": { "type": "boolean" },
+    "notes": { "type": "string", "default": "" }
+  }
+}
+

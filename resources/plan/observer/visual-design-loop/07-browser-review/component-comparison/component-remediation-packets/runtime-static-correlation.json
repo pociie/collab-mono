@@ -1,0 +1,2340 @@
+{
+  "generatedAt": "2026-07-11T16:32:53.932Z",
+  "registryVersion": 1,
+  "queueIndex": 2,
+  "id": "runtime-static-correlation",
+  "group": "analysis",
+  "label": "Runtime + Static Correlation",
+  "route": "Lane D: Analysis",
+  "owner": "Lane D: Analysis owner",
+  "priority": "high",
+  "score": 100,
+  "nextAction": "review visual drift",
+  "selector": "[data-component='runtime-static-correlation']",
+  "writeScope": [
+    "apps/web/agent-runtime-observer/src/components/analysis/",
+    "apps/web/agent-runtime-observer/src/styles.css"
+  ],
+  "comparisonDimensions": [
+    "chart-grid",
+    "axis-labels",
+    "point-density",
+    "insight-card-layout"
+  ],
+  "failingDimensions": [
+    "visual:chart-grid",
+    "visual:axis-labels",
+    "visual:point-density",
+    "visual:insight-card-layout"
+  ],
+  "validationCommands": [
+    "npm --prefix apps/web/agent-runtime-observer run typecheck",
+    "npm run --silent observer:visual-audit"
+  ],
+  "subagentPromptTemplate": "You are working on Runtime + Static Correlation (runtime-static-correlation) for Option E visual parity.\nRoute: Lane D: Analysis. Owner: Lane D: Analysis owner.\nAllowed write scope: apps/web/agent-runtime-observer/src/components/analysis/, apps/web/agent-runtime-observer/src/styles.css.\nCompare dimensions: chart-grid, axis-labels, point-density, insight-card-layout.\nVisual contracts: layoutRatio, chartStyle.\nCurrent crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/runtime-static-correlation.png.\nTarget crop: resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/runtime-static-correlation.png.\nPreserve the registered selector and required data-slot attributes.\nIgnore exact dynamic metric values; focus on structure, density, typography, tone, and component anatomy.\nValidate with: npm --prefix apps/web/agent-runtime-observer run typecheck && npm run --silent observer:visual-audit.",
+  "checks": {
+    "rootVisible": true,
+    "requiredSlots": true,
+    "currentCrop": true,
+    "targetCrop": true,
+    "comparisonContract": true,
+    "packetRoute": true
+  },
+  "evidence": {
+    "currentCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/runtime-static-correlation.png",
+    "targetCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target/runtime-static-correlation.png",
+    "targetMaskedCropPath": "resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/runtime-static-correlation.png",
+    "targetValueMaskCount": 3,
+    "visualContracts": {
+      "measured": true,
+      "contractTypes": [
+        "layoutRatio",
+        "chartStyle"
+      ],
+      "styleContractTypes": [
+        "chartStyle"
+      ],
+      "primaryStyleContract": "chartStyle",
+      "contracts": {
+        "layoutRatio": {
+          "chartToInsightRows": "auto minmax(0, 1fr) 56px",
+          "targetChartHeight": 205,
+          "targetInsightHeight": 56
+        },
+        "chartStyle": {
+          "gridLineCount": 6,
+          "axisLabelCount": 8,
+          "pointRadiusRange": [
+            4.4,
+            6.6
+          ],
+          "selectedTooltip": "visible",
+          "insightCardCount": 2,
+          "maskedValuePolicy": "ignore exact point coordinates derived from live/local metrics"
+        }
+      }
+    },
+    "registeredSubparts": [
+      {
+        "id": "chart-viewport",
+        "selector": "[data-component='runtime-static-correlation-chart']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "런타임과 정적 위험 산점도각 점은 선택 가능한 모듈입니다. 위로 갈수록 런타임 우선순위가 높고, 오른쪽으로 갈수록 정적 구조 위험이 높습니다.모",
+        "relativeRect": {
+          "x": 0.033,
+          "y": 0.094,
+          "width": 0.933,
+          "height": 0.586
+        }
+      },
+      {
+        "id": "chart-grid-layer",
+        "selector": "[data-component='correlation-chart-grid']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "",
+        "relativeRect": {
+          "x": 0.142,
+          "y": 0.174,
+          "width": 0.745,
+          "height": 0.397
+        }
+      },
+      {
+        "id": "chart-axis-layer",
+        "selector": "[data-component='correlation-chart-axis-labels']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "모듈 위험 (복잡도 + 테스트 + 마이그레이션)런타임 위험심각높음중간낮음낮음중간높음심각",
+        "relativeRect": {
+          "x": 0.042,
+          "y": 0.163,
+          "width": 0.821,
+          "height": 0.474
+        }
+      },
+      {
+        "id": "chart-point-layer",
+        "selector": "[data-component='correlation-chart-points']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "@collab/app-web",
+        "relativeRect": {
+          "x": 0.227,
+          "y": 0.154,
+          "width": 0.542,
+          "height": 0.277
+        }
+      },
+      {
+        "id": "chart-points",
+        "selector": "[data-component='correlation-chart-point']",
+        "expected": "present",
+        "visibleCount": 14,
+        "count": 14,
+        "pass": true,
+        "sample": "@collab/app-web",
+        "relativeRect": {
+          "x": 0.594,
+          "y": 0.154,
+          "width": 0.176,
+          "height": 0.057
+        }
+      },
+      {
+        "id": "selected-point",
+        "selector": "[data-component='correlation-chart-point'][data-selected='true']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "@collab/app-web",
+        "relativeRect": {
+          "x": 0.594,
+          "y": 0.154,
+          "width": 0.176,
+          "height": 0.057
+        }
+      },
+      {
+        "id": "selected-label",
+        "selector": "[data-slot='selected-label']",
+        "expected": "optional",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "@collab/app-web",
+        "relativeRect": {
+          "x": 0.594,
+          "y": 0.154,
+          "width": 0.176,
+          "height": 0.026
+        }
+      },
+      {
+        "id": "chart-tooltip",
+        "selector": "[data-component='correlation-chart-tooltip']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "@collab/app-web런타임: 심각모듈: 심각신뢰도: 68%맥락: 0%",
+        "relativeRect": {
+          "x": 0.582,
+          "y": 0.197,
+          "width": 0.342,
+          "height": 0.166
+        }
+      },
+      {
+        "id": "insight-grid",
+        "selector": "[data-component='correlation-insight-grid']",
+        "expected": "present",
+        "visibleCount": 1,
+        "count": 1,
+        "pass": true,
+        "sample": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.우상단 (위험 중첩)@collab/app-web은 심각 런타임 ",
+        "relativeRect": {
+          "x": 0.033,
+          "y": 0.809,
+          "width": 0.933,
+          "height": 0.16
+        }
+      },
+      {
+        "id": "insight-cards",
+        "selector": "[data-component='correlation-insight-card']",
+        "expected": "present",
+        "visibleCount": 2,
+        "count": 2,
+        "pass": true,
+        "sample": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.",
+        "relativeRect": {
+          "x": 0.033,
+          "y": 0.809,
+          "width": 0.458,
+          "height": 0.189
+        }
+      }
+    ],
+    "visualDiff": {
+      "id": "runtime-static-correlation",
+      "measured": true,
+      "diffPercent": 83.19,
+      "similarityPercent": 16.81,
+      "normalizedSize": {
+        "width": 128,
+        "height": 149
+      },
+      "visualRegionMetrics": {
+        "current": {
+          "average": {
+            "r": 29,
+            "g": 32,
+            "b": 41
+          },
+          "background": {
+            "r": 25,
+            "g": 28,
+            "b": 38
+          },
+          "nonBackgroundCoverage": 0.097,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 149
+          },
+          "nonBackgroundCentroid": {
+            "x": 59.5,
+            "y": 94.9
+          }
+        },
+        "target": {
+          "average": {
+            "r": 245,
+            "g": 246,
+            "b": 247
+          },
+          "background": {
+            "r": 252,
+            "g": 252,
+            "b": 253
+          },
+          "nonBackgroundCoverage": 0.256,
+          "nonBackgroundBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 144
+          },
+          "nonBackgroundCentroid": {
+            "x": 72.1,
+            "y": 92.4
+          }
+        },
+        "changedCoverage": 1,
+        "changedBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 149
+        },
+        "topDiffBands": [
+          {
+            "band": 1,
+            "yStartRatio": 0.083,
+            "yEndRatio": 0.167,
+            "diffPercent": 87.27
+          },
+          {
+            "band": 6,
+            "yStartRatio": 0.5,
+            "yEndRatio": 0.583,
+            "diffPercent": 86.76
+          },
+          {
+            "band": 7,
+            "yStartRatio": 0.583,
+            "yEndRatio": 0.667,
+            "diffPercent": 85.65
+          }
+        ]
+      },
+      "note": "Dynamic values are masked in current DOM captures and target-region masks are applied when registered for the component."
+    },
+    "visualSimilarity": {
+      "masked": true,
+      "diffPercent": 83.19,
+      "similarityPercent": 16.81,
+      "dimension": "masked-crop-pixel-diff"
+    },
+    "anatomy": {
+      "rect": {
+        "top": 243,
+        "left": 942,
+        "right": 1272,
+        "bottom": 593,
+        "width": 330,
+        "height": 350
+      },
+      "requiredSlotsPass": true,
+      "slots": {},
+      "typography": {
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "color": "rgb(247, 247, 248)",
+        "backgroundColor": "rgb(22, 25, 34)"
+      },
+      "componentIdentity": {
+        "detailSelectorCount": 10,
+        "visibleDetailSelectorCount": 10,
+        "missingRequiredDetails": [],
+        "details": {
+          "chart-viewport": {
+            "selector": "[data-component='runtime-static-correlation-chart']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 276,
+                  "left": 953,
+                  "right": 1261,
+                  "bottom": 481,
+                  "width": 308,
+                  "height": 205
+                },
+                "relativeRect": {
+                  "x": 0.033,
+                  "y": 0.094,
+                  "width": 0.933,
+                  "height": 0.586
+                },
+                "text": "런타임과 정적 위험 산점도각 점은 선택 가능한 모듈입니다. 위로 갈수록 런타임 우선순위가 높고, 오른쪽으로 갈수록 정적 구조 위험이 높습니다.모",
+                "component": "runtime-static-correlation-chart",
+                "slot": "chart-viewport",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "chart-grid-layer": {
+            "selector": "[data-component='correlation-chart-grid']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 304,
+                  "left": 989,
+                  "right": 1235,
+                  "bottom": 442,
+                  "width": 246,
+                  "height": 139
+                },
+                "relativeRect": {
+                  "x": 0.142,
+                  "y": 0.174,
+                  "width": 0.745,
+                  "height": 0.397
+                },
+                "text": "",
+                "component": "correlation-chart-grid",
+                "slot": "grid-layer",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "chart-axis-layer": {
+            "selector": "[data-component='correlation-chart-axis-labels']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 300,
+                  "left": 956,
+                  "right": 1227,
+                  "bottom": 467,
+                  "width": 271,
+                  "height": 166
+                },
+                "relativeRect": {
+                  "x": 0.042,
+                  "y": 0.163,
+                  "width": 0.821,
+                  "height": 0.474
+                },
+                "text": "모듈 위험 (복잡도 + 테스트 + 마이그레이션)런타임 위험심각높음중간낮음낮음중간높음심각",
+                "component": "correlation-chart-axis-labels",
+                "slot": "axis-labels",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "chart-point-layer": {
+            "selector": "[data-component='correlation-chart-points']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 297,
+                  "left": 1017,
+                  "right": 1196,
+                  "bottom": 393,
+                  "width": 179,
+                  "height": 97
+                },
+                "relativeRect": {
+                  "x": 0.227,
+                  "y": 0.154,
+                  "width": 0.542,
+                  "height": 0.277
+                },
+                "text": "@collab/app-web",
+                "component": "correlation-chart-points",
+                "slot": "point-layer",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "chart-points": {
+            "selector": "[data-component='correlation-chart-point']",
+            "expected": "present",
+            "count": 14,
+            "visibleCount": 14,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 297,
+                  "left": 1138,
+                  "right": 1196,
+                  "bottom": 317,
+                  "width": 58,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.594,
+                  "y": 0.154,
+                  "width": 0.176,
+                  "height": 0.057
+                },
+                "text": "@collab/app-web",
+                "component": "correlation-chart-point",
+                "slot": "point",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 337,
+                  "left": 1149,
+                  "right": 1160,
+                  "bottom": 348,
+                  "width": 11,
+                  "height": 11
+                },
+                "relativeRect": {
+                  "x": 0.627,
+                  "y": 0.269,
+                  "width": 0.033,
+                  "height": 0.031
+                },
+                "text": "",
+                "component": "correlation-chart-point",
+                "slot": "point",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 335,
+                  "left": 1149,
+                  "right": 1160,
+                  "bottom": 346,
+                  "width": 11,
+                  "height": 11
+                },
+                "relativeRect": {
+                  "x": 0.627,
+                  "y": 0.263,
+                  "width": 0.033,
+                  "height": 0.031
+                },
+                "text": "",
+                "component": "correlation-chart-point",
+                "slot": "point",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 337,
+                  "left": 1107,
+                  "right": 1118,
+                  "bottom": 348,
+                  "width": 11,
+                  "height": 11
+                },
+                "relativeRect": {
+                  "x": 0.5,
+                  "y": 0.269,
+                  "width": 0.033,
+                  "height": 0.031
+                },
+                "text": "",
+                "component": "correlation-chart-point",
+                "slot": "point",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 336,
+                  "left": 1089,
+                  "right": 1100,
+                  "bottom": 347,
+                  "width": 11,
+                  "height": 11
+                },
+                "relativeRect": {
+                  "x": 0.445,
+                  "y": 0.266,
+                  "width": 0.033,
+                  "height": 0.031
+                },
+                "text": "",
+                "component": "correlation-chart-point",
+                "slot": "point",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 353,
+                  "left": 1064,
+                  "right": 1073,
+                  "bottom": 363,
+                  "width": 9,
+                  "height": 9
+                },
+                "relativeRect": {
+                  "x": 0.37,
+                  "y": 0.314,
+                  "width": 0.027,
+                  "height": 0.026
+                },
+                "text": "",
+                "component": "correlation-chart-point",
+                "slot": "point",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "selected-point": {
+            "selector": "[data-component='correlation-chart-point'][data-selected='true']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 297,
+                  "left": 1138,
+                  "right": 1196,
+                  "bottom": 317,
+                  "width": 58,
+                  "height": 20
+                },
+                "relativeRect": {
+                  "x": 0.594,
+                  "y": 0.154,
+                  "width": 0.176,
+                  "height": 0.057
+                },
+                "text": "@collab/app-web",
+                "component": "correlation-chart-point",
+                "slot": "point",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "selected-label": {
+            "selector": "[data-slot='selected-label']",
+            "expected": "optional",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 297,
+                  "left": 1138,
+                  "right": 1196,
+                  "bottom": 306,
+                  "width": 58,
+                  "height": 9
+                },
+                "relativeRect": {
+                  "x": 0.594,
+                  "y": 0.154,
+                  "width": 0.176,
+                  "height": 0.026
+                },
+                "text": "@collab/app-web",
+                "slot": "selected-label",
+                "style": {
+                  "fontSize": "8.4px",
+                  "fontWeight": "520",
+                  "lineHeight": "13.86px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "chart-tooltip": {
+            "selector": "[data-component='correlation-chart-tooltip']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 312,
+                  "left": 1134,
+                  "right": 1247,
+                  "bottom": 371,
+                  "width": 113,
+                  "height": 58
+                },
+                "relativeRect": {
+                  "x": 0.582,
+                  "y": 0.197,
+                  "width": 0.342,
+                  "height": 0.166
+                },
+                "text": "@collab/app-web런타임: 심각모듈: 심각신뢰도: 68%맥락: 0%",
+                "component": "correlation-chart-tooltip",
+                "slot": "tooltip",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(217, 219, 223)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(217, 219, 223)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "insight-grid": {
+            "selector": "[data-component='correlation-insight-grid']",
+            "expected": "present",
+            "count": 1,
+            "visibleCount": 1,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 526,
+                  "left": 953,
+                  "right": 1261,
+                  "bottom": 582,
+                  "width": 308,
+                  "height": 56
+                },
+                "relativeRect": {
+                  "x": 0.033,
+                  "y": 0.809,
+                  "width": 0.933,
+                  "height": 0.16
+                },
+                "text": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.우상단 (위험 중첩)@collab/app-web은 심각 런타임 ",
+                "component": "correlation-insight-grid",
+                "slot": "insight-grid",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "borderColor": "rgb(247, 247, 248)",
+                  "borderRadius": "0px"
+                }
+              }
+            ]
+          },
+          "insight-cards": {
+            "selector": "[data-component='correlation-insight-card']",
+            "expected": "present",
+            "count": 2,
+            "visibleCount": 2,
+            "pass": true,
+            "samples": [
+              {
+                "rect": {
+                  "top": 526,
+                  "left": 953,
+                  "right": 1104,
+                  "bottom": 593,
+                  "width": 151,
+                  "height": 66
+                },
+                "relativeRect": {
+                  "x": 0.033,
+                  "y": 0.809,
+                  "width": 0.458,
+                  "height": 0.189
+                },
+                "text": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.",
+                "component": "correlation-insight-card",
+                "slot": "insight-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              },
+              {
+                "rect": {
+                  "top": 526,
+                  "left": 1111,
+                  "right": 1261,
+                  "bottom": 593,
+                  "width": 151,
+                  "height": 66
+                },
+                "relativeRect": {
+                  "x": 0.512,
+                  "y": 0.809,
+                  "width": 0.458,
+                  "height": 0.189
+                },
+                "text": "우상단 (위험 중첩)@collab/app-web은 심각 런타임 / 심각 구조 위험에 위치합니다.",
+                "component": "correlation-insight-card",
+                "slot": "insight-card",
+                "style": {
+                  "fontSize": "14px",
+                  "fontWeight": "400",
+                  "lineHeight": "23.1px",
+                  "textTransform": "none",
+                  "color": "rgb(247, 247, 248)",
+                  "backgroundColor": "rgb(29, 33, 44)",
+                  "borderColor": "rgba(255, 255, 255, 0.07)",
+                  "borderRadius": "6px"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "layoutRatioContract": {
+        "currentAspect": 0.943,
+        "targetAspect": 0.857,
+        "aspectDelta": 0.086,
+        "currentViewportShare": {
+          "width": 0.215,
+          "height": 0.342
+        },
+        "targetViewportShare": {
+          "width": 0.195,
+          "height": 0.342
+        },
+        "viewportShareDelta": {
+          "width": 0.02,
+          "height": 0,
+          "max": 0.02
+        },
+        "scoringDelta": 0.02,
+        "targetCrop": {
+          "x": 898,
+          "y": 239,
+          "width": 300,
+          "height": 350
+        }
+      },
+      "visualContracts": {
+        "layoutRatio": {
+          "chartToInsightRows": "auto minmax(0, 1fr) 56px",
+          "targetChartHeight": 205,
+          "targetInsightHeight": 56
+        },
+        "chartStyle": {
+          "gridLineCount": 6,
+          "axisLabelCount": 8,
+          "pointRadiusRange": [
+            4.4,
+            6.6
+          ],
+          "selectedTooltip": "visible",
+          "insightCardCount": 2,
+          "maskedValuePolicy": "ignore exact point coordinates derived from live/local metrics"
+        }
+      }
+    },
+    "preflight": {
+      "id": "runtime-static-correlation",
+      "label": "Runtime + Static Correlation",
+      "group": "analysis",
+      "score": 17,
+      "diffPercent": 83.19,
+      "artifactFreshness": "pass",
+      "captureFingerprint": "pass",
+      "cropBoundaryConfidence": {
+        "status": "pass",
+        "targetCrop": {
+          "x": 898,
+          "y": 239,
+          "width": 300,
+          "height": 350
+        },
+        "currentRect": {
+          "top": 243,
+          "left": 942,
+          "right": 1272,
+          "bottom": 593,
+          "width": 330,
+          "height": 350
+        },
+        "widthDeltaPercent": 10,
+        "heightDeltaPercent": 0
+      },
+      "maskCoverageRatio": {
+        "status": "pass",
+        "maskArea": 18544,
+        "cropArea": 105000,
+        "ratio": 0.1766,
+        "percent": 17.7
+      },
+      "dynamicSlotCoverage": {
+        "status": "pass",
+        "dynamicSlotCount": 0,
+        "targetMaskCount": 3,
+        "missingDynamicSlots": [],
+        "slots": []
+      },
+      "advisoryMetrics": {
+        "slotGeometryDelta": {
+          "status": "pass",
+          "requiredSlotCount": 0,
+          "dynamicSlotCount": 0,
+          "visibleRequiredSlotCount": 0
+        },
+        "densityProfile": {
+          "status": "pass",
+          "directChildCount": 3,
+          "averageChildHeight": 92,
+          "minChildHeight": 15,
+          "maxChildHeight": 205,
+          "interactiveCount": 14
+        },
+        "typographyRoleDelta": {
+          "status": "pass",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "23.1px",
+          "textTransform": "none",
+          "color": "rgb(247, 247, 248)",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px"
+        },
+        "surfaceTokenDelta": {
+          "status": "pass",
+          "backgroundColor": "rgb(22, 25, 34)",
+          "borderColor": "rgba(255, 255, 255, 0.07)",
+          "borderRadius": "10px",
+          "boxShadow": "rgba(0, 0, 0, 0.4) 0px 1px 2px 0px, rgba(0, 0, 0, 0.3) 0px 1px 1px 0px"
+        },
+        "overflowExposure": {
+          "status": "pass",
+          "clientWidth": 328,
+          "clientHeight": 348,
+          "scrollWidth": 328,
+          "scrollHeight": 348,
+          "horizontalOverflow": false,
+          "verticalOverflow": false
+        },
+        "viewportExposure": {
+          "status": "pass",
+          "visibleAreaRatio": 1,
+          "fullyVisible": true
+        },
+        "interactionStateCoverage": {
+          "status": "pass",
+          "requiresActiveState": false,
+          "interactiveCount": 14,
+          "activeCount": 0,
+          "activeText": []
+        },
+        "acceptedDataDeltaRatio": {
+          "status": "pass",
+          "dynamicSlotCount": 0,
+          "maskCoveragePercent": 17.7,
+          "targetMaskCount": 3
+        },
+        "visualRegionDelta": {
+          "status": "review",
+          "current": {
+            "average": {
+              "r": 29,
+              "g": 32,
+              "b": 41
+            },
+            "background": {
+              "r": 25,
+              "g": 28,
+              "b": 38
+            },
+            "nonBackgroundCoverage": 0.097,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 149
+            },
+            "nonBackgroundCentroid": {
+              "x": 59.5,
+              "y": 94.9
+            }
+          },
+          "target": {
+            "average": {
+              "r": 245,
+              "g": 246,
+              "b": 247
+            },
+            "background": {
+              "r": 252,
+              "g": 252,
+              "b": 253
+            },
+            "nonBackgroundCoverage": 0.256,
+            "nonBackgroundBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 128,
+              "height": 144
+            },
+            "nonBackgroundCentroid": {
+              "x": 72.1,
+              "y": 92.4
+            }
+          },
+          "changedCoverage": 1,
+          "changedBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 128,
+            "height": 149
+          },
+          "topDiffBands": [
+            {
+              "band": 1,
+              "yStartRatio": 0.083,
+              "yEndRatio": 0.167,
+              "diffPercent": 87.27
+            },
+            {
+              "band": 6,
+              "yStartRatio": 0.5,
+              "yEndRatio": 0.583,
+              "diffPercent": 86.76
+            },
+            {
+              "band": 7,
+              "yStartRatio": 0.583,
+              "yEndRatio": 0.667,
+              "diffPercent": 85.65
+            }
+          ]
+        }
+      },
+      "scoreDeltaLedger": {
+        "previousDiffPercent": 83.19,
+        "currentDiffPercent": 83.19,
+        "diffDelta": 0,
+        "previousScore": 17,
+        "currentScore": 17,
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  },
+  "scoreDimensions": {
+    "structuralContract": {
+      "score": 100,
+      "passed": 6,
+      "total": 6,
+      "checks": {
+        "rootVisible": true,
+        "requiredSlots": true,
+        "currentCrop": true,
+        "targetCrop": true,
+        "comparisonContract": true,
+        "packetRoute": true
+      }
+    },
+    "maskedVisualSimilarity": {
+      "score": 17,
+      "measured": true,
+      "diffPercent": 83.19,
+      "similarityPercent": 16.81,
+      "targetValueMaskCount": 3
+    },
+    "layoutRatioContract": {
+      "score": 90,
+      "measured": true,
+      "delta": 0.02,
+      "aspectDelta": 0.086,
+      "viewportShareDelta": {
+        "width": 0.02,
+        "height": 0,
+        "max": 0.02
+      },
+      "currentViewportShare": {
+        "width": 0.215,
+        "height": 0.342
+      },
+      "targetViewportShare": {
+        "width": 0.195,
+        "height": 0.342
+      }
+    },
+    "componentIdentityCoverage": {
+      "score": 100,
+      "detailSelectorCount": 9,
+      "visibleDetailSelectorCount": 9,
+      "missingRequiredDetails": []
+    },
+    "registeredVisualContracts": {
+      "measured": true,
+      "contractCount": 2,
+      "contractTypes": [
+        "layoutRatio",
+        "chartStyle"
+      ],
+      "styleContractTypes": [
+        "chartStyle"
+      ],
+      "primaryStyleContract": "chartStyle",
+      "contracts": {
+        "layoutRatio": {
+          "chartToInsightRows": "auto minmax(0, 1fr) 56px",
+          "targetChartHeight": 205,
+          "targetInsightHeight": 56
+        },
+        "chartStyle": {
+          "gridLineCount": 6,
+          "axisLabelCount": 8,
+          "pointRadiusRange": [
+            4.4,
+            6.6
+          ],
+          "selectedTooltip": "visible",
+          "insightCardCount": 2,
+          "maskedValuePolicy": "ignore exact point coordinates derived from live/local metrics"
+        }
+      }
+    },
+    "chartStyleContract": {
+      "measured": true,
+      "contract": {
+        "gridLineCount": 6,
+        "axisLabelCount": 8,
+        "pointRadiusRange": [
+          4.4,
+          6.6
+        ],
+        "selectedTooltip": "visible",
+        "insightCardCount": 2,
+        "maskedValuePolicy": "ignore exact point coordinates derived from live/local metrics"
+      },
+      "details": {
+        "chart-viewport": {
+          "selector": "[data-component='runtime-static-correlation-chart']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 276,
+                "left": 953,
+                "right": 1261,
+                "bottom": 481,
+                "width": 308,
+                "height": 205
+              },
+              "relativeRect": {
+                "x": 0.033,
+                "y": 0.094,
+                "width": 0.933,
+                "height": 0.586
+              },
+              "text": "런타임과 정적 위험 산점도각 점은 선택 가능한 모듈입니다. 위로 갈수록 런타임 우선순위가 높고, 오른쪽으로 갈수록 정적 구조 위험이 높습니다.모",
+              "component": "runtime-static-correlation-chart",
+              "slot": "chart-viewport",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-grid-layer": {
+          "selector": "[data-component='correlation-chart-grid']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 304,
+                "left": 989,
+                "right": 1235,
+                "bottom": 442,
+                "width": 246,
+                "height": 139
+              },
+              "relativeRect": {
+                "x": 0.142,
+                "y": 0.174,
+                "width": 0.745,
+                "height": 0.397
+              },
+              "text": "",
+              "component": "correlation-chart-grid",
+              "slot": "grid-layer",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-axis-layer": {
+          "selector": "[data-component='correlation-chart-axis-labels']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 300,
+                "left": 956,
+                "right": 1227,
+                "bottom": 467,
+                "width": 271,
+                "height": 166
+              },
+              "relativeRect": {
+                "x": 0.042,
+                "y": 0.163,
+                "width": 0.821,
+                "height": 0.474
+              },
+              "text": "모듈 위험 (복잡도 + 테스트 + 마이그레이션)런타임 위험심각높음중간낮음낮음중간높음심각",
+              "component": "correlation-chart-axis-labels",
+              "slot": "axis-labels",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-point-layer": {
+          "selector": "[data-component='correlation-chart-points']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 297,
+                "left": 1017,
+                "right": 1196,
+                "bottom": 393,
+                "width": 179,
+                "height": 97
+              },
+              "relativeRect": {
+                "x": 0.227,
+                "y": 0.154,
+                "width": 0.542,
+                "height": 0.277
+              },
+              "text": "@collab/app-web",
+              "component": "correlation-chart-points",
+              "slot": "point-layer",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-points": {
+          "selector": "[data-component='correlation-chart-point']",
+          "expected": "present",
+          "count": 14,
+          "visibleCount": 14,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 297,
+                "left": 1138,
+                "right": 1196,
+                "bottom": 317,
+                "width": 58,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.594,
+                "y": 0.154,
+                "width": 0.176,
+                "height": 0.057
+              },
+              "text": "@collab/app-web",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 337,
+                "left": 1149,
+                "right": 1160,
+                "bottom": 348,
+                "width": 11,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.627,
+                "y": 0.269,
+                "width": 0.033,
+                "height": 0.031
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 335,
+                "left": 1149,
+                "right": 1160,
+                "bottom": 346,
+                "width": 11,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.627,
+                "y": 0.263,
+                "width": 0.033,
+                "height": 0.031
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 337,
+                "left": 1107,
+                "right": 1118,
+                "bottom": 348,
+                "width": 11,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.5,
+                "y": 0.269,
+                "width": 0.033,
+                "height": 0.031
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 336,
+                "left": 1089,
+                "right": 1100,
+                "bottom": 347,
+                "width": 11,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.445,
+                "y": 0.266,
+                "width": 0.033,
+                "height": 0.031
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 353,
+                "left": 1064,
+                "right": 1073,
+                "bottom": 363,
+                "width": 9,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.37,
+                "y": 0.314,
+                "width": 0.027,
+                "height": 0.026
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-point": {
+          "selector": "[data-component='correlation-chart-point'][data-selected='true']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 297,
+                "left": 1138,
+                "right": 1196,
+                "bottom": 317,
+                "width": 58,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.594,
+                "y": 0.154,
+                "width": 0.176,
+                "height": 0.057
+              },
+              "text": "@collab/app-web",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-label": {
+          "selector": "[data-slot='selected-label']",
+          "expected": "optional",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 297,
+                "left": 1138,
+                "right": 1196,
+                "bottom": 306,
+                "width": 58,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.594,
+                "y": 0.154,
+                "width": 0.176,
+                "height": 0.026
+              },
+              "text": "@collab/app-web",
+              "slot": "selected-label",
+              "style": {
+                "fontSize": "8.4px",
+                "fontWeight": "520",
+                "lineHeight": "13.86px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-tooltip": {
+          "selector": "[data-component='correlation-chart-tooltip']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 312,
+                "left": 1134,
+                "right": 1247,
+                "bottom": 371,
+                "width": 113,
+                "height": 58
+              },
+              "relativeRect": {
+                "x": 0.582,
+                "y": 0.197,
+                "width": 0.342,
+                "height": 0.166
+              },
+              "text": "@collab/app-web런타임: 심각모듈: 심각신뢰도: 68%맥락: 0%",
+              "component": "correlation-chart-tooltip",
+              "slot": "tooltip",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "insight-grid": {
+          "selector": "[data-component='correlation-insight-grid']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 526,
+                "left": 953,
+                "right": 1261,
+                "bottom": 582,
+                "width": 308,
+                "height": 56
+              },
+              "relativeRect": {
+                "x": 0.033,
+                "y": 0.809,
+                "width": 0.933,
+                "height": 0.16
+              },
+              "text": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.우상단 (위험 중첩)@collab/app-web은 심각 런타임 ",
+              "component": "correlation-insight-grid",
+              "slot": "insight-grid",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "insight-cards": {
+          "selector": "[data-component='correlation-insight-card']",
+          "expected": "present",
+          "count": 2,
+          "visibleCount": 2,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 526,
+                "left": 953,
+                "right": 1104,
+                "bottom": 593,
+                "width": 151,
+                "height": 66
+              },
+              "relativeRect": {
+                "x": 0.033,
+                "y": 0.809,
+                "width": 0.458,
+                "height": 0.189
+              },
+              "text": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.",
+              "component": "correlation-insight-card",
+              "slot": "insight-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 526,
+                "left": 1111,
+                "right": 1261,
+                "bottom": 593,
+                "width": 151,
+                "height": 66
+              },
+              "relativeRect": {
+                "x": 0.512,
+                "y": 0.809,
+                "width": 0.458,
+                "height": 0.189
+              },
+              "text": "우상단 (위험 중첩)@collab/app-web은 심각 런타임 / 심각 구조 위험에 위치합니다.",
+              "component": "correlation-insight-card",
+              "slot": "insight-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "barStyleContract": {
+      "measured": false,
+      "details": {
+        "chart-viewport": {
+          "selector": "[data-component='runtime-static-correlation-chart']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 276,
+                "left": 953,
+                "right": 1261,
+                "bottom": 481,
+                "width": 308,
+                "height": 205
+              },
+              "relativeRect": {
+                "x": 0.033,
+                "y": 0.094,
+                "width": 0.933,
+                "height": 0.586
+              },
+              "text": "런타임과 정적 위험 산점도각 점은 선택 가능한 모듈입니다. 위로 갈수록 런타임 우선순위가 높고, 오른쪽으로 갈수록 정적 구조 위험이 높습니다.모",
+              "component": "runtime-static-correlation-chart",
+              "slot": "chart-viewport",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-grid-layer": {
+          "selector": "[data-component='correlation-chart-grid']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 304,
+                "left": 989,
+                "right": 1235,
+                "bottom": 442,
+                "width": 246,
+                "height": 139
+              },
+              "relativeRect": {
+                "x": 0.142,
+                "y": 0.174,
+                "width": 0.745,
+                "height": 0.397
+              },
+              "text": "",
+              "component": "correlation-chart-grid",
+              "slot": "grid-layer",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-axis-layer": {
+          "selector": "[data-component='correlation-chart-axis-labels']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 300,
+                "left": 956,
+                "right": 1227,
+                "bottom": 467,
+                "width": 271,
+                "height": 166
+              },
+              "relativeRect": {
+                "x": 0.042,
+                "y": 0.163,
+                "width": 0.821,
+                "height": 0.474
+              },
+              "text": "모듈 위험 (복잡도 + 테스트 + 마이그레이션)런타임 위험심각높음중간낮음낮음중간높음심각",
+              "component": "correlation-chart-axis-labels",
+              "slot": "axis-labels",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-point-layer": {
+          "selector": "[data-component='correlation-chart-points']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 297,
+                "left": 1017,
+                "right": 1196,
+                "bottom": 393,
+                "width": 179,
+                "height": 97
+              },
+              "relativeRect": {
+                "x": 0.227,
+                "y": 0.154,
+                "width": 0.542,
+                "height": 0.277
+              },
+              "text": "@collab/app-web",
+              "component": "correlation-chart-points",
+              "slot": "point-layer",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-points": {
+          "selector": "[data-component='correlation-chart-point']",
+          "expected": "present",
+          "count": 14,
+          "visibleCount": 14,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 297,
+                "left": 1138,
+                "right": 1196,
+                "bottom": 317,
+                "width": 58,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.594,
+                "y": 0.154,
+                "width": 0.176,
+                "height": 0.057
+              },
+              "text": "@collab/app-web",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 337,
+                "left": 1149,
+                "right": 1160,
+                "bottom": 348,
+                "width": 11,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.627,
+                "y": 0.269,
+                "width": 0.033,
+                "height": 0.031
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 335,
+                "left": 1149,
+                "right": 1160,
+                "bottom": 346,
+                "width": 11,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.627,
+                "y": 0.263,
+                "width": 0.033,
+                "height": 0.031
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 337,
+                "left": 1107,
+                "right": 1118,
+                "bottom": 348,
+                "width": 11,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.5,
+                "y": 0.269,
+                "width": 0.033,
+                "height": 0.031
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 336,
+                "left": 1089,
+                "right": 1100,
+                "bottom": 347,
+                "width": 11,
+                "height": 11
+              },
+              "relativeRect": {
+                "x": 0.445,
+                "y": 0.266,
+                "width": 0.033,
+                "height": 0.031
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            },
+            {
+              "rect": {
+                "top": 353,
+                "left": 1064,
+                "right": 1073,
+                "bottom": 363,
+                "width": 9,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.37,
+                "y": 0.314,
+                "width": 0.027,
+                "height": 0.026
+              },
+              "text": "",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-point": {
+          "selector": "[data-component='correlation-chart-point'][data-selected='true']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 297,
+                "left": 1138,
+                "right": 1196,
+                "bottom": 317,
+                "width": 58,
+                "height": 20
+              },
+              "relativeRect": {
+                "x": 0.594,
+                "y": 0.154,
+                "width": 0.176,
+                "height": 0.057
+              },
+              "text": "@collab/app-web",
+              "component": "correlation-chart-point",
+              "slot": "point",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "selected-label": {
+          "selector": "[data-slot='selected-label']",
+          "expected": "optional",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 297,
+                "left": 1138,
+                "right": 1196,
+                "bottom": 306,
+                "width": 58,
+                "height": 9
+              },
+              "relativeRect": {
+                "x": 0.594,
+                "y": 0.154,
+                "width": 0.176,
+                "height": 0.026
+              },
+              "text": "@collab/app-web",
+              "slot": "selected-label",
+              "style": {
+                "fontSize": "8.4px",
+                "fontWeight": "520",
+                "lineHeight": "13.86px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "chart-tooltip": {
+          "selector": "[data-component='correlation-chart-tooltip']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 312,
+                "left": 1134,
+                "right": 1247,
+                "bottom": 371,
+                "width": 113,
+                "height": 58
+              },
+              "relativeRect": {
+                "x": 0.582,
+                "y": 0.197,
+                "width": 0.342,
+                "height": 0.166
+              },
+              "text": "@collab/app-web런타임: 심각모듈: 심각신뢰도: 68%맥락: 0%",
+              "component": "correlation-chart-tooltip",
+              "slot": "tooltip",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(217, 219, 223)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(217, 219, 223)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "insight-grid": {
+          "selector": "[data-component='correlation-insight-grid']",
+          "expected": "present",
+          "count": 1,
+          "visibleCount": 1,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 526,
+                "left": 953,
+                "right": 1261,
+                "bottom": 582,
+                "width": 308,
+                "height": 56
+              },
+              "relativeRect": {
+                "x": 0.033,
+                "y": 0.809,
+                "width": 0.933,
+                "height": 0.16
+              },
+              "text": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.우상단 (위험 중첩)@collab/app-web은 심각 런타임 ",
+              "component": "correlation-insight-grid",
+              "slot": "insight-grid",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(247, 247, 248)",
+                "borderRadius": "0px"
+              }
+            }
+          ]
+        },
+        "insight-cards": {
+          "selector": "[data-component='correlation-insight-card']",
+          "expected": "present",
+          "count": 2,
+          "visibleCount": 2,
+          "pass": true,
+          "samples": [
+            {
+              "rect": {
+                "top": 526,
+                "left": 953,
+                "right": 1104,
+                "bottom": 593,
+                "width": 151,
+                "height": 66
+              },
+              "relativeRect": {
+                "x": 0.033,
+                "y": 0.809,
+                "width": 0.458,
+                "height": 0.189
+              },
+              "text": "높은 상관 (0.79)Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.",
+              "component": "correlation-insight-card",
+              "slot": "insight-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            },
+            {
+              "rect": {
+                "top": 526,
+                "left": 1111,
+                "right": 1261,
+                "bottom": 593,
+                "width": 151,
+                "height": 66
+              },
+              "relativeRect": {
+                "x": 0.512,
+                "y": 0.809,
+                "width": 0.458,
+                "height": 0.189
+              },
+              "text": "우상단 (위험 중첩)@collab/app-web은 심각 런타임 / 심각 구조 위험에 위치합니다.",
+              "component": "correlation-insight-card",
+              "slot": "insight-card",
+              "style": {
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "lineHeight": "23.1px",
+                "textTransform": "none",
+                "color": "rgb(247, 247, 248)",
+                "backgroundColor": "rgb(29, 33, 44)",
+                "borderColor": "rgba(255, 255, 255, 0.07)",
+                "borderRadius": "6px"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guardrails": [
+    "Preserve the registered root selector and required data-slot attributes.",
+    "Do not optimize toward exact dynamic metric values from option-e.png; compare structure, density, typography, and component anatomy.",
+    "Run typecheck and observer:visual-audit after remediation."
+  ]
+}

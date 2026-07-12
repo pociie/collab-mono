@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/source-structure-apply-guard-report.schema.json",
+  "title": "Source Structure Apply Guard Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourceStructureApplyPlanId",
+    "status",
+    "sourceApplyAllowed",
+    "writesSource",
+    "mutatesSourceApplyWork",
+    "createsSourceApplyPacket",
+    "attemptedCommands",
+    "summary",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "design-editor/source-structure-apply-guard-report/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceStructureApplyPlanId": { "type": "string", "minLength": 1 },
+    "status": { "const": "blocked" },
+    "sourceApplyAllowed": { "const": false },
+    "writesSource": { "const": false },
+    "mutatesSourceApplyWork": { "const": false },
+    "createsSourceApplyPacket": { "const": false },
+    "attemptedCommands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "actionId",
+          "command",
+          "mode",
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "actionId": { "type": "string", "minLength": 1 },
+          "command": { "type": "string", "minLength": 1 },
+          "mode": { "enum": ["apply", "revert"] },
+          "status": { "const": "blocked-missing-explicit-source-structure-approval" },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["attemptedCommandCount", "blockedCommandCount", "sourceWriteCount"],
+      "additionalProperties": false,
+      "properties": {
+        "attemptedCommandCount": { "type": "number" },
+        "blockedCommandCount": { "type": "number" },
+        "sourceWriteCount": { "const": 0 }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "referencesApplyPlan",
+        "applyPlanRequiresExplicitApproval",
+        "allApplyCommandsBlocked",
+        "allRevertCommandsBlocked",
+        "noSourceWrites",
+        "noSourceApplyWorkMutation",
+        "noSourceApplyPacketCreated",
+        "runtimeExpressionImpactStillGuarded",
+        "applicationSourceUnchanged"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referencesApplyPlan": { "type": "boolean" },
+        "applyPlanRequiresExplicitApproval": { "type": "boolean" },
+        "allApplyCommandsBlocked": { "type": "boolean" },
+        "allRevertCommandsBlocked": { "type": "boolean" },
+        "noSourceWrites": { "type": "boolean" },
+        "noSourceApplyWorkMutation": { "type": "boolean" },
+        "noSourceApplyPacketCreated": { "type": "boolean" },
+        "runtimeExpressionImpactStillGuarded": { "type": "boolean" },
+        "applicationSourceUnchanged": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

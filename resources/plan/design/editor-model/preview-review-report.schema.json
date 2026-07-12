@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/preview-review-report.schema.json",
+  "title": "Preview Review Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "runId",
+    "generatedAt",
+    "sourcePatchPlanId",
+    "sourceApprovalId",
+    "sourceApprovalStatus",
+    "summary",
+    "previewDecisions",
+    "assertions",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "preview-review-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "sourcePatchPlanId": { "type": "string" },
+    "sourceApprovalId": { "type": "string" },
+    "sourceApprovalStatus": { "type": "string" },
+    "summary": {
+      "type": "object",
+      "required": [
+        "previewCount",
+        "acceptedCount",
+        "pendingCount",
+        "rejectedCount",
+        "reversibleCount",
+        "sourcePlannedCount",
+        "sourceApplyBlockedCount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "previewCount": { "type": "number" },
+        "acceptedCount": { "type": "number" },
+        "pendingCount": { "type": "number" },
+        "rejectedCount": { "type": "number" },
+        "reversibleCount": { "type": "number" },
+        "sourcePlannedCount": { "type": "number" },
+        "sourceApplyBlockedCount": { "type": "number" }
+      }
+    },
+    "previewDecisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "previewPatchId",
+          "taskId",
+          "nodeId",
+          "targetSelector",
+          "reviewStatus",
+          "sourceApplyStatus",
+          "sourcePatchPlanIncluded",
+          "reversible",
+          "operationCount",
+          "dynamicDataPolicy",
+          "notes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "previewPatchId": { "type": "string" },
+          "taskId": { "type": "string" },
+          "nodeId": { "type": "string" },
+          "targetSelector": { "type": "string" },
+          "reviewStatus": { "enum": ["accepted", "pending-review", "rejected"] },
+          "sourceApplyStatus": { "enum": ["planned-pending-approval", "ready-for-apply", "not-selected", "rejected"] },
+          "sourcePatchPlanIncluded": { "type": "boolean" },
+          "reversible": { "type": "boolean" },
+          "operationCount": { "type": "number" },
+          "dynamicDataPolicy": { "const": "preserve-runtime-values" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": [
+        "allPreviewPatchesReviewed",
+        "allAcceptedPreviewsReferenceSourcePlan",
+        "allSourcePlanAcceptedPreviewsReviewed",
+        "allPreviewPatchesReversible",
+        "sourceApplyRemainsApprovalGated",
+        "dynamicDataPreserved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allPreviewPatchesReviewed": { "type": "boolean" },
+        "allAcceptedPreviewsReferenceSourcePlan": { "type": "boolean" },
+        "allSourcePlanAcceptedPreviewsReviewed": { "type": "boolean" },
+        "allPreviewPatchesReversible": { "type": "boolean" },
+        "sourceApplyRemainsApprovalGated": { "type": "boolean" },
+        "dynamicDataPreserved": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "plan-completion-audit/v1",
+  "id": "plan-completion-audit-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T16:47:42.862Z",
+  "planPath": "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+  "status": "complete",
+  "summary": {
+    "totalCriteria": 13,
+    "achievedCount": 13,
+    "pendingCount": 0,
+    "blockedCount": 0
+  },
+  "criteria": [
+    {
+      "id": "preview-element-selection-sections",
+      "requirement": "Users can click a component or element in preview and see relevant design sections.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-preview-host-smoke.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/selection-target-inventory.json"
+      ],
+      "reason": "Preview-host smoke records pointer selection and settings visibility for promoted component/element targets."
+    },
+    {
+      "id": "figma-property-section-coverage",
+      "requirement": "Users can edit Position & Size, Auto Layout, Typography, Fill, Stroke, Radius, Effects, Variables & Styles, and Component Properties where supported.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/property-adapter-capability-matrix.json"
+      ],
+      "reason": "Dedicated controls and capability matrix cover the Figma-informed section set."
+    },
+    {
+      "id": "unsupported-properties-user-facing",
+      "requirement": "Unsupported but planned properties are represented in the model and hidden or disabled with a user-facing reason.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.json"
+      ],
+      "reason": "The label-leak audit hides implementation metadata and the source-structure chain keeps unsupported structural/source work in coordinator artifacts."
+    },
+    {
+      "id": "live-preview-without-source-mutation",
+      "requirement": "Live preview applies changes without modifying source files.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json"
+      ],
+      "reason": "Current preview evidence applies style changes, and the bounded source execution smoke restores application source after apply/revert."
+    },
+    {
+      "id": "source-candidates-approval-gated",
+      "requirement": "Source candidates remain approval-gated.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-apply-guard-report.json"
+      ],
+      "reason": "Source candidate and source-structure apply evidence keeps destructive source writes blocked without explicit approval."
+    },
+    {
+      "id": "default-ui-metadata-hidden",
+      "requirement": "Default UI does not expose raw ids, CSS variables, source file paths, adapter names, or anatomy implementation names.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-shell-smoke.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-preview-host-smoke.json"
+      ],
+      "reason": "Shell, preview-host, dedicated controls, and post-apply bridge evidence are fanned into the label-leak audit."
+    },
+    {
+      "id": "component-tree-simple",
+      "requirement": "The component tree remains simple and non-diagnostic in the default UI.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-shell-smoke.json"
+      ],
+      "reason": "Default shell evidence hides the old artifact-heavy tree/anatomy/editable-model/diagnostics panels."
+    },
+    {
+      "id": "compact-figma-like-controls",
+      "requirement": "Design settings uses compact, Figma-like controls.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-default.png",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-text-selection.png",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-component-selection.png",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-state-preview.png",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-variant-preview.png",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.png"
+      ],
+      "reason": "Dedicated stack controls and review screenshots exist for default, text, component, state, variant, and final control states."
+    },
+    {
+      "id": "functional-actions-separated",
+      "requirement": "Functional actions are separate from visual property controls.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-preview-host-smoke.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-shell-smoke.json"
+      ],
+      "reason": "Selection navigation and selected-element actions are verified separately from visual property control stacks."
+    },
+    {
+      "id": "architecture-evidence-ready",
+      "requirement": "Architecture packet, discovery evidence, and parallel dispatch plan exist before implementation proceeds.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/architecture-selection-packet.md",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/parallel-dispatch-plan.md",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.json"
+      ],
+      "reason": "Run-level architecture, evidence ledger, and dispatch plan are present."
+    },
+    {
+      "id": "source-structure-validation-chain",
+      "requirement": "Source-structure work packets, patch proposal, decision packet, apply plan, and apply guard validate as one non-mutating chain.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.json"
+      ],
+      "reason": "9/9 source-structure artifacts validate."
+    },
+    {
+      "id": "validation-command-paths-current",
+      "requirement": "Acceptance validation commands reference paths that exist in the current workspace.",
+      "status": "achieved",
+      "evidence": [
+        "tools/agent-runtime-observer/package.json",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md"
+      ],
+      "reason": "The Figma settings plan validation commands use the current `tools/agent-runtime-observer` package path."
+    },
+    {
+      "id": "live-non-reverted-post-apply-visual-audit",
+      "requirement": "Post-apply visual validation runs against a non-reverted approved source apply and records score movement for this Figma settings run.",
+      "status": "achieved",
+      "evidence": [
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-approval.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/visual-audit-run.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/score-delta-summary.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/score-delta-comparison.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/validation-result.json",
+        "resources/artifacts/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json"
+      ],
+      "reason": "Approved source apply, non-reverted apply report, visual audit, score movement, validation result, and readiness evidence are all recorded for the current run."
+    }
+  ],
+  "remainingWork": [],
+  "assertions": {
+    "allCriteriaMapped": true,
+    "completionNotClaimedWhilePending": true,
+    "sourceWritesRemainApprovalGated": true,
+    "dynamicDataPreserved": true,
+    "postApprovalPlanValidationPassed": true,
+    "postApplyReadinessConsumesPostApprovalPlanValidation": true,
+    "remainingWorkRequiresNonRevertedApply": true,
+    "auditDoesNotWriteSource": true
+  },
+  "notes": [
+    "This audit maps the Acceptance Criteria section of design-editor-figma-settings-redesign-plan.md to current run evidence.",
+    "All mapped completion criteria are currently achieved.",
+    "The audit reads generated evidence only and does not mutate preview state, queue state, approval state, source files, or source-apply work packets.",
+    "Post-apply readiness consumes the post-approval execution plan validation report as a first-class pre-approval safety check."
+  ]
+}

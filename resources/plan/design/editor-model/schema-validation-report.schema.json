@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/editor-model/schema-validation-report.schema.json",
+  "title": "Schema Validation Report",
+  "type": "object",
+  "required": ["schemaVersion", "id", "runId", "generatedAt", "summary", "validations", "assertions", "notes"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "schema-validation-report/v1" },
+    "id": { "type": "string" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "summary": {
+      "type": "object",
+      "required": ["artifactCount", "schemaCount", "passedCount", "failedCount", "errorCount"],
+      "additionalProperties": false,
+      "properties": {
+        "artifactCount": { "type": "number" },
+        "schemaCount": { "type": "number" },
+        "passedCount": { "type": "number" },
+        "failedCount": { "type": "number" },
+        "errorCount": { "type": "number" }
+      }
+    },
+    "validations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "artifact", "schema", "mode", "status", "errorCount", "errors"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "artifact": { "type": "string" },
+          "schema": { "type": "string" },
+          "mode": { "enum": ["document", "array-items"] },
+          "status": { "enum": ["pass", "fail"] },
+          "errorCount": { "type": "number" },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "message"],
+              "additionalProperties": false,
+              "properties": {
+                "path": { "type": "string" },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "required": ["allArtifactsParsed", "allMappedArtifactsValidated", "allSchemasParsed", "allValidationsPassed"],
+      "additionalProperties": { "type": "boolean" },
+      "properties": {
+        "allArtifactsParsed": { "type": "boolean" },
+        "allMappedArtifactsValidated": { "type": "boolean" },
+        "allSchemasParsed": { "type": "boolean" },
+        "allValidationsPassed": { "type": "boolean" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

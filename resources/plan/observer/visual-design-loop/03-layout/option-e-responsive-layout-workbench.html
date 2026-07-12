@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Option E Responsive Layout Workbench</title>
+<link rel="stylesheet" href="../04-components/shared/option-e-tokens.css" />
+<style>
+  body {
+    background: var(--oe-canvas);
+  }
+
+  .page {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 28px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+
+  .kicker {
+    color: var(--oe-teal);
+    font-size: 11px;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 4px 0 0;
+    color: var(--oe-text);
+    font-size: 30px;
+    line-height: 1.05;
+  }
+
+  .hero p {
+    max-width: 760px;
+    margin: 8px 0 0;
+    color: var(--oe-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.45;
+  }
+
+  .preview-stack {
+    display: grid;
+    gap: 20px;
+  }
+
+  .preview {
+    overflow: hidden;
+    border: 1px solid var(--oe-line);
+    border-radius: 10px;
+    background: #dfeaf0;
+  }
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--oe-line);
+    background: #fff;
+  }
+
+  .preview-title {
+    margin: 0;
+    color: #1f2b3d;
+    font-size: 13px;
+    font-weight: 950;
+  }
+
+  .preview-note {
+    color: var(--oe-muted);
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .frame {
+    margin: 0 auto;
+    background: var(--oe-canvas);
+  }
+
+  .desktop-frame {
+    width: 1280px;
+    min-height: 770px;
+  }
+
+  .tablet-frame {
+    width: 820px;
+    min-height: 900px;
+  }
+
+  .mobile-frame {
+    width: 390px;
+    min-height: 1200px;
+  }
+
+  .app {
+    display: grid;
+    min-height: inherit;
+    color: var(--oe-text);
+  }
+
+  .desktop .app {
+    grid-template-columns: 178px 1fr;
+  }
+
+  .sidebar {
+    padding: 14px;
+    background: #062f35;
+    color: #f4ffff;
+  }
+
+  .brand {
+    margin-bottom: 22px;
+    font-size: 12px;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .nav-group {
+    margin-top: 18px;
+    color: #92aeb4;
+    font-size: 8px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    height: 26px;
+    margin-top: 5px;
+    padding: 7px 8px;
+    border-radius: 5px;
+    color: #d8eff1;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .nav-item.active {
+    background: rgba(22, 126, 117, 0.45);
+    color: #fff;
+  }
+
+  .main {
+    min-width: 0;
+  }
+
+  .topbar,
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--oe-line);
+    background: #fff;
+  }
+
+  .control {
+    height: 27px;
+    padding: 0 10px;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+    color: #43566d;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 25px;
+  }
+
+  .search {
+    margin-left: auto;
+    min-width: 230px;
+    color: var(--oe-muted);
+  }
+
+  .live {
+    color: var(--oe-success);
+  }
+
+  .canvas {
+    padding: 14px;
+  }
+
+  .page-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .page-title h2 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.05;
+  }
+
+  .page-title p {
+    margin: 5px 0 0;
+    color: var(--oe-muted);
+    font-size: 10px;
+    font-weight: 750;
+  }
+
+  .panel {
+    min-width: 0;
+    border: 1px solid var(--oe-line);
+    border-radius: var(--oe-radius-panel);
+    background: #fff;
+  }
+
+  .panel-title {
+    margin: 0 0 8px;
+    color: var(--oe-teal);
+    font-size: 10px;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .section-pad {
+    padding: 10px;
+  }
+
+  .runtime-grid {
+    display: grid;
+    grid-template-columns: 1.2fr repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .metric {
+    min-height: 68px;
+    padding: 10px;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .metric span {
+    display: block;
+    color: #63758b;
+    font-size: 8px;
+    font-weight: 900;
+  }
+
+  .metric strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  .metric em {
+    display: block;
+    margin-top: 5px;
+    color: var(--oe-muted);
+    font-size: 8px;
+    font-style: normal;
+    font-weight: 750;
+  }
+
+  .danger {
+    color: var(--oe-danger);
+  }
+
+  .warning {
+    color: var(--oe-warning);
+  }
+
+  .success {
+    color: var(--oe-success);
+  }
+
+  .desktop-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) 327px 229px;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .investigation-grid {
+    display: grid;
+    grid-template-columns: 371px 411px 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .table-preview {
+    display: grid;
+    gap: 5px;
+  }
+
+  .table-row,
+  .module-card,
+  .event-row,
+  .recommendation,
+  .status-row {
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 62px 58px 58px;
+    align-items: center;
+    min-height: 29px;
+    padding: 0 8px;
+    gap: 8px;
+    font-size: 8px;
+    font-weight: 800;
+  }
+
+  .selected {
+    background: var(--oe-danger-soft);
+    box-shadow: inset 2px 0 0 var(--oe-danger);
+  }
+
+  .code {
+    overflow: hidden;
+    font-family: var(--oe-font-code);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mini-list {
+    display: grid;
+    gap: 7px;
+  }
+
+  .mini-card {
+    min-height: 40px;
+    padding: 8px;
+    border: 1px solid var(--oe-line);
+    border-radius: 6px;
+    background: #fff;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .status-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    min-height: 52px;
+  }
+
+  .status-cell {
+    padding: 9px 12px;
+    border-left: 1px solid var(--oe-line);
+  }
+
+  .status-cell:first-child {
+    border-left: 0;
+  }
+
+  .status-cell span {
+    display: block;
+    color: var(--oe-muted);
+    font-size: 8px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .status-cell strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+  }
+
+  .tablet .app,
+  .mobile .app {
+    display: block;
+  }
+
+  .tablet .compact-rail {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 14px;
+    background: #062f35;
+    color: #fff;
+  }
+
+  .tablet .topbar {
+    flex-wrap: wrap;
+  }
+
+  .tablet .search {
+    min-width: 300px;
+  }
+
+  .tablet .runtime-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tablet .desktop-grid,
+  .tablet .investigation-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tablet .analysis-row {
+    display: grid;
+    grid-template-columns: 1fr 0.7fr;
+    gap: 10px;
+  }
+
+  .tablet .status-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mobile .mobile-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+
+  .mobile .search {
+    order: 5;
+    flex: 1 0 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .mobile .canvas {
+    padding: 10px;
+  }
+
+  .mobile .page-title {
+    display: block;
+  }
+
+  .mobile .runtime-grid,
+  .mobile .desktop-grid,
+  .mobile .investigation-grid,
+  .mobile .status-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .mobile .metric {
+    min-height: 58px;
+  }
+
+  .mobile-priority {
+    display: grid;
+    gap: 8px;
+  }
+
+  .module-card {
+    padding: 10px;
+  }
+
+  .module-card strong {
+    display: block;
+    font-size: 12px;
+  }
+
+  .module-card span {
+    display: inline-block;
+    margin-top: 6px;
+    margin-right: 10px;
+    color: var(--oe-muted);
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .event-row,
+  .recommendation {
+    padding: 10px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .status-row {
+    padding: 9px 10px;
+    font-size: 10px;
+    font-weight: 850;
+  }
+
+  .hidden-mobile {
+    display: initial;
+  }
+
+  @media (max-width: 900px) {
+    .desktop-frame,
+    .tablet-frame,
+    .mobile-frame {
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <div>
+      <div class="kicker">Phase 6 · Responsive Layout</div>
+      <h1>Option E Responsive Layout Workbench</h1>
+      <p>Desktop, tablet, and mobile recomposition for the observability dashboard. The mobile order follows the implementation sequence: live state, runtime risk, filters, priority modules, selected detail, recommendations, evidence timeline, system status.</p>
+    </div>
+    <div class="kicker">HTML-only review</div>
+  </header>
+
+  <section class="preview-stack">
+    <article class="preview desktop">
+      <header class="preview-header">
+        <h2 class="preview-title">Desktop · >= 1200px</h2>
+        <span class="preview-note">Preserve Option E dashboard proportions.</span>
+      </header>
+      <div class="frame desktop-frame">
+        <div class="app">
+          <aside class="sidebar">
+            <div class="brand">Agent Runtime Observer</div>
+            <div class="nav-item active">Overview</div>
+            <div class="nav-group">Runtime Quality</div>
+            <div class="nav-item">Context Readiness</div>
+            <div class="nav-item">Execution Confidence</div>
+            <div class="nav-item">Coordination</div>
+            <div class="nav-group">Architecture Health</div>
+            <div class="nav-item active">Refactor Intelligence</div>
+          </aside>
+          <main class="main">
+            <div class="topbar">
+              <span class="control">프로젝트 · Vite Proxy</span>
+              <span class="control">환경 · Production</span>
+              <span class="control live">● Live</span>
+              <span class="control">Auto refresh</span>
+              <span class="control search">Search modules, services, traces...</span>
+            </div>
+            <section class="canvas">
+              <header class="page-title">
+                <div><h2>Refactor Intelligence Board</h2><p>Runtime 신호와 정적 분석을 결합하여 리팩터링 우선순위를 제안합니다.</p></div>
+                <span class="control">Refresh</span>
+              </header>
+              <div class="runtime-grid">
+                <div class="metric"><span>전체 런타임 위험</span><strong class="danger">High</strong><em>14 / 72 modules</em></div>
+                <div class="metric"><span>Context Readiness</span><strong class="success">92%</strong><em>unknown</em></div>
+                <div class="metric"><span>Execution Confidence</span><strong class="danger">0%</strong><em>threshold 미만</em></div>
+                <div class="metric"><span>Coordination</span><strong>3</strong><em>open requests</em></div>
+                <div class="metric"><span>Workflow Health</span><strong class="warning">64%</strong><em>degraded</em></div>
+                <div class="metric"><span>Error Rate</span><strong class="danger">7.2%</strong><em>15분 기준</em></div>
+                <div class="metric"><span>최근 배포 영향</span><strong class="warning">Medium</strong><em>6 modules</em></div>
+              </div>
+              <div class="desktop-grid">
+                <section class="panel section-pad">
+                  <h3 class="panel-title">Module Priority</h3>
+                  <div class="table-preview">
+                    <div class="table-row selected"><span class="danger">1</span><span class="code">vite:proxy /socket</span><span class="danger">Critical</span><span class="danger">0%</span><span>즉시</span></div>
+                    <div class="table-row"><span>2</span><span class="code">vite:proxy /rewrite</span><span>High</span><span class="danger">0%</span><span>리팩터링</span></div>
+                    <div class="table-row"><span>3</span><span class="code">vite:proxy /middleware</span><span>High</span><span>25%</span><span>분리</span></div>
+                    <div class="table-row"><span>4</span><span class="code">vite:server /plugin</span><span>High</span><span class="danger">0%</span><span>리팩터링</span></div>
+                  </div>
+                </section>
+                <section class="panel section-pad"><h3 class="panel-title">Runtime ↔ Static Correlation</h3><div class="mini-card">Scatter plot + selected tooltip</div><div class="mini-list"><div class="mini-card">높은 상관 (0.71)</div><div class="mini-card">Top Right 위험 집중 영역</div></div></section>
+                <section class="panel section-pad"><h3 class="panel-title">Architecture Signals</h3><div class="mini-list"><div class="mini-card">순환 의존 7</div><div class="mini-card">고결합 모듈 18</div><div class="mini-card">마이그레이션 부채 <span class="danger">High</span></div></div></section>
+              </div>
+              <div class="investigation-grid">
+                <section class="panel section-pad"><h3 class="panel-title">Selected Module Detail</h3><div class="mini-list"><div class="mini-card code">vite:proxy /socket</div><div class="mini-card">Context 45% · Confidence 0%</div><div class="mini-card">테스트 비율 12%</div></div></section>
+                <section class="panel section-pad"><h3 class="panel-title">Evidence Timeline</h3><div class="mini-list"><div class="mini-card">09:41 Confidence below threshold</div><div class="mini-card">09:35 Cycle detected</div><div class="mini-card">09:30 Low test ratio</div></div></section>
+                <section class="panel section-pad"><h3 class="panel-title">Refactor Recommendations</h3><div class="mini-list"><div class="mini-card">모듈 분해 · 작업 생성</div><div class="mini-card">순환 의존 제거 · 작업 생성</div><div class="mini-card">테스트 보강 · 작업 생성</div></div></section>
+              </div>
+              <section class="panel status-strip">
+                <div class="status-cell"><span>Data Source</span><strong>Socket Connected</strong></div>
+                <div class="status-cell"><span>Ingestion</span><strong>1,250 events/s</strong></div>
+                <div class="status-cell"><span>Trace Storage</span><strong>3.2 GB / 50 GB</strong></div>
+                <div class="status-cell"><span>Inspection</span><strong class="success">완료</strong></div>
+                <div class="status-cell"><span>Alerts</span><strong><span class="danger">3</span> / <span class="warning">5</span> / 2</strong></div>
+              </section>
+            </section>
+          </main>
+        </div>
+      </div>
+    </article>
+
+    <article class="preview tablet">
+      <header class="preview-header">
+        <h2 class="preview-title">Tablet · 768px - 1199px</h2>
+        <span class="preview-note">Stack secondary panels after the primary module work surface.</span>
+      </header>
+      <div class="frame tablet-frame">
+        <div class="app">
+          <div class="compact-rail"><strong>Agent Runtime Observer</strong><span>Refactor Intelligence</span></div>
+          <div class="topbar">
+            <span class="control">Vite Proxy</span><span class="control">Production</span><span class="control live">● Live</span><span class="control search">Search modules...</span><span class="control">Refresh</span>
+          </div>
+          <section class="canvas">
+            <header class="page-title"><div><h2>Refactor Intelligence Board</h2><p>Runtime + static quality triage.</p></div></header>
+            <div class="runtime-grid">
+              <div class="metric"><span>전체 런타임 위험</span><strong class="danger">High</strong><em>14 / 72</em></div>
+              <div class="metric"><span>Context Readiness</span><strong class="success">92%</strong><em>unknown</em></div>
+              <div class="metric"><span>Execution Confidence</span><strong class="danger">0%</strong><em>threshold 미만</em></div>
+              <div class="metric"><span>Workflow Health</span><strong class="warning">64%</strong><em>degraded</em></div>
+            </div>
+            <section class="panel section-pad">
+              <h3 class="panel-title">Module Priority</h3>
+              <div class="table-preview">
+                <div class="table-row selected"><span class="danger">1</span><span class="code">vite:proxy /socket</span><span class="danger">Critical</span><span class="danger">0%</span><span>즉시</span></div>
+                <div class="table-row"><span>2</span><span class="code">vite:proxy /rewrite</span><span>High</span><span class="danger">0%</span><span>리팩터링</span></div>
+              </div>
+            </section>
+            <div class="analysis-row" style="margin-top:10px;">
+              <section class="panel section-pad"><h3 class="panel-title">Runtime ↔ Static Correlation</h3><div class="mini-card">Scatter plot + selected module tooltip</div></section>
+              <section class="panel section-pad"><h3 class="panel-title">Architecture Signals</h3><div class="mini-list"><div class="mini-card">Cycles 7</div><div class="mini-card">Debt High</div></div></section>
+            </div>
+            <div class="investigation-grid" style="margin-top:10px;">
+              <section class="panel section-pad"><h3 class="panel-title">Selected Module Detail</h3><div class="mini-card code">vite:proxy /socket · Critical</div></section>
+              <section class="panel section-pad"><h3 class="panel-title">Refactor Recommendations</h3><div class="mini-card">모듈 분해 · 작업 생성</div></section>
+              <section class="panel section-pad"><h3 class="panel-title">Evidence Timeline</h3><div class="mini-card">Confidence below threshold → Cycle detected → Low test ratio</div></section>
+            </div>
+            <section class="panel status-strip" style="margin-top:10px;">
+              <div class="status-cell"><span>Data Source</span><strong>Connected</strong></div>
+              <div class="status-cell"><span>Trace Storage</span><strong>6%</strong></div>
+              <div class="status-cell"><span>Inspection</span><strong class="success">완료</strong></div>
+              <div class="status-cell"><span>Alerts</span><strong><span class="danger">3</span> / <span class="warning">5</span> / 2</strong></div>
+            </section>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <article class="preview mobile">
+      <header class="preview-header">
+        <h2 class="preview-title">Mobile · < 768px</h2>
+        <span class="preview-note">One decision path, no unreadable table squeeze.</span>
+      </header>
+      <div class="frame mobile-frame">
+        <div class="app">
+          <div class="mobile-topbar" data-mobile-order="1-live-state">
+            <span class="control">☰ Observer</span>
+            <span class="control live">● Live</span>
+            <span class="control">Refresh</span>
+            <span class="control search">Search modules...</span>
+          </div>
+          <section class="canvas">
+            <header class="page-title"><h2>Refactor Intelligence</h2><p>Runtime + static triage</p></header>
+            <div class="runtime-grid" data-mobile-order="2-runtime-risk">
+              <div class="metric"><span>전체 런타임 위험</span><strong class="danger">High</strong><em>위험 모듈 14 / 72</em></div>
+              <div class="metric"><span>Execution Confidence</span><strong class="danger">0%</strong><em>threshold 75% 미만</em></div>
+              <div class="metric"><span>Context Readiness</span><strong class="success">92%</strong><em>unknown</em></div>
+            </div>
+            <section class="panel section-pad" data-mobile-order="3-filters">
+              <h3 class="panel-title">Filters</h3>
+              <span class="control">전체 72</span> <span class="control">High 14</span> <span class="control">Low 38</span>
+            </section>
+            <section class="mobile-priority" style="margin-top:8px;" data-mobile-order="4-priority-modules" aria-label="Priority modules">
+              <article class="module-card selected"><strong class="code">vite:proxy /socket</strong><span class="danger">Critical</span><span class="danger">Confidence 0%</span><span>Test 12%</span><span>즉시 리팩터링</span></article>
+              <article class="module-card"><strong class="code">vite:proxy /rewrite</strong><span>High</span><span class="danger">Confidence 0%</span><span>Test 24%</span><span>리팩터링</span></article>
+            </section>
+            <section class="panel section-pad" style="margin-top:8px;" data-mobile-order="5-selected-module-detail"><h3 class="panel-title">Selected Module Detail</h3><div class="mini-card code">vite:proxy /socket</div><div class="mini-card">Context 45% · Confidence 0% · Test 12%</div></section>
+            <section class="panel section-pad" style="margin-top:8px;" data-mobile-order="6-recommendations"><h3 class="panel-title">Refactor Recommendations</h3><div class="recommendation">vite:proxy /socket 모듈 분해 · 작업 생성</div><div class="recommendation">순환 의존 제거 · 작업 생성</div></section>
+            <section class="panel section-pad" style="margin-top:8px;" data-mobile-order="7-evidence-timeline"><h3 class="panel-title">Evidence Timeline</h3><div class="event-row">09:41 · Confidence below threshold</div><div class="event-row">09:35 · Cycle detected</div><div class="event-row">09:30 · Low test ratio</div></section>
+            <section class="panel section-pad" style="margin-top:8px;" data-mobile-order="8-system-status"><h3 class="panel-title">System Status</h3><div class="status-row">Socket · Connected</div><div class="status-row">Trace storage · 6%</div><div class="status-row">Alerts · <span class="danger">3</span> / <span class="warning">5</span> / 2</div></section>
+          </section>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+</body>
+</html>

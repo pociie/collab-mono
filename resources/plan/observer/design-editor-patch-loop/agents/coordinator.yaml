@@ -1,0 +1,29 @@
+schema: harness-agent/v1
+id: design-editor-patch-coordinator
+status: report_only
+
+roleRef: coordinator
+
+purpose:
+  - Own evidence intake, slice selection, agent assignment, integration order, and final validation reporting for the design editor patch loop.
+
+fixedSkills:
+  - loop-operation
+
+capabilities:
+  required:
+    - loop_context_selection
+    - source_evidence_inventory
+    - serial_parallel_routing
+    - final_integration_report
+  forbidden:
+    - hidden_memory_dependency
+    - unbounded_parallel_assignment
+    - source_apply_without_adapter_contract
+
+communication:
+  allowedMethods:
+    - packet_assignment
+    - blocker_escalation
+    - integration_summary
+
