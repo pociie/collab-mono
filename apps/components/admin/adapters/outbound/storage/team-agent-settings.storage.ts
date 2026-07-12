@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { defaultModelProviders } from '@collab/app-team-api';
-import type { TeamAgentSettingsDto } from '@collab/app-team-api';
+import {
+  defaultModelProviders,
+  type TeamAgentSettingsDto,
+} from '../../../domain/agent-settings/index.js';
 import { TeamStorageAdapterFactory } from '../../../composition/team-storage/team-storage-adapter.factory.js';
 import { StorageConfigService } from './runtime-config/storage-config.service.js';
 

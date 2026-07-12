@@ -14,6 +14,7 @@ export type * from './application/ports/inbound/configure-harness-metrics.js';
 export type * from './application/ports/inbound/declare-workflow.js';
 export type * from './application/ports/inbound/define-agent.js';
 export type * from './application/ports/inbound/evaluate-context-sufficiency.js';
+export type * from './application/ports/inbound/evaluate-a2a-reviewer-lifecycle.js';
 export type * from './application/ports/inbound/evaluate-execution-confidence.js';
 export type * from './application/ports/inbound/evaluate-handoff-evidence-gate.js';
 export type * from './application/ports/inbound/execute-workflow.js';

@@ -27,6 +27,10 @@ import {
 import type {
   ContextPackageSnapshot,
 } from '../domain/context-package/index.js';
+import type {
+  A2AReviewerLifecyclePlanSnapshot,
+  A2AReviewerWorkerSynthesisSnapshot,
+} from '../domain/runtime-collaboration/index.js';
 import {
   DefaultRuntimePreparationTraceProjector,
   type RuntimePreparationTraceSections,
@@ -178,6 +182,97 @@ function handoffPackage(): HandoffPackageSnapshot {
   };
 }
 
+function a2aReviewerLifecycle(): A2AReviewerLifecyclePlanSnapshot {
+  return {
+    scenarioId: 'p4_plan_loop_composition_local_phase_insufficiency',
+    mode: 'local_phase_execution',
+    decision: 'stopped_repeated_fingerprint',
+    runtimeBehavior: 'report_only',
+    publicSurfaceImpact: 'none',
+    roles: [{
+      roleId: 'business_flow_reviewer',
+      purpose: 'Review repeated loop evidence.',
+      evidenceRefs: ['tmp/harness/next-action-current.json'],
+      expectedResponseContract: 'structured finding report only',
+      timeoutBehavior: 'return unresolved finding before budget is exceeded',
+    }, {
+      roleId: 'module_owner_reviewer',
+      purpose: 'Review module ownership.',
+      evidenceRefs: ['resources/plan/harness/harness-loop-phase-module-current-state.md'],
+      expectedResponseContract: 'structured finding report only',
+      timeoutBehavior: 'return unresolved finding before budget is exceeded',
+    }, {
+      roleId: 'runtime_policy_reviewer',
+      purpose: 'Review runtime boundary.',
+      evidenceRefs: ['resources/plan/harness/a2a-plan-loop-composition-lifecycle-hardening-proposal.md'],
+      expectedResponseContract: 'structured finding report only',
+      timeoutBehavior: 'return unresolved finding before budget is exceeded',
+    }],
+    roleCount: 3,
+    evidenceRefs: ['tmp/harness/next-action-current.json'],
+    controls: {
+      workerCap: 3,
+      maximumReviewRounds: 2,
+      unchangedFingerprintLimit: 3,
+      maximumRevisionCount: 2,
+      aggregationRule: 'fan_out_fan_in with one synthesis owner',
+      synthesisOwner: 'aggregation_reviewer',
+      disagreementPolicy: 'escalate to targeted question',
+      rollbackMode: 'local_phase_execution',
+      allowedGrantKinds: [],
+      tokenBudget: 'bounded reviewer summary only',
+      timeBudget: 'single planning turn',
+    },
+    fingerprint: {
+      currentFingerprint: '1caf870779853769',
+      unchangedCount: 3,
+    },
+    stopReasons: ['unchanged_decision_fingerprint_limit_reached'],
+    rejectedReasons: ['unchanged_decision_fingerprint_limit_reached'],
+    boundaryGrantKinds: [],
+    problem: 'local_phase_execution repeated unchanged plan-loop decisions',
+    rootCause: 'composed harness packets returned to broad discovery instead of a bounded target or scenario',
+    source: 'lifecycle_hardening_policy',
+  };
+}
+
+function a2aReviewerWorkerSynthesis(): A2AReviewerWorkerSynthesisSnapshot {
+  return {
+    scenarioId: 'p4_plan_loop_composition_local_phase_insufficiency',
+    decision: 'stopped_disagreement',
+    runtimeBehavior: 'report_only_synthesis',
+    publicSurfaceImpact: 'none',
+    driverDecision: 'executed_bounded_local',
+    controls: {
+      synthesisRoot: 'A2AReviewerWorkerSynthesisPolicy',
+      synthesisOwner: 'aggregation_reviewer',
+      aggregationRule: 'supervisor fan-in with one synthesis owner',
+      workerBudget: 3,
+      unchangedFingerprintLimit: 3,
+      disagreementPolicy: 'escalate_to_targeted_question',
+      rollbackMode: 'local_phase_execution',
+      rawDetailExposure: 'disabled',
+      publicSurfaceImpact: 'none',
+      modelInvocation: 'disabled',
+      toolInvocation: 'disabled',
+      mcpInvocation: 'disabled',
+      hookInvocation: 'disabled',
+      allowedGrantKinds: [],
+    },
+    completedWorkerCount: 3,
+    acceptedFindingCount: 2,
+    disagreementCount: 1,
+    unresolvedFindingCount: 0,
+    synthesisState: 'targeted_question_required',
+    targetedQuestion: 'aggregation_reviewer must ask one targeted question before continuing reviewer synthesis.',
+    rollbackMode: 'local_phase_execution',
+    rawReviewerDetail: 'not_exposed',
+    boundaryGrantKinds: [],
+    stopReasons: ['reviewer_disagreement:runtime_policy_reviewer'],
+    source: 'worker_synthesis_policy',
+  };
+}
+
 describe('RuntimePreparationTrace', () => {
   it('lets the runtime preparation trace projector use injected trace sections', () => {
     const calls: string[] = [];
@@ -223,6 +318,21 @@ describe('RuntimePreparationTrace', () => {
           calls.push(`dynamic:${input.capabilityCards.length}`);
         },
       },
+      phaseRequirement: {
+        record(input) {
+          calls.push(`phase:${input.phaseRequirements.length}`);
+        },
+      },
+      a2aReviewerLifecycle: {
+        record(input) {
+          calls.push(`a2a:${input.lifecycle?.decision ?? 'absent'}`);
+        },
+      },
+      a2aReviewerWorkerSynthesis: {
+        record(input) {
+          calls.push(`a2a-synthesis:${input.synthesis?.decision ?? 'absent'}`);
+        },
+      },
     };
     const projector = new DefaultRuntimePreparationTraceProjector({
       evaluateHandoffEvidenceGate: {
@@ -259,6 +369,23 @@ describe('RuntimePreparationTrace', () => {
       },
       confidence: confidenceReport({ score: 0.95, threshold: 0.8 }),
       capabilityCards: [],
+      phaseRequirements: [{
+        phaseId: 'phase-section',
+        decision: 'review_required',
+        agentRoleCount: 1,
+        skillBindingCount: 0,
+        toolGrantCount: 0,
+        hookBindingCount: 0,
+        artifactBindingCount: 1,
+        configurationDecisionCount: 0,
+        interruptionCount: 0,
+        validationRefCount: 0,
+        observationCategoryCount: 0,
+        findingCount: 1,
+        source: 'report_only',
+      }],
+      a2aReviewerLifecycle: a2aReviewerLifecycle(),
+      a2aReviewerWorkerSynthesis: a2aReviewerWorkerSynthesis(),
     } as never);
 
     expect(calls).toEqual([
@@ -270,8 +397,115 @@ describe('RuntimePreparationTrace', () => {
       'inspection:sufficient',
       'confidence:0.95',
       'dynamic:0',
+      'phase:1',
+      'a2a:stopped_repeated_fingerprint',
+      'a2a-synthesis:stopped_disagreement',
     ]);
     expect(items).toEqual([]);
+  });
+
+  it('projects report-only A2A reviewer lifecycle decisions into runtime preparation trace items', () => {
+    expect(RuntimePreparationTrace.a2aReviewerLifecycle({
+      lifecycle: a2aReviewerLifecycle(),
+    })).toEqual(expect.objectContaining({
+      kind: 'a2a_reviewer_lifecycle',
+      status: 'running',
+      summary: 'scenario=p4_plan_loop_composition_local_phase_insufficiency · decision=stopped_repeated_fingerprint · mode=local_phase_execution · roles=3 · rollback=local_phase_execution · boundary=0 · stops=1',
+      detail: expect.objectContaining({
+        scenarioId: 'p4_plan_loop_composition_local_phase_insufficiency',
+        runtimeBehavior: 'report_only',
+        publicSurfaceImpact: 'none',
+      }),
+    }));
+  });
+
+  it('projects report-only A2A reviewer worker synthesis decisions into runtime preparation trace items', () => {
+    expect(RuntimePreparationTrace.a2aReviewerWorkerSynthesis({
+      synthesis: a2aReviewerWorkerSynthesis(),
+    })).toEqual(expect.objectContaining({
+      kind: 'a2a_reviewer_worker_synthesis',
+      status: 'running',
+      summary: 'scenario=p4_plan_loop_composition_local_phase_insufficiency · decision=stopped_disagreement · state=targeted_question_required · workers=3 · disagreements=1 · rollback=local_phase_execution · boundary=0 · stops=1',
+      detail: expect.objectContaining({
+        scenarioId: 'p4_plan_loop_composition_local_phase_insufficiency',
+        runtimeBehavior: 'report_only_synthesis',
+        publicSurfaceImpact: 'none',
+        rawReviewerDetail: 'not_exposed',
+      }),
+    }));
+  });
+
+  it('records optional A2A reviewer lifecycle trace only when present', () => {
+    const timeline = RuntimePreparationTraceTimeline.start();
+    const sections: RuntimePreparationTraceSections['a2aReviewerLifecycle'] = {
+      record(input) {
+        if (!input.lifecycle) return;
+        input.timeline.record(RuntimePreparationTrace.a2aReviewerLifecycle({
+          lifecycle: input.lifecycle,
+        }));
+      },
+    };
+
+    sections.record({ timeline });
+    expect(timeline.items()).toEqual([]);
+
+    sections.record({ timeline, lifecycle: a2aReviewerLifecycle() });
+    expect(timeline.items()).toHaveLength(1);
+    expect(timeline.items()[0]).toMatchObject({
+      kind: 'a2a_reviewer_lifecycle',
+      status: 'running',
+    });
+  });
+
+  it('records optional A2A reviewer worker synthesis trace only when present', () => {
+    const timeline = RuntimePreparationTraceTimeline.start();
+    const sections: RuntimePreparationTraceSections['a2aReviewerWorkerSynthesis'] = {
+      record(input) {
+        if (!input.synthesis) return;
+        input.timeline.record(RuntimePreparationTrace.a2aReviewerWorkerSynthesis({
+          synthesis: input.synthesis,
+        }));
+      },
+    };
+
+    sections.record({ timeline });
+    expect(timeline.items()).toEqual([]);
+
+    sections.record({ timeline, synthesis: a2aReviewerWorkerSynthesis() });
+    expect(timeline.items()).toHaveLength(1);
+    expect(timeline.items()[0]).toMatchObject({
+      kind: 'a2a_reviewer_worker_synthesis',
+      status: 'running',
+    });
+  });
+
+  it('projects report-only phase requirements into runtime preparation trace items', () => {
+    expect(RuntimePreparationTrace.phaseRequirement({
+      requirement: {
+        phaseId: 'phase-review',
+        phaseName: 'Review',
+        decision: 'review_required',
+        agentRoleCount: 2,
+        skillBindingCount: 1,
+        toolGrantCount: 1,
+        hookBindingCount: 0,
+        artifactBindingCount: 1,
+        configurationDecisionCount: 0,
+        interruptionCount: 0,
+        validationRefCount: 1,
+        observationCategoryCount: 1,
+        findingCount: 2,
+        source: 'report_only',
+      },
+    })).toEqual(expect.objectContaining({
+      kind: 'phase_requirement',
+      status: 'running',
+      summary: 'phase=phase-review · decision=review_required · roles=2 · artifacts=1 · interruptions=0 · findings=2',
+      detail: expect.objectContaining({
+        phaseId: 'phase-review',
+        source: 'report_only',
+      }),
+    }));
   });
 
   it('summarizes context assembly material through a trace value object', () => {

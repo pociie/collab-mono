@@ -79,6 +79,79 @@ describe('DynamicWorkflow materialization domain', () => {
     ]);
   });
 
+  it('preserves artifact capability references for dynamic workflow planning without granting runtime access', () => {
+    const roster = DynamicWorkflowAgentCandidateRoster.fromCandidates([{
+      id: 'front',
+      scope: ['front'],
+      skills: ['react'],
+      skillRefs: [{
+        name: 'react',
+        packageRef: 'file://.collab.artifact/skills/react',
+        descriptorPath: '.collab.artifact/skills/react/SKILL.md',
+        selection: {
+          workAreas: ['ui'],
+          loadMode: 'descriptor',
+        },
+      }],
+      mcpRefs: [{
+        name: 'docs',
+        serverName: 'docs',
+        args: ['--readonly'],
+        capabilitySnapshot: {
+          tools: ['search_docs'],
+          resources: [],
+          prompts: [],
+        },
+      }],
+      assistantHookRefs: [{
+        name: 'review',
+        path: '.collab.artifact/assistant-hooks/review.ts',
+        trigger: 'workflow_event',
+      }],
+    }]);
+
+    const candidates = roster.candidates();
+    (candidates[0]?.skillRefs?.[0]?.selection?.workAreas as string[]).push('mutated-area');
+    (candidates[0]?.mcpRefs?.[0]?.capabilitySnapshot?.tools as string[]).push('mutated-tool');
+
+    expect(roster.candidates()[0]).toMatchObject({
+      id: 'front',
+      skillRefs: [{
+        name: 'react',
+        packageRef: 'file://.collab.artifact/skills/react',
+        selection: {
+          workAreas: ['ui'],
+        },
+      }],
+      mcpRefs: [{
+        name: 'docs',
+        args: ['--readonly'],
+        capabilitySnapshot: {
+          tools: ['search_docs'],
+        },
+      }],
+      assistantHookRefs: [{
+        name: 'review',
+        path: '.collab.artifact/assistant-hooks/review.ts',
+      }],
+    });
+    expect(roster.capabilityCards()[0]).toMatchObject({
+      id: 'front',
+      skills: ['react'],
+      skillRefs: [{
+        packageRef: 'file://.collab.artifact/skills/react',
+      }],
+      mcpRefs: [{
+        capabilitySnapshot: {
+          tools: ['search_docs'],
+        },
+      }],
+      assistantHookRefs: [{
+        trigger: 'workflow_event',
+      }],
+    });
+  });
+
   it('treats missing agent candidates as an empty capability catalog', () => {
     expect(DynamicWorkflowAgentCapabilityCatalog.fromCandidates()).toEqual([]);
   });

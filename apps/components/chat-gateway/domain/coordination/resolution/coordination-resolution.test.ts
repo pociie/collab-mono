@@ -113,6 +113,9 @@ describe('CoordinationResolution', () => {
       subAgentCancellations: [],
     });
     expect(conclusion.orchestratorCompletion).toBeUndefined();
-    expect(conclusion.reply).toBeUndefined();
+    expect(conclusion.reply).toMatchObject({
+      kind: 'completed',
+      requestRef: { id: 'req-1', label: '범위 조정 결과' },
+    });
   });
 });

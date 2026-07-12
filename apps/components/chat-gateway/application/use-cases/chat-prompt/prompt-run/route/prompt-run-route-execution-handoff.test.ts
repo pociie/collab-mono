@@ -58,6 +58,21 @@ const teamSettings: TeamModelSettings = {
   declarations: [],
 };
 
+const routeWorkflowExpectation = {
+  routeId: 'route-1',
+  requestRefId: 'req-1',
+  routeKind: 'model_response' as const,
+  topology: 'direct' as const,
+  workflowRefs: [],
+  routeLevelAgentRoles: [],
+  requiredEvidenceKinds: ['route_contract'],
+  outputContractKinds: ['route_workflow_expectation'],
+  coordinationRequired: false,
+  coordinationKinds: [],
+  findings: [],
+  source: 'gateway_route_handoff_projection' as const,
+};
+
 describe('PromptRunRouteExecutionHandoff', () => {
   it('assembles route-specific handoff inputs from the prepared prompt-run context', () => {
     const generateAgentReply = { conduct: vi.fn() };
@@ -102,6 +117,7 @@ describe('PromptRunRouteExecutionHandoff', () => {
         requiresOperatorReview: false,
       },
       runtimeKnowledgeEvidence: [],
+      routeWorkflowExpectation,
       evaluateSufficiency: { conduct: vi.fn() },
       generateAgentReply,
       generateStructuredOutput,
@@ -117,6 +133,7 @@ describe('PromptRunRouteExecutionHandoff', () => {
       useUnifiedRuntimeDriver: true,
       generateAgentReply,
       runtimeSandbox,
+      routeWorkflowExpectation,
     });
     expect(handoff.workspaceEditApproval()).toMatchObject({
       request: { content: 'Write docs' },

@@ -1,0 +1,95 @@
+{
+  "status": "report_only",
+  "purpose": "Example observation mapping for skill improvement, loop package improvement, and model-change routing.",
+  "phaseObservations": [
+    {
+      "phaseId": "skill-binding-improvement",
+      "owner": "agent_runtime",
+      "observations": [
+        {
+          "category": "skill_usefulness",
+          "signals": [
+            "skill_evidence_count",
+            "skill_reuse_count",
+            "skill_improvement_trigger_count"
+          ]
+        },
+        {
+          "category": "agent_role_fit",
+          "signals": [
+            "role_fit_confidence",
+            "fake_specialization_count",
+            "agent_inflation_count"
+          ]
+        },
+        {
+          "category": "validation_outcome",
+          "signals": [
+            "focused_test_status",
+            "report_finding_count"
+          ]
+        }
+      ],
+      "overallAssessment": "needs_improvement",
+      "improvementRouting": [
+        "skill_improvement_phase"
+      ]
+    },
+    {
+      "phaseId": "loop-package-observation-hardening",
+      "owner": "harness_resources",
+      "observations": [
+        {
+          "category": "communication_quality",
+          "signals": [
+            "communication_finding_count",
+            "owner_bypass_count"
+          ]
+        },
+        {
+          "category": "governance_violation",
+          "signals": [
+            "hard_gate_too_early_count",
+            "public_contract_risk_count"
+          ]
+        },
+        {
+          "category": "result_quality",
+          "signals": [
+            "accepted_output_count",
+            "finding_count"
+          ]
+        }
+      ],
+      "overallAssessment": "needs_improvement",
+      "improvementRouting": [
+        "loop_package_improvement_phase"
+      ]
+    },
+    {
+      "phaseId": "phase-lifecycle-model-change-review",
+      "owner": "framework",
+      "observations": [
+        {
+          "category": "governance_violation",
+          "signals": [
+            "persisted_lifecycle_required",
+            "public_contract_risk_count",
+            "owner_boundary_unclear_count"
+          ]
+        },
+        {
+          "category": "resume_success",
+          "signals": [
+            "resume_material_present",
+            "missing_resume_material_count"
+          ]
+        }
+      ],
+      "overallAssessment": "model_change_required",
+      "improvementRouting": [
+        "model_change_proposal"
+      ]
+    }
+  ]
+}

@@ -125,6 +125,7 @@ export class CoordinationResolution {
     input: CoordinationResolutionInput,
     guardrailTraceStep: CoordinationTraceProjectionStep,
   ): CoordinationExecutionConclusion {
+    const finalAnswer = this.outcome.finalAnswer();
     return {
       kind: 'scope_change_accepted',
       ...this.guardrailTraceField(guardrailTraceStep),
@@ -135,6 +136,11 @@ export class CoordinationResolution {
           }
         : undefined,
       subAgentCancellations: [],
+      reply: {
+        kind: 'completed',
+        content: finalAnswer,
+        requestRef: this.outcome.requestRef('범위 조정 결과'),
+      },
     };
   }
 

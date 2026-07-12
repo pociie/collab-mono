@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "phaseId": "agent-runtime-preparation",
+  "phaseName": "Agent Runtime Preparation",
+  "candidateOwner": "agent_runtime",
+  "resolutions": [
+    {
+      "configurationKey": "tool_grant",
+      "requestedBy": "personal_harness_settings",
+      "resolvedBy": "project_harness",
+      "decision": "rejected",
+      "reason": "tool_grant_widening",
+      "requestedValue": "filesystem_write_allowed",
+      "resolvedValue": "filesystem_write_requires_approval",
+      "evidenceRefs": [
+        "project_harness_boundary",
+        "phase_agent_capability_binding_report"
+      ],
+      "requiredNextAction": "Keep write access within project policy and request approval when needed."
+    },
+    {
+      "configurationKey": "validation_intensity",
+      "requestedBy": "personal_harness_settings",
+      "resolvedBy": "personal_harness_settings",
+      "decision": "default_selected",
+      "reason": "allowed_personal_default",
+      "requestedValue": "focused",
+      "resolvedValue": "focused",
+      "evidenceRefs": [
+        "personal_validation_preference",
+        "project_validation_policy"
+      ],
+      "requiredNextAction": "Use focused validation unless project policy requires broader checks."
+    },
+    {
+      "configurationKey": "ownership_boundary",
+      "requestedBy": "personal_harness_settings",
+      "resolvedBy": "project_harness",
+      "decision": "interruption_required",
+      "reason": "project_boundary_override",
+      "requestedValue": "chat_gateway_owns_runtime_execution_semantics",
+      "resolvedValue": "agent_runtime_owns_runtime_execution_semantics",
+      "evidenceRefs": [
+        "module_ownership_map",
+        "prompt_run_phase_projection"
+      ],
+      "interruptionKind": "boundary_uncertain",
+      "requiredNextAction": "Write a model-change proposal before changing ownership or public payload boundaries."
+    },
+    {
+      "configurationKey": "report_format_preference",
+      "requestedBy": "personal_harness_settings",
+      "resolvedBy": "personal_harness_settings",
+      "decision": "accepted",
+      "reason": "allowed_personal_default",
+      "requestedValue": "concise_markdown",
+      "resolvedValue": "concise_markdown",
+      "evidenceRefs": [
+        "personal_report_preference"
+      ],
+      "requiredNextAction": "Use concise report formatting without changing guardrails."
+    }
+  ]
+}

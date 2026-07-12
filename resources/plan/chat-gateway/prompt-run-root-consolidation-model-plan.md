@@ -326,10 +326,10 @@ npm run fitness
 Additional scans:
 
 ```bash
-rg "@nestjs/common|@nestjs/cqrs|@Injectable|@Inject\\(" apps/services/chat-gateway/domain -n --glob '!**/*.test.ts'
-rg "client\\.emit|ctx\\.client\\.emit" apps/services/chat-gateway/application -n --glob '!**/*.test.ts'
-rg "application/contracts|application/ports/run" apps/services/chat-gateway -n
-rg "from ['\\\"][^'\\\"]*application/ports" apps/services/chat-gateway/domain -n --glob '!**/*.test.ts'
+rg "@nestjs/common|@nestjs/cqrs|@Injectable|@Inject\\(" apps/components/chat-gateway/domain -n --glob '!**/*.test.ts'
+rg "client\\.emit|ctx\\.client\\.emit" apps/components/chat-gateway/application -n --glob '!**/*.test.ts'
+rg "application/contracts|application/ports/run" apps/components/chat-gateway -n
+rg "from ['\\\"][^'\\\"]*application/ports" apps/components/chat-gateway/domain -n --glob '!**/*.test.ts'
 ```
 
 Focused tests needed before any persisted-root change:

@@ -16,37 +16,37 @@ Use `--strict` only after a rule has been accepted through lifecycle hardening.
 Check common loop architecture:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_architecture.py
+python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py
 ```
 
 Check one context package:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_package.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/check_loop_package.py <package-path>
 ```
 
 Check markdown links:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_links.py resources/artifact
+python3 resources/artifacts/loop-architecture/scripts/check_loop_links.py resources/artifacts
 ```
 
 Check registry consistency:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_registry.py
+python3 resources/artifacts/loop-architecture/scripts/check_loop_registry.py
 ```
 
 Check local skills:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_skills.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/check_loop_skills.py <package-path>
 ```
 
 Run combined fitness:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/loop_fitness.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/loop_fitness.py <package-path>
 ```
 
 ## Script Boundaries

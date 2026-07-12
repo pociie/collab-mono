@@ -69,6 +69,7 @@ export class ExecutionModelCandidate {
 
 export interface ExecutionModelProviderIdentity {
   readonly id: string;
+  readonly kind?: ExecutionModelProviderKind;
 }
 
 export interface ExecutionModelCredentialIdentity {
@@ -82,8 +83,9 @@ export class ExecutionModelProviderRoster<TProvider extends ExecutionModelProvid
     readonly providers: readonly TProvider[];
     readonly preferredProviderId?: string;
   }): ExecutionModelProviderRoster<TProvider> {
-    const preferredProvider = input.preferredProviderId
-      ? input.providers.find(provider => provider.id === input.preferredProviderId)
+    const preferredProviderId = input.preferredProviderId;
+    const preferredProvider = preferredProviderId
+      ? input.providers.find(provider => ExecutionModelProviderRoster.matchesPreferredProvider(provider, preferredProviderId))
       : undefined;
 
     return new ExecutionModelProviderRoster(
@@ -97,6 +99,18 @@ export class ExecutionModelProviderRoster<TProvider extends ExecutionModelProvid
 
   candidates(): readonly TProvider[] {
     return [...this.providersValue];
+  }
+
+  private static matchesPreferredProvider(
+    provider: ExecutionModelProviderIdentity,
+    preferredProviderId: string,
+  ): boolean {
+    if (provider.id === preferredProviderId) return true;
+    if (!provider.kind) return false;
+    return ExecutionModelProviderAliases.from({
+      providerId: provider.id,
+      providerKind: provider.kind,
+    }).includes(preferredProviderId);
   }
 }
 

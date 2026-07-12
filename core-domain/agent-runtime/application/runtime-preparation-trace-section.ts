@@ -50,6 +50,21 @@ export interface DynamicWorkflowTraceSectionInput {
   readonly capabilityCards: Parameters<typeof RuntimePreparationTrace.dynamicWorkflowPreparation>[0]['capabilityCards'];
 }
 
+export interface PhaseRequirementTraceSectionInput {
+  readonly timeline: RuntimePreparationTraceTimeline;
+  readonly phaseRequirements: readonly Parameters<typeof RuntimePreparationTrace.phaseRequirement>[0]['requirement'][];
+}
+
+export interface A2AReviewerLifecycleTraceSectionInput {
+  readonly timeline: RuntimePreparationTraceTimeline;
+  readonly lifecycle?: Parameters<typeof RuntimePreparationTrace.a2aReviewerLifecycle>[0]['lifecycle'];
+}
+
+export interface A2AReviewerWorkerSynthesisTraceSectionInput {
+  readonly timeline: RuntimePreparationTraceTimeline;
+  readonly synthesis?: Parameters<typeof RuntimePreparationTrace.a2aReviewerWorkerSynthesis>[0]['synthesis'];
+}
+
 export interface HandoffTraceSectionDependencies {
   readonly evaluateHandoffEvidenceGate: EvaluateHandoffEvidenceGate;
 }
@@ -139,6 +154,34 @@ export class DynamicWorkflowTraceSection implements PreparationTraceSection<Dyna
       plan: input.plan,
       workflow: input.workflow,
       capabilityCards: input.capabilityCards,
+    }));
+  }
+}
+
+export class PhaseRequirementTraceSection implements PreparationTraceSection<PhaseRequirementTraceSectionInput> {
+  record(input: PhaseRequirementTraceSectionInput): void {
+    for (const requirement of input.phaseRequirements) {
+      input.timeline.record(RuntimePreparationTrace.phaseRequirement({ requirement }));
+    }
+  }
+}
+
+export class A2AReviewerLifecycleTraceSection
+implements PreparationTraceSection<A2AReviewerLifecycleTraceSectionInput> {
+  record(input: A2AReviewerLifecycleTraceSectionInput): void {
+    if (!input.lifecycle) return;
+    input.timeline.record(RuntimePreparationTrace.a2aReviewerLifecycle({
+      lifecycle: input.lifecycle,
+    }));
+  }
+}
+
+export class A2AReviewerWorkerSynthesisTraceSection
+implements PreparationTraceSection<A2AReviewerWorkerSynthesisTraceSectionInput> {
+  record(input: A2AReviewerWorkerSynthesisTraceSectionInput): void {
+    if (!input.synthesis) return;
+    input.timeline.record(RuntimePreparationTrace.a2aReviewerWorkerSynthesis({
+      synthesis: input.synthesis,
     }));
   }
 }

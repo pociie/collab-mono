@@ -47,6 +47,7 @@ export interface ManifestPreparationResult {
   readonly handoffPackage?: RuntimeExecutionPreparation['handoffPackage'];
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly dynamicWorkflow?: MaterializedDynamicWorkflowPlan;
+  readonly capabilityCards?: RuntimeExecutionPreparation['capabilityCards'];
   readonly preExecutionBlock?: PreExecutionInterruptionSnapshot;
 }
 
@@ -92,6 +93,7 @@ export function createRuntimeManifestPreparation(
     handoffPackage: preparation.handoffPackage,
     handoffReloadPlan: preparation.handoffReloadPlan,
     dynamicWorkflow: preparation.dynamicWorkflow,
+    capabilityCards: preparation.capabilityCards,
     preExecutionBlock: preparationRecording.preExecutionBlock,
   };
 }

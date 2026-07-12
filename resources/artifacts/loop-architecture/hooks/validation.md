@@ -16,14 +16,14 @@ Use this hook after a loop change and before reporting completion.
 ## Script Support
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/loop_fitness.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/loop_fitness.py <package-path>
 ```
 
 For common architecture-only changes:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_architecture.py
-python3 resources/artifact/loop-architecture/scripts/check_loop_links.py resources/artifact/loop-architecture
+python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py
+python3 resources/artifacts/loop-architecture/scripts/check_loop_links.py resources/artifacts/loop-architecture
 ```
 
 ## Completion Evidence

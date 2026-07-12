@@ -440,6 +440,138 @@ describe('agent runtime driver', () => {
     expect(emptyReloadEvents.map(event => event.type)).not.toContain('handoff_reload_deferred');
   });
 
+  it('adds a driver-facing dynamic workflow diagnostic without exposing capability refs', () => {
+    const execution = runtimeDriverExecutionFixture('dynamic-diagnostic');
+    const events = new DefaultRuntimeDriverInitialEventProjector().project({
+      surface: 'local_cli',
+      toolProjection: {
+        kind: 'runtime-tool-projection',
+        surface: 'local_cli',
+        planId: 'assembly-dynamic-diagnostic',
+        skills: [],
+        mcps: [],
+        nativeTools: [],
+        requiredApprovals: [],
+        environment: {},
+      },
+      execution: {
+        ...execution,
+        dynamicWorkflow: {
+          id: 'dynwfmat-diagnostic',
+          workflowPlanId: 'dynwf-plan-diagnostic',
+          status: 'materialized',
+          nodes: [{
+            nodeId: 'node-review',
+            tier: 'personal',
+            role: 'reviewer',
+            label: 'Reviewer',
+            purpose: 'Review plan',
+            instruction: 'Review the plan.',
+            expectedOutput: 'risk_review',
+            requiredContextKinds: ['workspace_file'],
+            source: 'registered-agent',
+          }],
+          edges: [],
+          validation: {
+            status: 'warning',
+            findings: [{
+              code: 'approval_required',
+              severity: 'warning',
+              message: 'approval required',
+            }],
+            acceptedNodeIds: ['node-review'],
+            blockedNodeIds: [],
+          },
+        },
+      },
+    });
+
+    expect(events).toEqual(expect.arrayContaining([
+      {
+        type: 'model_trace',
+        label: 'dynamic_workflow_diagnostic',
+        detail: {
+          workflowPlanId: 'dynwf-plan-diagnostic',
+          workflowId: 'dynwfmat-diagnostic',
+          status: 'materialized',
+          nodeCount: 1,
+          edgeCount: 0,
+          validationStatus: 'warning',
+          findingCount: 1,
+        },
+      },
+    ]));
+  });
+
+  it('adds a count-only skill package driver diagnostic without approving grants or hooks', () => {
+    const execution = runtimeDriverExecutionFixture('skill-package-diagnostic');
+    const events = new DefaultRuntimeDriverInitialEventProjector().project({
+      surface: 'local_cli',
+      toolProjection: {
+        kind: 'runtime-tool-projection',
+        surface: 'local_cli',
+        planId: 'assembly-skill-package-diagnostic',
+        skills: [],
+        mcps: [],
+        nativeTools: [],
+        requiredApprovals: [],
+        environment: {},
+      },
+      execution: {
+        ...execution,
+        dynamicWorkflow: {
+          id: 'dynwfmat-skill-package',
+          workflowPlanId: 'dynwf-plan-skill-package',
+          status: 'materialized',
+          nodes: [],
+          edges: [],
+          validation: {
+            status: 'valid',
+            findings: [],
+            acceptedNodeIds: [],
+            blockedNodeIds: [],
+          },
+        },
+        dynamicWorkflowCapabilityCards: [{
+          id: 'reviewer',
+          name: 'Reviewer',
+          tier: 'personal',
+          scope: [],
+          skills: [],
+          mcps: [],
+          assistantHooks: [],
+          skillRefs: [{
+            name: 'private-review-skill',
+            packageRef: 'pkg-secret',
+            descriptorPath: 'skills/private-review/SKILL.md',
+            selection: { priority: 1 },
+          }],
+          preferredRoutes: [],
+          outputKinds: [],
+        }],
+      },
+    });
+
+    expect(events).toEqual(expect.arrayContaining([
+      {
+        type: 'model_trace',
+        label: 'artifact_skill_package_diagnostic',
+        detail: {
+          workflowPlanId: 'dynwf-plan-skill-package',
+          workflowId: 'dynwfmat-skill-package',
+          capabilityCardCount: 1,
+          skillPackageRefCount: 1,
+          skillPackageDescriptorPathCount: 1,
+          selectedSkillPackageRefCount: 1,
+          toolGrantPolicyDecision: 'not_selected',
+          hookLoadingDecision: 'not_selected',
+        },
+      },
+    ]));
+    expect(JSON.stringify(events)).not.toContain('pkg-secret');
+    expect(JSON.stringify(events)).not.toContain('private-review-skill');
+  });
+
   it('projects runtime output and workflow client stream events through application projectors', () => {
     const assemblyPlan = createContextAssemblyPlan({
       id: 'assembly-event-projector',

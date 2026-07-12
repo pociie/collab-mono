@@ -45,6 +45,15 @@ import type {
   RuntimePolicyHookDispatchSummary,
   RuntimePolicyHookResult,
 } from '../../runtime-policy-hooks.js';
+import type {
+  AgentRuntimePhaseRequirementSnapshot,
+} from '../../../read-model.js';
+import type {
+  EvaluateA2AReviewerLifecycleReport,
+} from './evaluate-a2a-reviewer-lifecycle.js';
+import type {
+  A2AReviewerWorkerSynthesisSnapshot,
+} from '../../../domain/runtime-collaboration/index.js';
 
 export interface RuntimeExecutionPreparationInput {
   readonly id: string;
@@ -69,6 +78,9 @@ export interface RuntimeExecutionPreparationInput {
   readonly continuationState?: SessionContinuationState;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
+  readonly phaseRequirements?: readonly AgentRuntimePhaseRequirementSnapshot[];
+  readonly a2aReviewerLifecycle?: EvaluateA2AReviewerLifecycleReport;
+  readonly a2aReviewerWorkerSynthesis?: A2AReviewerWorkerSynthesisSnapshot;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly intent?: ContextRequestIntent;
 }
@@ -82,6 +94,9 @@ export interface RuntimeExecutionPreparation {
   readonly handoffPackage?: HandoffContextPackage;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence: readonly RuntimeWorkflowKnowledgeEvidence[];
+  readonly phaseRequirements?: readonly AgentRuntimePhaseRequirementSnapshot[];
+  readonly a2aReviewerLifecycle?: EvaluateA2AReviewerLifecycleReport;
+  readonly a2aReviewerWorkerSynthesis?: A2AReviewerWorkerSynthesisSnapshot;
   readonly guardrails: readonly RuntimePolicyHookResult[];
   readonly hookDispatchSummaries: readonly RuntimePolicyHookDispatchSummary[];
   readonly blockingGuardrail?: RuntimePolicyHookResult;

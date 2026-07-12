@@ -13,8 +13,17 @@ They provide structure, local skills, guardrails, and governance that can be reu
 Prefer this shape for context-specific loop packages:
 
 ```text
-resources/artifact/<area>/<loop-name>/
+resources/artifacts/<area>/<loop-name>/
   <loop-name>-governance-structure.md
+  skill/
+    <supporting-skill>/
+```
+
+Agent-oriented context packages should use the dedicated agent package root:
+
+```text
+resources/artifacts/agents/<agent-context>/
+  <loop>-governance-structure.md
   skill/
     <supporting-skill>/
 ```
@@ -59,7 +68,7 @@ Do not list external plan documents as required package files unless they are ge
 
 ## Package Boundaries
 
-Common loop rules belong in `resources/artifact/loop-architecture/`.
+Common loop rules belong in `resources/artifacts/loop-architecture/`.
 Context-specific loop rules belong in the context package.
 Current task status belongs in plan documents or the active request context.
 Reusable execution behavior belongs in skills.
@@ -74,4 +83,3 @@ A loop package is ready when:
 - the package does not require missing external plan files;
 - governance and guardrails are separated;
 - validation or fitness expectations are visible.
-

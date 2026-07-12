@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "phaseId": "conversation-coordination-evidence",
+  "phaseName": "Conversation Coordination Evidence",
+  "candidateOwner": "conversation",
+  "sourceOwners": [
+    "chat_gateway",
+    "agent_runtime"
+  ],
+  "interruptions": [
+    {
+      "kind": "coordination_required",
+      "owner": "conversation",
+      "status": "waiting_resume",
+      "summary": "Conversation-facing coordination is required before downstream runtime preparation can continue.",
+      "requiredNextAction": "Record coordination settlement and expose resume evidence through the conversation read model.",
+      "resumeMaterial": {
+        "phaseId": "conversation-coordination-evidence",
+        "owner": "conversation",
+        "evidenceRefs": [
+          "coordination_request",
+          "coordination_settlement_state",
+          "conversation_coordination_evidence_snapshot"
+        ],
+        "coordinationRefs": [
+          "coordination_id",
+          "request_ref_id",
+          "task_ref_id",
+          "adjustment_request_id",
+          "approval_request_id"
+        ],
+        "validationRefs": [
+          "route_contract_compatibility_review",
+          "conversation_read_model_review"
+        ],
+        "requiredNextAction": "Resume after coordination settlement status is resolved and explicit resume refs are available."
+      }
+    },
+    {
+      "kind": "user_redirected",
+      "owner": "conversation",
+      "status": "waiting_resume",
+      "summary": "The user redirected the workflow while coordination material must remain available for later continuation.",
+      "requiredNextAction": "Record redirect context and preserve coordination refs before switching route expectation.",
+      "resumeMaterial": {
+        "phaseId": "conversation-coordination-evidence",
+        "owner": "conversation",
+        "evidenceRefs": [
+          "conversation_request_ref",
+          "conversation_task_ref",
+          "coordination_evidence_snapshot"
+        ],
+        "coordinationRefs": [
+          "coordination_id",
+          "request_ref_id"
+        ],
+        "validationRefs": [
+          "route_revision_review",
+          "resume_evidence_review"
+        ],
+        "requiredNextAction": "Resume after the redirected route expectation and prior coordination refs are both recorded."
+      }
+    }
+  ],
+  "projectionPolicy": {
+    "conversationMayOwn": [
+      "coordination_meaning",
+      "route_expectation_ref",
+      "coordination_resume_refs"
+    ],
+    "conversationMustNotOwn": [
+      "runtime_context_package",
+      "runtime_tool_grant_evaluation",
+      "client_waiting_state"
+    ]
+  }
+}

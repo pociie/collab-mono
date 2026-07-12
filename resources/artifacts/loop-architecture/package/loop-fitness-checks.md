@@ -54,51 +54,51 @@ These examples are intentionally generic.
 Adapt them to the repository tooling.
 
 ```sh
-find resources/artifact -name '*.md' -print
-rg "TODO|\\[TODO" resources/artifact
-rg "missing-document-name|deleted-document-name" resources/artifact
+find resources/artifacts -name '*.md' -print
+rg "TODO|\\[TODO" resources/artifacts
+rg "missing-document-name|deleted-document-name" resources/artifacts
 ```
 
 When a loop package has a local checker, prefer that checker.
 
 ## Standard Loop Architecture Scripts
 
-Use these scripts when operating packages under `resources/artifact/`.
+Use these scripts when operating packages under `resources/artifacts/`.
 
 Check common architecture shape:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_architecture.py
+python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py
 ```
 
 Check a context-specific package:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_package.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/check_loop_package.py <package-path>
 ```
 
 Check markdown links:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_links.py resources/artifact
+python3 resources/artifacts/loop-architecture/scripts/check_loop_links.py resources/artifacts
 ```
 
 Check registry consistency:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_registry.py
+python3 resources/artifacts/loop-architecture/scripts/check_loop_registry.py
 ```
 
 Check local skills:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/check_loop_skills.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/check_loop_skills.py <package-path>
 ```
 
 Run combined report-only fitness:
 
 ```sh
-python3 resources/artifact/loop-architecture/scripts/loop_fitness.py <package-path>
+python3 resources/artifacts/loop-architecture/scripts/loop_fitness.py <package-path>
 ```
 
 Use `--strict` only after the relevant rule has been accepted through lifecycle hardening.

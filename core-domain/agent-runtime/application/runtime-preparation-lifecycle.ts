@@ -207,6 +207,8 @@ class RuntimeConfigurationMaterialInput {
       },
       contract: this.input.assembly.assemblyPlan.outputContract,
       grants: this.input.grants,
+      selectedAgentSkillRefs: this.input.assembly.assemblyPlan.skillLoads
+        .map(load => load.name),
     };
   }
 }

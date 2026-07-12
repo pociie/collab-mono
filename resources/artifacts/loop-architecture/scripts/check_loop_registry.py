@@ -11,7 +11,7 @@ from check_loop_links import check_links
 
 
 REGISTRY = LOOP_ARCHITECTURE / "registry" / "loop-artifact-index.md"
-PACKAGE_PATTERN = re.compile(r"`(resources/artifact/[^`]+/)`")
+PACKAGE_PATTERN = re.compile(r"`(resources/artifacts/[^`]+/)`")
 
 
 def check_registry() -> list[Finding]:

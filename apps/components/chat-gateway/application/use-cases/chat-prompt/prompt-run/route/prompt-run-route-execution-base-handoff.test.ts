@@ -42,6 +42,21 @@ const runtimeSandbox: RuntimeFilesystemSandboxPolicy = {
   },
 };
 
+const routeWorkflowExpectation = {
+  routeId: 'route-1',
+  requestRefId: 'req-1',
+  routeKind: 'model_response' as const,
+  topology: 'direct' as const,
+  workflowRefs: [],
+  routeLevelAgentRoles: [],
+  requiredEvidenceKinds: ['route_contract'],
+  outputContractKinds: ['route_workflow_expectation'],
+  coordinationRequired: false,
+  coordinationKinds: [],
+  findings: [],
+  source: 'gateway_route_handoff_projection' as const,
+};
+
 describe('PromptRunRouteExecutionBaseHandoff', () => {
   it('projects common route execution handoff fields', () => {
     const snapshot = PromptRunRouteExecutionBaseHandoff.from({
@@ -77,6 +92,7 @@ describe('PromptRunRouteExecutionBaseHandoff', () => {
         entries: [],
         declarations: [],
       },
+      routeWorkflowExpectation,
       evaluateSufficiency: { conduct: vi.fn() },
       generateAgentReply: { conduct: vi.fn() },
       generateStructuredOutput: { conduct: vi.fn() },
@@ -98,6 +114,15 @@ describe('PromptRunRouteExecutionBaseHandoff', () => {
       useUnifiedRuntimeDriver: true,
       toolPolicy,
       runtimeSandbox,
+      routeWorkflowExpectation,
+      interruptionProjection: {
+        requestRefId: 'req-1',
+        routeId: 'route-1',
+        status: 'clear',
+        interruptions: [],
+        findingCount: 0,
+        source: 'gateway_internal_projection',
+      },
     });
   });
 });

@@ -5,6 +5,7 @@ export type {
   AgentWorkflowRouteContract,
   AgentWorkflowTopology,
   ContinuationSignal,
+  ConversationRouteExecutionExpectation,
   ConversationInstructionRoute,
   ConversationRequestRef,
   InstructionIntent,
@@ -12,4 +13,7 @@ export type {
   LlmRouteJudgement,
   WorkflowArtifactExpectation,
   WorkflowControlSurface,
+} from '@collab/feature-conversation/read-model';
+export {
+  projectConversationRouteExecutionExpectation,
 } from '@collab/feature-conversation/read-model';

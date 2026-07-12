@@ -70,6 +70,7 @@ export class PromptRunRouteExecutionReadinessContext {
       continuationState: this.input.executionContextOpening.continuationState,
       handoffReloadPlan: this.input.executionContextOpening.handoffReloadPlan,
       runtimeKnowledgeEvidence: this.input.routeCollaboration.runtimeKnowledgeEvidence,
+      routeWorkflowExpectation: this.input.routeCollaboration.routeWorkflowExpectation,
       evaluateSufficiency: this.input.routeCollaboration.evaluateSufficiency,
       generateAgentReply: this.input.routeCollaboration.generateAgentReply,
       generateStructuredOutput: this.input.routeCollaboration.generateStructuredOutput,

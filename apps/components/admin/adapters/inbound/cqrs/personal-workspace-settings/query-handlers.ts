@@ -27,7 +27,7 @@ export class ReadPersonalAgentSettingsHandler implements IQueryHandler<ReadPerso
   async execute(query: ReadPersonalAgentSettingsQuery) {
     const settings = await this.personalSettings.findAgentSettingsByUser(query.userId);
     if (!settings) {
-      return { userId: query.userId, overrides: [], modelAuth: [] };
+      return this.personalSettings.defaultAgentSettingsForUser(query.userId);
     }
     return settings;
   }

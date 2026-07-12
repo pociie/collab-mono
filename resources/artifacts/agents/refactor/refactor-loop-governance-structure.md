@@ -5,7 +5,7 @@
 This document explains how governance and guardrails are managed inside:
 
 ```text
-resources/artifact/agent/reafactor/
+resources/artifacts/agents/refactor/
 ```
 
 The goal is to support consistent refactor-loop quality without binding the artifacts to one narrow implementation task.
@@ -16,7 +16,7 @@ It describes how this artifact package should be used, which local resources are
 ## Artifact Layout
 
 ```text
-resources/artifact/agent/reafactor/
+resources/artifacts/agents/refactor/
   refactor-loop-governance-structure.md
   skill/
     behavior-preserving-test-design/
@@ -92,7 +92,7 @@ Refactor governance describes how workers run this loop with consistent quality.
 Use these governance rules when a refactor loop starts:
 
 1. Start from current source evidence and the user's active request.
-2. Load common loop standards from `resources/artifact/loop-architecture/` when loop operation or document-role questions appear.
+2. Load common loop standards from `resources/artifacts/loop-architecture/` when loop operation or document-role questions appear.
 3. Load the local skill that matches the work:
    - `skill/domain-collaboration-refactor/` for domain collaboration and aggregate modeling;
    - `skill/hexagonal-project-structure/` for structure and dependency direction;
