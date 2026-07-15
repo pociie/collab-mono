@@ -1,6 +1,6 @@
 import type {
   AgentWorkflowRouteContract,
-} from '@collab/feature-conversation/read-model';
+} from '../../../../ports/inbound/chat-conversation-use-case-ports.js';
 
 export type PromptRunRouteWorkflowCoordinationKind =
   | 'approval_required'

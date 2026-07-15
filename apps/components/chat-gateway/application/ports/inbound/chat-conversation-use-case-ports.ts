@@ -24,6 +24,7 @@ import type {
 } from '@collab/feature-conversation/inbound';
 import type {
   AdjustmentResponse,
+  AgentWorkflowRouteContract,
   ContinuationSignal,
   ConversationTaskRef,
   ConversationRequestRef,
@@ -47,6 +48,7 @@ export const RESOLVE_COORDINATION_APPROVAL = Symbol('RESOLVE_COORDINATION_APPROV
 export type {
   AdjustmentResponse,
   AdjustmentSubmission,
+  AgentWorkflowRouteContract,
   ClosedDiscussion,
   CloseDiscussion,
   ConfirmedExecutionPlan,
