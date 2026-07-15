@@ -66,9 +66,12 @@ const appModules = [
     allowedRootFiles: new Set([
       'README.md',
       'app.module.ts',
+      'cli.ts',
       'main.ts',
       'nodemon.json',
       'package.json',
+      'paired-evidence-cli.ts',
+      'socket-evidence-cli.ts',
       'tsconfig.json',
     ]),
     allowedRootDirectories: new Set([

@@ -6,6 +6,7 @@ import type {
   SubmitPromptRequest,
 } from '../../../application/ports/inbound/prompt-submission-use-case-ports.js';
 import {
+  type ChatPromptCliHarnessEvidenceConfig,
   CHAT_PROMPT_CLI_USAGE,
   ChatPromptCliUsageError,
   parseChatPromptCliRequest,
@@ -18,6 +19,7 @@ import {
 } from './chat-prompt-socket-evidence-runner.js';
 import {
   createPromptRunSocketEvidenceCapture,
+  type PromptRunSocketEvidence,
   writePromptRunSocketEvidence,
 } from '../websocket/prompt-run-socket-evidence-capture.js';
 import {
@@ -193,10 +195,10 @@ function pairedClient(
 async function writePairedEvidence(input: {
   readonly cliEvidencePath: string;
   readonly socketEvidencePath: string;
-  readonly config: NonNullable<ReturnType<typeof parseChatPromptCliRequest>['harnessEvidence']>;
+  readonly config: ChatPromptCliHarnessEvidenceConfig;
   readonly request: SubmitPromptRequest;
   readonly cliEvents: readonly PromptRunCapturedEvent[];
-  readonly socketEvidence: Parameters<typeof writePromptRunSocketEvidence>[0]['evidence'];
+  readonly socketEvidence: PromptRunSocketEvidence;
   readonly proof: PromptRunDirectDownstreamParityEvidence;
   readonly executionError?: unknown;
 }): Promise<void> {
