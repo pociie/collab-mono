@@ -34,11 +34,22 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      '/chat.rsc': { target: 'http://localhost:13001', changeOrigin: true },
+      '/chat.rsc': { target: chatGatewayRscProxyTarget(), changeOrigin: true },
       '/socket.io': { target: 'http://localhost:3001', changeOrigin: true, ws: true },
     },
   },
 });
+
+function chatGatewayRscProxyTarget() {
+  const configured = process.env.VITE_CHAT_GATEWAY_RSC_URL?.trim();
+  if (!configured) return 'http://localhost:13001';
+  try {
+    const url = new URL(configured);
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return 'http://localhost:13001';
+  }
+}
 
 function workspaceReportServer() {
   return {

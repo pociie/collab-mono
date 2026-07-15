@@ -3,10 +3,11 @@ import type { ToolRegistryPort } from '../../ports/outbound/tool-registry-port.j
 import type { ToolCatalogEntry } from '../../../read-model.js';
 import { listCompatibleSurfaces } from '../list-compatible-surfaces/list-compatible-surfaces.js';
 import { resolveToolInterfaceReadiness } from '../resolve-tool-interface-readiness/resolve-tool-interface-readiness.js';
+import { resolveToolServiceReadiness } from '../resolve-tool-service-readiness/resolve-tool-service-readiness.js';
 
 export function listToolCatalog(
   registry: ToolRegistryPort,
-  _env: RuntimeEnvPort,
+  env: RuntimeEnvPort,
 ): ToolCatalogEntry[] {
   const tools = registry.listTools();
   const surfaces = registry.listSurfaces();
@@ -17,6 +18,7 @@ export function listToolCatalog(
       tool,
       compatibleSurfaces,
       readiness: resolveToolInterfaceReadiness(tool, undefined),
+      serviceReadiness: resolveToolServiceReadiness(tool, undefined, env),
     };
   });
 }

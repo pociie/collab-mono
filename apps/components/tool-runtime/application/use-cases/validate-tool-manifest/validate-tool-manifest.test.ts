@@ -16,6 +16,19 @@ const bundle: ToolManifestBundle = {
       accentToken: 'var(--agent-design)',
       keywords: ['design'],
       launchBaseUrlEnvKey: 'VITE_DESIGN_EDITOR_URL',
+      serviceDependencies: [
+        {
+          id: 'chat-gateway-rsc',
+          label: 'Chat Gateway RSC',
+          service: 'apps/components/chat-gateway',
+          required: false,
+          capabilities: ['rsc'],
+          urlEnvKey: 'VITE_CHAT_GATEWAY_RSC_URL',
+          urlFallback: 'http://127.0.0.1:13001',
+          rscPath: '/chat.rsc',
+          devProcess: 'chat-rsc',
+        },
+      ],
       settings: {
         schemaVersion: 'collab-tool-settings-form/v1',
         sections: [
@@ -46,6 +59,19 @@ const bundle: ToolManifestBundle = {
       description: '관찰 도구',
       service: 'tools/agent-runtime-observer',
       urlEnvKey: 'VITE_AGENT_RUNTIME_OBSERVER_URL',
+      providedServices: [
+        {
+          id: 'chat-gateway-rsc',
+          label: 'Chat Gateway RSC',
+          service: 'apps/components/chat-gateway',
+          required: false,
+          capabilities: ['rsc'],
+          urlEnvKey: 'VITE_CHAT_GATEWAY_RSC_URL',
+          urlFallback: 'http://127.0.0.1:13001',
+          rscPath: '/chat.rsc',
+          devProcess: 'chat-rsc',
+        },
+      ],
       providedInterfaces: ['design-preview-host', 'selectable-elements', 'preview-operation-apply', 'editable-design-model'],
     },
   ],
@@ -76,7 +102,13 @@ describe('tool manifest validation', () => {
       requiredInterfaces: expect.arrayContaining([
         expect.objectContaining({ capability: 'design-preview-host', required: true }),
       ]),
+      serviceDependencies: expect.arrayContaining([
+        expect.objectContaining({ id: 'chat-gateway-rsc', capabilities: ['rsc'] }),
+      ]),
     }));
+    expect(registry.surfaces[0]?.providedServices).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'chat-gateway-rsc', capabilities: ['rsc'] }),
+    ]));
     expect(registry.surfaces[0]?.providedInterfaces.map(item => item.capability)).toEqual([
       'design-preview-host',
       'selectable-elements',
@@ -103,6 +135,30 @@ describe('tool manifest validation', () => {
     expect(diagnostics).toEqual(expect.arrayContaining([
       expect.objectContaining({ path: 'bindings[0].toolId' }),
       expect.objectContaining({ path: 'bindings[0].surfaceId' }),
+    ]));
+  });
+
+  it('reports invalid service dependency capabilities', () => {
+    const diagnostics = validateToolManifestBundle({
+      ...bundle,
+      tools: [
+        {
+          ...bundle.tools[0]!,
+          serviceDependencies: [
+            {
+              id: 'bad-service',
+              label: 'Bad service',
+              service: 'tools/bad-service',
+              required: true,
+              capabilities: ['bad-capability' as 'rsc'],
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(diagnostics).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: 'tools[0].serviceDependencies[0].capabilities[0]' }),
     ]));
   });
 

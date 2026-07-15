@@ -7,6 +7,19 @@ export const agentRuntimeObserverSurface: ToolSurfaceDescriptor = {
   description: '런타임 모듈 우선순위와 리팩터링 신호를 확인하는 관찰 도구입니다.',
   service: 'tools/agent-runtime-observer',
   urlEnvKey: 'VITE_AGENT_RUNTIME_OBSERVER_URL',
+  providedServices: [
+    {
+      id: 'chat-gateway-rsc',
+      label: 'Chat Gateway RSC',
+      service: 'apps/components/chat-gateway',
+      required: false,
+      capabilities: ['rsc'],
+      urlEnvKey: 'VITE_CHAT_GATEWAY_RSC_URL',
+      urlFallback: 'http://127.0.0.1:13001',
+      rscPath: '/chat.rsc',
+      devProcess: 'chat-rsc',
+    },
+  ],
   providedInterfaces: [
     {
       id: 'agent-runtime-observer-preview-host',

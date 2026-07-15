@@ -1,5 +1,10 @@
 import type { CSSProperties } from 'react';
-import type { PresetToolCardEntry } from '@collab/app-tool-runtime';
+import type {
+  PresetToolCardEntry,
+  PresetToolServiceDependencyEntry,
+  ToolServiceConfig,
+  ToolSettingsSnapshot,
+} from '@collab/app-tool-runtime';
 import { Icon } from '@/features/display/ui/Icon';
 import { DesignEditorIcon } from '../plugins/icons';
 import { LinkedApplications } from './LinkedApplications';
@@ -10,12 +15,16 @@ export function ToolCard({
   onInstall,
   onOpen,
   onRemove,
+  onSaveSettings,
+  settings,
 }: {
   card: PresetToolCardEntry;
+  settings: ToolSettingsSnapshot | null;
   onDisable(): void;
   onInstall(): void;
   onOpen(): void;
   onRemove(): void;
+  onSaveSettings(snapshot: ToolSettingsSnapshot): void;
 }) {
   const isInstalled = card.installStatus !== 'not-installed';
   const openAction = card.actions.find(action => action.id.startsWith('open-'));
@@ -41,6 +50,14 @@ export function ToolCard({
           <code>{card.service}</code>
         </div>
         <LinkedApplications applications={card.linkedApplications} />
+        <ServiceDependencySummary dependencies={card.serviceDependencies} tone={card.serviceTone} summary={card.serviceSummary} />
+        {isInstalled && card.serviceDependencies.length > 0 ? (
+          <ServiceDependencyConfigList
+            dependencies={card.serviceDependencies}
+            settings={settings}
+            onSaveSettings={onSaveSettings}
+          />
+        ) : null}
       </div>
 
       <div className="stm-plugin-row__action stm-tool-card__actions">
@@ -88,4 +105,138 @@ export function ToolCard({
       </div>
     </article>
   );
+}
+
+function ServiceDependencySummary({
+  dependencies,
+  summary,
+  tone,
+}: {
+  dependencies: readonly PresetToolServiceDependencyEntry[];
+  summary: string;
+  tone: PresetToolCardEntry['serviceTone'];
+}) {
+  if (dependencies.length === 0) return null;
+
+  return (
+    <div className="stm-tool-services" data-tone={tone}>
+      <span>{summary}</span>
+      {dependencies.map(dependency => (
+        <span key={dependency.id} className="stm-tool-service-chip" data-status={dependency.status}>
+          {dependency.label}
+          <small>{serviceStatusLabel(dependency.status)}</small>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function ServiceDependencyConfigList({
+  dependencies,
+  onSaveSettings,
+  settings,
+}: {
+  dependencies: readonly PresetToolServiceDependencyEntry[];
+  settings: ToolSettingsSnapshot | null;
+  onSaveSettings(snapshot: ToolSettingsSnapshot): void;
+}) {
+  return (
+    <details className="stm-tool-service-config">
+      <summary>
+        <Icon name="settings" size={13} strokeWidth={2} />
+        서비스 설정
+      </summary>
+      <div className="stm-tool-service-config__list">
+        {dependencies.map(dependency => {
+          const config = settings?.services?.[dependency.id] ?? serviceConfigFromDependency(dependency);
+          const disabled = !settings;
+          const save = (patch: Partial<ToolServiceConfig>) => {
+            if (!settings) return;
+            onSaveSettings({
+              ...settings,
+              updatedAt: new Date().toISOString(),
+              services: {
+                ...(settings.services ?? {}),
+                [dependency.id]: {
+                  ...serviceConfigFromDependency(dependency),
+                  ...config,
+                  ...patch,
+                  serviceId: dependency.id,
+                  updatedAt: new Date().toISOString(),
+                },
+              },
+            });
+          };
+
+          return (
+            <fieldset key={dependency.id} className="stm-tool-service-config__item" disabled={disabled}>
+              <legend>
+                {dependency.label}
+                <small>{dependency.required ? '필수' : '선택'}</small>
+              </legend>
+              <label>
+                <input
+                  checked={config.enabled}
+                  disabled={disabled || dependency.required}
+                  type="checkbox"
+                  onChange={event => save({ enabled: event.currentTarget.checked })}
+                />
+                사용
+              </label>
+              <label>
+                Base URL
+                <input
+                  type="url"
+                  value={config.baseUrl ?? ''}
+                  placeholder={dependency.baseUrl ?? 'http://127.0.0.1:13001'}
+                  onChange={event => save({ baseUrl: event.currentTarget.value })}
+                />
+              </label>
+              {dependency.capabilities.includes('rsc') ? (
+                <label>
+                  RSC endpoint
+                  <input
+                    type="url"
+                    value={config.rscEndpoint ?? ''}
+                    placeholder={dependency.rscEndpoint ?? 'http://127.0.0.1:13001/chat.rsc'}
+                    onChange={event => save({ rscEndpoint: event.currentTarget.value })}
+                  />
+                </label>
+              ) : null}
+              <label>
+                <input
+                  checked={Boolean(config.diagnostics)}
+                  type="checkbox"
+                  onChange={event => save({ diagnostics: event.currentTarget.checked })}
+                />
+                진단
+              </label>
+              {dependency.devProcess ? <code>{dependency.devProcess}</code> : null}
+            </fieldset>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
+function serviceConfigFromDependency(
+  dependency: PresetToolServiceDependencyEntry,
+): ToolServiceConfig {
+  return {
+    serviceId: dependency.id,
+    enabled: dependency.enabled,
+    baseUrl: dependency.baseUrl ?? null,
+    rscEndpoint: dependency.rscEndpoint ?? null,
+    diagnostics: false,
+  };
+}
+
+function serviceStatusLabel(status: PresetToolServiceDependencyEntry['status']) {
+  if (status === 'ready') return '준비됨';
+  if (status === 'disabled') return '선택';
+  if (status === 'needs-configuration') return '설정 필요';
+  if (status === 'not-running') return '실행 확인';
+  if (status === 'unsupported') return '미지원';
+  return '차단';
 }

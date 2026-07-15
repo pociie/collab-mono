@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ToolSurfaceDescriptor } from '../../../domain/preview-surface/index.js';
-import { createToolSettingsSnapshot } from '../../../domain/tool-settings/index.js';
+import { createToolSettingsSnapshot, decodeToolSettingsSnapshot, encodeToolSettingsSnapshot } from '../../../domain/tool-settings/index.js';
 import type { ToolDescriptor } from '../../../domain/tool/index.js';
 import type { RuntimeEnvPort } from '../../ports/outbound/runtime-env-port.js';
 import type { ToolRegistryPort } from '../../ports/outbound/tool-registry-port.js';
@@ -59,6 +59,7 @@ describe('design tooling catalog', () => {
     expect(catalog[0]?.compatibleSurfaces.map(surface => surface.id)).toEqual(['agent-runtime-observer']);
     expect(catalog[0]?.selectedSurfaceId).toBeUndefined();
     expect(catalog[0]?.launch).toBeUndefined();
+    expect(catalog[0]?.serviceReadiness).toEqual([]);
     expect(catalog[0]?.readiness.map(item => item.status)).toEqual([
       'needs-configuration',
       'needs-configuration',
@@ -108,5 +109,41 @@ describe('design tooling catalog', () => {
 
     expect(launch.url).toBe('http://127.0.0.1:5180/?previewUrl=http%3A%2F%2F127.0.0.1%3A5176&previewAppId=agent-runtime-observer&workspaceRoot=%2Frepo-from-preset&diagnostics=1');
     expect(launch.requiredInterfaces.every(item => item.status === 'ready')).toBe(true);
+  });
+
+  it('keeps service config snapshots backward compatible', () => {
+    const oldSnapshot = createToolSettingsSnapshot({
+      toolId: tool.id,
+      surfaceId: surface.id,
+      now: new Date('2026-07-11T00:00:00.000Z'),
+    });
+
+    const decodedOldSnapshot = decodeToolSettingsSnapshot(encodeToolSettingsSnapshot(oldSnapshot));
+
+    expect(decodedOldSnapshot?.services).toBeUndefined();
+
+    const snapshot = createToolSettingsSnapshot({
+      toolId: 'agent-runtime-observer',
+      services: {
+        'chat-gateway-rsc': {
+          serviceId: 'chat-gateway-rsc',
+          enabled: true,
+          baseUrl: 'http://127.0.0.1:13001',
+          rscEndpoint: 'http://127.0.0.1:13001/chat.rsc',
+          diagnostics: true,
+        },
+      },
+      now: new Date('2026-07-11T00:00:00.000Z'),
+    });
+
+    const decodedSnapshot = decodeToolSettingsSnapshot(encodeToolSettingsSnapshot(snapshot));
+
+    expect(decodedSnapshot?.services?.['chat-gateway-rsc']).toEqual(expect.objectContaining({
+      serviceId: 'chat-gateway-rsc',
+      enabled: true,
+      baseUrl: 'http://127.0.0.1:13001',
+      rscEndpoint: 'http://127.0.0.1:13001/chat.rsc',
+      diagnostics: true,
+    }));
   });
 });
