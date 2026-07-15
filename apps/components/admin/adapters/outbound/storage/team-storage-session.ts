@@ -7,11 +7,6 @@ import {
   type StorageStatus,
 } from './runtime-config/storage-config.service.js';
 import { TeamStorageAdapterFactory } from '../../../composition/team-storage/team-storage-adapter.factory.js';
-import {
-  parseDevBootstrapEnv,
-  validateDevBootstrap,
-  type DevBootstrapResult,
-} from './dev-bootstrap.js';
 
 @Injectable()
 export class TeamStorageSession {
@@ -21,7 +16,6 @@ export class TeamStorageSession {
   private lastSyncedAt?: string;
   private lastError?: string;
   private reloadPromise?: Promise<void>;
-  private _bootstrap: DevBootstrapResult | undefined;
 
   constructor(
     private readonly config: StorageConfigService,
@@ -46,18 +40,14 @@ export class TeamStorageSession {
     return this.teams;
   }
 
-  get bootstrap(): DevBootstrapResult | undefined {
-    return this._bootstrap;
-  }
-
   get status(): StorageStatus {
     return {
       ...this.config.status,
-      revision:     this.revision,
+      revision: this.revision,
       lastSyncedAt: this.lastSyncedAt,
-      itemCount:    this.teams.length,
-      refreshMs:    this.config.refreshMs,
-      error:        this.lastError,
+      itemCount: this.teams.length,
+      refreshMs: this.config.refreshMs,
+      error: this.lastError,
     };
   }
 
@@ -73,19 +63,18 @@ export class TeamStorageSession {
         const loaded = await reader.loadTeams();
         const adapterLabel = adapter ?? 'none';
 
-        this.teams        = loaded;
-        this.revision     = createHash('sha1')
+        this.teams = loaded;
+        this.revision = createHash('sha1')
           .update(adapterLabel)
           .update(JSON.stringify(loaded))
           .digest('hex')
           .slice(0, 12);
         this.lastSyncedAt = new Date().toISOString();
-        this.lastError    = !adapter
+        this.lastError = !adapter
           ? '저장소 adapter가 설정되지 않았습니다.'
           : loaded.length === 0
             ? `${adapter} 저장소에 팀 데이터가 없습니다. Vault에 팀 정보를 추가하세요.`
             : undefined;
-        this._bootstrap   = validateDevBootstrap(parseDevBootstrapEnv(), loaded);
       } catch (error) {
         this.lastError = error instanceof Error ? error.message : String(error);
         if (propagateError) throw error;

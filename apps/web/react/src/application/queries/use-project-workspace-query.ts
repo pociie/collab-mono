@@ -10,33 +10,30 @@
 
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useBootstrapQuery } from './use-bootstrap-query.js';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
 import { projectWorkspaceResource } from '@/application/resources/project-workspace-resource.js';
 import { personalSettingsResource } from '@/application/resources/personal-settings-resource.js';
 import { syncTeamIdToUrl } from '@/stores/workspace-url-state.js';
 
-export function useWorkspaceLoader(): void {
-  // ── Step 1: bootstrap → userId ─────────────────────────────────────────────
-  const { data: bootstrap } = useBootstrapQuery();
-  const ctx = bootstrap?.ok ? bootstrap.context : undefined;
-  const userId = ctx?.activeUserId ?? '';
+export function useWorkspaceLoader(userId: string | undefined): void {
+  const effectiveUserId = userId ?? '';
 
-  // ── Step 2: personal settings → activeTeamId + activeProjectId in store ───
+  // ── Step 1: personal settings → activeTeamId + activeProjectId in store ───
   const settingsQuery = useQuery({
-    queryKey: personalSettingsResource.queryKey({ userId }),
-    queryFn: () => personalSettingsResource.load({ userId }),
+    queryKey: personalSettingsResource.queryKey({ userId: effectiveUserId }),
+    queryFn: () => personalSettingsResource.load({ userId: effectiveUserId }),
     enabled: Boolean(userId),
     staleTime: 5 * 60 * 1000,
+    retry: false,
   });
 
   const settingsData = settingsQuery.data;
   useEffect(() => {
     if (!settingsData) return;
-    personalSettingsResource.apply(settingsData, { userId });
-  }, [settingsData, userId]);
+    personalSettingsResource.apply(settingsData, { userId: effectiveUserId });
+  }, [settingsData, effectiveUserId]);
 
-  // ── Step 3: workspace snapshot → full entity hydration ────────────────────
+  // ── Step 2: workspace snapshot → full entity hydration ────────────────────
   // Read IDs from store; they are populated after hydratePersonalSettings runs.
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
@@ -47,8 +44,8 @@ export function useWorkspaceLoader(): void {
   }, [activeTeamId]);
 
   const workspaceScope = useMemo(
-    () => ({ teamId: activeTeamId, projectId: activeProjectId, userId }),
-    [activeTeamId, activeProjectId, userId],
+    () => ({ teamId: activeTeamId, projectId: activeProjectId, userId: effectiveUserId }),
+    [activeTeamId, activeProjectId, effectiveUserId],
   );
 
   const workspaceQuery = useQuery({

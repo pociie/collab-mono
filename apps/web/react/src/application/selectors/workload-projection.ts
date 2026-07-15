@@ -25,7 +25,6 @@ import type {
   MembershipSnapshotDto,
 } from '@collab/app-workspace-api';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
-import { useBootstrapQuery } from '@/application/queries/use-bootstrap-query';
 
 const HOURS_PER_WORKDAY = 8;
 const DEFAULT_MISSION_HOURS = 4;
@@ -44,7 +43,7 @@ export interface WorkloadRowDto {
   estimatedDays: number;
   /** Number of active goals estimated with the default 4h fallback. */
   unestimatedMissionCount: number;
-  /** From bootstrap DASHBOARD_WORKLOAD_CAPACITY_DAYS; defaults to 5d (40h). */
+  /** Defaults to a standard 5d / 40h weekly capacity until user/team capacity is modeled. */
   capacityDays?: number;
   estimatedHours: number;
   capacityHours: number;
@@ -108,7 +107,11 @@ export function computeWorkloadRows(params: WorkloadProjectionInput): WorkloadRo
     const [memberTeamId] = key.split(':');
     if (memberTeamId !== activeTeamId) continue;
     if (!byUser.has(membership.userId)) {
-      byUser.set(membership.userId, { missionSet: new Set(), estimatedDays: 0, unestimatedCount: 0 });
+      byUser.set(membership.userId, {
+        missionSet: new Set(),
+        estimatedDays: 0,
+        unestimatedCount: 0,
+      });
     }
   }
 
@@ -181,9 +184,6 @@ export function useWorkloadProjection(): WorkloadRowDto[] {
   const projectsById = useProjectWorkspaceStore(s => s.projectsById);
   const revision = useProjectWorkspaceStore(s => s.revision);
 
-  const { data: bootstrap } = useBootstrapQuery();
-  const capacityDays = bootstrap?.ok ? bootstrap.context.workloadCapacityDays : undefined;
-
   // effectiveWorkAreaIds is derived from the project's active work areas ∩ assigned
   const effectiveWorkAreaIds = useMemo(() => {
     const project = projectsById[activeProjectId];
@@ -203,7 +203,6 @@ export function useWorkloadProjection(): WorkloadRowDto[] {
         usersById,
         teamMembershipsByKey,
         revision,
-        capacityDays,
       }),
     [
       activeTeamId,
@@ -214,7 +213,6 @@ export function useWorkloadProjection(): WorkloadRowDto[] {
       usersById,
       teamMembershipsByKey,
       revision,
-      capacityDays,
     ],
   );
 }
