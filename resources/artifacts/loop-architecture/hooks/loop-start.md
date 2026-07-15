@@ -20,7 +20,9 @@ It prevents workers from relying on stale conversation memory or loading every a
    - lifecycle transition;
    - model-change pause.
 5. Select the minimal skill set.
-6. Identify validation before editing.
+6. When the request may edit files, classify the source-control mode from
+   [Source Control Governance](../core/source-control-governance.md).
+7. Identify validation before editing.
 
 ## Script Support
 
@@ -29,6 +31,7 @@ Recommended report-only checks:
 ```sh
 python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py
 python3 resources/artifacts/loop-architecture/scripts/check_loop_registry.py
+python3 resources/artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
 ```
 
 ## Stop Conditions
@@ -38,4 +41,5 @@ Stop and audit before editing when:
 - no loop package can be identified;
 - the current request conflicts with package guardrails;
 - the package depends on missing guaranteed references;
+- unrelated dirty checkout changes would be mixed into the slice;
 - the change would alter public expectations without a model-change proposal.

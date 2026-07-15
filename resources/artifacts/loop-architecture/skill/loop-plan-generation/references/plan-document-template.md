@@ -18,8 +18,9 @@ Use this template when writing a repeatable loop plan. A loop plan should let an
 12. Slice Rules
 13. Stop Conditions
 14. Validation Commands
-15. Governance And Fitness Rules
-16. Completion Criteria
+15. Source Control And Delivery
+16. Governance And Fitness Rules
+17. Completion Criteria
 
 ## Section Guidance
 
@@ -86,6 +87,13 @@ Validation Commands:
 - Include full test or e2e commands when the blast radius crosses module boundaries.
 - Include fitness checks when structural governance is part of the plan.
 
+Source Control And Delivery:
+- Name the expected remote base branch when it is not `origin/main`.
+- Prefer a dedicated worktree for parallel or long-running slice work.
+- State whether commits should be separated by phase, slice, or validation boundary.
+- Require push and pull request creation when a slice is ready for review.
+- Require pull request evidence: plan refs, changed artifacts, validation, compatibility status, and residual risk.
+
 Governance And Fitness Rules:
 - Define import boundaries.
 - Define allowed root-level files and public facades.
@@ -106,6 +114,7 @@ Completion Criteria:
 - Which domain collaboration or application capability is being strengthened?
 - What current files are symptoms, and what underlying collaboration do they represent?
 - What validation proves the loop can continue safely?
+- Which source-control base, branch, commit, push, and pull request evidence prove the slice is reviewable?
 
 ## Phase Item Pattern
 
@@ -134,6 +143,18 @@ npm run fitness
 ```
 ````
 
+## Optional Source Control And Delivery Section
+
+```markdown
+## Source Control And Delivery
+
+- Base branch: `origin/main` unless this plan names another remote base.
+- Isolation: use a dedicated worktree for parallel or long-running slices.
+- Commit policy: commit by completed slice or validation boundary.
+- Delivery: push the branch and open a pull request after validation.
+- Pull request evidence: plan refs, changed artifacts, validation commands, compatibility status, and remaining risk.
+```
+
 ## Plan Quality Checklist
 
 - Does the plan start from module role and external use cases?
@@ -143,4 +164,5 @@ npm run fitness
 - Does each phase have validation?
 - Are stop conditions explicit?
 - Are governance rules included when structural consistency is requested?
+- Is source-control and delivery evidence clear enough for another worker to continue or review?
 - Could another Codex continue from this document without prior conversation?

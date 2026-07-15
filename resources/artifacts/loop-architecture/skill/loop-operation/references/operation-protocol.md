@@ -60,7 +60,19 @@ Examples of public boundaries:
 
 If a public boundary must change, stop and write or update a model-change proposal.
 
-## 5. Select One Slice
+## 5. Confirm Source Control Before Code
+
+When the loop action may edit files, follow
+[source-control-protocol.md](source-control-protocol.md):
+
+- classify the source-control mode;
+- inspect branch, worktree, dirty-checkout, and remote-base status;
+- prefer a dedicated worktree based on the remote base for parallel or
+  long-running slices;
+- stop before editing when unrelated local changes would be mixed into the
+  slice.
+
+## 6. Select One Slice
 
 Choose a slice that changes only one kind of thing:
 
@@ -75,7 +87,7 @@ Choose a slice that changes only one kind of thing:
 
 Do not combine broad file movement, model redesign, behavior change, and validation rewrite in the same slice.
 
-## 6. Classify The Logic
+## 7. Classify The Logic
 
 Classify each candidate before moving it:
 
@@ -87,7 +99,7 @@ Classify each candidate before moving it:
 
 If the loop has its own vocabulary, use that vocabulary instead of generic labels.
 
-## 7. Execute Behavior-Preservingly
+## 8. Execute Behavior-Preservingly
 
 When code changes are requested:
 
@@ -104,7 +116,7 @@ When documentation changes are requested:
 2. Remove or mark stale guidance only when the new source of truth is clear.
 3. Keep examples as examples, not as mandatory implementation details for every future loop.
 
-## 8. Stop Conditions
+## 9. Stop Conditions
 
 Stop implementation and report the required model change if:
 
@@ -124,7 +136,7 @@ When stopped, write a concise proposal:
 - expected compatibility impact;
 - first safe implementation slice after approval.
 
-## 9. Validate
+## 10. Validate
 
 Use the loop's own commands first. If absent, propose a validation ladder:
 
@@ -148,7 +160,7 @@ rg "<public-contract-name>" <affected-path>
 
 If validation cannot run, record why and do not present the slice as fully complete.
 
-## 10. Update The Loop
+## 11. Update The Loop
 
 After a slice:
 
@@ -162,12 +174,19 @@ After a slice:
 
 Avoid adding another plan file unless the new document has a distinct role that no existing managed document covers.
 
-## 11. Report Back
+## 12. Deliver Or Handoff
+
+When the slice is ready for review, follow the source-control protocol to create
+meaningful commits, push the branch, and open a pull request. If delivery cannot
+complete, record the blocker and leave the branch ready for handoff.
+
+## 13. Report Back
 
 Summarize:
 
 - request classification;
 - active loop state;
+- source-control mode, branch, and delivery status;
 - slice selected or executed;
 - files changed;
 - public contract status;

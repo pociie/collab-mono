@@ -16,6 +16,7 @@ resources/artifacts/loop-architecture/
     loop-governance.md
     loop-execution-guardrails.md
     loop-composition-guide.md
+    source-control-governance.md
   package/
     loop-package-standard.md
     loop-context-contract.md
@@ -40,6 +41,7 @@ resources/artifacts/loop-architecture/
     check_loop_links.py
     check_loop_registry.py
     check_loop_skills.py
+    check_git_operation.py
     loop_fitness.py
   skill/
     loop-operation/
@@ -55,6 +57,8 @@ For ordinary loop operation:
 1. [Loop Governance](./core/loop-governance.md)
 2. [Loop Execution Guardrails](./core/loop-execution-guardrails.md)
 3. [Loop Composition Guide](./core/loop-composition-guide.md)
+4. [Source Control Governance](./core/source-control-governance.md) when the
+   loop will edit files, create commits, push a branch, or open a pull request.
 
 For creating or reviewing a context-specific loop package:
 
@@ -101,3 +105,11 @@ They should start as report-only and become hard gates only through lifecycle ha
 
 Scripts should not decide architecture direction.
 They make repeated structural checks visible so the worker can choose the next safe slice.
+
+## Source Control And Delivery
+
+Loop work that changes files should use the source-control governance before
+editing and during delivery. Start from the latest remote base when possible,
+prefer a dedicated worktree for parallel branches, keep unrelated dirty changes
+out of the slice, validate before delivery, and finish reviewable work with
+meaningful commits, a push, and a pull request.
