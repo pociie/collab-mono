@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { isToolSettingsBridgeMessage } from '@collab/app-tool-runtime';
+import type { ToolSettingsSnapshot } from '@collab/app-tool-runtime';
 import type { DisplaySystemPort } from '@collab/app-display-system/inbound';
 import { useDisplaySystem } from '@collab/app-display-system/react';
 import { presetTooling } from '../panels/tools/presetTooling';
@@ -22,6 +23,7 @@ type PresetToolRuntimeContextValue = {
   openTool: (input: { toolId: string; surfaceId?: string }) => void;
   disableTool: (input: { toolId: string; surfaceId?: string }) => void;
   removeTool: (input: { toolId: string; surfaceId?: string }) => void;
+  saveToolSettings: (snapshot: ToolSettingsSnapshot) => void;
 };
 
 const PresetToolRuntimeContext = createContext<PresetToolRuntimeContextValue | null>(null);
@@ -83,6 +85,11 @@ export function PresetToolRuntimeProvider({ children }: { children: ReactNode })
     removeTool(input) {
       presetTooling.removeTool(input);
       refreshTooling();
+    },
+    saveToolSettings(snapshot) {
+      presetTooling.saveToolSettings(snapshot);
+      refreshTooling();
+      presetTooling.synchronizeDisplayPreferences({ displayRuntime: runtime });
     },
   }), [refreshTooling, runtime, version]);
 
