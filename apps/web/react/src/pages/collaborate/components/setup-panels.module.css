@@ -1,0 +1,357 @@
+.panel {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-1);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--fg-subtle);
+  font-size: var(--text-overline);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.header h3 {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: var(--text-body);
+}
+
+.header p {
+  margin: 4px 0 0;
+  color: var(--fg-muted);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topGap {
+  margin-top: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.roomCard,
+.docCard,
+.missionCard,
+.participantCard,
+.checkRow,
+.fieldCard {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.roomCard {
+  width: 100%;
+  padding: 12px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.roomCard:hover,
+.roomCardActive {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.roomTop,
+.row,
+.metaRow,
+.checkRow,
+.participantCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.roomTop,
+.metaRow,
+.checkRow {
+  justify-content: space-between;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtle {
+  color: var(--fg-subtle);
+  font-size: var(--text-overline);
+}
+
+.muted {
+  color: var(--fg-muted);
+  font-size: var(--text-caption);
+  line-height: 1.55;
+}
+
+.badge,
+.statusBadge,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: var(--text-overline);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.statusBadge[data-status='ready'] {
+  border-color: color-mix(in srgb, var(--success) 34%, transparent);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+}
+
+.statusBadge[data-status='preparing'] {
+  border-color: color-mix(in srgb, var(--primary) 36%, transparent);
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.statusBadge[data-status='blocked'] {
+  border-color: color-mix(in srgb, var(--danger) 34%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.progressTrack {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-inset);
+}
+
+.progressBar {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.progressBar[data-progress='25'] {
+  width: 25%;
+}
+
+.progressBar[data-progress='50'] {
+  width: 50%;
+}
+
+.progressBar[data-progress='75'] {
+  width: 75%;
+}
+
+.progressBar[data-progress='100'] {
+  width: 100%;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.metric strong {
+  display: block;
+  color: var(--fg-strong);
+  font-size: var(--text-title-sm);
+}
+
+.metric span {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-subtle);
+  font-size: var(--text-overline);
+}
+
+.docCard,
+.missionCard,
+.fieldCard {
+  padding: 11px;
+}
+
+.cardTitle {
+  margin: 4px 0;
+  color: var(--fg-strong);
+  font-size: var(--text-body);
+  line-height: 1.3;
+}
+
+.kanbanGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kanbanLane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.kanbanLane > strong {
+  color: var(--fg-strong);
+  font-size: var(--text-caption);
+}
+
+.docIcon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+}
+
+.docMain {
+  min-width: 0;
+  flex: 1;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.48fr);
+  gap: 12px;
+}
+
+.readonlyField {
+  width: 100%;
+  min-height: 36px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--text-caption);
+}
+
+textarea.readonlyField {
+  min-height: 88px;
+  resize: none;
+  line-height: 1.5;
+}
+
+.disabledAction {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+  font: inherit;
+  font-size: var(--text-caption);
+  cursor: not-allowed;
+}
+
+.participantCard {
+  justify-content: flex-start;
+  padding: 10px;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+  font-size: var(--text-overline);
+  font-weight: 800;
+}
+
+.checkRow {
+  min-height: 42px;
+  padding: 10px 12px;
+}
+
+.checkIcon {
+  color: var(--success);
+}
+
+.empty {
+  height: 100%;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 22px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+@media (max-width: 980px) {
+  .grid,
+  .split,
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+}

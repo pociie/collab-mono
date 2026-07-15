@@ -1,11 +1,19 @@
 import { useState } from 'react';
 import type { PageProps } from '@/pages/types';
-import { LayoutPlaceholder, PageHeader } from '@/features/display/ui/index';
+import { PageHeader } from '@/features/display/ui/index';
 import { HistoryTraceExplorerSection } from '@/pages/history/sections';
+import { useHistoryTraceViewModel } from '@/pages/history/history-trace-view-model';
+import {
+  HistoryDocumentReaderPanel,
+  HistoryHierarchyPanel,
+  HistorySearchResultsPanel,
+} from '@/pages/history/components/history-trace-panels';
 import pageStyles from '@/pages/page-layout.module.css';
 
 export default function HistoryPage(_: PageProps) {
   const [query, setQuery] = useState('');
+  const [selectedTraceId, setSelectedTraceId] = useState<string | undefined>(undefined);
+  const history = useHistoryTraceViewModel(query, selectedTraceId);
 
   return (
     <div className={pageStyles.page}>
@@ -16,48 +24,42 @@ export default function HistoryPage(_: PageProps) {
       />
 
       <div className={pageStyles.toolbar}>
-        <input
-          className="input"
-          value={query}
-          onChange={event => setQuery(event.target.value)}
-          placeholder="DOCS / Mission / Workflow 검색"
-          aria-label="작업 이력 검색"
-        />
+        <div className={pageStyles.statusItems}>
+          <input
+            className="input"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder="DOCS / Mission / Workflow 검색"
+            aria-label="작업 이력 검색"
+          />
+          <span className={pageStyles.toolbarMeta}>
+            docs {history.totalDocuments}개 · mission {history.totalMissions}개 · goal{' '}
+            {history.totalGoals}개 · output {history.totalOutputs}개
+          </span>
+        </div>
       </div>
 
       <div className={pageStyles.content}>
         <HistoryTraceExplorerSection
           slots={{
             'history-search': (
-                <LayoutPlaceholder
-                  slotId="history-search"
-                  title="Search Results"
-                  description={query ? `"${query}" 검색 결과` : '문서와 미션 탐색 목록'}
-                  variant="list"
-                  rows={8}
-                  icon="search"
-                />
+              <HistorySearchResultsPanel
+                results={history.searchResults}
+                selectedTraceId={history.selectedTraceId}
+                unloaded={history.unloaded}
+                query={query}
+                onSelectTrace={setSelectedTraceId}
+              />
             ),
             'history-hierarchy': (
-                <LayoutPlaceholder
-                  slotId="history-hierarchy"
-                  title="Trace Hierarchy"
-                  description="DOCS → Mission → Goal → Workflow"
-                  variant="timeline"
-                  rows={8}
-                  icon="branch"
-                />
+              <HistoryHierarchyPanel
+                documents={history.documents}
+                manualMissions={history.manualMissions}
+                selectedTraceId={history.selectedTraceId}
+                onSelectTrace={setSelectedTraceId}
+              />
             ),
-            'history-document': (
-                <LayoutPlaceholder
-                  slotId="history-document"
-                  title="Document Reader"
-                  description="선택한 문서와 인라인 Trace Evidence"
-                  variant="document"
-                  rows={12}
-                  icon="file"
-                />
-            ),
+            'history-document': <HistoryDocumentReaderPanel reader={history.reader} />,
           }}
         />
       </div>
