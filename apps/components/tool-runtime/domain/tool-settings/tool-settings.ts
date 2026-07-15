@@ -72,6 +72,15 @@ export type ToolSettingsDesignValue = {
   updatedAt: string;
 };
 
+export type ToolServiceConfig = {
+  serviceId: string;
+  enabled: boolean;
+  baseUrl?: string | null;
+  rscEndpoint?: string | null;
+  diagnostics?: boolean | null;
+  updatedAt?: string;
+};
+
 export type ToolSettingsSnapshot = {
   schemaVersion: typeof TOOL_SETTINGS_SCHEMA_VERSION;
   toolId: string;
@@ -79,6 +88,7 @@ export type ToolSettingsSnapshot = {
   appId?: string;
   updatedAt: string;
   launch: ToolSettingsLaunch;
+  services?: Record<string, ToolServiceConfig>;
   designEditor?: ToolSettingsDesignEditor;
   designValues?: Record<string, ToolSettingsDesignValue>;
 };
@@ -110,6 +120,7 @@ export function createToolSettingsSnapshot(input: {
   surfaceId?: string;
   appId?: string;
   launch?: ToolSettingsLaunch;
+  services?: Record<string, ToolServiceConfig>;
   designEditor?: ToolSettingsDesignEditor;
   designValues?: Record<string, ToolSettingsDesignValue>;
   now?: Date;
@@ -121,6 +132,7 @@ export function createToolSettingsSnapshot(input: {
     appId: input.appId,
     updatedAt: (input.now ?? new Date()).toISOString(),
     launch: input.launch ?? {},
+    services: input.services,
     designEditor: input.designEditor,
     designValues: input.designValues,
   };
@@ -146,6 +158,7 @@ export function decodeToolSettingsSnapshot(value: string | null | undefined): To
       appId: parsed.appId,
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
       launch: parsed.launch ?? {},
+      services: normalizeServiceConfigRecord(parsed.services),
       designEditor: parsed.designEditor,
       designValues: parsed.designValues,
     };
@@ -161,7 +174,12 @@ export function isToolSettingsSnapshot(value: unknown): value is ToolSettingsSna
     && typeof candidate.toolId === 'string'
     && typeof candidate.updatedAt === 'string'
     && Boolean(candidate.launch)
-    && typeof candidate.launch === 'object';
+    && typeof candidate.launch === 'object'
+    && (
+      candidate.services === undefined
+      || candidate.services === null
+      || typeof candidate.services === 'object'
+    );
 }
 
 export function isToolSettingsBridgeMessage(value: unknown): value is ToolSettingsBridgeMessage {
@@ -179,4 +197,24 @@ export function isToolSettingsBridgeMessage(value: unknown): value is ToolSettin
     return snapshot === null || isToolSettingsSnapshot(snapshot);
   }
   return false;
+}
+
+function normalizeServiceConfigRecord(
+  value: unknown,
+): Record<string, ToolServiceConfig> | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const services: Record<string, ToolServiceConfig> = {};
+  for (const [serviceId, config] of Object.entries(value as Record<string, unknown>)) {
+    if (!config || typeof config !== 'object') continue;
+    const candidate = config as Partial<ToolServiceConfig>;
+    services[serviceId] = {
+      serviceId: typeof candidate.serviceId === 'string' ? candidate.serviceId : serviceId,
+      enabled: candidate.enabled !== false,
+      baseUrl: candidate.baseUrl == null ? candidate.baseUrl : String(candidate.baseUrl),
+      rscEndpoint: candidate.rscEndpoint == null ? candidate.rscEndpoint : String(candidate.rscEndpoint),
+      diagnostics: candidate.diagnostics == null ? candidate.diagnostics : Boolean(candidate.diagnostics),
+      updatedAt: typeof candidate.updatedAt === 'string' ? candidate.updatedAt : undefined,
+    };
+  }
+  return Object.keys(services).length > 0 ? services : undefined;
 }

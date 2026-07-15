@@ -149,6 +149,21 @@ export const GENERATED_TOOL_MANIFEST_BUNDLE: ToolManifestBundle =
       ],
       "launchBaseUrlEnvKey": "VITE_AGENT_RUNTIME_OBSERVER_URL",
       "launchBaseUrlFallback": "http://127.0.0.1:5176",
+      "serviceDependencies": [
+        {
+          "id": "chat-gateway-rsc",
+          "label": "Chat Gateway RSC",
+          "service": "apps/components/chat-gateway",
+          "required": false,
+          "capabilities": [
+            "rsc"
+          ],
+          "urlEnvKey": "VITE_CHAT_GATEWAY_RSC_URL",
+          "urlFallback": "http://127.0.0.1:13001",
+          "rscPath": "/chat.rsc",
+          "devProcess": "chat-rsc"
+        }
+      ],
       "settings": {
         "schemaVersion": "collab-tool-settings-form/v1",
         "sections": [
@@ -194,6 +209,21 @@ export const GENERATED_TOOL_MANIFEST_BUNDLE: ToolManifestBundle =
       "service": "tools/agent-runtime-observer",
       "urlEnvKey": "VITE_AGENT_RUNTIME_OBSERVER_URL",
       "urlFallback": "http://127.0.0.1:5176",
+      "providedServices": [
+        {
+          "id": "chat-gateway-rsc",
+          "label": "Chat Gateway RSC",
+          "service": "apps/components/chat-gateway",
+          "required": false,
+          "capabilities": [
+            "rsc"
+          ],
+          "urlEnvKey": "VITE_CHAT_GATEWAY_RSC_URL",
+          "urlFallback": "http://127.0.0.1:13001",
+          "rscPath": "/chat.rsc",
+          "devProcess": "chat-rsc"
+        }
+      ],
       "settings": {
         "schemaVersion": "collab-tool-settings-form/v1",
         "sections": [

@@ -7,7 +7,12 @@ import type { ToolSurfaceHealthPort } from '../application/ports/outbound/tool-s
 import type { ToolRegistryPort } from '../application/ports/outbound/tool-registry-port.js';
 import type { ToolSessionRegistryPort, ToolRuntimeTarget } from '../application/ports/outbound/tool-session-registry-port.js';
 import { createWindowDisplayTarget } from '@collab/app-display-system/composition';
-import { toPresetToolEntry } from '../adapters/inbound/react-preset/preset-tool-view-model.js';
+import {
+  serviceSummary,
+  serviceTone,
+  toPresetToolEntry,
+  toPresetToolServiceDependencyEntry,
+} from '../adapters/inbound/react-preset/preset-tool-view-model.js';
 import { createDefaultToolSettingsSnapshot } from '../application/use-cases/create-tool-settings-snapshot/create-tool-settings-snapshot.js';
 import { describeToolSurfaceAdapters } from '../application/use-cases/describe-tool-surface-adapters/describe-tool-surface-adapters.js';
 import { createBrowserToolBindingStore } from '../adapters/outbound/browser-binding-store/browser-tool-binding-store.js';
@@ -20,6 +25,7 @@ import { GENERATED_TOOL_MANIFEST_BUNDLE } from '../generated/tool-registry.gener
 import { checkToolSurfaceHealth } from '../application/use-cases/check-tool-surface-health/check-tool-surface-health.js';
 import { listToolCatalog } from '../application/use-cases/list-tool-catalog/list-tool-catalog.js';
 import { resolveToolLaunch } from '../application/use-cases/resolve-tool-launch/resolve-tool-launch.js';
+import { resolveToolServiceReadiness } from '../application/use-cases/resolve-tool-service-readiness/resolve-tool-service-readiness.js';
 import { createToolRuntimeSession } from '../domain/tool-session/index.js';
 import { decodeToolSettingsSnapshot, encodeToolSettingsSnapshot } from '../domain/tool-settings/index.js';
 import {
@@ -69,6 +75,12 @@ export function createBrowserToolRuntime(options: BrowserDesignToolingOptions): 
         const launch = activeBinding
           ? resolveToolLaunch(tool, surface, env, settings)
           : undefined;
+        const serviceDependencies = resolveToolServiceReadiness(
+          tool,
+          surface,
+          env,
+          settings,
+        ).map(toPresetToolServiceDependencyEntry);
         const installStatus = !activeBinding
           ? 'not-installed'
           : !activeBinding.enabled
@@ -116,6 +128,9 @@ export function createBrowserToolRuntime(options: BrowserDesignToolingOptions): 
               adapterLabels: describeToolSurfaceAdapters(tool, linkedSurface),
             }];
           }),
+          serviceDependencies,
+          serviceSummary: serviceSummary(serviceDependencies),
+          serviceTone: serviceTone(serviceDependencies),
           actions,
         };
       });

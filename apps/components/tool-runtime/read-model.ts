@@ -1,14 +1,15 @@
 import type { ToolInterfaceReadiness, ToolInterfaceReadinessStatus } from './domain/launch/index.js';
 import type { ToolSurfaceDescriptor } from './domain/preview-surface/index.js';
-import type { ToolSettingsFormManifest } from './domain/tool-settings/index.js';
+import type { ToolServiceConfig, ToolSettingsFormManifest } from './domain/tool-settings/index.js';
 import type { ToolInstallationStatus } from './domain/tool-installation/index.js';
-import type { ToolDescriptor } from './domain/tool/index.js';
+import type { ToolDescriptor, ToolServiceCapability } from './domain/tool/index.js';
 
 export type ToolCatalogEntry = {
   tool: ToolDescriptor;
   compatibleSurfaces: ToolSurfaceDescriptor[];
   selectedSurfaceId?: string;
   readiness: ToolInterfaceReadiness[];
+  serviceReadiness: ToolServiceReadiness[];
   launch?: ToolLaunchReadModel;
 };
 
@@ -26,6 +27,30 @@ export type ToolSurfaceHealthReadModel = {
   status: 'ready' | 'not-running' | 'blocked' | 'needs-configuration';
   message: string;
   checkedUrl?: string;
+};
+
+export type ToolServiceReadinessStatus =
+  | 'ready'
+  | 'disabled'
+  | 'needs-configuration'
+  | 'not-running'
+  | 'unsupported'
+  | 'blocked';
+
+export type ToolServiceReadiness = {
+  id: string;
+  label: string;
+  service: string;
+  required: boolean;
+  capabilities: ToolServiceCapability[];
+  status: ToolServiceReadinessStatus;
+  message: string;
+  enabled: boolean;
+  baseUrl?: string;
+  rscEndpoint?: string;
+  healthPath?: string;
+  devProcess?: string;
+  config?: ToolServiceConfig;
 };
 
 export type PresetToolInterfaceEntry = {
@@ -61,6 +86,20 @@ export type PresetLinkedApplicationEntry = {
   enabled: boolean;
 };
 
+export type PresetToolServiceDependencyEntry = {
+  id: string;
+  label: string;
+  service: string;
+  required: boolean;
+  capabilities: ToolServiceCapability[];
+  status: ToolServiceReadinessStatus;
+  message: string;
+  enabled: boolean;
+  baseUrl?: string;
+  rscEndpoint?: string;
+  devProcess?: string;
+};
+
 export type PresetToolCardEntry = {
   id: string;
   label: string;
@@ -72,6 +111,9 @@ export type PresetToolCardEntry = {
   keywords: string[];
   installStatus: ToolInstallationStatus;
   linkedApplications: PresetLinkedApplicationEntry[];
+  serviceDependencies: PresetToolServiceDependencyEntry[];
+  serviceSummary: string;
+  serviceTone: 'ready' | 'warning' | 'blocked' | 'neutral';
   actions: PresetToolAction[];
 };
 
@@ -89,6 +131,7 @@ export type PresetToolEntry = {
   readinessLabel: string;
   readinessTone: 'ready' | 'warning' | 'blocked' | 'neutral';
   requiredInterfaces: PresetToolInterfaceEntry[];
+  serviceDependencies: PresetToolServiceDependencyEntry[];
   compatibleSurfaces: PresetToolSurfaceEntry[];
   primaryAction?: PresetToolAction;
 };

@@ -5,6 +5,7 @@ import {
   type ToolSettingsSnapshot,
 } from '../../../domain/tool-settings/index.js';
 import type { ToolDescriptor } from '../../../domain/tool/index.js';
+import { createDefaultServiceConfigs } from '../resolve-tool-service-readiness/resolve-tool-service-readiness.js';
 
 export function createDefaultToolSettingsSnapshot(
   tool: ToolDescriptor,
@@ -14,6 +15,7 @@ export function createDefaultToolSettingsSnapshot(
     toolId: tool.id,
     surfaceId: surface?.id,
     appId: surface?.appId,
+    services: createDefaultServiceConfigs(tool, surface),
   });
 
   for (const field of [

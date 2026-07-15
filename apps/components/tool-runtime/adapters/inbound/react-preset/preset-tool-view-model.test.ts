@@ -26,6 +26,7 @@ describe('React preset tool view model', () => {
         providedInterfaces: [],
       }],
       readiness: [],
+      serviceReadiness: [],
     };
 
     expect(toPresetToolEntry(entry).compatibleSurfaces[0]?.selected).toBe(false);

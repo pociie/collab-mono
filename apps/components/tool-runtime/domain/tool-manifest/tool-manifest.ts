@@ -1,7 +1,7 @@
 import type { ToolBindingManifest } from '../tool-binding/index.js';
 import type { ToolInterfaceCapability } from '../tool-interface/index.js';
 import type { ToolSettingsFormManifest, ToolSettingsSnapshot } from '../tool-settings/index.js';
-import type { ToolKind } from '../tool/index.js';
+import type { ToolDependencyDescriptor, ToolKind, ToolServiceDependencyDescriptor } from '../tool/index.js';
 
 export type ToolManifestSchemaVersion = 'collab-tools/v1';
 
@@ -28,6 +28,8 @@ export type DesignToolManifest = {
   launchBaseUrlEnvKey?: string;
   launchBaseUrlFallback?: string;
   settings?: ToolSettingsFormManifest;
+  dependencies?: ToolDependencyDescriptor[];
+  serviceDependencies?: ToolServiceDependencyDescriptor[];
   requiredInterfaces: ToolInterfaceManifestEntry[];
   optionalInterfaces?: ToolInterfaceManifestEntry[];
 };
@@ -42,6 +44,7 @@ export type DesignSurfaceManifest = {
   urlFallback?: string;
   settings?: ToolSettingsFormManifest;
   previewProtocol?: 'collab-design-preview/v1' | string;
+  providedServices?: ToolServiceDependencyDescriptor[];
   providedInterfaces: ToolInterfaceManifestEntry[];
 };
 
