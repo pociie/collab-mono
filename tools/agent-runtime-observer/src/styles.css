@@ -4345,6 +4345,7 @@ summary:focus,
 .harness-run-summary,
 .harness-metric-board,
 .harness-insight-list,
+.harness-rsc-panel,
 .harness-event-feed {
   min-width: 0;
   min-height: 0;
@@ -4449,6 +4450,7 @@ summary:focus,
 .harness-run-summary,
 .harness-metric-board,
 .harness-insight-list,
+.harness-rsc-panel,
 .harness-event-feed {
   display: grid;
   align-content: start;
@@ -4519,6 +4521,44 @@ summary:focus,
   color: currentColor;
   font-style: normal;
   font-weight: var(--weight-label);
+}
+
+.harness-rsc-grid {
+  display: grid;
+  gap: 7px;
+}
+
+.harness-rsc-slot {
+  display: grid;
+  gap: 4px;
+}
+
+.harness-rsc-slot > span {
+  color: var(--muted);
+  font-size: 8.8px;
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+}
+
+.harness-rsc-fallback {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.harness-rsc-fallback span {
+  color: var(--muted);
+  font-size: 8.8px;
+  font-weight: var(--weight-label);
+  text-transform: uppercase;
+}
+
+.harness-rsc-fallback strong {
+  color: var(--fg-strong);
+  font-size: 11px;
 }
 
 .harness-event-feed ol {

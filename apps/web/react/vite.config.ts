@@ -34,6 +34,7 @@ export default defineConfig({
       '/workspace/documents':        { target: 'http://localhost:3002',  changeOrigin: true },
       '/workspace/revision':         { target: 'http://localhost:3002',  changeOrigin: true },
       '/workspace.rsc': { target: 'http://localhost:13002', changeOrigin: true },
+      '/chat.rsc':      { target: 'http://localhost:13001', changeOrigin: true },
       '/report.rsc':    { target: 'http://localhost:13004', changeOrigin: true },
       '/team.rsc':      { target: 'http://localhost:13003', changeOrigin: true },
       '/socket.io':     { target: 'http://localhost:3001',  changeOrigin: true, ws: true },

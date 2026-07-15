@@ -49,6 +49,22 @@ export interface ApprovalRequest {
   detail?: unknown;
 }
 
+export interface ChatRenderableComponentDescriptor {
+  id: string;
+  kind: string;
+  endpoint: string;
+  title: string;
+  summary: string;
+  revision: string;
+  settingsScope?: {
+    source?: string;
+    scopeId?: string;
+    providerId?: string;
+    model?: string;
+    reasoningEffort?: string;
+  };
+}
+
 export interface StaticModuleQuality {
   id: string;
   name: string;
@@ -84,6 +100,7 @@ export interface ObserverData {
   manifests: RuntimeManifestSnapshot[];
   coordinations: CoordinationRequest[];
   approvals: ApprovalRequest[];
+  renderableComponents: ChatRenderableComponentDescriptor[];
   staticModules: StaticModuleQuality[];
   qualityProfiles: Record<string, unknown>[];
   importErrors: string[];
@@ -248,6 +265,7 @@ export function emptyObserverData(): ObserverData {
     manifests: [],
     coordinations: [],
     approvals: [],
+    renderableComponents: [],
     staticModules: [],
     qualityProfiles: [],
     importErrors: [],
@@ -281,6 +299,19 @@ export function mergeSocketEvent(data: ObserverData, event: unknown): ObserverDa
   }
   if (kind === 'runtime_manifest_snapshot' && isRecord(event.manifest)) {
     return { ...next, manifests: upsertById(data.manifests, event.manifest as unknown as RuntimeManifestSnapshot) };
+  }
+  if (kind === 'chat_component_ready' || kind === 'chat_component_updated') {
+    return isRecord(event.component)
+      ? { ...next, renderableComponents: upsertById(data.renderableComponents, event.component as unknown as ChatRenderableComponentDescriptor) }
+      : next;
+  }
+  if (kind === 'chat_component_removed') {
+    if (!isRecord(event.component)) return next;
+    const componentId = stringValue(event.component.id);
+    return {
+      ...next,
+      renderableComponents: data.renderableComponents.filter(component => component.id !== componentId),
+    };
   }
   if (kind === 'coordination_requested' || kind === 'coordination_updated' || kind === 'coordination_resolved') {
     return isRecord(event.coordination)
@@ -347,6 +378,10 @@ function mergeImportedObject(base: ObserverData, value: unknown, sourceLabel: st
       approvals: [
         ...next.approvals,
         ...collectApprovals(root).filter(approval => !next.approvals.some(item => item.id === approval.id)),
+      ],
+      renderableComponents: [
+        ...next.renderableComponents,
+        ...collectRenderableComponents(root).filter(component => !next.renderableComponents.some(item => item.id === component.id)),
       ],
       staticModules: [
         ...next.staticModules,
@@ -428,6 +463,18 @@ function collectApprovals(root: Record<string, unknown>): ApprovalRequest[] {
     ...(arrayValue(root.activeApprovals) ?? []),
   ].filter(isRecord);
   return items.map(item => item as unknown as ApprovalRequest).filter(item => typeof item.id === 'string');
+}
+
+function collectRenderableComponents(root: Record<string, unknown>): ChatRenderableComponentDescriptor[] {
+  const direct = recordValue(root.component);
+  const items = [
+    ...(direct ? [direct] : []),
+    ...(arrayValue(root.renderableComponents) ?? []),
+    ...(arrayValue(root.chatRenderableComponents) ?? []),
+  ].filter(isRecord);
+  return items
+    .map(item => item as unknown as ChatRenderableComponentDescriptor)
+    .filter(item => typeof item.id === 'string' && typeof item.endpoint === 'string');
 }
 
 function collectStaticModules(root: Record<string, unknown>): StaticModuleQuality[] {

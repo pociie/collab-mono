@@ -22,6 +22,7 @@ import type {
   ChatPromptClientPort,
 } from '../../client/chat-client-port.js';
 import type {
+  ChatRenderableComponentDescriptor,
   PromptRunRuntimeInspectionResult,
   PromptRunSessionSearchResults,
 } from '../../../../domain/prompt-run/index.js';
@@ -122,6 +123,12 @@ export interface WorkflowModificationProposalPublisher {
   ): void;
 }
 
+export interface ChatComponentDescriptorPublisher {
+  componentReady(client: ChatPromptClientPort, component: ChatRenderableComponentDescriptor): void;
+  componentUpdated(client: ChatPromptClientPort, component: ChatRenderableComponentDescriptor): void;
+  componentRemoved(client: ChatPromptClientPort, component: ChatRenderableComponentDescriptor): void;
+}
+
 export interface ReplyCompletionPublisher {
   replyCompleted(client: ChatPromptClientPort, input: {
     content: string;
@@ -167,6 +174,8 @@ export interface SessionSearchPublisher extends SessionSearchResultsPublisher {}
 
 export interface WorkflowModificationPublisher extends WorkflowModificationProposalPublisher {}
 
+export interface ChatRenderableComponentPublisher extends ChatComponentDescriptorPublisher {}
+
 export interface WorkspaceApprovalConclusionPublisher
   extends TraceEventPublisher, ReplyErrorPublisher, ReplyStreamPublisher {}
 
@@ -193,4 +202,5 @@ export interface ChatPromptClientPublisher
     CoordinationUpdatePublisher,
     CoordinationResolutionPublisher,
     RunStatusSnapshotPublisher,
+    ChatComponentDescriptorPublisher,
     ReplyCompletionPublisher {}

@@ -205,6 +205,15 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
     nextSocket.on('run_status_snapshot', payload => {
       if (payload?.snapshot) emitEvent({ kind: 'run_status_snapshot', snapshot: payload.snapshot });
     });
+    nextSocket.on('chat_component_ready', payload => {
+      if (payload?.component) emitEvent({ kind: 'chat_component_ready', component: payload.component });
+    });
+    nextSocket.on('chat_component_updated', payload => {
+      if (payload?.component) emitEvent({ kind: 'chat_component_updated', component: payload.component });
+    });
+    nextSocket.on('chat_component_removed', payload => {
+      if (payload?.component) emitEvent({ kind: 'chat_component_removed', component: payload.component });
+    });
     nextSocket.on('runtime_manifest_snapshot', payload => {
       if (payload?.manifest) emitEvent({ kind: 'runtime_manifest_snapshot', manifest: payload.manifest });
     });
