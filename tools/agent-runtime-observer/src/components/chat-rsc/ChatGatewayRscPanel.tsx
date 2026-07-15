@@ -56,9 +56,10 @@ function settingsScopeLabel(component: ChatRenderableComponentDescriptor): strin
 }
 
 function ChatGatewayRscSlot({ component }: { component: ChatRenderableComponentDescriptor }) {
+  const endpoint = resolveChatGatewayRscEndpoint(component.endpoint);
   const payload = useMemo(
-    () => fetchRscPayload(component.endpoint),
-    [component.endpoint, component.revision],
+    () => fetchRscPayload(endpoint),
+    [endpoint, component.revision],
   );
   return use(payload);
 }
@@ -79,4 +80,32 @@ async function fetchRscPayload(endpoint: string): Promise<ReactNode> {
       return response;
     }),
   ) as Promise<ReactNode>);
+}
+
+function resolveChatGatewayRscEndpoint(endpoint: string): string {
+  try {
+    return new URL(endpoint).toString();
+  } catch {
+    const baseUrl = observerChatGatewayRscBaseUrl();
+    return new URL(endpoint || '/chat.rsc', baseUrl).toString();
+  }
+}
+
+function observerChatGatewayRscBaseUrl(): string {
+  const env = import.meta.env as ImportMetaEnv & {
+    readonly VITE_CHAT_GATEWAY_RSC_URL?: string;
+  };
+  const configured = env.VITE_CHAT_GATEWAY_RSC_URL?.trim();
+  if (!configured) return 'http://127.0.0.1:13001';
+  try {
+    const url = new URL(configured);
+    if (url.pathname.endsWith('.rsc')) {
+      url.pathname = url.pathname.slice(0, url.pathname.lastIndexOf('/') + 1);
+      url.search = '';
+      url.hash = '';
+    }
+    return url.toString();
+  } catch {
+    return 'http://127.0.0.1:13001';
+  }
 }
