@@ -10,6 +10,7 @@ Generate planning documents that can guide repeated implementation loops, not on
 ## Core Rules
 
 - Start from current evidence: inspect referenced plans, source structure, public facades, tests, and governance rules before writing.
+- When a plan needs agent architecture, parallel execution, root-cause discovery, or token/speed improvement, resolve workflow architecture from evidence before writing phase execution details.
 - Separate module role, external use cases, collaboration boundaries, execution phases, stop conditions, validation, and completion criteria.
 - Preserve current public contracts unless the plan explicitly says to stop and propose a model change.
 - Name plans after the loop they govern, for example `agent-runtime-application-structure-refactor-plan.md`.
@@ -26,15 +27,17 @@ Generate planning documents that can guide repeated implementation loops, not on
 4. Group work into reusable loops: responsibility boundary, domain collaboration, behavior preservation, application structure, execution roadmap, governance, validation, or next-step continuation.
 5. Include contract placement and ownership rules when the plan governs domain values, ports, public facades, or cross-module collaboration.
 6. Write the current pressure and target state.
-7. Define phased slices, stop conditions, validation commands, and completion criteria.
-8. Create or update the plan under `resources/plan/<area>/`.
-9. Run validation when applicable; for documentation-only work, state that code tests were not run.
+7. Add an `Agent Workflow Architecture` section when the plan needs agent roles, parallel work, or explicit improvement dimensions.
+8. Define phased slices, stop conditions, validation commands, and completion criteria.
+9. Create or update the plan under `resources/plan/<area>/`.
+10. Run validation when applicable; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
 - Use `scripts/loop_plan_skeleton.py --title "<title>" [--area <area>]` when a repeatable loop plan needs a consistent starting structure.
 - Use [references/plan-hooks.md](references/plan-hooks.md) before writing or updating a plan to avoid duplicate loop documents and missing stop conditions.
 - Use [references/plan-document-template.md](references/plan-document-template.md) for contract placement, ownership, validation, and governance sections.
+- Use [references/pre-route-workflow-plan-section.md](references/pre-route-workflow-plan-section.md) when a plan must select agent architecture patterns, define parallel fan-in, or state token/speed/root-cause improvements.
 - Generated skeletons are drafts; fill them from current source evidence and referenced plan documents.
 
 ## Plan Types
@@ -63,3 +66,4 @@ Generate planning documents that can guide repeated implementation loops, not on
 ## Reference
 
 For a reusable plan document outline and section checklist, read [references/plan-document-template.md](references/plan-document-template.md).
+For agent workflow architecture and parallel execution sections, read [references/pre-route-workflow-plan-section.md](references/pre-route-workflow-plan-section.md).

@@ -15,10 +15,13 @@ Use this order unless the latest user request narrows the work:
 1. [Loop Start](./loop-start.md)
 2. [Context Selection](./context-selection.md)
 3. [Package Review](./package-review.md)
-4. [Slice Execution](./slice-execution.md)
-5. [Validation](./validation.md)
-6. [Lifecycle Transition](./lifecycle-transition.md)
-7. [Skill Improvement](./skill-improvement.md)
+4. [Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md) when the
+   loop needs agent architecture, parallel review, root-cause discovery, or
+   token/speed/quality improvement evidence.
+5. [Slice Execution](./slice-execution.md)
+6. [Validation](./validation.md)
+7. [Lifecycle Transition](./lifecycle-transition.md)
+8. [Skill Improvement](./skill-improvement.md)
 
 ## Core Rules
 
@@ -27,6 +30,9 @@ Use this order unless the latest user request narrows the work:
 - Treat source code, tests, active plans, and user requests as runtime evidence unless the loop package guarantees them.
 - Apply source-control governance before file edits and during delivery when the loop will create commits, push, or open a pull request.
 - Use scripts for repeatable checks, not for architecture judgement.
+- Resolve agent workflow architecture from source evidence before assigning
+  agents or parallel workers.
+- Define fan-in and aggregation before parallel work starts.
 - Start automated checks as report-only.
 - Promote checks to hard gates only through lifecycle hardening.
 
@@ -39,5 +45,9 @@ When a hook is applied, record:
 - source evidence consulted;
 - hook used;
 - scripts run;
+- workflow pattern and fan-in policy when pre-route workflow resolution was
+  applied;
+- improvement dimensions targeted, such as root-cause discovery, token use,
+  speed, quality, governance safety, or reusability;
 - warnings or blockers found;
 - next slice or stop condition.

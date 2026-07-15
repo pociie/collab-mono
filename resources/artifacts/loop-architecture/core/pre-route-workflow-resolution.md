@@ -1,0 +1,167 @@
+# Pre-Route Workflow Resolution
+
+## Purpose
+
+Pre-route workflow resolution turns a plan, prompt request, route evidence, or
+loop package profile into report-only agent workflow evidence before execution
+or route contracts are finalized.
+
+It exists to catch problems that simple linear loop plans often miss:
+
+- unclear phase ownership;
+- hidden dependency between supposedly independent work;
+- missing fan-in criteria after parallel review;
+- validation that checks completion but not root cause;
+- token-heavy exploration caused by rereading the same context;
+- slow execution caused by serializing independent review work;
+- false confidence from assigning agents without distinct output contracts.
+
+Pre-route workflow resolution is evidence. It is not a runtime driver, route
+contract mutation, socket payload, persisted lifecycle entity, or hard gate until
+lifecycle hardening explicitly promotes it.
+
+## Position In Loop Architecture
+
+Use pre-route workflow resolution after source evidence is identified and before
+a loop plan, route expectation, or execution slice commits to a workflow shape.
+
+```text
+request or plan evidence
+  -> loop/workflow boundary
+  -> phase candidate extraction
+  -> evidence signal detection
+  -> pattern selection
+  -> role, communication, hook, skill, and tool binding
+  -> report-only workflow candidate
+  -> plan, route, or execution decision
+```
+
+The same source evidence may produce different projections for a plan document,
+conversation route expectation, prompt-run diagnostic, or runtime capability
+snapshot. Common loop architecture owns the mechanics. Context packages own
+domain-specific mappings.
+
+## Evidence-First Rule
+
+Do not start from a fixed phase list.
+
+1. Read the plan, prompt request, package profile, source files, tests, and
+   existing artifacts that define the current work.
+2. Identify the loop or workflow boundary.
+3. Extract phases from that evidence.
+4. Detect the evidence signal for each phase.
+5. Select the primary and nested architecture pattern.
+6. Bind roles, communication, hooks, skills, tools, validation, interruptions,
+   observations, and configuration refs.
+7. Keep the result report-only unless lifecycle hardening accepts enforcement.
+
+Phase names from previous reports are examples. They are not canonical phases.
+
+## Pattern Signal Matrix
+
+Use evidence signals instead of fixed phase names.
+
+| Phase evidence signal | Primary pattern candidate | Nested pattern candidate | Construction rule |
+|---|---|---|---|
+| Ordered evidence handoff | `pipeline` | `generator_validator` | Build an ordered workflow where each output becomes the next input, then validate completion evidence. |
+| Independent review across criteria | `fan_out_fan_in` | `expert_pool` | Fan out the same evidence to bounded reviewers, then synthesize accepted, rejected, and unresolved findings. |
+| Capability-specific branching | `expert_pool` | `pipeline` | Select the specialist capability, policy, or route first, then execute the selected path in order. |
+| Produce, validate, revise | `generator_validator` | `pipeline` | Produce a bounded output, validate it against explicit criteria, then revise or stop. |
+| Dynamic worker assignment | `supervisor` | `fan_out_fan_in` | Let a coordinator assign bounded work, collect worker evidence, then synthesize the result. |
+| Multi-level ownership | `hierarchical_delegation` | `supervisor` | Delegate to area leads when one coordinator cannot preserve ownership and evidence boundaries alone. |
+
+## Workflow Binding Rules
+
+Pattern selection is incomplete until the workflow candidate states what must be
+bound to the selected pattern.
+
+| Selected pattern | Workflow tendency | Required binding evidence |
+|---|---|---|
+| `pipeline` | Ordered handoff between roles or checkpoints | input evidence, output contract, validation ref, stop condition |
+| `fan_out_fan_in` | Independent review and synthesis | reviewer roles, shared evidence refs, aggregation rule, synthesis contract |
+| `expert_pool` | Capability or policy route selection | capability refs, specialist role requirements, selected route reason |
+| `generator_validator` | Bounded output and validation cycle | generator role, validator role, validation criteria, revision or stop policy |
+| `supervisor` | Coordinator delegates bounded worker tasks | worker cap, task contracts, aggregation rule, interruption policy |
+| `hierarchical_delegation` | Area leads own nested synthesis | lead roles, subarea boundaries, escalation rule, final synthesis contract |
+
+## Improvement Model
+
+Pre-route workflow resolution should make the improvement over a simple loop plan
+visible. A plan or report should state which dimensions matter for the current
+work and how the selected architecture improves them.
+
+| Dimension | What to measure | How workflow architecture helps |
+|---|---|---|
+| Root-cause discovery | unresolved finding count, repeated failure category, missing owner notes | phase ownership, reviewer specialization, and fan-in synthesis expose why the work failed instead of only where it failed |
+| Token use | evidence files read, repeated context reads, output size, delegated packet size | context selection and role-specific packets reduce rereads and prevent every worker from loading all evidence |
+| Speed | serial steps, parallelizable reviews, blocked wait time, validation duration | fan-out/fan-in and expert pools run independent reviews in parallel while preserving a bounded synthesis gate |
+| Quality | validation coverage, contract coverage, rejected findings, residual risk | generator-validator loops and explicit output contracts prevent vague completion claims |
+| Governance safety | hard gate count, report-only findings, tool grants, policy widenings | report-only first and explicit tool grants prevent premature enforcement or accidental permission widening |
+| Reusability | phase candidate reuse, skill binding reuse, hook reuse | evidence-oriented candidates can be reused across plan, prompt, and runtime projections without binding implementation classes |
+
+## Report-Only First
+
+The first implementation of a workflow candidate should be one of:
+
+- report-only resource evidence;
+- read-only projection;
+- diagnostic prompt-run projection;
+- route expectation evidence;
+- runtime capability evidence.
+
+It should not become:
+
+- persisted loop lifecycle state;
+- hard validation gate;
+- socket payload change;
+- runtime driver override;
+- concrete agent implementation binding.
+
+Promote a report-only finding only through lifecycle hardening, and only after
+the finding has repeated value, a stable contract, and a rollback path.
+
+## Anti-Patterns
+
+| Finding | Response |
+|---|---|
+| `agent_inflation` | Merge roles or require distinct output contracts before adding agents. |
+| `fake_specialization` | Define capability boundaries or remove the specialist role. |
+| `unbounded_orchestration` | Add budget, worker cap, maximum revision count, or interruption policy. |
+| `pattern_mismatch` | Change the primary pattern or split the extracted phase. |
+| `missing_aggregation_policy` | Add synthesis, quorum, voting, or veto rules. |
+| `missing_interruption_policy` | Add structured interruption and resume material. |
+| `missing_observation_policy` | Add observation category or keep the phase non-reusable. |
+| `boundary_owner_unclear` | Write owner and non-owner notes before implementation. |
+| `public_contract_risk` | Stop and write a model-change proposal. |
+| `hard_gate_too_early` | Keep the check report-only until lifecycle hardening. |
+| `hidden_memory_dependency` | Add evidence refs or resume material. |
+| `technology_leak` | Move SDK, socket, storage, filesystem, or provider details to adapter/composition evidence. |
+
+## Stop Conditions
+
+Stop before implementation when the workflow requires:
+
+- changing a public route or runtime contract before read-model compatibility is
+  proven;
+- adding persisted loop or phase runtime entities;
+- changing socket event names or payloads;
+- making report-only findings block execution;
+- allowing personal settings to widen policy;
+- putting route meaning, runtime package construction, or websocket publication
+  in the wrong owner;
+- binding a concrete agent implementation into a phase definition;
+- continuing after pattern mismatch, owner ambiguity, or missing aggregation
+  policy is detected.
+
+## Relationship To Plans
+
+Plan documents should use this document to add an `Agent Workflow
+Architecture` section. The plan should explain:
+
+- which phases were extracted from the source evidence;
+- which pattern was selected for each phase;
+- which root-cause risks the pattern is meant to expose;
+- which token, speed, quality, and governance dimensions matter;
+- which work can run in parallel;
+- what evidence must be synthesized at fan-in;
+- which findings remain report-only.
