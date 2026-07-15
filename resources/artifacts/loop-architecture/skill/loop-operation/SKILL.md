@@ -24,15 +24,17 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 2. Inventory the relevant markdown documents and classify them with [references/managed-documents.md](references/managed-documents.md).
 3. Follow [references/operation-protocol.md](references/operation-protocol.md) to load the minimal source set and determine the active loop state.
 4. If the loop has module-specific rules, extract the public boundary, non-responsibilities, stop conditions, and validation commands from the loop documents.
-5. Use the contract placement checks in [references/operation-hooks.md](references/operation-hooks.md) when the slice moves types, ports, facades, or cross-module collaboration shapes.
-6. Choose or update one slice that moves the loop toward its stated goal.
-7. For code work, implement only the smallest safe slice and keep compatibility wrappers when behavior preservation requires them.
-8. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
-9. Run validation when code changed; for documentation-only work, state that code tests were not run.
+5. For file edits or delivery work, follow [references/source-control-protocol.md](references/source-control-protocol.md) before editing and after validation.
+6. Use the contract placement checks in [references/operation-hooks.md](references/operation-hooks.md) when the slice moves types, ports, facades, or cross-module collaboration shapes.
+7. Choose or update one slice that moves the loop toward its stated goal.
+8. For code work, implement only the smallest safe slice and keep compatibility wrappers when behavior preservation requires them.
+9. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
+10. Run validation when code changed; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
 - Use `scripts/loop_inventory.py <plan-dir>` before status audits, continuation, or next-slice planning to classify markdown loop documents and detect duplicate role documents.
+- Use `scripts/check_git_operation.py --base origin/main` before edits or delivery to report branch, worktree, dirty-checkout, and remote-base status.
 - Use [references/operation-hooks.md](references/operation-hooks.md) as checkpoint hooks before context loading, edits, validation, and post-slice reporting.
 - Treat script output as planning evidence, not as automatic permission to edit; if it conflicts with user instructions or source files, inspect the source files.
 

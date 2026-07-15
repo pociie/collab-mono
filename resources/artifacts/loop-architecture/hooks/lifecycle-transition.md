@@ -21,6 +21,9 @@ Use this hook when a loop package changes lifecycle state.
 3. Confirm package references and registry entries are updated.
 4. Confirm report-only checks remain report-only unless hardening is approved.
 5. Confirm retired or merged packages are marked or removed consistently.
+6. When the transition delivers a completed slice, confirm source-control
+   delivery evidence: commits, push status, pull request status, validation, and
+   any handoff blocker.
 
 ## Hardening Rule
 

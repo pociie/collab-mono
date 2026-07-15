@@ -43,6 +43,12 @@ Check local skills:
 python3 resources/artifacts/loop-architecture/scripts/check_loop_skills.py <package-path>
 ```
 
+Check Git operation readiness:
+
+```sh
+python3 resources/artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
+```
+
 Run combined fitness:
 
 ```sh
@@ -52,6 +58,7 @@ python3 resources/artifacts/loop-architecture/scripts/loop_fitness.py <package-p
 ## Script Boundaries
 
 - Scripts may report missing files, stale links, shape issues, and suspicious context leakage.
+- Scripts may report branch, worktree, dirty-checkout, remote-base, push, and pull request readiness signals.
 - Scripts must not choose architecture direction.
 - Scripts must not hard-code one context package as the default rule.
 - Context-specific hard gates belong in the context package, not in common scripts.

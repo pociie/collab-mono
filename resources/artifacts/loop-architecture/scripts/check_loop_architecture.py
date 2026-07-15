@@ -15,6 +15,7 @@ REQUIRED_PATHS = (
     "core/loop-governance.md",
     "core/loop-execution-guardrails.md",
     "core/loop-composition-guide.md",
+    "core/source-control-governance.md",
     "package/loop-package-standard.md",
     "package/loop-context-contract.md",
     "package/loop-fitness-checks.md",
