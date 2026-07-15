@@ -185,7 +185,24 @@ async function githubJson(url, token) {
   } catch {
     body = { raw: text };
   }
-  return { ok: response.ok, status: response.status, body };
+  return {
+    ok: response.ok,
+    status: response.status,
+    body,
+    acceptedPermissions: response.headers.get('x-accepted-github-permissions') || '',
+    oauthScopes: response.headers.get('x-oauth-scopes') || '',
+  };
+}
+
+function githubFailureEvidence(result, fallback = []) {
+  return [
+    result.body?.message ? `GitHub message: ${result.body.message}` : '',
+    result.acceptedPermissions
+      ? `accepted permissions: ${result.acceptedPermissions}`
+      : '',
+    result.oauthScopes ? `oauth scopes: ${result.oauthScopes}` : '',
+    ...fallback,
+  ].filter(Boolean);
 }
 
 function statusMatchesWoodpecker(item, woodpeckerHost) {
@@ -455,6 +472,7 @@ if (repoFullName && ref) {
     checksResult.ok
       ? `Check-runs query succeeded with ${checkRuns.length} check-run item(s).`
       : `Check-runs query failed with HTTP ${checksResult.status}. This can be expected for tokens without checks visibility.`,
+    checksResult.ok ? [] : githubFailureEvidence(checksResult),
   );
 
   add(
@@ -489,7 +507,10 @@ if (repoFullName && ref) {
       'warn',
       'github:branch-protection',
       `Branch protection could not be read for ${branch}; HTTP ${protectionResult.status}.`,
-      ['Use a token with repository administration read permission to verify required status checks.'],
+      githubFailureEvidence(protectionResult, [
+        'Use a token with repository administration read permission to verify required status checks.',
+        'Private repositories may also require a GitHub plan that supports branch protection.',
+      ]),
     );
   } else {
     const requiredStatusChecks = protectionResult.body?.required_status_checks;

@@ -172,6 +172,10 @@ GITHUB_TOKEN=<github-token> npm run ci:github:verify-woodpecker-status
 The token must be able to read repository commit statuses. To verify branch
 protection required checks, it also needs permission to read repository
 administration settings.
+For private repositories, GitHub can still reject the branch-protection API with
+`Upgrade to GitHub Pro or make this repository public to enable this feature.`
+In that case the token is being used, but the repository/account plan does not
+allow branch-protection verification or enforcement for the private repository.
 `GITHUB_TOKEN` may be provided as a shell variable or in the ignored
 `config/ci/woodpecker/woodpecker.env` file. If it is omitted, the verifier also
 tries an authenticated GitHub CLI session and then the local git credential

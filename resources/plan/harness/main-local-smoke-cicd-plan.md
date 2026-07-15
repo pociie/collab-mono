@@ -190,6 +190,11 @@ Observed state from the current local audit:
 - the TypeScript 6 local build path no longer relies on deprecated `baseUrl` or
   invalid `ignoreDeprecations` suppression entries;
 - GitHub Actions still has automatic `push` and `pull_request` triggers;
+- GitHub status verification can read Woodpecker commit statuses through
+  `GITHUB_TOKEN`, but private repositories may still return
+  `Upgrade to GitHub Pro or make this repository public to enable this feature.`
+  for branch-protection reads until the repository/account plan supports
+  protected branches;
 - `npm run smoke:mcp-chat` can exit with code `0` even when the emitted result
   contains `ok: false`, so `run-smoke-command.mjs` asserts structured smoke
   output explicitly.
@@ -224,6 +229,9 @@ Current expected post-implementation blockers are operator/provider blockers:
 - GitHub API access must be available for status and branch-protection
   verification through `GITHUB_TOKEN`, `GH_TOKEN`, an authenticated GitHub CLI
   session, or the local git credential helper;
+- private repositories must be public or use a GitHub plan that supports branch
+  protection before Woodpecker required checks can be enforced through GitHub
+  branch protection;
 - the GitHub OAuth callback must match `<WOODPECKER_HOST>/authorize`;
 - the repository must be activated in Woodpecker and at least one pipeline must
   publish statuses before branch protection is switched.
