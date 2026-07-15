@@ -163,7 +163,6 @@ function ProjectSetupScreen({
   session: Extract<AuthSessionDto, { authenticated: true }>;
 }) {
   const navigation = useNavigationQuery();
-  const settings = usePersonalSettingsQuery(session.user.userId);
   const updateSettings = useUpdatePersonalSettings(session.user.userId);
   const logout = useLogoutMutation();
 
@@ -201,7 +200,7 @@ function ProjectSetupScreen({
     });
   }
 
-  if (navigation.isLoading || settings.isLoading) {
+  if (navigation.isLoading) {
     return <GateMessage title="프로젝트 설정을 확인하는 중..." />;
   }
 
@@ -277,9 +276,6 @@ function ProjectSetupScreen({
             ))}
           </select>
         </label>
-        {settings.isError && !isNotFound(settings.error) && (
-          <div style={{ color: 'var(--danger)', fontSize: 13 }}>{settings.error.message}</div>
-        )}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between' }}>
           <button
             type="button"
