@@ -1,0 +1,273 @@
+.panel {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-1);
+}
+
+.header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--fg-subtle);
+  font-size: var(--text-overline);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.header h3 {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: var(--text-body);
+}
+
+.header p {
+  margin: 4px 0 0;
+  color: var(--fg-muted);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.missionButton,
+.goalCard,
+.threadCard,
+.metaCard,
+.reportSection {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.missionButton {
+  width: 100%;
+  padding: 11px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.missionButton:hover,
+.missionButtonActive {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted,
+.subtle {
+  color: var(--fg-muted);
+  font-size: var(--text-caption);
+  line-height: 1.55;
+}
+
+.subtle {
+  color: var(--fg-subtle);
+  font-size: var(--text-overline);
+}
+
+.row,
+.between {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.between {
+  justify-content: space-between;
+}
+
+.pill,
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: var(--text-overline);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.statusPill[data-status='fulfilled'] {
+  border-color: color-mix(in srgb, var(--success) 34%, transparent);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.statusPill[data-status='decision_pending'] {
+  border-color: color-mix(in srgb, var(--danger) 34%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.statusPill[data-status='executing'] {
+  border-color: color-mix(in srgb, var(--primary) 36%, transparent);
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.progressTrack {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-inset);
+}
+
+.progressBar {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.progressBar[data-progress='25'] {
+  width: 25%;
+}
+
+.progressBar[data-progress='50'] {
+  width: 50%;
+}
+
+.progressBar[data-progress='75'] {
+  width: 75%;
+}
+
+.progressBar[data-progress='100'] {
+  width: 100%;
+}
+
+.reportCanvas {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.reportTitle {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: var(--text-title-lg);
+  line-height: 1.25;
+}
+
+.reportLead {
+  margin: 8px 0 0;
+  color: var(--fg-muted);
+  font-size: var(--text-caption);
+  line-height: 1.65;
+}
+
+.reportMetaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.metaCard {
+  padding: 10px;
+}
+
+.metaCard strong {
+  display: block;
+  color: var(--fg-strong);
+  font-size: var(--text-title-sm);
+}
+
+.metaCard span {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-subtle);
+  font-size: var(--text-overline);
+}
+
+.reportSection {
+  padding: 14px;
+}
+
+.reportSection h4 {
+  margin: 0 0 10px;
+  color: var(--fg-strong);
+  font-size: var(--text-caption);
+}
+
+.goalCard,
+.threadCard {
+  padding: 11px;
+}
+
+.threadCard[data-status='blocked'] {
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+}
+
+.disabledAction {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+  font: inherit;
+  font-size: var(--text-caption);
+  cursor: not-allowed;
+}
+
+.empty {
+  height: 100%;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 22px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+@media (max-width: 980px) {
+  .reportMetaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .reportCanvas {
+    padding: 16px;
+  }
+}
