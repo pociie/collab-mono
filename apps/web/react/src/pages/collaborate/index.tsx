@@ -13,6 +13,17 @@ import {
   DiscussionWorkspaceSection,
 } from '@/pages/collaborate/sections';
 import type { LiveView, SetupView } from '@/pages/collaborate/layout-config';
+import { useCollaborationSetupViewModel } from '@/pages/collaborate/collaboration-view-model';
+import {
+  ActiveDocsPickerPanel,
+  CreateRoomFormPanel,
+  MeetingMaterialsPanel,
+  RoomDetailPanel,
+  RoomListPanel,
+  StartChecklistPanel,
+  SubmittedDocumentsPanel,
+  TeamReadinessPanel,
+} from '@/pages/collaborate/components/setup-panels';
 import pageStyles from '@/pages/page-layout.module.css';
 
 const SETUP_TABS = [
@@ -28,108 +39,7 @@ const ROOM_TABS = [
 ] as const;
 
 const LIVE_STEPS = ['문서 정렬', '작업 분배', '진행 검토'] as const;
-type RoomTab = typeof ROOM_TABS[number]['id'];
-
-const SETUP_SLOTS: Record<SetupView, Slots> = {
-  rooms: {
-    'room-list': (
-      <LayoutPlaceholder
-        slotId="room-list"
-        title="Room List"
-        description="생성된 회의실과 참여 상태"
-        variant="list"
-        rows={8}
-        icon="users"
-      />
-    ),
-    'room-detail': (
-      <LayoutPlaceholder
-        slotId="room-detail"
-        title="Room Detail"
-        description="주제, 아젠다, 참여 팀, 시작 조건"
-        variant="document"
-        rows={8}
-        icon="file"
-      />
-    ),
-  },
-  create: {
-    'room-form': (
-      <LayoutPlaceholder
-        slotId="room-form"
-        title="Create Room"
-        description="회의 제목, 주제, 시간, 참석 팀 설정"
-        variant="form"
-        rows={8}
-        icon="settings"
-      />
-    ),
-    'active-docs': (
-      <LayoutPlaceholder
-        slotId="active-docs"
-        title="Active DOCS"
-        description="회의 컨텍스트에 연결할 문서 선택"
-        variant="list"
-        rows={8}
-        icon="folder"
-      />
-    ),
-  },
-  prep: {
-    'active-docs': (
-      <LayoutPlaceholder
-        slotId="active-docs"
-        title="Active DOCS Picker"
-        description="팀별 제출 문서와 참조 문서 선택"
-        variant="list"
-        rows={8}
-        icon="folder"
-      />
-    ),
-    'submitted-docs': (
-      <LayoutPlaceholder
-        slotId="submitted-docs"
-        title="Submitted Documents"
-        description="업로드 상태와 검토 상태 테이블"
-        variant="document"
-        rows={8}
-        icon="file"
-      />
-    ),
-  },
-  host: {
-    'team-readiness': (
-      <LayoutPlaceholder
-        slotId="team-readiness"
-        title="Team Readiness"
-        description="팀별 참여와 문서 준비 현황"
-        variant="list"
-        rows={8}
-        icon="users"
-      />
-    ),
-    'meeting-materials': (
-      <LayoutPlaceholder
-        slotId="meeting-materials"
-        title="Meeting Materials"
-        description="업로드된 안건 문서와 검토 요청"
-        variant="document"
-        rows={8}
-        icon="file"
-      />
-    ),
-    'start-checklist': (
-      <LayoutPlaceholder
-        slotId="start-checklist"
-        title="Start Checklist"
-        description="회의 시작을 위한 필수 조건"
-        variant="timeline"
-        rows={8}
-        icon="check"
-      />
-    ),
-  },
-};
+type RoomTab = (typeof ROOM_TABS)[number]['id'];
 
 const DISCUSSION_SLOTS = {
   'meeting-chat': (
@@ -241,18 +151,57 @@ export default function CollaboratePage(_: PageProps) {
   const [step, setStep] = useState(0);
   const [bridgeOpen, setBridgeOpen] = useState(false);
   const [elapsed, setElapsed] = useState(5077);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | undefined>();
+  const setupModel = useCollaborationSetupViewModel(selectedRoomId);
+  const resolvedRoomId = setupModel.selectedRoom?.id;
+  const setupSlots: Record<SetupView, Slots> = {
+    rooms: {
+      'room-list': (
+        <RoomListPanel
+          rooms={setupModel.rooms}
+          selectedRoomId={resolvedRoomId}
+          unloaded={setupModel.unloaded}
+          onSelectRoom={setSelectedRoomId}
+        />
+      ),
+      'room-detail': <RoomDetailPanel room={setupModel.selectedRoom} />,
+    },
+    create: {
+      'room-form': <CreateRoomFormPanel room={setupModel.selectedRoom} />,
+      'active-docs': (
+        <ActiveDocsPickerPanel
+          documents={setupModel.selectedRoom?.documents ?? setupModel.documents}
+        />
+      ),
+    },
+    prep: {
+      'active-docs': (
+        <ActiveDocsPickerPanel
+          documents={setupModel.selectedRoom?.documents ?? setupModel.documents}
+        />
+      ),
+      'submitted-docs': (
+        <SubmittedDocumentsPanel
+          documents={setupModel.selectedRoom?.documents ?? setupModel.documents}
+        />
+      ),
+    },
+    host: {
+      'team-readiness': <TeamReadinessPanel participants={setupModel.participants} />,
+      'meeting-materials': <MeetingMaterialsPanel room={setupModel.selectedRoom} />,
+      'start-checklist': <StartChecklistPanel room={setupModel.selectedRoom} />,
+    },
+  };
 
   useEffect(() => {
     if (phase !== 'live') return;
-    const timer = window.setInterval(() => setElapsed(value => value + 1), 1000);
-    return () => window.clearInterval(timer);
+    const timer = setInterval(() => setElapsed(value => value + 1), 1000);
+    return () => clearInterval(timer);
   }, [phase]);
 
-  const time = [
-    Math.floor(elapsed / 3600),
-    Math.floor((elapsed % 3600) / 60),
-    elapsed % 60,
-  ].map(value => String(value).padStart(2, '0')).join(':');
+  const time = [Math.floor(elapsed / 3600), Math.floor((elapsed % 3600) / 60), elapsed % 60]
+    .map(value => String(value).padStart(2, '0'))
+    .join(':');
 
   if (phase === 'setup') {
     const SetupSection = COLLAB_SETUP_SECTIONS[setupView];
@@ -264,7 +213,10 @@ export default function CollaboratePage(_: PageProps) {
           title="회의실 준비"
           description="회의실 목록, 문서 준비, 팀별 참여 상태, 시작 조건을 구성합니다."
           actions={
-            <LayoutAction primary onClick={() => setPhase('live')}>
+            <LayoutAction
+              primary
+              onClick={setupModel.selectedRoom ? () => setPhase('live') : undefined}
+            >
               선택 회의 입장
             </LayoutAction>
           }
@@ -273,22 +225,14 @@ export default function CollaboratePage(_: PageProps) {
         <LayoutTabs items={SETUP_TABS} value={setupView} onChange={setSetupView} />
 
         <div className={pageStyles.content}>
-          <SetupSection
-            key={setupView}
-            slots={SETUP_SLOTS[setupView]}
-          />
+          <SetupSection key={setupView} slots={setupSlots[setupView]} />
         </div>
       </div>
     );
   }
 
-  const liveLayoutKey: LiveView = roomTab === 'docs'
-    ? 'docs'
-    : step === 0
-      ? 'discussion'
-      : step === 1
-        ? 'allocation'
-        : 'review';
+  const liveLayoutKey: LiveView =
+    roomTab === 'docs' ? 'docs' : step === 0 ? 'discussion' : step === 1 ? 'allocation' : 'review';
   const LiveSection = COLLAB_LIVE_SECTIONS[liveLayoutKey];
 
   return (
@@ -336,10 +280,7 @@ export default function CollaboratePage(_: PageProps) {
       )}
 
       <div className={pageStyles.content}>
-        <LiveSection
-          key={liveLayoutKey}
-          slots={LIVE_SLOTS[liveLayoutKey]}
-        />
+        <LiveSection key={liveLayoutKey} slots={LIVE_SLOTS[liveLayoutKey]} />
       </div>
 
       {bridgeOpen && (
