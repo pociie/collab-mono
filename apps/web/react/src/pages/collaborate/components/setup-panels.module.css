@@ -168,9 +168,26 @@
 }
 
 .progressBar {
+  width: 0;
   height: 100%;
   border-radius: inherit;
   background: var(--primary);
+}
+
+.progressBar[data-progress='25'] {
+  width: 25%;
+}
+
+.progressBar[data-progress='50'] {
+  width: 50%;
+}
+
+.progressBar[data-progress='75'] {
+  width: 75%;
+}
+
+.progressBar[data-progress='100'] {
+  width: 100%;
 }
 
 .metrics {
@@ -204,6 +221,35 @@
 .missionCard,
 .fieldCard {
   padding: 11px;
+}
+
+.cardTitle {
+  margin: 4px 0;
+  color: var(--fg-strong);
+  font-size: var(--text-body);
+  line-height: 1.3;
+}
+
+.kanbanGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kanbanLane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.kanbanLane > strong {
+  color: var(--fg-strong);
+  font-size: var(--text-caption);
 }
 
 .docIcon {
