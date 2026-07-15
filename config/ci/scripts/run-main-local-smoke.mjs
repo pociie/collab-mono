@@ -1,0 +1,192 @@
+#!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { loadTarget, parseOptions, targetProcessEnv } from './local-service-common.mjs';
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function stepName(command, args) {
+  return [command, ...args].join(' ');
+}
+
+function run(command, args, options = {}) {
+  const startedAt = nowIso();
+  const result = spawnSync(command, args, {
+    cwd: options.cwd ?? process.cwd(),
+    env: options.env ?? process.env,
+    stdio: 'inherit',
+    shell: false,
+  });
+  const finishedAt = nowIso();
+  const step = {
+    name: options.name ?? stepName(command, args),
+    command: [command, ...args],
+    status: result.status ?? (result.error ? 1 : 0),
+    startedAt,
+    finishedAt,
+  };
+  options.steps?.push(step);
+
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`${command} ${args.join(' ')} failed with status ${result.status ?? 1}`);
+  }
+  return step;
+}
+
+async function writeReport(reportPath, summary) {
+  if (!reportPath) return;
+  const absoluteReportPath = path.resolve(process.cwd(), reportPath);
+  await mkdir(path.dirname(absoluteReportPath), { recursive: true });
+  await writeFile(absoluteReportPath, `${JSON.stringify(summary, null, 2)}\n`);
+}
+
+const options = parseOptions(process.argv.slice(2));
+const targetId = options.target || 'macbook-local';
+const profile = options.profile || 'web-only';
+const reportPath = options.report_path;
+const target = await loadTarget(targetId);
+const runtimeEnv = await targetProcessEnv(target, process.env, profile);
+const serviceIds = target.profiles?.[profile] ?? [];
+const services = target.services.filter(service => serviceIds.includes(service.id));
+const smokeCommands = target.profileSmokeCommands?.[profile] ?? [];
+const startedAt = nowIso();
+const steps = [];
+const cleanupSteps = [];
+const summary = {
+  schemaVersion: 'collab-main-local-smoke-run/v1',
+  ok: false,
+  targetId,
+  profile,
+  startedAt,
+  finishedAt: null,
+  services: services.map(service => ({
+    id: service.id,
+    port: service.port,
+    healthUrl: service.healthUrl,
+    expectedStatus: service.expectedStatus ?? 200,
+    logPath: `${target.logsDir}/${service.id}.log`,
+  })),
+  smokeCommands,
+  logsDir: target.logsDir,
+  pidFile: target.pidFile,
+  steps,
+  cleanupSteps,
+  error: null,
+};
+
+if (services.length === 0 && smokeCommands.length === 0) {
+  console.error(
+    `[run-main-local-smoke] profile has no services or smoke commands: ${targetId}/${profile}`,
+  );
+  process.exit(1);
+}
+
+let exitCode = 0;
+
+try {
+  run(
+    'node',
+    [
+      'config/ci/scripts/check-local-prerequisites.mjs',
+      '--profile',
+      profile === 'dapr-chat' ? 'dapr-chat' : 'local-smoke',
+      '--target',
+      targetId,
+    ],
+    { env: runtimeEnv, name: 'check-local-prerequisites', steps },
+  );
+  run(
+    'node',
+    ['config/deploy/scripts/validate-target.mjs', `config/deploy/targets/${targetId}.json`],
+    { env: runtimeEnv, name: 'validate-target', steps },
+  );
+  run('node', ['config/ci/scripts/run-build.mjs'], {
+    env: runtimeEnv,
+    name: 'build',
+    steps,
+  });
+  run('node', ['config/ci/scripts/stop-local-services.mjs', '--target', targetId, '--if-owned'], {
+    env: runtimeEnv,
+    name: 'stop-previous-owned-services',
+    steps,
+  });
+
+  if (services.length > 0) {
+    run(
+      'node',
+      [
+        'config/ci/scripts/start-local-services.mjs',
+        '--target',
+        targetId,
+        '--profile',
+        profile,
+      ],
+      { env: runtimeEnv, name: 'start-local-services', steps },
+    );
+
+    for (const service of services) {
+      run(
+        'node',
+        [
+          'config/ci/scripts/wait-on-http.mjs',
+          '--name',
+          service.id,
+          '--url',
+          service.healthUrl,
+          '--expect-status',
+          String(service.expectedStatus ?? 200),
+          '--timeout-ms',
+          String(options.timeout_ms ?? 60000),
+        ],
+        { env: runtimeEnv, name: `wait-on-http:${service.id}`, steps },
+      );
+    }
+  }
+
+  for (const smokeCommand of smokeCommands) {
+    run('node', ['config/ci/scripts/run-smoke-command.mjs', '--', ...smokeCommand], {
+      env: runtimeEnv,
+      name: `smoke:${smokeCommand.join(' ')}`,
+      steps,
+    });
+  }
+  summary.ok = true;
+} catch (error) {
+  exitCode = 1;
+  summary.error = error instanceof Error ? error.message : String(error);
+  console.error(`[run-main-local-smoke] ${error instanceof Error ? error.message : String(error)}`);
+} finally {
+  const stopResult = spawnSync(
+    'node',
+    ['config/ci/scripts/stop-local-services.mjs', '--target', targetId],
+    {
+      cwd: process.cwd(),
+      env: runtimeEnv,
+      stdio: 'inherit',
+      shell: false,
+    },
+  );
+  cleanupSteps.push({
+    name: 'cleanup-stop-local-services',
+    command: ['node', 'config/ci/scripts/stop-local-services.mjs', '--target', targetId],
+    status: stopResult.status ?? (stopResult.error ? 1 : 0),
+    finishedAt: nowIso(),
+  });
+  if (stopResult.error || stopResult.status !== 0) {
+    exitCode = 1;
+    summary.ok = false;
+    summary.error = summary.error ?? 'cleanup failed';
+    console.error('[run-main-local-smoke] cleanup failed');
+  }
+  summary.finishedAt = nowIso();
+  await writeReport(reportPath, summary);
+  if (reportPath) {
+    console.log(`[run-main-local-smoke] report=${reportPath}`);
+  }
+}
+
+process.exit(exitCode);

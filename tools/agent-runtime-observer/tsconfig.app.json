@@ -6,8 +6,6 @@
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
-    "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
     "paths": {
       "@collab/app-display-system": ["../../apps/components/display-system/index.ts"],
       "@collab/app-display-system/composition": ["../../apps/components/display-system/composition/index.ts"],

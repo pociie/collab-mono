@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "coverage": "npm run test:coverage",
     "design-editor:export-run": "node scripts/export-design-editor-run.mjs",
     "design-editor:export-run-index": "node scripts/export-design-editor-run-index.mjs",
     "design-editor:export-run-comparison": "node scripts/export-design-editor-run-comparison-report.mjs",

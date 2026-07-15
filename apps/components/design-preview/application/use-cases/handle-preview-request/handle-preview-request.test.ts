@@ -3,7 +3,7 @@ import type { PreviewHostState } from '../../../domain/preview-host/index.js';
 import type { PreviewMeasurementPort } from '../../ports/outbound/preview-measurement-port.js';
 import type { PreviewOperationPort } from '../../ports/outbound/preview-operation-port.js';
 import type { PreviewTargetRegistryPort } from '../../ports/outbound/preview-target-registry-port.js';
-import { createApplyRequest, createHandshakeRequest, createInteractionModeRequest } from '../create-preview-request/create-preview-request.js';
+import { createApplyRequest, createHandshakeRequest, createInteractionModeRequest, createMeasureRequest, createResetRequest } from '../create-preview-request/create-preview-request.js';
 import { handlePreviewRequest } from './handle-preview-request.js';
 
 const targetRegistry: PreviewTargetRegistryPort = {
@@ -76,5 +76,43 @@ describe('handlePreviewRequest', () => {
     expect(response.ok).toBe(true);
     expect(response.payload?.interactionMode).toBe('use-product');
     expect(hostState.interactionMode).toBe('use-product');
+  });
+
+  it('measures and resets preview targets', () => {
+    const measureResponse = handlePreviewRequest(
+      createMeasureRequest('dashboard-panel', '[data-component="dashboard-panel"]'),
+      { targetRegistry, measurement, operation },
+      { appId: 'dashboard', state: state() },
+    );
+    const resetResponse = handlePreviewRequest(
+      createResetRequest(['op-1', 'op-2']),
+      { targetRegistry, measurement, operation },
+      { appId: 'dashboard', state: state() },
+    );
+
+    expect(measureResponse.ok).toBe(true);
+    expect(measureResponse.payload?.measurement?.selector).toBe('[data-component="dashboard-panel"]');
+    expect(resetResponse.ok).toBe(true);
+    expect(resetResponse.payload?.resetCount).toBe(2);
+  });
+
+  it('returns protocol errors from failing ports', () => {
+    const response = handlePreviewRequest(
+      createMeasureRequest('dashboard-panel'),
+      {
+        targetRegistry,
+        measurement: {
+          ...measurement,
+          measureTarget: () => {
+            throw new Error('measurement failed');
+          },
+        },
+        operation,
+      },
+      { appId: 'dashboard', state: state() },
+    );
+
+    expect(response.ok).toBe(false);
+    expect(response.error).toBe('measurement failed');
   });
 });

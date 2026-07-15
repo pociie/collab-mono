@@ -27,6 +27,7 @@ turbo-build-summary.json
 coverage/
 .nyc_output/
 *.lcov
+e2e/.artifacts/
 
 # ── Environment / Secrets ─────────────────────────────────────────────────────
 .env
@@ -83,11 +84,16 @@ $RECYCLE.BIN/
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 .env.docker
+config/ci/woodpecker/woodpecker.env
 
 # ── Logs ──────────────────────────────────────────────────────────────────────
 logs/
 *.log
 artifacts/runlogs/
+.tmp/
 
 # ── Collab local session store (node:sqlite, 로컬 agent 소유) ──────────────────
 .collab.artifact/session/
+
+# Turborepo
+.turbo

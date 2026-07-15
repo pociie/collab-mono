@@ -3,7 +3,7 @@ import { budgetKindForContextKind, computeBudgetReport, planBudgetCompaction } f
 
 const COMPACTION_MARKER = '\n...(컨텍스트 예산 초과로 일부만 포함됨)';
 
-export type ChatRuntimeContextRef =
+export type ChatRuntimeKnownContextRef =
   | {
       readonly kind: 'chat_message';
       readonly id: string;
@@ -65,6 +65,17 @@ export type ChatRuntimeContextRef =
       readonly outputContent?: string;
       readonly recalled?: boolean;
     };
+
+export type ChatRuntimeGenericContextRef = {
+  readonly kind: string;
+  readonly id?: string;
+  readonly label?: string;
+  readonly path?: string;
+  readonly excerpt?: string;
+  readonly content?: string;
+};
+
+export type ChatRuntimeContextRef = ChatRuntimeKnownContextRef | ChatRuntimeGenericContextRef;
 
 export type ChatRuntimeAgentContext = {
   readonly id: string;
@@ -163,7 +174,7 @@ export abstract class ChatRuntimeContextRefModel<TContextRef extends ChatRuntime
   toLoadedContextItem(): RuntimeLoadedContextItem {
     return {
       kind: this.ref.kind,
-      label: 'label' in this.ref ? this.ref.label : this.ref.kind,
+      label: ('label' in this.ref && this.ref.label) ? this.ref.label : this.ref.kind,
     };
   }
 
@@ -344,17 +355,68 @@ class SubAgentRunContextRefModel extends RuntimeRunContextRefModel<Extract<ChatR
   }
 }
 
+class GenericContextRefModel extends ChatRuntimeContextRefModel<ChatRuntimeGenericContextRef> {
+  constructor(ref: ChatRuntimeGenericContextRef) {
+    super(ref);
+  }
+
+  primaryContentLength(): number {
+    return (this.ref.content ?? this.ref.excerpt ?? '').length;
+  }
+
+  compact(keep: number): ChatRuntimeGenericContextRef {
+    if (this.ref.content && this.ref.content.length > keep) {
+      return { ...this.ref, content: truncateWithMarker(this.ref.content, keep) };
+    }
+    if (!this.ref.content && this.ref.excerpt && this.ref.excerpt.length > keep) {
+      return { ...this.ref, excerpt: truncateWithMarker(this.ref.excerpt, keep) };
+    }
+    return this.ref;
+  }
+
+  toLoadedContextItem(): RuntimeLoadedContextItem {
+    return {
+      kind: this.ref.kind,
+      label: this.ref.label ?? this.ref.path ?? this.ref.id ?? this.ref.kind,
+      path: this.ref.path,
+      excerpt: (this.ref.excerpt ?? this.ref.content)?.slice(0, 160),
+    };
+  }
+}
+
 export function chatRuntimeContextRefOf<TContextRef extends ChatRuntimeContextRef>(
   ref: TContextRef,
 ): ChatRuntimeContextRefModel<TContextRef> {
   switch (ref.kind) {
-    case 'workspace_file': return new WorkspaceFileContextRefModel(ref) as unknown as ChatRuntimeContextRefModel<TContextRef>;
-    case 'workspace_directory': return new WorkspaceDirectoryContextRefModel(ref) as unknown as ChatRuntimeContextRefModel<TContextRef>;
-    case 'chat_message': return new ChatMessageContextRefModel(ref) as unknown as ChatRuntimeContextRefModel<TContextRef>;
-    case 'mission_doc': return new MissionDocContextRefModel(ref) as unknown as ChatRuntimeContextRefModel<TContextRef>;
-    case 'git_diff': return new GitDiffContextRefModel(ref) as unknown as ChatRuntimeContextRefModel<TContextRef>;
-    case 'orchestrator_run': return new OrchestratorRunContextRefModel(ref) as unknown as ChatRuntimeContextRefModel<TContextRef>;
-    case 'sub_agent_run': return new SubAgentRunContextRefModel(ref) as unknown as ChatRuntimeContextRefModel<TContextRef>;
+    case 'workspace_file':
+      return new WorkspaceFileContextRefModel(
+        ref as Extract<ChatRuntimeContextRef, { readonly kind: 'workspace_file' }>,
+      ) as unknown as ChatRuntimeContextRefModel<TContextRef>;
+    case 'workspace_directory':
+      return new WorkspaceDirectoryContextRefModel(
+        ref as Extract<ChatRuntimeContextRef, { readonly kind: 'workspace_directory' }>,
+      ) as unknown as ChatRuntimeContextRefModel<TContextRef>;
+    case 'chat_message':
+      return new ChatMessageContextRefModel(
+        ref as Extract<ChatRuntimeContextRef, { readonly kind: 'chat_message' }>,
+      ) as unknown as ChatRuntimeContextRefModel<TContextRef>;
+    case 'mission_doc':
+      return new MissionDocContextRefModel(
+        ref as Extract<ChatRuntimeContextRef, { readonly kind: 'mission_doc' }>,
+      ) as unknown as ChatRuntimeContextRefModel<TContextRef>;
+    case 'git_diff':
+      return new GitDiffContextRefModel(
+        ref as Extract<ChatRuntimeContextRef, { readonly kind: 'git_diff' }>,
+      ) as unknown as ChatRuntimeContextRefModel<TContextRef>;
+    case 'orchestrator_run':
+      return new OrchestratorRunContextRefModel(
+        ref as Extract<ChatRuntimeContextRef, { readonly kind: 'orchestrator_run' }>,
+      ) as unknown as ChatRuntimeContextRefModel<TContextRef>;
+    case 'sub_agent_run':
+      return new SubAgentRunContextRefModel(
+        ref as Extract<ChatRuntimeContextRef, { readonly kind: 'sub_agent_run' }>,
+      ) as unknown as ChatRuntimeContextRefModel<TContextRef>;
+    default: return new GenericContextRefModel(ref) as unknown as ChatRuntimeContextRefModel<TContextRef>;
   }
 }
 

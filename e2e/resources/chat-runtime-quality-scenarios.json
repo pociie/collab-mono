@@ -41,6 +41,26 @@
         "resources/plan/conversation/lightrag-routing-harness-plan.md"
       ],
       "content": "[subagent-coordination-control-plane.md](resources/plan/conversation/subagent-coordination-control-plane.md) 기준으로 프론트엔드 작업 승인 패널 디자인 시안 3가지를 이미지 형태로 제공해야 한다면 어떤 subagent, artifact expectation, design_alternative_gallery, permission gate가 필요한지 점검해줘.",
+      "contextRefs": [
+        {
+          "kind": "plan",
+          "id": "design-gallery-plan-context",
+          "label": "Subagent coordination control plane",
+          "path": "resources/plan/conversation/subagent-coordination-control-plane.md"
+        },
+        {
+          "kind": "design",
+          "id": "design-gallery-design-context",
+          "label": "Design alternative gallery requirement",
+          "content": "프론트엔드 작업 승인 패널 디자인 시안은 이미지 형태의 design_alternative_gallery control surface와 artifact expectation을 통해 비교 가능해야 한다."
+        },
+        {
+          "kind": "front",
+          "id": "design-gallery-front-context",
+          "label": "Frontend approval panel context",
+          "content": "프론트엔드 UI 작업 승인 패널에서 사용자가 세 가지 이상의 디자인 대안을 비교하고 선택할 수 있어야 한다."
+        }
+      ],
       "assertions": [
         "run_trace_event",
         "agent_workflow_signal",

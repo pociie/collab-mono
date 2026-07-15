@@ -36,6 +36,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "coverage": "npm run test:coverage",
     "dev": "tsc -p tsconfig.json --watch",
     "lint": "eslint .",
     "format:check": "prettier --check ."

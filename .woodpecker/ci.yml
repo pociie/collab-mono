@@ -1,0 +1,97 @@
+when:
+  - event: [push, pull_request, manual]
+
+steps:
+  - name: install
+    image: node:22
+    depends_on: []
+    commands:
+      - npm ci
+
+  - name: loop-architecture
+    image: python:3.12
+    depends_on: []
+    commands:
+      - python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py
+      - python3 resources/artifacts/loop-architecture/scripts/check_loop_links.py resources/artifacts/loop-architecture
+      - python3 resources/artifacts/loop-architecture/scripts/check_loop_links.py resources/plan/harness
+      - python3 resources/artifacts/loop-architecture/scripts/check_loop_registry.py
+
+  - name: quality
+    image: node:22
+    depends_on:
+      - install
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/ci/scripts/run-quality.mjs
+
+  - name: fitness
+    image: node:22
+    depends_on:
+      - install
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - npm run fitness
+
+  - name: typecheck
+    image: node:22
+    depends_on:
+      - install
+      - quality
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/ci/scripts/run-typecheck.mjs
+
+  - name: test
+    image: node:22
+    depends_on:
+      - install
+      - typecheck
+      - fitness
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/ci/scripts/run-test.mjs
+
+  - name: coverage
+    image: node:22
+    depends_on:
+      - install
+      - test
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - npm run ci:coverage
+
+  - name: build
+    image: node:22
+    depends_on:
+      - install
+      - test
+      - coverage
+      - loop-architecture
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/ci/scripts/run-build.mjs

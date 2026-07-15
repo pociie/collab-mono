@@ -17,6 +17,8 @@ runCommand('layer dependency', ['node', 'fitness/governance/hexagonal-architectu
 runCommand('composition boundary', ['node', 'fitness/governance/hexagonal-architecture/composition-boundary-fitness.mjs']);
 runCommand('chat gateway port boundary', ['node', 'fitness/governance/hexagonal-architecture/chat-gateway-port-boundary-fitness.mjs']);
 runCommand('web fitness', ['node', 'fitness/governance/web/web-fitness.mjs']);
+runCommand('environment secret boundary', ['node', 'fitness/governance/environment/env-secret-boundary-fitness.mjs']);
+runCommand('Vercel env ownership', ['node', 'fitness/governance/environment/vercel-env-ownership-fitness.mjs']);
 
 assertNoModulePackageFitnessScripts();
 assertNoModuleLocalFitnessFiles();

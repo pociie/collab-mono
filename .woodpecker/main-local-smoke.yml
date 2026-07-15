@@ -1,0 +1,22 @@
+when:
+  - event: push
+    branch: main
+
+labels:
+  backend: local
+
+steps:
+  - name: main-local-smoke
+    image: bash
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node --version
+      - npm --version
+      - node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
+      - npm ci
+      - node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json
+      - node config/ci/scripts/validate-main-local-smoke-report.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json --strict
