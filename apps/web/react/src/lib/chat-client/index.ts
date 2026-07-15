@@ -4,6 +4,7 @@ export type {
   ChatConnectionStatus,
   ChatMessage,
   ChatMessageRole,
+  ChatRenderableComponentDescriptorDto,
 } from './chat-session-contract';
 
 export type { ChatServiceClient } from './chat-service-client';

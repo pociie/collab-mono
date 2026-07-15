@@ -717,6 +717,36 @@ export interface RunStatusSnapshotDto {
   };
 }
 
+export type ChatRenderableComponentKindDto =
+  | 'chat-run-status-card'
+  | 'chat-trace-timeline'
+  | 'chat-approval-card'
+  | 'chat-coordination-card'
+  | 'workflow-modification-proposal-card';
+
+export type ChatComponentSettingsSourceDto =
+  | 'web-preset'
+  | 'observer-local'
+  | 'gateway-default';
+
+export interface ChatComponentSettingsScopeDto {
+  source: ChatComponentSettingsSourceDto;
+  scopeId?: string;
+  providerId?: string;
+  model?: string;
+  reasoningEffort?: string;
+}
+
+export interface ChatRenderableComponentDescriptorDto {
+  id: string;
+  kind: ChatRenderableComponentKindDto;
+  endpoint: string;
+  title: string;
+  summary: string;
+  revision: string;
+  settingsScope: ChatComponentSettingsScopeDto;
+}
+
 export interface ApprovalRequestDto {
   id: string;
   orchestratorRunId: string;
@@ -808,6 +838,9 @@ export type ChatOutboundEvent =
   | { kind: 'sub_agent_run_updated'; run: SubAgentRunDto }
   | { kind: 'run_trace_event'; event: RunTraceEventDto }
   | { kind: 'run_status_snapshot'; snapshot: RunStatusSnapshotDto }
+  | { kind: 'chat_component_ready'; component: ChatRenderableComponentDescriptorDto }
+  | { kind: 'chat_component_updated'; component: ChatRenderableComponentDescriptorDto }
+  | { kind: 'chat_component_removed'; component: ChatRenderableComponentDescriptorDto }
   | { kind: 'runtime_manifest_snapshot'; manifest: RuntimeManifestSnapshotDto }
   | { kind: 'session_search_results'; queryId: string; hits: SessionSearchHitDto[] }
   | { kind: 'approval_requested'; approval: ApprovalRequestDto }

@@ -79,9 +79,21 @@ describe('ChatPromptClientPublisherService', () => {
     publisher.coordinationResolved(c, { ...coordination, status: 'resolved' } as never);
 
     expect(c.emit).toHaveBeenNthCalledWith(1, 'approval_updated', { approval });
-    expect(c.emit).toHaveBeenNthCalledWith(2, 'negotiation_session_updated', { session });
-    expect(c.emit).toHaveBeenNthCalledWith(3, 'coordination_updated', { coordination });
-    expect(c.emit).toHaveBeenNthCalledWith(4, 'coordination_resolved', {
+    expect(c.emit).toHaveBeenCalledWith('chat_component_updated', {
+      component: expect.objectContaining({
+        id: 'chat-approval-card:approval-1',
+        kind: 'chat-approval-card',
+      }),
+    });
+    expect(c.emit).toHaveBeenCalledWith('negotiation_session_updated', { session });
+    expect(c.emit).toHaveBeenCalledWith('coordination_updated', { coordination });
+    expect(c.emit).toHaveBeenCalledWith('chat_component_updated', {
+      component: expect.objectContaining({
+        id: 'chat-coordination-card:coordination-1',
+        kind: 'chat-coordination-card',
+      }),
+    });
+    expect(c.emit).toHaveBeenCalledWith('coordination_resolved', {
       coordination: { ...coordination, status: 'resolved' },
     });
   });
@@ -108,5 +120,17 @@ describe('ChatPromptClientPublisherService', () => {
     publisher.runStatusSnapshot(c, snapshot);
 
     expect(c.emit).toHaveBeenCalledWith('run_status_snapshot', { snapshot });
+    expect(c.emit).toHaveBeenCalledWith('chat_component_updated', {
+      component: expect.objectContaining({
+        id: 'chat-run-status-card:run-status',
+        kind: 'chat-run-status-card',
+      }),
+    });
+    expect(c.emit).toHaveBeenCalledWith('chat_component_updated', {
+      component: expect.objectContaining({
+        id: 'chat-trace-timeline:run-status',
+        kind: 'chat-trace-timeline',
+      }),
+    });
   });
 });

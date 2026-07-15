@@ -9,6 +9,7 @@ import { workspaceRuntimeSummary } from '@/application/selectors/workspace-runti
 import { WorkflowDiffBubble } from './WorkflowDiffBubble';
 import { RuntimeTraceItem } from './RuntimeTraceItem';
 import { AiModelSelector } from './AiModelSelector';
+import { ChatGatewayRscPanel } from './ChatGatewayRscPanel.client';
 import type { AiModelSelection } from './AiModelSelector';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
 import { CoordinationQueue } from '@/pages/subagent/components/CoordinationQueue';
@@ -724,6 +725,7 @@ export function OrchestratorChat() {
     runTraceEvents,
     approvalRequests,
     coordinationRequests,
+    renderableComponents,
     sessionSearchHits,
     haltExecution,
     sendParseModification,
@@ -755,6 +757,28 @@ export function OrchestratorChat() {
   const runtimeSectionsByRequest = useMemo<Record<string, WorkedRuntimeSection[]>>(() => {
     return runtimeSectionsForRequest({ orchestratorRuns, subAgentRuns, runTraceEvents });
   }, [orchestratorRuns, subAgentRuns, runTraceEvents]);
+  const presetScopedRenderableComponents = useMemo(() => (
+    Object.fromEntries(Object.entries(renderableComponents).map(([id, component]) => [
+      id,
+      {
+        ...component,
+        settingsScope: {
+          source: 'web-preset' as const,
+          scopeId: currentUserId ?? activeTeamId ?? undefined,
+          providerId: modelSelection.providerId,
+          model: modelSelection.model,
+          reasoningEffort: modelSelection.reasoningEffort,
+        },
+      },
+    ]))
+  ), [
+    activeTeamId,
+    currentUserId,
+    modelSelection.model,
+    modelSelection.providerId,
+    modelSelection.reasoningEffort,
+    renderableComponents,
+  ]);
 
   const [focused,      setFocused]        = useState(false);
   const [atBottom,     setAtBottom]       = useState(true);
@@ -1198,6 +1222,8 @@ export function OrchestratorChat() {
           onCancelRun={cancelRun}
           onHalt={status === 'connected' ? haltExecution : undefined}
         />
+
+        <ChatGatewayRscPanel components={presetScopedRenderableComponents} />
 
         <div className={styles.workspaceCoordinationQueue}>
           <CoordinationQueue

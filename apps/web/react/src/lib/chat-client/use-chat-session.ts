@@ -13,6 +13,7 @@ import type {
   ChatReasoningEffort,
   ChatRequestRefDto,
   ChatTaskRefDto,
+  ChatRenderableComponentDescriptorDto,
   NegotiationSessionDto,
   OrchestratorRunDto,
   RunTraceEventDto,
@@ -51,6 +52,7 @@ export interface ChatSessionState {
   approvalRequests: Record<string, ApprovalRequestDto>;
   coordinationRequests: Record<string, CoordinationRequestDto>;
   negotiationSessions: Record<string, NegotiationSessionDto>;
+  renderableComponents: Record<string, ChatRenderableComponentDescriptorDto>;
   sessionSearchHits: SessionSearchHitDto[];
 }
 
@@ -107,6 +109,7 @@ export function useChatSession(
   const [approvalRequests, setApprovalRequests] = useState<Record<string, ApprovalRequestDto>>({});
   const [coordinationRequests, setCoordinationRequests] = useState<Record<string, CoordinationRequestDto>>({});
   const [negotiationSessions, setNegotiationSessions] = useState<Record<string, NegotiationSessionDto>>({});
+  const [renderableComponents, setRenderableComponents] = useState<Record<string, ChatRenderableComponentDescriptorDto>>({});
   const [sessionSearchHits, setSessionSearchHits] = useState<SessionSearchHitDto[]>([]);
   const pendingRequestsRef = useRef<Record<string, ChatRequestRefDto>>({});
   const latestSearchQueryId = useRef<string>('');
@@ -280,6 +283,19 @@ export function useChatSession(
         useChatRuntimeStore.getState().hydrateFromSnapshot(snap);
         break;
       }
+
+      case 'chat_component_ready':
+      case 'chat_component_updated':
+        setRenderableComponents(prev => ({ ...prev, [event.component.id]: event.component }));
+        break;
+
+      case 'chat_component_removed':
+        setRenderableComponents(prev => {
+          const next = { ...prev };
+          delete next[event.component.id];
+          return next;
+        });
+        break;
 
       case 'runtime_manifest_snapshot':
         setManifestSnapshots(prev => ({ ...prev, [event.manifest.id]: event.manifest }));
@@ -665,6 +681,7 @@ export function useChatSession(
     approvalRequests,
     coordinationRequests,
     negotiationSessions,
+    renderableComponents,
     sessionSearchHits,
     sendInstruction,
     haltExecution,
