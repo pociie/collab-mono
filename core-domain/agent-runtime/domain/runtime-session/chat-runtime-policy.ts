@@ -25,7 +25,15 @@ export interface AgentRuntimeProfileRef {
   readonly modelConnections: readonly { readonly authenticated?: boolean }[];
 }
 
-export type ChatRuntimeRoute = 'status_query' | 'workspace_edit_plan' | 'model_response';
+export type ChatRuntimeRoute =
+  | 'status_query'
+  | 'workspace_edit_plan'
+  | 'model_response'
+  | 'context_request'
+  | 'approval_flow'
+  | 'agent_configuration'
+  | 'workflow_management'
+  | 'failure_recovery';
 
 export type ChatRuntimeRouteOutputContract = {
   readonly kind: 'text' | 'structured' | 'workspace_edit_plan';
@@ -172,6 +180,11 @@ export function chatRuntimeRouteOf(route: ChatRuntimeRoute): ChatRuntimeRouteMod
     case 'workspace_edit_plan':
       return new WorkspaceEditPlanRuntimeRoute();
     case 'model_response':
+    case 'context_request':
+    case 'approval_flow':
+    case 'agent_configuration':
+    case 'workflow_management':
+    case 'failure_recovery':
       return new ModelResponseRuntimeRoute();
   }
 }

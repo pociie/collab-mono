@@ -3,8 +3,10 @@
 // This entry exposes immutable contracts that other modules may read without
 // depending on conversation application or domain implementation files.
 
-import type {
-  AgentWorkflowRouteContract,
+import {
+  routeGovernanceOutcomeForContract,
+  type AgentWorkflowRouteContract,
+  type RouteGovernanceOutcomeStatus,
 } from './domain/execution/agent-workflow-route-contract.js';
 import type {
   CoordinationRequest,
@@ -19,6 +21,12 @@ export interface ConversationRouteExecutionExpectation {
   readonly modelTier: AgentWorkflowRouteContract['modelSelection']['tier'];
   readonly missingContextKinds: readonly string[];
   readonly approvalRequired: boolean;
+  readonly governanceAllowed: boolean;
+  readonly governanceStatus: RouteGovernanceOutcomeStatus;
+  readonly blockedReason?: string;
+  readonly stopCondition?: string;
+  readonly requiredActions: readonly string[];
+  readonly policyRuleIds: readonly string[];
   readonly workspaceEdit: AgentWorkflowRouteContract['toolPolicy']['workspaceEdit'];
   readonly webSearch: AgentWorkflowRouteContract['toolPolicy']['webSearch'];
   readonly localTools: AgentWorkflowRouteContract['toolPolicy']['localTools'];
@@ -29,6 +37,7 @@ export function projectConversationRouteExecutionExpectation(
   contract: AgentWorkflowRouteContract,
 ): ConversationRouteExecutionExpectation {
   const missingContextKinds = [...contract.contextPlan.missingKinds];
+  const governanceOutcome = routeGovernanceOutcomeForContract(contract);
   return {
     routeId: contract.id,
     routeKind: contract.routeKind,
@@ -37,12 +46,18 @@ export function projectConversationRouteExecutionExpectation(
     modelTier: contract.modelSelection.tier,
     missingContextKinds,
     approvalRequired: contract.approvalPolicy.required,
+    governanceAllowed: governanceOutcome.allowed,
+    governanceStatus: governanceOutcome.status,
+    blockedReason: governanceOutcome.blockedReason,
+    stopCondition: governanceOutcome.stopCondition,
+    requiredActions: [...governanceOutcome.requiredActions],
+    policyRuleIds: [...governanceOutcome.policyRuleIds],
     workspaceEdit: contract.toolPolicy.workspaceEdit,
     webSearch: contract.toolPolicy.webSearch,
     localTools: contract.toolPolicy.localTools,
     canExecuteWithoutHumanDecision: (
-      !contract.approvalPolicy.required &&
-      missingContextKinds.length === 0
+      governanceOutcome.allowed &&
+      governanceOutcome.status === 'ready'
     ),
   };
 }
@@ -50,6 +65,8 @@ export function projectConversationRouteExecutionExpectation(
 export type ConversationRouteWorkflowCoordinationKind =
   | 'approval_required'
   | 'missing_context'
+  | 'review_required'
+  | 'governance_blocked'
   | 'multi_agent_topology'
   | 'human_interrupt_topology';
 
@@ -96,7 +113,10 @@ function routeWorkflowCoordinationKinds(
   contract: AgentWorkflowRouteContract,
   missingContextKinds: readonly string[],
 ): ConversationRouteWorkflowCoordinationKind[] {
+  const governanceOutcome = routeGovernanceOutcomeForContract(contract);
   return [
+    governanceOutcome.status === 'blocked' ? 'governance_blocked' : undefined,
+    governanceOutcome.status === 'review_required' ? 'review_required' : undefined,
     contract.approvalPolicy.required ? 'approval_required' : undefined,
     missingContextKinds.length > 0 ? 'missing_context' : undefined,
     contract.topology === 'parallel' || contract.topology === 'orchestrator_worker'
@@ -110,22 +130,31 @@ function routeWorkflowRequiredEvidenceKinds(
   contract: AgentWorkflowRouteContract,
   missingContextKinds: readonly string[],
 ): string[] {
+  const governanceOutcome = routeGovernanceOutcomeForContract(contract);
   return [
     'route_contract',
     'route_trace',
+    `governance:${governanceOutcome.status}`,
+    governanceOutcome.stopCondition
+      ? `stop_condition:${governanceOutcome.stopCondition}`
+      : undefined,
     ...contract.trace.evidenceIds.map(id => `trace:${id}`),
     ...contract.trace.policyRuleIds.map(id => `policy:${id}`),
+    ...governanceOutcome.requiredActions.map(action => `required_action:${action}`),
     ...missingContextKinds.map(kind => `missing_context:${kind}`),
-  ];
+  ].filter((kind): kind is string => kind !== undefined);
 }
 
 function routeWorkflowOutputContractKinds(
   contract: AgentWorkflowRouteContract,
   missingContextKinds: readonly string[],
 ): string[] {
+  const governanceOutcome = routeGovernanceOutcomeForContract(contract);
   return [
     'route_workflow_expectation',
     contract.selectedAgents.length > 0 ? 'agent_role_expectation' : undefined,
+    governanceOutcome.status === 'blocked' ? 'route_stop_condition' : undefined,
+    governanceOutcome.status === 'review_required' ? 'review_requirement' : undefined,
     contract.approvalPolicy.required ? 'approval_requirement' : undefined,
     missingContextKinds.length > 0 ? 'context_requirement' : undefined,
     contract.controlPlane.artifactExpectations.length > 0 ? 'artifact_expectation' : undefined,
@@ -239,6 +268,8 @@ export type {
   AgentWorkflowRouteContract,
   AgentWorkflowTopology,
   LlmRouteJudgement,
+  RouteGovernanceOutcome,
+  RouteGovernanceOutcomeStatus,
 } from './domain/execution/agent-workflow-route-contract.js';
 export type {
   ConversationInstructionRoute,

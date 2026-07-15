@@ -30,6 +30,48 @@ export type ImprovementTarget =
       agentId: string;
       gate: QualityGate;
       rationale: string;
+    }
+  | {
+      kind: 'route_governance_policy';
+      ownerModule: 'conversation' | 'chat-gateway' | 'agent-runtime';
+      current: string;
+      suggested: string;
+      evidenceRefs: readonly string[];
+      requiredQuestion: string;
+      rollbackNote: string;
+      validationCommand: string;
+      rationale: string;
+    }
+  | {
+      kind: 'validation_depth';
+      ownerModule: 'conversation' | 'chat-gateway' | 'agent-runtime';
+      current: string;
+      suggested: string;
+      evidenceRefs: readonly string[];
+      requiredQuestion: string;
+      rollbackNote: string;
+      validationCommand: string;
+      rationale: string;
+    }
+  | {
+      kind: 'loop_skill_package';
+      ownerModule: 'agent-runtime';
+      skillPackageRef: string;
+      evidenceRefs: readonly string[];
+      requiredQuestion: string;
+      rollbackNote: string;
+      validationCommand: string;
+      rationale: string;
+    }
+  | {
+      kind: 'observation_schema';
+      ownerModule: 'chat-gateway' | 'agent-runtime';
+      field: string;
+      evidenceRefs: readonly string[];
+      requiredQuestion: string;
+      rollbackNote: string;
+      validationCommand: string;
+      rationale: string;
     };
 
 export type ImprovementProposalStatus = 'pending' | 'accepted' | 'rejected';
@@ -300,6 +342,17 @@ const cloneImprovementTarget = (target: ImprovementTarget): ImprovementTarget =>
         ...target.gate,
         config: cloneRecord(target.gate.config),
       },
+    };
+  }
+  if (
+    target.kind === 'route_governance_policy' ||
+    target.kind === 'validation_depth' ||
+    target.kind === 'loop_skill_package' ||
+    target.kind === 'observation_schema'
+  ) {
+    return {
+      ...target,
+      evidenceRefs: [...target.evidenceRefs],
     };
   }
   return { ...target };

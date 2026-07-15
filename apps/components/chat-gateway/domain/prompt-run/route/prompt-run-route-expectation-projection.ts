@@ -5,7 +5,9 @@ import type {
 export type PromptRunRouteExpectationProjectionStatus =
   | 'ready'
   | 'needs_context'
-  | 'needs_approval';
+  | 'needs_approval'
+  | 'review_required'
+  | 'blocked';
 
 export interface PromptRunRouteExpectationProjectionSnapshot {
   readonly runId: string;
@@ -16,6 +18,12 @@ export interface PromptRunRouteExpectationProjectionSnapshot {
   readonly modelTier: ConversationRouteExecutionExpectation['modelTier'];
   readonly missingContextKinds: readonly string[];
   readonly approvalRequired: boolean;
+  readonly governanceAllowed: ConversationRouteExecutionExpectation['governanceAllowed'];
+  readonly governanceStatus: ConversationRouteExecutionExpectation['governanceStatus'];
+  readonly blockedReason?: ConversationRouteExecutionExpectation['blockedReason'];
+  readonly stopCondition?: ConversationRouteExecutionExpectation['stopCondition'];
+  readonly requiredActions: readonly string[];
+  readonly policyRuleIds: readonly string[];
   readonly workspaceEdit: ConversationRouteExecutionExpectation['workspaceEdit'];
   readonly webSearch: ConversationRouteExecutionExpectation['webSearch'];
   readonly localTools: ConversationRouteExecutionExpectation['localTools'];
@@ -38,6 +46,12 @@ export class PromptRunRouteExpectationProjection {
       modelTier: expectation.modelTier,
       missingContextKinds: [...expectation.missingContextKinds],
       approvalRequired: expectation.approvalRequired,
+      governanceAllowed: expectation.governanceAllowed,
+      governanceStatus: expectation.governanceStatus,
+      blockedReason: expectation.blockedReason,
+      stopCondition: expectation.stopCondition,
+      requiredActions: [...expectation.requiredActions],
+      policyRuleIds: [...expectation.policyRuleIds],
       workspaceEdit: expectation.workspaceEdit,
       webSearch: expectation.webSearch,
       localTools: expectation.localTools,
@@ -50,7 +64,9 @@ export class PromptRunRouteExpectationProjection {
 function projectStatus(
   expectation: ConversationRouteExecutionExpectation,
 ): PromptRunRouteExpectationProjectionStatus {
+  if (expectation.governanceStatus === 'blocked') return 'blocked';
+  if (expectation.governanceStatus === 'review_required') return 'review_required';
   if (expectation.missingContextKinds.length > 0) return 'needs_context';
   if (expectation.approvalRequired) return 'needs_approval';
-  return 'ready';
+  return expectation.governanceStatus;
 }

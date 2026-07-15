@@ -7,7 +7,15 @@ export type DynamicWorkflowConsensusMergeAction =
   | 'stop';
 
 export interface MergeDynamicWorkflowConsensusInput {
-  readonly route: 'status_query' | 'workspace_edit_plan' | 'model_response';
+  readonly route:
+    | 'status_query'
+    | 'workspace_edit_plan'
+    | 'model_response'
+    | 'context_request'
+    | 'approval_flow'
+    | 'agent_configuration'
+    | 'workflow_management'
+    | 'failure_recovery';
   readonly baseAnswer?: string;
   readonly consensus?: ConsensusReport;
 }

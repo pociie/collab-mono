@@ -1132,6 +1132,15 @@ const cloneObservation = (observation: WorkflowObservation): WorkflowObservation
         selectedAgentIds: observation.policy.selectedAgentIds
           ? [...observation.policy.selectedAgentIds]
           : undefined,
+        routeRequiredActions: observation.policy.routeRequiredActions
+          ? [...observation.policy.routeRequiredActions]
+          : undefined,
+        resumeEvidenceRefs: observation.policy.resumeEvidenceRefs
+          ? [...observation.policy.resumeEvidenceRefs]
+          : undefined,
+        planningOnlySkillPackageRefs: observation.policy.planningOnlySkillPackageRefs
+          ? [...observation.policy.planningOnlySkillPackageRefs]
+          : undefined,
       }
     : undefined,
   spans: { ...observation.spans },
@@ -1151,6 +1160,18 @@ const targetIdentityPart = (target: ImprovementTarget): string => {
 
   if (target.kind === 'quality_gate') {
     return stableIdentityPart(`${target.agentId}-${target.gate.kind}`);
+  }
+
+  if (target.kind === 'route_governance_policy' || target.kind === 'validation_depth') {
+    return stableIdentityPart(`${target.ownerModule}-${target.current}-${target.suggested}`);
+  }
+
+  if (target.kind === 'loop_skill_package') {
+    return stableIdentityPart(`${target.ownerModule}-${target.skillPackageRef}`);
+  }
+
+  if (target.kind === 'observation_schema') {
+    return stableIdentityPart(`${target.ownerModule}-${target.field}`);
   }
 
   return stableIdentityPart(`${target.declarationId}-${target.field}`);

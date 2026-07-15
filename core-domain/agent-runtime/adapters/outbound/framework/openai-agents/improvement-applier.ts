@@ -54,5 +54,11 @@ export const computeImprovementDelta = (
         gateId: target.gate.id,
       };
     }
+
+    case 'route_governance_policy':
+    case 'validation_depth':
+    case 'loop_skill_package':
+    case 'observation_schema':
+      return null;
   }
 };

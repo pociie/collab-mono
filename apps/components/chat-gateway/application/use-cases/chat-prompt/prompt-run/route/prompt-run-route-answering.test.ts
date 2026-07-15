@@ -4,7 +4,15 @@ import {
 } from './prompt-run-route-answering.js';
 
 function route(input: {
-  readonly kind: 'status_report' | 'workspace_edit_approval' | 'model_reply';
+  readonly kind:
+    | 'status_report'
+    | 'workspace_edit_approval'
+    | 'context_negotiation'
+    | 'approval_resolution'
+    | 'agent_configuration_proposal'
+    | 'workflow_control_response'
+    | 'failure_recovery_response'
+    | 'model_reply';
 }) {
   return {
     answerTarget: vi.fn(() => ({ kind: input.kind })),
@@ -94,5 +102,20 @@ describe('PromptRunRouteAnswering', () => {
     }));
     expect(answerStatus).not.toHaveBeenCalled();
     expect(prepareWorkspaceEditApproval).not.toHaveBeenCalled();
+  });
+
+  it('preserves workflow-control answer targets while reusing the existing model collaboration', async () => {
+    const answerModel = vi.fn(async () => undefined);
+    const executionHandoff = handoff();
+
+    await answering({ answerModel }).answer({
+      promptRoute: route({ kind: 'context_negotiation' }),
+      routeExecutionHandoff: executionHandoff as never,
+    });
+
+    expect(executionHandoff.modelReply).toHaveBeenCalledTimes(1);
+    expect(answerModel).toHaveBeenCalledWith(expect.objectContaining({
+      kind: 'model-handoff',
+    }));
   });
 });

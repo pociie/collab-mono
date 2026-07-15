@@ -72,6 +72,22 @@ export interface GovernedRouteDecision {
   readonly blockedReason?: string;
 }
 
+export type RouteGovernanceOutcomeStatus =
+  | 'ready'
+  | 'needs_context'
+  | 'needs_approval'
+  | 'review_required'
+  | 'blocked';
+
+export interface RouteGovernanceOutcome {
+  readonly allowed: boolean;
+  readonly status: RouteGovernanceOutcomeStatus;
+  readonly blockedReason?: string;
+  readonly stopCondition?: string;
+  readonly requiredActions: readonly string[];
+  readonly policyRuleIds: readonly string[];
+}
+
 export interface AgentRoutingCapability {
   readonly agentId: string;
   readonly label: string;
@@ -115,6 +131,7 @@ export interface AgentWorkflowRouteContract {
     readonly reason?: string;
     readonly approvalKind?: 'workspace_edit' | 'agent_config' | 'external_tool' | 'high_risk';
   };
+  readonly governanceOutcome?: RouteGovernanceOutcome;
   readonly controlPlane: WorkflowControlPlane;
   readonly trace: {
     readonly classifier: 'llm_structured' | 'deterministic' | 'profile_cache' | 'fallback';
@@ -133,6 +150,11 @@ export type RouteExecutionExpectationSnapshot = {
   readonly modelTier: 'small' | 'default' | 'strong';
   readonly missingContextKinds: readonly string[];
   readonly approvalRequired: boolean;
+  readonly governanceAllowed: boolean;
+  readonly governanceStatus: RouteGovernanceOutcomeStatus;
+  readonly blockedReason?: string;
+  readonly stopCondition?: string;
+  readonly requiredActions: readonly string[];
   readonly workspaceEdit: AgentWorkflowRouteContract['toolPolicy']['workspaceEdit'];
   readonly webSearch: AgentWorkflowRouteContract['toolPolicy']['webSearch'];
   readonly localTools: AgentWorkflowRouteContract['toolPolicy']['localTools'];
@@ -143,6 +165,7 @@ export class RouteExecutionExpectation {
   private constructor(private readonly snapshot: RouteExecutionExpectationSnapshot) {}
 
   static from(contract: AgentWorkflowRouteContract): RouteExecutionExpectation {
+    const governanceOutcome = routeGovernanceOutcomeForContract(contract);
     return new RouteExecutionExpectation({
       routeId: contract.id,
       routeKind: contract.routeKind,
@@ -151,12 +174,17 @@ export class RouteExecutionExpectation {
       modelTier: contract.modelSelection.tier,
       missingContextKinds: [...contract.contextPlan.missingKinds],
       approvalRequired: contract.approvalPolicy.required,
+      governanceAllowed: governanceOutcome.allowed,
+      governanceStatus: governanceOutcome.status,
+      blockedReason: governanceOutcome.blockedReason,
+      stopCondition: governanceOutcome.stopCondition,
+      requiredActions: [...governanceOutcome.requiredActions],
       workspaceEdit: contract.toolPolicy.workspaceEdit,
       webSearch: contract.toolPolicy.webSearch,
       localTools: contract.toolPolicy.localTools,
       canExecuteWithoutHumanDecision: (
-        !contract.approvalPolicy.required &&
-        contract.contextPlan.missingKinds.length === 0
+        governanceOutcome.allowed &&
+        governanceOutcome.status === 'ready'
       ),
     });
   }
@@ -174,8 +202,55 @@ export class RouteExecutionExpectation {
       ...this.snapshot,
       selectedAgentIds: [...this.snapshot.selectedAgentIds],
       missingContextKinds: this.missingContextKinds(),
+      requiredActions: [...this.snapshot.requiredActions],
     };
   }
+}
+
+export function routeGovernanceOutcomeForContract(
+  contract: AgentWorkflowRouteContract,
+): RouteGovernanceOutcome {
+  if (contract.governanceOutcome) {
+    return {
+      allowed: contract.governanceOutcome.allowed,
+      status: contract.governanceOutcome.status,
+      blockedReason: contract.governanceOutcome.blockedReason,
+      stopCondition: contract.governanceOutcome.stopCondition,
+      requiredActions: [...contract.governanceOutcome.requiredActions],
+      policyRuleIds: [...contract.governanceOutcome.policyRuleIds],
+    };
+  }
+  return RouteGovernanceOutcomeProjection.from({
+    governed: {
+      judgement: {
+        primaryIntent: 'answer',
+        workflowTopology: contract.topology,
+        actionAuthority: contract.approvalPolicy.required ? 'write_after_approval' : 'read_only',
+        complexity: 'simple',
+        risk: contract.approvalPolicy.required ? 'medium' : 'low',
+        needsHumanDecision: false,
+        needsMoreContext: contract.contextPlan.missingKinds.length > 0,
+        selectedAgentIds: contract.selectedAgents.map(agent => agent.agentId),
+        requiredCapabilities: [],
+        requiredContextKinds: contract.contextPlan.requiredKinds,
+        recommendedModelTier: contract.modelSelection.tier,
+        confidence: contract.trace.confidence,
+        reasoning: contract.trace.reasoning,
+      },
+      allowed: true,
+      finalAuthority: contract.approvalPolicy.required ? 'write_after_approval' : 'read_only',
+      policyAdjustments: contract.trace.policyRuleIds.map(ruleId => ({
+        ruleId,
+        from: 'read_only',
+        to: contract.approvalPolicy.required ? 'write_after_approval' : 'read_only',
+        reason: 'preserved legacy route contract policy ref',
+      })),
+    },
+    routeKind: contract.routeKind,
+    topology: contract.topology,
+    missingKinds: contract.contextPlan.missingKinds,
+    approvalRequired: contract.approvalPolicy.required,
+  });
 }
 
 export class AgentWorkflowRoute {
@@ -237,10 +312,17 @@ export class RouteContractCompiler {
     continuationSignal: input.continuationSignal,
     availableContextKinds: input.contextRefKinds ?? [],
   });
-  const executionPolicy = RouteExecutionPolicy.from(governed);
-  const toolPolicy = executionPolicy.toolPolicy();
-  const approvalPolicy = executionPolicy.approvalPolicy();
-  const controlPlane = composeWorkflowControlPlane({
+	  const executionPolicy = RouteExecutionPolicy.from(governed);
+	  const toolPolicy = executionPolicy.toolPolicy();
+	  const approvalPolicy = executionPolicy.approvalPolicy();
+	  const governanceOutcome = RouteGovernanceOutcomeProjection.from({
+	    governed,
+	    routeKind,
+	    topology: governedRoute.topology(),
+	    missingKinds: contextPlan.missingKinds(),
+	    approvalRequired: approvalPolicy.required,
+	  });
+	  const controlPlane = composeWorkflowControlPlane({
     intent: input.intent,
     signalProfile: input.signalProfile,
     requestSurface,
@@ -262,10 +344,11 @@ export class RouteContractCompiler {
       providerId: input.providerId,
       modelId: input.modelId,
     },
-    contextPlan: contextPlan.toSnapshot(),
-    toolPolicy,
-    approvalPolicy,
-    controlPlane,
+	    contextPlan: contextPlan.toSnapshot(),
+	    toolPolicy,
+	    approvalPolicy,
+	    governanceOutcome,
+	    controlPlane,
     trace: {
       classifier: input.classifier ?? 'deterministic',
       confidence: governed.judgement.confidence,
@@ -273,7 +356,92 @@ export class RouteContractCompiler {
       evidenceIds: evidenceIdsFor(input.intent, requestSurface),
       policyRuleIds: governed.policyAdjustments.map(adjustment => adjustment.ruleId),
     },
-  };
+	  };
+	  }
+}
+
+export class RouteGovernanceOutcomeProjection {
+  static from(input: {
+    readonly governed: GovernedRouteDecision;
+    readonly routeKind: ConversationInstructionRoute;
+    readonly topology: AgentWorkflowTopology;
+    readonly missingKinds: readonly string[];
+    readonly approvalRequired: boolean;
+  }): RouteGovernanceOutcome {
+    const policyRuleIds = input.governed.policyAdjustments.map(adjustment => adjustment.ruleId);
+    const status = routeGovernanceStatus(input);
+    return {
+      allowed: input.governed.allowed,
+      status,
+      blockedReason: input.governed.blockedReason,
+      stopCondition: routeGovernanceStopCondition({
+        status,
+        blockedReason: input.governed.blockedReason,
+      }),
+      requiredActions: routeGovernanceRequiredActions({
+        status,
+        missingKinds: input.missingKinds,
+        policyRuleIds,
+      }),
+      policyRuleIds,
+    };
+  }
+}
+
+function routeGovernanceStatus(input: {
+  readonly governed: GovernedRouteDecision;
+  readonly routeKind: ConversationInstructionRoute;
+  readonly topology: AgentWorkflowTopology;
+  readonly missingKinds: readonly string[];
+  readonly approvalRequired: boolean;
+}): RouteGovernanceOutcomeStatus {
+  if (!input.governed.allowed) return 'blocked';
+  if (input.missingKinds.length > 0 || input.governed.judgement.needsMoreContext) {
+    return 'needs_context';
+  }
+  if (input.approvalRequired) return 'needs_approval';
+  if (
+    input.governed.judgement.needsHumanDecision ||
+    input.topology === 'human_interrupt' ||
+    input.routeKind === 'workflow_management' ||
+    input.routeKind === 'failure_recovery'
+  ) {
+    return 'review_required';
+  }
+  return 'ready';
+}
+
+function routeGovernanceStopCondition(input: {
+  readonly status: RouteGovernanceOutcomeStatus;
+  readonly blockedReason?: string;
+}): string | undefined {
+  if (input.status === 'ready') return undefined;
+  if (input.status === 'blocked') {
+    return input.blockedReason ?? 'route_governance_blocked';
+  }
+  return `route_governance_${input.status}`;
+}
+
+function routeGovernanceRequiredActions(input: {
+  readonly status: RouteGovernanceOutcomeStatus;
+  readonly missingKinds: readonly string[];
+  readonly policyRuleIds: readonly string[];
+}): readonly string[] {
+  switch (input.status) {
+    case 'needs_context':
+      return input.missingKinds.length > 0
+        ? input.missingKinds.map(kind => `provide_context:${kind}`)
+        : ['provide_context'];
+    case 'needs_approval':
+      return ['settle_approval'];
+    case 'review_required':
+      return ['record_human_or_reviewer_decision'];
+    case 'blocked':
+      return input.policyRuleIds.length > 0
+        ? input.policyRuleIds.map(ruleId => `resolve_policy:${ruleId}`)
+        : ['resolve_blocked_route'];
+    case 'ready':
+      return [];
   }
 }
 

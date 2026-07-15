@@ -48,7 +48,15 @@ export interface RuntimeConfidencePreparationHandoff {
 }
 
 export interface RuntimeConfidencePreparationInput {
-  readonly intent?: 'workspace_edit' | 'status_query' | 'model_response';
+  readonly intent?:
+    | 'workspace_edit'
+    | 'status_query'
+    | 'model_response'
+    | 'context_request'
+    | 'approval_flow'
+    | 'agent_configuration'
+    | 'workflow_management'
+    | 'failure_recovery';
   readonly agentCandidates?: readonly RuntimeConfidencePreparationAgentCandidate[];
   readonly agent?: RuntimeConfidencePreparationAgent;
   readonly handoffFlow?: RuntimeConfidencePreparationHandoff;
