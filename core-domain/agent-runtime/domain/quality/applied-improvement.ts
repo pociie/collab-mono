@@ -154,6 +154,14 @@ function changeDescriptionFor(target: ImprovementTarget): string {
       return `[${target.agentId}] instructions 추가: "${target.appendix.slice(0, 40)}..."`;
     case 'quality_gate':
       return `[${target.agentId}] QualityGate(${target.gate.kind}) 추가`;
+    case 'route_governance_policy':
+      return `[${target.ownerModule}] route governance: ${target.current} -> ${target.suggested}`;
+    case 'validation_depth':
+      return `[${target.ownerModule}] validation depth: ${target.current} -> ${target.suggested}`;
+    case 'loop_skill_package':
+      return `[${target.ownerModule}] loop skill package: ${target.skillPackageRef}`;
+    case 'observation_schema':
+      return `[${target.ownerModule}] observation schema field: ${target.field}`;
   }
 }
 

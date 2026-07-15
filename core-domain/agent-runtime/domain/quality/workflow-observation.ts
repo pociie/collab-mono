@@ -45,9 +45,23 @@ export type WorkflowObservation = {
     readonly routeClassifier?: string;
     readonly selectedAgentCount?: number;
     readonly selectedAgentIds?: readonly string[];
-    readonly routingPolicyAdjustmentCount?: number;
-    readonly missingContextKindCount?: number;
-  };
+	    readonly routingPolicyAdjustmentCount?: number;
+	    readonly missingContextKindCount?: number;
+	    readonly routeGovernanceStatus?: string;
+	    readonly routeGovernanceAllowed?: boolean;
+	    readonly blockedReason?: string;
+	    readonly stopCondition?: string;
+	    readonly requiredNextAction?: string;
+	    readonly routeRequiredActions?: readonly string[];
+	    readonly validationEvidencePresent?: boolean;
+	    readonly fallbackRouteKind?: string;
+	    readonly repeatedStopFingerprint?: string;
+	    readonly budgetStopReason?: string;
+	    readonly reviewerDisagreementCount?: number;
+	    readonly resumeEvidenceRefs?: readonly string[];
+	    readonly rollbackNote?: string;
+	    readonly planningOnlySkillPackageRefs?: readonly string[];
+	  };
   readonly spans: {
     readonly agentTurns: number;
     readonly toolCalls: number;

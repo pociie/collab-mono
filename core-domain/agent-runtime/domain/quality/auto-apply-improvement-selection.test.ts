@@ -229,6 +229,37 @@ describe('AutoApplyImprovementSelection', () => {
     )).toBe(eligibility.eligible());
   });
 
+  it('requires manual review for loop governance RSI targets even above the threshold', () => {
+    const governanceProposal = proposal({
+      id: 'route-governance-rsi',
+      confidence: 99,
+    });
+    governanceProposal.target = {
+      kind: 'route_governance_policy',
+      ownerModule: 'conversation',
+      current: 'missing blocked outcome projection',
+      suggested: 'project blocked governance outcome before execution',
+      evidenceRefs: ['route:blocked', 'quality:repeated-stop'],
+      requiredQuestion: 'Should this route governance policy become an enforced gate?',
+      rollbackNote: 'Return to report-only route governance observation.',
+      validationCommand: 'npm --prefix core-domain/conversation test -- agent-workflow-route-contract.test.ts',
+      rationale: 'Repeated blocked routes need owner approval before policy changes.',
+    };
+
+    const eligibility = autoApplyEligibility(
+      governanceProposal,
+      policy,
+      0,
+      null,
+      new Date('2026-01-02T12:00:00.000Z'),
+    );
+
+    expect(eligibility.snapshot()).toEqual({
+      eligible: false,
+      reason: 'safety_gate_requires_manual_review',
+    });
+  });
+
   it('keeps selection outcome collections isolated', () => {
     const selection = AutoApplyImprovementSelection.from({
       profile: profile([

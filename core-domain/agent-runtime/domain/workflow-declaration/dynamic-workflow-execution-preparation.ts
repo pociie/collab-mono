@@ -37,7 +37,15 @@ export interface PrimaryAgentRunSummary {
 export interface DynamicWorkflowExecutionPreparationInput {
   readonly id: string;
   readonly requestRefId: string;
-  readonly route: 'status_query' | 'workspace_edit_plan' | 'model_response';
+  readonly route:
+    | 'status_query'
+    | 'workspace_edit_plan'
+    | 'model_response'
+    | 'context_request'
+    | 'approval_flow'
+    | 'agent_configuration'
+    | 'workflow_management'
+    | 'failure_recovery';
   readonly routeRequirement?: DynamicWorkflowExecutionRouteRequirementSource;
   readonly routeProducesWorkspaceEditPlan?: boolean;
   readonly workflow?: MaterializedDynamicWorkflowPlan;

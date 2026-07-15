@@ -14,7 +14,15 @@ import {
   type HandoffPackageReadinessSnapshot,
 } from './handoff-package-readiness.js';
 
-export type HandoffPackageRoute = 'status_query' | 'workspace_edit_plan' | 'model_response';
+export type HandoffPackageRoute =
+  | 'status_query'
+  | 'workspace_edit_plan'
+  | 'model_response'
+  | 'context_request'
+  | 'approval_flow'
+  | 'agent_configuration'
+  | 'workflow_management'
+  | 'failure_recovery';
 
 export type HandoffPackageStatus =
   | 'ready'

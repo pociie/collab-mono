@@ -8,7 +8,15 @@ import {
 
 export type RuntimeContextInspectionAgentRole = 'orchestrator' | 'sub_agent';
 
-export type RuntimeContextInspectionIntent = 'workspace_edit' | 'status_query' | 'model_response';
+export type RuntimeContextInspectionIntent =
+  | 'workspace_edit'
+  | 'status_query'
+  | 'model_response'
+  | 'context_request'
+  | 'approval_flow'
+  | 'agent_configuration'
+  | 'workflow_management'
+  | 'failure_recovery';
 
 export type RuntimeContextInspectionStatus = 'sufficient' | 'warning' | 'insufficient';
 

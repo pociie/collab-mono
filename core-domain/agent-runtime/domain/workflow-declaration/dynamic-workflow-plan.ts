@@ -237,8 +237,7 @@ export class DynamicWorkflowArchitectureSelection {
     readonly spawnBudget: DynamicWorkflowSpawnBudget;
   }): DynamicWorkflowArchitectureSelection | undefined {
     const phaseRequirements = [...(input.phaseRequirements ?? [])];
-    const selected = phaseRequirements[0];
-    if (!selected) return undefined;
+    if (phaseRequirements.length === 0) return undefined;
 
     const roleCount = phaseRequirements.reduce(
       (total, requirement) => total + requirement.agentRoleCount,
@@ -255,12 +254,17 @@ export class DynamicWorkflowArchitectureSelection {
         + requirement.findingCount,
       0,
     );
+    const selected = selectPhaseRequirementForArchitecture(phaseRequirements);
     const primaryPattern = selected.primaryPattern;
+    const nestedPatterns = aggregateNestedPatterns({
+      selected,
+      phaseRequirements,
+    });
 
     return new DynamicWorkflowArchitectureSelection({
       phaseRequirementIds: phaseRequirements.map(requirement => requirement.phaseId),
       primaryPattern,
-      nestedPatterns: [...selected.nestedPatterns],
+      nestedPatterns,
       qualitySpeedTokenTradeoff: tradeoffForPattern(primaryPattern),
       tokenBudgetClass: tokenBudgetClassForPattern(primaryPattern),
       parallelismLimit: parallelismLimitForPattern({
@@ -284,6 +288,67 @@ export class DynamicWorkflowArchitectureSelection {
   snapshot(): DynamicWorkflowArchitectureSelectionSnapshot {
     return cloneArchitectureSelection(this.value);
   }
+}
+
+function selectPhaseRequirementForArchitecture(
+  phaseRequirements: readonly DynamicWorkflowPhaseRequirementPlanningEvidence[],
+): DynamicWorkflowPhaseRequirementPlanningEvidence {
+  return phaseRequirements.reduce((selected, candidate) =>
+    phaseArchitectureScore(candidate) > phaseArchitectureScore(selected)
+      ? candidate
+      : selected,
+  );
+}
+
+function phaseArchitectureScore(
+  requirement: DynamicWorkflowPhaseRequirementPlanningEvidence,
+): number {
+  return requirement.agentRoleCount
+    + requirement.artifactBindingCount
+    + requirement.configurationDecisionCount
+    + requirement.interruptionCount * 3
+    + requirement.validationRefCount
+    + requirement.observationCategoryCount
+    + requirement.findingCount * 2
+    + phaseDecisionWeight(requirement.decision)
+    + patternEvidenceWeight(requirement.primaryPattern);
+}
+
+function phaseDecisionWeight(decision: string): number {
+  if (decision === 'blocked') return 6;
+  if (decision === 'interruption_required') return 5;
+  if (decision === 'review_required') return 4;
+  return 0;
+}
+
+function patternEvidenceWeight(pattern: DynamicWorkflowArchitecturePattern): number {
+  switch (pattern) {
+    case 'supervisor':
+      return 5;
+    case 'fan_out_fan_in':
+    case 'hierarchical_delegation':
+      return 4;
+    case 'expert_pool':
+    case 'generator_validator':
+      return 3;
+    case 'pipeline':
+    default:
+      return 1;
+  }
+}
+
+function aggregateNestedPatterns(input: {
+  readonly selected: DynamicWorkflowPhaseRequirementPlanningEvidence;
+  readonly phaseRequirements: readonly DynamicWorkflowPhaseRequirementPlanningEvidence[];
+}): readonly DynamicWorkflowArchitecturePattern[] {
+  const patterns = [
+    ...input.selected.nestedPatterns,
+    ...input.phaseRequirements
+      .map(requirement => requirement.primaryPattern)
+      .filter(pattern => pattern !== input.selected.primaryPattern),
+    ...input.phaseRequirements.flatMap(requirement => requirement.nestedPatterns),
+  ];
+  return uniqueArchitecturePatterns(patterns);
 }
 
 function tradeoffForPattern(
@@ -546,6 +611,12 @@ function cloneDynamicWorkflowNode(node: DynamicWorkflowNode): DynamicWorkflowNod
     ...node,
     requiredContextKinds: [...node.requiredContextKinds],
   };
+}
+
+function uniqueArchitecturePatterns(
+  patterns: readonly DynamicWorkflowArchitecturePattern[],
+): readonly DynamicWorkflowArchitecturePattern[] {
+  return [...new Set(patterns)];
 }
 
 function cloneArchitectureSelection(

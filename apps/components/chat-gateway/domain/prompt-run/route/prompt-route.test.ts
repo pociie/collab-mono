@@ -22,12 +22,27 @@ describe('PromptRoute', () => {
     expect(route.answerTarget().kind).toBe('status_report');
   });
 
-  it('maps non-runtime-specific conversation routes to model response execution', () => {
+  it('keeps workflow-control routes as first-class runtime routes and answer targets', () => {
     const route = PromptRoute.fromConversationRoute('context_request');
 
-    expect(route.runtimeRoute()).toBe('model_response');
-    expect(route.contextIntent()).toBe('model_response');
+    expect(route.runtimeRoute()).toBe('context_request');
+    expect(route.contextIntent()).toBe('context_request');
     expect(route.label()).toBe('컨텍스트 보강 요청');
-    expect(route.answerTarget().kind).toBe('model_reply');
+    expect(route.answerTarget().kind).toBe('context_negotiation');
+  });
+
+  it('maps governance and workflow management routes to bounded response targets', () => {
+    expect(PromptRoute.fromConversationRoute('approval_flow').answerTarget().kind)
+      .toBe('approval_resolution');
+    expect(PromptRoute.fromConversationRoute('agent_configuration').answerTarget().kind)
+      .toBe('agent_configuration_proposal');
+    expect(PromptRoute.fromConversationRoute('workflow_management').answerTarget().kind)
+      .toBe('workflow_control_response');
+    expect(PromptRoute.fromConversationRoute('failure_recovery').answerTarget().kind)
+      .toBe('failure_recovery_response');
+    expect(PromptRoute.fromConversationRoute('model_response').runtimeRoute())
+      .toBe('model_response');
+    expect(PromptRoute.fromConversationRoute('model_response').answerTarget().kind)
+      .toBe('model_reply');
   });
 });
