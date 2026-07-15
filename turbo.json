@@ -11,7 +11,6 @@
     "TEAM_RSC_PORT",
     "CHAT_GATEWAY_RSC_PORT",
     "VITE_CHAT_GATEWAY_RSC_URL",
-    "ACTIVE_TEAM_ID",
     "ACTIVE_MISSION_ID",
     "STORAGE_ADAPTER",
     "STORAGE_REFRESH_MS",
@@ -64,13 +63,7 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "inputs": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.test.ts",
-        "**/*.spec.ts",
-        "vitest.config.*"
-      ]
+      "inputs": ["**/*.ts", "**/*.tsx", "**/*.test.ts", "**/*.spec.ts", "vitest.config.*"]
     },
     "lint": {
       "inputs": [
@@ -95,12 +88,7 @@
       ]
     },
     "format:check": {
-      "inputs": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.css",
-        "../../prettier.config.js"
-      ]
+      "inputs": ["**/*.ts", "**/*.tsx", "**/*.css", "../../prettier.config.js"]
     }
   }
 }

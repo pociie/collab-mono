@@ -11,8 +11,10 @@ export interface WorkspaceRuntimeModuleOptions {
   readonly bootstrapOnStart?: boolean;
 }
 
-export interface ResolvedWorkspaceRuntimeModuleOptions
-  extends Omit<WorkspaceRuntimeModuleOptions, 'collabRoot' | 'defaultStorageAdapter' | 'defaultTeamId' | 'bootstrapOnStart'> {
+export interface ResolvedWorkspaceRuntimeModuleOptions extends Omit<
+  WorkspaceRuntimeModuleOptions,
+  'collabRoot' | 'defaultStorageAdapter' | 'defaultTeamId' | 'bootstrapOnStart'
+> {
   readonly collabRoot: string;
   readonly defaultStorageAdapter?: WorkspaceRuntimeStorageAdapter;
   readonly defaultTeamId: string;
@@ -21,10 +23,7 @@ export interface ResolvedWorkspaceRuntimeModuleOptions
 
 export const WORKSPACE_RUNTIME_OPTIONS = Symbol('WORKSPACE_RUNTIME_OPTIONS');
 
-const DEFAULT_COLLAB_ROOT = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../../../../../',
-);
+const DEFAULT_COLLAB_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 
 export function resolveWorkspaceRuntimeOptions(
   options: WorkspaceRuntimeModuleOptions = {},
@@ -40,7 +39,7 @@ export function resolveWorkspaceRuntimeOptions(
     ...options,
     collabRoot,
     defaultStorageAdapter,
-    defaultTeamId: options.defaultTeamId ?? process.env['ACTIVE_TEAM_ID'] ?? 'product',
+    defaultTeamId: options.defaultTeamId ?? 'product',
     bootstrapOnStart: options.bootstrapOnStart ?? true,
   };
 }

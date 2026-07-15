@@ -4,7 +4,6 @@ import {
 } from '@collab/feature-team-collaboration/composition';
 import {
   ConfigureTeamStorageUseCase,
-  ReadTeamBootstrapUseCase,
   ReadTeamStorageStatusUseCase,
   ReloadTeamStorageUseCase,
   SwitchTeamStorageUseCase,
@@ -16,7 +15,6 @@ import { TeamStorageSession } from '../../adapters/outbound/storage/team-storage
 import { TeamStorageAdapterFactory } from './team-storage-adapter.factory.js';
 import {
   CONFIGURE_TEAM_STORAGE,
-  READ_TEAM_BOOTSTRAP,
   READ_TEAM_STORAGE_STATUS,
   RELOAD_TEAM_STORAGE,
   SWITCH_TEAM_STORAGE,
@@ -93,16 +91,9 @@ export const TEAM_STORAGE_PROVIDERS = [
       new ReloadTeamStorageUseCase(composition),
     inject: [TEAM_STORAGE_COMPOSITION],
   },
-  {
-    provide: ReadTeamBootstrapUseCase,
-    useFactory: (session: TeamStorageSession) =>
-      new ReadTeamBootstrapUseCase(session),
-    inject: [TeamStorageSession],
-  },
   { provide: READ_TEAM_STORAGE_STATUS, useExisting: ReadTeamStorageStatusUseCase },
   { provide: CONFIGURE_TEAM_STORAGE, useExisting: ConfigureTeamStorageUseCase },
   { provide: TEST_TEAM_STORAGE, useExisting: TestTeamStorageUseCase },
   { provide: SWITCH_TEAM_STORAGE, useExisting: SwitchTeamStorageUseCase },
   { provide: RELOAD_TEAM_STORAGE, useExisting: ReloadTeamStorageUseCase },
-  { provide: READ_TEAM_BOOTSTRAP, useExisting: ReadTeamBootstrapUseCase },
 ];

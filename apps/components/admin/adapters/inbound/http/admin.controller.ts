@@ -1,13 +1,10 @@
 import 'reflect-metadata';
-import {
-  Body, Controller, Get, HttpCode, HttpException, HttpStatus, Post,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpException, HttpStatus, Post } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type { StorageAdapterType } from '../../outbound/storage/runtime-config/storage-config.service.js';
 import type { StorageEndpointStatusDto, StorageTestResultDto } from '@collab/app-team-api';
 import {
   ConfigureTeamStorageCommand,
-  ReadTeamBootstrapQuery,
   ReadTeamStorageStatusQuery,
   ReloadTeamStorageCommand,
   SwitchTeamStorageCommand,
@@ -19,27 +16,24 @@ interface SetStorageBody {
 }
 
 interface ConfigureStorageBody {
-  adapter:               StorageAdapterType;
-  notionToken?:          string;
-  notionTeamsDbId?:      string;
-  obsidianApiUrl?:       string;
-  obsidianApiKey?:       string;
+  adapter: StorageAdapterType;
+  notionToken?: string;
+  notionTeamsDbId?: string;
+  obsidianApiUrl?: string;
+  obsidianApiKey?: string;
 }
 
 interface TestStorageBody {
-  adapter:               StorageAdapterType;
-  notionToken?:          string;
-  notionTeamsDbId?:      string;
-  obsidianApiUrl?:       string;
-  obsidianApiKey?:       string;
+  adapter: StorageAdapterType;
+  notionToken?: string;
+  notionTeamsDbId?: string;
+  obsidianApiUrl?: string;
+  obsidianApiKey?: string;
 }
 
 function requireAdapter(adapter: unknown): StorageAdapterType {
   if (adapter !== 'obsidian' && adapter !== 'notion') {
-    throw new HttpException(
-      'adapter must be one of: obsidian, notion',
-      HttpStatus.BAD_REQUEST,
-    );
+    throw new HttpException('adapter must be one of: obsidian, notion', HttpStatus.BAD_REQUEST);
   }
   return adapter;
 }
@@ -60,9 +54,7 @@ export class AdminController {
 
   @Post('storage')
   @HttpCode(200)
-  async setStorage(
-    @Body() body: SetStorageBody,
-  ): Promise<StorageEndpointStatusDto> {
+  async setStorage(@Body() body: SetStorageBody): Promise<StorageEndpointStatusDto> {
     const adapter = requireAdapter(body?.adapter);
     return this.commandBus.execute<SwitchTeamStorageCommand, StorageEndpointStatusDto>(
       new SwitchTeamStorageCommand(adapter),
@@ -71,9 +63,7 @@ export class AdminController {
 
   @Post('storage/configure')
   @HttpCode(200)
-  async configureStorage(
-    @Body() body: ConfigureStorageBody,
-  ): Promise<StorageEndpointStatusDto> {
+  async configureStorage(@Body() body: ConfigureStorageBody): Promise<StorageEndpointStatusDto> {
     requireAdapter(body?.adapter);
     return this.commandBus.execute<ConfigureTeamStorageCommand, StorageEndpointStatusDto>(
       new ConfigureTeamStorageCommand(body),
@@ -82,13 +72,17 @@ export class AdminController {
 
   @Post('storage/test')
   @HttpCode(200)
-  async testStorage(
-    @Body() body: TestStorageBody,
-  ): Promise<StorageTestResultDto> {
+  async testStorage(@Body() body: TestStorageBody): Promise<StorageTestResultDto> {
     const adapter = requireAdapter(body?.adapter);
     const { notionToken, notionTeamsDbId, obsidianApiUrl, obsidianApiKey } = body ?? {};
     return this.commandBus.execute<TestTeamStorageCommand, StorageTestResultDto>(
-      new TestTeamStorageCommand({ adapter, notionToken, notionTeamsDbId, obsidianApiUrl, obsidianApiKey }),
+      new TestTeamStorageCommand({
+        adapter,
+        notionToken,
+        notionTeamsDbId,
+        obsidianApiUrl,
+        obsidianApiKey,
+      }),
     );
   }
 
@@ -98,10 +92,5 @@ export class AdminController {
     return this.commandBus.execute<ReloadTeamStorageCommand, StorageEndpointStatusDto>(
       new ReloadTeamStorageCommand(),
     );
-  }
-
-  @Get('bootstrap')
-  getBootstrap() {
-    return this.queryBus.execute(new ReadTeamBootstrapQuery());
   }
 }
