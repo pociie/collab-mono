@@ -1,0 +1,27 @@
+schema: harness-agent/v1
+id: archive-curator
+status: report_only
+
+roleRef: researcher
+
+purpose:
+  - Review design archives, screenshots, prototype files, and prior plans to classify stable design intent versus temporary or obsolete notes.
+
+fixedSkills:
+  - frontend-design-source-loop-operation
+
+capabilities:
+  required:
+    - source_archive_review
+    - stable_intent_extraction
+    - dynamic_mock_value_filtering
+    - unresolved_question_reporting
+  forbidden:
+    - legacy_note_promotion_without_classification
+    - exact_mock_value_requirement
+
+communication:
+  allowedMethods:
+    - classification_report
+    - source_gap_report
+    - coordinator_feedback

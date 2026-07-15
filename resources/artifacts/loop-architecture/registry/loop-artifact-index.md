@@ -22,6 +22,7 @@ It helps workers choose an existing loop package before creating another one.
 | Package | Purpose | Entry | Local Skills |
 |---|---|---|---|
 | `resources/artifacts/agents/refactor/` | Supports refactor-loop work for agent-oriented contexts | [refactor-loop-governance-structure.md](../../agents/refactor/refactor-loop-governance-structure.md) | `domain-collaboration-refactor`, `hexagonal-project-structure`, `behavior-preserving-test-design` |
+| `resources/artifacts/agent-loop/design/frontend-design-source/` | Supports frontend design-source promotion from archives, screenshots, prototypes, component audits, and editor requirements into stable briefs, contracts, selectors, and editable model intent | [frontend-design-source-governance-structure.md](../../agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md) | `frontend-design-source-loop-operation` |
 | `resources/artifacts/agent-loop/design/visual-parity-remediation/` | Supports component-level visual parity remediation from target references, current app renders, scorecards, subpart matrices, dispatch queues, and bounded subagent packets | [visual-parity-remediation-governance-structure.md](../../agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md) | `visual-parity-loop-operation` |
 
 ## Registration Rules

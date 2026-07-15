@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/frontend-design-source/component-design-contract.schema.json",
+  "title": "Frontend Design Source Component Contract",
+  "type": "object",
+  "required": ["id", "label", "selector", "anatomy", "informationSlots", "layout", "dynamicDataPolicy"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "label": { "type": "string", "minLength": 1 },
+    "group": { "type": "string" },
+    "selector": { "type": "string", "minLength": 1 },
+    "sourceFiles": { "type": "array", "items": { "type": "string" } },
+    "anatomy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "required"],
+        "properties": {
+          "id": { "type": "string" },
+          "selector": { "type": "string" },
+          "role": { "type": "string" },
+          "required": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "informationSlots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "valuePolicy", "readingOrder"],
+        "properties": {
+          "id": { "type": "string" },
+          "valuePolicy": { "enum": ["static-label", "dynamic", "derived", "user-input", "hidden"] },
+          "readingOrder": { "type": "integer", "minimum": 0 },
+          "notes": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "region": { "type": "string" },
+        "density": { "type": "string" },
+        "scrollPolicy": { "type": "string" },
+        "responsiveNotes": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "editableProperties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["property", "kind", "previewSupport", "sourceApplySupport"],
+        "properties": {
+          "property": { "type": "string" },
+          "kind": { "enum": ["token", "layout", "slot", "state", "content", "visibility"] },
+          "previewSupport": { "enum": ["ready", "planned", "blocked", "not-supported"] },
+          "sourceApplySupport": { "enum": ["ready", "planned", "blocked", "not-supported"] },
+          "validation": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "dynamicDataPolicy": {
+      "type": "object",
+      "required": ["exactValuesRequired"],
+      "properties": {
+        "exactValuesRequired": { "type": "boolean" },
+        "variableSlots": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
