@@ -16,11 +16,13 @@ resources/artifacts/loop-architecture/
     loop-governance.md
     loop-execution-guardrails.md
     loop-composition-guide.md
+    pre-route-workflow-resolution.md
     source-control-governance.md
   package/
     loop-package-standard.md
     loop-context-contract.md
     loop-fitness-checks.md
+    loop-phase-workflow-candidate.md
   lifecycle/
     loop-lifecycle.md
   registry/
@@ -30,6 +32,7 @@ resources/artifacts/loop-architecture/
     loop-start.md
     context-selection.md
     package-review.md
+    pre-route-workflow-resolution.md
     slice-execution.md
     validation.md
     lifecycle-transition.md
@@ -57,7 +60,10 @@ For ordinary loop operation:
 1. [Loop Governance](./core/loop-governance.md)
 2. [Loop Execution Guardrails](./core/loop-execution-guardrails.md)
 3. [Loop Composition Guide](./core/loop-composition-guide.md)
-4. [Source Control Governance](./core/source-control-governance.md) when the
+4. [Pre-Route Workflow Resolution](./core/pre-route-workflow-resolution.md)
+   when a loop plan needs agent architecture, parallel review, root-cause
+   discovery, or improvement metrics before execution.
+5. [Source Control Governance](./core/source-control-governance.md) when the
    loop will edit files, create commits, push a branch, or open a pull request.
 
 For creating or reviewing a context-specific loop package:
@@ -65,6 +71,8 @@ For creating or reviewing a context-specific loop package:
 1. [Loop Package Standard](./package/loop-package-standard.md)
 2. [Loop Context Contract](./package/loop-context-contract.md)
 3. [Loop Fitness Checks](./package/loop-fitness-checks.md)
+4. [Loop Phase Workflow Candidate](./package/loop-phase-workflow-candidate.md)
+   when package phases need report-only workflow architecture evidence.
 
 For managing loop packages over time:
 
@@ -98,13 +106,26 @@ Common loop architecture should not hard-code one package's file names, package 
 ## Hooks And Scripts
 
 Hooks are loop checkpoints, not Git hooks or runtime plugins.
-They define when a worker should select context, review a package, execute a slice, validate evidence, transition lifecycle state, or improve a skill.
+They define when a worker should select context, review a package, resolve
+pre-route workflow architecture, execute a slice, validate evidence, transition
+lifecycle state, or improve a skill.
 
 Scripts are deterministic checks used by those hooks.
 They should start as report-only and become hard gates only through lifecycle hardening.
 
 Scripts should not decide architecture direction.
 They make repeated structural checks visible so the worker can choose the next safe slice.
+
+## Agent Workflow Architecture
+
+When a plan asks for agent architecture, parallel execution, token or speed
+improvement, or root-cause analysis, resolve workflow architecture before the
+execution plan is treated as stable.
+
+Use [Pre-Route Workflow Resolution](./core/pre-route-workflow-resolution.md) to
+extract phase candidates from evidence, select architecture patterns, bind
+roles, communication policies, hooks, skills, tools, validation, and improvement
+metrics, then keep the result report-only until lifecycle hardening promotes it.
 
 ## Source Control And Delivery
 

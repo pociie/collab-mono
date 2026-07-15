@@ -15,6 +15,20 @@ These hooks keep loop plans repeatable and prevent one-off planning drift.
 - Name forbidden neutral contract folders, alias-only type warehouses, or facade leaks the plan must prevent.
 - Avoid mixing daily status, long-term architecture, and implementation checklist content in one document.
 
+## Pre-Route Workflow Hook
+
+- Use this hook when the plan needs agent architecture, parallel work,
+  root-cause discovery, or token/speed/quality improvement.
+- Extract phase candidates from evidence before assigning agents.
+- Select the primary architecture pattern from evidence signals: ordered
+  handoff, independent review, capability branch, produce/validate/revise,
+  dynamic worker assignment, or multi-level ownership.
+- Define distinct role output contracts, communication policies, fan-in
+  aggregation, disagreement handling, and final synthesis.
+- State the improvement target for the architecture, such as root-cause
+  discovery, token use, speed, quality, governance safety, or reusability.
+- Keep findings report-only unless lifecycle hardening promotes enforcement.
+
 ## Stop Condition Hook
 
 - Include conditions that stop implementation and require user review.

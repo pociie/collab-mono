@@ -14,13 +14,15 @@ Use this template when writing a repeatable loop plan. A loop plan should let an
 8. Capability Or Collaboration Classification
 9. Contract Placement And Ownership
 10. Refactor Rules
-11. Phase Plan
-12. Slice Rules
-13. Stop Conditions
-14. Validation Commands
-15. Source Control And Delivery
-16. Governance And Fitness Rules
-17. Completion Criteria
+11. Agent Workflow Architecture, when the plan needs agent roles, parallel work,
+    or explicit improvement dimensions
+12. Phase Plan
+13. Slice Rules
+14. Stop Conditions
+15. Validation Commands
+16. Source Control And Delivery
+17. Governance And Fitness Rules
+18. Completion Criteria
 
 ## Section Guidance
 
@@ -64,6 +66,21 @@ Refactor Rules:
 - State whether the work is behavior-preserving.
 - Identify public facades, inbound ports, read models, and composition boundaries that must remain stable.
 - State how domain logic, policies, factories, and application use cases should cooperate.
+
+Agent Workflow Architecture:
+- Use this section when the work asks for agent architecture, parallel
+  execution, root-cause discovery, or token/speed/quality improvement.
+- Extract phase candidates from current evidence before assigning roles.
+- Select architecture patterns from evidence signals, not phase names.
+- Define role output contracts so each agent has a distinct responsibility.
+- Define fan-out, fan-in, aggregation, disagreement, and final synthesis rules.
+- State the improvement targets that matter for this plan: root-cause
+  discovery, token use, speed, quality, governance safety, or reusability.
+- Keep workflow findings report-only unless lifecycle hardening promotes a hard
+  gate.
+- Use
+  [pre-route-workflow-plan-section.md](pre-route-workflow-plan-section.md) for
+  the detailed section template.
 
 Phase Plan:
 - Each phase should have intent, work, risk, stop conditions, and validation.
@@ -114,6 +131,11 @@ Completion Criteria:
 - Which domain collaboration or application capability is being strengthened?
 - What current files are symptoms, and what underlying collaboration do they represent?
 - What validation proves the loop can continue safely?
+- Which workflow architecture pattern exposes root causes better than a simple
+  linear loop?
+- Which work can run in parallel, and what fan-in contract synthesizes it?
+- Which token, speed, quality, or governance target is improved by the selected
+  agent architecture?
 - Which source-control base, branch, commit, push, and pull request evidence prove the slice is reviewable?
 
 ## Phase Item Pattern
@@ -162,6 +184,8 @@ npm run fitness
 - Does it preserve public contracts?
 - Does it say where reusable contracts, domain values, and adapter collaboration shapes belong?
 - Does each phase have validation?
+- Does agent architecture, when present, have evidence-based pattern selection,
+  distinct output contracts, fan-in rules, and improvement metrics?
 - Are stop conditions explicit?
 - Are governance rules included when structural consistency is requested?
 - Is source-control and delivery evidence clear enough for another worker to continue or review?

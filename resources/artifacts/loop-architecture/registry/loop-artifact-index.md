@@ -14,6 +14,8 @@ It helps workers choose an existing loop package before creating another one.
 | [Loop Package Standard](../package/loop-package-standard.md) | Standard shape for context-specific loop packages |
 | [Loop Context Contract](../package/loop-context-contract.md) | Required context boundary and source evidence contract |
 | [Loop Composition Guide](../core/loop-composition-guide.md) | How common loop documents, context packages, and skills combine |
+| [Pre-Route Workflow Resolution](../core/pre-route-workflow-resolution.md) | Report-only agent workflow architecture selection from evidence before plan execution |
+| [Loop Phase Workflow Candidate](../package/loop-phase-workflow-candidate.md) | Reusable phase-level workflow candidate shape for roles, communication, hooks, skills, tools, validation, and improvements |
 | [Loop Lifecycle](../lifecycle/loop-lifecycle.md) | Creation, operation, improvement, hardening, merge, and retirement lifecycle |
 | [Loop Fitness Checks](../package/loop-fitness-checks.md) | Report-only checks for package quality and governance consistency |
 
