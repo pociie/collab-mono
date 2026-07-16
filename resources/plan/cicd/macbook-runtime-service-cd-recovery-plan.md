@@ -212,24 +212,48 @@ Observed follow-up after PR #28 trusted retry:
 - Therefore `main-local-smoke` should avoid workflow-level `when` and place the
   event condition on the step itself.
 
+Observed follow-up after PR #28 step-level retry:
+
+- `backend=local` still produced an empty-step error after moving the condition
+  to the step.
+- The category workflows continue to prove that Docker-backed workflows can use
+  Woodpecker's managed clone plugin, but the host local backend is a separate
+  execution surface and should not depend on the same clone step behavior.
+- Therefore `main-local-smoke` should set `skip_clone: true` and perform a
+  guarded, explicit checkout inside the CD step after confirming the event is
+  `push/main`.
+
 Candidate change:
 
 ```yaml
+skip_clone: true
+
 steps:
   - name: main-local-smoke
+    image: bash
     when:
       - event: [push, pull_request, manual]
+    environment:
+      GITHUB_TOKEN:
+        from_secret: github_token
     commands:
       - |
         if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
           echo "Skipping main-local-smoke for event ${CI_PIPELINE_EVENT:-unknown} on branch ${CI_COMMIT_BRANCH:-unknown}."
           exit 0
         fi
+      - |
+        git init .
+        git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${CI_REPO}.git"
+        git fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        git checkout --detach FETCH_HEAD
 ```
 
 Do not rely on workflow-level filters for this CD workflow until the live server
-behavior is proven. Do not rely on `pull_request_closed` for same-PR CD until
-that event creates runnable steps in this repository.
+behavior is proven. Do not rely on the managed clone plugin for the local
+backend until a local backend pipeline proves that it can create runnable steps.
+Do not rely on `pull_request_closed` for same-PR CD until that event creates
+runnable steps in this repository.
 
 For `push/main`, the CI-before-CD status verifier can check the merge commit SHA
 because the category `push` statuses are attached to the same commit. If the
@@ -250,6 +274,8 @@ Success evidence:
 - main push pipeline contains a `main-local-smoke` step that passes the guard;
 - Woodpecker no longer logs `when filters filtered out all steps` for
   `push/main`;
+- the local backend job checks out the merge commit itself before running Node
+  scripts;
 - the local service report is refreshed after the merge-triggered CD run.
 
 ### 2. Verify Local Backend Agent Routing
