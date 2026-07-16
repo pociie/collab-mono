@@ -4,6 +4,15 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
 
+const HOMEBREW_NODE22_BIN = '/opt/homebrew/opt/node@22/bin';
+
+export function pathWithNode22(basePath) {
+  if (!existsSync(`${HOMEBREW_NODE22_BIN}/node`)) return basePath;
+  const parts = (basePath || '').split(':').filter(Boolean);
+  if (parts.includes(HOMEBREW_NODE22_BIN)) return basePath;
+  return [HOMEBREW_NODE22_BIN, ...parts].join(':');
+}
+
 export function parseOptions(argv) {
   const options = { positional: [] };
   for (let index = 0; index < argv.length; index += 1) {
@@ -77,11 +86,15 @@ export async function targetProcessEnv(target, baseEnv = process.env, profileNam
   const profileEnv = await readEnvFile(
     profileName ? target.profileEnvFiles?.[profileName] : undefined,
   );
-  return {
+  const env = {
     ...targetEnv,
     ...profileEnv,
     ...baseEnv,
     CI: baseEnv.CI ?? '1',
+  };
+  return {
+    ...env,
+    PATH: pathWithNode22(env.PATH),
   };
 }
 
