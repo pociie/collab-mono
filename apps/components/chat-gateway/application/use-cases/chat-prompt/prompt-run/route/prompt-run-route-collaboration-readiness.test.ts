@@ -219,8 +219,11 @@ describe('PromptRunRouteCollaborationReadiness', () => {
         requiredEvidenceKinds: [
           'route_contract',
           'route_trace',
+          'governance:needs_approval',
+          'stop_condition:route_governance_needs_approval',
           'trace:ev-structured',
           'policy:policy-approval',
+          'required_action:settle_approval',
         ],
         outputContractKinds: [
           'route_workflow_expectation',

@@ -1,0 +1,14 @@
+when:
+  - event: [push, pull_request, manual]
+
+steps:
+  - name: build
+    image: node:22
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - npm ci
+      - node config/ci/scripts/run-build.mjs

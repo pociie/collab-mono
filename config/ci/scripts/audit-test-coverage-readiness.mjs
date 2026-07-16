@@ -100,8 +100,8 @@ const missingThresholds = vitestPackages.filter(pkg => !pkg.hasThreshold);
 const missingTurboCoverageTask = !turboJson?.tasks?.coverage;
 const missingRunCoverageScript = !rootPackage.scripts?.['ci:coverage'];
 const missingWoodpeckerCoverageEvidence =
-  !existsSync('.woodpecker/ci.yml') ||
-  !(await readTextIfExists('.woodpecker/ci.yml')).includes('ci:coverage');
+  !existsSync('.woodpecker/ci-coverage.yml') ||
+  !(await readTextIfExists('.woodpecker/ci-coverage.yml')).includes('ci:coverage');
 const statusWhenRequired = requireCoverageGate ? 'blocker' : 'warn';
 
 add(

@@ -15,17 +15,34 @@ import {
   sleep,
 } from './local-service-common.mjs';
 
-function commandPath(command) {
+const HOMEBREW_NODE22_BIN = '/opt/homebrew/opt/node@22/bin';
+
+function pathWithNode22(basePath) {
+  if (!existsSync(`${HOMEBREW_NODE22_BIN}/node`)) return basePath;
+  const parts = (basePath || '').split(':').filter(Boolean);
+  if (parts.includes(HOMEBREW_NODE22_BIN)) return basePath;
+  return [HOMEBREW_NODE22_BIN, ...parts].join(':');
+}
+
+const localAgentPath = pathWithNode22(process.env.PATH || '');
+const localAgentCommandEnv = {
+  ...process.env,
+  PATH: localAgentPath,
+};
+
+function commandPath(command, env = process.env) {
   const result = spawnSync('sh', ['-lc', `command -v ${command}`], {
     encoding: 'utf8',
+    env,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   return result.status === 0 ? result.stdout.trim() : null;
 }
 
-function run(command, args) {
+function run(command, args, env = process.env) {
   return spawnSync(command, args, {
     encoding: 'utf8',
+    env,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 }
@@ -126,7 +143,13 @@ const reportPath = options.report_path;
 const findings = [];
 
 for (const requiredPath of [
-  '.woodpecker/ci.yml',
+  '.woodpecker/ci-loop-architecture.yml',
+  '.woodpecker/ci-quality.yml',
+  '.woodpecker/ci-fitness.yml',
+  '.woodpecker/ci-typecheck.yml',
+  '.woodpecker/ci-test.yml',
+  '.woodpecker/ci-coverage.yml',
+  '.woodpecker/ci-build.yml',
   '.woodpecker/main-local-smoke.yml',
   'config/ci/woodpecker/docker-compose.yml',
   'config/ci/scripts/run-main-local-smoke.mjs',
@@ -152,18 +175,23 @@ for (const requiredPath of [
   );
 }
 
-const nodeMajor = Number(process.versions.node.split('.')[0]);
+const nodePath = commandPath('node', localAgentCommandEnv);
+const nodeVersion = nodePath
+  ? run('node', ['--version'], localAgentCommandEnv).stdout.trim().replace(/^v/, '')
+  : process.versions.node;
+const nodeMajor = Number(nodeVersion.split('.')[0]);
 add(
   findings,
   nodeMajor === 22 ? 'pass' : 'blocker',
   'runtime:node',
   nodeMajor === 22
-    ? `Node major is 22 (${process.versions.node})`
-    : `Node 22 is required for the local backend agent; current Node is ${process.versions.node}`,
+    ? `Node major is 22 for local backend agent commands (${nodeVersion})`
+    : `Node 22 is required for the local backend agent; resolved Node is ${nodeVersion}`,
+  nodePath ? [nodePath] : [],
 );
 
 for (const command of ['node', 'npm', 'lsof']) {
-  const found = commandPath(command);
+  const found = commandPath(command, command === 'lsof' ? process.env : localAgentCommandEnv);
   add(
     findings,
     found ? 'pass' : 'blocker',
@@ -172,9 +200,9 @@ for (const command of ['node', 'npm', 'lsof']) {
   );
 }
 
-const npmPath = commandPath('npm');
+const npmPath = commandPath('npm', localAgentCommandEnv);
 if (npmPath) {
-  const npmVersion = run('npm', ['--version']).stdout.trim();
+  const npmVersion = run('npm', ['--version'], localAgentCommandEnv).stdout.trim();
   const npmMajor = Number(npmVersion.split('.')[0]);
   add(
     findings,

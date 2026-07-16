@@ -156,7 +156,7 @@ export function coordinationComponentDescriptor(
       title: coordination.title,
       summary: coordination.summary,
       action: coordination.recommendedAction,
-      responses: coordination.responses.length,
+      responses: coordination.responses?.length ?? 0,
       updatedAt: coordination.resolvedAt ?? coordination.updatedAt,
     }),
     title: coordination.title,

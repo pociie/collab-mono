@@ -1,0 +1,11 @@
+when:
+  - event: [push, pull_request, manual]
+
+steps:
+  - name: loop-architecture
+    image: python:3.12
+    commands:
+      - python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py
+      - python3 resources/artifacts/loop-architecture/scripts/check_loop_links.py resources/artifacts/loop-architecture
+      - python3 resources/artifacts/loop-architecture/scripts/check_loop_links.py resources/plan/harness
+      - python3 resources/artifacts/loop-architecture/scripts/check_loop_registry.py

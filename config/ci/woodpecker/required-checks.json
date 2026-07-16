@@ -5,45 +5,45 @@
   "pullRequestMerge": [
     {
       "id": "woodpecker-loop-architecture",
-      "workflow": ".woodpecker/ci.yml",
+      "workflow": ".woodpecker/ci-loop-architecture.yml",
       "step": "loop-architecture",
-      "matchPatterns": ["woodpecker", "push", "ci"]
+      "matchPatterns": ["woodpecker", "ci-loop-architecture"]
     },
     {
       "id": "woodpecker-quality",
-      "workflow": ".woodpecker/ci.yml",
+      "workflow": ".woodpecker/ci-quality.yml",
       "step": "quality",
-      "matchPatterns": ["woodpecker", "push", "ci"]
+      "matchPatterns": ["woodpecker", "ci-quality"]
     },
     {
       "id": "woodpecker-fitness",
-      "workflow": ".woodpecker/ci.yml",
+      "workflow": ".woodpecker/ci-fitness.yml",
       "step": "fitness",
-      "matchPatterns": ["woodpecker", "push", "ci"]
+      "matchPatterns": ["woodpecker", "ci-fitness"]
     },
     {
       "id": "woodpecker-typecheck",
-      "workflow": ".woodpecker/ci.yml",
+      "workflow": ".woodpecker/ci-typecheck.yml",
       "step": "typecheck",
-      "matchPatterns": ["woodpecker", "push", "ci"]
+      "matchPatterns": ["woodpecker", "ci-typecheck"]
     },
     {
       "id": "woodpecker-test",
-      "workflow": ".woodpecker/ci.yml",
+      "workflow": ".woodpecker/ci-test.yml",
       "step": "test",
-      "matchPatterns": ["woodpecker", "push", "ci"]
+      "matchPatterns": ["woodpecker", "ci-test"]
     },
     {
       "id": "woodpecker-coverage",
-      "workflow": ".woodpecker/ci.yml",
+      "workflow": ".woodpecker/ci-coverage.yml",
       "step": "coverage",
-      "matchPatterns": ["woodpecker", "push", "ci"]
+      "matchPatterns": ["woodpecker", "ci-coverage"]
     },
     {
       "id": "woodpecker-build",
-      "workflow": ".woodpecker/ci.yml",
+      "workflow": ".woodpecker/ci-build.yml",
       "step": "build",
-      "matchPatterns": ["woodpecker", "push", "ci"]
+      "matchPatterns": ["woodpecker", "ci-build"]
     }
   ],
   "mainPushSmoke": [
