@@ -92,6 +92,10 @@ const warnings = [];
 const requireCliLint = process.argv.includes('--require-cli-lint');
 const ciWorkflow = await readFile('.woodpecker/ci.yml', 'utf8');
 const smokeWorkflow = await readFile('.woodpecker/main-local-smoke.yml', 'utf8');
+const runtimeReadinessWorkflow = await readFile(
+  '.woodpecker/runtime-component-readiness.yml',
+  'utf8',
+);
 
 for (const stepName of [
   'install',
@@ -137,18 +141,65 @@ assertStepIncludes(
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
-  'node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only',
+  'node config/ci/scripts/deploy-local-runtime.mjs --target macbook-local --profile runtime-full',
   failures,
 );
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
-  'node config/ci/scripts/validate-main-local-smoke-report.mjs --target macbook-local --profile web-only',
+  'node config/ci/scripts/validate-local-deploy-report.mjs --target macbook-local --profile runtime-full',
+  failures,
+);
+
+assertIncludes(runtimeReadinessWorkflow, 'event: manual', 'runtime-component-readiness.yml', failures);
+assertIncludes(runtimeReadinessWorkflow, 'backend: local', 'runtime-component-readiness.yml', failures);
+assertStepIncludes(runtimeReadinessWorkflow, 'install', 'image: bash', failures);
+assertStepIncludes(runtimeReadinessWorkflow, 'install', '- npm ci', failures);
+assertStepIncludes(
+  runtimeReadinessWorkflow,
+  'plugin-runtime-contract',
+  'npm run ci:validate-plugin-runtime:strict',
+  failures,
+);
+assertStepIncludes(
+  runtimeReadinessWorkflow,
+  'web-readiness',
+  'npm run ci:audit-local-smoke:report:strict',
+  failures,
+);
+assertStepIncludes(
+  runtimeReadinessWorkflow,
+  'components-lite-readiness',
+  'npm run ci:audit-components-lite-smoke:report:strict',
+  failures,
+);
+assertStepIncludes(
+  runtimeReadinessWorkflow,
+  'components-full-readiness',
+  'npm run ci:audit-components-full-smoke:report:strict',
+  failures,
+);
+assertStepIncludes(
+  runtimeReadinessWorkflow,
+  'components-grpc-readiness',
+  'npm run ci:audit-components-grpc-smoke:report:strict',
+  failures,
+);
+assertStepIncludes(
+  runtimeReadinessWorkflow,
+  'tools-ui-readiness',
+  'npm run ci:audit-tools-ui-smoke:report:strict',
   failures,
 );
 
 lintWithWoodpeckerCli('.woodpecker/ci.yml', failures, warnings, requireCliLint);
 lintWithWoodpeckerCli('.woodpecker/main-local-smoke.yml', failures, warnings, requireCliLint);
+lintWithWoodpeckerCli(
+  '.woodpecker/runtime-component-readiness.yml',
+  failures,
+  warnings,
+  requireCliLint,
+);
 
 if (failures.length > 0) {
   for (const failure of failures) {

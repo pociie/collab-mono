@@ -55,6 +55,10 @@ function isCommandList(value) {
   return Array.isArray(value) && value.every(isCommand);
 }
 
+function isHealthProtocol(value) {
+  return value === undefined || value === 'http' || value === 'grpc';
+}
+
 const { targetPath } = parseArgs(process.argv.slice(2));
 const absoluteTargetPath = path.resolve(process.cwd(), targetPath);
 
@@ -142,15 +146,51 @@ for (const service of target.services) {
     Number.isInteger(service.port) && service.port > 0,
     `Service ${service.id} port must be a positive integer.`,
   );
+  if (service.requiredPorts !== undefined) {
+    assert(
+      Array.isArray(service.requiredPorts) &&
+        service.requiredPorts.length > 0 &&
+        service.requiredPorts.every(port => Number.isInteger(port) && port > 0),
+      `Service ${service.id} requiredPorts must be a non-empty positive integer array when provided.`,
+    );
+    assert(
+      service.requiredPorts.includes(service.port),
+      `Service ${service.id} requiredPorts must include primary port ${service.port}.`,
+    );
+  }
   assert(
     !servicePorts.has(service.port),
     `Service ${service.id} uses duplicate port ${service.port}; already used by ${servicePorts.get(service.port)}.`,
   );
   servicePorts.set(service.port, service.id);
+  for (const requiredPort of service.requiredPorts ?? []) {
+    const owner = servicePorts.get(requiredPort);
+    assert(
+      !owner || owner === service.id,
+      `Service ${service.id} requiredPorts includes duplicate port ${requiredPort}; already used by ${owner}.`,
+    );
+    servicePorts.set(requiredPort, service.id);
+  }
   assert(
     isString(service.healthUrl),
     `Service ${service.id} healthUrl must be a non-empty string.`,
   );
+  assert(
+    isHealthProtocol(service.healthProtocol),
+    `Service ${service.id} healthProtocol must be "http" or "grpc" when provided.`,
+  );
+  const healthProtocol = service.healthProtocol ?? (service.healthUrl.startsWith('grpc://') ? 'grpc' : 'http');
+  if (healthProtocol === 'grpc') {
+    assert(
+      service.healthUrl.startsWith('grpc://') || isString(service.grpcAddress),
+      `Service ${service.id} grpc health checks must declare grpcAddress or a grpc:// healthUrl.`,
+    );
+  } else {
+    assert(
+      service.healthUrl.startsWith('http://') || service.healthUrl.startsWith('https://'),
+      `Service ${service.id} http healthUrl must start with http:// or https://.`,
+    );
+  }
   if (service.expectedStatus !== undefined) {
     assert(
       Number.isInteger(service.expectedStatus) &&

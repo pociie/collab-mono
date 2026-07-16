@@ -1,0 +1,56 @@
+when:
+  - event: manual
+
+labels:
+  backend: local
+
+steps:
+  - name: install
+    image: bash
+    depends_on: []
+    commands:
+      - node --version
+      - npm --version
+      - npm ci
+
+  - name: plugin-runtime-contract
+    image: bash
+    depends_on:
+      - install
+    commands:
+      - npm run ci:validate-plugin-runtime:strict
+
+  - name: web-readiness
+    image: bash
+    depends_on:
+      - install
+    commands:
+      - npm run ci:audit-local-smoke:report:strict
+
+  - name: components-lite-readiness
+    image: bash
+    depends_on:
+      - install
+    commands:
+      - npm run ci:audit-components-lite-smoke:report:strict
+
+  - name: components-full-readiness
+    image: bash
+    depends_on:
+      - install
+    commands:
+      - npm run ci:audit-components-full-smoke:report:strict
+
+  - name: components-grpc-readiness
+    image: bash
+    depends_on:
+      - install
+    commands:
+      - npm run ci:audit-components-grpc-smoke:report:strict
+
+  - name: tools-ui-readiness
+    image: bash
+    depends_on:
+      - install
+    commands:
+      - npm run ci:audit-tools-ui-smoke:report:strict

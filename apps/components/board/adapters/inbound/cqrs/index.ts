@@ -1,4 +1,7 @@
-import { documentGraphRuntimeCommandHandlers } from './document-graph-runtime/index.js';
+import {
+  documentGraphRuntimeCommandHandlers,
+  documentGraphRuntimeQueryHandlers,
+} from './document-graph-runtime/index.js';
 import { goalWorkspaceQueryHandlers } from './goal-workspace/index.js';
 import { missionWorkflowCommandHandlers } from './mission-workflow/index.js';
 import {
@@ -27,4 +30,5 @@ export const workspaceQueryHandlers = [
   ...workspaceStorageQueryHandlers,
   ...workspaceDocumentQueryHandlers,
   ...goalWorkspaceQueryHandlers,
+  ...documentGraphRuntimeQueryHandlers,
 ];

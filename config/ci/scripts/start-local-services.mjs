@@ -5,11 +5,12 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   describePortOwner,
-  isPortAvailable,
+  isPortAvailableForService,
   loadTarget,
   parseOptions,
   readMetadata,
   serviceById,
+  servicePorts,
   targetProcessEnv,
   writeMetadata,
 } from './local-service-common.mjs';
@@ -71,16 +72,17 @@ async function main() {
   });
 
   for (const service of selectedServices) {
-    const available = await isPortAvailable(service.port, target.host);
-    if (!available) {
-      const owner = describePortOwner(service.port);
+    for (const port of servicePorts(service)) {
+      const available = await isPortAvailableForService(port, target.host);
+      if (available) continue;
+      const owner = describePortOwner(port);
       if (options.force_stop_unmanaged) {
         throw new Error(
           `--force-stop-unmanaged is not implemented. Refusing unmanaged conflict:\n${owner}`,
         );
       }
       throw new Error(
-        `Refusing to start ${service.id}; required port is occupied by an unmanaged process:\n${owner}`,
+        `Refusing to start ${service.id}; required port ${port} is occupied by an unmanaged process:\n${owner}`,
       );
     }
   }
@@ -108,6 +110,7 @@ async function main() {
       pid: child.pid,
       command: service.command,
       port: service.port,
+      requiredPorts: servicePorts(service),
       healthUrl: service.healthUrl,
       envFile: target.envFile,
       logPath,

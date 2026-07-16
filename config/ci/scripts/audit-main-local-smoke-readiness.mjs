@@ -6,12 +6,15 @@ import path from 'node:path';
 import {
   describePortOwner,
   isPidRunning,
-  isPortAvailable,
+  isManagedTempProcess,
+  isPortAvailableForService,
   loadTarget,
   parseOptions,
+  portOwners,
   readEnvFile,
   readMetadata,
   serviceById,
+  servicePorts,
   sleep,
 } from './local-service-common.mjs';
 
@@ -48,6 +51,19 @@ function statusRank(status) {
   return 1;
 }
 
+function profileAuditScript(profileName) {
+  return ({
+    'web-only': 'ci:audit-local-smoke:report',
+    'backend-lite': 'ci:audit-backend-lite-smoke:report',
+    'components-lite': 'ci:audit-components-lite-smoke:report',
+    'components-full': 'ci:audit-components-full-smoke:report',
+    'components-grpc': 'ci:audit-components-grpc-smoke:report',
+    'tools-ui': 'ci:audit-tools-ui-smoke:report',
+    'runtime-full': 'ci:audit-runtime-full-smoke:report',
+    'dapr-chat': 'ci:audit-dapr-chat-smoke:report',
+  })[profileName] ?? 'ci:audit-local-smoke:report';
+}
+
 function renderFindings(findings) {
   const sorted = [...findings].sort((a, b) => statusRank(b.status) - statusRank(a.status));
   for (const finding of sorted) {
@@ -82,8 +98,11 @@ function nextActionForFinding(finding) {
   if (finding.id === 'woodpecker:local-agent-runtime') {
     return 'Start the host local backend agent with `npm run ci:woodpecker:local-agent:up`, then rerun the readiness audit.';
   }
+  if (finding.id.startsWith('port:') && finding.evidence?.some(item => item.includes('.tmp/ci-local-deploy') || item.includes('.tmp/ci-local-smoke'))) {
+    return `Run \`npm run ci:cleanup-local-smoke-conflicts:apply -- --profile ${profileName}\` to stop stale repo-local \`.tmp\` processes for this profile, then rerun the readiness audit. External process blockers still need manual handling.`;
+  }
   if (finding.id.startsWith('port:')) {
-    return 'Stop or move the unmanaged process shown in the port evidence. CI will only stop processes recorded in `.tmp/ci-local-smoke/services.json`.';
+    return `Stop or move the unmanaged process shown in the port evidence, then rerun \`npm run ${profileAuditScript(profileName)}\`. CI will only stop processes recorded in \`.tmp/ci-local-smoke/services.json\`.`;
   }
   if (finding.id.startsWith('file:')) {
     return `Create or restore the required file: ${finding.id.slice('file:'.length)}.`;
@@ -111,7 +130,7 @@ async function textEquals(leftPath, rightPath) {
 
 async function isPortAvailableForAudit(port, host, attempts = 3) {
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    if (await isPortAvailable(port, host)) return true;
+    if (await isPortAvailableForService(port, host)) return true;
     if (attempt < attempts) await sleep(100);
   }
   return false;
@@ -128,12 +147,17 @@ const findings = [];
 for (const requiredPath of [
   '.woodpecker/ci.yml',
   '.woodpecker/main-local-smoke.yml',
+  '.woodpecker/runtime-component-readiness.yml',
   'config/ci/woodpecker/docker-compose.yml',
   'config/ci/scripts/run-main-local-smoke.mjs',
+  'config/ci/scripts/deploy-local-runtime.mjs',
+  'config/ci/scripts/validate-local-deploy-report.mjs',
   'config/ci/scripts/start-local-services.mjs',
   'config/ci/scripts/stop-local-services.mjs',
   'config/ci/scripts/wait-on-http.mjs',
+  'config/ci/scripts/wait-on-grpc.mjs',
   'config/ci/scripts/run-smoke-command.mjs',
+  'config/ci/scripts/assert-http-response.mjs',
   'config/ci/scripts/validate-woodpecker-env.mjs',
   'config/ci/scripts/validate-woodpecker-required-checks.mjs',
   'config/ci/scripts/audit-turborepo-ci.mjs',
@@ -445,22 +469,30 @@ if (target) {
       );
       continue;
     }
-    const available = await isPortAvailableForAudit(service.port, target.host);
-    if (available) {
-      add(findings, 'pass', `port:${service.port}`, `required port is available for ${service.id}`);
-      continue;
+    for (const port of servicePorts(service)) {
+      const available = await isPortAvailableForAudit(port, target.host);
+      if (available) {
+        add(findings, 'pass', `port:${port}`, `required port is available for ${service.id}`);
+        continue;
+      }
+      const owner = describePortOwner(port);
+      const owners = portOwners(port);
+      const owned = [...ownedPids].some(pid => owner.includes(String(pid)));
+      const cleanupCandidate = owners.length > 0 && owners.every(portOwner => (
+        isManagedTempProcess(target, portOwner)
+      ));
+      add(
+        findings,
+        owned ? 'warn' : 'blocker',
+        `port:${port}`,
+        owned
+          ? `required port is occupied by an owned local-smoke process for ${service.id}`
+          : cleanupCandidate
+            ? `required port is occupied by a stale repo-local temp process for ${service.id}`
+          : `required port is occupied by an unmanaged process for ${service.id}`,
+        [owner],
+      );
     }
-    const owner = describePortOwner(service.port);
-    const owned = [...ownedPids].some(pid => owner.includes(String(pid)));
-    add(
-      findings,
-      owned ? 'warn' : 'blocker',
-      `port:${service.port}`,
-      owned
-        ? `required port is occupied by an owned local-smoke process for ${service.id}`
-        : `required port is occupied by an unmanaged process for ${service.id}`,
-      [owner],
-    );
   }
 }
 

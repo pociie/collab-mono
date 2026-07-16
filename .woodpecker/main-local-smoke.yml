@@ -18,5 +18,5 @@ steps:
       - npm --version
       - node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
       - npm ci
-      - node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json
-      - node config/ci/scripts/validate-main-local-smoke-report.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json --strict
+      - node config/ci/scripts/deploy-local-runtime.mjs --target macbook-local --profile runtime-full --report-path .tmp/ci-local-smoke/reports/main-local-deploy.json
+      - node config/ci/scripts/validate-local-deploy-report.mjs --target macbook-local --profile runtime-full --report-path .tmp/ci-local-smoke/reports/main-local-deploy.json --strict

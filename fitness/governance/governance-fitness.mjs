@@ -158,7 +158,12 @@ function sourceFiles(root, predicate) {
   const files = [];
   const visit = current => {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
-      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git') continue;
+      if (
+        entry.name === 'node_modules' ||
+        entry.name === 'dist' ||
+        entry.name === '.git' ||
+        entry.name === '.tmp'
+      ) continue;
       const path = resolve(current, entry.name);
       if (entry.isDirectory()) {
         visit(path);

@@ -1,0 +1,431 @@
+# MacBook Runtime Service CD Recovery Plan
+
+## Purpose
+
+이 문서는 `main` 병합 이후 Woodpecker CD가 MacBook 로컬 환경에서
+런타임 서비스 컴포넌트를 정상적으로 재시작하지 못하는 문제를 해결하기
+위한 작업 계획이다.
+
+현재 확인된 핵심 문제는 Woodpecker main push pipeline이 생성되더라도
+`.woodpecker/main-local-smoke.yml`의 `when` 필터 단계에서 실행 가능한 step이
+모두 제거되어 CD가 시작되지 않는 것이다. 그 결과 Woodpecker/Dapr 인프라는
+활성 상태여도, Collab 런타임 서비스는 CI/CD 소유 프로세스로 기동되지 않는다.
+
+목표는 다음과 같다.
+
+- main push에서 `main-local-smoke` CD workflow가 실제 step을 생성하도록 수정한다.
+- CI 범주별 검증이 통과한 뒤에만 CD가 실행되도록 유지한다.
+- MacBook 로컬에서 런타임 서비스 컴포넌트를 stop-then-restart 정책으로 재기동한다.
+- 서비스 기동 결과를 `.tmp/ci-local-smoke/services.json`과 smoke report로 남긴다.
+- GitHub PR과 Woodpecker UI에서 CI 범주별 상태와 CD 상태를 추적 가능하게 한다.
+- 변경은 `loop-architecture`의 bounded slice, branch operation, validation evidence
+  원칙에 맞춰 진행한다.
+
+## Source References
+
+- [Pre-Route Workflow Resolution](../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
+- [Branch Operation Governance](../../artifacts/loop-architecture/core/branch-operation-governance.md)
+- [Source Control Governance](../../artifacts/loop-architecture/core/source-control-governance.md)
+- [Loop Start Hook](../../artifacts/loop-architecture/hooks/loop-start.md)
+- [Woodpecker main local smoke workflow](../../../.woodpecker/main-local-smoke.yml)
+- [Woodpecker category workflows](../../../.woodpecker/ci-quality.yml)
+- [MacBook local deploy target](../../../config/deploy/targets/macbook-local.json)
+- [Main local smoke runner](../../../config/ci/scripts/run-main-local-smoke.mjs)
+- [Local service starter](../../../config/ci/scripts/start-local-services.mjs)
+- [Local service stopper](../../../config/ci/scripts/stop-local-services.mjs)
+- [Woodpecker required checks](../../../config/ci/woodpecker/required-checks.json)
+
+## Current Evidence
+
+최근 로컬 점검에서 확인된 상태:
+
+- Woodpecker server container: active and healthy.
+- Woodpecker agent container: active and healthy.
+- Host local Woodpecker agent: active.
+- Dapr support containers: active.
+- `team` service on port `3003`: health check returns `200`.
+- `web` service on port `5173`: no listener.
+- `chat` service on port `3301`: no listener.
+- `workspace` service on port `3002`: listener exists, but health check returns `500`.
+- `.tmp/ci-local-smoke/services.json`: missing.
+- `.tmp/ci-local-smoke/reports/main-local-smoke.json`: missing.
+
+This means CI infrastructure is alive, but CD did not create a CI-owned runtime
+service deployment on the MacBook.
+
+Woodpecker pipeline evidence:
+
+```text
+main push pipeline status: error
+pipeline steps: none
+server log: ignoring hook: 'when' filters filtered out all steps
+```
+
+Likely root cause:
+
+- workflow-level `when` syntax in `.woodpecker/main-local-smoke.yml` is being
+  interpreted in a way that filters out the workflow on main push;
+- the CD step never reaches `check-local-prerequisites`, service stop/start, or
+  smoke validation;
+- therefore runtime service failures cannot yet be debugged from the CD report,
+  because the report is never produced.
+
+## Branch Operation Contract
+
+- Base branch: `origin/main`
+- Work branch: `fix/main-local-smoke-cd-trigger`
+- Source-control mode: `new_worktree_from_remote_base`
+- Worktree policy: use a dedicated worktree because active checkouts may contain
+  unrelated local changes.
+- Branch scope: one bounded CD recovery slice.
+- PR target: `main`
+- Update policy: merge `origin/main` into the published branch; do not rebase
+  without explicit approval.
+- Commit policy:
+  - workflow trigger and required-check correction;
+  - runtime service profile/reporting correction;
+  - validation and documentation updates.
+- Required checks:
+  - `npm run ci:validate-woodpecker`
+  - `npm run ci:audit-local-smoke`
+  - `npm run ci:audit-turborepo`
+  - `npm run fitness`
+  - category workflows for quality, loop architecture, fitness, typecheck, test,
+    coverage, and build.
+- PR evidence:
+  - plan reference;
+  - pipeline trigger before/after evidence;
+  - Woodpecker category status visibility;
+  - local smoke report path;
+  - residual risk.
+- Merge policy: PR merge only; no direct push to `main`.
+- Post-merge: verify `main-local-smoke` ran on main push and produced service
+  activation evidence.
+
+## Runtime Service Scope
+
+The MacBook deployment target currently classifies runtime service components as
+services in `config/deploy/targets/macbook-local.json`.
+
+| Profile | Services | Use |
+| --- | --- | --- |
+| `web-only` | `web` | lowest-risk frontend smoke and current main-local-smoke baseline |
+| `backend-lite` | `workspace`, `team` | API runtime service smoke once health checks are stable |
+| `dapr-chat` | `chat` | chat gateway and Dapr-dependent runtime smoke |
+
+Initial recovery should keep `web-only` as the CD profile unless the current
+implementation already has stable backend health checks. Expanding CD to
+`backend-lite` or `dapr-chat` should be a follow-up slice after report evidence
+exists.
+
+## Target CD Flow
+
+```text
+main push
+  -> Woodpecker workflow selection
+  -> CI category checks already passed or are verified by required-check script
+  -> host local backend agent selects backend=local job
+  -> check local prerequisites
+  -> install dependencies
+  -> build
+  -> stop previous CI-owned local services
+  -> start runtime services for selected profile
+  -> wait on service health URLs
+  -> run profile smoke commands
+  -> write main-local-smoke report
+  -> validate report
+  -> expose Woodpecker/GitHub CD status
+```
+
+Expected CD evidence after success:
+
+```text
+.tmp/ci-local-smoke/services.json
+.tmp/ci-local-smoke/reports/main-local-smoke.json
+.tmp/ci-local-smoke/logs/<service>.log
+```
+
+## Remediation Plan
+
+### 1. Fix Woodpecker Main Push Trigger
+
+Inspect current Woodpecker workflow syntax and align `main-local-smoke` with the
+syntax accepted by the repository's Woodpecker version.
+
+Candidate change:
+
+```yaml
+when:
+  event: push
+  branch: main
+```
+
+If workflow-level filtering remains unstable, move the condition to the step or
+split the workflow so Woodpecker always creates the pipeline and only the CD step
+is conditionally selected.
+
+Validation:
+
+```sh
+npm run ci:validate-woodpecker
+woodpecker-cli pipeline ls 1 --output-no-headers
+```
+
+Success evidence:
+
+- main push pipeline contains a `main-local-smoke` step;
+- Woodpecker no longer logs `when filters filtered out all steps` for main push.
+
+### 2. Verify Local Backend Agent Routing
+
+Ensure CD uses the host local backend agent, not the Docker backend agent.
+
+Required runtime facts:
+
+```text
+WOODPECKER_BACKEND=local
+WOODPECKER_FILTER_LABELS=backend=local
+WOODPECKER_SERVER=localhost:9000
+```
+
+The workflow should retain:
+
+```yaml
+labels:
+  backend: local
+```
+
+Validation:
+
+```sh
+npm run ci:woodpecker:local-agent:status
+npm run ci:audit-local-smoke
+```
+
+Success evidence:
+
+- host local agent process is running;
+- readiness audit has no blockers;
+- `main-local-smoke` job is picked up by the local agent.
+
+### 3. Preserve CI-Before-CD Ordering
+
+CD should not restart local runtime services before CI evidence is available.
+Keep or improve the existing required-check verification so the main push CD
+step validates category statuses before service restart.
+
+Required categories:
+
+- quality
+- loop architecture
+- fitness
+- typecheck
+- test
+- coverage
+- build
+
+Validation:
+
+```sh
+npm run ci:validate-woodpecker
+node config/ci/scripts/verify-github-woodpecker-status.mjs --help
+```
+
+If main merge commits cannot reliably see PR commit statuses, the plan should
+record the limitation and use the latest merge PR head SHA or Woodpecker
+pipeline metadata as the status source. This must remain explicit; do not allow
+CD to silently skip CI evidence.
+
+### 4. Produce Durable Runtime Service Evidence
+
+Confirm `run-main-local-smoke.mjs` writes reports before and after failures and
+that `validate-main-local-smoke-report.mjs` checks the selected profile strictly.
+
+Minimum report requirements:
+
+- target id;
+- profile;
+- selected services;
+- build step status;
+- stop previous owned services step status;
+- start service step status;
+- health check status;
+- smoke command status;
+- cleanup or keep-alive policy result;
+- final `ok` flag.
+
+Important policy decision:
+
+- For a true local CD deployment, services should remain active after successful
+  deployment.
+- Cleanup should still run on failure or when invoked in transient smoke mode.
+
+If the current runner always stops services in `finally`, split modes:
+
+```text
+--mode smoke-transient
+  start -> validate -> stop
+
+--mode deploy-local
+  stop previous owned services -> start -> validate -> keep running
+```
+
+The main push CD path should use `deploy-local`, while local development smoke
+can keep `smoke-transient`.
+
+### 5. Validate Port Conflict And Restart Policy
+
+The MacBook target already declares:
+
+```json
+"conflictPolicy": "stop-then-restart"
+```
+
+Implementation should distinguish:
+
+- CI-owned services recorded in `.tmp/ci-local-smoke/services.json`;
+- unmanaged processes occupying required ports.
+
+Policy:
+
+- stop CI-owned processes automatically;
+- fail with a clear blocker when an unmanaged process owns a required port;
+- never kill unmanaged local processes without explicit operator approval.
+
+Validation:
+
+```sh
+node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
+node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json
+```
+
+### 6. Keep Category Statuses Visible
+
+Preserve separate Woodpecker workflow files for category checks. The CD recovery
+must not collapse category checks back into a single aggregate status.
+
+Expected PR-visible contexts:
+
+- `ci-quality`
+- `ci-loop-architecture`
+- `ci-fitness`
+- `ci-typecheck`
+- `ci-test`
+- `ci-coverage`
+- `ci-build`
+- `main-local-smoke` or `cd-macbook-local-smoke` on main push
+
+Update `config/ci/woodpecker/required-checks.json` only if actual visible names
+change.
+
+## Agent Workflow Architecture
+
+This section applies
+[Pre-Route Workflow Resolution](../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
+before implementation.
+
+### Extracted Phases
+
+| Phase | Evidence signal | Primary pattern | Nested pattern | Output |
+| --- | --- | --- | --- | --- |
+| Trigger diagnosis | ordered evidence handoff | `pipeline` | `generator_validator` | root-cause note for workflow filtering |
+| CI/CD config review | independent review across criteria | `fan_out_fan_in` | `expert_pool` | accepted config changes and rejected false causes |
+| Runtime service review | capability-specific branching | `expert_pool` | `pipeline` | profile and service lifecycle decision |
+| Implementation | produce, validate, revise | `generator_validator` | `pipeline` | bounded patch set |
+| Validation synthesis | independent review across criteria | `fan_out_fan_in` | `expert_pool` | final evidence table and residual risk |
+
+### Parallel Work Structure
+
+Parallelizable review packets:
+
+1. Woodpecker workflow reviewer
+   - owns `when`, `labels`, pipeline creation, required status names.
+2. Runtime service lifecycle reviewer
+   - owns `run-main-local-smoke`, start/stop behavior, report durability.
+3. Local environment reviewer
+   - owns Node/npm/Docker/agent/port readiness and unmanaged process policy.
+4. Governance reviewer
+   - owns branch contract, check visibility, loop evidence, PR readiness.
+
+Fan-in criteria:
+
+- each packet states accepted findings, rejected findings, and unresolved risk;
+- no patch is accepted unless it has a validation command;
+- CD service keep-alive behavior must be explicitly decided before main push;
+- any broadened governance rule remains report-only unless lifecycle hardening
+  promotes it.
+
+### Improvement Dimensions
+
+| Dimension | Current risk | Improvement |
+| --- | --- | --- |
+| Root-cause discovery | pipeline failed before steps, making service logs absent | separate trigger diagnosis from service runtime debugging |
+| Token use | repeated reading of all CI files | bounded reviewer packets read only relevant evidence |
+| Speed | serial diagnosis of trigger, runtime, and governance | fan-out review lets independent checks happen in parallel |
+| Quality | CD success could mean transient smoke only | report must prove whether services remain active |
+| Governance safety | accidental direct main fix or broad CI refactor | branch operation contract and one-slice scope |
+| Reusability | MacBook CD rules hidden in scripts | durable report and target profile policy become future tool evidence |
+
+## Validation Ladder
+
+Run these before opening the PR:
+
+```sh
+npm run ci:validate-woodpecker
+npm run ci:audit-local-smoke
+npm run ci:audit-turborepo
+npm run fitness
+node config/ci/scripts/run-typecheck.mjs
+node config/ci/scripts/run-test.mjs
+node config/ci/scripts/run-build.mjs
+```
+
+Run these for local CD evidence:
+
+```sh
+node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json
+node config/ci/scripts/validate-main-local-smoke-report.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json --strict
+```
+
+Run these after merge:
+
+```sh
+woodpecker-cli pipeline ls 1 --output-no-headers
+curl -i http://127.0.0.1:5173/
+test -f .tmp/ci-local-smoke/services.json
+test -f .tmp/ci-local-smoke/reports/main-local-smoke.json
+```
+
+## Acceptance Criteria
+
+- Main push creates a CD pipeline with at least one executable CD step.
+- CD step runs on the host local backend agent.
+- CI required categories are verified before service restart.
+- `web-only` profile starts the runtime web service on port `5173`.
+- The selected profile's health checks pass.
+- CD report is written and strict validation passes.
+- Successful local CD leaves intended runtime services active.
+- Failure mode leaves clear logs and does not kill unmanaged processes.
+- GitHub/Woodpecker status visibility remains category-based.
+- PR includes validation evidence and residual risk.
+
+## Residual Risks
+
+- If Woodpecker webhook payloads differ between PR, branch push, and main merge,
+  the trigger fix may need one additional iteration after main push evidence.
+- If the current smoke runner's cleanup behavior is intentionally transient,
+  switching main CD to keep services active changes operational semantics and
+  must be documented in the PR.
+- Backend profiles may still fail due workspace or chat runtime health issues;
+  this plan keeps initial recovery focused on `web-only` unless new evidence
+  proves broader profiles are stable.
+- Public tunnel or GitHub OAuth misconfiguration can block Woodpecker UI access,
+  but should not block local CD execution once webhooks reach the server.
+
+## Out Of Scope
+
+- Creating a long-lived release branch model.
+- Replacing Woodpecker with another CI provider.
+- Expanding CD to production hosting.
+- Automatically killing unmanaged local processes.
+- Making report-only loop findings hard gates.
