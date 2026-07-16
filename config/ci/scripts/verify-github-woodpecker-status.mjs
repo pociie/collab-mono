@@ -397,7 +397,7 @@ const requiredChecksManifestPath =
   options.required_checks || 'config/ci/woodpecker/required-checks.json';
 const repoFullName = options.repo || deriveRepoFullName();
 const branch = options.branch || 'main';
-const ref = options.ref || gitValue(['rev-parse', 'HEAD']);
+let ref = options.ref || gitValue(['rev-parse', 'HEAD']);
 const findings = [];
 let woodpeckerHost = '';
 let fileEnv = {};
@@ -451,6 +451,41 @@ add(
   'github:token-source',
   `GitHub token resolved from ${tokenSource}.`,
 );
+
+if (
+  !options.ref &&
+  requiredGroup === 'pullRequestMerge' &&
+  process.env.CI_PIPELINE_EVENT === 'pull_request_closed' &&
+  process.env.CI_COMMIT_PULL_REQUEST &&
+  repoFullName
+) {
+  const [owner, repo] = repoFullName.split('/');
+  const pullRequestUrl = `https://api.github.com/repos/${owner}/${repo}/pulls/${process.env.CI_COMMIT_PULL_REQUEST}`;
+  const pullRequestResult = await githubJson(pullRequestUrl, token);
+  const pullRequestHeadSha = pullRequestResult.body?.head?.sha;
+  const pullRequestMerged = pullRequestResult.body?.merged;
+  if (pullRequestResult.ok && pullRequestMerged === true && pullRequestHeadSha) {
+    ref = pullRequestHeadSha;
+    add(
+      findings,
+      'pass',
+      'github:pull-request-closed-ref',
+      `Resolved merged pull request head SHA for status verification: #${process.env.CI_COMMIT_PULL_REQUEST}`,
+      [`head=${pullRequestHeadSha}`],
+    );
+  } else {
+    add(
+      findings,
+      'blocker',
+      'github:pull-request-closed-ref',
+      `Could not resolve a merged pull request head SHA for #${process.env.CI_COMMIT_PULL_REQUEST}.`,
+      githubFailureEvidence(pullRequestResult, [
+        `merged=${String(pullRequestMerged)}`,
+        `head=${pullRequestHeadSha ?? '<missing>'}`,
+      ]),
+    );
+  }
+}
 
 if (repoFullName && ref) {
   const [owner, repo] = repoFullName.split('/');
