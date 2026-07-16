@@ -204,14 +204,21 @@ Observed follow-up after PR #28 first push:
 - Therefore `main-local-smoke` should use the same event-array shape and keep
   deploy restriction entirely inside the step guard.
 
+Observed follow-up after PR #28 trusted retry:
+
+- Even after marking the repository trusted for the local backend, the separate
+  workflow with a top-level `when` filter still created empty-step errors.
+- Woodpecker's documented conditional execution model is step-level `when`.
+- Therefore `main-local-smoke` should avoid workflow-level `when` and place the
+  event condition on the step itself.
+
 Candidate change:
 
 ```yaml
-when:
-  - event: [push, pull_request, manual]
-
 steps:
   - name: main-local-smoke
+    when:
+      - event: [push, pull_request, manual]
     commands:
       - |
         if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
@@ -220,9 +227,9 @@ steps:
         fi
 ```
 
-Do not rely on workflow-level branch filtering for this CD workflow until the
-live server behavior is proven. Do not rely on `pull_request_closed` for same-PR
-CD until that event creates runnable steps in this repository.
+Do not rely on workflow-level filters for this CD workflow until the live server
+behavior is proven. Do not rely on `pull_request_closed` for same-PR CD until
+that event creates runnable steps in this repository.
 
 For `push/main`, the CI-before-CD status verifier can check the merge commit SHA
 because the category `push` statuses are attached to the same commit. If the

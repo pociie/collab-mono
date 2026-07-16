@@ -164,6 +164,7 @@ for (const workflow of CATEGORY_WORKFLOWS) {
 const smokeWorkflowPath = '.woodpecker/main-local-smoke.yml';
 const smokeWorkflow = await readWorkflow(smokeWorkflowPath);
 assertIncludes(smokeWorkflow, 'event: [push, pull_request, manual]', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'when:', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'CI_COMMIT_BRANCH', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'CI_PIPELINE_EVENT', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'Skipping main-local-smoke for event', smokeWorkflowPath, failures);
