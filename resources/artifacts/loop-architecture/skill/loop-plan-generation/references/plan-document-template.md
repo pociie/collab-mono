@@ -165,17 +165,27 @@ npm run fitness
 ```
 ````
 
-## Optional Source Control And Delivery Section
+## Branch Operation Contract Section
 
 ```markdown
-## Source Control And Delivery
+## Branch Operation Contract
 
-- Base branch: `origin/main` unless this plan names another remote base.
-- Isolation: use a dedicated worktree for parallel or long-running slices.
-- Commit policy: commit by completed slice or validation boundary.
-- Delivery: push the branch and open a pull request after validation.
-- Pull request evidence: plan refs, changed artifacts, validation commands, compatibility status, and remaining risk.
+- Base branch: `origin/main`
+- Work branch: `<prefix>/<task-slug>`
+- Source-control mode: `new_worktree_from_remote_base` | `continue_current_branch`
+- Worktree policy: use a dedicated worktree for parallel or long-running work
+- Branch scope: one bounded slice only
+- PR target: `main`
+- Update policy: merge `origin/main` into a published branch; do not rebase without explicit approval
+- Commit policy: split by reviewable meaning
+- Required checks: Woodpecker PR checks, loop validation, affected package checks
+- PR evidence: plan refs, changed artifacts, validation commands, compatibility status, residual risk
+- Merge policy: PR merge only; no direct push to `main`
+- Post-merge: verify main smoke/deploy status and clean temporary resources
 ```
+
+Plans that may edit files, create commits, push, or open a pull request should
+include this section before implementation begins.
 
 ## Plan Quality Checklist
 
@@ -188,5 +198,6 @@ npm run fitness
   distinct output contracts, fan-in rules, and improvement metrics?
 - Are stop conditions explicit?
 - Are governance rules included when structural consistency is requested?
-- Is source-control and delivery evidence clear enough for another worker to continue or review?
+- Is the branch operation contract clear enough for another worker to continue,
+  validate, push, and review?
 - Could another Codex continue from this document without prior conversation?

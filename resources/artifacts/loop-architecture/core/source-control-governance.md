@@ -11,6 +11,10 @@ These rules are common loop mechanics. Context packages and plan documents may
 specialize branch names, validation commands, or pull request templates, but
 they should not weaken the isolation and reviewability rules here.
 
+Use [Branch Operation Governance](./branch-operation-governance.md) for
+repository branch naming, published-branch update policy, pull request
+readiness, Woodpecker status expectations, and post-merge delivery evidence.
+
 ## Core Rules
 
 - Start implementation work from the latest remote base branch unless the active
