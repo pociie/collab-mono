@@ -232,6 +232,23 @@ Observed follow-up after adding explicit checkout:
   ignored `config/ci/woodpecker/woodpecker.env` file before retrying the PR
   pipeline.
 
+Observed follow-up after PR #28 merge to main:
+
+- `main-local-smoke` was selected on `push/main` and passed the script-level
+  event guard.
+- The checkout then failed because the `GITHUB_TOKEN` environment variable was
+  empty in the host local backend step.
+- To avoid reserved/forge variable-name collisions and avoid placing a token in
+  the remote URL, inject the same `github_token` secret as
+  `COLLAB_GITHUB_TOKEN` and pass it to git with a temporary `GIT_ASKPASS`
+  script.
+- `verify-github-woodpecker-status.mjs` should read `COLLAB_GITHUB_TOKEN`
+  directly so the workflow does not need to assign the secret into a command
+  line.
+- Woodpecker preprocesses `${...}` expressions in command strings before the
+  step starts, so secret/runtime shell variables in commands must use
+  `$${...}` escaping.
+
 Candidate change:
 
 ```yaml
@@ -243,19 +260,34 @@ steps:
     when:
       - event: [push, pull_request, manual]
     environment:
-      GITHUB_TOKEN:
+      COLLAB_GITHUB_TOKEN:
         from_secret: github_token
     commands:
       - |
+        if [ -z "$${COLLAB_GITHUB_TOKEN:-}" ]; then
+          echo "Missing github_token secret for local smoke checkout."
+          exit 1
+        fi
         if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
           echo "Skipping main-local-smoke for event ${CI_PIPELINE_EVENT:-unknown} on branch ${CI_COMMIT_BRANCH:-unknown}."
           exit 0
         fi
       - |
+        askpass="$(mktemp)"
+        cat > "$${askpass}" <<'EOF'
+        #!/bin/sh
+        case "$1" in
+          *Username*) echo "x-access-token" ;;
+          *Password*) printf "%s\n" "$${COLLAB_GITHUB_TOKEN}" ;;
+          *) printf "%s\n" "$${COLLAB_GITHUB_TOKEN}" ;;
+        esac
+        EOF
+        chmod 700 "$${askpass}"
         git init .
-        git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${CI_REPO}.git"
-        git fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        git remote add origin "https://github.com/${CI_REPO}.git"
+        GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git fetch --depth 1 origin "${CI_COMMIT_SHA}"
         git checkout --detach FETCH_HEAD
+        rm -f "$${askpass}"
 ```
 
 Do not rely on workflow-level filters for this CD workflow until the live server
@@ -285,6 +317,7 @@ Success evidence:
 - Woodpecker no longer logs `when filters filtered out all steps` for
   `push/main`;
 - Woodpecker no longer reports `secret "github_token" not found`;
+- Woodpecker no longer injects an empty checkout token on `push/main`;
 - the local backend job checks out the merge commit itself before running Node
   scripts;
 - the local service report is refreshed after the merge-triggered CD run.
