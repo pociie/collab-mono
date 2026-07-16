@@ -310,15 +310,15 @@ repository secrets from the original secret source.
 
 CI wrapper scripts run quality, typecheck, tests, and builds through
 Turborepo. Woodpecker workflow steps expose Vercel Remote Cache variables
-through repository secrets, and the host local smoke workflow uses
-`github_token` to checkout the guarded merge commit:
+through repository secrets, and the host local smoke workflow injects
+`github_token` as `COLLAB_GITHUB_TOKEN` to checkout the guarded merge commit:
 
 ```yaml
 TURBO_TOKEN:
   from_secret: turbo_token
 TURBO_TEAM:
   from_secret: turbo_team
-GITHUB_TOKEN:
+COLLAB_GITHUB_TOKEN:
   from_secret: github_token
 ```
 

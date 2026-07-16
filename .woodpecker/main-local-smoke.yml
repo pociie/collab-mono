@@ -13,19 +13,34 @@ steps:
         from_secret: turbo_token
       TURBO_TEAM:
         from_secret: turbo_team
-      GITHUB_TOKEN:
+      COLLAB_GITHUB_TOKEN:
         from_secret: github_token
     commands:
       - |
+        if [ -z "${COLLAB_GITHUB_TOKEN:-}" ]; then
+          echo "Missing github_token secret for local smoke checkout."
+          exit 1
+        fi
         if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
           echo "Skipping main-local-smoke for event ${CI_PIPELINE_EVENT:-unknown} on branch ${CI_COMMIT_BRANCH:-unknown}."
           exit 0
         fi
       - |
+        askpass="$(mktemp)"
+        cat > "${askpass}" <<'EOF'
+        #!/bin/sh
+        case "$1" in
+          *Username*) echo "x-access-token" ;;
+          *Password*) printf "%s\n" "${COLLAB_GITHUB_TOKEN}" ;;
+          *) printf "%s\n" "${COLLAB_GITHUB_TOKEN}" ;;
+        esac
+        EOF
+        chmod 700 "${askpass}"
         git init .
-        git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${CI_REPO}.git"
-        git fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        git remote add origin "https://github.com/${CI_REPO}.git"
+        GIT_ASKPASS="${askpass}" GIT_TERMINAL_PROMPT=0 git fetch --depth 1 origin "${CI_COMMIT_SHA}"
         git checkout --detach FETCH_HEAD
+        rm -f "${askpass}"
       - node --version
       - npm --version
       - node config/ci/scripts/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000

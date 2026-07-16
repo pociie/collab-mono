@@ -137,6 +137,7 @@ function gitCredentialToken(repoFullName) {
 
 function resolveGitHubToken(fileEnv, repoFullName) {
   const sources = [
+    ['COLLAB_GITHUB_TOKEN environment variable', process.env.COLLAB_GITHUB_TOKEN],
     ['GITHUB_TOKEN environment variable', process.env.GITHUB_TOKEN],
     ['GH_TOKEN environment variable', process.env.GH_TOKEN],
     ['GITHUB_TOKEN in Woodpecker env file', fileEnv.GITHUB_TOKEN],
