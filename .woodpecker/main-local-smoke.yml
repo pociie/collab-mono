@@ -1,5 +1,5 @@
 when:
-  - event: [push]
+  - event: [push, pull_request, manual]
 
 clone:
   git:
@@ -22,8 +22,8 @@ steps:
         from_secret: github_token
     commands:
       - |
-        if [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
-          echo "Skipping main-local-smoke for branch ${CI_COMMIT_BRANCH:-unknown}."
+        if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
+          echo "Skipping main-local-smoke for event ${CI_PIPELINE_EVENT:-unknown} on branch ${CI_COMMIT_BRANCH:-unknown}."
           exit 0
         fi
       - node --version

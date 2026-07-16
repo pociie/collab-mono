@@ -196,18 +196,26 @@ Observed follow-up after PR #27:
 - Therefore branch gating should move from workflow selection to a script-level
   guard inside `main-local-smoke`.
 
+Observed follow-up after PR #28 first push:
+
+- `event: [push]` without a branch filter still produced an empty-step error for
+  the branch push.
+- The successful category workflows use `event: [push, pull_request, manual]`.
+- Therefore `main-local-smoke` should use the same event-array shape and keep
+  deploy restriction entirely inside the step guard.
+
 Candidate change:
 
 ```yaml
 when:
-  - event: [push]
+  - event: [push, pull_request, manual]
 
 steps:
   - name: main-local-smoke
     commands:
       - |
-        if [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
-          echo "Skipping main-local-smoke for branch ${CI_COMMIT_BRANCH:-unknown}."
+        if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
+          echo "Skipping main-local-smoke for event ${CI_PIPELINE_EVENT:-unknown} on branch ${CI_COMMIT_BRANCH:-unknown}."
           exit 0
         fi
 ```
@@ -230,8 +238,8 @@ woodpecker-cli pipeline ls 1 --output-no-headers
 
 Success evidence:
 
-- feature branch push pipeline contains a guarded `main-local-smoke` step that
-  exits without deploying;
+- feature branch push and PR pipelines contain a guarded `main-local-smoke` step
+  that exits without deploying;
 - main push pipeline contains a `main-local-smoke` step that passes the guard;
 - Woodpecker no longer logs `when filters filtered out all steps` for
   `push/main`;
