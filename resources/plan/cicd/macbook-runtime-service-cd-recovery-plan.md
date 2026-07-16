@@ -65,6 +65,10 @@ Likely root cause:
 
 - workflow-level `when` syntax in `.woodpecker/main-local-smoke.yml` is being
   interpreted in a way that filters out the workflow on main push;
+- GitHub PR merge webhooks can arrive as `pull_request_closed`, which is a
+  Woodpecker pipeline event distinct from `push`;
+- if only `push/main` is accepted, the PR merge webhook can produce a pipeline
+  with no runnable workflows;
 - the CD step never reaches `check-local-prerequisites`, service stop/start, or
   smoke validation;
 - therefore runtime service failures cannot yet be debugged from the CD report,
@@ -166,13 +170,19 @@ Candidate change:
 
 ```yaml
 when:
-  event: push
-  branch: main
+  - event: push
+    branch: main
+  - event: pull_request_closed
+    branch: main
 ```
 
 If workflow-level filtering remains unstable, move the condition to the step or
 split the workflow so Woodpecker always creates the pipeline and only the CD step
 is conditionally selected.
+
+For `pull_request_closed`, the CI-before-CD status verifier must check the
+merged pull request head SHA, not the merge commit SHA, because PR category
+statuses are attached to the PR head commit.
 
 Validation:
 
