@@ -30,7 +30,7 @@
     {
       "id": "workspace",
       "package": "@collab/app-workspace-api",
-      "command": ["npm", "run", "serve:workspace"],
+      "command": ["npm", "run", "serve", "--workspace", "@collab/app-workspace-api"],
       "port": 3002,
       "url": "http://127.0.0.1:3002",
       "healthUrl": "http://127.0.0.1:3002/workspace/health",
@@ -39,7 +39,7 @@
     {
       "id": "team",
       "package": "@collab/app-team-api",
-      "command": ["npm", "run", "serve:team"],
+      "command": ["npm", "run", "serve", "--workspace", "@collab/app-team-api"],
       "port": 3003,
       "url": "http://127.0.0.1:3003",
       "healthUrl": "http://127.0.0.1:3003/team/health",
@@ -53,19 +53,262 @@
       "url": "http://127.0.0.1:3301",
       "healthUrl": "http://127.0.0.1:3301/health",
       "expectedStatus": 200
+    },
+    {
+      "id": "report",
+      "package": "@collab/app-report",
+      "command": ["npm", "run", "serve", "--workspace", "@collab/app-report"],
+      "port": 3004,
+      "requiredPorts": [3004, 5001],
+      "url": "http://127.0.0.1:3004",
+      "healthUrl": "http://127.0.0.1:3004/report/health",
+      "expectedStatus": 200
+    },
+    {
+      "id": "provenance",
+      "package": "@collab/app-provenance",
+      "command": ["npm", "run", "serve", "--workspace", "@collab/app-provenance"],
+      "port": 5002,
+      "requiredPorts": [5002],
+      "url": "grpc://127.0.0.1:5002",
+      "healthProtocol": "grpc",
+      "healthUrl": "grpc://127.0.0.1:5002",
+      "grpcAddress": "127.0.0.1:5002"
+    },
+    {
+      "id": "plugin-catalog",
+      "package": "@collab/app-plugin-catalog",
+      "command": ["npm", "run", "serve", "--workspace", "@collab/app-plugin-catalog"],
+      "port": 5010,
+      "requiredPorts": [5010],
+      "url": "grpc://127.0.0.1:5010",
+      "healthProtocol": "grpc",
+      "healthUrl": "grpc://127.0.0.1:5010",
+      "grpcAddress": "127.0.0.1:5010"
+    },
+    {
+      "id": "agent-runtime-observer",
+      "package": "@collab/tool-agent-runtime-observer",
+      "command": ["npm", "run", "serve", "--workspace", "@collab/tool-agent-runtime-observer"],
+      "port": 5176,
+      "url": "http://127.0.0.1:5176",
+      "healthUrl": "http://127.0.0.1:5176/",
+      "expectedStatus": 200
+    },
+    {
+      "id": "design-editor",
+      "package": "@collab/tool-design-editor",
+      "command": ["npm", "run", "dev", "--workspace", "@collab/tool-design-editor"],
+      "port": 5180,
+      "url": "http://127.0.0.1:5180",
+      "healthUrl": "http://127.0.0.1:5180/",
+      "expectedStatus": 200
     }
   ],
   "profiles": {
     "web-only": ["web"],
     "backend-lite": ["workspace", "team"],
-    "dapr-chat": ["chat"]
+    "components-lite": ["workspace", "team", "report"],
+    "components-grpc": ["provenance", "plugin-catalog"],
+    "components-full": ["workspace", "team", "report", "provenance", "plugin-catalog"],
+    "dapr-chat": ["chat"],
+    "tools-ui": ["agent-runtime-observer", "design-editor"],
+    "runtime-full": [
+      "web",
+      "workspace",
+      "team",
+      "chat",
+      "report",
+      "provenance",
+      "plugin-catalog",
+      "agent-runtime-observer",
+      "design-editor"
+    ]
   },
   "profileSmokeCommands": {
     "web-only": [["npm", "run", "smoke:mcp-chat"]],
     "backend-lite": [],
+    "components-lite": [
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "workspace-health-payload",
+        "--url",
+        "http://127.0.0.1:3002/workspace/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "team-health-payload",
+        "--url",
+        "http://127.0.0.1:3003/team/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "report-health-payload",
+        "--url",
+        "http://127.0.0.1:3004/report/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ]
+    ],
+    "components-full": [
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "workspace-health-payload",
+        "--url",
+        "http://127.0.0.1:3002/workspace/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "team-health-payload",
+        "--url",
+        "http://127.0.0.1:3003/team/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "report-health-payload",
+        "--url",
+        "http://127.0.0.1:3004/report/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ]
+    ],
     "dapr-chat": [
       ["node", "config/ci/scripts/run-dapr-smoke.mjs"],
       ["npm", "run", "test:chat-runtime", "--workspace", "@collab/e2e"]
+    ],
+    "tools-ui": [
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "agent-runtime-observer-html",
+        "--url",
+        "http://127.0.0.1:5176/",
+        "--expect-text",
+        "Agent Runtime Observer"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "design-editor-html",
+        "--url",
+        "http://127.0.0.1:5180/",
+        "--expect-text",
+        "Collab Design Editor"
+      ]
+    ],
+    "runtime-full": [
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "web-html",
+        "--url",
+        "http://127.0.0.1:5173/",
+        "--expect-text",
+        "Collab.AI"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "workspace-health-payload",
+        "--url",
+        "http://127.0.0.1:3002/workspace/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "team-health-payload",
+        "--url",
+        "http://127.0.0.1:3003/team/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "chat-health-payload",
+        "--url",
+        "http://127.0.0.1:3301/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "report-health-payload",
+        "--url",
+        "http://127.0.0.1:3004/report/health",
+        "--expect-json-field",
+        "ok",
+        "--expect-json-value",
+        "true"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "agent-runtime-observer-html",
+        "--url",
+        "http://127.0.0.1:5176/",
+        "--expect-text",
+        "Agent Runtime Observer"
+      ],
+      [
+        "node",
+        "config/ci/scripts/assert-http-response.mjs",
+        "--name",
+        "design-editor-html",
+        "--url",
+        "http://127.0.0.1:5180/",
+        "--expect-text",
+        "Collab Design Editor"
+      ]
     ]
   },
   "profileEnvFiles": {

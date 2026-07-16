@@ -21,6 +21,17 @@ where each class of secret is expected to live without storing the values:
 - CI pipeline secrets live in Woodpecker repository secrets;
 - Vercel app runtime/build secrets are declared in `config/vercel/env.manifest.json`.
 
+Each service declares a primary `port` used for health checks. Services that
+bind additional runtime endpoints, such as an HTTP server plus a gRPC server,
+must also declare `requiredPorts`. The primary `port` must be included in that
+list so local readiness audits can detect unmanaged processes before CD tries
+to restart the service.
+
+Profiles group services into deployable runtime slices. For example,
+`components-lite` runs backend runtime components, `tools-ui` runs tool
+surfaces, and `runtime-full` runs the combined local runtime used by the
+MacBook CD flow.
+
 Validate the MacBook target descriptor with:
 
 ```sh

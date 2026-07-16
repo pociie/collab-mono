@@ -4,6 +4,15 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
 
+const HOMEBREW_NODE22_BIN = '/opt/homebrew/opt/node@22/bin';
+
+export function pathWithNode22(basePath) {
+  if (!existsSync(`${HOMEBREW_NODE22_BIN}/node`)) return basePath;
+  const parts = (basePath || '').split(':').filter(Boolean);
+  if (parts.includes(HOMEBREW_NODE22_BIN)) return basePath;
+  return [HOMEBREW_NODE22_BIN, ...parts].join(':');
+}
+
 export function parseOptions(argv) {
   const options = { positional: [] };
   for (let index = 0; index < argv.length; index += 1) {
@@ -77,11 +86,15 @@ export async function targetProcessEnv(target, baseEnv = process.env, profileNam
   const profileEnv = await readEnvFile(
     profileName ? target.profileEnvFiles?.[profileName] : undefined,
   );
-  return {
+  const env = {
     ...targetEnv,
     ...profileEnv,
     ...baseEnv,
     CI: baseEnv.CI ?? '1',
+  };
+  return {
+    ...env,
+    PATH: pathWithNode22(env.PATH),
   };
 }
 
@@ -129,15 +142,87 @@ export function sleep(ms) {
   });
 }
 
-export function isPortAvailable(port, host = '127.0.0.1') {
+export function isPortAvailable(port, host = undefined) {
   return new Promise(resolve => {
     const server = net.createServer();
     server.once('error', () => resolve(false));
     server.once('listening', () => {
       server.close(() => resolve(true));
     });
+    if (host === undefined || host === null || host === '') {
+      server.listen(port);
+      return;
+    }
     server.listen(port, host);
   });
+}
+
+export async function isPortAvailableForService(port, host = '127.0.0.1') {
+  if (portOwners(port).length > 0) return false;
+  if (!(await isPortAvailable(port, host))) return false;
+  if (host !== undefined && host !== null && host !== '') {
+    return isPortAvailable(port);
+  }
+  return true;
+}
+
+export function servicePorts(service) {
+  const ports = Array.isArray(service.requiredPorts) ? service.requiredPorts : [service.port];
+  return [...new Set(ports)];
+}
+
+export function portOwners(port) {
+  const result = spawnSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  if (result.error || result.status !== 0 || !result.stdout.trim()) {
+    return [];
+  }
+
+  const ownerLines = result.stdout.trim().split('\n');
+  return ownerLines
+    .slice(1)
+    .map(line => {
+      const fields = line.trim().split(/\s+/);
+      const pid = Number(fields[1]);
+      if (!Number.isInteger(pid) || pid <= 0) return null;
+
+      const psResult = spawnSync('ps', ['-p', String(pid), '-o', 'pid=,ppid=,command='], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      const cwdResult = spawnSync('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      const command = psResult.status === 0 ? psResult.stdout.trim() : '';
+      const cwd = cwdResult.status === 0
+        ? cwdResult.stdout
+            .split('\n')
+            .find(cwdLine => cwdLine.startsWith('n'))
+            ?.slice(1)
+        : '';
+
+      return {
+        pid,
+        lsofLine: line,
+        command,
+        cwd: cwd ?? '',
+      };
+    })
+    .filter(Boolean);
+}
+
+export function isManagedTempProcess(target, owner) {
+  if (!owner?.cwd) return false;
+  const cwd = path.resolve(owner.cwd);
+  const managedRoots = [
+    path.resolve(target.workspaceRoot, '.tmp', 'ci-local-deploy'),
+    path.resolve(target.workspaceRoot, '.tmp', 'ci-local-smoke'),
+  ];
+  return managedRoots.some(root => cwd === root || cwd.startsWith(`${root}${path.sep}`));
 }
 
 export function describePortOwner(port) {
@@ -150,7 +235,15 @@ export function describePortOwner(port) {
     return `port ${port} is already in use`;
   }
 
-  return result.stdout.trim().split('\n').slice(0, 4).join('\n');
+  const ownerLines = result.stdout.trim().split('\n').slice(0, 4);
+  const processEvidence = portOwners(port).flatMap(owner => {
+    return [
+      owner.command ? `process ${owner.command}` : null,
+      owner.cwd ? `cwd ${owner.pid} ${owner.cwd}` : null,
+    ].filter(Boolean);
+  });
+
+  return [...ownerLines, ...processEvidence].join('\n');
 }
 
 export function serviceById(target) {

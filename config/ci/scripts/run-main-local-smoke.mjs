@@ -2,7 +2,12 @@
 import { spawnSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { loadTarget, parseOptions, targetProcessEnv } from './local-service-common.mjs';
+import {
+  loadTarget,
+  parseOptions,
+  servicePorts,
+  targetProcessEnv,
+} from './local-service-common.mjs';
 
 function nowIso() {
   return new Date().toISOString();
@@ -10,6 +15,16 @@ function nowIso() {
 
 function stepName(command, args) {
   return [command, ...args].join(' ');
+}
+
+function serviceHealthProtocol(service) {
+  return service.healthProtocol ?? (service.healthUrl?.startsWith('grpc://') ? 'grpc' : 'http');
+}
+
+function serviceHealthAddress(service) {
+  if (service.grpcAddress) return service.grpcAddress;
+  if (service.healthUrl?.startsWith('grpc://')) return service.healthUrl.slice('grpc://'.length);
+  return service.healthUrl;
 }
 
 function run(command, args, options = {}) {
@@ -68,8 +83,11 @@ const summary = {
   services: services.map(service => ({
     id: service.id,
     port: service.port,
+    requiredPorts: servicePorts(service),
     healthUrl: service.healthUrl,
     expectedStatus: service.expectedStatus ?? 200,
+    healthProtocol: serviceHealthProtocol(service),
+    grpcAddress: service.grpcAddress,
     logPath: `${target.logsDir}/${service.id}.log`,
   })),
   smokeCommands,
@@ -138,21 +156,38 @@ try {
     summary.serviceState = 'started';
 
     for (const service of services) {
-      run(
-        'node',
-        [
-          'config/ci/scripts/wait-on-http.mjs',
-          '--name',
-          service.id,
-          '--url',
-          service.healthUrl,
-          '--expect-status',
-          String(service.expectedStatus ?? 200),
-          '--timeout-ms',
-          String(options.timeout_ms ?? 60000),
-        ],
-        { env: runtimeEnv, name: `wait-on-http:${service.id}`, steps },
-      );
+      const protocol = serviceHealthProtocol(service);
+      if (protocol === 'grpc') {
+        run(
+          'node',
+          [
+            'config/ci/scripts/wait-on-grpc.mjs',
+            '--name',
+            service.id,
+            '--address',
+            serviceHealthAddress(service),
+            '--timeout-ms',
+            String(options.timeout_ms ?? 60000),
+          ],
+          { env: runtimeEnv, name: `wait-on-grpc:${service.id}`, steps },
+        );
+      } else {
+        run(
+          'node',
+          [
+            'config/ci/scripts/wait-on-http.mjs',
+            '--name',
+            service.id,
+            '--url',
+            service.healthUrl,
+            '--expect-status',
+            String(service.expectedStatus ?? 200),
+            '--timeout-ms',
+            String(options.timeout_ms ?? 60000),
+          ],
+          { env: runtimeEnv, name: `wait-on-http:${service.id}`, steps },
+        );
+      }
     }
   }
 

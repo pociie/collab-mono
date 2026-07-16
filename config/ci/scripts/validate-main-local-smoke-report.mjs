@@ -116,10 +116,36 @@ if (report) {
     'stop-previous-owned-services',
   ];
   const reportServices = Array.isArray(report.services) ? report.services : [];
+  const invalidRequiredPortServices = reportServices.flatMap(service => {
+    const requiredPorts = service?.requiredPorts;
+    if (!Array.isArray(requiredPorts) || requiredPorts.length === 0) {
+      return [`${service?.id ?? '<unknown>'}:missing-requiredPorts`];
+    }
+    if (!requiredPorts.every(port => Number.isInteger(port) && port > 0)) {
+      return [`${service?.id ?? '<unknown>'}:invalid-requiredPorts`];
+    }
+    if (!requiredPorts.includes(service.port)) {
+      return [`${service?.id ?? '<unknown>'}:missing-primary-port:${service.port}`];
+    }
+    return [];
+  });
+  add(
+    findings,
+    invalidRequiredPortServices.length === 0 ? 'pass' : 'blocker',
+    'smoke-report:service-ports',
+    invalidRequiredPortServices.length === 0
+      ? 'Smoke report records required port contracts for all services.'
+      : 'Smoke report has invalid or incomplete service port contracts.',
+    invalidRequiredPortServices,
+  );
+
   if (reportServices.length > 0) {
     requiredSteps.push('start-local-services');
     for (const service of reportServices) {
-      if (service?.id) requiredSteps.push(`wait-on-http:${service.id}`);
+      if (service?.id) {
+        const protocol = service.healthProtocol === 'grpc' ? 'grpc' : 'http';
+        requiredSteps.push(`wait-on-${protocol}:${service.id}`);
+      }
     }
   }
   const reportSmokeCommands = Array.isArray(report.smokeCommands) ? report.smokeCommands : [];
