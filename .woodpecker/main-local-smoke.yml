@@ -1,6 +1,5 @@
 when:
   - event: [push]
-    branch: main
 
 clone:
   git:
@@ -22,6 +21,11 @@ steps:
       GITHUB_TOKEN:
         from_secret: github_token
     commands:
+      - |
+        if [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
+          echo "Skipping main-local-smoke for branch ${CI_COMMIT_BRANCH:-unknown}."
+          exit 0
+        fi
       - node --version
       - npm --version
       - node config/ci/scripts/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000

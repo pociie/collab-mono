@@ -185,18 +185,36 @@ Observed follow-up after PR #26:
   event and the same list + event-array syntax already proven by category
   workflows.
 
+Observed follow-up after PR #27:
+
+- Woodpecker created `push/main` pipeline #46, but it was still marked `error`
+  with empty steps.
+- The merge commit contained `when: - event: [push]` plus `branch: main`, so the
+  remaining unstable filter is the workflow-level branch condition.
+- Category workflows continue to run because they use event filtering without a
+  branch filter.
+- Therefore branch gating should move from workflow selection to a script-level
+  guard inside `main-local-smoke`.
+
 Candidate change:
 
 ```yaml
 when:
   - event: [push]
-    branch: main
+
+steps:
+  - name: main-local-smoke
+    commands:
+      - |
+        if [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
+          echo "Skipping main-local-smoke for branch ${CI_COMMIT_BRANCH:-unknown}."
+          exit 0
+        fi
 ```
 
-If workflow-level filtering remains unstable, move `main-local-smoke` into an
-already-runnable workflow or add a dedicated always-selected workflow with a
-script-level guard. Do not rely on `pull_request_closed` for same-PR CD until the
-server behavior is proven.
+Do not rely on workflow-level branch filtering for this CD workflow until the
+live server behavior is proven. Do not rely on `pull_request_closed` for same-PR
+CD until that event creates runnable steps in this repository.
 
 For `push/main`, the CI-before-CD status verifier can check the merge commit SHA
 because the category `push` statuses are attached to the same commit. If the
@@ -212,7 +230,9 @@ woodpecker-cli pipeline ls 1 --output-no-headers
 
 Success evidence:
 
-- main push pipeline contains a `main-local-smoke` step;
+- feature branch push pipeline contains a guarded `main-local-smoke` step that
+  exits without deploying;
+- main push pipeline contains a `main-local-smoke` step that passes the guard;
 - Woodpecker no longer logs `when filters filtered out all steps` for
   `push/main`;
 - the local service report is refreshed after the merge-triggered CD run.
