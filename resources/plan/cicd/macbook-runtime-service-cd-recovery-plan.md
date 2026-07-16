@@ -245,6 +245,9 @@ Observed follow-up after PR #28 merge to main:
 - `verify-github-woodpecker-status.mjs` should read `COLLAB_GITHUB_TOKEN`
   directly so the workflow does not need to assign the secret into a command
   line.
+- Woodpecker preprocesses `${...}` expressions in command strings before the
+  step starts, so secret/runtime shell variables in commands must use
+  `$${...}` escaping.
 
 Candidate change:
 
@@ -261,7 +264,7 @@ steps:
         from_secret: github_token
     commands:
       - |
-        if [ -z "${COLLAB_GITHUB_TOKEN:-}" ]; then
+        if [ -z "$${COLLAB_GITHUB_TOKEN:-}" ]; then
           echo "Missing github_token secret for local smoke checkout."
           exit 1
         fi
@@ -271,20 +274,20 @@ steps:
         fi
       - |
         askpass="$(mktemp)"
-        cat > "${askpass}" <<'EOF'
+        cat > "$${askpass}" <<'EOF'
         #!/bin/sh
         case "$1" in
           *Username*) echo "x-access-token" ;;
-          *Password*) printf "%s\n" "${COLLAB_GITHUB_TOKEN}" ;;
-          *) printf "%s\n" "${COLLAB_GITHUB_TOKEN}" ;;
+          *Password*) printf "%s\n" "$${COLLAB_GITHUB_TOKEN}" ;;
+          *) printf "%s\n" "$${COLLAB_GITHUB_TOKEN}" ;;
         esac
         EOF
-        chmod 700 "${askpass}"
+        chmod 700 "$${askpass}"
         git init .
         git remote add origin "https://github.com/${CI_REPO}.git"
-        GIT_ASKPASS="${askpass}" GIT_TERMINAL_PROMPT=0 git fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git fetch --depth 1 origin "${CI_COMMIT_SHA}"
         git checkout --detach FETCH_HEAD
-        rm -f "${askpass}"
+        rm -f "$${askpass}"
 ```
 
 Do not rely on workflow-level filters for this CD workflow until the live server

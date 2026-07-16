@@ -172,6 +172,7 @@ assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'Skipping main-local-smoke
 assertIncludes(smokeWorkflow, 'backend: local', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'image: bash', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'COLLAB_GITHUB_TOKEN:', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', '$${COLLAB_GITHUB_TOKEN', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'Missing github_token secret', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'GIT_ASKPASS', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'git fetch --depth 1 origin', smokeWorkflowPath, failures);

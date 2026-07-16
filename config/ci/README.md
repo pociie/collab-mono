@@ -326,6 +326,9 @@ Place `TURBO_TOKEN`, `TURBO_TEAM`, and `GITHUB_TOKEN` in the ignored
 `config/ci/woodpecker/woodpecker.env` file so the host local backend agent can
 use Remote Cache and checkout the merge commit during `main-local-smoke`. Do
 not commit populated Remote Cache credentials or GitHub tokens.
+When a Woodpecker command needs to read the injected token at runtime, escape it
+as `$${COLLAB_GITHUB_TOKEN}` so Woodpecker does not preprocess it before the
+step starts.
 
 Register or update the matching Woodpecker repository secrets after the
 repository is activated:
