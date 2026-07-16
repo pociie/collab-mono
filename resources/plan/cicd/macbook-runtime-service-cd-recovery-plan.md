@@ -255,7 +255,15 @@ Required runtime facts:
 WOODPECKER_BACKEND=local
 WOODPECKER_FILTER_LABELS=backend=local
 WOODPECKER_SERVER=localhost:9000
+Woodpecker repo trusted.security=true
+Woodpecker repo trusted.network=true
+Woodpecker repo trusted.volumes=true
 ```
+
+The local backend executes commands directly on the host, so the Woodpecker
+repository must be explicitly trusted before `backend=local` workflows can be
+selected safely. The current repository setting was updated with
+`woodpecker-cli repo update 1 --trusted-security --trusted-network --trusted-volumes --unsafe`.
 
 The workflow should retain:
 
