@@ -249,6 +249,18 @@ Observed follow-up after PR #28 merge to main:
   step starts, so secret/runtime shell variables in commands must use
   `$${...}` escaping.
 
+Observed follow-up after PR #29 merge to main:
+
+- `main-local-smoke` succeeded and kept a Vite process running, but the process
+  was started from Woodpecker's temporary local backend workspace.
+- After the pipeline finished, the temporary workspace was cleaned down to Vite
+  cache files, so the process kept listening on `127.0.0.1:5173` but returned
+  `404` for app routes.
+- CD must run services from a stable MacBook deployment checkout, not from the
+  local backend temp workspace. Provide this path through `local_deploy_root`
+  / `COLLAB_LOCAL_DEPLOY_ROOT` and keep it separate from dirty development
+  worktrees.
+
 Candidate change:
 
 ```yaml
@@ -262,10 +274,16 @@ steps:
     environment:
       COLLAB_GITHUB_TOKEN:
         from_secret: github_token
+      COLLAB_LOCAL_DEPLOY_ROOT:
+        from_secret: local_deploy_root
     commands:
       - |
         if [ -z "$${COLLAB_GITHUB_TOKEN:-}" ]; then
           echo "Missing github_token secret for local smoke checkout."
+          exit 1
+        fi
+        if [ -z "$${COLLAB_LOCAL_DEPLOY_ROOT:-}" ]; then
+          echo "Missing local_deploy_root secret for stable local deployment."
           exit 1
         fi
         if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
@@ -287,6 +305,26 @@ steps:
         git remote add origin "https://github.com/${CI_REPO}.git"
         GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git fetch --depth 1 origin "${CI_COMMIT_SHA}"
         git checkout --detach FETCH_HEAD
+      - |
+        deploy_root="$${COLLAB_LOCAL_DEPLOY_ROOT}"
+        case "$${deploy_root}" in
+          /*) ;;
+          *)
+            echo "local_deploy_root must be an absolute path: $${deploy_root}"
+            exit 1
+            ;;
+        esac
+        mkdir -p "$(dirname "$${deploy_root}")"
+        if [ -f "$${deploy_root}/config/ci/scripts/stop-local-services.mjs" ]; then
+          (cd "$${deploy_root}" && node config/ci/scripts/stop-local-services.mjs --target macbook-local --if-owned)
+        fi
+        if [ ! -d "$${deploy_root}/.git" ]; then
+          rm -rf "$${deploy_root}"
+          GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git clone --no-checkout "https://github.com/${CI_REPO}.git" "$${deploy_root}"
+        fi
+        git -C "$${deploy_root}" remote set-url origin "https://github.com/${CI_REPO}.git"
+        GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git -C "$${deploy_root}" fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        git -C "$${deploy_root}" checkout --detach FETCH_HEAD
         rm -f "$${askpass}"
 ```
 
@@ -320,6 +358,8 @@ Success evidence:
 - Woodpecker no longer injects an empty checkout token on `push/main`;
 - the local backend job checks out the merge commit itself before running Node
   scripts;
+- the local backend job then checks out the same commit into the stable
+  `COLLAB_LOCAL_DEPLOY_ROOT` and runs local services from that path;
 - the local service report is refreshed after the merge-triggered CD run.
 
 ### 2. Verify Local Backend Agent Routing

@@ -320,12 +320,19 @@ TURBO_TEAM:
   from_secret: turbo_team
 COLLAB_GITHUB_TOKEN:
   from_secret: github_token
+COLLAB_LOCAL_DEPLOY_ROOT:
+  from_secret: local_deploy_root
 ```
 
-Place `TURBO_TOKEN`, `TURBO_TEAM`, and `GITHUB_TOKEN` in the ignored
+Place `TURBO_TOKEN`, `TURBO_TEAM`, `GITHUB_TOKEN`, and
+`COLLAB_LOCAL_DEPLOY_ROOT` in the ignored
 `config/ci/woodpecker/woodpecker.env` file so the host local backend agent can
-use Remote Cache and checkout the merge commit during `main-local-smoke`. Do
-not commit populated Remote Cache credentials or GitHub tokens.
+use Remote Cache, checkout the merge commit, and run services from a stable
+MacBook deployment root during `main-local-smoke`. Do not commit populated
+Remote Cache credentials or GitHub tokens.
+`COLLAB_LOCAL_DEPLOY_ROOT` must point to a dedicated checkout path that CI may
+update, such as `.tmp/ci-local-deploy/worktree`; do not point it at an active
+dirty development worktree.
 When a Woodpecker command needs to read the injected token at runtime, escape it
 as `$${COLLAB_GITHUB_TOKEN}` so Woodpecker does not preprocess it before the
 step starts.
