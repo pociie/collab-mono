@@ -62,6 +62,7 @@ async function writeReport(reportPath, summary) {
 const options = parseOptions(process.argv.slice(2));
 const targetId = options.target || 'macbook-local';
 const profile = options.profile || 'web-only';
+const mode = options.mode || 'smoke-transient';
 const reportPath = options.report_path;
 const target = await loadTarget(targetId);
 const runtimeEnv = await targetProcessEnv(target, process.env, profile);
@@ -76,6 +77,7 @@ const summary = {
   ok: false,
   targetId,
   profile,
+  mode,
   startedAt,
   finishedAt: null,
   services: services.map(service => ({
@@ -93,8 +95,14 @@ const summary = {
   pidFile: target.pidFile,
   steps,
   cleanupSteps,
+  serviceState: 'not-started',
   error: null,
 };
+
+if (!['smoke-transient', 'deploy-local'].includes(mode)) {
+  console.error(`[run-main-local-smoke] unknown mode: ${mode}`);
+  process.exit(1);
+}
 
 if (services.length === 0 && smokeCommands.length === 0) {
   console.error(
@@ -145,6 +153,7 @@ try {
       ],
       { env: runtimeEnv, name: 'start-local-services', steps },
     );
+    summary.serviceState = 'started';
 
     for (const service of services) {
       const protocol = serviceHealthProtocol(service);
@@ -190,32 +199,47 @@ try {
     });
   }
   summary.ok = true;
+  if (mode === 'deploy-local' && services.length > 0) {
+    summary.serviceState = 'running';
+  }
 } catch (error) {
   exitCode = 1;
   summary.error = error instanceof Error ? error.message : String(error);
   console.error(`[run-main-local-smoke] ${error instanceof Error ? error.message : String(error)}`);
 } finally {
-  const stopResult = spawnSync(
-    'node',
-    ['config/ci/scripts/stop-local-services.mjs', '--target', targetId],
-    {
-      cwd: process.cwd(),
-      env: runtimeEnv,
-      stdio: 'inherit',
-      shell: false,
-    },
-  );
-  cleanupSteps.push({
-    name: 'cleanup-stop-local-services',
-    command: ['node', 'config/ci/scripts/stop-local-services.mjs', '--target', targetId],
-    status: stopResult.status ?? (stopResult.error ? 1 : 0),
-    finishedAt: nowIso(),
-  });
-  if (stopResult.error || stopResult.status !== 0) {
-    exitCode = 1;
-    summary.ok = false;
-    summary.error = summary.error ?? 'cleanup failed';
-    console.error('[run-main-local-smoke] cleanup failed');
+  if (mode === 'deploy-local' && summary.ok) {
+    cleanupSteps.push({
+      name: 'keep-local-services-running',
+      command: [],
+      status: 0,
+      finishedAt: nowIso(),
+    });
+  } else {
+    const stopResult = spawnSync(
+      'node',
+      ['config/ci/scripts/stop-local-services.mjs', '--target', targetId],
+      {
+        cwd: process.cwd(),
+        env: runtimeEnv,
+        stdio: 'inherit',
+        shell: false,
+      },
+    );
+    cleanupSteps.push({
+      name: 'cleanup-stop-local-services',
+      command: ['node', 'config/ci/scripts/stop-local-services.mjs', '--target', targetId],
+      status: stopResult.status ?? (stopResult.error ? 1 : 0),
+      finishedAt: nowIso(),
+    });
+    if (stopResult.error || stopResult.status !== 0) {
+      exitCode = 1;
+      summary.ok = false;
+      summary.error = summary.error ?? 'cleanup failed';
+      console.error('[run-main-local-smoke] cleanup failed');
+    }
+    if (summary.serviceState === 'started') {
+      summary.serviceState = 'stopped';
+    }
   }
   summary.finishedAt = nowIso();
   await writeReport(reportPath, summary);

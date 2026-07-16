@@ -137,6 +137,7 @@ function gitCredentialToken(repoFullName) {
 
 function resolveGitHubToken(fileEnv, repoFullName) {
   const sources = [
+    ['COLLAB_GITHUB_TOKEN environment variable', process.env.COLLAB_GITHUB_TOKEN],
     ['GITHUB_TOKEN environment variable', process.env.GITHUB_TOKEN],
     ['GH_TOKEN environment variable', process.env.GH_TOKEN],
     ['GITHUB_TOKEN in Woodpecker env file', fileEnv.GITHUB_TOKEN],
@@ -228,6 +229,20 @@ function statusMatchesWoodpecker(item, woodpeckerHost) {
 
 function statusName(item) {
   return String(item.context || item.name || item.target_url || item.details_url || '<unnamed>');
+}
+
+function statusStateText(item) {
+  return String(item.state || item.conclusion || item.status || 'unknown').toLowerCase();
+}
+
+function statusSucceeded(item) {
+  if (item.state) return String(item.state).toLowerCase() === 'success';
+  if (item.conclusion) return String(item.conclusion).toLowerCase() === 'success';
+  return false;
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 function statusText(item) {
@@ -372,13 +387,18 @@ const options = parseOptions(process.argv.slice(2));
 const strict = Boolean(options.strict);
 const outputJson = Boolean(options.json);
 const reportPath = options.report_path;
+const requiredGroup = options.required_group;
+const requireSuccess = Boolean(options.require_success);
+const skipBranchProtection = Boolean(options.skip_branch_protection);
+const waitMs = Number(options.wait_ms ?? 0);
+const pollMs = Number(options.poll_ms ?? 15000);
 const envFile =
   options.woodpecker_env || options.env_file || 'config/ci/woodpecker/woodpecker.env';
 const requiredChecksManifestPath =
   options.required_checks || 'config/ci/woodpecker/required-checks.json';
 const repoFullName = options.repo || deriveRepoFullName();
 const branch = options.branch || 'main';
-const ref = options.ref || gitValue(['rev-parse', 'HEAD']);
+let ref = options.ref || gitValue(['rev-parse', 'HEAD']);
 const findings = [];
 let woodpeckerHost = '';
 let fileEnv = {};
@@ -433,28 +453,90 @@ add(
   `GitHub token resolved from ${tokenSource}.`,
 );
 
+if (
+  !options.ref &&
+  requiredGroup === 'pullRequestMerge' &&
+  process.env.CI_PIPELINE_EVENT === 'pull_request_closed' &&
+  process.env.CI_COMMIT_PULL_REQUEST &&
+  repoFullName
+) {
+  const [owner, repo] = repoFullName.split('/');
+  const pullRequestUrl = `https://api.github.com/repos/${owner}/${repo}/pulls/${process.env.CI_COMMIT_PULL_REQUEST}`;
+  const pullRequestResult = await githubJson(pullRequestUrl, token);
+  const pullRequestHeadSha = pullRequestResult.body?.head?.sha;
+  const pullRequestMerged = pullRequestResult.body?.merged;
+  if (pullRequestResult.ok && pullRequestMerged === true && pullRequestHeadSha) {
+    ref = pullRequestHeadSha;
+    add(
+      findings,
+      'pass',
+      'github:pull-request-closed-ref',
+      `Resolved merged pull request head SHA for status verification: #${process.env.CI_COMMIT_PULL_REQUEST}`,
+      [`head=${pullRequestHeadSha}`],
+    );
+  } else {
+    add(
+      findings,
+      'blocker',
+      'github:pull-request-closed-ref',
+      `Could not resolve a merged pull request head SHA for #${process.env.CI_COMMIT_PULL_REQUEST}.`,
+      githubFailureEvidence(pullRequestResult, [
+        `merged=${String(pullRequestMerged)}`,
+        `head=${pullRequestHeadSha ?? '<missing>'}`,
+      ]),
+    );
+  }
+}
+
 if (repoFullName && ref) {
   const [owner, repo] = repoFullName.split('/');
   const statusUrl = `https://api.github.com/repos/${owner}/${repo}/commits/${ref}/status`;
   const checksUrl = `https://api.github.com/repos/${owner}/${repo}/commits/${ref}/check-runs`;
   const protectionUrl = `https://api.github.com/repos/${owner}/${repo}/branches/${branch}/protection`;
+  const expectedChecks =
+    requiredGroup === 'mainPushSmoke'
+      ? requiredChecks?.mainPushSmoke ?? []
+      : requiredChecks?.pullRequestMerge ?? [];
+  const deadline = Date.now() + waitMs;
+  let statusResult = null;
+  let checksResult = null;
+  let protectionResult = null;
+  let statuses = [];
+  let checkRuns = [];
+  let woodpeckerStatuses = [];
+  let visibleMissingChecks = [];
+  let unsuccessfulChecks = [];
 
-  const [statusResult, checksResult, protectionResult] = await Promise.all([
-    githubJson(statusUrl, token),
-    githubJson(checksUrl, token),
-    githubJson(protectionUrl, token),
-  ]);
-
-  const statuses = statusResult.ok ? statusResult.body?.statuses ?? [] : [];
-  const checkRuns = checksResult.ok ? checksResult.body?.check_runs ?? [] : [];
-  const woodpeckerStatuses = [
-    ...statuses.filter(status => statusMatchesWoodpecker(status, woodpeckerHost)),
-    ...checkRuns.filter(checkRun => statusMatchesWoodpecker(checkRun, woodpeckerHost)),
-  ];
-  const expectedPrChecks = requiredChecks?.pullRequestMerge ?? [];
-  const visibleMissingPrChecks = expectedPrChecks.filter(
-    entry => !woodpeckerStatuses.some(item => entryMatchesStatus(entry, item)),
-  );
+  do {
+    const requests = [
+      githubJson(statusUrl, token),
+      githubJson(checksUrl, token),
+      skipBranchProtection ? Promise.resolve(null) : githubJson(protectionUrl, token),
+    ];
+    [statusResult, checksResult, protectionResult] = await Promise.all(requests);
+    statuses = statusResult.ok ? statusResult.body?.statuses ?? [] : [];
+    checkRuns = checksResult.ok ? checksResult.body?.check_runs ?? [] : [];
+    woodpeckerStatuses = [
+      ...statuses.filter(status => statusMatchesWoodpecker(status, woodpeckerHost)),
+      ...checkRuns.filter(checkRun => statusMatchesWoodpecker(checkRun, woodpeckerHost)),
+    ];
+    visibleMissingChecks = expectedChecks.filter(
+      entry => !woodpeckerStatuses.some(item => entryMatchesStatus(entry, item)),
+    );
+    unsuccessfulChecks = expectedChecks.filter(entry => {
+      const matches = woodpeckerStatuses.filter(item => entryMatchesStatus(entry, item));
+      return matches.length === 0 || !matches.some(statusSucceeded);
+    });
+    if (
+      visibleMissingChecks.length === 0 &&
+      (!requireSuccess || unsuccessfulChecks.length === 0)
+    ) {
+      break;
+    }
+    if (Date.now() < deadline) {
+      await sleep(Math.max(1000, pollMs));
+    }
+  } while (Date.now() < deadline);
 
   add(
     findings,
@@ -485,23 +567,48 @@ if (repoFullName && ref) {
     woodpeckerStatuses.map(item => item.context || item.name || item.target_url || '<unnamed>'),
   );
 
-  if (expectedPrChecks.length > 0) {
+  if (expectedChecks.length > 0) {
     add(
       findings,
-      visibleMissingPrChecks.length === 0 ? 'pass' : 'blocker',
+      visibleMissingChecks.length === 0 ? 'pass' : 'blocker',
       'github:woodpecker-required-checks-visible',
-      visibleMissingPrChecks.length === 0
-        ? 'Expected Woodpecker pull request checks are visible on the commit.'
-        : 'Some expected Woodpecker pull request checks are not visible on the commit.',
-      visibleMissingPrChecks.length === 0
+      visibleMissingChecks.length === 0
+        ? `Expected Woodpecker ${requiredGroup || 'pullRequestMerge'} checks are visible on the commit.`
+        : `Some expected Woodpecker ${requiredGroup || 'pullRequestMerge'} checks are not visible on the commit.`,
+      visibleMissingChecks.length === 0
         ? woodpeckerStatuses.map(statusName)
-        : visibleMissingPrChecks.map(
+        : visibleMissingChecks.map(
             entry => `${entry.id}: expected patterns ${entry.matchPatterns.join(' + ')}`,
           ),
     );
   }
 
-  if (!protectionResult.ok) {
+  if (requireSuccess && expectedChecks.length > 0) {
+    add(
+      findings,
+      unsuccessfulChecks.length === 0 ? 'pass' : 'blocker',
+      'github:woodpecker-required-checks-success',
+      unsuccessfulChecks.length === 0
+        ? `Expected Woodpecker ${requiredGroup || 'pullRequestMerge'} checks have succeeded.`
+        : `Some expected Woodpecker ${requiredGroup || 'pullRequestMerge'} checks have not succeeded.`,
+      unsuccessfulChecks.length === 0
+        ? expectedChecks.map(entry => entry.id)
+        : unsuccessfulChecks.map(entry => {
+            const matches = woodpeckerStatuses.filter(item => entryMatchesStatus(entry, item));
+            const states = matches.map(item => `${statusName(item)}=${statusStateText(item)}`);
+            return `${entry.id}: ${states.length > 0 ? states.join(', ') : 'not visible'}`;
+          }),
+    );
+  }
+
+  if (skipBranchProtection) {
+    add(
+      findings,
+      'pass',
+      'github:branch-protection-skipped',
+      'Branch protection verification was skipped for this status gate.',
+    );
+  } else if (!protectionResult.ok) {
     add(
       findings,
       'warn',
@@ -517,17 +624,17 @@ if (repoFullName && ref) {
     const contexts = requiredStatusChecks?.contexts ?? [];
     const checks = requiredStatusChecks?.checks?.map(check => check.context) ?? [];
     const requiredNames = [...new Set([...contexts, ...checks])];
-    const missingBranchProtectionChecks = expectedPrChecks.filter(
+    const missingBranchProtectionChecks = expectedChecks.filter(
       entry => matchingRequiredNames(entry, requiredNames).length === 0,
     );
 
     add(
       findings,
-      missingBranchProtectionChecks.length === 0 && expectedPrChecks.length > 0
+      missingBranchProtectionChecks.length === 0 && expectedChecks.length > 0
         ? 'pass'
         : 'blocker',
       'github:branch-protection-woodpecker',
-      missingBranchProtectionChecks.length === 0 && expectedPrChecks.length > 0
+      missingBranchProtectionChecks.length === 0 && expectedChecks.length > 0
         ? `Branch protection for ${branch} requires the expected Woodpecker pull request checks.`
         : `Branch protection for ${branch} does not yet prove all expected Woodpecker checks are required.`,
       missingBranchProtectionChecks.length === 0

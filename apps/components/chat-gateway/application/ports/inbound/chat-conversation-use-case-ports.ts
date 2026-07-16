@@ -34,6 +34,9 @@ import type {
   WorkflowArtifactExpectation,
   WorkflowControlSurface,
 } from '@collab/feature-conversation/read-model';
+export {
+  projectConversationRouteWorkflowExpectation,
+} from '@collab/feature-conversation/read-model';
 
 export const OPEN_CHAT_SESSION = Symbol('OPEN_CHAT_SESSION');
 export const PUBLISH_MESSAGE = Symbol('PUBLISH_MESSAGE');

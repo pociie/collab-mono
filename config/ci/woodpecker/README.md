@@ -230,6 +230,8 @@ After repository activation, add the secrets through the Woodpecker UI or CLI:
 ```sh
 TURBO_TOKEN=<vercel-turbo-token>
 TURBO_TEAM=<vercel-team>
+GITHUB_TOKEN=<github-token>
+COLLAB_LOCAL_DEPLOY_ROOT=/absolute/path/to/collab-mono/.tmp/ci-local-deploy/worktree
 
 woodpecker-cli --server "$WOODPECKER_HOST" --token "$WOODPECKER_TOKEN" \
   repo secret add pociie/collab-mono --name turbo_token --value "$TURBO_TOKEN" \
@@ -238,14 +240,23 @@ woodpecker-cli --server "$WOODPECKER_HOST" --token "$WOODPECKER_TOKEN" \
 woodpecker-cli --server "$WOODPECKER_HOST" --token "$WOODPECKER_TOKEN" \
   repo secret add pociie/collab-mono --name turbo_team --value "$TURBO_TEAM" \
   --event push --event pull_request
+
+woodpecker-cli --server "$WOODPECKER_HOST" --token "$WOODPECKER_TOKEN" \
+  repo secret add pociie/collab-mono --name github_token --value "$GITHUB_TOKEN" \
+  --event push --event pull_request
+
+woodpecker-cli --server "$WOODPECKER_HOST" --token "$WOODPECKER_TOKEN" \
+  repo secret add pociie/collab-mono --name local_deploy_root --value "$COLLAB_LOCAL_DEPLOY_ROOT" \
+  --event push --event pull_request
 ```
 
 The host local backend agent reads `config/ci/woodpecker/woodpecker.env`, so the
 same values can be set there for local smoke runs. Keep that file ignored and
 uncommitted.
 
-When `WOODPECKER_TOKEN`, `TURBO_TOKEN`, and `TURBO_TEAM` are present in the
-ignored env file, sync the Woodpecker repository secrets with:
+When `WOODPECKER_TOKEN`, `TURBO_TOKEN`, `TURBO_TEAM`, `GITHUB_TOKEN`, and
+`COLLAB_LOCAL_DEPLOY_ROOT` are present in the ignored env file, sync the
+Woodpecker repository secrets with:
 
 ```sh
 npm run ci:woodpecker:sync-turbo-secrets

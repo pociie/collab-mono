@@ -309,20 +309,33 @@ repository secrets from the original secret source.
 ## Turborepo Remote Cache
 
 CI wrapper scripts run quality, typecheck, tests, and builds through
-Turborepo. Woodpecker workflow steps also expose Vercel Remote Cache variables
-through Woodpecker repository secrets:
+Turborepo. Woodpecker workflow steps expose Vercel Remote Cache variables
+through repository secrets, and the host local smoke workflow injects
+`github_token` as `COLLAB_GITHUB_TOKEN` to checkout the guarded merge commit:
 
 ```yaml
 TURBO_TOKEN:
   from_secret: turbo_token
 TURBO_TEAM:
   from_secret: turbo_team
+COLLAB_GITHUB_TOKEN:
+  from_secret: github_token
+COLLAB_LOCAL_DEPLOY_ROOT:
+  from_secret: local_deploy_root
 ```
 
-Place `TURBO_TOKEN` and `TURBO_TEAM` in the ignored
+Place `TURBO_TOKEN`, `TURBO_TEAM`, `GITHUB_TOKEN`, and
+`COLLAB_LOCAL_DEPLOY_ROOT` in the ignored
 `config/ci/woodpecker/woodpecker.env` file so the host local backend agent can
-use Remote Cache during `main-local-smoke`. Do not commit populated Remote
-Cache credentials.
+use Remote Cache, checkout the merge commit, and run services from a stable
+MacBook deployment root during `main-local-smoke`. Do not commit populated
+Remote Cache credentials or GitHub tokens.
+`COLLAB_LOCAL_DEPLOY_ROOT` must point to a dedicated checkout path that CI may
+update, such as `.tmp/ci-local-deploy/worktree`; do not point it at an active
+dirty development worktree.
+When a Woodpecker command needs to read the injected token at runtime, escape it
+as `$${COLLAB_GITHUB_TOKEN}` so Woodpecker does not preprocess it before the
+step starts.
 
 Register or update the matching Woodpecker repository secrets after the
 repository is activated:
