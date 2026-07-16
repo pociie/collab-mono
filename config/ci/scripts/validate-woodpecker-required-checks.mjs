@@ -172,8 +172,8 @@ if (manifest) {
     smokeSteps.has('main-local-smoke') ? 'pass' : 'blocker',
     'woodpecker-checks:main-smoke-step',
     smokeSteps.has('main-local-smoke')
-      ? 'Main merge smoke checks include main-local-smoke.'
-      : 'Main merge smoke checks must include main-local-smoke.',
+      ? 'Main push smoke checks include main-local-smoke.'
+      : 'Main push smoke checks must include main-local-smoke.',
   );
 
   const workflowCache = new Map();

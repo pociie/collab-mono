@@ -1,6 +1,6 @@
 when:
-  event: pull_request_closed
-  branch: main
+  - event: [push]
+    branch: main
 
 clone:
   git:
