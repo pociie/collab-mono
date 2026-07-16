@@ -1,8 +1,6 @@
 import {
-  projectConversationRouteWorkflowExpectation,
-} from '@collab/feature-conversation/read-model';
-import type {
   AgentWorkflowRouteContract,
+  projectConversationRouteWorkflowExpectation,
 } from '../../../../ports/inbound/chat-conversation-use-case-ports.js';
 
 export type PromptRunRouteWorkflowCoordinationKind =
