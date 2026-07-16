@@ -185,18 +185,84 @@ Observed follow-up after PR #26:
   event and the same list + event-array syntax already proven by category
   workflows.
 
+Observed follow-up after PR #27:
+
+- Woodpecker created `push/main` pipeline #46, but it was still marked `error`
+  with empty steps.
+- The merge commit contained `when: - event: [push]` plus `branch: main`, so the
+  remaining unstable filter is the workflow-level branch condition.
+- Category workflows continue to run because they use event filtering without a
+  branch filter.
+- Therefore branch gating should move from workflow selection to a script-level
+  guard inside `main-local-smoke`.
+
+Observed follow-up after PR #28 first push:
+
+- `event: [push]` without a branch filter still produced an empty-step error for
+  the branch push.
+- The successful category workflows use `event: [push, pull_request, manual]`.
+- Therefore `main-local-smoke` should use the same event-array shape and keep
+  deploy restriction entirely inside the step guard.
+
+Observed follow-up after PR #28 trusted retry:
+
+- Even after marking the repository trusted for the local backend, the separate
+  workflow with a top-level `when` filter still created empty-step errors.
+- Woodpecker's documented conditional execution model is step-level `when`.
+- Therefore `main-local-smoke` should avoid workflow-level `when` and place the
+  event condition on the step itself.
+
+Observed follow-up after PR #28 step-level retry:
+
+- `backend=local` still produced an empty-step error after moving the condition
+  to the step.
+- The category workflows continue to prove that Docker-backed workflows can use
+  Woodpecker's managed clone plugin, but the host local backend is a separate
+  execution surface and should not depend on the same clone step behavior.
+- Therefore `main-local-smoke` should set `skip_clone: true` and perform a
+  guarded, explicit checkout inside the CD step after confirming the event is
+  `push/main`.
+
+Observed follow-up after adding explicit checkout:
+
+- Woodpecker API reported `secret "github_token" not found`.
+- The workflow now depends on `github_token` in addition to `turbo_token` and
+  `turbo_team`.
+- The secret sync script should publish all three repository secrets from the
+  ignored `config/ci/woodpecker/woodpecker.env` file before retrying the PR
+  pipeline.
+
 Candidate change:
 
 ```yaml
-when:
-  - event: [push]
-    branch: main
+skip_clone: true
+
+steps:
+  - name: main-local-smoke
+    image: bash
+    when:
+      - event: [push, pull_request, manual]
+    environment:
+      GITHUB_TOKEN:
+        from_secret: github_token
+    commands:
+      - |
+        if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
+          echo "Skipping main-local-smoke for event ${CI_PIPELINE_EVENT:-unknown} on branch ${CI_COMMIT_BRANCH:-unknown}."
+          exit 0
+        fi
+      - |
+        git init .
+        git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${CI_REPO}.git"
+        git fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        git checkout --detach FETCH_HEAD
 ```
 
-If workflow-level filtering remains unstable, move `main-local-smoke` into an
-already-runnable workflow or add a dedicated always-selected workflow with a
-script-level guard. Do not rely on `pull_request_closed` for same-PR CD until the
-server behavior is proven.
+Do not rely on workflow-level filters for this CD workflow until the live server
+behavior is proven. Do not rely on the managed clone plugin for the local
+backend until a local backend pipeline proves that it can create runnable steps.
+Do not rely on `pull_request_closed` for same-PR CD until that event creates
+runnable steps in this repository.
 
 For `push/main`, the CI-before-CD status verifier can check the merge commit SHA
 because the category `push` statuses are attached to the same commit. If the
@@ -206,15 +272,21 @@ the merged PR head SHA.
 Validation:
 
 ```sh
+npm run ci:woodpecker:sync-turbo-secrets
 npm run ci:validate-woodpecker
 woodpecker-cli pipeline ls 1 --output-no-headers
 ```
 
 Success evidence:
 
-- main push pipeline contains a `main-local-smoke` step;
+- feature branch push and PR pipelines contain a guarded `main-local-smoke` step
+  that exits without deploying;
+- main push pipeline contains a `main-local-smoke` step that passes the guard;
 - Woodpecker no longer logs `when filters filtered out all steps` for
   `push/main`;
+- Woodpecker no longer reports `secret "github_token" not found`;
+- the local backend job checks out the merge commit itself before running Node
+  scripts;
 - the local service report is refreshed after the merge-triggered CD run.
 
 ### 2. Verify Local Backend Agent Routing
@@ -227,7 +299,15 @@ Required runtime facts:
 WOODPECKER_BACKEND=local
 WOODPECKER_FILTER_LABELS=backend=local
 WOODPECKER_SERVER=localhost:9000
+Woodpecker repo trusted.security=true
+Woodpecker repo trusted.network=true
+Woodpecker repo trusted.volumes=true
 ```
+
+The local backend executes commands directly on the host, so the Woodpecker
+repository must be explicitly trusted before `backend=local` workflows can be
+selected safely. The current repository setting was updated with
+`woodpecker-cli repo update 1 --trusted-security --trusted-network --trusted-volumes --unsafe`.
 
 The workflow should retain:
 

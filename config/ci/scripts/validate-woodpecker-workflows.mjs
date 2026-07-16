@@ -163,12 +163,15 @@ for (const workflow of CATEGORY_WORKFLOWS) {
 
 const smokeWorkflowPath = '.woodpecker/main-local-smoke.yml';
 const smokeWorkflow = await readWorkflow(smokeWorkflowPath);
-assertIncludes(smokeWorkflow, 'event: [push]', smokeWorkflowPath, failures);
-assertIncludes(smokeWorkflow, 'branch: main', smokeWorkflowPath, failures);
-assertIncludes(smokeWorkflow, 'image: woodpeckerci/plugin-git', smokeWorkflowPath, failures);
-assertIncludes(smokeWorkflow, 'lfs: false', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, 'event: [push, pull_request, manual]', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, 'skip_clone: true', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'when:', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'CI_COMMIT_BRANCH', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'CI_PIPELINE_EVENT', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'Skipping main-local-smoke for event', smokeWorkflowPath, failures);
 assertIncludes(smokeWorkflow, 'backend: local', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'image: bash', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'git fetch --depth 1 origin', smokeWorkflowPath, failures);
 assertTurboRemoteCacheEnv(smokeWorkflow, 'main-local-smoke', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'GITHUB_TOKEN:', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'from_secret: github_token', smokeWorkflowPath, failures);

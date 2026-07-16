@@ -309,20 +309,23 @@ repository secrets from the original secret source.
 ## Turborepo Remote Cache
 
 CI wrapper scripts run quality, typecheck, tests, and builds through
-Turborepo. Woodpecker workflow steps also expose Vercel Remote Cache variables
-through Woodpecker repository secrets:
+Turborepo. Woodpecker workflow steps expose Vercel Remote Cache variables
+through repository secrets, and the host local smoke workflow uses
+`github_token` to checkout the guarded merge commit:
 
 ```yaml
 TURBO_TOKEN:
   from_secret: turbo_token
 TURBO_TEAM:
   from_secret: turbo_team
+GITHUB_TOKEN:
+  from_secret: github_token
 ```
 
-Place `TURBO_TOKEN` and `TURBO_TEAM` in the ignored
+Place `TURBO_TOKEN`, `TURBO_TEAM`, and `GITHUB_TOKEN` in the ignored
 `config/ci/woodpecker/woodpecker.env` file so the host local backend agent can
-use Remote Cache during `main-local-smoke`. Do not commit populated Remote
-Cache credentials.
+use Remote Cache and checkout the merge commit during `main-local-smoke`. Do
+not commit populated Remote Cache credentials or GitHub tokens.
 
 Register or update the matching Woodpecker repository secrets after the
 repository is activated:

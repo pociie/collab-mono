@@ -1,12 +1,4 @@
-when:
-  - event: [push]
-    branch: main
-
-clone:
-  git:
-    image: woodpeckerci/plugin-git
-    settings:
-      lfs: false
+skip_clone: true
 
 labels:
   backend: local
@@ -14,6 +6,8 @@ labels:
 steps:
   - name: main-local-smoke
     image: bash
+    when:
+      - event: [push, pull_request, manual]
     environment:
       TURBO_TOKEN:
         from_secret: turbo_token
@@ -22,6 +16,16 @@ steps:
       GITHUB_TOKEN:
         from_secret: github_token
     commands:
+      - |
+        if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
+          echo "Skipping main-local-smoke for event ${CI_PIPELINE_EVENT:-unknown} on branch ${CI_COMMIT_BRANCH:-unknown}."
+          exit 0
+        fi
+      - |
+        git init .
+        git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${CI_REPO}.git"
+        git fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        git checkout --detach FETCH_HEAD
       - node --version
       - npm --version
       - node config/ci/scripts/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000
