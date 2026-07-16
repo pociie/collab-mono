@@ -77,7 +77,7 @@ if (!cloudflaredPath) {
 }
 
 await mkdir(path.dirname(METADATA_PATH), { recursive: true });
-const logFd = openSync(LOG_PATH, 'a');
+const logFd = openSync(LOG_PATH, 'w');
 const child = spawn(
   cloudflaredPath,
   ['tunnel', '--url', targetUrl, '--no-autoupdate'],

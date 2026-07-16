@@ -77,7 +77,7 @@
     "ci:woodpecker:secret": "node config/ci/scripts/generate-woodpecker-agent-secret.mjs",
     "ci:woodpecker:validate-env": "node config/ci/scripts/validate-woodpecker-env.mjs",
     "ci:woodpecker:validate-public-env": "node config/ci/scripts/validate-woodpecker-env.mjs --require-public-host",
-    "ci:woodpecker:validate-public-reachable": "node config/ci/scripts/validate-woodpecker-env.mjs --require-public-host --check-reachable",
+    "ci:woodpecker:validate-public-reachable": "node config/ci/scripts/validate-woodpecker-env.mjs --require-public-host --check-reachable --require-current-tunnel",
     "ci:woodpecker:describe-github-oauth": "node config/ci/scripts/describe-woodpecker-github-oauth.mjs",
     "ci:woodpecker:sync-turbo-secrets": "node config/ci/scripts/sync-turborepo-remote-cache-secrets.mjs",
     "ci:woodpecker:verify-repo": "node config/ci/scripts/verify-woodpecker-repository.mjs",

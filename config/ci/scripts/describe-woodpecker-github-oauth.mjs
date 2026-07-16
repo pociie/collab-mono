@@ -89,7 +89,7 @@ const result = {
   reachability: probeResult,
   nextActions: [
     'Use GitHub OAuth Apps, not GitHub Apps. Repository/organization/account permission sections are not used for this setup.',
-    'Create or update the GitHub OAuth App with the homepage and callback URL above.',
+    'Create or update the GitHub OAuth App with the homepage and callback URL above. The authorization callback URL must exactly match the redirect_uri sent by Woodpecker.',
     'Set WOODPECKER_GITHUB_CLIENT and WOODPECKER_GITHUB_SECRET from the OAuth App.',
     'Generate WOODPECKER_AGENT_SECRET locally; it is not a GitHub credential.',
     'Run npm run ci:woodpecker:validate-public-reachable before activating the repository.',

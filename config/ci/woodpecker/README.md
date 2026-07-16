@@ -281,6 +281,18 @@ Copy the printed `publicUrl` into `WOODPECKER_HOST`, set the printed
 npm run ci:woodpecker:validate-public-reachable
 ```
 
+`ci:woodpecker:validate-public-reachable` also compares a `trycloudflare.com`
+`WOODPECKER_HOST` with the active tunnel metadata in
+`.tmp/ci-woodpecker/public-tunnel.json`. This catches the common OAuth error
+where GitHub rejects login because Woodpecker sends a `redirect_uri` for a
+different quick tunnel URL than the one registered in the OAuth App.
+
+Cloudflare quick tunnel URLs are temporary. For stable OAuth login and stable
+Woodpecker "View details" links, use a fixed public hostname such as a
+Cloudflare named tunnel route or an ngrok static domain, then keep
+`WOODPECKER_HOST`, the GitHub OAuth App homepage URL, and the GitHub OAuth App
+authorization callback URL aligned.
+
 Stop the recorded tunnel with:
 
 ```sh

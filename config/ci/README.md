@@ -189,6 +189,11 @@ starts a Cloudflare quick tunnel for the local Woodpecker server and prints the
 temporary public URL plus callback URL. Install `cloudflared` first. The tunnel
 metadata is written under `.tmp/ci-woodpecker/` and can be cleaned up with
 `ci:woodpecker:tunnel:down`.
+Because quick tunnel URLs are temporary, `ci:woodpecker:validate-public-reachable`
+checks that a `trycloudflare.com` `WOODPECKER_HOST` matches the currently
+recorded tunnel metadata. If the URL changes, update `WOODPECKER_HOST`, restart
+Woodpecker, repair the repository webhook, and update the GitHub OAuth App
+callback URL before using "View details" or GitHub login again.
 
 For GitHub credentials, create a GitHub **OAuth App** rather than a GitHub App:
 
