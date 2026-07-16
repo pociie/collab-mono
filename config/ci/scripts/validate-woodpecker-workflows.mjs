@@ -189,7 +189,7 @@ assertStepIncludes(
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
-  'node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only',
+  'node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only --mode deploy-local',
   smokeWorkflowPath,
   failures,
 );

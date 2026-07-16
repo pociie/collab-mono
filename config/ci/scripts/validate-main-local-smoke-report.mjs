@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { parseOptions } from './local-service-common.mjs';
+import { isPidRunning, parseOptions } from './local-service-common.mjs';
 
 function add(findings, status, id, message, evidence = []) {
   findings.push({ status, id, message, evidence });
@@ -24,6 +24,11 @@ async function readJson(filePath) {
 
 function smokeStepName(command) {
   return `smoke:${command.join(' ')}`;
+}
+
+async function readJsonIfExists(filePath) {
+  if (!filePath || !existsSync(filePath)) return null;
+  return readJson(filePath);
 }
 
 const options = parseOptions(process.argv.slice(2));
@@ -140,15 +145,66 @@ if (report) {
 
   const cleanupSteps = Array.isArray(report.cleanupSteps) ? report.cleanupSteps : [];
   const failedCleanup = cleanupSteps.filter(step => step.status !== 0);
+  const deployLocal = report.mode === 'deploy-local';
+  const keepRunningStep = cleanupSteps.find(step => step.name === 'keep-local-services-running');
   add(
     findings,
     cleanupSteps.length > 0 && failedCleanup.length === 0 ? 'pass' : 'blocker',
     'smoke-report:cleanup',
-    cleanupSteps.length > 0 && failedCleanup.length === 0
-      ? 'Smoke report records successful cleanup.'
-      : 'Smoke report cleanup evidence is missing or failed.',
+    deployLocal && keepRunningStep
+      ? 'Smoke report records that local services were kept running after deployment.'
+      : cleanupSteps.length > 0 && failedCleanup.length === 0
+        ? 'Smoke report records successful cleanup.'
+        : 'Smoke report cleanup evidence is missing or failed.',
     failedCleanup.map(step => `failed=${step.name}:${step.status}`),
   );
+
+  add(
+    findings,
+    report.mode === undefined || ['smoke-transient', 'deploy-local'].includes(report.mode)
+      ? 'pass'
+      : 'blocker',
+    'smoke-report:mode',
+    report.mode === undefined
+      ? 'Smoke report uses the legacy transient mode.'
+      : `Smoke report mode is supported: ${report.mode}`,
+  );
+
+  if (deployLocal && reportServices.length > 0) {
+    const metadata = await readJsonIfExists(report.pidFile);
+    const metadataServices = Array.isArray(metadata?.services) ? metadata.services : [];
+    const missingMetadataServices = reportServices
+      .map(service => service.id)
+      .filter(serviceId => !metadataServices.some(service => service.id === serviceId));
+    const stoppedMetadataServices = metadataServices.filter(service => !isPidRunning(service.pid));
+    add(
+      findings,
+      keepRunningStep &&
+        report.serviceState === 'running' &&
+        metadataServices.length > 0 &&
+        missingMetadataServices.length === 0 &&
+        stoppedMetadataServices.length === 0
+        ? 'pass'
+        : 'blocker',
+      'smoke-report:deploy-local-running',
+      keepRunningStep &&
+        report.serviceState === 'running' &&
+        metadataServices.length > 0 &&
+        missingMetadataServices.length === 0 &&
+        stoppedMetadataServices.length === 0
+        ? 'Deploy-local report has active local service metadata.'
+        : 'Deploy-local report does not prove that selected local services remain active.',
+      [
+        ...(report.serviceState === 'running'
+          ? []
+          : [`serviceState=${report.serviceState ?? '<missing>'}`]),
+        ...(keepRunningStep ? [] : ['missing cleanup step: keep-local-services-running']),
+        ...(metadata ? [] : [`missing pidFile=${report.pidFile ?? '<missing>'}`]),
+        ...missingMetadataServices.map(serviceId => `missing metadata service=${serviceId}`),
+        ...stoppedMetadataServices.map(service => `stopped=${service.id}:${service.pid}`),
+      ],
+    );
+  }
 
   const serviceLogEvidence = (report.services ?? [])
     .map(service => service.logPath)
