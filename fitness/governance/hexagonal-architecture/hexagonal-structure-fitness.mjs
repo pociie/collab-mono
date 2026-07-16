@@ -23,6 +23,7 @@ const coreFeatures = [
       'index.ts',
       'inbound.ts',
       'read-model.ts',
+      'vitest.config.ts',
     ]),
     allowedRootDirectories: new Set([
       'adapters',
@@ -46,6 +47,7 @@ const coreFeatures = [
       'inbound.ts',
       'read-model.ts',
       'runtime-orchestration.ts',
+      'vitest.config.ts',
     ]),
     allowedRootDirectories: new Set([
       'adapters',
@@ -73,6 +75,7 @@ const appModules = [
       'paired-evidence-cli.ts',
       'socket-evidence-cli.ts',
       'tsconfig.json',
+      'vitest.config.ts',
     ]),
     allowedRootDirectories: new Set([
       'adapters',

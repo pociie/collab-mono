@@ -12,6 +12,7 @@ run('make', ['build-dapr-local']);
 const profileProcess = spawn('npm', ['--workspace', '@collab/app-infra', 'run', 'dev:local'], {
   cwd: process.cwd(),
   env: process.env,
+  detached: true,
   stdio: 'inherit',
 });
 
@@ -19,10 +20,11 @@ let stopped = false;
 const stop = code => {
   if (stopped) return;
   stopped = true;
-  if (!profileProcess.killed) {
-    profileProcess.kill('SIGTERM');
-  }
-  setTimeout(() => process.exit(code), 250).unref();
+  stopProfileProcessGroup('SIGTERM');
+  setTimeout(() => {
+    stopProfileProcessGroup('SIGKILL');
+    process.exit(code);
+  }, 2500).unref();
 };
 
 profileProcess.on('exit', code => {
@@ -101,4 +103,16 @@ function run(command, args) {
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function stopProfileProcessGroup(signal) {
+  if (!profileProcess.pid) return;
+
+  try {
+    process.kill(-profileProcess.pid, signal);
+  } catch (error) {
+    if (error?.code !== 'ESRCH') {
+      console.error(`[ci:dapr-smoke] failed to send ${signal} to local Dapr profile: ${error}`);
+    }
+  }
 }

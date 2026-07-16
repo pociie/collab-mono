@@ -32,6 +32,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev": "tsc -p tsconfig.json --watch",
     "test": "vitest run --exclude 'dist/**'",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "coverage": "npm run test:coverage",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   }

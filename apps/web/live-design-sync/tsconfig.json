@@ -9,8 +9,6 @@
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["vite/client"],
-    "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
     "paths": {
       "@/*": ["../react/src/*"],
       "@shared/*": ["../shared/*"]

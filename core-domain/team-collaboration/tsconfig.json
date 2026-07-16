@@ -5,7 +5,6 @@
     "outDir": "./dist",
     "rootDir": ".",
     "types": ["node"],
-    "baseUrl": ".",
     "paths": {
       "@collab/feature-agent-runtime": ["../agent-runtime/index.ts"],
       "@collab/feature-agent-runtime/*": ["../agent-runtime/*"]

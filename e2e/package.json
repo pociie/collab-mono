@@ -12,6 +12,8 @@
     "test:rag": "COLLAB_E2E_LIVE_RAG=1 vitest run -c vitest.config.ts tests/rag",
     "test:chat-runtime": "COLLAB_E2E_LIVE_CHAT=1 vitest run -c vitest.config.ts specs/chat-runtime",
     "test:live": "COLLAB_E2E_LIVE=1 vitest run -c vitest.config.ts tests/rag specs/chat-runtime",
+    "test:coverage": "vitest run -c vitest.config.ts --coverage",
+    "coverage": "npm run test:coverage",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

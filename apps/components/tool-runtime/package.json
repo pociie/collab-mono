@@ -30,7 +30,9 @@
     "build": "npm --prefix ../display-system run build && npm --prefix ../design-preview run build && tsc -p tsconfig.json",
     "generate:registry": "node scripts/generate-tool-registry.mjs",
     "typecheck": "npm --prefix ../display-system run build && npm --prefix ../design-preview run build && tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --config vitest.config.ts"
+    "test": "vitest run --config vitest.config.ts",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "coverage": "npm run test:coverage"
   },
   "dependencies": {
     "@collab/app-design-preview": "*",

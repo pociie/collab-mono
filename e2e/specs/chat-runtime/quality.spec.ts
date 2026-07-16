@@ -14,6 +14,8 @@ interface ChatScenario {
 }
 
 const scenarioPath = 'resources/chat-runtime-quality-scenarios.json';
+const artifactSaveDir =
+  process.env.COLLAB_E2E_CHAT_RUNTIME_ARTIFACT_DIR ?? '.tmp/e2e/chat-runtime-quality';
 const document = readJson<ChatScenarioDocument>(scenarioPath);
 const p0ScenarioIds = document.scenarios
   .filter(scenario => scenario.priority === 'P0')
@@ -31,7 +33,7 @@ describeLive(liveDescribeName('chat runtime plan-backed quality scenarios', 'cha
       '--scenario',
       p0ScenarioIds.join(','),
       '--save-dir',
-      'e2e/.artifacts/chat-runtime-quality',
+      artifactSaveDir,
       '--keep-going',
       '--retries',
       '2',

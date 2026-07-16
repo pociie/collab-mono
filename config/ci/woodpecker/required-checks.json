@@ -1,0 +1,57 @@
+{
+  "$schema": "./required-checks.schema.json",
+  "schemaVersion": "collab-woodpecker-required-checks/v1",
+  "branch": "main",
+  "pullRequestMerge": [
+    {
+      "id": "woodpecker-loop-architecture",
+      "workflow": ".woodpecker/ci.yml",
+      "step": "loop-architecture",
+      "matchPatterns": ["woodpecker", "push", "ci"]
+    },
+    {
+      "id": "woodpecker-quality",
+      "workflow": ".woodpecker/ci.yml",
+      "step": "quality",
+      "matchPatterns": ["woodpecker", "push", "ci"]
+    },
+    {
+      "id": "woodpecker-fitness",
+      "workflow": ".woodpecker/ci.yml",
+      "step": "fitness",
+      "matchPatterns": ["woodpecker", "push", "ci"]
+    },
+    {
+      "id": "woodpecker-typecheck",
+      "workflow": ".woodpecker/ci.yml",
+      "step": "typecheck",
+      "matchPatterns": ["woodpecker", "push", "ci"]
+    },
+    {
+      "id": "woodpecker-test",
+      "workflow": ".woodpecker/ci.yml",
+      "step": "test",
+      "matchPatterns": ["woodpecker", "push", "ci"]
+    },
+    {
+      "id": "woodpecker-coverage",
+      "workflow": ".woodpecker/ci.yml",
+      "step": "coverage",
+      "matchPatterns": ["woodpecker", "push", "ci"]
+    },
+    {
+      "id": "woodpecker-build",
+      "workflow": ".woodpecker/ci.yml",
+      "step": "build",
+      "matchPatterns": ["woodpecker", "push", "ci"]
+    }
+  ],
+  "mainPushSmoke": [
+    {
+      "id": "woodpecker-main-local-smoke",
+      "workflow": ".woodpecker/main-local-smoke.yml",
+      "step": "main-local-smoke",
+      "matchPatterns": ["woodpecker", "main-local-smoke"]
+    }
+  ]
+}

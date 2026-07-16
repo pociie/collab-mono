@@ -4,6 +4,7 @@ import type {
 } from './chat-runtime-assembly.js';
 import {
   ContextPackageLoadPlan,
+  type ContextPackageEvidenceRef,
 } from '../domain/context-package/index.js';
 import {
   chatRuntimeRouteOf,
@@ -76,9 +77,21 @@ export class DefaultRuntimeContextLoadMaterialAssembler implements RuntimeContex
       agent: request.agent,
       agentSource: request.agentSource,
       continuationState: request.continuationState,
-      evidenceRefs: request.contextRefs,
+      evidenceRefs: request.contextRefs?.filter(isContextPackageEvidenceRef),
     };
   }
+}
+
+function isContextPackageEvidenceRef(ref: { readonly kind: string }): ref is ContextPackageEvidenceRef {
+  return [
+    'chat_message',
+    'workspace_file',
+    'workspace_directory',
+    'mission_doc',
+    'git_diff',
+    'orchestrator_run',
+    'sub_agent_run',
+  ].includes(ref.kind);
 }
 
 class RuntimeContextLoadPlanningMaterial {

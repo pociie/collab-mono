@@ -1,0 +1,78 @@
+{
+  "id": "macbook-local",
+  "environment": "local-smoke",
+  "host": "127.0.0.1",
+  "runner": "woodpecker-agent-macbook",
+  "deployMethod": "local-process",
+  "workspaceRoot": ".",
+  "artifactSource": "workspace-build",
+  "owner": "local-ci",
+  "secretSourcePolicy": {
+    "committedEnv": "non-secret-defaults-only",
+    "localSecrets": "config/ci/woodpecker/woodpecker.env",
+    "ciSecrets": "woodpecker-repository-secrets",
+    "vercelSecretsManifest": "config/vercel/env.manifest.json"
+  },
+  "envFile": "config/ci/env/develop.env",
+  "conflictPolicy": "stop-then-restart",
+  "logsDir": ".tmp/ci-local-smoke/logs",
+  "pidFile": ".tmp/ci-local-smoke/services.json",
+  "services": [
+    {
+      "id": "web",
+      "package": "@collab/app-web",
+      "command": ["npm", "run", "serve:web"],
+      "port": 5173,
+      "url": "http://127.0.0.1:5173",
+      "healthUrl": "http://127.0.0.1:5173/",
+      "expectedStatus": 200
+    },
+    {
+      "id": "workspace",
+      "package": "@collab/app-workspace-api",
+      "command": ["npm", "run", "serve:workspace"],
+      "port": 3002,
+      "url": "http://127.0.0.1:3002",
+      "healthUrl": "http://127.0.0.1:3002/workspace/health",
+      "expectedStatus": 200
+    },
+    {
+      "id": "team",
+      "package": "@collab/app-team-api",
+      "command": ["npm", "run", "serve:team"],
+      "port": 3003,
+      "url": "http://127.0.0.1:3003",
+      "healthUrl": "http://127.0.0.1:3003/team/health",
+      "expectedStatus": 200
+    },
+    {
+      "id": "chat",
+      "package": "@collab/app-chat-gateway",
+      "command": ["npm", "run", "serve:chat"],
+      "port": 3301,
+      "url": "http://127.0.0.1:3301",
+      "healthUrl": "http://127.0.0.1:3301/health",
+      "expectedStatus": 200
+    }
+  ],
+  "profiles": {
+    "web-only": ["web"],
+    "backend-lite": ["workspace", "team"],
+    "dapr-chat": ["chat"]
+  },
+  "profileSmokeCommands": {
+    "web-only": [["npm", "run", "smoke:mcp-chat"]],
+    "backend-lite": [],
+    "dapr-chat": [
+      ["node", "config/ci/scripts/run-dapr-smoke.mjs"],
+      ["npm", "run", "test:chat-runtime", "--workspace", "@collab/e2e"]
+    ]
+  },
+  "profileEnvFiles": {
+    "dapr-chat": "config/ci/env/dapr-smoke.env"
+  },
+  "rollback": {
+    "strategy": "stop-local-processes",
+    "command": ["node", "config/ci/scripts/stop-local-services.mjs", "--target", "macbook-local"]
+  }
+}

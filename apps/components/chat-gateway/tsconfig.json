@@ -4,7 +4,6 @@
     "composite": true,
     "outDir": "./dist",
     "rootDir": ".",
-    "baseUrl": ".",
     "paths": {
       "@collab/feature-agent-runtime": ["../../../core-domain/agent-runtime/index.ts"],
       "@collab/feature-agent-runtime/composition": ["../../../core-domain/agent-runtime/composition/index.ts"],

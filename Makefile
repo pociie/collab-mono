@@ -1,10 +1,29 @@
 .PHONY: help setup install-tools up up-redis up-dapr \
         infra-up infra-down infra-status \
-        install build build-backend build-web \
+        install build build-backend build-web build-dapr-local \
         turbo-login turbo-link turbo-cache turbo-cache-status \
         dev serve serve-backend serve-web \
         start start-workspace start-team start-chat start-report start-tracker start-plugin-settings \
+        ci-validate ci-validate-strict ci-validate-woodpecker-checks deploy-validate-target ci-audit-turborepo ci-audit-turborepo-strict ci-audit-turborepo-remote-cache \
+        ci-audit-coverage ci-audit-coverage-strict \
+        ci-audit-github-actions-migration ci-audit-github-actions-migration-absent \
+        ci-check-local-smoke-prerequisites ci-check-woodpecker-docker-prerequisites \
+        ci-check-dapr-chat-prerequisites ci-audit-local-smoke ci-audit-local-smoke-strict \
+        ci-audit-backend-lite-smoke ci-audit-backend-lite-smoke-strict \
+        ci-audit-dapr-chat-smoke ci-audit-dapr-chat-smoke-strict \
+        ci-main-local-smoke ci-main-local-smoke-report ci-main-local-smoke-validate-report ci-dapr-chat-smoke ci-dapr-chat-smoke-report ci-dapr-chat-smoke-validate-report ci-woodpecker-secret ci-woodpecker-describe-github-oauth \
+        ci-woodpecker-validate-env ci-woodpecker-validate-public-env ci-woodpecker-validate-public-reachable \
+        ci-woodpecker-sync-turbo-secrets \
+        ci-woodpecker-verify-repo ci-woodpecker-verify-repo-strict \
+        ci-github-verify-woodpecker-status ci-github-verify-woodpecker-status-strict \
+        ci-cutover-verify ci-cutover-verify-strict ci-cutover-report \
+        ci-woodpecker-tunnel-up ci-woodpecker-tunnel-down \
+        ci-woodpecker-config ci-woodpecker-up ci-woodpecker-down ci-woodpecker-local-agent \
+        ci-woodpecker-local-agent-up ci-woodpecker-local-agent-down \
+        vercel-env-validate vercel-env-audit vercel-env-audit-strict \
         health disk git-garbage clean clean-turbo clean-git-garbage clean-cache
+
+CI_NODE_PATH := /opt/homebrew/opt/node@22/bin:$(PATH)
 
 # ── Meta ──────────────────────────────────────────────────────────────────────
 help:
@@ -29,6 +48,7 @@ help:
 	@echo "    make build          Build all packages"
 	@echo "    make build-backend  Build backend services only"
 	@echo "    make build-web      Build web app only"
+	@echo "    make build-dapr-local Build packages needed by local Dapr smoke"
 	@echo "    make turbo-cache    Login/link Vercel Remote Cache for Turborepo"
 	@echo "    make turbo-cache-status"
 	@echo ""
@@ -49,6 +69,46 @@ help:
 	@echo "    make start-tracker"
 	@echo ""
 	@echo "  Diagnostics"
+	@echo "    make ci-validate                  Validate Woodpecker workflow contract"
+	@echo "    make ci-validate-strict           Validate Woodpecker contract and CLI lint"
+	@echo "    make ci-validate-woodpecker-checks Validate required GitHub/Woodpecker check manifest"
+	@echo "    make deploy-validate-target       Validate MacBook deployment target descriptor"
+	@echo "    make ci-audit-turborepo           Audit Turborepo/Remote Cache CI wiring"
+	@echo "    make ci-audit-turborepo-remote-cache"
+	@echo "    make ci-audit-coverage            Audit coverage gate readiness"
+	@echo "    make ci-audit-github-actions-migration Audit GitHub Actions cutover state"
+	@echo "    make ci-check-local-smoke-prerequisites"
+	@echo "    make ci-check-woodpecker-docker-prerequisites"
+	@echo "    make ci-check-dapr-chat-prerequisites"
+	@echo "    make ci-audit-local-smoke         Audit MacBook web-only smoke readiness"
+	@echo "    make ci-audit-local-smoke-strict  Fail if web-only smoke readiness has blockers"
+	@echo "    make ci-audit-backend-lite-smoke  Audit workspace/team smoke readiness"
+	@echo "    make ci-audit-backend-lite-smoke-strict"
+	@echo "    make ci-audit-dapr-chat-smoke     Audit Dapr chat smoke readiness"
+	@echo "    make ci-audit-dapr-chat-smoke-strict"
+	@echo "    make ci-main-local-smoke          Run web-only local smoke"
+	@echo "    make ci-main-local-smoke-report   Run web-only local smoke and write a JSON report"
+	@echo "    make ci-main-local-smoke-validate-report Validate latest web-only smoke report"
+	@echo "    make ci-dapr-chat-smoke           Run Dapr chat command-only smoke"
+	@echo "    make ci-woodpecker-secret         Generate a Woodpecker agent secret"
+	@echo "    make ci-woodpecker-describe-github-oauth"
+	@echo "    make ci-woodpecker-validate-env   Validate local Woodpecker secret env file"
+	@echo "    make ci-woodpecker-validate-public-env"
+	@echo "    make ci-woodpecker-validate-public-reachable"
+	@echo "    make ci-woodpecker-sync-turbo-secrets"
+	@echo "    make ci-woodpecker-verify-repo    Verify Woodpecker repository activation"
+	@echo "    make ci-github-verify-woodpecker-status"
+	@echo "    make ci-cutover-verify            Verify readiness for GitHub Actions cutover"
+	@echo "    make ci-woodpecker-tunnel-up      Start a public tunnel for Woodpecker"
+	@echo "    make ci-woodpecker-tunnel-down    Stop the recorded public tunnel"
+	@echo "    make ci-woodpecker-config         Validate Woodpecker compose config"
+	@echo "    make ci-woodpecker-up             Start local Woodpecker server/agent"
+	@echo "    make ci-woodpecker-down           Stop local Woodpecker server/agent"
+	@echo "    make ci-woodpecker-local-agent    Start host local backend agent"
+	@echo "    make ci-woodpecker-local-agent-up Start managed host local backend agent"
+	@echo "    make ci-woodpecker-local-agent-down"
+	@echo "    make vercel-env-validate          Validate Vercel env manifest boundary"
+	@echo "    make vercel-env-audit             Audit linked Vercel env presence"
 	@echo "    make health         Check each service health endpoint"
 	@echo "    make disk           Show free disk and common build cache sizes"
 	@echo "    make git-garbage    Show Git object/garbage usage for the current Git root"
@@ -108,6 +168,11 @@ build-backend:
 
 build-web:
 	npm run build:web
+
+build-dapr-local:
+	npm run build:team
+	npm run build:workspace
+	npm --workspace @collab/app-infra run build
 
 # ── Turborepo Remote Cache ───────────────────────────────────────────────────
 # Vercel Remote Cache can be used without deploying this app to Vercel.
@@ -171,6 +236,157 @@ start-tracker:
 
 start-plugin-settings:
 	npm run start:plugin-settings
+
+# ── CI/CD local smoke ─────────────────────────────────────────────────────────
+ci-validate:
+	PATH="$(CI_NODE_PATH)" npm run ci:validate-woodpecker
+
+ci-validate-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:validate-woodpecker:strict
+
+ci-validate-woodpecker-checks:
+	PATH="$(CI_NODE_PATH)" npm run ci:validate-woodpecker-checks
+
+deploy-validate-target:
+	PATH="$(CI_NODE_PATH)" npm run deploy:validate-target
+
+ci-audit-turborepo:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-turborepo
+
+ci-audit-turborepo-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-turborepo:strict
+
+ci-audit-turborepo-remote-cache:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-turborepo:remote-cache
+
+ci-audit-coverage:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-coverage
+
+ci-audit-coverage-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-coverage:strict
+
+ci-audit-github-actions-migration:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-github-actions-migration
+
+ci-audit-github-actions-migration-absent:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-github-actions-migration:absent
+
+ci-check-local-smoke-prerequisites:
+	PATH="$(CI_NODE_PATH)" npm run ci:check-local-smoke-prerequisites
+
+ci-check-woodpecker-docker-prerequisites:
+	PATH="$(CI_NODE_PATH)" npm run ci:check-woodpecker-docker-prerequisites
+
+ci-check-dapr-chat-prerequisites:
+	PATH="$(CI_NODE_PATH)" npm run ci:check-dapr-chat-prerequisites
+
+ci-audit-local-smoke:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-local-smoke
+
+ci-audit-local-smoke-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-local-smoke:strict
+
+ci-audit-backend-lite-smoke:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-backend-lite-smoke
+
+ci-audit-backend-lite-smoke-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-backend-lite-smoke:strict
+
+ci-audit-dapr-chat-smoke:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-dapr-chat-smoke
+
+ci-audit-dapr-chat-smoke-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-dapr-chat-smoke:strict
+
+ci-main-local-smoke:
+	PATH="$(CI_NODE_PATH)" npm run ci:main-local-smoke
+
+ci-main-local-smoke-report:
+	PATH="$(CI_NODE_PATH)" npm run ci:main-local-smoke:report
+
+ci-main-local-smoke-validate-report:
+	PATH="$(CI_NODE_PATH)" npm run ci:main-local-smoke:validate-report
+
+ci-dapr-chat-smoke:
+	PATH="$(CI_NODE_PATH)" npm run ci:dapr-chat-smoke
+
+ci-dapr-chat-smoke-report:
+	PATH="$(CI_NODE_PATH)" npm run ci:dapr-chat-smoke:report
+
+ci-dapr-chat-smoke-validate-report:
+	PATH="$(CI_NODE_PATH)" npm run ci:dapr-chat-smoke:validate-report
+
+ci-woodpecker-secret:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:secret
+
+ci-woodpecker-describe-github-oauth:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:describe-github-oauth
+
+ci-woodpecker-validate-env:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:validate-env
+
+ci-woodpecker-validate-public-env:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:validate-public-env
+
+ci-woodpecker-validate-public-reachable:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:validate-public-reachable
+
+ci-woodpecker-sync-turbo-secrets:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:sync-turbo-secrets
+
+ci-woodpecker-verify-repo:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:verify-repo
+
+ci-woodpecker-verify-repo-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:verify-repo:strict
+
+ci-github-verify-woodpecker-status:
+	PATH="$(CI_NODE_PATH)" npm run ci:github:verify-woodpecker-status
+
+ci-github-verify-woodpecker-status-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:github:verify-woodpecker-status:strict
+
+ci-cutover-verify:
+	PATH="$(CI_NODE_PATH)" npm run ci:cutover:verify
+
+ci-cutover-verify-strict:
+	PATH="$(CI_NODE_PATH)" npm run ci:cutover:verify:strict
+
+ci-cutover-report:
+	PATH="$(CI_NODE_PATH)" npm run ci:cutover:report
+
+ci-woodpecker-tunnel-up:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:tunnel:up
+
+ci-woodpecker-tunnel-down:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:tunnel:down
+
+ci-woodpecker-config:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:config
+
+ci-woodpecker-up:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:up
+
+ci-woodpecker-down:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:down
+
+ci-woodpecker-local-agent:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:local-agent
+
+ci-woodpecker-local-agent-up:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:local-agent:up
+
+ci-woodpecker-local-agent-down:
+	PATH="$(CI_NODE_PATH)" npm run ci:woodpecker:local-agent:down
+
+vercel-env-validate:
+	PATH="$(CI_NODE_PATH)" npm run vercel:env:validate
+
+vercel-env-audit:
+	PATH="$(CI_NODE_PATH)" npm run vercel:env:audit
+
+vercel-env-audit-strict:
+	PATH="$(CI_NODE_PATH)" npm run vercel:env:audit:strict
 
 # ── Health checks ─────────────────────────────────────────────────────────────
 health:

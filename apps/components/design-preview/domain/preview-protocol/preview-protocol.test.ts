@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   DESIGN_PREVIEW_PROTOCOL,
+  isDesignPreviewDocumentSizeEvent,
+  isDesignPreviewHoverEvent,
   isDesignPreviewRequest,
   isDesignPreviewResponse,
   isDesignPreviewSelectionEvent,
@@ -41,5 +43,43 @@ describe('design preview protocol guards', () => {
         source: 'data-slot',
       },
     })).toBe(true);
+  });
+
+  it('accepts hover and document-size events while rejecting malformed shapes', () => {
+    expect(isDesignPreviewHoverEvent({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'hover',
+      appId: 'app',
+      target: null,
+    })).toBe(true);
+
+    expect(isDesignPreviewHoverEvent({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'hover',
+      appId: 'app',
+      target: {
+        selector: '[data-slot="value"]',
+        label: 'Value',
+      },
+    })).toBe(true);
+
+    expect(isDesignPreviewHoverEvent({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'hover',
+      target: { selector: '[data-slot="value"]' },
+    })).toBe(false);
+
+    expect(isDesignPreviewDocumentSizeEvent({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'document-size',
+      appId: 'app',
+      documentSize: { width: 1280, height: 720 },
+    })).toBe(true);
+
+    expect(isDesignPreviewDocumentSizeEvent({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'document-size',
+      documentSize: { width: '1280', height: 720 },
+    })).toBe(false);
   });
 });

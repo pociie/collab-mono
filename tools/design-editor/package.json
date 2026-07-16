@@ -8,6 +8,8 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "coverage": "npm run test:coverage",
     "smoke:shell": "node scripts/smoke-shell.mjs",
     "smoke:preview-host": "node scripts/smoke-preview-host.mjs",
     "smoke:edit-mode": "node scripts/smoke-edit-mode.mjs",
