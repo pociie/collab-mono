@@ -147,6 +147,8 @@ async function readWorkflow(filePath) {
 for (const workflow of CATEGORY_WORKFLOWS) {
   const text = await readWorkflow(workflow.file);
   assertIncludes(text, 'event: [push, pull_request, manual]', workflow.file, failures);
+  assertIncludes(text, 'image: woodpeckerci/plugin-git', workflow.file, failures);
+  assertIncludes(text, 'lfs: false', workflow.file, failures);
   assertStepIncludes(text, workflow.step, `image: ${workflow.image}`, workflow.file, failures);
   assertStepIncludes(text, workflow.step, workflow.command, workflow.file, failures);
   if (workflow.needsNpmCi) {
@@ -162,6 +164,8 @@ const smokeWorkflowPath = '.woodpecker/main-local-smoke.yml';
 const smokeWorkflow = await readWorkflow(smokeWorkflowPath);
 assertIncludes(smokeWorkflow, 'event: push', smokeWorkflowPath, failures);
 assertIncludes(smokeWorkflow, 'branch: main', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, 'image: woodpeckerci/plugin-git', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, 'lfs: false', smokeWorkflowPath, failures);
 assertIncludes(smokeWorkflow, 'backend: local', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'image: bash', smokeWorkflowPath, failures);
 assertTurboRemoteCacheEnv(smokeWorkflow, 'main-local-smoke', smokeWorkflowPath, failures);

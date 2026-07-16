@@ -2,6 +2,12 @@ when:
   - event: push
     branch: main
 
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      lfs: false
+
 labels:
   backend: local
 
