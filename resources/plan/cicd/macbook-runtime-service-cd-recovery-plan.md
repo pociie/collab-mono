@@ -6,14 +6,14 @@
 런타임 서비스 컴포넌트를 정상적으로 재시작하지 못하는 문제를 해결하기
 위한 작업 계획이다.
 
-현재 확인된 핵심 문제는 Woodpecker main push pipeline이 생성되더라도
+현재 확인된 핵심 문제는 Woodpecker main merge CD pipeline이 생성되더라도
 `.woodpecker/main-local-smoke.yml`의 `when` 필터 단계에서 실행 가능한 step이
 모두 제거되어 CD가 시작되지 않는 것이다. 그 결과 Woodpecker/Dapr 인프라는
 활성 상태여도, Collab 런타임 서비스는 CI/CD 소유 프로세스로 기동되지 않는다.
 
 목표는 다음과 같다.
 
-- main push에서 `main-local-smoke` CD workflow가 실제 step을 생성하도록 수정한다.
+- PR merge에서 `main-local-smoke` CD workflow가 실제 step을 생성하도록 수정한다.
 - CI 범주별 검증이 통과한 뒤에만 CD가 실행되도록 유지한다.
 - MacBook 로컬에서 런타임 서비스 컴포넌트를 stop-then-restart 정책으로 재기동한다.
 - 서비스 기동 결과를 `.tmp/ci-local-smoke/services.json`과 smoke report로 남긴다.
@@ -113,7 +113,7 @@ Additional execution evidence after the CD step reached service startup:
   - local smoke report path;
   - residual risk.
 - Merge policy: PR merge only; no direct push to `main`.
-- Post-merge: verify `main-local-smoke` ran on main push and produced service
+- Post-merge: verify `main-local-smoke` ran on PR merge and produced service
   activation evidence.
 
 ## Runtime Service Scope
@@ -135,7 +135,7 @@ exists.
 ## Target CD Flow
 
 ```text
-main push
+pull_request_closed/main
   -> Woodpecker workflow selection
   -> CI category checks already passed or are verified by required-check script
   -> host local backend agent selects backend=local job
@@ -161,24 +161,31 @@ Expected CD evidence after success:
 
 ## Remediation Plan
 
-### 1. Fix Woodpecker Main Push Trigger
+### 1. Fix Woodpecker PR Merge Trigger
 
 Inspect current Woodpecker workflow syntax and align `main-local-smoke` with the
 syntax accepted by the repository's Woodpecker version.
+
+Observed follow-up after PR #25:
+
+- Woodpecker created `pull_request_closed/main` and `push/main` pipeline records,
+  but both were marked `error` with empty step logs.
+- This indicates the two-object workflow-level `when` list passed lint but was
+  still filtered out by the live Woodpecker 3.16 webhook evaluator.
+- Because repository governance blocks direct main pushes, the CD contract should
+  target the PR merge event directly and avoid duplicate push-triggered deploys.
 
 Candidate change:
 
 ```yaml
 when:
-  - event: push
-    branch: main
-  - event: pull_request_closed
-    branch: main
+  event: pull_request_closed
+  branch: main
 ```
 
-If workflow-level filtering remains unstable, move the condition to the step or
-split the workflow so Woodpecker always creates the pipeline and only the CD step
-is conditionally selected.
+If workflow-level filtering remains unstable, move the condition to the step and
+let Woodpecker create the workflow record while only selecting the CD step for
+merged PR events.
 
 For `pull_request_closed`, the CI-before-CD status verifier must check the
 merged pull request head SHA, not the merge commit SHA, because PR category
@@ -193,8 +200,10 @@ woodpecker-cli pipeline ls 1 --output-no-headers
 
 Success evidence:
 
-- main push pipeline contains a `main-local-smoke` step;
-- Woodpecker no longer logs `when filters filtered out all steps` for main push.
+- PR merge pipeline contains a `main-local-smoke` step;
+- Woodpecker no longer logs `when filters filtered out all steps` for
+  `pull_request_closed/main`;
+- the local service report is refreshed after the merge-triggered CD run.
 
 ### 2. Verify Local Backend Agent Routing
 
@@ -231,7 +240,7 @@ Success evidence:
 ### 3. Preserve CI-Before-CD Ordering
 
 CD should not restart local runtime services before CI evidence is available.
-Keep or improve the existing required-check verification so the main push CD
+Keep or improve the existing required-check verification so the PR merge CD
 step validates category statuses before service restart.
 
 Required categories:
@@ -290,7 +299,7 @@ If the current runner always stops services in `finally`, split modes:
   stop previous owned services -> start -> validate -> keep running
 ```
 
-The main push CD path should use `deploy-local`, while local development smoke
+The PR merge CD path should use `deploy-local`, while local development smoke
 can keep `smoke-transient`.
 
 ### 4.1 Prepare MCP Smoke Artifact
@@ -426,7 +435,7 @@ test -f .tmp/ci-local-smoke/reports/main-local-smoke.json
 
 ## Acceptance Criteria
 
-- Main push creates a CD pipeline with at least one executable CD step.
+- PR merge creates a CD pipeline with at least one executable CD step.
 - CD step runs on the host local backend agent.
 - CI required categories are verified before service restart.
 - `web-only` profile starts the runtime web service on port `5173`.
@@ -440,7 +449,7 @@ test -f .tmp/ci-local-smoke/reports/main-local-smoke.json
 ## Residual Risks
 
 - If Woodpecker webhook payloads differ between PR, branch push, and main merge,
-  the trigger fix may need one additional iteration after main push evidence.
+  the trigger fix may need one additional iteration after PR merge evidence.
 - If the current smoke runner's cleanup behavior is intentionally transient,
   switching main CD to keep services active changes operational semantics and
   must be documented in the PR.
