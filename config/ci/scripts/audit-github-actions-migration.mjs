@@ -29,6 +29,7 @@ const options = parseOptions(process.argv.slice(2));
 const outputJson = Boolean(options.json);
 const strict = Boolean(options.strict);
 const requireManualOnly = Boolean(options.require_manual_only);
+const requireAbsent = Boolean(options.require_absent);
 const workflowPath = options.workflow || '.github/workflows/ci.yml';
 const findings = [];
 
@@ -46,38 +47,50 @@ if (!existsSync(workflowPath)) {
 
   add(
     findings,
-    'pass',
+    requireAbsent ? 'blocker' : 'pass',
     'github-actions:workflow',
-    `GitHub Actions workflow exists: ${workflowPath}`,
+    requireAbsent
+      ? `GitHub Actions workflow must be removed, but it still exists: ${workflowPath}`
+      : `GitHub Actions workflow exists: ${workflowPath}`,
   );
+
+  if (!requireAbsent) {
+    add(
+      findings,
+      triggers.includes('workflow_dispatch') ? 'pass' : requireManualOnly ? 'blocker' : 'warn',
+      'github-actions:manual-dispatch',
+      triggers.includes('workflow_dispatch')
+        ? 'GitHub Actions workflow has a manual diagnostic trigger.'
+        : 'GitHub Actions workflow does not expose workflow_dispatch for manual diagnostics.',
+    );
+  }
 
   add(
     findings,
-    triggers.includes('workflow_dispatch') ? 'pass' : requireManualOnly ? 'blocker' : 'warn',
-    'github-actions:manual-dispatch',
-    triggers.includes('workflow_dispatch')
-      ? 'GitHub Actions workflow has a manual diagnostic trigger.'
-      : 'GitHub Actions workflow does not expose workflow_dispatch for manual diagnostics.',
-  );
-
-  add(
-    findings,
-    automaticTriggers.length === 0 ? 'pass' : requireManualOnly ? 'blocker' : 'warn',
+    automaticTriggers.length === 0
+      ? 'pass'
+      : requireAbsent || requireManualOnly
+        ? 'blocker'
+        : 'warn',
     'github-actions:automatic-triggers',
     automaticTriggers.length === 0
       ? 'GitHub Actions workflow has no automatic push/pull_request triggers.'
-      : 'GitHub Actions workflow still has automatic triggers; keep them until Woodpecker branch protection is proven, then remove or archive as manual-only.',
+      : requireAbsent
+        ? 'GitHub Actions workflow still has automatic triggers; remove the workflow so GitHub Actions is not used.'
+        : 'GitHub Actions workflow still has automatic triggers; remove the workflow before the Woodpecker-only cutover.',
     automaticTriggers,
   );
 
-  add(
-    findings,
-    workflowText.includes('TURBO_TOKEN') && workflowText.includes('TURBO_TEAM') ? 'pass' : 'warn',
-    'github-actions:turbo-cache-env',
-    workflowText.includes('TURBO_TOKEN') && workflowText.includes('TURBO_TEAM')
-      ? 'GitHub Actions migration workflow still exposes Turborepo Remote Cache env while it remains active.'
-      : 'GitHub Actions migration workflow does not expose Turborepo Remote Cache env.',
-  );
+  if (!requireAbsent) {
+    add(
+      findings,
+      workflowText.includes('TURBO_TOKEN') && workflowText.includes('TURBO_TEAM') ? 'pass' : 'warn',
+      'github-actions:turbo-cache-env',
+      workflowText.includes('TURBO_TOKEN') && workflowText.includes('TURBO_TEAM')
+        ? 'GitHub Actions migration workflow still exposes Turborepo Remote Cache env while it remains active.'
+        : 'GitHub Actions migration workflow does not expose Turborepo Remote Cache env.',
+    );
+  }
 }
 
 const summary = {
@@ -88,6 +101,7 @@ const summary = {
   passes: findings.filter(finding => finding.status === 'pass').length,
   workflowPath,
   requireManualOnly,
+  requireAbsent,
   findings,
 };
 

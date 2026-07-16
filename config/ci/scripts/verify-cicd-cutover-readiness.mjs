@@ -74,7 +74,7 @@ function nextActionsForStep(step) {
         return 'Standardize Vitest coverage scripts and 80% thresholds, then run `npm run ci:audit-coverage:strict` before making coverage a required status.';
       }
       if (finding.id === 'github-actions:automatic-triggers') {
-        return 'Keep GitHub Actions automatic triggers until Woodpecker status and branch protection are proven; then run `npm run ci:audit-github-actions-migration:manual-only`.';
+        return 'Remove the GitHub Actions workflow and run `npm run ci:audit-github-actions-migration:absent`; CI/CD execution should be owned by Woodpecker.';
       }
       if (finding.id === 'woodpecker:repo-active') {
         return 'Activate `pociie/collab-mono` in the Woodpecker UI, then rerun repository verification.';
@@ -92,7 +92,7 @@ function nextActionsForStep(step) {
         return 'Trigger a Woodpecker pipeline from GitHub and confirm every expected check in `config/ci/woodpecker/required-checks.json` appears on the commit.';
       }
       if (finding.id === 'github:branch-protection-woodpecker') {
-        return 'Update GitHub branch protection for `main` so required checks match `config/ci/woodpecker/required-checks.json` before removing GitHub Actions automatic triggers.';
+        return 'Update GitHub branch protection or rulesets for `main` so required checks match `config/ci/woodpecker/required-checks.json`; GitHub Actions should remain absent.';
       }
       if (finding.id === 'vercel:manifest-boundary') {
         return 'Fix `config/vercel/env.manifest.json` or the env ownership boundary, then run `npm run vercel:env:validate`.';
@@ -210,6 +210,7 @@ const steps = [
   ]),
   runJsonStep('github-actions-migration', 'node', [
     'config/ci/scripts/audit-github-actions-migration.mjs',
+    '--require-absent',
     '--json',
   ]),
   runJsonStep('vercel-env', 'node', [

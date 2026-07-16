@@ -79,6 +79,7 @@ npm run deploy:validate-target
 npm run ci:audit-turborepo
 npm run ci:audit-coverage
 npm run ci:audit-github-actions-migration
+npm run ci:audit-github-actions-migration:absent
 npm run ci:check-local-smoke-prerequisites
 npm run ci:check-woodpecker-docker-prerequisites
 npm run ci:check-dapr-chat-prerequisites
@@ -131,6 +132,7 @@ make ci-audit-turborepo
 make ci-audit-turborepo-remote-cache
 make ci-audit-coverage
 make ci-audit-github-actions-migration
+make ci-audit-github-actions-migration-absent
 make ci-check-local-smoke-prerequisites
 make ci-check-woodpecker-docker-prerequisites
 make ci-check-dapr-chat-prerequisites
@@ -240,8 +242,8 @@ one cutover report:
 npm run ci:cutover:report
 ```
 
-Use `npm run ci:cutover:verify:strict` as the final gate before removing
-GitHub Actions automatic triggers. The cutover check requires Vercel manifest
+Use `npm run ci:cutover:verify:strict` as the final readiness report after
+removing the GitHub Actions workflow. The cutover check requires Vercel manifest
 boundary validation and reports missing local Vercel CLI/provider access as a
 warning until the Vercel project is linked for provider audit.
 
@@ -251,11 +253,11 @@ Audit the staged GitHub Actions migration independently with:
 npm run ci:audit-github-actions-migration
 ```
 
-After Woodpecker statuses and branch protection are proven, switch the workflow
-to manual-only or remove it, then enforce the cleanup state with:
+GitHub Actions is not used by this repository after the Woodpecker migration.
+Remove `.github/workflows/ci.yml`, then enforce the cleanup state with:
 
 ```sh
-npm run ci:audit-github-actions-migration:manual-only
+npm run ci:audit-github-actions-migration:absent
 ```
 
 ## Vercel Environment Ownership

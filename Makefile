@@ -6,7 +6,7 @@
         start start-workspace start-team start-chat start-report start-tracker start-plugin-settings \
         ci-validate ci-validate-strict ci-validate-woodpecker-checks deploy-validate-target ci-audit-turborepo ci-audit-turborepo-strict ci-audit-turborepo-remote-cache \
         ci-audit-coverage ci-audit-coverage-strict \
-        ci-audit-github-actions-migration ci-audit-github-actions-migration-manual-only \
+        ci-audit-github-actions-migration ci-audit-github-actions-migration-absent \
         ci-check-local-smoke-prerequisites ci-check-woodpecker-docker-prerequisites \
         ci-check-dapr-chat-prerequisites ci-audit-local-smoke ci-audit-local-smoke-strict \
         ci-audit-backend-lite-smoke ci-audit-backend-lite-smoke-strict \
@@ -268,8 +268,8 @@ ci-audit-coverage-strict:
 ci-audit-github-actions-migration:
 	PATH="$(CI_NODE_PATH)" npm run ci:audit-github-actions-migration
 
-ci-audit-github-actions-migration-manual-only:
-	PATH="$(CI_NODE_PATH)" npm run ci:audit-github-actions-migration:manual-only
+ci-audit-github-actions-migration-absent:
+	PATH="$(CI_NODE_PATH)" npm run ci:audit-github-actions-migration:absent
 
 ci-check-local-smoke-prerequisites:
 	PATH="$(CI_NODE_PATH)" npm run ci:check-local-smoke-prerequisites

@@ -130,7 +130,8 @@ Remaining operational pieces:
 - switch GitHub branch protection after Woodpecker statuses are visible;
 - switch GitHub branch protection only after visible Woodpecker statuses match
   `config/ci/woodpecker/required-checks.json`;
-- keep GitHub Actions automatic triggers until that switch is complete.
+- remove GitHub Actions workflow execution from the repository and let
+  Woodpecker own CI/CD execution.
 
 ### Current MacBook Readiness Audit
 
@@ -189,7 +190,7 @@ Observed state from the current local audit:
   `dapr-chat`, and all three report zero blockers on the current MacBook;
 - the TypeScript 6 local build path no longer relies on deprecated `baseUrl` or
   invalid `ignoreDeprecations` suppression entries;
-- GitHub Actions still has automatic `push` and `pull_request` triggers;
+- GitHub Actions workflow execution is removed from the target repository state;
 - GitHub status verification can read Woodpecker commit statuses through
   `GITHUB_TOKEN`, but private repositories may still return
   `Upgrade to GitHub Pro or make this repository public to enable this feature.`
@@ -302,8 +303,9 @@ Merge policy:
 
 ## GitHub Actions Cleanup
 
-The repository currently has GitHub Actions workflow configuration. After
-Woodpecker is operational, clean it up in stages.
+The repository should not use GitHub Actions for CI/CD execution after the
+Woodpecker migration. GitHub remains the repository, PR, status, and ruleset
+surface; Woodpecker owns build, test, fitness, smoke, and deployment execution.
 
 ### Stage 1. Parallel Operation
 
@@ -326,26 +328,26 @@ Woodpecker is operational, clean it up in stages.
   in parallel mode.
 - Remove `CI Gate`, `Fitness`, and `Loop Architecture Checks` GitHub Actions
   requirements after equivalent Woodpecker statuses are stable.
-- Keep GitHub Actions disabled for normal pushes.
+- Remove GitHub Actions workflow execution from the repository.
 
-### Stage 3. Workflow File Removal Or Manual-Only Archive
+### Stage 3. Workflow File Removal
 
-Choose one:
-
-- remove `.github/workflows/ci.yml`; or
-- keep a manual-only diagnostic workflow with `workflow_dispatch` and no
-  automatic `push`/`pull_request` triggers.
-
-Recommended end state:
+Required end state:
 
 ```text
 .github/workflows/
-  optional-manual-diagnostics.yml  # optional only
+  <absent>
 .woodpecker/
   ci.yml
   main-local-smoke.yml
 config/ci/
 config/deploy/
+```
+
+Run:
+
+```sh
+npm run ci:audit-github-actions-migration:absent
 ```
 
 Stop cleanup if Woodpecker status reporting is not visible in GitHub branch
@@ -1057,19 +1059,19 @@ Responsibilities:
 - emit one operator-facing pass/blocker summary for the GitHub Actions cutover;
 - support `--report-path` so cutover evidence can be stored under
   `.tmp/ci-local-smoke/reports/`;
-- support `--strict` as the final gate before removing GitHub Actions automatic
-  triggers.
+- support `--strict` as the final gate after removing GitHub Actions workflow
+  execution.
 
 ### `audit-github-actions-migration.mjs`
 
 Responsibilities:
 
 - inspect `.github/workflows/ci.yml` without mutating it;
-- report whether automatic `push` or `pull_request` triggers remain;
-- verify `workflow_dispatch` is still available when the workflow is retained
-  as a manual diagnostic archive;
-- support `--require-manual-only` so cleanup can be enforced only after
-  Woodpecker branch protection evidence exists.
+- report whether a GitHub Actions workflow file still exists;
+- report whether automatic `push` or `pull_request` triggers remain if a
+  workflow file is present;
+- support `--require-absent` so cleanup can enforce that
+  `.github/workflows/ci.yml` is removed.
 
 ### `start-woodpecker-public-tunnel.mjs`
 
@@ -1422,7 +1424,7 @@ The work can be accelerated through bounded parallel lanes:
 | C. Lifecycle scripts | start/wait/stop/smoke wrappers                                     | target descriptor draft       | web-only profile starts and stops        |
 | D. Pipeline YAML     | `.woodpecker/*.yml`, check names, branch filters                   | script command contract       | Woodpecker lint passes                   |
 | E. Health audit      | service endpoint map, Dapr/chat readiness                          | Makefile and running services | required smoke profile has stable probes |
-| F. Actions cleanup   | manual-only or removal strategy                                    | Woodpecker statuses visible   | branch protection points to Woodpecker   |
+| F. Actions cleanup   | GitHub Actions workflow removal                                    | Woodpecker statuses visible   | GitHub Actions workflow absent           |
 | G. Secret governance | Vercel env manifest, env audits, fitness boundary                  | current env ownership docs    | Vercel-owned secrets cannot be committed |
 
 Safe parallelism:
@@ -1464,8 +1466,8 @@ Fan-in contract:
 - environmental blockers such as Node version, Docker daemon state, Dapr
   availability, and unmanaged ports are recorded as readiness blockers instead
   of patched around in code;
-- no lane may remove GitHub Actions automatic triggers until Woodpecker commit
-  statuses are visible and branch protection has been updated.
+- no lane may reintroduce GitHub Actions workflow execution after the
+  Woodpecker-only cleanup.
 
 Failure isolation:
 
@@ -1707,13 +1709,12 @@ Work:
 
 1. Confirm Woodpecker checks appear on GitHub PRs.
 2. Update branch protection required checks to Woodpecker statuses.
-3. Remove automatic `push`/`pull_request` triggers from GitHub Actions or remove
-   `.github/workflows/ci.yml`.
-4. Keep only manual diagnostics if needed.
+3. Remove `.github/workflows/ci.yml`.
+4. Verify GitHub Actions remains absent.
 
 Validation:
 
-- GitHub branch protection lists Woodpecker checks.
+- GitHub branch protection or rulesets list Woodpecker checks where supported.
 - Pushing to `agent/**` triggers Woodpecker and does not trigger paid GitHub
   Actions minutes.
 
@@ -1769,8 +1770,8 @@ npm run ci:dapr-chat-smoke:validate-report
 - logs are collected under `.tmp/ci-local-smoke/logs`.
 - Dapr/live chat smoke is either implemented or explicitly left as a later phase
   with stop conditions.
-- GitHub branch protection uses Woodpecker checks before GitHub Actions automatic
-  triggers are removed.
+- GitHub branch protection or rulesets use Woodpecker checks where supported.
+- GitHub Actions workflow execution is absent from `.github/workflows/`.
 - `npm run ci:audit-local-smoke:strict` has no blockers on the MacBook
   target before claiming local deployment readiness.
 - `npm run ci:dapr-chat-smoke:report` and

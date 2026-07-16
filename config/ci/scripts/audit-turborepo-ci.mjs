@@ -93,7 +93,9 @@ const repoFullName = options.repo || deriveRepoFullName();
 const packageJson = JSON.parse(await readText('package.json'));
 const turboJsonText = await readText('turbo.json');
 const turboJson = turboJsonText ? JSON.parse(turboJsonText) : null;
-const githubWorkflow = await readText('.github/workflows/ci.yml');
+const githubWorkflowPath = '.github/workflows/ci.yml';
+const githubWorkflowExists = existsSync(githubWorkflowPath);
+const githubWorkflow = await readText(githubWorkflowPath);
 const woodpeckerCi = await readText('.woodpecker/ci.yml');
 const woodpeckerSmoke = await readText('.woodpecker/main-local-smoke.yml');
 const runQuality = await readText('config/ci/scripts/run-quality.mjs');
@@ -250,13 +252,16 @@ add(
 
 add(
   findings,
-  githubWorkflow.includes('TURBO_TOKEN') && githubWorkflow.includes('TURBO_TEAM')
+  !githubWorkflowExists ||
+    (githubWorkflow.includes('TURBO_TOKEN') && githubWorkflow.includes('TURBO_TEAM'))
     ? 'pass'
     : 'warn',
   'turbo:github-actions-env',
-  githubWorkflow.includes('TURBO_TOKEN') && githubWorkflow.includes('TURBO_TEAM')
-    ? 'GitHub Actions migration workflow exposes TURBO_TOKEN and TURBO_TEAM to turbo commands.'
-    : 'GitHub Actions workflow does not expose TURBO_TOKEN/TURBO_TEAM.',
+  !githubWorkflowExists
+    ? 'GitHub Actions workflow is absent; Turborepo Remote Cache is owned by Woodpecker and local env configuration.'
+    : githubWorkflow.includes('TURBO_TOKEN') && githubWorkflow.includes('TURBO_TEAM')
+      ? 'GitHub Actions migration workflow exposes TURBO_TOKEN and TURBO_TEAM to turbo commands.'
+      : 'GitHub Actions workflow does not expose TURBO_TOKEN/TURBO_TEAM.',
 );
 
 const runtimeTurboToken = process.env.TURBO_TOKEN;

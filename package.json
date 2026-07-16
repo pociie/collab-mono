@@ -55,7 +55,7 @@
     "ci:coverage": "npm run ci:audit-coverage:strict",
     "ci:coverage:run": "node config/ci/scripts/run-coverage.mjs",
     "ci:audit-github-actions-migration": "node config/ci/scripts/audit-github-actions-migration.mjs",
-    "ci:audit-github-actions-migration:manual-only": "node config/ci/scripts/audit-github-actions-migration.mjs --require-manual-only --strict",
+    "ci:audit-github-actions-migration:absent": "node config/ci/scripts/audit-github-actions-migration.mjs --require-absent --strict",
     "ci:check-local-smoke-prerequisites": "node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local",
     "ci:check-woodpecker-docker-prerequisites": "node config/ci/scripts/check-local-prerequisites.mjs --profile woodpecker-docker --target macbook-local",
     "ci:check-dapr-chat-prerequisites": "node config/ci/scripts/check-local-prerequisites.mjs --profile dapr-chat --target macbook-local",
