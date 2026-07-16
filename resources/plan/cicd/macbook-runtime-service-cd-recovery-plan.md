@@ -223,6 +223,15 @@ Observed follow-up after PR #28 step-level retry:
   guarded, explicit checkout inside the CD step after confirming the event is
   `push/main`.
 
+Observed follow-up after adding explicit checkout:
+
+- Woodpecker API reported `secret "github_token" not found`.
+- The workflow now depends on `github_token` in addition to `turbo_token` and
+  `turbo_team`.
+- The secret sync script should publish all three repository secrets from the
+  ignored `config/ci/woodpecker/woodpecker.env` file before retrying the PR
+  pipeline.
+
 Candidate change:
 
 ```yaml
@@ -263,6 +272,7 @@ the merged PR head SHA.
 Validation:
 
 ```sh
+npm run ci:woodpecker:sync-turbo-secrets
 npm run ci:validate-woodpecker
 woodpecker-cli pipeline ls 1 --output-no-headers
 ```
@@ -274,6 +284,7 @@ Success evidence:
 - main push pipeline contains a `main-local-smoke` step that passes the guard;
 - Woodpecker no longer logs `when filters filtered out all steps` for
   `push/main`;
+- Woodpecker no longer reports `secret "github_token" not found`;
 - the local backend job checks out the merge commit itself before running Node
   scripts;
 - the local service report is refreshed after the merge-triggered CD run.

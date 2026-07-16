@@ -76,7 +76,8 @@ function syncSecret({ server, token, repoFullName, name, value, exists }) {
     ]);
   }
 
-  console.log(`[sync-turborepo-remote-cache-secrets] ${command}ed ${name}`);
+  const verb = command === 'update' ? 'updated' : 'added';
+  console.log(`[sync-turborepo-remote-cache-secrets] ${verb} ${name}`);
 }
 
 const options = parseOptions(process.argv.slice(2));
@@ -93,6 +94,7 @@ const server = normalizeBaseUrl(process.env.WOODPECKER_SERVER || fileEnv.WOODPEC
 const token = process.env.WOODPECKER_TOKEN || fileEnv.WOODPECKER_TOKEN || '';
 const turboToken = process.env.TURBO_TOKEN || fileEnv.TURBO_TOKEN || '';
 const turboTeam = process.env.TURBO_TEAM || fileEnv.TURBO_TEAM || '';
+const githubToken = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || fileEnv.GITHUB_TOKEN || fileEnv.GH_TOKEN || '';
 
 const missing = [];
 if (!server) missing.push('WOODPECKER_HOST or WOODPECKER_SERVER');
@@ -100,6 +102,7 @@ if (!token) missing.push('WOODPECKER_TOKEN');
 if (!repoFullName) missing.push('repository full name');
 if (!turboToken) missing.push('TURBO_TOKEN');
 if (!turboTeam) missing.push('TURBO_TEAM');
+if (!githubToken) missing.push('GITHUB_TOKEN or GH_TOKEN');
 if (missing.length > 0) {
   fail([`Missing required value(s): ${missing.join(', ')}`]);
 }
@@ -143,6 +146,14 @@ syncSecret({
   name: 'turbo_team',
   value: turboTeam,
   exists: existingNames.has('turbo_team'),
+});
+syncSecret({
+  server,
+  token,
+  repoFullName,
+  name: 'github_token',
+  value: githubToken,
+  exists: existingNames.has('github_token'),
 });
 
 console.log('[sync-turborepo-remote-cache-secrets] ok');
