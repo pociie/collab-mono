@@ -2,6 +2,12 @@ when:
   - event: push
     branch: main
 
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      lfs: false
+
 labels:
   backend: local
 
@@ -13,9 +19,12 @@ steps:
         from_secret: turbo_token
       TURBO_TEAM:
         from_secret: turbo_team
+      GITHUB_TOKEN:
+        from_secret: github_token
     commands:
       - node --version
       - npm --version
+      - node config/ci/scripts/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000
       - node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
       - npm ci
       - node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json

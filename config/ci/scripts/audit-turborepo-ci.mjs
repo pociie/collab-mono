@@ -96,7 +96,15 @@ const turboJson = turboJsonText ? JSON.parse(turboJsonText) : null;
 const githubWorkflowPath = '.github/workflows/ci.yml';
 const githubWorkflowExists = existsSync(githubWorkflowPath);
 const githubWorkflow = await readText(githubWorkflowPath);
-const woodpeckerCi = await readText('.woodpecker/ci.yml');
+const woodpeckerCiWorkflowPaths = [
+  '.woodpecker/ci-quality.yml',
+  '.woodpecker/ci-fitness.yml',
+  '.woodpecker/ci-typecheck.yml',
+  '.woodpecker/ci-test.yml',
+  '.woodpecker/ci-coverage.yml',
+  '.woodpecker/ci-build.yml',
+];
+const woodpeckerCi = (await Promise.all(woodpeckerCiWorkflowPaths.map(readText))).join('\n');
 const woodpeckerSmoke = await readText('.woodpecker/main-local-smoke.yml');
 const runQuality = await readText('config/ci/scripts/run-quality.mjs');
 const runTypecheck = await readText('config/ci/scripts/run-typecheck.mjs');

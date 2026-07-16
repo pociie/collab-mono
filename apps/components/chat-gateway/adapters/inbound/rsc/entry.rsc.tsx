@@ -1,4 +1,4 @@
-import { getChatRscRouteOptions } from '../../../composition/rsc/chat-rsc.composition.js';
+import { getChatRscRouteOptions } from '../../../application/ports/inbound/chat-rsc-route-ports.js';
 import { handleChatRscRoute } from './server/chat-rsc.route.js';
 
 export default async function handler(request: Request): Promise<Response> {

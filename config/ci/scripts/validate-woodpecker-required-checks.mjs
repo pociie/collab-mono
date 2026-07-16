@@ -143,6 +143,7 @@ if (manifest) {
     'fitness',
     'typecheck',
     'test',
+    'coverage',
     'build',
   ];
   const prSteps = new Set(

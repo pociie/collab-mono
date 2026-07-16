@@ -2,6 +2,65 @@
 import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 
+const CATEGORY_WORKFLOWS = [
+  {
+    file: '.woodpecker/ci-loop-architecture.yml',
+    step: 'loop-architecture',
+    image: 'python:3.12',
+    command: 'python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py',
+    needsTurboEnv: false,
+    needsNpmCi: false,
+  },
+  {
+    file: '.woodpecker/ci-quality.yml',
+    step: 'quality',
+    image: 'node:22',
+    command: 'node config/ci/scripts/run-quality.mjs',
+    needsTurboEnv: true,
+    needsNpmCi: true,
+  },
+  {
+    file: '.woodpecker/ci-fitness.yml',
+    step: 'fitness',
+    image: 'node:22',
+    command: 'npm run fitness',
+    needsTurboEnv: true,
+    needsNpmCi: true,
+  },
+  {
+    file: '.woodpecker/ci-typecheck.yml',
+    step: 'typecheck',
+    image: 'node:22',
+    command: 'node config/ci/scripts/run-typecheck.mjs',
+    needsTurboEnv: true,
+    needsNpmCi: true,
+  },
+  {
+    file: '.woodpecker/ci-test.yml',
+    step: 'test',
+    image: 'node:22',
+    command: 'node config/ci/scripts/run-test.mjs',
+    needsTurboEnv: true,
+    needsNpmCi: true,
+  },
+  {
+    file: '.woodpecker/ci-coverage.yml',
+    step: 'coverage',
+    image: 'node:22',
+    command: 'npm run ci:coverage',
+    needsTurboEnv: true,
+    needsNpmCi: true,
+  },
+  {
+    file: '.woodpecker/ci-build.yml',
+    step: 'build',
+    image: 'node:22',
+    command: 'node config/ci/scripts/run-build.mjs',
+    needsTurboEnv: true,
+    needsNpmCi: true,
+  },
+];
+
 function assertIncludes(text, needle, label, failures) {
   if (!text.includes(needle)) {
     failures.push(`${label} must include: ${needle}`);
@@ -9,29 +68,30 @@ function assertIncludes(text, needle, label, failures) {
 }
 
 function stepBlock(text, stepName) {
+  const escapedStepName = stepName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(
-    `(^|\\n)\\s*- name: ${stepName}\\n([\\s\\S]*?)(?=\\n\\s*- name: |\\n\\S|$)`,
+    `(^|\\n)\\s*- name: ${escapedStepName}\\n([\\s\\S]*?)(?=\\n\\s*- name: |\\n\\S|$)`,
   );
   return text.match(pattern)?.[0] ?? '';
 }
 
-function assertStep(text, stepName, failures) {
+function assertStep(text, stepName, label, failures) {
   const block = stepBlock(text, stepName);
   if (!block) {
-    failures.push(`missing Woodpecker step: ${stepName}`);
+    failures.push(`${label} missing Woodpecker step: ${stepName}`);
   }
   return block;
 }
 
-function assertStepIncludes(text, stepName, needle, failures) {
-  const block = assertStep(text, stepName, failures);
+function assertStepIncludes(text, stepName, needle, label, failures) {
+  const block = assertStep(text, stepName, label, failures);
   if (block && !block.includes(needle)) {
-    failures.push(`step ${stepName} must include: ${needle}`);
+    failures.push(`${label} step ${stepName} must include: ${needle}`);
   }
 }
 
-function assertTurboRemoteCacheEnv(text, stepName, failures) {
-  const block = assertStep(text, stepName, failures);
+function assertTurboRemoteCacheEnv(text, stepName, label, failures) {
+  const block = assertStep(text, stepName, label, failures);
   if (!block) return;
   for (const needle of [
     'TURBO_TOKEN:',
@@ -40,23 +100,8 @@ function assertTurboRemoteCacheEnv(text, stepName, failures) {
     'from_secret: turbo_team',
   ]) {
     if (!block.includes(needle)) {
-      failures.push(`step ${stepName} must include Turborepo Remote Cache env: ${needle}`);
+      failures.push(`${label} step ${stepName} must include Turborepo Remote Cache env: ${needle}`);
     }
-  }
-}
-
-function assertOnlyInstallRunsNpmCi(ciWorkflow, failures) {
-  const npmCiSteps = [
-    ...ciWorkflow.matchAll(/\n\s*- name: ([^\n]+)\n[\s\S]*?(?=\n\s*- name: |\n\S|$)/g),
-  ]
-    .filter(match => match[0].includes('- npm ci'))
-    .map(match => match[1].trim());
-
-  const unexpected = npmCiSteps.filter(step => step !== 'install');
-  if (unexpected.length > 0) {
-    failures.push(
-      `only the install step may run npm ci in ci.yml; found in: ${unexpected.join(', ')}`,
-    );
   }
 }
 
@@ -90,65 +135,72 @@ function lintWithWoodpeckerCli(filePath, failures, warnings, requireCliLint) {
 const failures = [];
 const warnings = [];
 const requireCliLint = process.argv.includes('--require-cli-lint');
-const ciWorkflow = await readFile('.woodpecker/ci.yml', 'utf8');
-const smokeWorkflow = await readFile('.woodpecker/main-local-smoke.yml', 'utf8');
+const workflowTexts = new Map();
 
-for (const stepName of [
-  'install',
-  'loop-architecture',
-  'quality',
-  'fitness',
-  'typecheck',
-  'test',
-  'build',
-]) {
-  assertStep(ciWorkflow, stepName, failures);
+async function readWorkflow(filePath) {
+  if (!workflowTexts.has(filePath)) {
+    workflowTexts.set(filePath, await readFile(filePath, 'utf8'));
+  }
+  return workflowTexts.get(filePath);
 }
 
-assertIncludes(ciWorkflow, 'event: [push, pull_request, manual]', 'ci.yml', failures);
-assertStepIncludes(ciWorkflow, 'install', 'image: node:22', failures);
-assertStepIncludes(ciWorkflow, 'install', '- npm ci', failures);
-assertStepIncludes(ciWorkflow, 'quality', '- install', failures);
-assertStepIncludes(ciWorkflow, 'fitness', '- install', failures);
-assertStepIncludes(ciWorkflow, 'typecheck', '- quality', failures);
-assertStepIncludes(ciWorkflow, 'test', '- typecheck', failures);
-assertStepIncludes(ciWorkflow, 'test', '- fitness', failures);
-assertStepIncludes(ciWorkflow, 'test', 'node config/ci/scripts/run-test.mjs', failures);
-assertStepIncludes(ciWorkflow, 'build', '- test', failures);
-assertStepIncludes(ciWorkflow, 'build', '- loop-architecture', failures);
-assertStepIncludes(ciWorkflow, 'build', 'node config/ci/scripts/run-build.mjs', failures);
-assertOnlyInstallRunsNpmCi(ciWorkflow, failures);
-
-for (const stepName of ['quality', 'fitness', 'typecheck', 'test', 'build']) {
-  assertTurboRemoteCacheEnv(ciWorkflow, stepName, failures);
+for (const workflow of CATEGORY_WORKFLOWS) {
+  const text = await readWorkflow(workflow.file);
+  assertIncludes(text, 'event: [push, pull_request, manual]', workflow.file, failures);
+  assertIncludes(text, 'image: woodpeckerci/plugin-git', workflow.file, failures);
+  assertIncludes(text, 'lfs: false', workflow.file, failures);
+  assertIncludes(text, 'backend: docker', workflow.file, failures);
+  assertStepIncludes(text, workflow.step, `image: ${workflow.image}`, workflow.file, failures);
+  assertStepIncludes(text, workflow.step, workflow.command, workflow.file, failures);
+  if (workflow.needsNpmCi) {
+    assertStepIncludes(text, workflow.step, '- npm ci', workflow.file, failures);
+  }
+  if (workflow.needsTurboEnv) {
+    assertTurboRemoteCacheEnv(text, workflow.step, workflow.file, failures);
+  }
+  lintWithWoodpeckerCli(workflow.file, failures, warnings, requireCliLint);
 }
 
-assertIncludes(smokeWorkflow, 'event: push', 'main-local-smoke.yml', failures);
-assertIncludes(smokeWorkflow, 'branch: main', 'main-local-smoke.yml', failures);
-assertIncludes(smokeWorkflow, 'backend: local', 'main-local-smoke.yml', failures);
-assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'image: bash', failures);
-assertTurboRemoteCacheEnv(smokeWorkflow, 'main-local-smoke', failures);
+const smokeWorkflowPath = '.woodpecker/main-local-smoke.yml';
+const smokeWorkflow = await readWorkflow(smokeWorkflowPath);
+assertIncludes(smokeWorkflow, 'event: push', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, 'branch: main', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, 'image: woodpeckerci/plugin-git', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, 'lfs: false', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, 'backend: local', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'image: bash', smokeWorkflowPath, failures);
+assertTurboRemoteCacheEnv(smokeWorkflow, 'main-local-smoke', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'GITHUB_TOKEN:', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'from_secret: github_token', smokeWorkflowPath, failures);
+assertStepIncludes(
+  smokeWorkflow,
+  'main-local-smoke',
+  'node config/ci/scripts/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000',
+  smokeWorkflowPath,
+  failures,
+);
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
   'node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local',
+  smokeWorkflowPath,
   failures,
 );
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
   'node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only',
+  smokeWorkflowPath,
   failures,
 );
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
   'node config/ci/scripts/validate-main-local-smoke-report.mjs --target macbook-local --profile web-only',
+  smokeWorkflowPath,
   failures,
 );
-
-lintWithWoodpeckerCli('.woodpecker/ci.yml', failures, warnings, requireCliLint);
-lintWithWoodpeckerCli('.woodpecker/main-local-smoke.yml', failures, warnings, requireCliLint);
+lintWithWoodpeckerCli(smokeWorkflowPath, failures, warnings, requireCliLint);
 
 if (failures.length > 0) {
   for (const failure of failures) {

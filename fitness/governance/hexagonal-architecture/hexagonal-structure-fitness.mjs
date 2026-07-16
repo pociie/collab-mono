@@ -75,6 +75,7 @@ const appModules = [
       'paired-evidence-cli.ts',
       'socket-evidence-cli.ts',
       'tsconfig.json',
+      'vite.rsc.config.ts',
       'vitest.config.ts',
     ]),
     allowedRootDirectories: new Set([

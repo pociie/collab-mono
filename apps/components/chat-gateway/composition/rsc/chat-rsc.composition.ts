@@ -1,5 +1,1 @@
-export async function getChatRscRouteOptions(): Promise<{ readonly routePath: string }> {
-  return {
-    routePath: '/chat.rsc',
-  };
-}
+export { getChatRscRouteOptions } from '../../application/ports/inbound/chat-rsc-route-ports.js';
