@@ -424,10 +424,10 @@ if (target) {
     target.envFile ? [target.envFile] : [],
   );
   const metadata = await readMetadata(target);
-  const ownedPids = new Set(
+  const ownedServices = new Map(
     (metadata?.services ?? [])
       .filter(service => isPidRunning(service.pid))
-      .map(service => service.pid),
+      .map(service => [service.id, service]),
   );
   const services = serviceById(target);
   const profile = target.profiles?.[profileName] ?? [];
@@ -479,15 +479,21 @@ if (target) {
       continue;
     }
     const owner = describePortOwner(service.port);
-    const owned = [...ownedPids].some(pid => owner.includes(String(pid)));
+    const ownedService = ownedServices.get(service.id);
+    const owned =
+      ownedService &&
+      ownedService.port === service.port &&
+      ownedService.healthUrl === service.healthUrl;
     add(
       findings,
-      owned ? 'warn' : 'blocker',
+      owned ? 'pass' : 'blocker',
       `port:${service.port}`,
       owned
-        ? `required port is occupied by an owned local-smoke process for ${service.id}`
+        ? `required port is occupied by CI-owned local-smoke service for ${service.id}; next deploy can stop and restart it.`
         : `required port is occupied by an unmanaged process for ${service.id}`,
-      [owner],
+      ownedService
+        ? [owner, `metadata pid=${ownedService.pid}`, `metadata healthUrl=${ownedService.healthUrl}`]
+        : [owner],
     );
   }
 }
