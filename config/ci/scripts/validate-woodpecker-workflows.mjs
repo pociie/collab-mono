@@ -172,10 +172,15 @@ assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'Skipping main-local-smoke
 assertIncludes(smokeWorkflow, 'backend: local', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'image: bash', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'COLLAB_GITHUB_TOKEN:', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'COLLAB_LOCAL_DEPLOY_ROOT:', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', '$${COLLAB_GITHUB_TOKEN', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', '$${COLLAB_LOCAL_DEPLOY_ROOT', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'Missing github_token secret', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'Missing local_deploy_root secret', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'GIT_ASKPASS', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'git fetch --depth 1 origin', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'git clone --no-checkout', smokeWorkflowPath, failures);
+assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'cd "$${COLLAB_LOCAL_DEPLOY_ROOT}"', smokeWorkflowPath, failures);
 assertTurboRemoteCacheEnv(smokeWorkflow, 'main-local-smoke', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'from_secret: github_token', smokeWorkflowPath, failures);
 assertStepIncludes(

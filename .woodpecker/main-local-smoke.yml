@@ -15,10 +15,16 @@ steps:
         from_secret: turbo_team
       COLLAB_GITHUB_TOKEN:
         from_secret: github_token
+      COLLAB_LOCAL_DEPLOY_ROOT:
+        from_secret: local_deploy_root
     commands:
       - |
         if [ -z "$${COLLAB_GITHUB_TOKEN:-}" ]; then
           echo "Missing github_token secret for local smoke checkout."
+          exit 1
+        fi
+        if [ -z "$${COLLAB_LOCAL_DEPLOY_ROOT:-}" ]; then
+          echo "Missing local_deploy_root secret for stable local deployment."
           exit 1
         fi
         if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
@@ -40,11 +46,31 @@ steps:
         git remote add origin "https://github.com/${CI_REPO}.git"
         GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git fetch --depth 1 origin "${CI_COMMIT_SHA}"
         git checkout --detach FETCH_HEAD
-        rm -f "$${askpass}"
       - node --version
       - npm --version
       - node config/ci/scripts/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000
-      - node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
-      - npm ci
-      - node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only --mode deploy-local --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json
-      - node config/ci/scripts/validate-main-local-smoke-report.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json --strict
+      - |
+        deploy_root="$${COLLAB_LOCAL_DEPLOY_ROOT}"
+        case "$${deploy_root}" in
+          /*) ;;
+          *)
+            echo "local_deploy_root must be an absolute path: $${deploy_root}"
+            exit 1
+            ;;
+        esac
+        mkdir -p "$(dirname "$${deploy_root}")"
+        if [ -f "$${deploy_root}/config/ci/scripts/stop-local-services.mjs" ]; then
+          (cd "$${deploy_root}" && node config/ci/scripts/stop-local-services.mjs --target macbook-local --if-owned)
+        fi
+        if [ ! -d "$${deploy_root}/.git" ]; then
+          rm -rf "$${deploy_root}"
+          GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git clone --no-checkout "https://github.com/${CI_REPO}.git" "$${deploy_root}"
+        fi
+        git -C "$${deploy_root}" remote set-url origin "https://github.com/${CI_REPO}.git"
+        GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git -C "$${deploy_root}" fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        git -C "$${deploy_root}" checkout --detach FETCH_HEAD
+        rm -f "$${askpass}"
+      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
+      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && npm ci
+      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/ci/scripts/run-main-local-smoke.mjs --target macbook-local --profile web-only --mode deploy-local --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json
+      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/ci/scripts/validate-main-local-smoke-report.mjs --target macbook-local --profile web-only --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json --strict
