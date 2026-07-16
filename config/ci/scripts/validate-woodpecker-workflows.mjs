@@ -149,6 +149,7 @@ for (const workflow of CATEGORY_WORKFLOWS) {
   assertIncludes(text, 'event: [push, pull_request, manual]', workflow.file, failures);
   assertIncludes(text, 'image: woodpeckerci/plugin-git', workflow.file, failures);
   assertIncludes(text, 'lfs: false', workflow.file, failures);
+  assertIncludes(text, 'backend: docker', workflow.file, failures);
   assertStepIncludes(text, workflow.step, `image: ${workflow.image}`, workflow.file, failures);
   assertStepIncludes(text, workflow.step, workflow.command, workflow.file, failures);
   if (workflow.needsNpmCi) {

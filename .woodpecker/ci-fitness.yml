@@ -7,6 +7,9 @@ clone:
     settings:
       lfs: false
 
+labels:
+  backend: docker
+
 steps:
   - name: fitness
     image: node:22
