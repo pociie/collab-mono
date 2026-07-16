@@ -5,7 +5,9 @@
   "main": "./dist/main.js",
   "scripts": {
     "build": "tsc -b tsconfig.json",
+    "build:rsc": "vite build --config vite.rsc.config.ts",
     "dev": "tsc -p tsconfig.json --watch",
+    "dev:rsc": "vite dev --config vite.rsc.config.ts",
     "serve": "nodemon",
     "start": "node dist/main.js",
     "cli": "node dist/cli.js",
@@ -30,5 +32,13 @@
     "rxjs": "^7.8.2",
     "socket.io": "^4.8.1",
     "@collab/feature-workspace-model": "*"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-rsc": "^0.5.27",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "vite": "8.0.16"
   }
 }

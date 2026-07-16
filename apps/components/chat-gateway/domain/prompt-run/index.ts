@@ -321,6 +321,22 @@ export {
   PromptRunContextEvidenceSourceProjection,
 } from './context/prompt-run-context-evidence-materialization.js';
 export type {
+  ChatComponentSettingsScope,
+  ChatComponentSettingsSource,
+  ChatRenderableComponentDescriptor,
+  ChatRenderableComponentDescriptorOptions,
+  ChatRenderableComponentKind,
+} from './projection/chat-renderable-component.js';
+export {
+  approvalComponentDescriptor,
+  coordinationComponentDescriptor,
+  createChatComponentEndpoint,
+  removedWorkflowModificationComponentDescriptor,
+  runStatusComponentDescriptor,
+  traceTimelineComponentDescriptor,
+  workflowModificationComponentDescriptor,
+} from './projection/chat-renderable-component.js';
+export type {
   PromptRunContextAssemblyRoute,
   PromptRunContextAssemblyTraceInput,
 } from './context/prompt-run-context-assembly-settlement.js';

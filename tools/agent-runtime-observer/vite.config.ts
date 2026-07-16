@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import rsc from '@vitejs/plugin-rsc';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -22,15 +23,33 @@ export default defineConfig({
       '@collab/app-display-system': path.resolve(import.meta.dirname, '../../apps/components/display-system/index.ts'),
       '@collab/app-tool-runtime/composition': path.resolve(import.meta.dirname, '../../apps/components/tool-runtime/composition/index.ts'),
       '@collab/app-tool-runtime': path.resolve(import.meta.dirname, '../../apps/components/tool-runtime/index.ts'),
+      '@collab/app-design-preview/react': path.resolve(import.meta.dirname, '../../apps/components/design-preview/composition/react-preview-host.ts'),
+      '@collab/app-design-preview': path.resolve(import.meta.dirname, '../../apps/components/design-preview/index.ts'),
     },
   },
-  plugins: [react(), workspaceReportServer()],
+  plugins: [
+    rsc({ serverHandler: false }),
+    react(),
+    workspaceReportServer(),
+  ],
   server: {
     proxy: {
+      '/chat.rsc': { target: chatGatewayRscProxyTarget(), changeOrigin: true },
       '/socket.io': { target: 'http://localhost:3001', changeOrigin: true, ws: true },
     },
   },
 });
+
+function chatGatewayRscProxyTarget() {
+  const configured = process.env.VITE_CHAT_GATEWAY_RSC_URL?.trim();
+  if (!configured) return 'http://localhost:13001';
+  try {
+    const url = new URL(configured);
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return 'http://localhost:13001';
+  }
+}
 
 function workspaceReportServer() {
   return {

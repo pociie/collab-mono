@@ -35,6 +35,9 @@ procs:
   chat:
     shell: npx turbo run serve --filter=@collab/app-chat-gateway
 
+  chat-rsc:
+    shell: npx turbo run dev:rsc --filter=@collab/app-chat-gateway
+
   report:
     shell: npx turbo run serve --filter=@collab/app-report
 

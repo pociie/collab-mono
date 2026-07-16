@@ -1,4 +1,5 @@
 import type { ObserverData, ObserverViewModel, Tone } from '../../observerModel';
+import { ChatGatewayRscPanel } from '../chat-rsc/ChatGatewayRscPanel';
 
 export type HarnessRunStatus =
   | 'idle'
@@ -129,6 +130,8 @@ export function HarnessMonitor(props: {
             <MetricTile key={metric.id} label={metric.label} value={metric.value} helper={metric.helper} tone={metric.tone} compact />
           ))}
         </div>
+
+        <ChatGatewayRscPanel components={props.data.renderableComponents} />
 
         <div className="harness-insight-list" data-component="harness-insight-list" aria-label="하네스 통합 인사이트">
           {insights.map(insight => (

@@ -10,9 +10,18 @@ import type {
   ChatPromptClientPublisher,
 } from '../../../application/ports/outbound/publisher/chat-prompt-client-publisher.js';
 import type {
+  ChatRenderableComponentDescriptor,
   PromptRunRuntimeInspectionResult,
   PromptRunSessionSearchResults,
   WorkspaceEditApprovalRequest,
+} from '../../../domain/prompt-run/index.js';
+import {
+  approvalComponentDescriptor,
+  coordinationComponentDescriptor,
+  removedWorkflowModificationComponentDescriptor,
+  runStatusComponentDescriptor,
+  traceTimelineComponentDescriptor,
+  workflowModificationComponentDescriptor,
 } from '../../../domain/prompt-run/index.js';
 import type {
   CoordinationRequest,
@@ -31,6 +40,9 @@ import type {
 import {
   ChatCoordinationSocketEvents,
 } from './chat-coordination-socket-events.js';
+import {
+  ChatComponentSocketEvents,
+} from './chat-component-socket-events.js';
 import {
   ChatReplySocketEvents,
 } from './chat-reply-socket-events.js';
@@ -93,10 +105,12 @@ export class ChatPromptClientPublisherService implements ChatPromptClientPublish
 
   approvalRequested(client: ChatPromptClientPort, approval: WorkspaceEditApprovalRequest): void {
     emitClientSocketEvent(client, ChatCoordinationSocketEvents.approvalRequested(approval));
+    this.componentReady(client, approvalComponentDescriptor(approval));
   }
 
   approvalUpdated(client: ChatPromptClientPort, approval: WorkspaceEditApprovalRequest): void {
     emitClientSocketEvent(client, ChatCoordinationSocketEvents.approvalUpdated(approval));
+    this.componentUpdated(client, approvalComponentDescriptor(approval));
   }
 
   negotiationSessionStarted(client: ChatPromptClientPort, session: CoordinationNegotiationSessionRecord): void {
@@ -109,18 +123,23 @@ export class ChatPromptClientPublisherService implements ChatPromptClientPublish
 
   coordinationRequested(client: ChatPromptClientPort, coordination: CoordinationRequest): void {
     emitClientSocketEvent(client, ChatCoordinationSocketEvents.coordinationRequested(coordination));
+    this.componentReady(client, coordinationComponentDescriptor(coordination));
   }
 
   coordinationUpdated(client: ChatPromptClientPort, coordination: CoordinationRequest): void {
     emitClientSocketEvent(client, ChatCoordinationSocketEvents.coordinationUpdated(coordination));
+    this.componentUpdated(client, coordinationComponentDescriptor(coordination));
   }
 
   coordinationResolved(client: ChatPromptClientPort, coordination: CoordinationRequest): void {
     emitClientSocketEvent(client, ChatCoordinationSocketEvents.coordinationResolved(coordination));
+    this.componentUpdated(client, coordinationComponentDescriptor(coordination));
   }
 
   runStatusSnapshot(client: ChatPromptClientPort, snapshot: RunStatusSnapshot): void {
     emitClientSocketEvent(client, ChatStatusSocketEvents.runStatusSnapshot(snapshot));
+    this.componentUpdated(client, runStatusComponentDescriptor(snapshot));
+    this.componentUpdated(client, traceTimelineComponentDescriptor(snapshot));
   }
 
   runtimeInspection(client: ChatPromptClientPort, inspection: PromptRunRuntimeInspectionResult): void {
@@ -136,6 +155,23 @@ export class ChatPromptClientPublisherService implements ChatPromptClientPublish
     modification: WorkflowModification | null,
   ): void {
     emitClientSocketEvent(client, ChatStatusSocketEvents.workflowModificationProposed(modification));
+    if (modification) {
+      this.componentReady(client, workflowModificationComponentDescriptor(modification));
+    } else {
+      this.componentRemoved(client, removedWorkflowModificationComponentDescriptor());
+    }
+  }
+
+  componentReady(client: ChatPromptClientPort, component: ChatRenderableComponentDescriptor): void {
+    emitClientSocketEvent(client, ChatComponentSocketEvents.ready(component));
+  }
+
+  componentUpdated(client: ChatPromptClientPort, component: ChatRenderableComponentDescriptor): void {
+    emitClientSocketEvent(client, ChatComponentSocketEvents.updated(component));
+  }
+
+  componentRemoved(client: ChatPromptClientPort, component: ChatRenderableComponentDescriptor): void {
+    emitClientSocketEvent(client, ChatComponentSocketEvents.removed(component));
   }
 
   replyCompleted(client: ChatPromptClientPort, input: {

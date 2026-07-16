@@ -6,6 +6,8 @@
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
+    "ignoreDeprecations": "5.0",
+    "baseUrl": ".",
     "paths": {
       "@collab/app-display-system": ["../../apps/components/display-system/index.ts"],
       "@collab/app-display-system/composition": ["../../apps/components/display-system/composition/index.ts"],
@@ -16,7 +18,9 @@
       "@collab/app-tool-runtime/composition": ["../../apps/components/tool-runtime/composition/index.ts"],
       "@collab/app-tool-runtime/inbound": ["../../apps/components/tool-runtime/inbound.ts"],
       "@collab/app-tool-runtime/read-model": ["../../apps/components/tool-runtime/read-model.ts"],
-      "@collab/app-tool-runtime/generated": ["../../apps/components/tool-runtime/generated/index.ts"]
+      "@collab/app-tool-runtime/generated": ["../../apps/components/tool-runtime/generated/index.ts"],
+      "@collab/app-design-preview/react": ["../../apps/components/design-preview/composition/react-preview-host.ts"],
+      "@collab/app-design-preview": ["../../apps/components/design-preview/index.ts"]
     },
     "allowImportingTsExtensions": true,
     "isolatedModules": true,

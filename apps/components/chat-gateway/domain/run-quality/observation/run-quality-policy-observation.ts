@@ -16,24 +16,66 @@ export function policyObservation(
   traces: readonly RunQualityTrace[],
   status: RunQualityStatus,
 ): WorkflowObservation['policy'] {
-  const requiredApprovals = new Set<string>();
-  const blockedCapabilities = new Set<string>();
-  const assemblyDecisions = RunQualityRuntimeAssemblyObservation.from(traces);
-  const routingDecision = RunQualityRouteDecisionObservation.from(traces);
-  let runtimeHookDispatches = 0;
-  let runtimeHookDurationMs = 0;
-  if (status === 'waiting_approval') requiredApprovals.add('workspace.edit');
-  for (const trace of traces) {
-    if (trace.type !== 'guardrail') continue;
-    const detail = trace.detail && typeof trace.detail === 'object'
-      ? trace.detail as {
-        requiredApprovals?: unknown;
-        blockedCapabilities?: unknown;
-        hookCount?: unknown;
-        durationMs?: unknown;
-      }
-      : undefined;
-    if (Array.isArray(detail?.requiredApprovals)) {
+	  const requiredApprovals = new Set<string>();
+	  const blockedCapabilities = new Set<string>();
+	  const resumeEvidenceRefs = new Set<string>();
+	  const assemblyDecisions = RunQualityRuntimeAssemblyObservation.from(traces);
+	  const routingDecision = RunQualityRouteDecisionObservation.from(traces);
+	  let runtimeHookDispatches = 0;
+	  let runtimeHookDurationMs = 0;
+	  let validationEvidencePresent: boolean | undefined;
+	  let fallbackRouteKind: string | undefined;
+	  let repeatedStopFingerprint: string | undefined;
+	  let budgetStopReason: string | undefined;
+	  let reviewerDisagreementCount: number | undefined;
+	  let requiredNextAction: string | undefined;
+	  let rollbackNote: string | undefined;
+	  if (status === 'waiting_approval') requiredApprovals.add('workspace.edit');
+	  for (const trace of traces) {
+	    const detail = trace.detail && typeof trace.detail === 'object'
+	      ? trace.detail as {
+	        requiredApprovals?: unknown;
+	        blockedCapabilities?: unknown;
+	        hookCount?: unknown;
+	        durationMs?: unknown;
+	        validationEvidencePresent?: unknown;
+	        fallbackRouteKind?: unknown;
+	        repeatedStopFingerprint?: unknown;
+	        budgetStopReason?: unknown;
+	        reviewerDisagreementCount?: unknown;
+	        requiredNextAction?: unknown;
+	        resumeEvidenceRefs?: unknown;
+	        rollbackNote?: unknown;
+	      }
+	      : undefined;
+	    if (typeof detail?.validationEvidencePresent === 'boolean') {
+	      validationEvidencePresent = detail.validationEvidencePresent;
+	    }
+	    if (typeof detail?.fallbackRouteKind === 'string') {
+	      fallbackRouteKind = detail.fallbackRouteKind;
+	    }
+	    if (typeof detail?.repeatedStopFingerprint === 'string') {
+	      repeatedStopFingerprint = detail.repeatedStopFingerprint;
+	    }
+	    if (typeof detail?.budgetStopReason === 'string') {
+	      budgetStopReason = detail.budgetStopReason;
+	    }
+	    if (typeof detail?.reviewerDisagreementCount === 'number') {
+	      reviewerDisagreementCount = detail.reviewerDisagreementCount;
+	    }
+	    if (typeof detail?.requiredNextAction === 'string') {
+	      requiredNextAction = detail.requiredNextAction;
+	    }
+	    if (typeof detail?.rollbackNote === 'string') {
+	      rollbackNote = detail.rollbackNote;
+	    }
+	    if (Array.isArray(detail?.resumeEvidenceRefs)) {
+	      for (const item of detail.resumeEvidenceRefs) {
+	        if (typeof item === 'string') resumeEvidenceRefs.add(item);
+	      }
+	    }
+	    if (trace.type !== 'guardrail') continue;
+	    if (Array.isArray(detail?.requiredApprovals)) {
       for (const item of detail.requiredApprovals) {
         if (typeof item === 'string') requiredApprovals.add(item);
       }
@@ -63,10 +105,24 @@ export function policyObservation(
     runtimeHookDurationMs,
     routeKind: routingDecision.routeKind,
     routeTopology: routingDecision.routeTopology,
-    routeClassifier: routingDecision.routeClassifier,
-    selectedAgentCount: routingDecision.selectedAgentCount,
-    selectedAgentIds: routingDecision.selectedAgentIds,
-    routingPolicyAdjustmentCount: routingDecision.routingPolicyAdjustmentCount,
-    missingContextKindCount: routingDecision.missingContextKindCount,
-  };
-}
+	    routeClassifier: routingDecision.routeClassifier,
+	    selectedAgentCount: routingDecision.selectedAgentCount,
+	    selectedAgentIds: routingDecision.selectedAgentIds,
+	    routingPolicyAdjustmentCount: routingDecision.routingPolicyAdjustmentCount,
+	    missingContextKindCount: routingDecision.missingContextKindCount,
+	    routeGovernanceStatus: routingDecision.routeGovernanceStatus,
+	    routeGovernanceAllowed: routingDecision.routeGovernanceAllowed,
+	    blockedReason: routingDecision.blockedReason,
+	    stopCondition: routingDecision.stopCondition,
+	    requiredNextAction,
+	    routeRequiredActions: routingDecision.requiredActions,
+	    validationEvidencePresent,
+	    fallbackRouteKind,
+	    repeatedStopFingerprint,
+	    budgetStopReason,
+	    reviewerDisagreementCount,
+	    resumeEvidenceRefs: resumeEvidenceRefs.size > 0 ? [...resumeEvidenceRefs] : undefined,
+	    rollbackNote,
+	    planningOnlySkillPackageRefs: routingDecision.planningOnlySkillPackageRefs,
+	  };
+	}

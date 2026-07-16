@@ -64,6 +64,11 @@ export class PromptRunRouteAnswering {
         });
         return;
       case 'model_reply':
+      case 'context_negotiation':
+      case 'approval_resolution':
+      case 'agent_configuration_proposal':
+      case 'workflow_control_response':
+      case 'failure_recovery_response':
         break;
     }
 

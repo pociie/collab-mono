@@ -1,10 +1,6 @@
 import type { StorageEndpointStatusDto, StorageTestResultDto } from '@collab/app-team-api';
 import type { TeamStorageCompositionDescriptor } from '@collab/feature-team-collaboration/composition';
 import type { TeamStorageEndpointStatus } from '@collab/feature-team-collaboration/inbound';
-import type {
-  TeamBootstrapReader,
-  TeamBootstrapResult,
-} from '../../ports/outbound/team-bootstrap-reader.js';
 import type { StorageAdapterKind } from '../../../read-model.js';
 import type {
   ConfigureTeamStorage,
@@ -15,10 +11,6 @@ import type {
   TestTeamStorage,
   TestTeamStorageInput,
 } from '../../ports/inbound/team-storage.js';
-
-export interface ReadTeamBootstrap {
-  conduct(): TeamBootstrapResult;
-}
 
 function toEndpointStatus(status: TeamStorageEndpointStatus): StorageEndpointStatusDto {
   return {
@@ -80,16 +72,5 @@ export class ReloadTeamStorageUseCase implements ReloadTeamStorage {
 
   async conduct(): Promise<StorageEndpointStatusDto> {
     return toEndpointStatus(await this.composition.reloadStorage.conduct());
-  }
-}
-
-export class ReadTeamBootstrapUseCase implements ReadTeamBootstrap {
-  constructor(private readonly session: TeamBootstrapReader) {}
-
-  conduct(): TeamBootstrapResult {
-    return this.session.bootstrap ?? {
-      ok: false,
-      diagnostics: [{ code: 'bootstrap.missing_active_team_id' }],
-    };
   }
 }

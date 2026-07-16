@@ -13,7 +13,12 @@ import {
 export type RuntimeExecutionRoute =
   | 'status_query'
   | 'workspace_edit_plan'
-  | 'model_response';
+  | 'model_response'
+  | 'context_request'
+  | 'approval_flow'
+  | 'agent_configuration'
+  | 'workflow_management'
+  | 'failure_recovery';
 
 export interface RuntimeExecutionRefSnapshot {
   readonly id: string;

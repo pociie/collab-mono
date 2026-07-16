@@ -350,6 +350,50 @@ describe('DynamicWorkflowArchitectureSelection', () => {
       ]),
     });
   });
+
+  it('selects architecture from aggregated phase evidence instead of only the first phase', () => {
+    const selection = DynamicWorkflowArchitectureSelection.fromPhaseRequirements({
+      phaseRequirements: [{
+        phaseId: 'conversation-route-contract',
+        primaryPattern: 'pipeline',
+        nestedPatterns: [],
+        decision: 'ready',
+        agentRoleCount: 1,
+        artifactBindingCount: 0,
+        configurationDecisionCount: 0,
+        interruptionCount: 0,
+        validationRefCount: 1,
+        observationCategoryCount: 0,
+        findingCount: 0,
+        source: 'report_only',
+      }, {
+        phaseId: 'gateway-runtime-review',
+        primaryPattern: 'fan_out_fan_in',
+        nestedPatterns: ['generator_validator'],
+        decision: 'review_required',
+        agentRoleCount: 4,
+        artifactBindingCount: 1,
+        configurationDecisionCount: 1,
+        interruptionCount: 1,
+        validationRefCount: 2,
+        observationCategoryCount: 2,
+        findingCount: 2,
+        source: 'report_only',
+      }],
+      spawnBudget: DynamicWorkflowSpawnBudget.from({
+        spawnBudget: 3,
+        confidence: {},
+      }),
+    });
+
+    expect(selection?.snapshot()).toMatchObject({
+      phaseRequirementIds: ['conversation-route-contract', 'gateway-runtime-review'],
+      primaryPattern: 'fan_out_fan_in',
+      nestedPatterns: ['generator_validator', 'pipeline'],
+      parallelismLimit: 3,
+      runtimeBehaviorBoundary: 'planning_output_only',
+    });
+  });
 });
 
 describe('DynamicWorkflowSkillPackagePlanningDecision', () => {

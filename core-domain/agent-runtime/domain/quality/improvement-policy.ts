@@ -25,10 +25,22 @@ const SAFETY_METRIC_IDS = new Set([
 ]);
 
 const isSafetyGateProposal = (proposal: ImprovementProposal): boolean =>
-  proposal.signalIds.some(id => isSafetyMetricId(id));
+  proposal.signalIds.some(id => isSafetyMetricId(id)) ||
+  isManualReviewTargetKind(proposal.target.kind);
 
 const isSafetyMetricId = (metricId: string): boolean =>
   SAFETY_METRIC_IDS.has(metricId);
+
+const MANUAL_REVIEW_TARGET_KINDS = new Set<ImprovementProposal['target']['kind']>([
+  'route_governance_policy',
+  'validation_depth',
+  'loop_skill_package',
+  'observation_schema',
+]);
+
+const isManualReviewTargetKind = (
+  targetKind: ImprovementProposal['target']['kind'],
+): boolean => MANUAL_REVIEW_TARGET_KINDS.has(targetKind);
 
 export interface AutoApplyEligibilitySnapshot {
   readonly eligible: boolean;

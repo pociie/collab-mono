@@ -18,6 +18,8 @@
     "CHAT_PORT",
     "COLLAB_CHAT_API",
     "ACTIVE_TEAM_ID",
+    "CHAT_GATEWAY_RSC_PORT",
+    "VITE_CHAT_GATEWAY_RSC_URL",
     "ACTIVE_MISSION_ID",
     "STORAGE_ADAPTER",
     "STORAGE_REFRESH_MS",
@@ -82,13 +84,7 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "inputs": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.test.ts",
-        "**/*.spec.ts",
-        "vitest.config.*"
-      ]
+      "inputs": ["**/*.ts", "**/*.tsx", "**/*.test.ts", "**/*.spec.ts", "vitest.config.*"]
     },
     "coverage": {
       "dependsOn": ["^build"],
@@ -125,12 +121,7 @@
       ]
     },
     "format:check": {
-      "inputs": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.css",
-        "../../prettier.config.js"
-      ]
+      "inputs": ["**/*.ts", "**/*.tsx", "**/*.css", "../../prettier.config.js"]
     }
   }
 }

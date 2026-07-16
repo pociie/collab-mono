@@ -1,5 +1,4 @@
 import { type CSSProperties, useEffect, useState } from 'react';
-import { useBootstrapQuery } from '@/application/queries/use-bootstrap-query';
 import { usePersonalSettingsQuery } from '@/application/queries/use-personal-settings-query';
 import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-catalog-query';
 import { useMutationExecutor } from '@/application/mutations/use-mutation-executor';
@@ -13,13 +12,11 @@ import { ModelConnectionPanel } from './ModelConnectionPanel';
 import { usePresetStore } from '../../../store/preset-store';
 
 export function PersonalEngineeringSettings() {
-  const { data: bootstrap } = useBootstrapQuery();
-  const bootstrapCtx = bootstrap?.ok ? bootstrap.context : undefined;
-  const userId = bootstrapCtx?.activeUserId;
-  const teamId = bootstrapCtx?.activeTeamId;
+  const userId = useProjectWorkspaceStore(s => s.currentUserId);
+  const teamId = useProjectWorkspaceStore(s => s.activeTeamId);
 
   // role is not stored in the workspace snapshot — read from React Query cache
-  const { data: settings } = usePersonalSettingsQuery(userId);
+  const { data: settings } = usePersonalSettingsQuery(userId || undefined);
   const { data: catalog } = useWorkAreaCatalogQuery(teamId);
 
   // assignedWorkAreaIds: read from store for optimistic updates
@@ -38,7 +35,7 @@ export function PersonalEngineeringSettings() {
   const availableAreas = catalog?.workAreas ?? [];
 
   function buildScope() {
-    return { teamId: activeTeamId, projectId: activeProjectId, userId: userId ?? '' };
+    return { teamId: activeTeamId, projectId: activeProjectId, userId };
   }
 
   function handleRoleBlur() {
@@ -108,8 +105,7 @@ export function PersonalEngineeringSettings() {
             <div className="eng-scope-options">
               {availableAreas.map(area => {
                 const active = myAreaIds.includes(area.workAreaId);
-                const color =
-                  area.color ?? SCOPE_META[area.workAreaId]?.color ?? '#6366f1';
+                const color = area.color ?? SCOPE_META[area.workAreaId]?.color ?? '#6366f1';
                 return (
                   <button
                     key={area.workAreaId}

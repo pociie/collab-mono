@@ -7,7 +7,7 @@ import type {
 } from '../../../domain/tool-manifest/index.js';
 import type { ToolInterfaceCapability, ToolInterfaceRequirement, ToolProvidedInterface } from '../../../domain/tool-interface/index.js';
 import type { ToolSettingsFieldKind, ToolSettingsFieldMapping, ToolSettingsFormManifest } from '../../../domain/tool-settings/index.js';
-import type { ToolDescriptor } from '../../../domain/tool/index.js';
+import type { ToolDescriptor, ToolServiceCapability, ToolServiceDependencyDescriptor } from '../../../domain/tool/index.js';
 
 export type ToolManifestValidationDiagnostic = {
   path: string;
@@ -51,6 +51,7 @@ const SETTINGS_FIELD_MAPPINGS = new Set<ToolSettingsFieldMapping>([
   'designEditor.viewportId',
   'designEditor.interactionMode',
 ]);
+const SERVICE_CAPABILITIES = new Set<ToolServiceCapability>(['http', 'websocket', 'rsc', 'mcp']);
 
 export function createToolRegistryFromManifestBundle(bundle: ToolManifestBundle): ToolManifestRegistryModel {
   const diagnostics = validateToolManifestBundle(bundle);
@@ -80,6 +81,7 @@ export function validateToolManifestBundle(bundle: ToolManifestBundle): ToolMani
     toolIds.add(tool.id);
     validateInterfaces(tool.requiredInterfaces, `tools[${index}].requiredInterfaces`, diagnostics);
     validateInterfaces(tool.optionalInterfaces ?? [], `tools[${index}].optionalInterfaces`, diagnostics);
+    validateServiceDependencies(tool.serviceDependencies ?? [], `tools[${index}].serviceDependencies`, diagnostics);
     validateSettingsForm(tool.settings, `tools[${index}].settings`, diagnostics);
   });
 
@@ -92,6 +94,7 @@ export function validateToolManifestBundle(bundle: ToolManifestBundle): ToolMani
     if (surfaceIds.has(surface.id)) diagnostics.push({ path: `surfaces[${index}].id`, message: `중복 surface id입니다: ${surface.id}` });
     surfaceIds.add(surface.id);
     validateInterfaces(surface.providedInterfaces, `surfaces[${index}].providedInterfaces`, diagnostics);
+    validateServiceDependencies(surface.providedServices ?? [], `surfaces[${index}].providedServices`, diagnostics);
     validateSettingsForm(surface.settings, `surfaces[${index}].settings`, diagnostics);
   });
 
@@ -121,6 +124,8 @@ export function toolFromManifest(manifest: DesignToolManifest): ToolDescriptor {
     launchBaseUrlEnvKey: manifest.launchBaseUrlEnvKey,
     launchBaseUrlFallback: manifest.launchBaseUrlFallback,
     settings: manifest.settings,
+    dependencies: manifest.dependencies,
+    serviceDependencies: manifest.serviceDependencies,
     requiredInterfaces: manifest.requiredInterfaces.map(entry => requirementFromManifest(entry, true)),
     optionalInterfaces: manifest.optionalInterfaces?.map(entry => requirementFromManifest(entry, false)),
   };
@@ -136,6 +141,7 @@ export function surfaceFromManifest(manifest: DesignSurfaceManifest): ToolSurfac
     urlEnvKey: manifest.urlEnvKey,
     urlFallback: manifest.urlFallback,
     settings: manifest.settings,
+    providedServices: manifest.providedServices,
     providedInterfaces: manifest.providedInterfaces.map(providedFromManifest),
   };
 }
@@ -195,6 +201,31 @@ function validateRequiredString(
   if (!value || value.trim().length === 0) {
     diagnostics.push({ path, message: '필수 문자열 값이 필요합니다.' });
   }
+}
+
+function validateServiceDependencies(
+  dependencies: ToolServiceDependencyDescriptor[],
+  path: string,
+  diagnostics: ToolManifestValidationDiagnostic[],
+) {
+  dependencies.forEach((dependency, index) => {
+    const dependencyPath = `${path}[${index}]`;
+    validateRequiredString(dependency.id, `${dependencyPath}.id`, diagnostics);
+    validateRequiredString(dependency.label, `${dependencyPath}.label`, diagnostics);
+    validateRequiredString(dependency.service, `${dependencyPath}.service`, diagnostics);
+    if (!Array.isArray(dependency.capabilities) || dependency.capabilities.length === 0) {
+      diagnostics.push({ path: `${dependencyPath}.capabilities`, message: '서비스 capability 배열이 필요합니다.' });
+      return;
+    }
+    dependency.capabilities.forEach((capability, capabilityIndex) => {
+      if (!SERVICE_CAPABILITIES.has(capability)) {
+        diagnostics.push({
+          path: `${dependencyPath}.capabilities[${capabilityIndex}]`,
+          message: `지원하지 않는 서비스 capability입니다: ${capability}`,
+        });
+      }
+    });
+  });
 }
 
 function validateSettingsForm(

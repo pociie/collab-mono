@@ -29,6 +29,9 @@ const SOCKET_EVENTS = [
   'sub_agent_run_updated',
   'run_trace_event',
   'run_status_snapshot',
+  'chat_component_ready',
+  'chat_component_updated',
+  'chat_component_removed',
   'runtime_manifest_snapshot',
   'coordination_requested',
   'coordination_updated',
@@ -490,6 +493,9 @@ function summarizeHarnessSocketEvent(kind: string, payload: unknown) {
   if (kind === 'coordination_requested') return 'Coordination requested during prompt run.';
   if (kind === 'runtime_manifest_snapshot') return 'Runtime manifest snapshot received.';
   if (kind === 'run_status_snapshot') return 'Run status snapshot received.';
+  if (kind === 'chat_component_ready') return 'RSC component became available.';
+  if (kind === 'chat_component_updated') return 'RSC component updated.';
+  if (kind === 'chat_component_removed') return 'RSC component removed.';
   return kind.replace(/_/g, ' ');
 }
 

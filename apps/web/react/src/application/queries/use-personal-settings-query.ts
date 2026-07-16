@@ -9,13 +9,15 @@ import { useResourceQuery } from './use-resource-query.js';
 const TEAM_BASE = '/team' as const;
 
 async function patchPersonalSettings(dto: UpdatePersonalSettingsDto): Promise<PersonalSettingsDto> {
-  return parsePersonalSettings(await httpJson<unknown>(`${TEAM_BASE}/personal-settings`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(dto),
-    cache: 'no-store',
-    errorMessage: '개인 설정을 저장하지 못했습니다.',
-  }));
+  return parsePersonalSettings(
+    await httpJson<unknown>(`${TEAM_BASE}/personal-settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dto),
+      cache: 'no-store',
+      errorMessage: '개인 설정을 저장하지 못했습니다.',
+    }),
+  );
 }
 
 export function personalSettingsQueryKey(userId: string) {
@@ -23,22 +25,19 @@ export function personalSettingsQueryKey(userId: string) {
 }
 
 export function usePersonalSettingsQuery(userId: string | undefined) {
-  return useResourceQuery(
-    personalSettingsResource,
-    userId ? { userId } : undefined,
-    {
-      disabledKey: personalSettingsQueryKey(''),
-      enabled: Boolean(userId),
-      staleTime: 5 * 60 * 1000,
-    },
-  );
+  return useResourceQuery(personalSettingsResource, userId ? { userId } : undefined, {
+    disabledKey: personalSettingsQueryKey(''),
+    enabled: Boolean(userId),
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
 }
 
 export function useUpdatePersonalSettings(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: patchPersonalSettings,
-    onSuccess: (data) => {
+    onSuccess: data => {
       queryClient.setQueryData(personalSettingsQueryKey(userId), data);
     },
   });

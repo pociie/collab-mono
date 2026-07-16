@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { WorkAreaDto } from '@collab/app-team-api';
-import { useBootstrapQuery } from '@/application/queries/use-bootstrap-query';
 import { useNavigationQuery } from '@/application/queries/use-navigation-query';
 import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-catalog-query';
 import { useEnabledWorkAreas } from '@/application/queries/use-enabled-work-areas';
 import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
+import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { EngineeringEmpty, EngineeringListRow } from '../components/EngineeringList';
 import { SCOPE_META } from '../types';
 
@@ -13,11 +13,9 @@ interface WorkAreaListProps {
 }
 
 export function WorkAreaList({ localAreas = [] }: WorkAreaListProps) {
-  const { data: bootstrap } = useBootstrapQuery();
   const { data: navigation } = useNavigationQuery();
-  const teamId = bootstrap?.ok
-    ? bootstrap.context.activeTeamId
-    : (navigation?.activeTeamId || navigation?.teams?.[0]?.id);
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const teamId = activeTeamId || navigation?.activeTeamId || navigation?.teams?.[0]?.id;
   const { data: catalog, isLoading } = useWorkAreaCatalogQuery(teamId);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 

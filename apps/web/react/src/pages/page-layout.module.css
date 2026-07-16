@@ -76,6 +76,19 @@
   font-size: var(--text-overline);
 }
 
+.toolbarTitle {
+  font-size: var(--text-caption);
+}
+
+.toolbarMeta {
+  color: var(--fg-subtle);
+  font-size: var(--text-overline);
+}
+
+.toolbarEnd {
+  margin-left: auto;
+}
+
 .workflowStrip {
   justify-content: space-between;
 }

@@ -1,6 +1,5 @@
 import { useEffect, useCallback, useMemo } from 'react';
 import { Icon } from '@/features/display/ui/Icon';
-import { useBootstrapQuery } from '@/application/queries/use-bootstrap-query';
 import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-catalog-query';
 import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
@@ -20,15 +19,15 @@ import type {
 import type { StorageTestResultDto } from '@collab/app-team-api';
 import type { ObsidianCreds } from './ObsidianSetupForm';
 import type { NotionCredentials } from '@/pages/preset/panels/storage/NotionSetupForm';
-import { AdapterCard }       from './AdapterCard';
-import { NotionSetupForm }   from './NotionSetupForm';
+import { AdapterCard } from './AdapterCard';
+import { NotionSetupForm } from './NotionSetupForm';
 import { ObsidianSetupForm } from './ObsidianSetupForm';
 
 // ── 연결 상태 계산 ─────────────────────────────────────────────────────────────
 
 function connectionState(
   adapter: AdapterKind,
-  status:  MergedStorageStatus,
+  status: MergedStorageStatus,
 ): AdapterConnectionState {
   const teamReady = status.endpoints.team.configured[adapter];
   const workspaceReady = status.endpoints.workspace.configured[adapter];
@@ -46,9 +45,9 @@ function connectionState(
 
 async function postJson(url: string, body: object): Promise<Response> {
   return fetch(url, {
-    method:  'POST',
+    method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body:    JSON.stringify(body),
+    body: JSON.stringify(body),
   });
 }
 
@@ -63,12 +62,14 @@ function errorResult(
     endpoints: {},
     counts: {},
     discovered: {},
-    diagnostics: [{
-      code: service ? `${service}.storage_test_failed` : 'storage_test_failed',
-      severity: 'error',
-      message,
-      target: service,
-    }],
+    diagnostics: [
+      {
+        code: service ? `${service}.storage_test_failed` : 'storage_test_failed',
+        severity: 'error',
+        message,
+        target: service,
+      },
+    ],
     error: message,
   };
 }
@@ -96,10 +97,7 @@ function combineTestResult(
   };
 }
 
-function detailString(
-  status: MergedStorageStatus,
-  key: string,
-): string | undefined {
+function detailString(status: MergedStorageStatus, key: string): string | undefined {
   const value = status.endpoints.workspace.details?.[key] ?? status.endpoints.team.details?.[key];
   return typeof value === 'string' ? value : undefined;
 }
@@ -108,17 +106,14 @@ function latestSyncedAt(status: MergedStorageStatus): string | undefined {
   return status.endpoints.workspace.lastSyncedAt ?? status.endpoints.team.lastSyncedAt;
 }
 
-async function testNotion(
-  token: string,
-  areaIds: string[],
-): Promise<StorageCombinedTestResultDto> {
+async function testNotion(token: string, areaIds: string[]): Promise<StorageCombinedTestResultDto> {
   const [teamRes, wsRes] = await Promise.all([
     postJson(`${TEAM_API}/test`, {
-      adapter:     'notion',
+      adapter: 'notion',
       notionToken: token,
     }),
     postJson(`${WORKSPACE_API}/test`, {
-      adapter:     'notion',
+      adapter: 'notion',
       notionToken: token,
       areaIds,
     }),
@@ -135,18 +130,27 @@ async function testNotion(
 
   const [team, ws] = await Promise.all([
     teamRes.json() as Promise<StorageTestResultDto>,
-    wsRes.json()   as Promise<StorageTestResultDto>,
+    wsRes.json() as Promise<StorageTestResultDto>,
   ]);
   return combineTestResult('notion', team, ws);
 }
 
 async function testObsidian(
-  creds:   ObsidianCreds,
+  creds: ObsidianCreds,
   areaIds: string[],
 ): Promise<StorageCombinedTestResultDto> {
   const [teamRes, wsRes] = await Promise.all([
-    postJson(`${TEAM_API}/test`,      { adapter: 'obsidian', obsidianApiUrl: creds.apiUrl, obsidianApiKey: creds.apiKey }),
-    postJson(`${WORKSPACE_API}/test`, { adapter: 'obsidian', obsidianApiUrl: creds.apiUrl, obsidianApiKey: creds.apiKey, areaIds }),
+    postJson(`${TEAM_API}/test`, {
+      adapter: 'obsidian',
+      obsidianApiUrl: creds.apiUrl,
+      obsidianApiKey: creds.apiKey,
+    }),
+    postJson(`${WORKSPACE_API}/test`, {
+      adapter: 'obsidian',
+      obsidianApiUrl: creds.apiUrl,
+      obsidianApiKey: creds.apiKey,
+      areaIds,
+    }),
   ]);
 
   if (!teamRes.ok) {
@@ -160,7 +164,7 @@ async function testObsidian(
 
   const [team, ws] = await Promise.all([
     teamRes.json() as Promise<StorageTestResultDto>,
-    wsRes.json()   as Promise<StorageTestResultDto>,
+    wsRes.json() as Promise<StorageTestResultDto>,
   ]);
   return combineTestResult('obsidian', team, ws);
 }
@@ -178,14 +182,11 @@ export function StoragePanel() {
   } = useStorageStore();
   const { data: status, error: fetchError, isLoading } = useStorageStatusQuery();
 
-  const { data: bootstrap } = useBootstrapQuery();
-  const teamId = bootstrap?.ok ? bootstrap.context.activeTeamId : undefined;
-  const { data: catalog } = useWorkAreaCatalogQuery(teamId);
-  const enabledAreaIds = catalog?.workAreas.map(a => a.workAreaId) ?? [];
-
-  const activeTeamId    = useProjectWorkspaceStore(s => s.activeTeamId);
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
-  const currentUserId   = useProjectWorkspaceStore(s => s.currentUserId);
+  const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
+  const { data: catalog } = useWorkAreaCatalogQuery(activeTeamId || undefined);
+  const enabledAreaIds = catalog?.workAreas.map(a => a.workAreaId) ?? [];
   const scope = useMemo(
     () => ({ teamId: activeTeamId, projectId: activeProjectId, userId: currentUserId ?? '' }),
     [activeTeamId, activeProjectId, currentUserId],
@@ -197,28 +198,34 @@ export function StoragePanel() {
     setExpandedFor(null);
   }, [setExpandedFor]);
 
-  const handleObsidianSave = useCallback(async (creds: ObsidianCreds, activate: boolean) => {
-    await executor.run(saveObsidianSettingsWorkflow, {
-      kind: 'obsidian',
-      apiUrl: creds.apiUrl,
-      apiKey: creds.apiKey,
-      activate,
-      scope,
-    });
-    setExpandedFor(null);
-  }, [executor, scope, setExpandedFor]);
+  const handleObsidianSave = useCallback(
+    async (creds: ObsidianCreds, activate: boolean) => {
+      await executor.run(saveObsidianSettingsWorkflow, {
+        kind: 'obsidian',
+        apiUrl: creds.apiUrl,
+        apiKey: creds.apiKey,
+        activate,
+        scope,
+      });
+      setExpandedFor(null);
+    },
+    [executor, scope, setExpandedFor],
+  );
 
-  const handleNotionSave = useCallback(async (creds: NotionCredentials, activate: boolean) => {
-    await executor.run(saveNotionSettingsWorkflow, {
-      kind: 'notion',
-      notionToken:         creds.notionToken,
-      notionTeamsDbId:     creds.notionTeamsDbId,
-      notionDocumentsDbId: creds.notionDocumentsDbId,
-      activate,
-      scope,
-    });
-    setExpandedFor(null);
-  }, [executor, scope, setExpandedFor]);
+  const handleNotionSave = useCallback(
+    async (creds: NotionCredentials, activate: boolean) => {
+      await executor.run(saveNotionSettingsWorkflow, {
+        kind: 'notion',
+        notionToken: creds.notionToken,
+        notionTeamsDbId: creds.notionTeamsDbId,
+        notionDocumentsDbId: creds.notionDocumentsDbId,
+        activate,
+        scope,
+      });
+      setExpandedFor(null);
+    },
+    [executor, scope, setExpandedFor],
+  );
 
   function onSelect(adapter: AdapterKind) {
     setExpandedFor(expandedFor === adapter ? null : adapter);
@@ -250,10 +257,13 @@ export function StoragePanel() {
 
       <div className="stm-adapter-grid">
         {status.available.map(adapter => {
-          const state  = connectionState(adapter, status);
+          const state = connectionState(adapter, status);
           const isOpen = expandedFor === adapter;
           return (
-            <div key={adapter} className={`stm-adapter-item${isOpen ? ' stm-adapter-item--open' : ''}`}>
+            <div
+              key={adapter}
+              className={`stm-adapter-item${isOpen ? ' stm-adapter-item--open' : ''}`}
+            >
               <AdapterCard
                 adapter={adapter}
                 state={state}
@@ -296,7 +306,9 @@ export function StoragePanel() {
         })}
       </div>
 
-      <div className="stm-section" style={{ marginTop: 16 }}>현재 상태</div>
+      <div className="stm-section" style={{ marginTop: 16 }}>
+        현재 상태
+      </div>
 
       {obsidianApiUrl && (
         <div className="stm-row">
@@ -310,22 +322,32 @@ export function StoragePanel() {
       )}
 
       <div className="stm-row">
-        <div className="stm-row-meta"><div className="stm-row-label">로드된 프로젝트</div></div>
+        <div className="stm-row-meta">
+          <div className="stm-row-label">로드된 프로젝트</div>
+        </div>
         <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>{status.counts.teams ?? 0}개</span>
       </div>
 
       <div className="stm-row">
-        <div className="stm-row-meta"><div className="stm-row-label">로드된 문서</div></div>
-        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>{status.counts.documents ?? 0}개</span>
+        <div className="stm-row-meta">
+          <div className="stm-row-label">로드된 문서</div>
+        </div>
+        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>
+          {status.counts.documents ?? 0}개
+        </span>
       </div>
 
       {syncedAt && (
         <div className="stm-row">
-          <div className="stm-row-meta"><div className="stm-row-label">최근 동기화</div></div>
+          <div className="stm-row-meta">
+            <div className="stm-row-label">최근 동기화</div>
+          </div>
           <span style={{ fontSize: 12, color: 'var(--fg-subtle)' }}>
             {new Date(syncedAt).toLocaleString('ko-KR', {
-              month: 'short', day: 'numeric',
-              hour: '2-digit', minute: '2-digit',
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
             })}
           </span>
         </div>

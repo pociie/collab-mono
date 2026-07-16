@@ -7,6 +7,7 @@ import {
   RouteContextPlan,
   RouteContractCompiler,
   RouteExecutionPolicy,
+  RouteGovernanceOutcomeProjection,
 } from '../domain/execution/agent-workflow-route-contract.js';
 import { RouteGovernance } from '../domain/execution/agent-workflow-route-governance.domain-policy.js';
 import type {
@@ -149,6 +150,81 @@ describe('Agent workflow route contract objects', () => {
     }));
   });
 
+  it('preserves blocked route governance outcome in the compiled contract', () => {
+    const contract = compileAgentWorkflowRouteContract({
+      intent: intent(),
+      route: 'workspace_edit_plan',
+      requestRef: { id: 'req-blocked', label: '요청', excerpt: 'README 수정' },
+      workspacePath: '/workspace',
+      hasWriteAccess: false,
+      judgement: judgement({
+        actionAuthority: 'write_granted',
+        needsHumanDecision: false,
+        selectedAgentIds: [],
+      }),
+    });
+
+    expect(contract.governanceOutcome).toEqual({
+      allowed: false,
+      status: 'blocked',
+      blockedReason: '워크스페이스 쓰기 권한이 없습니다.',
+      stopCondition: '워크스페이스 쓰기 권한이 없습니다.',
+      requiredActions: ['resolve_policy:workspace-write-requires-access'],
+      policyRuleIds: ['workspace-write-requires-access'],
+    });
+    expect(AgentWorkflowRoute.fromContract(contract)
+      .executionExpectation()
+      .canExecuteWithoutHumanDecision()).toBe(false);
+  });
+
+  it('projects governance outcome statuses for context, approval, review, and ready routes', () => {
+    expect(RouteGovernanceOutcomeProjection.from({
+      governed: governed({ judgement: judgement({ needsMoreContext: true }) }),
+      routeKind: 'context_request',
+      topology: 'direct',
+      missingKinds: ['workspace_path'],
+      approvalRequired: false,
+    })).toMatchObject({
+      status: 'needs_context',
+      requiredActions: ['provide_context:workspace_path'],
+      stopCondition: 'route_governance_needs_context',
+    });
+
+    expect(RouteGovernanceOutcomeProjection.from({
+      governed: governed(),
+      routeKind: 'workspace_edit_plan',
+      topology: 'orchestrator_worker',
+      missingKinds: [],
+      approvalRequired: true,
+    })).toMatchObject({
+      status: 'needs_approval',
+      requiredActions: ['settle_approval'],
+    });
+
+    expect(RouteGovernanceOutcomeProjection.from({
+      governed: governed({ judgement: judgement({ needsHumanDecision: true }) }),
+      routeKind: 'failure_recovery',
+      topology: 'direct',
+      missingKinds: [],
+      approvalRequired: false,
+    })).toMatchObject({
+      status: 'review_required',
+      requiredActions: ['record_human_or_reviewer_decision'],
+    });
+
+    expect(RouteGovernanceOutcomeProjection.from({
+      governed: governed({ judgement: judgement({ needsHumanDecision: false }) }),
+      routeKind: 'model_response',
+      topology: 'direct',
+      missingKinds: [],
+      approvalRequired: false,
+    })).toMatchObject({
+      status: 'ready',
+      requiredActions: [],
+      stopCondition: undefined,
+    });
+  });
+
   it('adds continuation context to route context plans', () => {
     const plan = RouteContextPlan.from({
       intent: intent(),
@@ -191,6 +267,7 @@ describe('Agent workflow route contract objects', () => {
       contextRefKinds: ['workspace_path'],
       judgement: judgement({
         actionAuthority: 'write_granted',
+        needsHumanDecision: false,
         selectedAgentIds: [],
       }),
     };
@@ -208,6 +285,7 @@ describe('Agent workflow route contract objects', () => {
       contextRefKinds: ['workspace_path'],
       judgement: judgement({
         actionAuthority: 'write_granted',
+        needsHumanDecision: false,
         selectedAgentIds: [],
       }),
     });
@@ -222,6 +300,11 @@ describe('Agent workflow route contract objects', () => {
       modelTier: 'default',
       missingContextKinds: [],
       approvalRequired: false,
+      governanceAllowed: true,
+      governanceStatus: 'ready',
+      blockedReason: undefined,
+      stopCondition: undefined,
+      requiredActions: [],
       workspaceEdit: 'enabled',
       webSearch: 'disabled',
       localTools: 'allowed',
