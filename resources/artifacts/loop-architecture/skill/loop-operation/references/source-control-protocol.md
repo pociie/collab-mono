@@ -17,6 +17,11 @@ Choose one mode before editing:
 Default to `new_worktree_from_remote_base` for parallel or long-running loop
 work.
 
+Use
+[Branch Operation Governance](../../../core/branch-operation-governance.md) to
+choose branch names, pull request target, published-branch update policy, and
+post-merge evidence.
+
 ## 2. Preflight
 
 Run report-only inspection:
@@ -47,6 +52,15 @@ Branch names should describe the slice, not the entire roadmap. Prefer short
 slugs such as `agent/source-control-governance` or
 `agent/chat-gateway-route-trace-boundary`.
 
+Use these branch prefixes unless a repository-specific plan states otherwise:
+
+- `agent/<task-slug>` for implementation, planning, refactor, or agent-assisted
+  work;
+- `docs/<task-slug>` for documentation-only changes;
+- `infra/<task-slug>` for CI, deployment, and configuration changes;
+- `fix/<task-slug>` for ordinary bug fixes;
+- `hotfix/<task-slug>` for urgent mainline or deployment repair.
+
 ## 4. Execute One Slice
 
 Follow the loop operation protocol in this order:
@@ -59,6 +73,10 @@ Follow the loop operation protocol in this order:
 
 Do not broaden the branch with unrelated cleanup merely because the worktree is
 available.
+
+If the branch has already been pushed or has an open pull request, merge
+`origin/main` into the branch when it needs an update. Do not rebase a
+published branch or force push without explicit operator approval.
 
 ## 5. Commit
 
@@ -82,6 +100,17 @@ Create commits by reviewable meaning. Good boundaries include:
 Do not include unrelated local files, generated caches, temporary evidence, or
 operator-specific state unless the active plan explicitly owns them.
 
+The following operations require explicit operator approval:
+
+```sh
+git reset --hard
+git clean -fd
+git rebase
+git push --force
+git checkout -- <path>
+git restore <path>
+```
+
 ## 6. Push And Pull Request
 
 After validation:
@@ -93,10 +122,13 @@ git push -u origin <branch>
 Open a pull request with the repository's preferred tool. The body should name:
 
 - selected loop package or plan;
+- branch operation contract or summary;
 - selected slice and changed artifacts;
 - validation commands and results;
+- Woodpecker status and fitness status when CI applies;
 - compatibility/public contract status;
-- skipped checks or residual risk.
+- skipped checks or residual risk;
+- post-merge smoke or deployment expectation.
 
 If push or pull request creation is unavailable, record the blocker in the loop
 report and leave the branch ready for handoff.
@@ -111,4 +143,5 @@ The final loop report should include:
 - commits created;
 - validation result;
 - push and pull request status;
+- Woodpecker status and post-merge smoke/deploy expectation when applicable;
 - any source-control blocker or handoff note.

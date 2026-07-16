@@ -38,6 +38,9 @@ class GitOperationReport:
     base_ref: str
     base_exists: bool
     base_is_ancestor: bool | None
+    allowed_branch_prefixes: list[str]
+    current_branch_policy_ok: bool | None
+    target_branch_policy_ok: bool | None
     status_entries: list[str]
     worktrees: list[WorktreeEntry]
     target_branch: str | None
@@ -91,7 +94,20 @@ def branch_ref(branch: str | None) -> str | None:
     return f"refs/heads/{branch}"
 
 
-def build_report(cwd: Path, base_ref: str, target_branch: str | None) -> GitOperationReport:
+def is_allowed_work_branch(branch: str | None, allowed_prefixes: list[str]) -> bool | None:
+    if not branch:
+        return None
+    if branch == "main":
+        return False
+    return any(branch.startswith(prefix) for prefix in allowed_prefixes)
+
+
+def build_report(
+    cwd: Path,
+    base_ref: str,
+    target_branch: str | None,
+    allowed_branch_prefixes: list[str],
+) -> GitOperationReport:
     findings: list[Finding] = []
     worktree_path = str(cwd.resolve())
 
@@ -109,6 +125,9 @@ def build_report(cwd: Path, base_ref: str, target_branch: str | None) -> GitOper
             base_ref=base_ref,
             base_exists=False,
             base_is_ancestor=None,
+            allowed_branch_prefixes=allowed_branch_prefixes,
+            current_branch_policy_ok=None,
+            target_branch_policy_ok=None,
             status_entries=[],
             worktrees=[],
             target_branch=target_branch,
@@ -121,6 +140,25 @@ def build_report(cwd: Path, base_ref: str, target_branch: str | None) -> GitOper
 
     current_branch_result = run_git(["branch", "--show-current"], repo)
     current_branch = current_branch_result.stdout or None
+
+    current_branch_policy_ok = is_allowed_work_branch(current_branch, allowed_branch_prefixes)
+    if current_branch == "main":
+        findings.append(
+            Finding(
+                "warning",
+                repository_root,
+                "current branch is `main`; loop implementation work should use a pull-request branch",
+            )
+        )
+    elif current_branch_policy_ok is False:
+        findings.append(
+            Finding(
+                "warning",
+                repository_root,
+                f"current branch `{current_branch}` does not match allowed work branch prefixes: "
+                + ", ".join(f"`{item}`" for item in allowed_branch_prefixes),
+            )
+        )
 
     head_result = run_git(["rev-parse", "--short", "HEAD"], repo)
     current_head = head_result.stdout if head_result.ok else None
@@ -168,6 +206,16 @@ def build_report(cwd: Path, base_ref: str, target_branch: str | None) -> GitOper
     worktrees_result = run_git(["worktree", "list", "--porcelain"], repo)
     worktrees = parse_worktrees(worktrees_result.stdout) if worktrees_result.ok else []
     target_ref = branch_ref(target_branch)
+    target_branch_policy_ok = is_allowed_work_branch(target_branch, allowed_branch_prefixes)
+    if target_branch and target_branch_policy_ok is False:
+        findings.append(
+            Finding(
+                "warning",
+                repository_root,
+                f"target branch `{target_branch}` does not match allowed work branch prefixes: "
+                + ", ".join(f"`{item}`" for item in allowed_branch_prefixes),
+            )
+        )
     target_branch_checked_out_at = [
         item.path for item in worktrees if target_ref and item.branch == target_ref
     ]
@@ -191,6 +239,9 @@ def build_report(cwd: Path, base_ref: str, target_branch: str | None) -> GitOper
         base_ref=base_ref,
         base_exists=base_exists,
         base_is_ancestor=base_is_ancestor,
+        allowed_branch_prefixes=allowed_branch_prefixes,
+        current_branch_policy_ok=current_branch_policy_ok,
+        target_branch_policy_ok=target_branch_policy_ok,
         status_entries=status_entries,
         worktrees=worktrees,
         target_branch=target_branch,
@@ -214,6 +265,14 @@ def print_markdown(report: GitOperationReport) -> None:
     print(
         f"- base_is_ancestor: `{str(report.base_is_ancestor).lower() if report.base_is_ancestor is not None else 'unknown'}`"
     )
+    print(f"- allowed_branch_prefixes: `{', '.join(report.allowed_branch_prefixes)}`")
+    print(
+        f"- current_branch_policy_ok: `{str(report.current_branch_policy_ok).lower() if report.current_branch_policy_ok is not None else 'unknown'}`"
+    )
+    if report.target_branch:
+        print(
+            f"- target_branch_policy_ok: `{str(report.target_branch_policy_ok).lower() if report.target_branch_policy_ok is not None else 'unknown'}`"
+        )
     print(f"- dirty_status_entries: `{len(report.status_entries)}`")
     print(f"- worktree_count: `{len(report.worktrees)}`")
     if report.target_branch:
@@ -227,11 +286,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main", help="Remote base ref used for loop work.")
     parser.add_argument("--target-branch", help="Optional branch name intended for the next worktree.")
+    parser.add_argument(
+        "--allowed-branch-prefix",
+        action="append",
+        dest="allowed_branch_prefixes",
+        default=None,
+        help="Allowed work branch prefix. May be passed multiple times.",
+    )
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on warnings as well as issues.")
     args = parser.parse_args()
 
-    report = build_report(Path.cwd(), args.base, args.target_branch)
+    allowed_branch_prefixes = args.allowed_branch_prefixes or [
+        "agent/",
+        "docs/",
+        "infra/",
+        "fix/",
+        "hotfix/",
+    ]
+    report = build_report(Path.cwd(), args.base, args.target_branch, allowed_branch_prefixes)
     if args.format == "json":
         print(json.dumps(asdict(report), indent=2, sort_keys=True))
     else:

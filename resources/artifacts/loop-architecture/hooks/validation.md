@@ -10,8 +10,12 @@ Use this hook after a loop change and before reporting completion.
 2. Run package checks when a context package changed.
 3. Run skill checks when a skill changed.
 4. Run script smoke tests when scripts changed.
-5. Record validation evidence.
-6. Record validation limitations when a check cannot run.
+5. For delivery work, record pull request readiness, Woodpecker status
+   expectations, branch operation evidence, and post-merge smoke or deployment
+   expectations from
+   [Branch Operation Governance](../core/branch-operation-governance.md).
+6. Record validation evidence.
+7. Record validation limitations when a check cannot run.
 
 ## Script Support
 
@@ -35,4 +39,6 @@ A useful validation report includes:
 - issue count;
 - warning count;
 - residual risk;
+- branch, pull request, Woodpecker status, and post-merge evidence when the
+  slice is delivered through Git;
 - next cleanup slice when warnings remain.

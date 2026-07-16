@@ -17,7 +17,10 @@ It keeps execution scoped and prevents broad redesign from being mixed with vali
    - one skill improvement;
    - one script or hook behavior.
 4. Identify the validation command or report limitation.
-5. Stop if the slice requires a model or boundary change not covered by current documents.
+5. When the slice will be delivered through Git, confirm the current branch
+   still owns one bounded slice from
+   [Branch Operation Governance](../core/branch-operation-governance.md).
+6. Stop if the slice requires a model or boundary change not covered by current documents.
 
 ## Guardrails
 
@@ -25,3 +28,5 @@ It keeps execution scoped and prevents broad redesign from being mixed with vali
 - Do not add current task status to a loop package.
 - Do not make scripts decide architecture direction.
 - Do not promote report-only checks to hard gates during ordinary execution.
+- Do not broaden a branch with unrelated cleanup just because the worktree is
+  already available.

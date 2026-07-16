@@ -22,7 +22,10 @@ It prevents workers from relying on stale conversation memory or loading every a
 5. Select the minimal skill set.
 6. When the request may edit files, classify the source-control mode from
    [Source Control Governance](../core/source-control-governance.md).
-7. Identify validation before editing.
+7. When the request may create commits, push, or open a pull request, identify
+   the branch operation contract from
+   [Branch Operation Governance](../core/branch-operation-governance.md).
+8. Identify validation before editing.
 
 ## Script Support
 
@@ -42,4 +45,6 @@ Stop and audit before editing when:
 - the current request conflicts with package guardrails;
 - the package depends on missing guaranteed references;
 - unrelated dirty checkout changes would be mixed into the slice;
+- branch scope, base branch, PR target, or published-branch update policy cannot
+  be stated for delivery work;
 - the change would alter public expectations without a model-change proposal.

@@ -18,6 +18,7 @@ resources/artifacts/loop-architecture/
     loop-composition-guide.md
     pre-route-workflow-resolution.md
     source-control-governance.md
+    branch-operation-governance.md
   package/
     loop-package-standard.md
     loop-context-contract.md
@@ -65,6 +66,9 @@ For ordinary loop operation:
    discovery, or improvement metrics before execution.
 5. [Source Control Governance](./core/source-control-governance.md) when the
    loop will edit files, create commits, push a branch, or open a pull request.
+6. [Branch Operation Governance](./core/branch-operation-governance.md) when
+   the loop needs a branch naming strategy, pull request readiness rules,
+   published-branch update policy, or post-merge delivery evidence.
 
 For creating or reviewing a context-specific loop package:
 
@@ -134,3 +138,7 @@ editing and during delivery. Start from the latest remote base when possible,
 prefer a dedicated worktree for parallel branches, keep unrelated dirty changes
 out of the slice, validate before delivery, and finish reviewable work with
 meaningful commits, a push, and a pull request.
+
+Use [Branch Operation Governance](./core/branch-operation-governance.md) to bind
+that source-control safety to repository branch names, pull request rules,
+Woodpecker status expectations, and post-merge smoke or deployment evidence.
