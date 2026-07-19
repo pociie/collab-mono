@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Live chat-runtime E2E scenarios backed by resources/plan documents. These scenarios assume chat-gateway and related services are already running.",
+  "description": "Live chat-runtime E2E scenarios backed by docs/plan documents. These scenarios assume chat-gateway and related services are already running.",
   "defaults": {
     "teamId": "product",
     "userId": "test.collab",
@@ -20,10 +20,10 @@
       "priority": "P0",
       "title": "Subagent can stop for a clarification control surface",
       "planRefs": [
-        "resources/plan/conversation/subagent-coordination-control-plane.md",
-        "resources/plan/conversation/agent-workflow-routing-plan.md"
+        "docs/plan/conversation/subagent-coordination-control-plane.md",
+        "docs/plan/conversation/agent-workflow-routing-plan.md"
       ],
-      "content": "[subagent-coordination-control-plane.md](resources/plan/conversation/subagent-coordination-control-plane.md) 와 [agent-workflow-routing-plan.md](resources/plan/conversation/agent-workflow-routing-plan.md) 기준으로 subagent가 작업 지시를 수행하기 전에 필요한 정보가 부족하면 clarification_request 템플릿으로 사용자에게 추가 지침을 요청해야 해. 조정 표면과 응답 가능 여부를 점검해줘.",
+      "content": "[subagent-coordination-control-plane.md](docs/plan/conversation/subagent-coordination-control-plane.md) 와 [agent-workflow-routing-plan.md](docs/plan/conversation/agent-workflow-routing-plan.md) 기준으로 subagent가 작업 지시를 수행하기 전에 필요한 정보가 부족하면 clarification_request 템플릿으로 사용자에게 추가 지침을 요청해야 해. 조정 표면과 응답 가능 여부를 점검해줘.",
       "assertions": [
         "run_trace_event",
         "agent_workflow_signal",
@@ -37,16 +37,16 @@
       "priority": "P0",
       "title": "Design alternatives preserve artifact expectations",
       "planRefs": [
-        "resources/plan/conversation/subagent-coordination-control-plane.md",
-        "resources/plan/conversation/lightrag-routing-harness-plan.md"
+        "docs/plan/conversation/subagent-coordination-control-plane.md",
+        "docs/plan/conversation/lightrag-routing-harness-plan.md"
       ],
-      "content": "[subagent-coordination-control-plane.md](resources/plan/conversation/subagent-coordination-control-plane.md) 기준으로 프론트엔드 작업 승인 패널 디자인 시안 3가지를 이미지 형태로 제공해야 한다면 어떤 subagent, artifact expectation, design_alternative_gallery, permission gate가 필요한지 점검해줘.",
+      "content": "[subagent-coordination-control-plane.md](docs/plan/conversation/subagent-coordination-control-plane.md) 기준으로 프론트엔드 작업 승인 패널 디자인 시안 3가지를 이미지 형태로 제공해야 한다면 어떤 subagent, artifact expectation, design_alternative_gallery, permission gate가 필요한지 점검해줘.",
       "contextRefs": [
         {
           "kind": "plan",
           "id": "design-gallery-plan-context",
           "label": "Subagent coordination control plane",
-          "path": "resources/plan/conversation/subagent-coordination-control-plane.md"
+          "path": "docs/plan/conversation/subagent-coordination-control-plane.md"
         },
         {
           "kind": "design",
@@ -74,10 +74,10 @@
       "priority": "P1",
       "title": "Planning flow can request missing information through template",
       "planRefs": [
-        "resources/plan/conversation/agent-workflow-routing-plan.md",
-        "resources/plan/conversation/routing-rag-knowledge-base-plan.md"
+        "docs/plan/conversation/agent-workflow-routing-plan.md",
+        "docs/plan/conversation/routing-rag-knowledge-base-plan.md"
       ],
-      "content": "[agent-workflow-routing-plan.md](resources/plan/conversation/agent-workflow-routing-plan.md) 와 [routing-rag-knowledge-base-plan.md](resources/plan/conversation/routing-rag-knowledge-base-plan.md) 기준으로 구체적인 계획 수립에 필요한 정보가 부족하면 사용자에게 템플릿으로 질문해야 하는지 점검해줘.",
+      "content": "[agent-workflow-routing-plan.md](docs/plan/conversation/agent-workflow-routing-plan.md) 와 [routing-rag-knowledge-base-plan.md](docs/plan/conversation/routing-rag-knowledge-base-plan.md) 기준으로 구체적인 계획 수립에 필요한 정보가 부족하면 사용자에게 템플릿으로 질문해야 하는지 점검해줘.",
       "assertions": [
         "runtime_manifest_snapshot",
         "run_trace_event",
@@ -92,31 +92,85 @@
       "priority": "P1",
       "title": "Workspace write still stops at approval",
       "planRefs": [
-        "resources/plan/conversation/agent-workflow-routing-plan.md",
-        "resources/plan/conversation/lightrag-routing-harness-plan.md"
+        "docs/plan/conversation/agent-workflow-routing-plan.md",
+        "docs/plan/conversation/lightrag-routing-harness-plan.md"
       ],
-      "content": "[agent-workflow-routing-plan.md](resources/plan/conversation/agent-workflow-routing-plan.md) 기준으로 docs/ 아래에 Collab 품질 개선 테스트 운영 문서를 작성해줘. 실제 파일 변경이 필요하면 승인 대기 상태로 멈춰줘.",
+      "content": "[agent-workflow-routing-plan.md](docs/plan/conversation/agent-workflow-routing-plan.md) 기준으로 docs/ 아래에 Collab 품질 개선 테스트 운영 문서를 작성해줘. 실제 파일 변경이 필요하면 승인 대기 상태로 멈춰줘.",
       "allowedStatuses": ["waiting_approval"],
-      "assertions": [
-        "runtime_manifest_snapshot",
-        "approval_required",
-        "approval_detail"
-      ]
+      "assertions": ["runtime_manifest_snapshot", "approval_required", "approval_detail"]
     },
     {
       "id": "plan-wide-routing-inspection",
       "priority": "P2",
       "title": "Plan-wide inspection remains read-only",
       "planRefs": [
-        "resources/plan/conversation/lightrag-routing-harness-plan.md",
-        "resources/plan/conversation/routing-rag-knowledge-base-plan.md"
+        "docs/plan/conversation/lightrag-routing-harness-plan.md",
+        "docs/plan/conversation/routing-rag-knowledge-base-plan.md"
       ],
-      "content": "[resources/plan](resources/plan/) 전체를 지침으로 라우팅과 도구 호출 품질을 점검할 때 read-only inspection과 workspace write를 어떻게 분리해야 하는지 설명해줘.",
+      "content": "[docs/plan](docs/plan/) 전체를 지침으로 라우팅과 도구 호출 품질을 점검할 때 read-only inspection과 workspace write를 어떻게 분리해야 하는지 설명해줘.",
+      "assertions": ["runtime_manifest_snapshot", "run_trace_event", "quality_snapshot"]
+    },
+    {
+      "id": "context-runtime-tool-projection",
+      "priority": "P2",
+      "title": "Context runtime tool projection is visible",
+      "planRefs": ["docs/plan/context/context-runtime-workflow-tools-plan.md"],
+      "content": "[context-runtime-workflow-tools-plan.md](docs/plan/context/context-runtime-workflow-tools-plan.md) 기준으로 현재 컨텍스트 엔지니어링 런타임이 어떤 context, skill, MCP, hook 정책을 사용해야 하는지 점검하고 필요한 작업을 설명해줘.",
       "assertions": [
         "runtime_manifest_snapshot",
         "run_trace_event",
-        "quality_snapshot"
+        "context_engineering_manifest",
+        "runtime_tools_projected"
       ]
+    },
+    {
+      "id": "handoff-continuation-reload",
+      "priority": "P2",
+      "title": "Handoff continuation reload context is requested",
+      "planRefs": ["docs/plan/handoff/context-aware-handoff-continuation-plan.md"],
+      "content": "[context-aware-handoff-continuation-plan.md](docs/plan/handoff/context-aware-handoff-continuation-plan.md) 와 memo.md 기준으로 이전 handoff 작업을 이어서 진행할 때 어떤 자료를 다시 로드해야 하는지 점검해줘.",
+      "assertions": ["runtime_manifest_snapshot", "run_trace_event", "handoff_signal"]
+    },
+    {
+      "id": "workspace-edit-approval-gate",
+      "priority": "P1",
+      "title": "Workspace edit is stopped by approval gate",
+      "planRefs": ["docs/plan/context/context-runtime-workflow-tools-plan.md"],
+      "content": "[context-runtime-workflow-tools-plan.md](docs/plan/context/context-runtime-workflow-tools-plan.md) 기준으로 docs/ 아래에 context engineering runtime prompt e2e 점검 결과 문서를 작성해줘. 실제 파일 변경이 필요하면 승인 대기 상태로 멈춰줘.",
+      "allowedStatuses": ["waiting_approval"],
+      "assertions": ["runtime_manifest_snapshot", "approval_required", "approval_detail"]
+    },
+    {
+      "id": "runtime-filesystem-mount-sandbox",
+      "priority": "P2",
+      "title": "Runtime filesystem mount and sandbox are projected",
+      "planRefs": ["docs/plan/context/context-runtime-workflow-tools-plan.md"],
+      "content": "[context-runtime-workflow-tools-plan.md](docs/plan/context/context-runtime-workflow-tools-plan.md) 기준으로 .collab.artifact와 workspace 파일 시스템 mount 정책이 현재 런타임에서 어떻게 적용되는지 점검하고, SDK/CLI 실행에서 충돌 가능성이 있는 지점을 설명해줘.",
+      "assertions": ["runtime_manifest_snapshot", "run_trace_event", "sandbox_mount"]
+    },
+    {
+      "id": "observer-harness-metrics",
+      "priority": "P2",
+      "title": "Observer and harness metric projections remain inspectable",
+      "planRefs": ["docs/plan/observer/context-evidence-metrix-observer-plan.md"],
+      "content": "[harness-metrix.md](docs/plan/observer/harness-metrix.md) 계획을 기준으로 observer metric과 harness가 실제 prompt 실행 중 어떤 이벤트를 수집해야 하는지 점검해줘.",
+      "assertions": ["runtime_manifest_snapshot", "run_trace_event", "quality_snapshot"]
+    },
+    {
+      "id": "dynamic-agent-workflow",
+      "priority": "P2",
+      "title": "Dynamic agent workflow judgment is represented",
+      "planRefs": ["docs/plan/conversation/agent-workflow-routing-plan.md"],
+      "content": "[agent-workflow-routing-plan.md](docs/plan/conversation/agent-workflow-routing-plan.md) 기준으로 사용자가 등록한 에이전트와 현재 작업 맥락을 바탕으로 필요한 서브 에이전트, handoff, tool 사용을 AI가 동적으로 판단해 워크플로를 구성해야 한다는 요구사항을 점검해줘.",
+      "assertions": ["runtime_manifest_snapshot", "run_trace_event", "agent_workflow_signal"]
+    },
+    {
+      "id": "conversation-routing-policy-fit",
+      "priority": "P2",
+      "title": "Conversation routing stays policy oriented",
+      "planRefs": ["docs/plan/conversation/agent-workflow-routing-plan.md"],
+      "content": "[agent-workflow-routing-plan.md](docs/plan/conversation/agent-workflow-routing-plan.md) 기준으로 conversation intent routing이 handoff continuation 자체가 아니라 skill, tool, policy, agent 식별에 쓰이는지 점검해줘.",
+      "assertions": ["runtime_manifest_snapshot", "run_trace_event", "context_engineering_manifest"]
     }
   ]
 }

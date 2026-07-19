@@ -1,0 +1,15 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "paths": {
+      "@collab/engine": ["../../../../shared/index.ts"],
+      "@collab/service-reporting": ["../reporting/index.ts"]
+    }
+  },
+  "references": [{ "path": "../../../../shared" }, { "path": "../reporting" }],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

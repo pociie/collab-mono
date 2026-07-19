@@ -1,0 +1,38 @@
+{
+  "name": "@collab/app-design-tooling",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./inbound": {
+      "import": "./dist/inbound.js",
+      "types": "./dist/inbound.d.ts"
+    },
+    "./read-model": {
+      "import": "./dist/read-model.js",
+      "types": "./dist/read-model.d.ts"
+    },
+    "./composition": {
+      "import": "./dist/composition/index.js",
+      "types": "./dist/composition/index.d.ts"
+    },
+    "./generated": {
+      "import": "./dist/generated/index.js",
+      "types": "./dist/generated/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "npm --prefix ../tool-runtime run build && tsc -p tsconfig.json",
+    "generate:registry": "npm --prefix ../tool-runtime run generate:registry",
+    "typecheck": "npm --prefix ../tool-runtime run build && tsc -p tsconfig.json --noEmit",
+    "test": "npm --prefix ../tool-runtime test"
+  },
+  "dependencies": {
+    "@collab/app-tool-runtime": "*"
+  }
+}

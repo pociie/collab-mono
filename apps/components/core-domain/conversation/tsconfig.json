@@ -1,0 +1,18 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "paths": {
+      "@collab/engine": ["../../../../shared/index.ts"],
+      "@collab/feature-workspace-model": ["../workspace/index.ts"],
+      "@collab/feature-workspace-model/inbound": ["../workspace/inbound.ts"],
+      "@collab/feature-workspace-model/read-model": ["../workspace/read-model.ts"],
+      "@collab/feature-workspace-model/composition": ["../workspace/composition/index.ts"]
+    }
+  },
+  "references": [{ "path": "../../../../shared" }, { "path": "../workspace" }],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

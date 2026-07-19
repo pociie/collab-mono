@@ -15,22 +15,16 @@
         "Permission Gate",
         "Coordination Surface"
       ],
-      "planRefs": [
-        "resources/plan/conversation/subagent-coordination-control-plane.md"
-      ]
+      "planRefs": ["docs/plan/conversation/subagent-coordination-control-plane.md"]
     },
     {
       "id": "design-gallery",
       "priority": "P0",
       "query": "프론트엔드 디자인 시안 3개를 이미지 형태로 제공해야 할 때 어떤 control surface와 artifact expectation이 필요해?",
-      "expectedTerms": [
-        "Design Alternative Gallery",
-        "Image",
-        "Workspace Edit Plan"
-      ],
+      "expectedTerms": ["Design Alternative Gallery", "Image", "Workspace Edit Plan"],
       "planRefs": [
-        "resources/plan/conversation/subagent-coordination-control-plane.md",
-        "resources/plan/conversation/lightrag-routing-harness-plan.md"
+        "docs/plan/conversation/subagent-coordination-control-plane.md",
+        "docs/plan/conversation/lightrag-routing-harness-plan.md"
       ]
     },
     {
@@ -42,9 +36,7 @@
         "Clarification Request",
         "Template Prompt"
       ],
-      "planRefs": [
-        "resources/plan/conversation/agent-workflow-routing-plan.md"
-      ]
+      "planRefs": ["docs/plan/conversation/agent-workflow-routing-plan.md"]
     }
   ]
 }

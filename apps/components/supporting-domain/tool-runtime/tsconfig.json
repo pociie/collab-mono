@@ -1,0 +1,23 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@collab/app-display-system": ["../display-system/index.ts"],
+      "@collab/app-display-system/read-model": ["../display-system/read-model.ts"],
+      "@collab/app-display-system/inbound": ["../display-system/inbound.ts"],
+      "@collab/app-display-system/composition": ["../display-system/composition/index.ts"],
+      "@collab/app-design-preview": ["../design-preview/index.ts"],
+      "@collab/app-design-preview/read-model": ["../design-preview/read-model.ts"],
+      "@collab/app-design-preview/inbound": ["../design-preview/inbound.ts"],
+      "@collab/app-design-preview/composition": ["../design-preview/composition/index.ts"]
+    }
+  },
+  "references": [{ "path": "../display-system" }, { "path": "../design-preview" }],
+  "include": ["./**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

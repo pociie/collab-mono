@@ -27,7 +27,7 @@ describeLive(liveDescribeName('chat runtime plan-backed quality scenarios', 'cha
     expect(p0ScenarioIds.length).toBeGreaterThan(0);
 
     const result = await runCommand('node', [
-      'scripts/e2e-chat-runtime.mjs',
+      'e2e/scripts/e2e-chat-runtime.mjs',
       '--scenarios',
       `e2e/${scenarioPath}`,
       '--scenario',

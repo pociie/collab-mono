@@ -1,0 +1,10 @@
+{
+  "watch": [
+    "dist",
+    "../../../core-domain/workspace/dist",
+    "../../../generic-sub-domain/plugin-catalog/dist"
+  ],
+  "ext": "js",
+  "delay": "750",
+  "exec": "node dist/main.js"
+}

@@ -1,0 +1,52 @@
+{
+  "resourcesPath": "apps/infra/dapr/resources",
+  "envFile": ".env.develop",
+  "env": {
+    "COLLAB_INFRA_PROFILE": "runtime-start",
+    "CHAT_PORT": "3001",
+    "REPORT_GRPC_URL": "0.0.0.0:5001",
+    "REPORT_HTTP_PORT": "3004",
+    "WORKSPACE_PORT": "3002"
+  },
+  "services": [
+    {
+      "name": "reporting",
+      "appId": "app-report",
+      "appPort": 5001,
+      "appProtocol": "grpc",
+      "daprHttpPort": 3521,
+      "daprGrpcPort": 50201,
+      "command": ["npm", "--workspace", "@collab/service-reporting", "run", "start"]
+    },
+    {
+      "name": "provenance",
+      "appId": "app-provenance",
+      "appPort": 5002,
+      "appProtocol": "grpc",
+      "daprHttpPort": 3522,
+      "daprGrpcPort": 50202,
+      "command": ["npm", "--workspace", "@collab/service-provenance", "run", "start"]
+    },
+    {
+      "name": "chat",
+      "appId": "app-chat",
+      "appPort": 3001,
+      "appProtocol": "http",
+      "daprHttpPort": 3523,
+      "daprGrpcPort": 50203,
+      "healthPath": "/health",
+      "command": ["npm", "--workspace", "@collab/app-chat-gateway", "run", "start"]
+    },
+    {
+      "name": "board",
+      "appId": "app-workspace",
+      "appPort": 3002,
+      "appProtocol": "http",
+      "daprHttpPort": 3524,
+      "daprGrpcPort": 50204,
+      "healthPath": "/workspace/health",
+      "subscriptionPath": "/dapr/subscribe",
+      "command": ["npm", "--workspace", "@collab/app-board", "run", "start"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "outputDirectory": "public",
+  "crons": [
+    {
+      "path": "/api/operator/sync-woodpecker-secrets",
+      "schedule": "0 0 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/operator/sync-woodpecker-secrets",
+      "destination": "/api/operator/sync-woodpecker-secrets"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/api/proxy?_woodpecker_proxy_path=$1"
+    }
+  ]
+}
