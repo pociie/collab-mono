@@ -18,39 +18,39 @@ steps:
     depends_on:
       - install
     commands:
-      - npm run ci:validate-plugin-runtime:strict
+      - node config/cicd/scripts/reports/validate-plugin-runtime-contract.mjs --strict
 
   - name: web-readiness
     image: bash
     depends_on:
       - install
     commands:
-      - npm run ci:audit-local-smoke:report:strict
+      - node config/cicd/scripts/local-smoke/audit-main-local-smoke-readiness.mjs --target macbook-local --report-path .tmp/ci-local-smoke/reports/web-only-readiness.json --strict
 
   - name: components-lite-readiness
     image: bash
     depends_on:
       - install
     commands:
-      - npm run ci:audit-components-lite-smoke:report:strict
+      - node config/cicd/scripts/local-smoke/audit-main-local-smoke-readiness.mjs --target macbook-local --profile components-lite --report-path .tmp/ci-local-smoke/reports/components-lite-readiness.json --strict
 
   - name: components-full-readiness
     image: bash
     depends_on:
       - install
     commands:
-      - npm run ci:audit-components-full-smoke:report:strict
+      - node config/cicd/scripts/local-smoke/audit-main-local-smoke-readiness.mjs --target macbook-local --profile components-full --report-path .tmp/ci-local-smoke/reports/components-full-readiness.json --strict
 
   - name: components-grpc-readiness
     image: bash
     depends_on:
       - install
     commands:
-      - npm run ci:audit-components-grpc-smoke:report:strict
+      - node config/cicd/scripts/local-smoke/audit-main-local-smoke-readiness.mjs --target macbook-local --profile components-grpc --report-path .tmp/ci-local-smoke/reports/components-grpc-readiness.json --strict
 
   - name: tools-ui-readiness
     image: bash
     depends_on:
       - install
     commands:
-      - npm run ci:audit-tools-ui-smoke:report:strict
+      - node config/cicd/scripts/local-smoke/audit-main-local-smoke-readiness.mjs --target macbook-local --profile tools-ui --report-path .tmp/ci-local-smoke/reports/tools-ui-readiness.json --strict

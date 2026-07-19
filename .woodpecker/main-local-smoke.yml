@@ -48,7 +48,7 @@ steps:
         git checkout --detach FETCH_HEAD
       - node --version
       - npm --version
-      - node config/ci/scripts/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000
+      - node config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000
       - |
         deploy_root="$${COLLAB_LOCAL_DEPLOY_ROOT}"
         case "$${deploy_root}" in
@@ -59,8 +59,8 @@ steps:
             ;;
         esac
         mkdir -p "$(dirname "$${deploy_root}")"
-        if [ -f "$${deploy_root}/config/ci/scripts/stop-local-services.mjs" ]; then
-          (cd "$${deploy_root}" && node config/ci/scripts/stop-local-services.mjs --target macbook-local --if-owned)
+        if [ -f "$${deploy_root}/config/cicd/scripts/local-smoke/stop-local-services.mjs" ]; then
+          (cd "$${deploy_root}" && node config/cicd/scripts/local-smoke/stop-local-services.mjs --target macbook-local --if-owned)
         fi
         if [ ! -d "$${deploy_root}/.git" ]; then
           rm -rf "$${deploy_root}"
@@ -70,7 +70,7 @@ steps:
         GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git -C "$${deploy_root}" fetch --depth 1 origin "${CI_COMMIT_SHA}"
         git -C "$${deploy_root}" checkout --detach FETCH_HEAD
         rm -f "$${askpass}"
-      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/ci/scripts/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
+      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/cicd/scripts/local-smoke/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
       - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && npm ci
-      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/ci/scripts/deploy-local-runtime.mjs --target macbook-local --profile runtime-full --report-path .tmp/ci-local-smoke/reports/main-local-deploy.json
-      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/ci/scripts/validate-local-deploy-report.mjs --target macbook-local --profile runtime-full --report-path .tmp/ci-local-smoke/reports/main-local-deploy.json --strict
+      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/cicd/scripts/local-smoke/run-main-local-smoke.mjs --target macbook-local --profile runtime-full --mode deploy-local --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json
+      - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/cicd/scripts/report-validation/validate-main-local-smoke-report.mjs --target macbook-local --profile runtime-full --report-path .tmp/ci-local-smoke/reports/main-local-smoke.json --strict

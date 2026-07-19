@@ -2,11 +2,12 @@
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { qualityPaths } from '../quality/quality-paths.mjs';
 
 const configDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(configDir, '../..');
-const configPath = resolve(configDir, 'prettier.config.js');
-const ignorePath = resolve(configDir, 'prettierignore');
+const configPath = resolve(repoRoot, qualityPaths.formatting.config);
+const ignorePath = resolve(repoRoot, qualityPaths.formatting.ignore);
 const prettierBin = resolve(
   repoRoot,
   'node_modules/.bin',

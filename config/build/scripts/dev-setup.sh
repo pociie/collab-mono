@@ -2,14 +2,15 @@
 # dev-setup.sh — Collab 개발 환경 전체 부트스트랩
 #
 # 실행 순서:
-#   1. 필수 도구 확인 (mprocs)
+#   1. 필수 도구 확인 (mprocs, 선택적으로 docker)
 #   2. npm 의존성 설치
 #   3. .env 초기화
-#   4. 전체 패키지 초기 빌드 (dist/ 확보)
-#   5. mprocs TUI 실행
+#   4. Redis 선택적 기동 (COLLAB_USE_REDIS=1)
+#   5. 전체 패키지 초기 빌드 (dist/ 확보)
+#   6. mprocs TUI 실행
 #
 # 직접 실행: bash config/build/scripts/dev-setup.sh
-# Makefile:  make up-local
+# Makefile:  make up
 set -euo pipefail
 
 export COLLAB_ROOT="$(pwd)"
@@ -20,6 +21,7 @@ GREEN='\033[0;32m'
 YELLOW='\033[0;33m'
 RED='\033[0;31m'
 CYAN='\033[0;36m'
+USE_REDIS_OVERRIDE="${COLLAB_USE_REDIS-}"
 
 log_info()  { echo -e "${CYAN}[setup]${RESET} $*"; }
 log_ok()    { echo -e "${GREEN}[setup]${RESET} $*"; }
@@ -90,11 +92,11 @@ fi
 
 # ── 3. .env 초기화 ─────────────────────────────────────────────────────────────
 if [ ! -f .env ]; then
-  if [ -f .env.develop ]; then
-    cp .env.develop .env
-    log_ok "Created .env from .env.develop — review and adjust values as needed."
+  if [ -f .env.example ]; then
+    cp .env.example .env
+    log_ok "Created .env from .env.example — review and adjust values as needed."
   else
-    log_warn ".env.develop not found. Skipping .env creation."
+    log_warn ".env.example not found. Skipping .env creation."
   fi
 fi
 
@@ -139,14 +141,56 @@ case "${STORAGE_ADAPTER:-obsidian}" in
     ;;
 esac
 
-# ── 4. 초기 빌드 ───────────────────────────────────────────────────────────────
+# ── 4. 선택적 Redis 기동 ────────────────────────────────────────────────────────
+if [ -n "$USE_REDIS_OVERRIDE" ]; then
+  USE_REDIS="$USE_REDIS_OVERRIDE"
+else
+  USE_REDIS="${COLLAB_USE_REDIS:-0}"
+fi
+if [ "$USE_REDIS" != "0" ] && [ "$USE_REDIS" != "1" ]; then
+  log_error "COLLAB_USE_REDIS must be either 0 or 1 (received: ${USE_REDIS})."
+  exit 1
+fi
+
+if [ "$USE_REDIS" = "1" ]; then
+  if ! command -v docker >/dev/null 2>&1; then
+    log_error "COLLAB_USE_REDIS=1 requires Docker Desktop: https://www.docker.com/products/docker-desktop"
+    exit 1
+  fi
+
+  if ! docker info >/dev/null 2>&1; then
+    log_error "COLLAB_USE_REDIS=1 requires a running Docker daemon."
+    exit 1
+  fi
+
+  log_ok "docker $(docker --version | awk '{print $3}' | tr -d ',')"
+  log_info "Starting Redis..."
+  docker compose up -d redis
+
+  log_info "Waiting for Redis to be ready..."
+  ATTEMPTS=0
+  MAX_ATTEMPTS=30
+  until docker compose exec -T redis redis-cli ping 2>/dev/null | grep -q PONG; do
+    ATTEMPTS=$((ATTEMPTS + 1))
+    if [ "$ATTEMPTS" -ge "$MAX_ATTEMPTS" ]; then
+      log_error "Redis did not become ready after ${MAX_ATTEMPTS}s. Check: docker compose logs redis"
+      exit 1
+    fi
+    sleep 1
+  done
+  log_ok "Redis is ready."
+else
+  log_info "Redis disabled for the default local runtime."
+fi
+
+# ── 5. 초기 빌드 ───────────────────────────────────────────────────────────────
 # 전체 패키지를 먼저 빌드해 런타임 서비스 dist/와 웹 프로덕션 빌드가
 # 모두 정상인지 확인한다. Vite dev server는 이후 mprocs에서 별도로 실행된다.
 log_info "Building all packages (initial build)..."
 npx turbo run build --concurrency=8
 log_ok "Initial build complete."
 
-# ── 5. mprocs TUI 실행 ─────────────────────────────────────────────────────────
+# ── 6. mprocs TUI 실행 ─────────────────────────────────────────────────────────
 echo ""
 echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
 echo -e "${BOLD}  Collab dev environment ready — launching mprocs      ${RESET}"
@@ -163,7 +207,7 @@ echo "    team RSC         http://localhost:${TEAM_RSC_PORT:-13003}"
 echo "    report RSC       http://localhost:${REPORT_RSC_PORT:-13004}"
 echo "    web              http://localhost:5173"
 echo ""
-echo "  Dapr: disabled in make up-local. Use 'make up' for the sidecar runtime."
+echo "  Redis: ${USE_REDIS} (set COLLAB_USE_REDIS=1 to enable)"
 echo ""
 echo "  mprocs keys: r=restart  x=stop  s=start  q=quit"
 echo ""

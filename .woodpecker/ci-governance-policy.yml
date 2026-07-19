@@ -1,0 +1,28 @@
+when:
+  - event: [push, pull_request, manual]
+
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      lfs: false
+
+labels:
+  backend: docker
+
+steps:
+  - name: governance-policy
+    image: node:22
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+      GITHUB_AUTH_TOKEN:
+        from_secret: github_token
+      GOVERNANCE_RUN_OPENSSF: '1'
+      GOVERNANCE_REQUIRE_POLICY_CLI: '1'
+      GOVERNANCE_OPENSSF_RUN_CONTEXT: 'woodpecker'
+    commands:
+      - npm ci
+      - node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf
