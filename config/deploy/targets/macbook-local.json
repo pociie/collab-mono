@@ -9,11 +9,11 @@
   "owner": "local-ci",
   "secretSourcePolicy": {
     "committedEnv": "non-secret-defaults-only",
-    "localSecrets": "config/ci/woodpecker/woodpecker.env",
+    "localSecrets": "config/cicd/woodpecker/woodpecker.env",
     "ciSecrets": "woodpecker-repository-secrets",
     "vercelSecretsManifest": "config/vercel/env.manifest.json"
   },
-  "envFile": "config/ci/env/develop.env",
+  "envFile": "config/cicd/env/develop.env",
   "conflictPolicy": "stop-then-restart",
   "logsDir": ".tmp/ci-local-smoke/logs",
   "pidFile": ".tmp/ci-local-smoke/services.json",
@@ -29,8 +29,8 @@
     },
     {
       "id": "workspace",
-      "package": "@collab/app-workspace-api",
-      "command": ["npm", "run", "serve", "--workspace", "@collab/app-workspace-api"],
+      "package": "@collab/app-board",
+      "command": ["npm", "run", "serve", "--workspace", "@collab/app-board"],
       "port": 3002,
       "url": "http://127.0.0.1:3002",
       "healthUrl": "http://127.0.0.1:3002/workspace/health",
@@ -38,8 +38,8 @@
     },
     {
       "id": "team",
-      "package": "@collab/app-team-api",
-      "command": ["npm", "run", "serve", "--workspace", "@collab/app-team-api"],
+      "package": "@collab/app-admin",
+      "command": ["npm", "run", "serve", "--workspace", "@collab/app-admin"],
       "port": 3003,
       "url": "http://127.0.0.1:3003",
       "healthUrl": "http://127.0.0.1:3003/team/health",
@@ -56,8 +56,8 @@
     },
     {
       "id": "report",
-      "package": "@collab/app-report",
-      "command": ["npm", "run", "serve", "--workspace", "@collab/app-report"],
+      "package": "@collab/service-reporting",
+      "command": ["npm", "run", "serve", "--workspace", "@collab/service-reporting"],
       "port": 3004,
       "requiredPorts": [3004, 5001],
       "url": "http://127.0.0.1:3004",
@@ -66,8 +66,8 @@
     },
     {
       "id": "provenance",
-      "package": "@collab/app-provenance",
-      "command": ["npm", "run", "serve", "--workspace", "@collab/app-provenance"],
+      "package": "@collab/service-provenance",
+      "command": ["npm", "run", "serve", "--workspace", "@collab/service-provenance"],
       "port": 5002,
       "requiredPorts": [5002],
       "url": "grpc://127.0.0.1:5002",
@@ -126,12 +126,12 @@
     ]
   },
   "profileSmokeCommands": {
-    "web-only": [["npm", "run", "smoke:mcp-chat"]],
+    "web-only": [["npm", "--workspace", "@collab/artifact-collab-agent-mcp", "run", "smoke:chat"]],
     "backend-lite": [],
     "components-lite": [
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "workspace-health-payload",
         "--url",
@@ -143,7 +143,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "team-health-payload",
         "--url",
@@ -155,7 +155,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "report-health-payload",
         "--url",
@@ -169,7 +169,7 @@
     "components-full": [
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "workspace-health-payload",
         "--url",
@@ -181,7 +181,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "team-health-payload",
         "--url",
@@ -193,7 +193,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "report-health-payload",
         "--url",
@@ -205,13 +205,13 @@
       ]
     ],
     "dapr-chat": [
-      ["node", "config/ci/scripts/run-dapr-smoke.mjs"],
+      ["node", "config/cicd/scripts/local-smoke/run-dapr-smoke.mjs"],
       ["npm", "run", "test:chat-runtime", "--workspace", "@collab/e2e"]
     ],
     "tools-ui": [
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "agent-runtime-observer-html",
         "--url",
@@ -221,7 +221,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "design-editor-html",
         "--url",
@@ -233,7 +233,7 @@
     "runtime-full": [
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "web-html",
         "--url",
@@ -243,7 +243,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "workspace-health-payload",
         "--url",
@@ -255,7 +255,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "team-health-payload",
         "--url",
@@ -267,7 +267,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "chat-health-payload",
         "--url",
@@ -279,7 +279,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "report-health-payload",
         "--url",
@@ -291,7 +291,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "agent-runtime-observer-html",
         "--url",
@@ -301,7 +301,7 @@
       ],
       [
         "node",
-        "config/ci/scripts/assert-http-response.mjs",
+        "config/cicd/scripts/core/assert-http-response.mjs",
         "--name",
         "design-editor-html",
         "--url",
@@ -312,10 +312,15 @@
     ]
   },
   "profileEnvFiles": {
-    "dapr-chat": "config/ci/env/dapr-smoke.env"
+    "dapr-chat": "config/cicd/env/dapr-smoke.env"
   },
   "rollback": {
     "strategy": "stop-local-processes",
-    "command": ["node", "config/ci/scripts/stop-local-services.mjs", "--target", "macbook-local"]
+    "command": [
+      "node",
+      "config/cicd/scripts/local-smoke/stop-local-services.mjs",
+      "--target",
+      "macbook-local"
+    ]
   }
 }

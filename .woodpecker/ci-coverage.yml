@@ -20,4 +20,4 @@ steps:
         from_secret: turbo_team
     commands:
       - npm ci
-      - npm run ci:coverage
+      - node config/cicd/scripts/reports/audit-test-coverage-readiness.mjs --require-coverage-gate --strict
