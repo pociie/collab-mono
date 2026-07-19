@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "status": "report_only",
+  "purpose": "Canonical harness loop phase observation, quality assessment, and improvement routing vocabulary.",
+  "sourceDocuments": [
+    "docs/plan/harness/harness-loop-phase-architecture-pattern-plan.md",
+    "docs/plan/harness/harness-loop-phase-implementation-roadmap.md",
+    "artifacts/agents/engineering/references/harness-quality-metrics.md",
+    "artifacts/agents/agent-operation/references/harness-operation-guidelines.md"
+  ],
+  "observationCategories": [
+    {
+      "id": "result_quality",
+      "summary": "Whether the phase output satisfies its declared output contract.",
+      "typicalSignals": [
+        "contract_pass_rate",
+        "finding_count",
+        "accepted_output_count"
+      ]
+    },
+    {
+      "id": "validation_outcome",
+      "summary": "Whether deterministic validation, report-only checks, or review policies passed.",
+      "typicalSignals": [
+        "validation_pass",
+        "report_finding_count",
+        "typecheck_status",
+        "focused_test_status"
+      ]
+    },
+    {
+      "id": "tool_use_quality",
+      "summary": "Whether tool use stayed within policy and produced reusable evidence.",
+      "typicalSignals": [
+        "tool_policy_violation_count",
+        "tool_result_utilization",
+        "destructive_action_block_count"
+      ]
+    },
+    {
+      "id": "communication_quality",
+      "summary": "Whether A2A communication followed phase communication policy.",
+      "typicalSignals": [
+        "declared_method_count",
+        "message_count",
+        "communication_finding_count",
+        "owner_bypass_count"
+      ]
+    },
+    {
+      "id": "interruption_frequency",
+      "summary": "How often a phase enters structured interruption states.",
+      "typicalSignals": [
+        "interruption_count",
+        "interruption_kind_distribution",
+        "boundary_uncertain_count"
+      ]
+    },
+    {
+      "id": "resume_success",
+      "summary": "Whether interrupted phases resume from structured material.",
+      "typicalSignals": [
+        "resume_material_present",
+        "resume_success_rate",
+        "missing_resume_material_count"
+      ]
+    },
+    {
+      "id": "agent_role_fit",
+      "summary": "Whether selected roles match required capabilities and output responsibilities.",
+      "typicalSignals": [
+        "role_fit_confidence",
+        "fake_specialization_count",
+        "agent_inflation_count"
+      ]
+    },
+    {
+      "id": "skill_usefulness",
+      "summary": "Whether required skills produce evidence that improves later phase outcomes.",
+      "typicalSignals": [
+        "skill_evidence_count",
+        "skill_reuse_count",
+        "skill_improvement_trigger_count"
+      ]
+    },
+    {
+      "id": "governance_violation",
+      "summary": "Whether a phase attempts to cross ownership, public contract, sandbox, or hard gate boundaries.",
+      "typicalSignals": [
+        "public_contract_risk_count",
+        "owner_bypass_count",
+        "hard_gate_too_early_count",
+        "technology_leak_count"
+      ]
+    },
+    {
+      "id": "cost_and_latency",
+      "summary": "Whether phase execution cost and latency stay useful relative to output quality.",
+      "typicalSignals": [
+        "latency_ms",
+        "token_count",
+        "message_count",
+        "revision_count"
+      ]
+    }
+  ],
+  "qualityAssessmentShape": {
+    "requiredFields": [
+      "phaseId",
+      "owner",
+      "observations",
+      "overallAssessment",
+      "improvementRouting"
+    ],
+    "overallAssessmentValues": [
+      "accepted",
+      "accepted_with_observations",
+      "needs_improvement",
+      "model_change_required"
+    ]
+  },
+  "improvementRoutes": [
+    {
+      "id": "skill_improvement_phase",
+      "useWhen": [
+        "skill evidence is missing",
+        "same skill repeatedly produces weak evidence",
+        "skill binding is too broad or too narrow"
+      ]
+    },
+    {
+      "id": "loop_package_improvement_phase",
+      "useWhen": [
+        "phase contract is incomplete",
+        "pattern or communication vocabulary is missing",
+        "report-only checks repeatedly flag the same issue"
+      ]
+    },
+    {
+      "id": "module_projection_improvement",
+      "useWhen": [
+        "public read-model evidence is insufficient",
+        "client-visible projection loses owner evidence",
+        "runtime-facing projection duplicates another module's meaning"
+      ]
+    },
+    {
+      "id": "model_change_proposal",
+      "useWhen": [
+        "persisted lifecycle root is required",
+        "public contract must change",
+        "module ownership boundary is unclear"
+      ]
+    }
+  ],
+  "guardrails": [
+    "Observation vocabulary is advisory until lifecycle hardening.",
+    "Observation must be reusable improvement evidence, not current task status.",
+    "Observation must not create hard gate behavior by itself.",
+    "Observation must not require hidden memory."
+  ]
+}

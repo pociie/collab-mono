@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/frontend-design-source/design-brief.schema.json",
+  "title": "Frontend Design Source Design Brief",
+  "type": "object",
+  "required": ["surfaceId", "intent", "componentGroups", "dynamicDataPolicy"],
+  "properties": {
+    "surfaceId": { "type": "string", "minLength": 1 },
+    "appRoute": { "type": "string" },
+    "sourceEvidence": { "type": "array", "items": { "type": "string" } },
+    "intent": {
+      "type": "object",
+      "required": ["primaryGoal", "informationPriority"],
+      "properties": {
+        "primaryGoal": { "type": "string" },
+        "designDirection": { "type": "string" },
+        "informationPriority": { "type": "array", "items": { "type": "string" } },
+        "interactionModel": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "componentGroups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "purpose"],
+        "properties": {
+          "id": { "type": "string" },
+          "purpose": { "type": "string" },
+          "priority": { "type": "integer", "minimum": 0 },
+          "notes": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "dynamicDataPolicy": {
+      "type": "object",
+      "required": ["exactValuesRequired"],
+      "properties": {
+        "exactValuesRequired": { "type": "boolean" },
+        "dynamicSlots": { "type": "array", "items": { "type": "string" } },
+        "stableLabels": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "openQuestions": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

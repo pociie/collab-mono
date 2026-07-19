@@ -1,0 +1,26 @@
+role:
+  name: validation-coordinator
+  purpose: 'Synthesize finding packets into a fan-in report and map validation evidence to the package manifest contract completion criteria.'
+  output_contract: '09-package-manifest-fan-in-report.md'
+  required_evidence:
+    - shared manifest inventory packet
+    - all selected reviewer finding packets
+    - changed file list
+    - validation command outputs
+    - recorded validation limitations
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - required selected role packet is missing without declared_not_executed status
+    - accepted findings conflict without a recorded resolution
+    - validation evidence does not map to completion criteria
+  reporting:
+    - evidence inspected
+    - accepted findings
+    - rejected findings
+    - deferred findings
+    - unresolved decisions
+    - validation ladder result
+    - residual risk

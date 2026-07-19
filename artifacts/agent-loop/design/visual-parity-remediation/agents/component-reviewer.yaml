@@ -1,0 +1,28 @@
+schema: harness-agent/v1
+id: component-reviewer
+status: report_only
+
+roleRef: reviewer
+
+purpose:
+  - Review component scorecard, subpart matrix, visual contracts, and crops to identify concrete design-system drift.
+
+fixedSkills:
+  - visual-parity-loop-operation
+
+capabilities:
+  required:
+    - component_contract_review
+    - visual_contract_review
+    - typography_density_surface_review
+    - accepted_dynamic_data_delta_review
+  forbidden:
+    - broad_css_experiment_without_packet
+    - target_mock_value_copying
+
+communication:
+  allowedMethods:
+    - read_only_findings
+    - packet_feedback
+    - final_synthesis
+

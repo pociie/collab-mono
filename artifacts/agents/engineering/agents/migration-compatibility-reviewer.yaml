@@ -1,0 +1,24 @@
+role:
+  name: migration-compatibility-reviewer
+  purpose: 'Review deprecation, compatibility wrappers, public exports, and consumer migration safety before old paths or contracts are removed.'
+  output_contract: 'migration-compatibility-report'
+  required_evidence:
+    - active request
+    - old and replacement contracts
+    - public exports and runtime entrypoints
+    - import graph or consumer search
+    - migration notes and validation output
+  skills:
+    - ../skill/deprecation-and-migration/SKILL.md
+    - ../../../loop-architecture/core/agent-composition-governance.md
+  stop_conditions:
+    - replacement does not cover known critical consumers
+    - public API is removed without compatibility path
+    - consumer migration evidence is missing
+    - validation cannot distinguish old and replacement behavior
+  reporting:
+    - deprecated surface
+    - replacement surface
+    - compatibility path
+    - consumer evidence
+    - removal readiness

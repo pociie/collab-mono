@@ -1,0 +1,365 @@
+# Loop Phase Workflow Candidate
+
+## Purpose
+
+A loop phase workflow candidate is a reusable evidence object that describes how
+one extracted phase should be operated before it becomes a concrete execution
+route.
+
+It lets plan documents and loop packages name the architecture pattern, roles,
+communication policy, hooks, skills, tool grants, validation, and improvement
+expectations for a phase without binding a concrete agent implementation.
+
+## Candidate Shape
+
+Recommended TypeScript-style shape:
+
+```ts
+interface LoopPhaseWorkflowCandidate {
+  readonly loopRef: string;
+  readonly phaseRef: string;
+  readonly owner: string;
+  readonly purpose: string;
+  readonly primaryPattern:
+    | 'pipeline'
+    | 'fan_out_fan_in'
+    | 'expert_pool'
+    | 'generator_validator'
+    | 'supervisor'
+    | 'hierarchical_delegation';
+  readonly nestedPatterns: readonly string[];
+  readonly inputEvidenceKinds: readonly string[];
+  readonly outputContractKinds: readonly string[];
+  readonly requiredArtifactRefs: readonly string[];
+  readonly completionEvidenceRefs: readonly string[];
+  readonly executionModes: readonly PhaseExecutionMode[];
+  readonly dispatchPlan?: PhaseDispatchPlan;
+  readonly provenanceRequirements: readonly PhaseProvenanceRequirement[];
+  readonly fanInGate?: PhaseFanInGate;
+  readonly agentRoleRequirements: readonly PhaseAgentRoleRequirement[];
+  readonly communicationPolicyRefs: readonly string[];
+  readonly governanceRefs: readonly string[];
+  readonly hookBindings: readonly PhaseHookBinding[];
+  readonly skillBindings: readonly PhaseSkillBinding[];
+  readonly toolGrants: readonly PhaseToolGrant[];
+  readonly validationRefs: readonly string[];
+  readonly interruptionKinds: readonly string[];
+  readonly observationKinds: readonly string[];
+  readonly configurationResolutionRefs: readonly string[];
+  readonly improvementMetrics: readonly PhaseImprovementMetric[];
+  readonly reportOnly: boolean;
+}
+```
+
+This shape is evidence-oriented. It should carry refs and requirements, not
+provider classes, runtime drivers, adapter paths, or persisted execution state.
+
+## Required Fields
+
+| Field                    | Requirement                                                                                                    |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `loopRef`                | Identifies the loop, plan, package, or prompt evidence boundary.                                               |
+| `phaseRef`               | Identifies the extracted phase inside that boundary.                                                           |
+| `owner`                  | Names the boundary owner responsible for synthesis or output contract.                                         |
+| `purpose`                | States what problem the phase resolves.                                                                        |
+| `primaryPattern`         | Selects the dominant architecture pattern.                                                                     |
+| `nestedPatterns`         | Names supporting patterns used inside the phase.                                                               |
+| `inputEvidenceKinds`     | Lists evidence the phase requires.                                                                             |
+| `outputContractKinds`    | Lists the concrete evidence or contract the phase must produce.                                                |
+| `requiredArtifactRefs`   | Names the files, reports, packets, or generated evidence required before the phase can be considered executed. |
+| `completionEvidenceRefs` | Names the validation or synthesis evidence that proves the phase output contract has been satisfied.           |
+| `executionModes`         | Names allowed execution modes for operating the selected pattern.                                              |
+| `dispatchPlan`           | Required when the phase uses waves, parallel workers, or supervised delegation.                                |
+| `provenanceRequirements` | Names the provenance fields and verification required for each execution mode.                                 |
+| `fanInGate`              | Required when the selected pattern synthesizes multiple role outputs.                                          |
+| `reportOnly`             | Must be true unless lifecycle hardening promoted enforcement.                                                  |
+
+## Artifact Refs And Completion Evidence
+
+Artifact refs make the difference between a selected workflow and an executed
+workflow visible.
+
+Use `requiredArtifactRefs` for artifacts that must exist before the phase can be
+called executed, such as:
+
+- a shared inventory packet;
+- one finding packet per reviewer role;
+- a generated report;
+- a model-change proposal;
+- a validation result file.
+
+Use `completionEvidenceRefs` for artifacts or commands that prove the phase has
+been synthesized and validated. A passing command is completion evidence only
+when it checks the same contract that the phase claims to satisfy.
+
+If artifact refs are not known before implementation, keep the phase candidate
+report-only and record the missing evidence as an unresolved decision.
+
+## Execution Mode And Provenance
+
+Execution modes explain how a selected architecture pattern will be operated.
+
+Recommended mode type:
+
+```ts
+type PhaseExecutionMode = 'orca_orchestration' | 'codex_subagent' | 'local_coordinator_only';
+```
+
+Use `executionModes` to list the modes allowed for the phase. Use
+`provenanceRequirements` to state what each mode must record before the phase can
+be called executed.
+
+Recommended provenance requirement shape:
+
+```ts
+interface PhaseProvenanceRequirement {
+  readonly mode: PhaseExecutionMode;
+  readonly requiredFields: readonly string[];
+  readonly verificationRef: string;
+  readonly materializedArtifactRef: string;
+}
+```
+
+Minimum required fields for role-based execution:
+
+- `execution_mode`;
+- `executor`;
+- `task_or_agent_ref`;
+- `started_at`;
+- `completed_at`;
+- `files_written`;
+- `provenance_check`.
+
+See
+[Execution Provenance Governance](../core/execution-provenance-governance.md)
+for mode semantics, artifact materialization, and completion-claim rules.
+
+## Dispatch Plan
+
+Use a dispatch plan when a phase uses parallel workers, subagents, supervised
+tasks, or coordinator-owned waves.
+
+Recommended shape:
+
+```ts
+interface PhaseDispatchPlan {
+  readonly waves: readonly PhaseDispatchWave[];
+  readonly maxParallel?: number;
+  readonly blockedUntil: readonly string[];
+}
+
+interface PhaseDispatchWave {
+  readonly wave: number;
+  readonly owner: string;
+  readonly parallelizable: boolean;
+  readonly requiredOutputs: readonly string[];
+  readonly stopConditions: readonly string[];
+}
+```
+
+A dispatch plan should make it clear which shared evidence must exist before
+parallel review starts, which artifacts independent workers produce, and which
+fan-in artifact unblocks implementation.
+
+## Fan-In Gate
+
+Use a fan-in gate whenever the workflow aggregates more than one role output.
+
+Recommended shape:
+
+```ts
+interface PhaseFanInGate {
+  readonly requiredInputs: readonly string[];
+  readonly executionMatrixArtifactRef?: string;
+  readonly aggregationRule:
+    | 'all_inputs_required'
+    | 'accepted_with_deferred_findings'
+    | 'quorum'
+    | 'owner_decision';
+  readonly conflictPolicy:
+    | 'stop_for_model_change'
+    | 'defer_with_owner'
+    | 'coordinator_decides'
+    | 'escalate';
+  readonly stopConditions: readonly string[];
+  readonly synthesisArtifactRef: string;
+}
+```
+
+A fan-in gate is incomplete when it names reviewers but does not say which
+finding packets are required, how conflicts are handled, or where synthesis is
+recorded.
+
+A fan-in gate for role-based execution should also name the execution matrix
+artifact or section that records role status, execution mode, and task or agent
+refs.
+
+## Agent Role Requirement
+
+Allowed role requirement fields:
+
+- role;
+- responsibility;
+- required capabilities;
+- optional capabilities;
+- forbidden capabilities;
+- skill binding refs;
+- tool grant refs;
+- hook binding refs;
+- output contract.
+
+Disallowed fields:
+
+- concrete agent profile;
+- provider name;
+- runtime driver class;
+- adapter path;
+- implementation path;
+- hidden memory requirement.
+
+Every role must produce a distinct output contract. If two roles produce the same
+contract from the same evidence, merge them.
+
+## Communication Policy
+
+A communication policy should include:
+
+- source role;
+- target role or group;
+- phase ref;
+- method;
+- purpose;
+- evidence refs;
+- expected response contract.
+
+Allowed methods:
+
+- `direct_handoff`;
+- `orchestrator_delegation`;
+- `parallel_report_aggregation`;
+- `evaluator_feedback`;
+- `quorum_decision`;
+- `route_mediation`;
+- `context_request`;
+- `approval_request`;
+- `coordination_negotiation`;
+- `final_synthesis`.
+
+Conditional fields:
+
+- token or time budget;
+- deadline;
+- aggregation rule;
+- quorum rule;
+- disagreement policy;
+- interruption kind;
+- resume material.
+
+## Hook Binding
+
+Hook bindings identify checkpoints, not runtime plugins.
+
+Allowed timings:
+
+- `before_phase`;
+- `before_validation`;
+- `after_validation`;
+- `on_interruption`;
+- `on_resume`.
+
+Each hook binding should name:
+
+- hook document ref;
+- phase ref;
+- trigger timing;
+- required evidence;
+- expected report or finding shape.
+
+## Skill Binding
+
+Skill bindings identify reusable capability material. They do not grant tools.
+
+Allowed sources:
+
+- common loop architecture;
+- context loop package;
+- project harness;
+- personal settings as narrowing/defaults only.
+
+Each binding should name why the skill is needed and which output contract it
+helps produce.
+
+## Tool Grant
+
+Tool grants are explicit and narrow.
+
+Allowed grant values:
+
+- `allowed`;
+- `requires_approval`;
+- `forbidden`.
+
+Personal or local preferences may narrow tool use. They may not widen project or
+framework policy.
+
+## Validation Reference
+
+Validation refs should state:
+
+- command or review check;
+- owner;
+- pass/fail interpretation;
+- whether the check is report-only or a hard gate;
+- which output contract it validates.
+
+When validation is documentation-only, state that code tests are not expected.
+
+## Improvement Metrics
+
+Each candidate should state which improvement dimensions matter. Use a small
+bounded list rather than trying to optimize everything.
+
+Recommended metric shape:
+
+```ts
+interface PhaseImprovementMetric {
+  readonly dimension:
+    | 'root_cause_discovery'
+    | 'token_use'
+    | 'speed'
+    | 'quality'
+    | 'governance_safety'
+    | 'reusability';
+  readonly baselineSignal: string;
+  readonly targetSignal: string;
+  readonly measurementRef: string;
+}
+```
+
+Examples:
+
+- root cause discovery: repeated failure category is mapped to an owner and stop
+  condition;
+- token use: shared evidence packet replaces repeated full-context reading;
+- speed: independent review phases are fan-out/fan-in instead of serialized;
+- quality: validator output contract blocks vague completion claims;
+- governance safety: report-only findings do not become hard gates;
+- reusability: phase candidate can be projected into plan and prompt-run
+  diagnostics.
+
+## Plan Section Example
+
+```markdown
+| Phase          | Pattern             | Roles                                             | Fan-in gate                                        | Improvement focus           |
+| -------------- | ------------------- | ------------------------------------------------- | -------------------------------------------------- | --------------------------- |
+| Contract audit | fan_out_fan_in      | source reviewer, UX reviewer, governance reviewer | all findings classified with owner and severity    | root cause discovery, speed |
+| Patch proposal | generator_validator | generator, validator                              | validator passes or returns bounded revision notes | quality, governance safety  |
+```
+
+## Boundary Rules
+
+- Keep candidates reusable across execution surfaces.
+- Do not encode provider, SDK, socket, or filesystem mechanics as phase
+  contract.
+- Do not promote report-only findings without lifecycle hardening.
+- Do not use candidate objects to bypass source-control governance.

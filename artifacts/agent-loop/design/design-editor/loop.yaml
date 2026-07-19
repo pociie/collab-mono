@@ -1,0 +1,90 @@
+schema: harness-loop/v1
+id: design-editor
+status: report_only
+
+planMatching:
+  pathHints:
+    - resources/plan/design/design-editor
+    - resources/plan/design/**/source-apply
+    - resources/plan/design/**/editable-design-model
+    - resources/plan/design/**/preview-host
+  titleHints:
+    - Design Editor
+    - Source Apply
+    - Editable Design Model
+    - Preview Validation
+    - Design Editor Run
+  sourceSectionHints:
+    - Source Apply
+    - Editable Model
+    - Preview Host
+    - Run Evidence
+    - Validation Result
+    - Design Settings
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/design/design-editor
+  - artifacts/agent-loop/design/frontend-design-source
+  - artifacts/agent-loop/design/visual-parity-remediation
+
+entrypoint:
+  structure: artifacts/agent-loop/design/design-editor/design-editor-governance-structure.md
+  skill: artifacts/agent-loop/design/design-editor/skill/functional-design-editor-ui/SKILL.md
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: conditional
+  profileDetail: inferred
+  preferredPatterns:
+    - pipeline
+    - generator_validator
+
+dynamicDiscovery:
+  allowedAt:
+    - loop_start
+    - phase_boundary
+    - source_apply_uncertain
+    - preview_validation_gap
+    - editable_model_gap
+  agentDiscovery: conditional
+  skillDiscovery: allowed
+  constraints:
+    - no_hidden_memory_dependency
+    - no_fixed_agent_roles_without_distinct_output_contracts
+    - no_runtime_evidence_inside_loop_package
+    - no_source_apply_without_approval_artifact
+    - report_only_until_lifecycle_hardening
+
+workflowArchitecture:
+  defaultPattern: pipeline
+  nestedPattern: generator_validator
+  fixedAgents: []
+  roleBindingPolicy: pre_route_resolution_only
+  roleBindingEvidence:
+    - artifacts/loop-architecture/core/pre-route-workflow-resolution.md
+  note: >
+    This loop does not define static agent YAML files. When a design-editor plan
+    needs agent architecture, extract phases from current evidence and bind
+    roles only when pre-route workflow resolution finds distinct output
+    contracts.
+
+sourceEvidence:
+  discoveredAtRuntime:
+    - .collab.artifact/tools/design-editor/run-index.json
+    - .collab.artifact/tools/design-editor/run-comparison-report.json
+    - .collab.artifact/tools/design-editor/runs
+    - .collab.artifact/tools/design-editor/component-analysis
+    - active design-editor source files
+    - active design plans
+    - preview host smoke results
+    - source apply approval artifacts
+    - latest user request and current branch state
+
+outputs:
+  expected:
+    - active run evidence summary
+    - source apply readiness decision
+    - preview validation summary
+    - editable model readiness summary
+    - run synthesis or blocker report

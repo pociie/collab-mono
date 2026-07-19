@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/frontend-design-source/editable-design-model.schema.json",
+  "title": "Frontend Design Source Editable Design Model",
+  "type": "object",
+  "required": ["surfaceId", "nodes"],
+  "properties": {
+    "surfaceId": { "type": "string", "minLength": 1 },
+    "adapterId": { "type": "string" },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "selector", "contractId", "readiness"],
+        "properties": {
+          "id": { "type": "string" },
+          "selector": { "type": "string" },
+          "contractId": { "type": "string" },
+          "readiness": { "enum": ["documented", "preview-only", "source-apply-ready", "blocked"] },
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["property", "userLabel", "control", "sourceApply"],
+              "properties": {
+                "property": { "type": "string" },
+                "userLabel": { "type": "string" },
+                "control": { "type": "string" },
+                "sourceApply": { "enum": ["ready", "planned", "blocked", "not-supported"] }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "hiddenInternalFields": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

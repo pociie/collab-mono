@@ -1,0 +1,4 @@
+interface:
+  display_name: "Functional Design Editor UI"
+  short_description: "Keep design-editor controls functional and user-facing"
+  default_prompt: "Use $functional-design-editor-ui to make tools/design-editor expose pointer-selected anatomy, settings, queue, and preview actions through functional UI labels instead of internal ids."

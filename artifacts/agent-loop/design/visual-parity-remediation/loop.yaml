@@ -1,0 +1,80 @@
+schema: harness-loop/v1
+id: visual-parity-remediation
+status: report_only
+
+planMatching:
+  pathHints:
+    - resources/plan/observer/visual-design-loop
+    - resources/plan/**/visual-parity
+    - resources/plan/**/component-comparison
+  titleHints:
+    - Visual Parity
+    - Component Subagent Remediation
+    - UI Redesign
+    - Design System
+  sourceSectionHints:
+    - Capture Contract
+    - Comparison Source Of Truth
+    - Component Dispatch Queue
+    - Parallel Subagent Lane Matrix
+    - Completion Criteria
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/design/visual-parity-remediation
+  - docs/plan/harness/loop-base-framework
+
+entrypoint:
+  structure: artifacts/agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md
+  skill: artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md
+
+fixedAgents:
+  - coordinator
+  - capture-auditor
+  - component-reviewer
+  - remediation-worker
+  - validation-synthesizer
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: conditional
+  profileDetail: inferred
+  preferredPatterns:
+    - pipeline
+    - fan_out_fan_in
+    - generator_validator
+    - supervisor
+
+dynamicDiscovery:
+  allowedAt:
+    - loop_start
+    - phase_boundary
+    - boundary_uncertain
+    - missing_capability
+  agentDiscovery: allowed
+  skillDiscovery: allowed
+  constraints:
+    - no_hidden_memory_dependency
+    - no_a2a_without_contract
+    - no_metric_value_equality_for_dynamic_live_data
+    - report_only_until_lifecycle_hardening
+
+sourceEvidence:
+  discoveredAtRuntime:
+    - target image or design reference
+    - current app URL and viewport
+    - workspace or data-state setup
+    - component comparison registry
+    - validation script or visual audit command
+    - generated scorecard, preflight report, subpart matrix, dispatch queue, crops, and packets
+    - active plan documents and latest user request
+
+outputs:
+  expected:
+    - loop run profile
+    - capture/preflight report
+    - component scorecard
+    - subpart matrix
+    - dispatch queue
+    - subagent remediation packets
+    - validation and completion audit

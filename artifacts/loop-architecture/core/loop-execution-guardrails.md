@@ -1,0 +1,124 @@
+# Loop Execution Guardrails
+
+## Purpose
+
+This document records reusable guardrails for any documented work loop.
+It is intentionally not tied to a specific module, bounded context, framework, or refactor target.
+
+Use module-specific governance documents for domain ownership rules, public contract rules, import rules, or architecture constraints that belong to one workstream.
+
+## Scope
+
+These guardrails apply when a loop is operated from markdown plans, skills, checklists, work orders, or current/next documents.
+
+They answer:
+
+- how to start from evidence;
+- how to choose a safe slice;
+- when to stop and ask for a model change;
+- how to validate and report progress;
+- when to improve the loop skill or planning documents.
+
+They do not define module-specific architecture constraints.
+
+## Universal Guardrails
+
+### 1. Start From Current Evidence
+
+Before acting, identify the current loop evidence:
+
+- canonical boundary or purpose document;
+- operating/current/next document;
+- checklist, roadmap, work order, or proposal when relevant;
+- latest user request;
+- current source or test evidence when code changes are requested.
+
+Do not rely only on prior conversation memory.
+
+### 2. Classify The Request
+
+Classify the request as one of:
+
+- status audit;
+- next-slice planning;
+- slice execution;
+- document update;
+- validation or evidence review;
+- skill improvement;
+- model-change pause.
+
+If the request is ambiguous, perform a status audit before choosing implementation work.
+
+### 3. Choose One Slice
+
+A loop slice should change one kind of thing:
+
+- one decision;
+- one projection;
+- one compatibility wrapper;
+- one validation rule;
+- one document role;
+- one skill improvement;
+- one governance check.
+
+Do not combine broad redesign, file movement, validation rewrite, and behavior change in the same slice.
+
+### 4. Stop On Boundary Uncertainty
+
+Stop implementation when the current evidence does not explain how to proceed without changing the loop model, public expectation, or ownership boundary.
+
+When stopping, write a concise model-change note:
+
+- what failed;
+- why the current loop cannot express it;
+- what concept or boundary must change;
+- what compatibility impact is expected;
+- what the first safe slice would be after approval.
+
+### 5. Validate Before Completion
+
+Do not mark a slice complete unless validation evidence exists or the work is explicitly documentation-only.
+
+Validation evidence may include:
+
+- focused tests;
+- typecheck or build;
+- structure or governance checks;
+- search checks;
+- skill shape checks;
+- script smoke tests.
+
+If validation cannot run, record why and keep the residual risk visible.
+
+### 6. Update The Right Document
+
+Update the document that matches the role of the change:
+
+- operating document for current execution status;
+- current document for accepted direction;
+- next document for immediate next slice;
+- checklist for repeatable checks;
+- work order for target queues;
+- roadmap for phase ordering;
+- proposal for model-change pauses;
+- skill for stable reusable behavior.
+
+Do not create another plan document when an existing document role fits.
+
+### 7. Improve Skills From Repeated Evidence
+
+If the same mistake, skipped step, validation gap, or repeated explanation appears across loop runs, treat it as a skill improvement candidate.
+
+Do not promote temporary loop status into a skill.
+Extract only stable reusable behavior, hook protocols, validation checks, or scripts.
+
+## Completion Criteria
+
+A loop action is complete when:
+
+- the request classification is clear;
+- one slice or explicit pause is recorded;
+- the correct document or skill was updated;
+- validation evidence or validation limitation is recorded;
+- the next slice or blocker is named.
+

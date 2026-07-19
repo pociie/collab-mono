@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, relative, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const failures = [];
+
+const harnessEngineeringPackage = 'artifacts/loop-architecture/package/harness-engineering';
+const harnessPhaseContractPackage = 'artifacts/loop-architecture/package/harness-phase-contract';
+const harnessScriptDir = `${harnessEngineeringPackage}/scripts`;
+const phaseContractScriptDir = `${harnessPhaseContractPackage}/scripts`;
+const phaseVocabularyDir = `${harnessPhaseContractPackage}/vocabularies`;
+const removedHarnessPath = ['resources', 'harness'].join('/');
+const removedHarnessScriptSurface = `${removedHarnessPath}/scripts`;
+const oldHarnessPlanPath = ['resources', 'plan', 'harness'].join('/');
+const oldChatGatewayOperationalPath =
+  /apps\/components\/chat-gateway\/(?:dist|src|adapters|application|domain|test|package\.json)/;
+
+main();
+
+function main() {
+  assertAbsent(removedHarnessPath);
+  assertExists(`${harnessEngineeringPackage}/harness-engineering-governance-structure.md`);
+  assertExists(`${harnessPhaseContractPackage}/harness-phase-contract-governance-structure.md`);
+  assertExists(harnessScriptDir);
+  assertExists(phaseVocabularyDir);
+  assertNoModuleLocalFitness();
+  assertHarnessScriptsUseCurrentPaths();
+  assertHarnessVocabulariesExist();
+  assertPythonCompiles();
+  assertHarnessPlanPacketsPass();
+  assertRegistryIncludesHarnessPackages();
+
+  if (failures.length > 0) {
+    for (const failure of failures) console.error(`[harness fitness] ${failure}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('[harness fitness] ok');
+}
+
+function assertExists(path) {
+  if (!existsSync(resolve(projectRoot, path))) {
+    failures.push(`missing required harness path: ${path}`);
+  }
+}
+
+function assertAbsent(path) {
+  if (existsSync(resolve(projectRoot, path))) {
+    failures.push(`removed harness path must not exist as a live surface: ${path}`);
+  }
+}
+
+function assertNoModuleLocalFitness() {
+  for (const packageJson of sourceFiles(resolve(projectRoot, 'apps'), file =>
+    file.endsWith('package.json'),
+  )) {
+    const pkg = JSON.parse(readFileSync(packageJson, 'utf8'));
+    if (pkg.scripts?.fitness) {
+      failures.push(
+        `module package must not define local fitness script: ${relative(projectRoot, packageJson)}`,
+      );
+    }
+  }
+}
+
+function assertHarnessScriptsUseCurrentPaths() {
+  const files = [
+    ...sourceFiles(resolve(projectRoot, harnessScriptDir), file => file.endsWith('.py')),
+    ...sourceFiles(resolve(projectRoot, phaseContractScriptDir), file => file.endsWith('.py')),
+  ];
+
+  for (const file of files) {
+    const relativePath = relative(projectRoot, file);
+    const text = readFileSync(file, 'utf8');
+    if (oldChatGatewayOperationalPath.test(text)) {
+      failures.push(`harness script uses old chat-gateway path: ${relativePath}`);
+    }
+    if (text.includes(oldHarnessPlanPath)) {
+      failures.push(`harness script uses old harness plan path: ${relativePath}`);
+    }
+    if (text.includes(removedHarnessScriptSurface)) {
+      failures.push(`harness script references removed script surface: ${relativePath}`);
+    }
+  }
+}
+
+function assertHarnessVocabulariesExist() {
+  const required = [
+    'phase-agent-capability-vocabulary.json',
+    'phase-artifact-integration-vocabulary.json',
+    'phase-communication-policy-vocabulary.json',
+    'phase-configuration-resolution-vocabulary.json',
+    'phase-interruption-vocabulary.json',
+    'phase-lifecycle-envelope-vocabulary.json',
+    'phase-lifecycle-prompt-run-mapping-vocabulary.json',
+    'phase-lifecycle-rollback-vocabulary.json',
+    'phase-lifecycle-transition-vocabulary.json',
+    'phase-observation-vocabulary.json',
+    'phase-pattern-selection-vocabulary.json',
+  ];
+  for (const name of required) {
+    assertExists(`${phaseVocabularyDir}/${name}`);
+  }
+}
+
+function assertPythonCompiles() {
+  const files = [
+    ...sourceFiles(resolve(projectRoot, harnessScriptDir), file => file.endsWith('.py')),
+    ...sourceFiles(resolve(projectRoot, phaseContractScriptDir), file => file.endsWith('.py')),
+  ].map(file => relative(projectRoot, file));
+
+  if (files.length === 0) {
+    failures.push('no harness Python scripts found to compile');
+    return;
+  }
+
+  const result = spawnSync('python3', ['-m', 'py_compile', ...files], {
+    cwd: projectRoot,
+    encoding: 'utf8',
+  });
+  if (result.status !== 0) {
+    failures.push(`harness Python compilation failed:\n${result.stderr || result.stdout}`);
+  }
+}
+
+function assertHarnessPlanPacketsPass() {
+  const result = spawnSync(
+    'python3',
+    [`${harnessScriptDir}/check_harness_plan_packets.py`, 'docs/plan/harness', '--strict'],
+    {
+      cwd: projectRoot,
+      encoding: 'utf8',
+    },
+  );
+  if (result.status !== 0) {
+    failures.push(`harness plan packet check failed:\n${result.stdout || result.stderr}`);
+  }
+}
+
+function assertRegistryIncludesHarnessPackages() {
+  const registry = readFileSync(
+    resolve(projectRoot, 'artifacts/loop-architecture/registry/loop-artifact-index.md'),
+    'utf8',
+  );
+  for (const packagePath of [harnessEngineeringPackage, harnessPhaseContractPackage]) {
+    if (!registry.includes(`\`${packagePath}/\``)) {
+      failures.push(`loop registry does not include ${packagePath}/`);
+    }
+  }
+}
+
+function sourceFiles(root, predicate) {
+  if (!existsSync(root)) return [];
+  const files = [];
+  const visit = current => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      if (
+        entry.name === 'node_modules' ||
+        entry.name === 'dist' ||
+        entry.name === '.git' ||
+        entry.name === '.tmp'
+      ) {
+        continue;
+      }
+      const path = resolve(current, entry.name);
+      if (entry.isDirectory()) {
+        visit(path);
+      } else if (entry.isFile() && predicate(path)) {
+        files.push(path);
+      }
+    }
+  };
+  visit(root);
+  return files;
+}

@@ -1,0 +1,26 @@
+role:
+  name: web-tool-e2e-reviewer
+  purpose: 'Review web, tool, and e2e manifests as private executable or validation packages with package-local scripts and dependencies.'
+  output_contract: '06-web-tool-e2e-finding-packet.md'
+  required_evidence:
+    - shared manifest inventory packet
+    - apps/web package manifests
+    - apps/tools package manifests
+    - e2e package manifest
+    - package-local build, test, and smoke scripts
+    - TypeScript and Vite package-local config
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - a private app/tool manifest is consumed as a public package without an explicit contract
+    - package-local dependency ownership cannot be proven from imports
+    - e2e validation needs runtime dependencies that belong to an app package
+  reporting:
+    - evidence inspected
+    - private app/tool/e2e manifest findings
+    - script ownership findings
+    - rejected dependency moves
+    - unresolved validation ownership decisions
+    - validation refs
