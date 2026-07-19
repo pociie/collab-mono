@@ -1,0 +1,141 @@
+# Agent Operation Governance Structure
+
+## Purpose
+
+This document explains how agent-operation guidance is managed inside:
+
+```text
+artifacts/agents/agent-operation/
+```
+
+The package owns loop-aware agent roles and skills for context curation, plan
+slicing, skill routing, and incremental execution across loop packages. Its
+current rules are expressed only through local package files under
+`artifacts/agents/agent-operation/`.
+
+## Artifact Layout
+
+```text
+artifacts/agents/agent-operation/
+  agent-operation-governance-structure.md
+  agents/
+    context-curator.yaml
+    plan-slicer.yaml
+    skill-router.yaml
+  skill/
+    context-engineering/
+    planning-and-task-breakdown/
+    incremental-implementation/
+```
+
+## Context Boundary
+
+Use this package when a loop needs to decide how an agent should prepare context,
+break down work, select supporting skills, or execute a multi-step change
+incrementally.
+
+This package does not own domain-specific refactor rules, design-editor runtime
+evidence, or one-off task plans. Those belong in their context packages or in
+the active request.
+
+## Role Separation
+
+### Governance
+
+Governance describes how the agent-operation loop is used.
+
+It covers:
+
+- evidence loading order;
+- role profile selection;
+- migration record rules;
+- skill routing;
+- reporting expectations.
+
+### Guardrails
+
+Guardrails describe what the loop must not cross while operating.
+
+They cover:
+
+- role inflation;
+- hidden conversation dependencies;
+- legacy prompt content copied without conversion;
+- report-only findings promoted too early;
+- runtime evidence mixed into reusable packages.
+
+## Governance
+
+When this package is used:
+
+1. Start from the active request and current repository state.
+2. Load common loop architecture only for the decision being made.
+3. Select a role profile from `agents/` only when a distinct output contract is
+   needed.
+4. Load the local skill that matches the role's work.
+5. Treat former root agent skill bundles as historical migration inputs only;
+   current operation must use this package's local skills and role profiles.
+6. Report the role used, skill loaded, evidence inspected, and any role
+   assignment left report-only.
+
+## Guardrails
+
+- Do not add a role just because a legacy skill exists.
+- Do not copy long prompt bodies into role profiles.
+- Do not make current conversation history a guaranteed package dependency.
+- Do not turn report-only role selection into a hard gate before lifecycle
+  hardening.
+- Do not mix runtime evidence or active run output into this package.
+
+## Guaranteed Local References
+
+Local skills guaranteed by this package:
+
+- [context-engineering](./skill/context-engineering/SKILL.md)
+- [planning-and-task-breakdown](./skill/planning-and-task-breakdown/SKILL.md)
+- [incremental-implementation](./skill/incremental-implementation/SKILL.md)
+
+Skill-local operational references:
+
+- [Collaboration Communication Protocol](./skill/context-engineering/references/collaboration-communication-protocol.md)
+- [Plan Writing Protocol](./skill/planning-and-task-breakdown/references/plan-writing-protocol.md)
+- [Feature Implementation Workflow](./skill/incremental-implementation/references/feature-implementation-workflow.md)
+
+Common loop architecture references:
+
+- [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
+- [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
+- [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
+
+## Discovered Source Evidence
+
+Agent-operation loops should discover current task evidence at runtime,
+including:
+
+- the active user request and any selected plan document;
+- current worktree status and changed files;
+- package governance documents for the selected loop context;
+- validation output and recent failure logs;
+- runtime artifacts only when the active task explicitly names them.
+
+## Migration Record
+
+Former root agent skill bundles were reviewed during package creation. Their
+current loop behavior is represented by:
+
+- `skill/context-engineering/` and `agents/context-curator.yaml`;
+- `skill/planning-and-task-breakdown/` and `agents/plan-slicer.yaml`;
+- `skill/incremental-implementation/` and `agents/plan-slicer.yaml`.
+
+Other former agent skill bundles were not promoted because they either overlap
+with common agent-composition governance or lack a selected loop output
+contract.
+
+## Update Rules
+
+Update this package when:
+
+- a legacy agent skill is converted into a loop skill;
+- a role profile gains a stable output contract;
+- common role-selection guidance should be moved into loop architecture;
+- validation shows a role is duplicated, too broad, or missing evidence.

@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "purpose": "Describe lifecycle status and transition decision evidence for harness loop phases before runtime lifecycle hardening is accepted.",
+  "statusValues": [
+    {
+      "id": "candidate",
+      "description": "The phase is known but not selected for the current loop."
+    },
+    {
+      "id": "selected",
+      "description": "The phase is selected for the current loop and has owner and pattern evidence."
+    },
+    {
+      "id": "active",
+      "description": "The phase owns the current lifecycle focus."
+    },
+    {
+      "id": "interrupted",
+      "description": "The phase cannot continue without structured interruption material."
+    },
+    {
+      "id": "resumable",
+      "description": "The phase has enough resolved material to resume."
+    },
+    {
+      "id": "completed",
+      "description": "The phase output contract is satisfied with validation and observation evidence."
+    },
+    {
+      "id": "abandoned",
+      "description": "The phase is intentionally stopped with terminal reason evidence."
+    }
+  ],
+  "allowedTransitions": [
+    {
+      "from": "candidate",
+      "to": "selected",
+      "requiredEvidence": [
+        "phaseDefinitionRef",
+        "ownerDecisionRef",
+        "patternSelectionRef"
+      ]
+    },
+    {
+      "from": "selected",
+      "to": "active",
+      "requiredEvidence": [
+        "inputEvidenceRef",
+        "boundaryReviewRef"
+      ]
+    },
+    {
+      "from": "active",
+      "to": "interrupted",
+      "requiredEvidence": [
+        "interruptionRef",
+        "requiredNextActionRef"
+      ]
+    },
+    {
+      "from": "interrupted",
+      "to": "resumable",
+      "requiredEvidence": [
+        "resumeMaterialRef",
+        "resolvedEvidenceRef"
+      ]
+    },
+    {
+      "from": "resumable",
+      "to": "active",
+      "requiredEvidence": [
+        "resumeAcceptanceRef",
+        "ownerDecisionRef"
+      ]
+    },
+    {
+      "from": "active",
+      "to": "completed",
+      "requiredEvidence": [
+        "outputContractRef",
+        "validationRef",
+        "observationRef"
+      ]
+    },
+    {
+      "from": "active",
+      "to": "abandoned",
+      "requiredEvidence": [
+        "terminalReasonRef",
+        "handoffOrCancellationRef"
+      ]
+    },
+    {
+      "from": "interrupted",
+      "to": "abandoned",
+      "requiredEvidence": [
+        "terminalReasonRef",
+        "handoffOrCancellationRef"
+      ]
+    }
+  ],
+  "ownerValues": [
+    "framework_harness",
+    "project_harness",
+    "agent_runtime",
+    "conversation",
+    "chat_gateway"
+  ],
+  "decisionValues": [
+    "accepted_as_evidence",
+    "needs_model_change_acceptance",
+    "rejected",
+    "deferred"
+  ],
+  "impactValues": [
+    "none",
+    "read_only",
+    "transient_only",
+    "requires_model_change",
+    "requires_additional_proposal"
+  ],
+  "transitionDecisionShape": {
+    "requiredFields": [
+      "fromStatus",
+      "toStatus",
+      "owner",
+      "decision",
+      "evidenceRefs",
+      "publicContractImpact",
+      "persistenceImpact",
+      "socketPayloadImpact",
+      "hardGateImpact"
+    ]
+  },
+  "forbiddenWithoutAcceptance": {
+    "persistenceImpact": [
+      "requires_model_change",
+      "requires_additional_proposal"
+    ],
+    "socketPayloadImpact": [
+      "requires_model_change",
+      "requires_additional_proposal"
+    ],
+    "publicContractImpact": [
+      "requires_model_change",
+      "requires_additional_proposal"
+    ],
+    "hardGateImpact": [
+      "requires_model_change",
+      "requires_additional_proposal"
+    ]
+  },
+  "findingVocabulary": [
+    {
+      "id": "missing_transition_decisions",
+      "description": "No lifecycle transition decisions were provided."
+    },
+    {
+      "id": "unknown_lifecycle_status",
+      "description": "A lifecycle status is not in the vocabulary."
+    },
+    {
+      "id": "unknown_transition_owner",
+      "description": "A transition owner is not in the accepted owner values."
+    },
+    {
+      "id": "unknown_transition_decision",
+      "description": "A transition decision is not in the vocabulary."
+    },
+    {
+      "id": "unknown_impact_value",
+      "description": "A transition impact value is not in the vocabulary."
+    },
+    {
+      "id": "disallowed_transition",
+      "description": "The requested transition is not in the allowed transition vocabulary."
+    },
+    {
+      "id": "missing_transition_field",
+      "description": "A transition decision is missing a required field."
+    },
+    {
+      "id": "missing_required_transition_evidence",
+      "description": "A transition decision does not include the evidence required by the transition vocabulary."
+    },
+    {
+      "id": "unaccepted_hardening_impact",
+      "description": "A transition attempts persistence, socket, public contract, or hard gate change before model-change acceptance."
+    }
+  ]
+}

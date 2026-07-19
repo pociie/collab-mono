@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "updatedForPlan": "docs/plan/project-structure/governance-constraint-tooling-plan.md",
+  "purpose": "Known dependency-cruiser findings captured during the project-structure reorganization. These entries keep current circular dependencies report-only while making newly introduced findings visible.",
+  "knownViolations": [
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/adapters/outbound/model-execution/cli-workflow-ai-client.ts",
+      "to": "apps/components/core-domain/agent-runtime/adapters/outbound/model-execution/local-skill-context.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/application/chat-runtime-assembly.ts",
+      "to": "apps/components/core-domain/agent-runtime/application/ports/inbound/build-handoff-context-package.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/application/chat-runtime-assembly.ts",
+      "to": "apps/components/core-domain/agent-runtime/application/runtime-capability-load-planning.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/application/ports/inbound/plan-dynamic-workflow.ts",
+      "to": "apps/components/core-domain/agent-runtime/read-model.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/application/ports/outbound/agent-runtime-driver.ts",
+      "to": "apps/components/core-domain/agent-runtime/application/runtime-tool-projection.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/domain/context-package/context-package-support.ts",
+      "to": "apps/components/core-domain/agent-runtime/domain/context-package/context-package.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/domain/handoff/handoff-package-readiness.ts",
+      "to": "apps/components/core-domain/agent-runtime/domain/handoff/handoff-package.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/domain/runtime-session/chat-runtime-policy.ts",
+      "to": "apps/components/core-domain/agent-runtime/domain/runtime-session/runtime-agent-profile.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/domain/runtime-session/runtime-execution-plan.ts",
+      "to": "apps/components/core-domain/agent-runtime/domain/runtime-session/runtime-workspace-requirement.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/agent-runtime/domain/tooling/tool-capability-access.ts",
+      "to": "apps/components/core-domain/agent-runtime/domain/tooling/tool-capability-set.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/conversation/domain/execution/agent-workflow-route-contract.ts",
+      "to": "apps/components/core-domain/conversation/domain/execution/agent-workflow-route-governance.domain-policy.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/conversation/domain/execution/agent-workflow-route-contract.ts",
+      "to": "apps/components/core-domain/conversation/domain/execution/route-control-plane.domain-policy.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/conversation/domain/execution/coordination-request.ts",
+      "to": "apps/components/core-domain/conversation/domain/execution/workflow-control-surface.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/conversation/domain/execution/execution-plan.ts",
+      "to": "apps/components/core-domain/conversation/domain/execution/execution.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/core-domain/conversation/domain/input/instruction-intent.ts",
+      "to": "apps/components/core-domain/conversation/domain/input/request-surface-signal.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    },
+    {
+      "rule": "no-circular-dependencies",
+      "from": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-execution-base-handoff.ts",
+      "to": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-execution-handoff-types.ts",
+      "status": "transitional-review",
+      "owner": "project-structure"
+    }
+  ]
+}

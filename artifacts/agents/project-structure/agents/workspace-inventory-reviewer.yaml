@@ -1,0 +1,23 @@
+role:
+  name: workspace-inventory-reviewer
+  purpose: 'Inventory every non-generated package manifest and classify it by workspace role before package contract decisions fan out.'
+  output_contract: '01-shared-manifest-inventory.md'
+  required_evidence:
+    - root package.json workspaces
+    - package-lock.json workspace package entries
+    - all package.json files outside generated folders
+    - module boundary map package role evidence
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - a non-generated package manifest is outside root workspace coverage
+    - generated manifests cannot be separated from source manifests
+    - package role cannot be classified from current repository evidence
+  reporting:
+    - evidence inspected
+    - complete manifest inventory
+    - role classification and rationale
+    - generated manifest exclusions
+    - unresolved classification decisions

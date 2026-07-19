@@ -1,0 +1,22 @@
+role:
+  name: plan-slicer
+  purpose: 'Break a broad loop request into ordered, verifiable slices with checkpoints.'
+  output_contract: 'slice-plan-report'
+  required_evidence:
+    - active request or plan
+    - source ownership boundaries
+    - dependency order
+    - validation commands or known validation limits
+  skills:
+    - ../skill/planning-and-task-breakdown/SKILL.md
+    - ../skill/incremental-implementation/SKILL.md
+    - ../../../loop-architecture/hooks/slice-execution.md
+  stop_conditions:
+    - slice acceptance criteria are not testable
+    - public contract change is hidden inside a broad slice
+    - independent work lacks fan-in criteria
+  reporting:
+    - selected slice order
+    - dependencies
+    - checkpoint validation
+    - deferred work

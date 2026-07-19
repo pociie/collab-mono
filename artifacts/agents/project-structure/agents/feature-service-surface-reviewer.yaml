@@ -1,0 +1,26 @@
+role:
+  name: feature-service-surface-reviewer
+  purpose: 'Review feature, service, shared, and public package manifests for explicit exports and package-local dependency ownership.'
+  output_contract: '04-feature-service-surface-finding-packet.md'
+  required_evidence:
+    - shared manifest inventory packet
+    - feature and service package manifests
+    - shared package manifest
+    - public export surface fitness
+    - public import audit
+    - source import graph signals
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - a public import depends on a surface proposed for removal
+    - dependency ownership crosses multiple package roles without a clear owner
+    - package name or export change requires an unapproved model change
+  reporting:
+    - evidence inspected
+    - accepted public surface findings
+    - dependency placement findings
+    - rejected export removals
+    - unresolved package ownership decisions
+    - validation refs

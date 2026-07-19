@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Source-Driven Development'
+  short_description: 'Ground engineering choices in current source evidence'
+  default_prompt: 'Use $source-driven-development to verify framework, library, or standards-sensitive engineering decisions from current versions and official sources.'

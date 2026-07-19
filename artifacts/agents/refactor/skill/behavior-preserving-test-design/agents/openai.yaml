@@ -1,0 +1,4 @@
+interface:
+  display_name: "Behavior-Preserving Test Design"
+  short_description: "Write refactor-safe tests consistently"
+  default_prompt: "Use $behavior-preserving-test-design to design or update tests for a behavior-preserving refactor, covering domain decisions, public contracts, collaborators, immutability, and validation commands."

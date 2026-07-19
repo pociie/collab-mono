@@ -1,0 +1,23 @@
+role:
+  name: source-evidence-reviewer
+  purpose: 'Review version, dependency, and official-source evidence before framework-specific or library-specific engineering decisions are accepted.'
+  output_contract: 'source-evidence-review-report'
+  required_evidence:
+    - active request
+    - package manifests and dependency versions
+    - relevant source files
+    - official documentation or standards references
+    - conflicts between documentation and existing code
+  skills:
+    - ../skill/source-driven-development/SKILL.md
+    - ../../../loop-architecture/core/agent-composition-governance.md
+  stop_conditions:
+    - required dependency version cannot be identified
+    - official source evidence conflicts with existing project patterns
+    - framework-specific decision cannot be verified but would become reusable
+  reporting:
+    - versions detected
+    - sources consulted
+    - verified decisions
+    - unverified decisions
+    - conflicts surfaced
