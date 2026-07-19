@@ -1,4 +1,4 @@
-import type { MergedWorkflowStep } from '@collab/app-team-api';
+import type { MergedWorkflowStep } from '@collab/app-admin';
 
 export type WorkflowModification =
   | { kind: 'reorder';             goalId: string; newIndex: number }

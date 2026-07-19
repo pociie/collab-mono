@@ -3,7 +3,7 @@ import type {
   WorkspaceDocumentSnapshotDto,
   WorkspaceGoalSnapshotDto,
   WorkspaceMissionSnapshotDto,
-} from '@collab/app-workspace-api';
+} from '@collab/app-board';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 
 export type HistoryTraceKind = 'document' | 'mission' | 'goal' | 'output';

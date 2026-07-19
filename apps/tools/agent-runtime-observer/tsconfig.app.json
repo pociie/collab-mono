@@ -1,0 +1,53 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "paths": {
+      "@collab/app-display-system": ["../../components/supporting-domain/display-system/index.ts"],
+      "@collab/app-display-system/composition": [
+        "../../components/supporting-domain/display-system/composition/index.ts"
+      ],
+      "@collab/app-display-system/inbound": [
+        "../../components/supporting-domain/display-system/inbound.ts"
+      ],
+      "@collab/app-display-system/read-model": [
+        "../../components/supporting-domain/display-system/read-model.ts"
+      ],
+      "@collab/app-display-system/react": [
+        "../../components/supporting-domain/display-system/composition/react-display-system.tsx"
+      ],
+      "@collab/app-tool-runtime": ["../../components/supporting-domain/tool-runtime/index.ts"],
+      "@collab/app-tool-runtime/composition": [
+        "../../components/supporting-domain/tool-runtime/composition/index.ts"
+      ],
+      "@collab/app-tool-runtime/inbound": [
+        "../../components/supporting-domain/tool-runtime/inbound.ts"
+      ],
+      "@collab/app-tool-runtime/read-model": [
+        "../../components/supporting-domain/tool-runtime/read-model.ts"
+      ],
+      "@collab/app-tool-runtime/generated": [
+        "../../components/supporting-domain/tool-runtime/generated/index.ts"
+      ],
+      "@collab/app-design-preview/react": [
+        "../../components/supporting-domain/design-preview/composition/react-preview-host.ts"
+      ],
+      "@collab/app-design-preview": ["../../components/supporting-domain/design-preview/index.ts"]
+    },
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}

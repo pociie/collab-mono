@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { GoalStatusDto } from '@collab/app-workspace-api';
+import type { GoalStatusDto } from '@collab/app-board';
 
 export type MissionViewMode = 'pool' | 'mine' | 'team';
 export type MissionSort = 'eta-asc' | 'eta-desc' | 'status';

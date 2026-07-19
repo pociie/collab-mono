@@ -8,7 +8,7 @@
  * and auto-select the first valid project via hydrateFromSnapshot.
  */
 
-import { parsePersonalSettings, type PersonalSettingsDto } from '@collab/app-team-api';
+import { parsePersonalSettings, type PersonalSettingsDto } from '@collab/app-admin';
 import { httpJson } from '@/application/http/http-client.js';
 import { defineMutation } from '../mutations/application-mutation.js';
 import { refresh } from '../mutations/effects/refresh.js';
