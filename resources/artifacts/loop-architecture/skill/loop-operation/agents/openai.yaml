@@ -1,4 +1,0 @@
-interface:
-  display_name: "Loop Operation"
-  short_description: "Operate iterative plan loops"
-  default_prompt: "Use $loop-operation to operate the next loop slice from current markdown plans, preserve public contracts, update the right loop documents, and record validation evidence."

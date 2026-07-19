@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "design-editor/source-candidate-merge-apply-report/v1",
+  "id": "source-candidate-merge-apply-report-2026-07-09-module-priority-preview-scaffold",
+  "appId": "agent-runtime-observer",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "generatedAt": "2026-07-11T02:50:50.729Z",
+  "mode": "apply",
+  "status": "pass",
+  "sourceCandidateMergeProposalId": "source-candidate-merge-proposal-2026-07-09-module-priority-preview-scaffold",
+  "sourceCandidateWorkPacketsId": "source-candidate-work-packets-2026-07-09-module-priority-preview-scaffold",
+  "sourceApplyWorkPacketsId": "source-apply-work-packets-initial-preview-scaffold",
+  "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+  "writeTarget": ".collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-apply-work-packets.json",
+  "sourceApplyAllowed": false,
+  "writesSource": false,
+  "wouldMutateSourceApplyWorkPackets": true,
+  "wroteSourceApplyWorkPackets": true,
+  "mergePacketCount": 1,
+  "excludedPacketCount": 1,
+  "sourceOperationCount": 1,
+  "proposedPackets": [
+    {
+      "sourceCandidateWorkPacketId": "source-candidate-work-module-priority-table-mapped",
+      "proposedSourceApplyPacketId": "source-apply-candidate-source-candidate-work-module-priority-table-mapped",
+      "targetNodeId": "module-priority-table",
+      "writeScopes": [
+        "apps/web/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "module-priority-table-css",
+      "sourceOperations": [
+        {
+          "variable": "--module-table-min-width",
+          "value": "1040px",
+          "targetFile": "apps/web/agent-runtime-observer/src/styles.css"
+        }
+      ],
+      "operationCount": 1
+    }
+  ],
+  "excludedPackets": [
+    {
+      "sourceCandidateWorkPacketId": "source-candidate-work-module-priority-table-blocked",
+      "targetNodeId": "module-priority-table",
+      "status": "blocked-source-mapping",
+      "candidateOperationIds": [
+        "candidate-layout-module-priority-table/table-grid-width-0"
+      ],
+      "reason": "Packet is excluded because at least one candidate still requires source-structure mapping review."
+    }
+  ],
+  "assertions": {
+    "referencesMergeProposal": true,
+    "dryRunDoesNotMutateSourceApplyWorkPackets": false,
+    "dryRunDoesNotWriteSource": true,
+    "onlyReadyPacketsBecomeProposedPackets": true,
+    "blockedPacketsRemainExcluded": true,
+    "dynamicDataPreserved": true,
+    "explicitCoordinatorApplyStillRequired": false
+  },
+  "notes": [
+    "Applied approved source candidate merge to source-apply-work-packets.json (1 operations, 0 created packets).",
+    "source-apply-work-packets.json was updated; application source files were not modified.",
+    "This report never writes application source files.",
+    "Blocked fixed-width candidates remain excluded from executable source work."
+  ]
+}

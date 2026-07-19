@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "current-source-apply-approval-decision-packet/v1",
+  "id": "current-source-apply-approval-decision-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T16:43:39.322Z",
+  "sourceApprovalId": "source-apply-approval-2026-07-11-figma-settings-evidence-discovery",
+  "sourcePatchPlanId": "source-plan-2026-07-11-figma-settings-evidence-discovery",
+  "sourceApplyWorkPacketsId": "source-apply-work-packets-2026-07-11-figma-settings-evidence-discovery",
+  "sourceApplyWorkReportId": "source-apply-work-report-initial-preview-scaffold",
+  "postApplyVisualValidationReadinessId": "post-apply-visual-validation-readiness-2026-07-11-figma-settings-evidence-discovery",
+  "currentApprovalStatus": "approved",
+  "currentApprovedModes": [
+    "apply"
+  ],
+  "packetStatus": "post-apply-complete",
+  "recommendedDecision": "no-action-post-apply-complete",
+  "preApplyEvidence": [
+    {
+      "id": "source-patch-plan-ready",
+      "status": "pass",
+      "artifact": "source-patch-plan.json",
+      "summary": "Source patch plan is planned, has bounded write scopes, and every operation targets a declared write scope."
+    },
+    {
+      "id": "source-apply-work-packets-ready",
+      "status": "pass",
+      "artifact": "source-apply-work-packets.json",
+      "summary": "Source apply work packets reference the current plan and approval packet while preserving runtime data."
+    },
+    {
+      "id": "source-apply-work-dry-run-ready",
+      "status": "pass",
+      "artifact": "source-apply-work-report.json",
+      "summary": "Approved source apply resolves every CSS variable operation and records the bounded source apply result."
+    },
+    {
+      "id": "post-apply-readiness-names-approval-next",
+      "status": "pass",
+      "artifact": "post-apply-visual-validation-readiness.json",
+      "summary": "Post-apply readiness has no missing artifacts or next actions after approved source apply and visual validation."
+    },
+    {
+      "id": "completion-audit-awaits-post-apply-visual-evidence",
+      "status": "pass",
+      "artifact": "plan-completion-audit.json",
+      "summary": "Completion audit records the non-reverted post-apply visual evidence as achieved."
+    }
+  ],
+  "availableDecisions": [
+    {
+      "id": "keep-pending",
+      "label": "Keep pending",
+      "allowed": true,
+      "resultingStatus": "pending",
+      "resultingApprovedModes": [],
+      "requiresManualCoordinatorAction": true,
+      "writesSource": false,
+      "mutatesApproval": false,
+      "reason": "Pre-apply evidence is ready, but the coordinator may keep source writes blocked for more review.",
+      "reviewArtifacts": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-patch-plan.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-packet.json"
+      ]
+    },
+    {
+      "id": "approve-apply",
+      "label": "Approve apply",
+      "allowed": false,
+      "resultingStatus": "approved",
+      "resultingApprovedModes": [
+        "apply"
+      ],
+      "requiresManualCoordinatorAction": true,
+      "writesSource": false,
+      "mutatesApproval": false,
+      "reason": "Allows the bounded source apply command after the coordinator explicitly applies the approval metadata and uses confirmation flags.",
+      "reviewArtifacts": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-patch-plan.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-packet.json"
+      ]
+    },
+    {
+      "id": "approve-apply-and-revert",
+      "label": "Approve apply and revert",
+      "allowed": false,
+      "resultingStatus": "approved",
+      "resultingApprovedModes": [
+        "apply",
+        "revert"
+      ],
+      "requiresManualCoordinatorAction": true,
+      "writesSource": false,
+      "mutatesApproval": false,
+      "reason": "Allows bounded source apply and later revert after coordinator approval, preserving a reversible post-apply visual audit path.",
+      "reviewArtifacts": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-patch-plan.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-packet.json"
+      ]
+    },
+    {
+      "id": "reject",
+      "label": "Reject source apply",
+      "allowed": true,
+      "resultingStatus": "rejected",
+      "resultingApprovedModes": [],
+      "requiresManualCoordinatorAction": true,
+      "writesSource": false,
+      "mutatesApproval": false,
+      "reason": "Closes this source apply path without writing source files.",
+      "reviewArtifacts": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-patch-plan.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-packet.json"
+      ]
+    },
+    {
+      "id": "block",
+      "label": "Block source apply",
+      "allowed": true,
+      "resultingStatus": "blocked",
+      "resultingApprovedModes": [],
+      "requiresManualCoordinatorAction": true,
+      "writesSource": false,
+      "mutatesApproval": false,
+      "reason": "Blocks destructive source writes until a later run replaces the approval packet.",
+      "reviewArtifacts": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-patch-plan.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/current-source-apply-approval-decision-packet.json"
+      ]
+    }
+  ],
+  "assertions": {
+    "referencesApproval": true,
+    "referencesSourcePatchPlan": true,
+    "referencesSourceApplyWork": true,
+    "referencesPostApplyReadiness": true,
+    "preApplyEvidenceReady": true,
+    "decisionPacketDoesNotMutateApproval": true,
+    "decisionPacketDoesNotWriteSource": true,
+    "approvedDecisionsRequireManualCoordinatorAction": true,
+    "destructiveModesRemainUnavailableUntilApprovalChanges": true,
+    "postApplyVisualEvidenceStillRequired": false
+  },
+  "notes": [
+    "This packet records the current Figma settings run after approval and source apply evidence have been captured.",
+    "It lists coordinator decisions but does not mutate source-apply-approval.json.",
+    "Approval decisions are no longer offered for apply because the current approval artifact is already approved.",
+    "Runtime module values, metric values, event text, chart points, workspace data, and alert counts remain outside the approval decision."
+  ]
+}

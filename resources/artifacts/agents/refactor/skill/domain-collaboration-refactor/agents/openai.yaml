@@ -1,4 +1,0 @@
-interface:
-  display_name: "Domain Collaboration Refactor"
-  short_description: "Model reusable domain collaboration for refactors"
-  default_prompt: "Use $domain-collaboration-refactor to plan or review a DDD and hexagonal refactor that introduces bounded contexts, aggregate roots, collaboration interfaces, policies, factories, and validation rules."

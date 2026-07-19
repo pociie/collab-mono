@@ -4,25 +4,30 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const outputJson = 'resources/fixtures/metrics/context-evidence-report.json';
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const outputJson = '.tmp/metrics/context-evidence-report.json';
 const observerPublicJson = 'apps/web/metrix-observer/public/metrics/context-evidence-report.json';
 
 const fixturePaths = {
-  prompt: 'resources/fixtures/chat/metrix-observer-refactor-prompt.json',
-  coordinationResponse: 'resources/fixtures/chat/metrix-observer-refactor-coordination-response.json',
-  negotiationResolution: 'resources/fixtures/chat/metrix-observer-refactor-negotiation-resolution.json',
-  postInspect: 'resources/fixtures/chat/metrix-observer-refactor-post-inspect.json',
+  prompt: '.tmp/fixtures/chat/metrix-observer-refactor-prompt.json',
+  coordinationResponse: '.tmp/fixtures/chat/metrix-observer-refactor-coordination-response.json',
+  negotiationResolution: '.tmp/fixtures/chat/metrix-observer-refactor-negotiation-resolution.json',
+  postInspect: '.tmp/fixtures/chat/metrix-observer-refactor-post-inspect.json',
 };
 
 const contextEvidenceSettings = {
   plan: [
-    candidate('workspace_directory', 'resources/plan', 'Planning documents', 'workspace_setting'),
+    candidate('workspace_directory', 'docs/plan', 'Planning documents', 'workspace_setting'),
     candidate('routing_knowledge', 'collab-plan-corpus', 'Plan RAG corpus', 'workspace_setting'),
   ],
   front: [
     candidate('workspace_directory', 'apps/web', 'Frontend workspace', 'workspace_setting'),
-    candidate('metric_report', 'apps/web/metrix-observer/public/metrics/refactor-coupling-report.json', 'Metrix observer report', 'workspace_setting'),
+    candidate(
+      'metric_report',
+      'apps/web/metrix-observer/public/metrics/refactor-coupling-report.json',
+      'Metrix observer report',
+      'workspace_setting',
+    ),
   ],
   test: [
     candidate('workspace_directory', 'e2e', 'E2E tests', 'workspace_setting'),
@@ -30,10 +35,20 @@ const contextEvidenceSettings = {
   ],
   runtime_trace: [
     candidate('trace_event', fixturePaths.prompt, 'Prompt trace fixture', 'runtime_trace'),
-    candidate('runtime_inspection', fixturePaths.postInspect, 'Runtime inspection fixture', 'runtime_trace'),
+    candidate(
+      'runtime_inspection',
+      fixturePaths.postInspect,
+      'Runtime inspection fixture',
+      'runtime_trace',
+    ),
   ],
   domain_guideline: [
-    candidate('workspace_file', 'resources/skills/typescript-interface-usecase-design.md', 'TypeScript DDD skill', 'workspace_setting'),
+    candidate(
+      'workspace_file',
+      'artifacts/agents/engineering/skill/source-driven-development/references/typescript-interface-usecase-design.md',
+      'TypeScript DDD skill',
+      'workspace_setting',
+    ),
   ],
 };
 
@@ -51,19 +66,25 @@ function main() {
     .map(event => event.payload?.event ?? event.payload)
     .filter(Boolean);
   const manifestEvents = events.filter(event => event.kind === 'runtime_manifest_snapshot');
-  const routeContracts = traceEvents
-    .map(event => event.detail?.routeContract)
-    .filter(Boolean);
+  const routeContracts = traceEvents.map(event => event.detail?.routeContract).filter(Boolean);
   const routeContract = routeContracts[0];
-  const requiredKinds = unique(routeContracts.flatMap(contract => contract.contextPlan?.requiredKinds ?? []));
-  const missingKinds = unique(routeContracts.flatMap(contract => contract.contextPlan?.missingKinds ?? []));
-  const loadedKinds = unique(routeContracts.flatMap(contract => contract.contextPlan?.loadedKinds ?? []));
-  const requirements = requiredKinds.map(kind => requirementFor({
-    kind,
-    missingKinds,
-    loadedKinds,
-    routeContract,
-  }));
+  const requiredKinds = unique(
+    routeContracts.flatMap(contract => contract.contextPlan?.requiredKinds ?? []),
+  );
+  const missingKinds = unique(
+    routeContracts.flatMap(contract => contract.contextPlan?.missingKinds ?? []),
+  );
+  const loadedKinds = unique(
+    routeContracts.flatMap(contract => contract.contextPlan?.loadedKinds ?? []),
+  );
+  const requirements = requiredKinds.map(kind =>
+    requirementFor({
+      kind,
+      missingKinds,
+      loadedKinds,
+      routeContract,
+    }),
+  );
   const candidates = requirements.flatMap(requirement =>
     (contextEvidenceSettings[requirement.kind] ?? []).map((item, index) => ({
       id: `candidate-${requirement.kind}-${index}`,
@@ -83,9 +104,10 @@ function main() {
       requirementId: requirement.id,
       selectedCandidateIds: selected.map(item => item.id),
       loadedContextIds: loaded.map(item => item.id),
-      unresolvedReason: requirement.status === 'missing'
-        ? `${requirement.kind} context is required but not materialized.`
-        : undefined,
+      unresolvedReason:
+        requirement.status === 'missing'
+          ? `${requirement.kind} context is required but not materialized.`
+          : undefined,
       nextAction: nextActionFor(requirement, selected),
     };
   });
@@ -108,9 +130,10 @@ function main() {
     responseCount: coordination.responses?.length ?? 0,
     lastResponseSummary: lastResponseSummary(coordination),
     continuationStatus,
-    unresolvedReason: continuationStatus === 'failed'
-      ? 'Coordination response was recorded, but the original run completed with missing context.'
-      : undefined,
+    unresolvedReason:
+      continuationStatus === 'failed'
+        ? 'Coordination response was recorded, but the original run completed with missing context.'
+        : undefined,
   }));
   const summary = {
     requirementCount: requirements.length,
@@ -120,30 +143,34 @@ function main() {
     candidateCount: candidates.length,
     loadedCandidateCount: candidates.filter(item => item.materializationStatus === 'loaded').length,
     activeContextRequestCount: activeNegotiations.length,
-    staleNegotiationCount: coordinationContinuations.filter(item => (
-      item.responseCount > 0 && item.continuationStatus === 'failed'
-    )).length,
+    staleNegotiationCount: coordinationContinuations.filter(
+      item => item.responseCount > 0 && item.continuationStatus === 'failed',
+    ).length,
     manifestSnapshotCount: manifestEvents.length,
     runTraceEventCount: traceEvents.length,
-    contextRequestedCount: promptCoordinations.filter(item => item.kind === 'context_request').length,
+    contextRequestedCount: promptCoordinations.filter(item => item.kind === 'context_request')
+      .length,
   };
   const report = {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     sourceFixtures: fixturePaths,
     summary,
-    routeContract: routeContract ? {
-      id: routeContract.id,
-      routeKind: routeContract.routeKind,
-      topology: routeContract.topology,
-      selectedAgents: routeContract.selectedAgents ?? [],
-      modelSelection: routeContract.modelSelection,
-      toolPolicy: routeContract.toolPolicy,
-      approvalPolicy: routeContract.approvalPolicy,
-      contextPlan: routeContract.contextPlan,
-      trace: routeContract.trace,
-    } : undefined,
-    routingContextSummary: traceEvents.find(event => event.detail?.routingContextSummary)?.detail?.routingContextSummary,
+    routeContract: routeContract
+      ? {
+          id: routeContract.id,
+          routeKind: routeContract.routeKind,
+          topology: routeContract.topology,
+          selectedAgents: routeContract.selectedAgents ?? [],
+          modelSelection: routeContract.modelSelection,
+          toolPolicy: routeContract.toolPolicy,
+          approvalPolicy: routeContract.approvalPolicy,
+          contextPlan: routeContract.contextPlan,
+          trace: routeContract.trace,
+        }
+      : undefined,
+    routingContextSummary: traceEvents.find(event => event.detail?.routingContextSummary)?.detail
+      ?.routingContextSummary,
     requirements,
     candidates,
     resolutions,
@@ -245,9 +272,9 @@ function actionQueue({ requirements, resolutions, coordinationContinuations, sum
       action: actionLabel(resolution?.nextAction),
     });
   }
-  for (const coordination of coordinationContinuations.filter(item => (
-    item.responseCount > 0 && item.continuationStatus === 'failed'
-  ))) {
+  for (const coordination of coordinationContinuations.filter(
+    item => item.responseCount > 0 && item.continuationStatus === 'failed',
+  )) {
     actions.push({
       id: `coordination-${coordination.id}`,
       priority: 'now',
@@ -272,7 +299,8 @@ function actionQueue({ requirements, resolutions, coordinationContinuations, sum
 
 function actionLabel(nextAction) {
   if (nextAction === 'ask_user_to_choose') return 'Choose or attach an evidence candidate.';
-  if (nextAction === 'update_workspace_setting') return 'Configure workspace contextEvidence resolver.';
+  if (nextAction === 'update_workspace_setting')
+    return 'Configure workspace contextEvidence resolver.';
   if (nextAction === 'request_permission') return 'Request permission before loading evidence.';
   if (nextAction === 'continue') return 'Continue execution.';
   return 'Review context evidence.';

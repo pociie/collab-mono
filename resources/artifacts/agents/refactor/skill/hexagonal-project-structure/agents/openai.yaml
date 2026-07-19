@@ -1,4 +1,0 @@
-interface:
-  display_name: "Hexagonal Project Structure"
-  short_description: "Keep hexagonal module structure consistent"
-  default_prompt: "Use $hexagonal-project-structure to review or refactor a module structure so domain, application, adapters, composition, and public facades follow the project hexagonal architecture rules."

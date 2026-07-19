@@ -19,7 +19,7 @@ import { useMemo } from 'react';
 import type {
   WorkspaceDocumentSnapshotDto,
   WorkAreaSnapshotDto,
-} from '@collab/app-workspace-api';
+} from '@collab/app-board';
 import {
   useProjectWorkspaceStore,
 } from '@/stores/useProjectWorkspaceStore';

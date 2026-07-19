@@ -23,7 +23,7 @@ import type {
   WorkspaceGoalSnapshotDto,
   UserSnapshotDto,
   MembershipSnapshotDto,
-} from '@collab/app-workspace-api';
+} from '@collab/app-board';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 
 const HOURS_PER_WORKDAY = 8;
