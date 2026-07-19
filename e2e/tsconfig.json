@@ -3,16 +3,8 @@
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "paths": {
-      "@/*": ["../apps/web/react/src/*"]
-    },
     "types": ["node", "vitest"],
     "noEmit": true
   },
-  "include": [
-    "lib/**/*.ts",
-    "specs/**/*.ts",
-    "tests/**/*.ts",
-    "vitest.config.ts"
-  ]
+  "include": ["lib/**/*.ts", "specs/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
 }

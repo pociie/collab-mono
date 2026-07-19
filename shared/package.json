@@ -11,6 +11,14 @@
     "lint": "eslint .",
     "format:check": "prettier --check ."
   },
+  "dependencies": {
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4"
+  },
   "exports": {
     ".": {
       "import": "./dist/index.js",

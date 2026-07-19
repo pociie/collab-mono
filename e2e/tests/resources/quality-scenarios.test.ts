@@ -30,7 +30,9 @@ interface RagQuery {
   readonly planRefs: readonly string[];
 }
 
-const chatScenarios = readJson<ChatScenarioDocument>('resources/chat-runtime-quality-scenarios.json');
+const chatScenarios = readJson<ChatScenarioDocument>(
+  'resources/chat-runtime-quality-scenarios.json',
+);
 const ragQueries = readJson<RagQueryDocument>('resources/rag-quality-queries.json');
 const knownChatRuntimeAssertions = new Set([
   'runtime_manifest_snapshot',
@@ -58,14 +60,19 @@ describe('E2E quality scenario resources', () => {
     for (const scenario of chatScenarios.scenarios) {
       expect(scenario.id).toMatch(/^[a-z0-9-]+$/);
       expect(scenario.title.length).toBeGreaterThan(8);
-      expect(scenario.content).toMatch(/resources\/plan|\.md|resources\/plan\//);
+      expect(scenario.content).toMatch(/docs\/plan|resources\/plan|\.md/);
       expect(scenario.planRefs.length).toBeGreaterThan(0);
       expect(scenario.assertions.length).toBeGreaterThan(0);
       for (const assertion of scenario.assertions) {
-        expect(knownChatRuntimeAssertions.has(assertion), `${scenario.id} has unknown assertion ${assertion}`).toBe(true);
+        expect(
+          knownChatRuntimeAssertions.has(assertion),
+          `${scenario.id} has unknown assertion ${assertion}`,
+        ).toBe(true);
       }
       for (const ref of scenario.planRefs) {
-        expect(existsSync(resolve(process.cwd(), '..', ref)), `${scenario.id} missing ${ref}`).toBe(true);
+        expect(existsSync(resolve(process.cwd(), '..', ref)), `${scenario.id} missing ${ref}`).toBe(
+          true,
+        );
       }
     }
   });
@@ -79,7 +86,9 @@ describe('E2E quality scenario resources', () => {
       expect(query.expectedTerms.length).toBeGreaterThanOrEqual(3);
       expect(query.planRefs.length).toBeGreaterThan(0);
       for (const ref of query.planRefs) {
-        expect(existsSync(resolve(process.cwd(), '..', ref)), `${query.id} missing ${ref}`).toBe(true);
+        expect(existsSync(resolve(process.cwd(), '..', ref)), `${query.id} missing ${ref}`).toBe(
+          true,
+        );
       }
     }
   });

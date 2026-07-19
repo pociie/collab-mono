@@ -1,9 +1,0 @@
-{
-  "watch": [
-    "dist",
-    "../../../generic-sub-domain/reporting/dist"
-  ],
-  "ext": "js",
-  "delay": "750",
-  "exec": "node dist/main.js"
-}

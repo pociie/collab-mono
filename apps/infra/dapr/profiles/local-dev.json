@@ -21,7 +21,11 @@
       "daprHttpPort": 3503,
       "daprGrpcPort": 50003,
       "healthPath": "/team/health",
-      "command": ["node", "--env-file=.env.develop", "apps/components/admin/dist/main.js"]
+      "command": [
+        "node",
+        "--env-file=.env.develop",
+        "apps/components/generic-sub-domain/admin/dist/main.js"
+      ]
     },
     {
       "name": "board",
@@ -32,7 +36,11 @@
       "daprGrpcPort": 50002,
       "healthPath": "/workspace/health",
       "subscriptionPath": "/dapr/subscribe",
-      "command": ["node", "--env-file=.env.develop", "apps/components/board/dist/main.js"]
+      "command": [
+        "node",
+        "--env-file=.env.develop",
+        "apps/components/generic-sub-domain/board/dist/main.js"
+      ]
     },
     {
       "name": "team-rsc",
@@ -42,7 +50,7 @@
       "daprHttpPort": 3513,
       "daprGrpcPort": 50103,
       "healthPath": "/health",
-      "command": ["npm", "--workspace", "@collab/app-team-api", "run", "dev:rsc"]
+      "command": ["npm", "--workspace", "@collab/app-admin", "run", "dev:rsc"]
     },
     {
       "name": "workspace-rsc",
@@ -52,7 +60,7 @@
       "daprHttpPort": 3512,
       "daprGrpcPort": 50102,
       "healthPath": "/health",
-      "command": ["npm", "--workspace", "@collab/app-workspace-api", "run", "dev:rsc"]
+      "command": ["npm", "--workspace", "@collab/app-board", "run", "dev:rsc"]
     }
   ]
 }

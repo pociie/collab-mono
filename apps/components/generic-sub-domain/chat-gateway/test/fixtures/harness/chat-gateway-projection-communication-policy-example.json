@@ -1,0 +1,90 @@
+{
+  "phaseId": "chat-gateway-prompt-run-phase-projection",
+  "phaseName": "Chat Gateway Prompt Run Phase Projection",
+  "candidateOwner": "chat_gateway",
+  "primaryPattern": "pipeline",
+  "communicationPolicy": {
+    "methods": [
+      "route_mediation",
+      "approval_request",
+      "coordination_negotiation",
+      "direct_handoff"
+    ],
+    "messages": [
+      {
+        "method": "route_mediation",
+        "sourceRole": "gateway_mediator",
+        "targetRoleOrGroup": "prompt_run_projection",
+        "phaseRef": "chat-gateway-prompt-run-phase-projection",
+        "purpose": "Project conversation-owned route evidence into prompt-run visible status.",
+        "evidenceRefs": [
+          "conversation_route_execution_expectation"
+        ],
+        "routeEvidenceRef": "conversation_route_execution_expectation",
+        "owner": "conversation",
+        "expectedResponseContract": "prompt_run_phase_route_projection"
+      },
+      {
+        "method": "approval_request",
+        "sourceRole": "gateway_mediator",
+        "targetRoleOrGroup": "client_approval_surface",
+        "targetRole": "client_approval_surface",
+        "phaseRef": "chat-gateway-prompt-run-phase-projection",
+        "purpose": "Publish approval-required interruption through existing gateway mediation.",
+        "evidenceRefs": [
+          "pre_execution_interruption",
+          "workspace_approval_request"
+        ],
+        "approvalKind": "workspace_edit",
+        "interruptionKind": "approval_required",
+        "expectedResponseContract": "workspace_approval_resolution"
+      },
+      {
+        "method": "coordination_negotiation",
+        "sourceRole": "gateway_mediator",
+        "targetRoleOrGroup": "conversation_coordination_owner",
+        "phaseRef": "chat-gateway-prompt-run-phase-projection",
+        "purpose": "Request conversation-owned coordination resolution without owning the decision meaning.",
+        "evidenceRefs": [
+          "coordination_request",
+          "prompt_run_ref"
+        ],
+        "coordinationRef": "coordination_request",
+        "requiredDecision": "user",
+        "resumeMaterial": "coordination_resolution",
+        "expectedResponseContract": "prompt_run_resume_projection"
+      },
+      {
+        "method": "direct_handoff",
+        "sourceRole": "gateway_mediator",
+        "targetRoleOrGroup": "client_visible_projection",
+        "targetRole": "client_visible_projection",
+        "phaseRef": "chat-gateway-prompt-run-phase-projection",
+        "purpose": "Publish accepted phase projection without changing socket event semantics.",
+        "evidenceRefs": [
+          "prompt_run_phase_projection",
+          "runtime_phase_pattern_hint"
+        ],
+        "expectedResponseContract": "prompt_run_phase_status_view"
+      }
+    ]
+  },
+  "interruptionPolicy": {
+    "kinds": [
+      "approval_required",
+      "coordination_required",
+      "validation_failed",
+      "user_cancelled"
+    ],
+    "resumeMaterial": [
+      "workspace_approval_resolution",
+      "coordination_resolution",
+      "prompt_run_phase_projection"
+    ]
+  },
+  "ownershipNotes": [
+    "Chat Gateway owns service mediation and client-visible projection.",
+    "Conversation owns route and coordination meaning.",
+    "Agent Runtime owns runtime execution semantics and runtime interruption cause."
+  ]
+}

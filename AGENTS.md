@@ -1,0 +1,63 @@
+# AGENTS.md
+
+This repository is in an active project-structure reorganization. Keep this file
+short: it is a routing and safety protocol, not a generated codebase tour.
+
+## Start Here
+
+- Use `config/project-structure/module-boundary-map.mjs` as the current module
+  boundary map.
+- Use `governance/governance-fitness.mjs` as the central architecture fitness
+  entrypoint.
+- Treat `docs/plan/**` as planning history unless the task explicitly selects a
+  plan document as active.
+- Read `docs/architecture/project-structure.md` before broad structure work.
+- Read `docs/architecture/module-operating-model.md` before domain, service, or
+  adapter changes.
+- Read `docs/operations/agent-workflow.md` before starting multi-file work.
+
+## Current Reorg Caution
+
+- The source tree has moved toward `apps/components/{core-domain,generic-sub-domain,supporting-domain}`.
+- Root `package.json` workspaces and root `tsconfig.json` references are
+  guarded by governance fitness. Do not opportunistically edit them unless the
+  task selects that structure slice.
+- Do not revert unrelated moved, deleted, or generated files in this branch.
+- Keep public package names stable unless a selected plan explicitly approves a
+  rename.
+- Generated outputs belong under artifact directories, not source architecture
+  documents.
+
+## Architecture Rules
+
+- Preserve the standard module shape: `domain/`, `application/`, `adapters/`,
+  and `composition/`.
+- `domain` owns pure TypeScript business language and must not import React,
+  SDKs, transports, or infrastructure.
+- `application` owns ports and use cases. It must not import concrete adapters.
+- `adapters` connect external systems, UI frameworks, SDKs, storage, transports,
+  and runtime mechanisms.
+- `composition` wires modules, factories, and anti-corruption layers.
+- Default public entries should expose domain and application language only.
+  Adapter-specific APIs need explicit subpath entries.
+- Feature consumers should prefer explicit `inbound`, `read-model`, or
+  `composition` package subpaths over feature root imports unless the boundary
+  map explicitly allows the root surface.
+
+## Validation
+
+- Documentation-only changes: run format or link checks when the touched docs
+  have an existing checker.
+- Architecture or source changes: prefer package-scoped checks first, then run
+  `npm run typecheck` and `npm run fitness` when the blast radius crosses module
+  boundaries.
+- Package-scoped work: use `npm --prefix <package-path> run typecheck`, `test`,
+  or `build` before wider Turbo commands.
+- E2E work: follow `e2e/AGENTS.md`.
+
+## When Confused
+
+- Do not expand this file with discoverable directory summaries.
+- Record only non-obvious traps, drift, and operational decisions.
+- If the same instruction seems necessary repeatedly, consider whether a
+  governance check, README, or structure fix should replace the prose rule.

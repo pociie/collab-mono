@@ -19,6 +19,13 @@
     "dapr:board": "node dapr/scripts/run-dapr-service.mjs --profile profiles/local-dev.json --service board",
     "dapr:team-rsc": "node dapr/scripts/run-dapr-service.mjs --profile profiles/local-dev.json --service team-rsc",
     "dapr:workspace-rsc": "node dapr/scripts/run-dapr-service.mjs --profile profiles/local-dev.json --service workspace-rsc",
+    "dapr:runtime": "node dapr/scripts/run-profile.mjs --profile profiles/runtime-start.json",
+    "start:reporting": "node dapr/scripts/run-dapr-service.mjs --profile profiles/runtime-start.json --service reporting",
+    "start:provenance": "node dapr/scripts/run-dapr-service.mjs --profile profiles/runtime-start.json --service provenance",
+    "start:chat": "node dapr/scripts/run-dapr-service.mjs --profile profiles/runtime-start.json --service chat",
+    "start:board": "node dapr/scripts/run-dapr-service.mjs --profile profiles/runtime-start.json --service board",
+    "start:admin": "npm --workspace @collab/app-admin run start",
+    "start:plugin-catalog": "npm --workspace @collab/app-plugin-catalog run start",
     "dev:local": "node dapr/scripts/run-profile.mjs --profile profiles/local-dev.json",
     "health:dapr": "node dapr/scripts/check-dapr-health.mjs --profile profiles/local-dev.json"
   }

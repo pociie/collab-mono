@@ -1,0 +1,12 @@
+{
+  "name": "@collab/woodpecker-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check api/proxy.js && node --check api/operator/sync-woodpecker-secrets.js",
+    "typecheck": "node --check api/proxy.js && node --check api/operator/sync-woodpecker-secrets.js",
+    "lint": "node --check api/proxy.js && node --check api/operator/sync-woodpecker-secrets.js",
+    "test": "node --check api/proxy.js && node --check api/operator/sync-woodpecker-secrets.js"
+  }
+}
