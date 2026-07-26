@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type {
   WorkspaceGoalSnapshotDto,
   WorkspaceMissionSnapshotDto,
-} from '@collab/app-workspace-api';
+} from '@collab/app-board';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 

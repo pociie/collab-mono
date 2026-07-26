@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { parseTeamDashboardSummary, type TeamDashboardSummaryDto } from '@collab/app-team-api';
+import { parseTeamDashboardSummary, type TeamDashboardSummaryDto } from '@collab/app-admin';
 import { httpJson } from '@/application/http/http-client.js';
 
 export function teamDashboardSummaryQueryKey(teamId: string | undefined) {

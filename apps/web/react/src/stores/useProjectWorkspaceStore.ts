@@ -21,8 +21,8 @@ import type {
   WorkspaceDocumentSnapshotDto,
   WorkspaceMissionSnapshotDto,
   WorkspaceSyncDiagnosticDto,
-} from '@collab/app-workspace-api';
-import type { PersonalSettingsDto } from '@collab/app-team-api';
+} from '@collab/app-board';
+import type { PersonalSettingsDto } from '@collab/app-admin';
 import {
   computeEffectiveWorkAreaIds,
   firstValidProject,

@@ -1,7 +1,0 @@
-interface:
-  display_name: "Frontend Design Source"
-  short_description: "Promote UI design evidence into contracts"
-  default_prompt: "Use $frontend-design-source-loop-operation to promote this frontend design evidence into component contracts and editable model intent."
-
-policy:
-  allow_implicit_invocation: true

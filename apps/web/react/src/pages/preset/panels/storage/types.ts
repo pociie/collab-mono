@@ -4,7 +4,7 @@ export type {
 } from '@/application/resources/storage-status-resource.js';
 export type {
   StorageCombinedTestResultDto,
-} from '@collab/app-team-api';
+} from '@collab/app-admin';
 export {
   TEAM_STORAGE_STATUS_API as TEAM_API,
   WORKSPACE_STORAGE_STATUS_API as WORKSPACE_API,

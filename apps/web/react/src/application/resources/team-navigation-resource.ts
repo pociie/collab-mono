@@ -11,7 +11,7 @@
 import {
   parseTeamNavigation,
   type TeamNavigationDto,
-} from '@collab/app-team-api';
+} from '@collab/app-admin';
 import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 

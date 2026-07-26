@@ -5,7 +5,7 @@ import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { connectWorkspaceRoot, useLocalFsStore } from '@/pages/workspace/components/chat/local-fs-store';
-import type { WorkspaceGoalSnapshotDto } from '@collab/app-workspace-api';
+import type { WorkspaceGoalSnapshotDto } from '@collab/app-board';
 import styles from '@/pages/workspace/workspace.module.css';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
