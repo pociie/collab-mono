@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { WorkAreaDto } from '@collab/app-team-api';
+import type { WorkAreaDto } from '@collab/app-admin';
 import { useNavigationQuery } from '@/application/queries/use-navigation-query';
 import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-catalog-query';
 import { useEnabledWorkAreas } from '@/application/queries/use-enabled-work-areas';

@@ -1,0 +1,11 @@
+{
+  "rule": {
+    "id": "GOV-POLICY-001",
+    "currentMode": "report-only",
+    "owner": "project-structure",
+    "promotionCriteria": "Promote only after policy readability and overlap with Node scripts are reviewed",
+    "waiverPolicy": "Report-only; no waiver needed until promoted",
+    "evidence": ["governance/catalog/governance-rule-catalog.json"]
+  },
+  "waivers": []
+}

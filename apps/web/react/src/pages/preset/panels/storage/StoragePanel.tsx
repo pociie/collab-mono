@@ -16,7 +16,7 @@ import type {
   MergedStorageStatus,
   StorageCombinedTestResultDto,
 } from './types';
-import type { StorageTestResultDto } from '@collab/app-team-api';
+import type { StorageTestResultDto } from '@collab/app-admin';
 import type { ObsidianCreds } from './ObsidianSetupForm';
 import type { NotionCredentials } from '@/pages/preset/panels/storage/NotionSetupForm';
 import { AdapterCard } from './AdapterCard';

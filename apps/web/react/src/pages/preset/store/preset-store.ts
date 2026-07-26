@@ -25,7 +25,7 @@ import type {
   TeamAgentPolicy,
   ModelProvider,
   LocalWorkflowDeclaration,
-} from '@collab/app-team-api';
+} from '@collab/app-admin';
 
 interface PresetStore {
   // ── Server sync ─────────────────────────────────────────────────

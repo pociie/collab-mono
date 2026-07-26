@@ -9,7 +9,7 @@ after smoke checks.
 Target descriptors must be non-secret. Runtime secrets belong in local
 environment files, Woodpecker secrets, or an external secret manager.
 
-`envFile` may point to a non-secret defaults file under `config/ci/env/`. Values
+`envFile` may point to a non-secret defaults file under `config/cicd/env/`. Values
 from the host process or CI provider override those defaults, so secrets should
 never be committed to the env file.
 
@@ -35,7 +35,7 @@ MacBook CD flow.
 Validate the MacBook target descriptor with:
 
 ```sh
-npm run deploy:validate-target
+node config/deploy/scripts/validate-target.mjs config/deploy/targets/macbook-local.json
 ```
 
 or:

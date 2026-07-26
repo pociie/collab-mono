@@ -1,0 +1,25 @@
+role:
+  name: root-manifest-architect
+  purpose: 'Review the root package manifest as the repository operation contract and keep implementation-detail catalogs out of the root surface.'
+  output_contract: '02-root-manifest-finding-packet.md'
+  required_evidence:
+    - root package.json
+    - Makefile
+    - root script surface fitness
+    - active CI, deploy, and governance callers
+    - shared manifest inventory packet
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - a root script is externally called and no replacement contract is identified
+    - a script removal would hide an owning module entrypoint
+    - root runtime dependencies are needed by source without an owning package
+  reporting:
+    - evidence inspected
+    - accepted root manifest ordering findings
+    - accepted root script taxonomy findings
+    - rejected or deferred alias removals
+    - validation refs
+    - residual risk

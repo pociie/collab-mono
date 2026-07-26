@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "collab-mono-project-structure-reorg",
+  "name": "Collab Mono Project Structure Reorganization",
+  "baselineSize": "L",
+  "dimensions": {
+    "moduleCount": 15,
+    "runtimeCriticality": 4,
+    "dataSensitivity": 3,
+    "dependencyComplexity": 4,
+    "deliveryComplexity": 4,
+    "architectureChurn": 5,
+    "externalExposure": 3,
+    "agentLoopDependence": 4
+  },
+  "reasons": [
+    "The worktree reorganizes module paths, package boundaries, public surfaces, TypeScript references, and validation scripts.",
+    "Root governance fitness affects many packages and can block contributors.",
+    "chat-gateway, conversation, and agent-runtime participate in runtime and harness evidence flows.",
+    "External governance tools are being introduced as report-only evidence sources before hard-gate promotion."
+  ]
+}

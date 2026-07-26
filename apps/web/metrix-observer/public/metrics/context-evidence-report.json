@@ -1,284 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-07-01T09:08:56.776Z",
+  "generatedAt": "2026-07-18T10:52:42.152Z",
   "sourceFixtures": {
-    "prompt": "resources/fixtures/chat/metrix-observer-refactor-prompt.json",
-    "coordinationResponse": "resources/fixtures/chat/metrix-observer-refactor-coordination-response.json",
-    "negotiationResolution": "resources/fixtures/chat/metrix-observer-refactor-negotiation-resolution.json",
-    "postInspect": "resources/fixtures/chat/metrix-observer-refactor-post-inspect.json"
+    "prompt": ".tmp/fixtures/chat/metrix-observer-refactor-prompt.json",
+    "coordinationResponse": ".tmp/fixtures/chat/metrix-observer-refactor-coordination-response.json",
+    "negotiationResolution": ".tmp/fixtures/chat/metrix-observer-refactor-negotiation-resolution.json",
+    "postInspect": ".tmp/fixtures/chat/metrix-observer-refactor-post-inspect.json"
   },
   "summary": {
-    "requirementCount": 3,
-    "missingRequirementCount": 3,
+    "requirementCount": 0,
+    "missingRequirementCount": 0,
     "partialRequirementCount": 0,
     "satisfiedRequirementCount": 0,
-    "candidateCount": 6,
+    "candidateCount": 0,
     "loadedCandidateCount": 0,
-    "activeContextRequestCount": 1,
-    "staleNegotiationCount": 1,
+    "activeContextRequestCount": 0,
+    "staleNegotiationCount": 0,
     "manifestSnapshotCount": 0,
-    "runTraceEventCount": 5,
-    "contextRequestedCount": 1
+    "runTraceEventCount": 0,
+    "contextRequestedCount": 0
   },
-  "routeContract": {
-    "id": "route-mcp-req-mqyngn8u-x1r1",
-    "routeKind": "model_response",
-    "topology": "chain",
-    "selectedAgents": [
-      {
-        "agentId": "plan",
-        "role": "plan",
-        "reason": "Plan Agent capability가 요청과 일치합니다."
-      },
-      {
-        "agentId": "front",
-        "role": "front",
-        "reason": "Frontend Code Agent capability가 요청과 일치합니다."
-      },
-      {
-        "agentId": "test",
-        "role": "test",
-        "reason": "test Agent capability가 요청과 일치합니다."
-      }
-    ],
-    "modelSelection": {
-      "tier": "strong",
-      "providerId": "codex",
-      "modelId": "gpt-5.5"
-    },
-    "toolPolicy": {
-      "workspaceEdit": "disabled",
-      "webSearch": "disabled",
-      "localTools": "disabled"
-    },
-    "approvalPolicy": {
-      "required": false
-    },
-    "contextPlan": {
-      "requiredKinds": [
-        "plan",
-        "front",
-        "test"
-      ],
-      "optionalKinds": [
-        "session_recall"
-      ],
-      "missingKinds": [
-        "plan",
-        "front",
-        "test"
-      ]
-    },
-    "trace": {
-      "classifier": "deterministic",
-      "confidence": 0.86,
-      "reasoning": "사용자가 명시적으로 파일 수정 금지를 요청했고, 산출물은 metrix-observer 보고서와 현재 runtime inspection을 근거로 한 실행 계획이다. 따라서 workspace mutation 권한은 부여하지 않고 plan_only로 제한해야 한다. 로컬 URL의 런타임 상태, 보고서 내용, 코드 구조를 순차적으로 읽고 판단 근거와 검증 방법을 정리해야 하므로 단일 즉답보다는 chain topology가 적합하다. plan agent가 전체 우선순위와 실행 계획을 만들고, front agent가 runtime/UI 관련 관찰을 보강하며, test agent가 검증 방법과 회귀 확인 관점을 보강하는 구성이 적절하다. 추가 사용자 결정은 필요하지 않으며 제공된 URL과 workspace 경로로 읽기 기반 조사가 가능하다.",
-      "evidenceIds": [
-        "asksForWorkflowManagement",
-        "hasWorkspaceTarget",
-        "hasCodeTarget",
-        "hasConcreteTarget",
-        "surface.safety.asksForWorkflowManagement",
-        "surface.target.hasWorkspaceTarget",
-        "surface.target.hasCodeTarget",
-        "surface.target.hasConcreteTarget"
-      ],
-      "policyRuleIds": []
-    }
-  },
-  "routingContextSummary": {
-    "agentCount": 7,
-    "topologyCount": 7,
-    "toolCount": 2,
-    "contextRefKinds": [],
-    "qualitySignalCount": 0,
-    "knowledgeDocumentCount": 0,
-    "knowledgePolicyHintCount": 0
-  },
-  "requirements": [
-    {
-      "id": "requirement-plan",
-      "kind": "plan",
-      "source": "routing",
-      "requiredBy": "orchestrator",
-      "reason": "사용자가 명시적으로 파일 수정 금지를 요청했고, 산출물은 metrix-observer 보고서와 현재 runtime inspection을 근거로 한 실행 계획이다. 따라서 workspace mutation 권한은 부여하지 않고 plan_only로 제한해야 한다. 로컬 URL의 런타임 상태, 보고서 내용, 코드 구조를 순차적으로 읽고 판단 근거와 검증 방법을 정리해야 하므로 단일 즉답보다는 chain topology가 적합하다. plan agent가 전체 우선순위와 실행 계획을 만들고, front agent가 runtime/UI 관련 관찰을 보강하며, test agent가 검증 방법과 회귀 확인 관점을 보강하는 구성이 적절하다. 추가 사용자 결정은 필요하지 않으며 제공된 URL과 workspace 경로로 읽기 기반 조사가 가능하다.",
-      "status": "missing"
-    },
-    {
-      "id": "requirement-front",
-      "kind": "front",
-      "source": "routing",
-      "requiredBy": "orchestrator",
-      "reason": "사용자가 명시적으로 파일 수정 금지를 요청했고, 산출물은 metrix-observer 보고서와 현재 runtime inspection을 근거로 한 실행 계획이다. 따라서 workspace mutation 권한은 부여하지 않고 plan_only로 제한해야 한다. 로컬 URL의 런타임 상태, 보고서 내용, 코드 구조를 순차적으로 읽고 판단 근거와 검증 방법을 정리해야 하므로 단일 즉답보다는 chain topology가 적합하다. plan agent가 전체 우선순위와 실행 계획을 만들고, front agent가 runtime/UI 관련 관찰을 보강하며, test agent가 검증 방법과 회귀 확인 관점을 보강하는 구성이 적절하다. 추가 사용자 결정은 필요하지 않으며 제공된 URL과 workspace 경로로 읽기 기반 조사가 가능하다.",
-      "status": "missing"
-    },
-    {
-      "id": "requirement-test",
-      "kind": "test",
-      "source": "routing",
-      "requiredBy": "orchestrator",
-      "reason": "사용자가 명시적으로 파일 수정 금지를 요청했고, 산출물은 metrix-observer 보고서와 현재 runtime inspection을 근거로 한 실행 계획이다. 따라서 workspace mutation 권한은 부여하지 않고 plan_only로 제한해야 한다. 로컬 URL의 런타임 상태, 보고서 내용, 코드 구조를 순차적으로 읽고 판단 근거와 검증 방법을 정리해야 하므로 단일 즉답보다는 chain topology가 적합하다. plan agent가 전체 우선순위와 실행 계획을 만들고, front agent가 runtime/UI 관련 관찰을 보강하며, test agent가 검증 방법과 회귀 확인 관점을 보강하는 구성이 적절하다. 추가 사용자 결정은 필요하지 않으며 제공된 URL과 workspace 경로로 읽기 기반 조사가 가능하다.",
-      "status": "missing"
-    }
-  ],
-  "candidates": [
-    {
-      "id": "candidate-plan-0",
-      "requirementId": "requirement-plan",
-      "kind": "workspace_directory",
-      "sourceRef": "resources/plan",
-      "label": "Planning documents",
-      "source": "workspace_setting",
-      "confidence": 0.84,
-      "policyStatus": "allowed",
-      "budgetStatus": "within_budget",
-      "materializationStatus": "candidate",
-      "reason": "Workspace contextEvidence resolver can satisfy plan."
-    },
-    {
-      "id": "candidate-plan-1",
-      "requirementId": "requirement-plan",
-      "kind": "routing_knowledge",
-      "sourceRef": "collab-plan-corpus",
-      "label": "Plan RAG corpus",
-      "source": "workspace_setting",
-      "confidence": 0.72,
-      "policyStatus": "allowed",
-      "budgetStatus": "within_budget",
-      "materializationStatus": "candidate",
-      "reason": "Workspace contextEvidence resolver can satisfy plan."
-    },
-    {
-      "id": "candidate-front-0",
-      "requirementId": "requirement-front",
-      "kind": "workspace_directory",
-      "sourceRef": "apps/web",
-      "label": "Frontend workspace",
-      "source": "workspace_setting",
-      "confidence": 0.72,
-      "policyStatus": "allowed",
-      "budgetStatus": "within_budget",
-      "materializationStatus": "candidate",
-      "reason": "Workspace contextEvidence resolver can satisfy front."
-    },
-    {
-      "id": "candidate-front-1",
-      "requirementId": "requirement-front",
-      "kind": "metric_report",
-      "sourceRef": "apps/web/metrix-observer/public/metrics/refactor-coupling-report.json",
-      "label": "Metrix observer report",
-      "source": "workspace_setting",
-      "confidence": 0.9,
-      "policyStatus": "allowed",
-      "budgetStatus": "within_budget",
-      "materializationStatus": "candidate",
-      "reason": "Workspace contextEvidence resolver can satisfy front."
-    },
-    {
-      "id": "candidate-test-0",
-      "requirementId": "requirement-test",
-      "kind": "workspace_directory",
-      "sourceRef": "e2e",
-      "label": "E2E tests",
-      "source": "workspace_setting",
-      "confidence": 0.72,
-      "policyStatus": "allowed",
-      "budgetStatus": "within_budget",
-      "materializationStatus": "candidate",
-      "reason": "Workspace contextEvidence resolver can satisfy test."
-    },
-    {
-      "id": "candidate-test-1",
-      "requirementId": "requirement-test",
-      "kind": "workspace_file",
-      "sourceRef": "package.json",
-      "label": "Workspace scripts",
-      "source": "workspace_setting",
-      "confidence": 0.72,
-      "policyStatus": "allowed",
-      "budgetStatus": "within_budget",
-      "materializationStatus": "candidate",
-      "reason": "Workspace contextEvidence resolver can satisfy test."
-    }
-  ],
-  "resolutions": [
-    {
-      "requirementId": "requirement-plan",
-      "selectedCandidateIds": [
-        "candidate-plan-0",
-        "candidate-plan-1"
-      ],
-      "loadedContextIds": [],
-      "unresolvedReason": "plan context is required but not materialized.",
-      "nextAction": "ask_user_to_choose"
-    },
-    {
-      "requirementId": "requirement-front",
-      "selectedCandidateIds": [
-        "candidate-front-0",
-        "candidate-front-1"
-      ],
-      "loadedContextIds": [],
-      "unresolvedReason": "front context is required but not materialized.",
-      "nextAction": "ask_user_to_choose"
-    },
-    {
-      "requirementId": "requirement-test",
-      "selectedCandidateIds": [
-        "candidate-test-0",
-        "candidate-test-1"
-      ],
-      "loadedContextIds": [],
-      "unresolvedReason": "test context is required but not materialized.",
-      "nextAction": "ask_user_to_choose"
-    }
-  ],
-  "coordinations": [
-    {
-      "id": "nego-mqynh7ri-f91nb",
-      "kind": "context_request",
-      "status": "open",
-      "recommendedAction": "request_context",
-      "proposalCount": 1,
-      "responseCount": 1,
-      "lastResponseSummary": "metrix-observer public metrics JSON, runtime inspection payload, resources/plan/observer/refactor-coupling-metrics-observer-plan.md, resources/skills/typescript-interface-usecase-design.md 를 근거로 사용해줘. 파일 수정 없이 컨텍스트 개선과 리팩토링 품질 개선 계획만 작성해줘. front 관점은 metrix-observer UI/필터/queue, test 관점은 observer:metrics/typecheck/build 및 prompt smoke 검증으로 다뤄줘.",
-      "continuationStatus": "failed",
-      "unresolvedReason": "Coordination response was recorded, but the original run completed with missing context."
-    }
-  ],
-  "activeNegotiations": [
-    {
-      "title": "추가 작업 지침 요청",
-      "summary": "필수 컨텍스트가 부족합니다: plan, front, test.",
-      "kind": "context_request",
-      "recommendedAction": "request_context",
-      "proposalCount": 1
-    }
-  ],
-  "runtimeQuality": {
-    "profileCount": 1,
-    "pendingProposalCount": 0,
-    "pendingHandoffReloadRequestCount": 0,
-    "blockingHandoffReloadRequestCount": 0,
-    "handoffReloadRequests": [],
-    "profiles": [
-      {
-        "declarationId": "orchestrator-dynamic",
-        "observationCount": 2,
-        "urgentSignals": [],
-        "pendingProposals": []
-      }
-    ]
-  },
-  "eventSummary": {
-    "orchestrator_run_started": 1,
-    "run_trace_event": 5,
-    "orchestrator_run_updated": 3,
-    "chat_reply_started": 1,
-    "sub_agent_run_started": 1,
-    "negotiation_session_started": 1,
-    "coordination_requested": 1
-  },
+  "requirements": [],
+  "candidates": [],
+  "resolutions": [],
+  "coordinations": [],
+  "activeNegotiations": [],
+  "eventSummary": {},
   "validation": [
     {
       "id": "observer-metrics",
@@ -301,49 +48,17 @@
     {
       "id": "prompt-fixture",
       "label": "Prompt context evidence fixture",
-      "command": "resources/fixtures/chat/metrix-observer-refactor-prompt.json",
-      "status": "pass"
+      "command": ".tmp/fixtures/chat/metrix-observer-refactor-prompt.json",
+      "status": "missing"
     },
     {
       "id": "inspection-fixture",
       "label": "Runtime inspection fixture",
-      "command": "resources/fixtures/chat/metrix-observer-refactor-post-inspect.json",
-      "status": "pass"
+      "command": ".tmp/fixtures/chat/metrix-observer-refactor-post-inspect.json",
+      "status": "missing"
     }
   ],
   "actions": [
-    {
-      "id": "context-plan",
-      "priority": "now",
-      "source": "Context",
-      "title": "plan evidence missing",
-      "detail": "plan context is required but not materialized.",
-      "action": "Choose or attach an evidence candidate."
-    },
-    {
-      "id": "context-front",
-      "priority": "now",
-      "source": "Context",
-      "title": "front evidence missing",
-      "detail": "front context is required but not materialized.",
-      "action": "Choose or attach an evidence candidate."
-    },
-    {
-      "id": "context-test",
-      "priority": "now",
-      "source": "Context",
-      "title": "test evidence missing",
-      "detail": "test context is required but not materialized.",
-      "action": "Choose or attach an evidence candidate."
-    },
-    {
-      "id": "coordination-nego-mqynh7ri-f91nb",
-      "priority": "now",
-      "source": "Coordination",
-      "title": "Coordination response did not continue run",
-      "detail": "Coordination response was recorded, but the original run completed with missing context.",
-      "action": "Record the response as continuation evidence and rerun context sufficiency."
-    },
     {
       "id": "manifest-missing",
       "priority": "now",

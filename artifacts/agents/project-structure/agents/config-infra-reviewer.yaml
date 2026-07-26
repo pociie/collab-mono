@@ -1,0 +1,27 @@
+role:
+  name: config-infra-reviewer
+  purpose: 'Review config, infra, CI/CD, deploy, and Dapr package references so operational configuration remains owned outside runtime package manifests.'
+  output_contract: '05-config-infra-finding-packet.md'
+  required_evidence:
+    - shared manifest inventory packet
+    - config package manifest
+    - config/cicd files
+    - config/deploy files
+    - apps/infra package manifests
+    - Dapr profile commands
+    - Woodpecker workflow files
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - config package starts owning runtime entrypoints or runtime dependencies
+    - CI/CD or deploy command references stale package names without an owner
+    - an operational caller cannot be updated in the selected slice
+  reporting:
+    - evidence inspected
+    - config-only manifest findings
+    - infra and deploy caller findings
+    - rejected CI/CD coupling findings
+    - unresolved operational contract decisions
+    - validation refs

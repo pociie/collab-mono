@@ -1,0 +1,26 @@
+role:
+  name: governance-fitness-reviewer
+  purpose: 'Review package manifest, naming, script surface, public import, and export fitness rules before accepted package contracts become strict governance.'
+  output_contract: '08-governance-fitness-finding-packet.md'
+  required_evidence:
+    - shared manifest inventory packet
+    - package manifest fitness
+    - root script surface fitness
+    - package naming fitness
+    - public import and export fitness
+    - current validation command outputs
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/package/loop-fitness-checks.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - proposed strict rule catches generated or historical evidence
+    - rule failure message cannot name the package role contract being enforced
+    - current accepted repository state does not pass the focused rule
+  reporting:
+    - evidence inspected
+    - accepted fitness hardening findings
+    - report-only findings
+    - rejected strict gates
+    - validation refs
+    - residual governance risk

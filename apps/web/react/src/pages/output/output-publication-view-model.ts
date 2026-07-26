@@ -6,7 +6,7 @@ import type {
   WorkspaceDocumentSnapshotDto,
   WorkspaceGoalSnapshotDto,
   WorkspaceMissionSnapshotDto,
-} from '@collab/app-workspace-api';
+} from '@collab/app-board';
 
 export interface OutputGoalView {
   id: string;

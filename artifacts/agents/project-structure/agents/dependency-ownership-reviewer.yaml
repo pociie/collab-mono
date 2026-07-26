@@ -1,0 +1,25 @@
+role:
+  name: dependency-ownership-reviewer
+  purpose: 'Compare imports, package manifests, and npm workspace graph evidence to propose package-local dependency ownership changes.'
+  output_contract: '07-dependency-ownership-finding-packet.md'
+  required_evidence:
+    - shared manifest inventory packet
+    - workspace package dependency fields
+    - source imports by package
+    - npm ls --workspaces --depth=0 output
+    - lockfile package dependency entries
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - dependency is imported by multiple roles and owner is unclear
+    - dependency move would rely on undeclared transitive runtime access
+    - lockfile refresh cannot be validated in the current environment
+  reporting:
+    - evidence inspected
+    - accepted dependency ownership findings
+    - rejected or deferred dependency moves
+    - unresolved ownership decisions
+    - npm graph validation refs
+    - residual risk

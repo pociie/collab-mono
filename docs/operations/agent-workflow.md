@@ -1,0 +1,116 @@
+# Agent Workflow
+
+This runbook describes how to start and validate work in this repository. It is
+for humans and coding agents working in the project-structure reorganization
+branch.
+
+## First Five Minutes
+
+1. Check the current task scope.
+2. Inspect `git status --short` and avoid reverting unrelated changes.
+3. Read `AGENTS.md`.
+4. If the task touches structure, read
+   `docs/architecture/project-structure.md`.
+5. If the task touches source modules, read
+   `docs/architecture/module-operating-model.md`.
+6. Locate the owning module through
+   `config/project-structure/module-boundary-map.mjs`.
+
+Do not start by reading every plan file. Use `docs/plan/**` only when the task
+or an active index selects a specific plan.
+
+## Task Types
+
+| Task                    | Read First                                                                                  | Validate                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Documentation only      | `AGENTS.md`, target doc directory README if present                                         | format or link check when available                              |
+| Project structure       | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*` | `npm run fitness`, targeted config checks                        |
+| Domain/application code | `module-operating-model.md`, owning package README or tests                                 | package `typecheck`, package `test`, then wider checks if needed |
+| Adapter or runtime code | owning module docs, relevant adapter tests, env/run scripts                                 | package `build` or `test`, runtime smoke when available          |
+| Web UI                  | app README/config, local app scripts, design docs when relevant                             | package `typecheck`, `lint`, visual/smoke checks when relevant   |
+| E2E                     | `e2e/AGENTS.md`                                                                             | `npm --prefix e2e run test:<scope>`                              |
+| Governance              | target governance script and current failing evidence                                       | target script, then `npm run fitness`                            |
+
+## Command Selection
+
+Prefer the smallest command that can prove the touched behavior.
+
+```sh
+npm --prefix apps/components/core-domain/conversation run typecheck
+npm --prefix apps/components/core-domain/conversation run test
+npm --prefix apps/components/generic-sub-domain/chat-gateway run build
+npm run typecheck
+npm run fitness
+```
+
+Use Turbo filters when a package name is the clearest scope:
+
+```sh
+npx turbo run test --filter=@collab/feature-conversation...
+npx turbo run build --filter=@collab/app-chat-gateway...
+```
+
+## Planning Gate
+
+Use a written plan before:
+
+- moving package paths;
+- changing public package exports;
+- changing root workspace, TypeScript, Turbo, CI, or deployment config;
+- editing shared governance rules;
+- making behavior changes across more than one module.
+
+The plan can be short, but it must name:
+
+- owner module;
+- changed artifacts;
+- compatibility impact;
+- validation commands;
+- rollback or stop condition.
+
+## Implementation Gate
+
+During implementation:
+
+- keep edits bounded to the selected owner module and its direct consumers;
+- avoid unrelated formatting churn;
+- add or update tests when behavior changes;
+- update docs when the change affects module responsibility or operating
+  intent;
+- leave generated files alone unless the task is explicitly about generated
+  artifacts.
+
+## Verification Gate
+
+Before finishing, report:
+
+- files changed;
+- validation commands run;
+- failed or skipped validation with reason;
+- remaining drift or follow-up risk.
+
+For architecture work, `npm run fitness` is the preferred final gate. If it is
+too broad for the current slice, run the targeted governance script and explain
+why the broader command was skipped.
+
+## Multi-agent Or Parallel Work
+
+Parallel investigation is useful when scopes do not overlap. Keep synthesis
+single-owner.
+
+- One owner per file.
+- One selected next action after read-only review.
+- Do not let parallel lanes create competing plan documents.
+- If two lanes need the same file, stop and merge the work into one owner.
+
+## Repeated Confusion Rule
+
+If a workflow repeats the same no-progress state, stop broad discovery and write
+down:
+
+- what was confusing;
+- which source of truth conflicted;
+- the smallest doc, governance, or structure fix that would prevent recurrence.
+
+Prefer fixing the underlying ambiguity over adding permanent prose to
+`AGENTS.md`.

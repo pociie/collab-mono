@@ -7,7 +7,7 @@ import type {
   WorkAreaSnapshotDto,
   WorkspaceDocumentSnapshotDto,
   WorkspaceMissionSnapshotDto,
-} from '@collab/app-workspace-api';
+} from '@collab/app-board';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 
 export type CollaborationRoomStatus = 'ready' | 'preparing' | 'blocked';

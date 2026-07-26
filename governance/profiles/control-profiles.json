@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "profiles": {
+    "S": {
+      "approval": "implementer self-check",
+      "reporting": "final summary",
+      "validation": ["targeted command"],
+      "documentation": ["update owning plan"],
+      "promotionDiscipline": "no central hard gate"
+    },
+    "M": {
+      "approval": "module or plan owner review",
+      "reporting": "plan execution record",
+      "validation": ["targeted command", "report-only scan"],
+      "documentation": ["update plan", "update rule catalog when a rule applies"],
+      "promotionDiscipline": "report-only before strict"
+    },
+    "L": {
+      "approval": "project owner approval before hard-gate promotion",
+      "reporting": "scorecard plus changed rule catalog",
+      "validation": [
+        "node governance/governance-fitness.mjs",
+        "affected package checks",
+        "report-only external tool evidence"
+      ],
+      "documentation": ["update plan", "update catalog", "update loop package when reusable"],
+      "promotionDiscipline": "strict only after drift is classified"
+    },
+    "XL": {
+      "approval": "steering or portfolio approval before policy rollout",
+      "reporting": "trend report plus exception register",
+      "validation": ["CI policy", "security evidence", "release evidence"],
+      "documentation": ["update reusable package", "update registry"],
+      "promotionDiscipline": "staged rollout across environments or repositories"
+    }
+  }
+}

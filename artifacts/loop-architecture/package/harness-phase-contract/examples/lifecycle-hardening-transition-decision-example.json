@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "phaseId": "harness-loop-phase-lifecycle-hardening",
+  "phaseName": "Harness Loop Phase Lifecycle Hardening",
+  "candidateOwner": "project_harness",
+  "proposalRef": "docs/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md",
+  "lifecycleMode": "draft_model_change_proposal",
+  "envelope": {
+    "loopId": "harness-loop-phase-module-feature-addition",
+    "currentPhaseId": "harness-loop-phase-lifecycle-hardening",
+    "promptRunRefPolicy": "ref_only",
+    "conversationRequestRefPolicy": "ref_only",
+    "runtimeRunRefPolicy": "ref_only",
+    "persistencePolicy": "deferred",
+    "socketPayloadPolicy": "unchanged",
+    "hardGatePolicy": "report_only"
+  },
+  "transitionDecisions": [
+    {
+      "fromStatus": "candidate",
+      "toStatus": "selected",
+      "owner": "project_harness",
+      "decision": "accepted_as_evidence",
+      "evidenceRefs": [
+        "phaseDefinitionRef",
+        "ownerDecisionRef",
+        "patternSelectionRef",
+        "docs/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md",
+        "docs/plan/harness/harness-loop-phase-completion-audit.md"
+      ],
+      "publicContractImpact": "none",
+      "persistenceImpact": "none",
+      "socketPayloadImpact": "none",
+      "hardGateImpact": "none"
+    },
+    {
+      "fromStatus": "selected",
+      "toStatus": "active",
+      "owner": "project_harness",
+      "decision": "needs_model_change_acceptance",
+      "evidenceRefs": [
+        "inputEvidenceRef",
+        "boundaryReviewRef",
+        "docs/plan/harness/harness-loop-phase-execution-state.md",
+        "docs/plan/harness/harness-loop-phase-public-facade-review.md"
+      ],
+      "publicContractImpact": "none",
+      "persistenceImpact": "transient_only",
+      "socketPayloadImpact": "none",
+      "hardGateImpact": "none"
+    },
+    {
+      "fromStatus": "active",
+      "toStatus": "interrupted",
+      "owner": "project_harness",
+      "decision": "accepted_as_evidence",
+      "evidenceRefs": [
+        "interruptionRef",
+        "requiredNextActionRef",
+        "docs/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md#acceptance-questions"
+      ],
+      "publicContractImpact": "none",
+      "persistenceImpact": "none",
+      "socketPayloadImpact": "none",
+      "hardGateImpact": "none"
+    },
+    {
+      "fromStatus": "active",
+      "toStatus": "completed",
+      "owner": "project_harness",
+      "decision": "deferred",
+      "evidenceRefs": [
+        "outputContractRef",
+        "validationRef",
+        "observationRef",
+        "docs/plan/harness/harness-loop-phase-lifecycle-hardening-model-change-proposal.md#first-accepted-implementation-slice-after-approval"
+      ],
+      "publicContractImpact": "none",
+      "persistenceImpact": "none",
+      "socketPayloadImpact": "none",
+      "hardGateImpact": "none"
+    }
+  ],
+  "recommendedNextAction": "Treat lifecycle hardening as a draft model-change proposal until accepted; do not implement persistence, socket payload changes, public inbound contract changes, or hard gate promotion from this evidence alone."
+}

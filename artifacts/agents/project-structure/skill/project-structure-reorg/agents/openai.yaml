@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Project Structure Reorg'
+  short_description: 'Reorganize monorepo structure safely'
+  default_prompt: 'Use $project-structure-reorg to plan, review, or execute a monorepo project-structure slice involving workspaces, package placement, import and export boundaries, TypeScript references, Turborepo filters, compatibility, and validation evidence.'

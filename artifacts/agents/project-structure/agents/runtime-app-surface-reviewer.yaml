@@ -1,0 +1,26 @@
+role:
+  name: runtime-app-surface-reviewer
+  purpose: 'Review private runtime apps and composition surfaces so app package manifests match runtime operation and deployment needs.'
+  output_contract: '03-runtime-app-surface-finding-packet.md'
+  required_evidence:
+    - shared manifest inventory packet
+    - app package manifests
+    - runtime entrypoints
+    - composition entrypoints
+    - deploy targets and Dapr profile commands
+    - TypeScript paths and Vite aliases
+  skills:
+    - ../skill/project-structure-reorg/SKILL.md
+    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
+    - ../../../loop-architecture/package/agent-role-profile-contract.md
+  stop_conditions:
+    - runtime app entrypoint or composition surface is unclear
+    - package rename would change public runtime route contracts
+    - deploy or Dapr callers reference stale package names without a same-slice update
+  reporting:
+    - evidence inspected
+    - runtime app manifest requirements
+    - caller update matrix
+    - rejected compatibility alias findings
+    - unresolved runtime contract decisions
+    - validation refs

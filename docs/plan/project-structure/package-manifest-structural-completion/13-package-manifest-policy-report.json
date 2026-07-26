@@ -1,0 +1,3403 @@
+{
+  "schemaVersion": "package-manifest-policy-report/v1",
+  "generatedAt": "2026-07-19T11:27:49.114Z",
+  "mode": "report-only",
+  "dependencyOwnership": {
+    "summary": {
+      "findingCount": 37,
+      "policyRequiredCount": 26,
+      "missingCount": 0,
+      "acceptedExceptionCandidateCount": 2
+    },
+    "findings": [
+      {
+        "id": "@collab/config:@grpc/grpc-js",
+        "packageName": "@collab/config",
+        "dependency": "@grpc/grpc-js",
+        "status": "policy_required",
+        "policy": "transport clients need package-local, optional-peer, or explicit script-owner policy classification",
+        "evidence": [
+          {
+            "file": "config/cicd/scripts/core/wait-on-grpc.mjs",
+            "specifier": "@grpc/grpc-js"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/engine:vitest",
+        "packageName": "@collab/engine",
+        "dependency": "vitest",
+        "status": "policy_required",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "shared/ast/test/adjustment.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "shared/prompt/test/adjustment.test.ts",
+            "specifier": "vitest"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/feature-agent-runtime:vitest",
+        "packageName": "@collab/feature-agent-runtime",
+        "dependency": "vitest",
+        "status": "policy_required",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/core-domain/agent-runtime/application/model-execution/model-settings-resolver.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/application/runtime-preparation-trace-section.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/confidence/consensus-evaluation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/confidence/runtime-confidence-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/confidence/runtime-task-profile.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/context-package/context-sufficiency-review.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/context-package/runtime-context-inspection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/execution-configuration/executable-model-connection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/execution-configuration/executable-model-resolution.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/execution-configuration/executable-model-selection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/execution-configuration/runtime-execution-surface-selection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/quality/auto-apply-improvement-selection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/quality/harness-quality-assessment.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/quality/harness-quality-dashboard.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/runtime-session/companion-agent-turn-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/runtime-session/runtime-agent-manifest-assets.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/runtime-session/runtime-execution-plan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/runtime-session/runtime-handoff-manifest.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/runtime-session/runtime-output-contract.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/runtime-session/workflow-ai-interaction.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/trace/runtime-driver-event-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/workflow-declaration/dynamic-workflow-execution-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/workflow-declaration/dynamic-workflow-materialization.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/workflow-declaration/dynamic-workflow-planning-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/workflow-declaration/mission-workflow-plan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/domain/workflow-declaration/workflow-spec.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/a2a-reviewer-lifecycle-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/a2a-reviewer-runtime-execution-boundary-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/a2a-reviewer-worker-execution-driver-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/a2a-reviewer-worker-execution-preflight-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/a2a-reviewer-worker-scheduler-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/a2a-reviewer-worker-synthesis-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/agent-definition.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/agent-execution-selection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/agent-runtime-driver.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/agent-trace.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/applied-improvement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/auto-apply-improvement-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/build-handoff-context-package-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/chat-runtime-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/chat-runtime-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/cli-workflow-ai-client-dip.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/codex-cli-model-adapter.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/compute-quality-heatmap-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/configure-harness-metrics-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/consensus-candidate.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/context-package.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/decision-gate.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/define-agent-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/evaluate-a2a-reviewer-lifecycle-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/evaluate-context-sufficiency-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/evaluate-execution-confidence-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/evaluate-handoff-evidence-gate-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/execute-workflow-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/execution-confidence.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/execution-configuration.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/generate-agent-reply-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/generate-workflow-plan-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/handoff-continuation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/handoff-evidence-gate.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/handoff-package.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/harness-configuration-resolution-snapshot.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/harness-metric-catalog.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/improvement-application-runners.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/improvement-proposal.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/inspect-context-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/local-skill-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/materialize-dynamic-workflow-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/merge-dynamic-workflow-consensus-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/phase-architecture-pattern-hint.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/phase-artifact-integration-snapshot.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/phase-capability-binding-snapshot.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/phase-collaboration-policy-snapshot.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/phase-interruption-snapshot.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/phase-observation-snapshot.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/phase-requirement-snapshot.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/phase-telemetry-observation-snapshot.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/plan-dynamic-workflow-phase-requirement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/prepare-companion-agent-turn-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/prepare-dynamic-workflow-execution-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/prepare-runtime-execution-materials.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/propose-improvement-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/quality-profile.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/record-runtime-observation-use-cases.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/refresh-workflow-artifacts-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/retrieve-execution-trace-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/runtime-collaboration.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/runtime-execution-plan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/runtime-filesystem-sandbox.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/runtime-negotiation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/runtime-preparation-trace.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/runtime-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/runtime-tool-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/sync-agent-configuration-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/tool-capability-set.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/validate-agent-consensus-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/test/workflow-declaration-runners.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/agent-runtime/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/feature-conversation:vitest",
+        "packageName": "@collab/feature-conversation",
+        "dependency": "vitest",
+        "status": "policy_required",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/core-domain/conversation/test/adjustment-surface.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/agent-workflow-route-contract.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/channel-aggregate.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/channel-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/classify-instruction-intent-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/composed-input.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/conversation-aggregate.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/conversation-reply-delivery.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/coordination-adjustment-template.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/coordination-approval.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/coordination-control-plane-domain-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/coordination-evidence-read-model.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/coordination-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/exchange.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/execution-event.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/execution-halt-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/execution-plan-conversation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/execution-plan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/halt-execution-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/instruction-exchange.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/memory.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/receive-instruction-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/request-surface-signal.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/resolve-coordination-approval-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/route-control-plane-domain-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/route-execution-expectation-read-model.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/route-instruction-request-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/routing-recommendation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/submit-adjustment-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/thread.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/workflow-adjustment-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/test/workflow-definition.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/conversation/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/feature-team-collaboration:vitest",
+        "packageName": "@collab/feature-team-collaboration",
+        "dependency": "vitest",
+        "status": "declared",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/core-domain/team-collaboration/test/inbound-contract.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/team-collaboration/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/feature-workspace-model:vitest",
+        "packageName": "@collab/feature-workspace-model",
+        "dependency": "vitest",
+        "status": "declared",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/core-domain/workspace/test/agent-workflow.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/workspace/test/goal-workspace.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/workspace/test/inbound-contract.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/workspace/test/mission.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/core-domain/workspace/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/service-reporting:vitest",
+        "packageName": "@collab/service-reporting",
+        "dependency": "vitest",
+        "status": "policy_required",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/reporting/test/deploy-mission-report-use-case.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/reporting/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/service-reporting:@vitejs/plugin-rsc",
+        "packageName": "@collab/service-reporting",
+        "dependency": "@vitejs/plugin-rsc",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/reporting/rsc/entry.rsc.tsx",
+            "specifier": "@vitejs/plugin-rsc/rsc"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/reporting/rsc/vite.config.ts",
+            "specifier": "@vitejs/plugin-rsc"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/service-reporting:@grpc/grpc-js",
+        "packageName": "@collab/service-reporting",
+        "dependency": "@grpc/grpc-js",
+        "status": "declared",
+        "policy": "transport clients need package-local, optional-peer, or explicit script-owner policy classification",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/reporting/client/report-grpc-client.ts",
+            "specifier": "@grpc/grpc-js"
+          }
+        ],
+        "manifestField": "dependencies"
+      },
+      {
+        "id": "@collab/service-reporting:@grpc/proto-loader",
+        "packageName": "@collab/service-reporting",
+        "dependency": "@grpc/proto-loader",
+        "status": "declared",
+        "policy": "transport clients need package-local, optional-peer, or explicit script-owner policy classification",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/reporting/client/report-grpc-client.ts",
+            "specifier": "@grpc/proto-loader"
+          }
+        ],
+        "manifestField": "dependencies"
+      },
+      {
+        "id": "@collab/service-provenance:@grpc/grpc-js",
+        "packageName": "@collab/service-provenance",
+        "dependency": "@grpc/grpc-js",
+        "status": "declared",
+        "policy": "transport clients need package-local, optional-peer, or explicit script-owner policy classification",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/provenance/main.ts",
+            "specifier": "@grpc/grpc-js"
+          }
+        ],
+        "manifestField": "dependencies"
+      },
+      {
+        "id": "@collab/service-plugin-catalog:@grpc/grpc-js",
+        "packageName": "@collab/service-plugin-catalog",
+        "dependency": "@grpc/grpc-js",
+        "status": "accepted_exception_candidate",
+        "policy": "transport clients need package-local, optional-peer, or explicit script-owner policy classification",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/plugin-catalog/client/plugin-catalog-grpc-client.ts",
+            "specifier": "@grpc/grpc-js"
+          }
+        ],
+        "manifestField": "peerDependencies"
+      },
+      {
+        "id": "@collab/service-plugin-catalog:@grpc/proto-loader",
+        "packageName": "@collab/service-plugin-catalog",
+        "dependency": "@grpc/proto-loader",
+        "status": "accepted_exception_candidate",
+        "policy": "transport clients need package-local, optional-peer, or explicit script-owner policy classification",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/plugin-catalog/client/plugin-catalog-grpc-client.ts",
+            "specifier": "@grpc/proto-loader"
+          }
+        ],
+        "manifestField": "peerDependencies"
+      },
+      {
+        "id": "@collab/e2e:vitest",
+        "packageName": "@collab/e2e",
+        "dependency": "vitest",
+        "status": "declared",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "e2e/specs/chat-runtime/quality.spec.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "e2e/specs/conversation/routing.spec.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "e2e/tests/conversation/routes.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "e2e/tests/rag/query.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "e2e/tests/resources/quality-scenarios.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "e2e/tests/workspace/workspace-coordination-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "e2e/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-infra:@vitejs/plugin-rsc",
+        "packageName": "@collab/app-infra",
+        "dependency": "@vitejs/plugin-rsc",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/infra/dapr/profiles/create-rsc-vite-config.ts",
+            "specifier": "@vitejs/plugin-rsc"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/app-chat-gateway:vitest",
+        "packageName": "@collab/app-chat-gateway",
+        "dependency": "vitest",
+        "status": "policy_required",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/a2a-runtime-policy-hardening-intake.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/artifact-manifest-promotion-intake.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/chat-prompt-cli-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/chat-prompt-cli-runner.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/chat-prompt-paired-evidence-runner.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/chat-prompt-socket-evidence-runner.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/phase-requirement-promotion-intake.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/prompt-run-event-envelope-evidence-comparator.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/prompt-run-event-envelope-parity.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/prompt-run-shared-replay-evidence.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/terminal-chat-client.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cqrs/handlers/workspace-approval-cqrs-smoke.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/prompt-run-socket-evidence-capture.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/run-store.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/routing-knowledge/lightrag-routing-knowledge-query.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/routing-knowledge/lightrag-routing-knowledge-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/routing-knowledge/lightrag-routing-knowledge-retriever.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/routing-knowledge/local-manifest-routing-knowledge-retriever.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/routing-knowledge/local-manifest-routing-knowledge-search.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/runtime/local-runtime-execution-environment.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/session/run-session-reload-request-artifact.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/socket/chat-prompt-client-publisher.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/socket/chat-socket-emitter.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/workspace-root/local-workspace-root-resolver.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/approvals/conclusion/workspace-approval-conclusion-application.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/approvals/registry/approval-registry.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/approvals/resolution/workspace-approval-resolution-request-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/approvals/resolution/workspace-approval-resolution-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/approvals/workflow/workspace-approval-decision-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/approvals/workflow/workspace-approval-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/dynamic-workflow/dynamic-workflow-companion-materialization-recording.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/dynamic-workflow/dynamic-workflow-companion-run-lifecycle.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/legacy-model-reply-stream.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/model-reply-answer-generation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/model-reply-execution-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/model-reply-pre-execution-interruption-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/model-reply-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/model-reply-route-control-negotiation-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/model-reply-run-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/model-reply-runtime-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/model-reply/model-response-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/negotiation/negotiation-session-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/pre-execution/pre-execution-interruption-negotiation-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/pre-execution/pre-execution-interruption-reply-delivery.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/pre-execution/pre-execution-interruption-resolution.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/pre-execution/prompt-run-pre-execution-interruption-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/pre-execution/workspace-edit-pre-execution-interruption-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/context/context-evidence-continuation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/context/prompt-run-context-evidence-inspection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/context/prompt-run-context-hydration.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/context/prompt-run-context-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/context/prompt-run-context-ref-hydration.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/context/prompt-run-continuation-recovery.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/context/prompt-run-execution-context-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/context/prompt-run-execution-context-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/failure/prompt-run-failure-resolution.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/failure/prompt-run-failure-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/model/prompt-run-model-execution-collaboration.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/model/prompt-run-model-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/orchestrator/prompt-run-orchestrator-context-trace-recording.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/orchestrator/prompt-run-orchestrator-run-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/prepared/prompt-run-prepared-execution-flow.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/prepared/prompt-run-prepared-route-execution.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-route-workflow-expectation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-routing-material-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-structured-route-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/recording/prompt-run-reasoning-recording.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/recording/prompt-run-trace-recording.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/recording/prompt-run-transition-recording.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/response/prompt-run-continuation-rejection-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/response/prompt-run-final-answer-response-completion.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/response/prompt-run-started-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/response/prompt-run-unavailable-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-interruption-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-answering.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-collaboration-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-execution-base-handoff.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-execution-handoff.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-execution-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-execution-readiness-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-execution-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/runtime/prompt-run-runtime-artifact-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/runtime/prompt-run-runtime-claim-binding.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/runtime/prompt-run-runtime-claim-selection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/runtime/prompt-run-runtime-execution-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/runtime/prompt-run-runtime-material-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/runtime/prompt-run-runtime-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/submission/prompt-run-submission-collaborators.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/submission/prompt-run-submission-workflow.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/routing/routing-recommendation-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/routing/structured/structured-prompt-routing.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/run/prompt-run-cancellation-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/run/run-cancellation-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/run/run-registry-consensus-trace-emission.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/run/run-registry-status-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/run/run-registry.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/run/run-status-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/runtime-manifest/runtime-execution-preparation-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/runtime-manifest/runtime-manifest-preparation-recording.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/runtime-text/runtime-text-execution-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/runtime-text/runtime-text-response-completion.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/runtime-text/runtime-text-response-generation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/runtime-text/unified-runtime-text-stream.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/session/session-search-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-answer-generation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-execution-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-pre-execution-interruption-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-public-status-view.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-response-completion.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-run-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/status-report/status-report-runtime-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/support/gateway-reference-id.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-access-boundary-resolution.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-access-boundary-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-access-boundary-run-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-approval-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-approval-gate-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-approval-negotiation-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-approval-negotiation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-approval-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-approval-request-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-approval-review.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-approval-waiting-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-consensus-gate-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-dynamic-workflow-review.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-plan-creation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-planning-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-planning-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-planning-review-response.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-planning-run-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-route-control-negotiation-opening.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/workspace-edit/workspace-edit-runtime-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/negotiation/registry/negotiation-registry.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/negotiation/resolution/negotiation-resolution-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/negotiation/workflow/coordination-workflow.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/application/use-cases/workflow-modification/workflow-modification.service.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/composition/prompt-run.providers.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/composition/routing-knowledge.providers.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/composition/workspace-approval.providers.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/outcome/coordination-approval-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/outcome/coordination-outcome.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/request/coordination-request-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/resolution/coordination-resolution-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/resolution/coordination-resolution-settlement-plan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/resolution/coordination-resolution.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/resolution/coordination-trace-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/response/coordination-response-submission.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/coordination/session/coordination-negotiation-session.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-assembly-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-continuation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-inspection-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-materialization.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-evidence-settings.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-hydration-plan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-prompt-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-ref-compaction.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-context-references.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-continuation-recovery-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-continuation-state-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-coordination-continuation-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-coordination-response-evidence.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-routing-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-routing-knowledge-evidence.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-session-search.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-workspace-root.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/dynamic-workflow/prompt-run-dynamic-workflow-companion-contract.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-cancellation-guard.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-cancellation-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-cancellation-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-cancellation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-failure-message.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-failure-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-lifecycle.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-start.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run-transition.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/lifecycle/prompt-run.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/pre-execution/pre-execution-interruption.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/pre-execution/prompt-run-pre-execution-block.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/projection/prompt-run-consensus-report-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/projection/prompt-run-manifest-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/projection/prompt-run-negotiation-opening-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/projection/prompt-run-orchestration-trace-plan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/projection/prompt-run-sub-agent-output.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/prompt-reply.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/prompt-run-final-answer-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/prompt-run-model-reply.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/prompt-run-public-status-view.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/prompt-run-status-report.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/prompt-run-status-view.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/prompt-run-text-response-completion.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/prompt-run-text-stream-outcome.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/run-status-snapshot-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/reply/run-status-timeline.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-route-context.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-route-control.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-route-execution-authority.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-route.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-route-collaboration-availability.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-route-execution-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-route-expectation-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-routing-decision-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-structured-route-judgement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-structured-route-prompt.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/route-coordination-plan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/route-execution-authority-assessment.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/routed-prompt-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/routing-recommendation-decision.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/structured-route-instruction-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-artifact-override-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-available-model-execution.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-capability-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-observation-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-phase-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-access-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-artifact-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-claim-binding-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-claim-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-claim-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-collaboration.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-driver-requirements.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-driver-selection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-fallback-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-preparation-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-preparation-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-preparation-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-stream-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/prompt-run-runtime-text-generation-outcome.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/runtime/runtime-artifact-overlay.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/support/mcp-descriptor-approval.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/support/prompt-run-system-prompt.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-access-boundary-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-access-boundary.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-decision.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-execution-target.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-gate-outcome.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-negotiation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-path.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-readiness-settlement.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-request-lifecycle.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-request-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-approval-review-outcome.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-planning-preparation-readiness.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-planning-progress.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-planning-review-preparation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/workspace-edit/workspace-edit-planning.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/run-quality/handoff/handoff-reload-request-ledger.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/run-quality/handoff/handoff-reload-request-resolution.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/run-quality/observation/run-quality-observation-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/run-quality/observation/run-quality-route-decision-observation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/run-quality/observation/run-quality-runtime-assembly-observation.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/run-quality/snapshot/run-quality-profile-snapshot-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/domain/run-quality/snapshot/run-quality-snapshot-projection.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/app-chat-gateway:react",
+        "packageName": "@collab/app-chat-gateway",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/rsc/server/chat-rsc-components.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/rsc/server/chat-rsc.route.tsx",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-chat-gateway:@vitejs/plugin-rsc",
+        "packageName": "@collab/app-chat-gateway",
+        "dependency": "@vitejs/plugin-rsc",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/rsc/server/chat-rsc.route.tsx",
+            "specifier": "@vitejs/plugin-rsc/rsc"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-admin:vitest",
+        "packageName": "@collab/app-admin",
+        "dependency": "vitest",
+        "status": "policy_required",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/admin/adapters/inbound/cqrs/personal-workspace-settings/query-handlers.test.ts",
+            "specifier": "vitest"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/app-admin:react",
+        "packageName": "@collab/app-admin",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/admin/adapters/inbound/rsc/react/project-card.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/admin/adapters/inbound/rsc/react/storage-selector.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/admin/adapters/inbound/rsc/react/team-member-card.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/admin/adapters/inbound/rsc/react/team-navigation.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/admin/adapters/inbound/rsc/server/team-rsc.route.tsx",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-admin:@vitejs/plugin-rsc",
+        "packageName": "@collab/app-admin",
+        "dependency": "@vitejs/plugin-rsc",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/admin/adapters/inbound/rsc/server/team-rsc.route.tsx",
+            "specifier": "@vitejs/plugin-rsc/rsc"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-board:react",
+        "packageName": "@collab/app-board",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/board/adapters/inbound/rsc/react/dashboard-overview.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/board/adapters/inbound/rsc/react/goal-workspace-list.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/board/adapters/inbound/rsc/react/mission-card.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/board/adapters/inbound/rsc/server/workspace-rsc-components.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/components/generic-sub-domain/board/adapters/inbound/rsc/server/workspace-rsc.route.tsx",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-board:@vitejs/plugin-rsc",
+        "packageName": "@collab/app-board",
+        "dependency": "@vitejs/plugin-rsc",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/board/adapters/inbound/rsc/server/workspace-rsc.route.tsx",
+            "specifier": "@vitejs/plugin-rsc/rsc"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-board:@collab/plugin-document-viewer",
+        "packageName": "@collab/app-board",
+        "dependency": "@collab/plugin-document-viewer",
+        "status": "policy_required",
+        "policy": "plugin bundle aliases require explicit virtual-plugin policy before missing workspace dependency enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/generic-sub-domain/board/adapters/inbound/rsc/plugins/plugin-registry.ts",
+            "specifier": "@collab/plugin-document-viewer"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/app-design-preview:vitest",
+        "packageName": "@collab/app-design-preview",
+        "dependency": "vitest",
+        "status": "declared",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/supporting-domain/design-preview/adapters/inbound/post-message-client/post-message-client.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/design-preview/adapters/inbound/post-message-host/post-message-host.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/design-preview/application/use-cases/create-preview-request/create-preview-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/design-preview/application/use-cases/handle-preview-request/handle-preview-request.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/design-preview/domain/preview-protocol/preview-protocol.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/design-preview/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-design-preview:react",
+        "packageName": "@collab/app-design-preview",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/supporting-domain/design-preview/composition/react-preview-host.ts",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "peerDependencies"
+      },
+      {
+        "id": "@collab/app-display-system:vitest",
+        "packageName": "@collab/app-display-system",
+        "dependency": "vitest",
+        "status": "declared",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/supporting-domain/display-system/domain/display-bridge/display-bridge-message.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/display-system/domain/display-preferences/display-preferences-policy.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/display-system/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-display-system:react",
+        "packageName": "@collab/app-display-system",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/components/supporting-domain/display-system/composition/react-display-system.tsx",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "peerDependencies"
+      },
+      {
+        "id": "@collab/app-tool-runtime:vitest",
+        "packageName": "@collab/app-tool-runtime",
+        "dependency": "vitest",
+        "status": "declared",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/components/supporting-domain/tool-runtime/adapters/inbound/react-preset/preset-tool-view-model.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/tool-runtime/application/use-cases/list-tool-catalog/list-tool-catalog.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/tool-runtime/application/use-cases/validate-tool-manifest/validate-tool-manifest.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/tool-runtime/composition/browser-design-tooling.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/components/supporting-domain/tool-runtime/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-web:react",
+        "packageName": "@collab/app-web",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/web/react/src/App.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/mutations/use-mutation-executor.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/queries/use-enabled-work-areas.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/queries/use-project-workspace-query.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/queries/use-revision-poller.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/selectors/document-selectors.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/selectors/mission-board-selectors.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/selectors/workload-projection.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/selectors/workspace-execution-selectors.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/application/workflows/use-workflow-context.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/display/design/useDisplayPrefs.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/display/ui/Icon.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/display/ui/LayoutPlaceholder.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/LayoutBoard.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/PanelLayout.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/ResizableSplit.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/WorkspaceSplit.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/frame/AppFrame.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/frame/SettingsPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/frame/SettingsPanelPrimitives.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/frame/Sidebar.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/layout-board-context.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/usePanelBoard.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/usePanelLayout.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/withPanelLayout.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/layout/withSortableSection.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/route/NavigatorProvider.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/route/navigator-context.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/route/navigator.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/route/routes.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/team/TeamSelectionProvider.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/features/team/useTeamSelection.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/lib/chat-client/use-chat-session.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/lib/rsc/RemoteSlot.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/lib/rsc/SlotBoundary.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/lib/rsc/withSlotBoundary.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/main.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/collaborate/collaboration-view-model.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/collaborate/components/setup-panels.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/collaborate/index.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/document-board.client.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/document-editor-dialog.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/document-editor-modal.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/document-panels.rsc.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/mission-board.client.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/mission-dnd-context.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/mission-dnd-surface.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/mission-editor-modal.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/components/workspace/mission-extraction-actions.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/dashboard-slots.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/dashboard/index.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/history/components/history-trace-panels.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/history/history-trace-view-model.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/history/index.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/output/components/output-publication-panels.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/output/index.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/output/output-publication-view-model.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/components/PresetSettingsModal.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/EngineeringPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/components/EngineeringList.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/harness/FlowCard.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/personal/ModelConnectionPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/personal/ModelLicenseList.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/personal/PersonalPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/personal/connection/ConnectionTabs.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/personal/connection/ModelProviderCard.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/team/AgentList.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/team/McpJsonEditor.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/team/SkillUploadPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/team/TeamPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/engineering/team/WorkAreaList.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/plugins/PluginsPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/plugins/types.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/storage/NotionSetupForm.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/storage/ObsidianSetupForm.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/storage/StoragePanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/tools/ToolCard.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/panels/tools/ToolsPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/preset-settings.client.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/preset-slots.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/preset/runtime/PresetToolRuntimeProvider.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/share/components/share-review-panels.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/share/index.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/share/share-review-view-model.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/subagent/components/CoordinationQueue.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/subagent/index.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/agents/ActiveAgentPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/chat/AiModelSelector.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/chat/LocalFileFinderModal.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/chat/MentionFileFinder.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/chat/OrchestratorChat.client.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/chat/RuntimeTraceItem.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/chat/use-mention-search.ts",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/document/MissionDocumentDrawer.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/workflow/MissionWorkflowNavigator.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/components/workflow/WorkflowAgentPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/workspace-board.client.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/web/react/src/pages/workspace/workspace-slots.tsx",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "dependencies"
+      },
+      {
+        "id": "@collab/app-web:@vitejs/plugin-rsc",
+        "packageName": "@collab/app-web",
+        "dependency": "@vitejs/plugin-rsc",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/web/react/src/lib/rsc/RemoteSlot.tsx",
+            "specifier": "@vitejs/plugin-rsc/browser"
+          },
+          {
+            "file": "apps/web/react/vite.config.ts",
+            "specifier": "@vitejs/plugin-rsc"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/app-metrix-observer:react",
+        "packageName": "@collab/app-metrix-observer",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/web/metrix-observer/src/main.tsx",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "dependencies"
+      },
+      {
+        "id": "@collab/tool-agent-runtime-observer:vitest",
+        "packageName": "@collab/tool-agent-runtime-observer",
+        "dependency": "vitest",
+        "status": "policy_required",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/design-editor/designInspectorModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/design-editor/designQueueModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/design-editor/designRunGateModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/design-editor/designScoreComparisonModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/design-editor/designValidationModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/design-editor/sourcePatchPlan.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/data/workspaceReportLoader.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/design-preview-host/designPreviewConfig.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/tool-agent-runtime-observer:react",
+        "packageName": "@collab/tool-agent-runtime-observer",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/tools/agent-runtime-observer/src/AgentRuntimeObserverApp.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/chat-rsc/ChatGatewayRscPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/investigation/EvidenceTimeline.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/investigation/RefactorRecommendations.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/investigation/SelectedModuleDetail.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/main.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/src/react-dom-client.d.ts",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "dependencies"
+      },
+      {
+        "id": "@collab/tool-agent-runtime-observer:@vitejs/plugin-rsc",
+        "packageName": "@collab/tool-agent-runtime-observer",
+        "dependency": "@vitejs/plugin-rsc",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/tools/agent-runtime-observer/src/components/chat-rsc/ChatGatewayRscPanel.tsx",
+            "specifier": "@vitejs/plugin-rsc/browser"
+          },
+          {
+            "file": "apps/tools/agent-runtime-observer/vite.config.ts",
+            "specifier": "@vitejs/plugin-rsc"
+          }
+        ],
+        "manifestField": "devDependencies"
+      },
+      {
+        "id": "@collab/tool-design-editor:vitest",
+        "packageName": "@collab/tool-design-editor",
+        "dependency": "vitest",
+        "status": "policy_required",
+        "policy": "test/config imports are report-only until root-hoisted vs package-local test tooling ownership is decided",
+        "evidence": [
+          {
+            "file": "apps/tools/design-editor/src/anatomy/selectionActionModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/anatomy/selectionNavigationModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/live-sync/liveSyncCommentDrafts.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/preview/editElementOperations.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/editOperationSourceCandidate.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceCandidateModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructureApplyGuardModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructureApplyPlanModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructureDecisionPacketModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructureMapModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructureOperationPlanModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructurePacketModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructurePatchDecisionPacketModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructurePatchProposalModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/sourceStructureWorkPacketModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/src/source/structuralProposalReviewModel.test.ts",
+            "specifier": "vitest"
+          },
+          {
+            "file": "apps/tools/design-editor/vitest.config.ts",
+            "specifier": "vitest/config"
+          }
+        ],
+        "manifestField": null
+      },
+      {
+        "id": "@collab/tool-design-editor:react",
+        "packageName": "@collab/tool-design-editor",
+        "dependency": "react",
+        "status": "policy_required",
+        "policy": "RSC-related source imports need runtime-vs-build classification before strict dependency field enforcement",
+        "evidence": [
+          {
+            "file": "apps/tools/design-editor/src/DesignEditorApp.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/design-editor/src/design-system/SettingsPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/design-editor/src/design-system/SettingsRow.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/design-editor/src/main.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/design-editor/src/panels/ComponentAnatomyPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/design-editor/src/panels/DesignControlsPanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/design-editor/src/panels/RequestQueuePanel.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/design-editor/src/preview/EditOverlayLayer.tsx",
+            "specifier": "react"
+          },
+          {
+            "file": "apps/tools/design-editor/src/preview/PreviewFrame.tsx",
+            "specifier": "react"
+          }
+        ],
+        "manifestField": "dependencies"
+      }
+    ]
+  },
+  "rolePolicies": {
+    "summary": {
+      "packageCount": 26,
+      "passCount": 26,
+      "policyGapCount": 0
+    },
+    "findings": [
+      {
+        "id": "@collab/config:private_config_package",
+        "packageName": "@collab/config",
+        "manifest": "config/package.json",
+        "role": "private_config_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private",
+            "status": "pass",
+            "policy": "config is a private config package"
+          },
+          {
+            "id": "no_scripts",
+            "status": "pass",
+            "policy": "config package should not own executable scripts"
+          },
+          {
+            "id": "exports_config_facades",
+            "status": "pass",
+            "policy": "config exposes config-only facades"
+          }
+        ]
+      },
+      {
+        "id": "@collab/engine:workspace_package",
+        "packageName": "@collab/engine",
+        "manifest": "shared/package.json",
+        "role": "workspace_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/artifact-collab-agent-mcp:workspace_package",
+        "packageName": "@collab/artifact-collab-agent-mcp",
+        "manifest": "apps/agent/collab-agent-mcp/package.json",
+        "role": "workspace_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private_exception",
+            "status": "pass",
+            "policy": "private package is allowed to omit public export surface"
+          }
+        ]
+      },
+      {
+        "id": "@collab/feature-agent-runtime:feature_package",
+        "packageName": "@collab/feature-agent-runtime",
+        "manifest": "apps/components/core-domain/agent-runtime/package.json",
+        "role": "feature_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/feature-conversation:feature_package",
+        "packageName": "@collab/feature-conversation",
+        "manifest": "apps/components/core-domain/conversation/package.json",
+        "role": "feature_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/feature-team-collaboration:feature_package",
+        "packageName": "@collab/feature-team-collaboration",
+        "manifest": "apps/components/core-domain/team-collaboration/package.json",
+        "role": "feature_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/feature-workspace-model:feature_package",
+        "packageName": "@collab/feature-workspace-model",
+        "manifest": "apps/components/core-domain/workspace/package.json",
+        "role": "feature_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/service-reporting:service_package",
+        "packageName": "@collab/service-reporting",
+        "manifest": "apps/components/generic-sub-domain/reporting/package.json",
+        "role": "service_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/service-provenance:service_package",
+        "packageName": "@collab/service-provenance",
+        "manifest": "apps/components/generic-sub-domain/provenance/package.json",
+        "role": "service_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/service-plugin-catalog:service_package",
+        "packageName": "@collab/service-plugin-catalog",
+        "manifest": "apps/components/generic-sub-domain/plugin-catalog/package.json",
+        "role": "service_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/e2e:e2e_package",
+        "packageName": "@collab/e2e",
+        "manifest": "e2e/package.json",
+        "role": "e2e_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private",
+            "status": "pass",
+            "policy": "e2e_package package remains private"
+          },
+          {
+            "id": "has_scripts",
+            "status": "pass",
+            "policy": "e2e_package owns package-local operator/test scripts"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-infra:infra_app",
+        "packageName": "@collab/app-infra",
+        "manifest": "apps/infra/package.json",
+        "role": "infra_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private",
+            "status": "pass",
+            "policy": "infra_app package remains private"
+          },
+          {
+            "id": "has_scripts",
+            "status": "pass",
+            "policy": "infra_app owns package-local operator/test scripts"
+          }
+        ]
+      },
+      {
+        "id": "@collab/woodpecker-gateway:workspace_package",
+        "packageName": "@collab/woodpecker-gateway",
+        "manifest": "apps/infra/woodpecker-gateway/package.json",
+        "role": "workspace_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private_exception",
+            "status": "pass",
+            "policy": "private package is allowed to omit public export surface"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-chat-gateway:runtime_or_supporting_app",
+        "packageName": "@collab/app-chat-gateway",
+        "manifest": "apps/components/generic-sub-domain/chat-gateway/package.json",
+        "role": "runtime_or_supporting_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private_exception",
+            "status": "pass",
+            "policy": "private package is allowed to omit public export surface"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-admin:runtime_composition_app",
+        "packageName": "@collab/app-admin",
+        "manifest": "apps/components/generic-sub-domain/admin/package.json",
+        "role": "runtime_composition_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private",
+            "status": "pass",
+            "policy": "runtime composition apps are private"
+          },
+          {
+            "id": "main",
+            "status": "pass",
+            "policy": "runtime app main points at dist main"
+          },
+          {
+            "id": "types",
+            "status": "pass",
+            "policy": "runtime app types point at dist declarations"
+          },
+          {
+            "id": "composition_export",
+            "status": "pass",
+            "policy": "composition export exists"
+          },
+          {
+            "id": "start_scripts",
+            "status": "pass",
+            "policy": "runtime app scripts are present"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-board:runtime_composition_app",
+        "packageName": "@collab/app-board",
+        "manifest": "apps/components/generic-sub-domain/board/package.json",
+        "role": "runtime_composition_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private",
+            "status": "pass",
+            "policy": "runtime composition apps are private"
+          },
+          {
+            "id": "main",
+            "status": "pass",
+            "policy": "runtime app main points at dist main"
+          },
+          {
+            "id": "types",
+            "status": "pass",
+            "policy": "runtime app types point at dist declarations"
+          },
+          {
+            "id": "composition_export",
+            "status": "pass",
+            "policy": "composition export exists"
+          },
+          {
+            "id": "start_scripts",
+            "status": "pass",
+            "policy": "runtime app scripts are present"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-plugin-catalog:runtime_or_supporting_app",
+        "packageName": "@collab/app-plugin-catalog",
+        "manifest": "apps/components/supporting-domain/plugin-catalog/package.json",
+        "role": "runtime_or_supporting_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private_exception",
+            "status": "pass",
+            "policy": "private package is allowed to omit public export surface"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-design-preview:runtime_or_supporting_app",
+        "packageName": "@collab/app-design-preview",
+        "manifest": "apps/components/supporting-domain/design-preview/package.json",
+        "role": "runtime_or_supporting_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-design-tooling:runtime_or_supporting_app",
+        "packageName": "@collab/app-design-tooling",
+        "manifest": "apps/components/supporting-domain/design-tooling/package.json",
+        "role": "runtime_or_supporting_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-display-system:runtime_or_supporting_app",
+        "packageName": "@collab/app-display-system",
+        "manifest": "apps/components/supporting-domain/display-system/package.json",
+        "role": "runtime_or_supporting_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-tool-runtime:runtime_or_supporting_app",
+        "packageName": "@collab/app-tool-runtime",
+        "manifest": "apps/components/supporting-domain/tool-runtime/package.json",
+        "role": "runtime_or_supporting_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/web-shared:workspace_package",
+        "packageName": "@collab/web-shared",
+        "manifest": "apps/web/shared/package.json",
+        "role": "workspace_package",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "exports",
+            "status": "pass",
+            "policy": "public packages declare exports"
+          },
+          {
+            "id": "types_when_main_exists",
+            "status": "pass",
+            "policy": "public package with main declares types"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-web:runtime_or_supporting_app",
+        "packageName": "@collab/app-web",
+        "manifest": "apps/web/react/package.json",
+        "role": "runtime_or_supporting_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private_exception",
+            "status": "pass",
+            "policy": "private package is allowed to omit public export surface"
+          }
+        ]
+      },
+      {
+        "id": "@collab/app-metrix-observer:runtime_or_supporting_app",
+        "packageName": "@collab/app-metrix-observer",
+        "manifest": "apps/web/metrix-observer/package.json",
+        "role": "runtime_or_supporting_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private_exception",
+            "status": "pass",
+            "policy": "private package is allowed to omit public export surface"
+          }
+        ]
+      },
+      {
+        "id": "@collab/tool-agent-runtime-observer:tool_app",
+        "packageName": "@collab/tool-agent-runtime-observer",
+        "manifest": "apps/tools/agent-runtime-observer/package.json",
+        "role": "tool_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private",
+            "status": "pass",
+            "policy": "tool packages are private"
+          },
+          {
+            "id": "grouped_scripts",
+            "status": "pass",
+            "policy": "tool package manifests expose grouped runner scripts, not leaf catalogs"
+          },
+          {
+            "id": "build_typecheck",
+            "status": "pass",
+            "policy": "tool package build/typecheck scripts exist"
+          }
+        ]
+      },
+      {
+        "id": "@collab/tool-design-editor:tool_app",
+        "packageName": "@collab/tool-design-editor",
+        "manifest": "apps/tools/design-editor/package.json",
+        "role": "tool_app",
+        "status": "pass",
+        "checks": [
+          {
+            "id": "private",
+            "status": "pass",
+            "policy": "tool packages are private"
+          },
+          {
+            "id": "grouped_scripts",
+            "status": "pass",
+            "policy": "tool package manifests expose grouped runner scripts, not leaf catalogs"
+          },
+          {
+            "id": "build_typecheck",
+            "status": "pass",
+            "policy": "tool package build/typecheck scripts exist"
+          }
+        ]
+      }
+    ]
+  },
+  "evidenceCompleteness": {
+    "summary": {
+      "expectedPacketCount": 13,
+      "passCount": 13,
+      "gapCount": 0
+    },
+    "findings": [
+      {
+        "id": "00-run-context.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/00-run-context.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "01-shared-package-manifest-inventory.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/01-shared-package-manifest-inventory.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "02-root-script-surface-finding-packet.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/02-root-script-surface-finding-packet.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "03-cicd-deploy-surface-finding-packet.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/03-cicd-deploy-surface-finding-packet.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "04-runtime-app-contract-finding-packet.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/04-runtime-app-contract-finding-packet.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "05-feature-service-supporting-contract-finding-packet.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/05-feature-service-supporting-contract-finding-packet.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "06-tool-web-e2e-contract-finding-packet.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/06-tool-web-e2e-contract-finding-packet.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "07-dependency-ownership-finding-packet.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/07-dependency-ownership-finding-packet.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "08-governance-fitness-finding-packet.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/08-governance-fitness-finding-packet.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "09-documentation-reference-finding-packet.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/09-documentation-reference-finding-packet.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "10-fan-in-decision-report.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/10-fan-in-decision-report.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "11-implementation-log.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/11-implementation-log.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      },
+      {
+        "id": "12-validation-report.md",
+        "file": "docs/plan/project-structure/package-manifest-structural-completion/12-validation-report.md",
+        "status": "pass",
+        "evidence": "execution provenance is recorded"
+      }
+    ]
+  },
+  "policyDecisions": [
+    {
+      "id": "dependency.vitest.local-ownership",
+      "status": "policy_required",
+      "decision": "Keep package-local vitest ownership report-only until the repository decides whether root-hoisted test tooling is an accepted shared contract."
+    },
+    {
+      "id": "dependency.rsc.runtime-vs-build",
+      "status": "policy_required",
+      "decision": "Keep React/RSC plugin runtime-source imports report-only until RSC packages are classified as runtime dependencies or build/dev implementation dependencies."
+    },
+    {
+      "id": "dependency.optional-peer-transport",
+      "status": "accepted_exception_candidate",
+      "decision": "Optional transport clients may remain optional peers when the package exposes a reusable adapter and consumers own concrete installation."
+    },
+    {
+      "id": "dependency.config-cicd-script-transport",
+      "status": "policy_required",
+      "decision": "Transport imports under config/cicd scripts need a script-execution owner decision; they should not automatically add dependencies to the private @collab/config facade."
+    },
+    {
+      "id": "dependency.virtual-plugin-alias",
+      "status": "policy_required",
+      "decision": "Virtual plugin aliases need an explicit plugin-bundle policy before they are treated as missing workspace dependencies."
+    },
+    {
+      "id": "manifest.role-contracts",
+      "status": "report_only_before_strict",
+      "decision": "Role-specific package manifest rules should stay report-only until every workspace role row has an owner and exception rationale."
+    },
+    {
+      "id": "evidence.loop-completeness",
+      "status": "report_only_before_strict",
+      "decision": "Evidence completeness can be checked mechanically, but should become strict only after each loop plan declares required packet ids."
+    }
+  ]
+}

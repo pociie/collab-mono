@@ -15,6 +15,7 @@ export const backendSourceRules = {
   ],
   '@typescript-eslint/no-import-type-side-effects': 'error',
   '@typescript-eslint/no-explicit-any': 'warn',
+  '@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'with-single-extends' }],
 };
 
 export const backendSourceDiscipline = {
