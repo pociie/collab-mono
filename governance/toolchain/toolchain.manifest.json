@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "toolRoot": "governance/toolchain",
+  "tools": [
+    {
+      "name": "scorecard",
+      "packageName": "openssf-scorecard",
+      "binDir": "governance/toolchain/openssf-scorecard/bin",
+      "binary": "scorecard",
+      "purpose": "Collect OpenSSF Scorecard repository security and supply-chain evidence."
+    },
+    {
+      "name": "opa",
+      "packageName": "opa",
+      "binDir": "governance/toolchain/opa/bin",
+      "binary": "opa",
+      "purpose": "Evaluate Rego policy decisions over governance evidence."
+    }
+  ],
+  "reportPath": ".tmp/governance/tool-installation-report.json"
+}

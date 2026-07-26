@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "design-queue-snapshot/v1",
+  "id": "live-queue-snapshot-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "sourceSmokeId": "figma-settings-dedicated-controls-smoke-2026-07-11-figma-settings-evidence-discovery",
+  "url": "http://127.0.0.1:5180/",
+  "generatedAt": "2026-07-11T16:40:26.043Z",
+  "snapshot": {
+    "requests": [
+      {
+        "schemaVersion": "design-edit-request/v1",
+        "id": "req-figma-settings-source-apply-inputs",
+        "createdAt": "2026-07-11T16:40:26.043Z",
+        "surfaceId": "tools-design-editor",
+        "requestText": "Promote the verified Figma-informed Module Priority preview values into approval-gated source apply work inputs for post-apply visual validation.",
+        "status": "accepted",
+        "targetNodeIds": [
+          "module-priority-table"
+        ],
+        "targetPropertyIds": [
+          "module-table-source-apply-inputs",
+          "module-table-typography-preview",
+          "module-table-stroke-preview",
+          "module-table-effects-preview"
+        ],
+        "targetOverlayIds": [
+          "module-priority-table-root"
+        ],
+        "targetOverlaySelectors": [
+          "[data-component='module-priority-table']"
+        ],
+        "gapClassification": [
+          "source-apply-gap",
+          "validation-gap"
+        ],
+        "notes": "Generated from current Figma settings smoke evidence. Source apply remains approval-gated."
+      }
+    ],
+    "tasks": [
+      {
+        "schemaVersion": "design-edit-task/v1",
+        "id": "task-figma-settings-module-priority-source-apply",
+        "requestId": "req-figma-settings-source-apply-inputs",
+        "taskKind": "component",
+        "targetNodeId": "module-priority-table",
+        "targetPropertyIds": [
+          "module-table-source-apply-inputs",
+          "module-table-typography-preview",
+          "module-table-stroke-preview",
+          "module-table-effects-preview"
+        ],
+        "targetOverlayIds": [
+          "module-priority-table-root"
+        ],
+        "targetOverlaySelectors": [
+          "[data-component='module-priority-table']"
+        ],
+        "status": "accepted",
+        "writeScope": [
+          "tools/agent-runtime-observer/src/styles.css"
+        ],
+        "parallelSafety": "serial-required",
+        "inputs": [
+          ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+          ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+          ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json"
+        ],
+        "expectedOutputs": [
+          ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-patch-plan.json",
+          ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-approval.json",
+          ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json"
+        ]
+      }
+    ],
+    "batches": [
+      {
+        "schemaVersion": "design-edit-batch/v1",
+        "id": "batch-figma-settings-source-apply-inputs",
+        "batchKind": "serial",
+        "taskIds": [
+          "task-figma-settings-module-priority-source-apply"
+        ],
+        "status": "accepted",
+        "conflictReasons": [
+          "Source apply inputs share one CSS target file and must stay serial until coordinator approval."
+        ],
+        "validationRequired": true
+      }
+    ]
+  },
+  "assertions": {
+    "selectedTargetGroupRequestFound": true,
+    "selectedTargetGroupTaskFound": true,
+    "selectedTargetGroupBatchReferenced": true,
+    "persistentStorageWritten": true,
+    "persistedSelectedTargetGroupRequestFound": true,
+    "mcpQueueWrite": false,
+    "sourceApplyRemainsApprovalGated": true,
+    "queueResetForGatewayDesignPrompt": false
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Visual Parity Loop Operation'
+  short_description: 'Operate component-level visual parity remediation'
+  default_prompt: 'Use $visual-parity-loop-operation to compare target and current UI evidence, classify component drift, assign bounded remediation work, and synthesize validation.'

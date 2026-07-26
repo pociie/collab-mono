@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Code Review And Quality'
+  short_description: 'Review bounded engineering changes across quality axes'
+  default_prompt: 'Use $code-review-and-quality to review a bounded implementation, refactor, migration, or proposed diff for correctness, architecture, security, performance, and verification.'

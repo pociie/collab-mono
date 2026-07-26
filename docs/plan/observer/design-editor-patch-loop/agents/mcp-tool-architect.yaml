@@ -1,0 +1,29 @@
+schema: harness-agent/v1
+id: mcp-tool-architect
+status: report_only
+
+roleRef: architect
+
+purpose:
+  - Design the reusable MCP tool surface for design editor operations under apps/agent/collab-agent-mcp/src/tools/.
+
+fixedSkills:
+  - loop-operation
+
+capabilities:
+  required:
+    - mcp_tool_schema_design
+    - adapter_boundary_design
+    - artifact_read_write_policy
+    - approval_gate_preservation
+  forbidden:
+    - app_specific_dom_coupling
+    - direct_unapproved_source_write
+    - exposing_internal_tool_config_as_user_design_controls
+
+communication:
+  allowedMethods:
+    - schema_proposal
+    - tool_surface_review
+    - integration_handoff
+

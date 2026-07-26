@@ -1,5 +1,5 @@
 import type { IconName } from '@/features/display/ui/Icon';
-import type { WorkflowAIToolPolicy } from '@collab/app-team-api';
+import type { WorkflowAIToolPolicy } from '@collab/app-admin';
 
 export type PresetTier = 'team' | 'harness' | 'personal';
 

@@ -2,7 +2,7 @@ import type { WorkflowPlan } from '@collab/feature-agent-runtime/read-model';
 import type {
   MergedWorkflowStep,
   TeamAgentSettingsDto,
-} from '@collab/app-team-api';
+} from '@collab/app-admin';
 
 export interface WorkflowWarning {
   kind: 'scope_gap' | 'no_harness_flow' | 'low_confidence' | 'cycle_detected';

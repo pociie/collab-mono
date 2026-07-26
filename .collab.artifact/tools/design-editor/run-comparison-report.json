@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "design-editor-run-comparison-report/v1",
+  "id": "design-editor-run-comparison-2026-07-09-module-priority-preview-scaffold",
+  "generatedAt": "2026-07-09T12:14:17.159Z",
+  "runIndexPath": ".collab.artifact/tools/design-editor/run-index.json",
+  "status": "blocked",
+  "strategy": "active-run-to-latest-compatible-reviewed-run",
+  "baselineRunId": "2026-07-09-module-priority-preview-scaffold",
+  "comparisonRunId": null,
+  "policyStatus": "insufficient-runs",
+  "requirements": [
+    "same app path",
+    "same pilot path",
+    "validation gate pass",
+    "no missing indexed artifacts",
+    "run manifest fresh relative to indexed inputs"
+  ],
+  "blockers": [
+    {
+      "id": "no-other-compatible-run",
+      "summary": "No other run exists for the same app and pilot, so only active-run health can be reported."
+    }
+  ],
+  "countDeltas": [
+    {
+      "id": "requests",
+      "baseline": 1,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "tasks",
+      "baseline": 6,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "batches",
+      "baseline": 1,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "editableNodes",
+      "baseline": 6,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "previewPatches",
+      "baseline": 6,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "previewReviewAccepted",
+      "baseline": 6,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "livePreviewReviewSnapshots",
+      "baseline": 1,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "sourcePatchOperations",
+      "baseline": 51,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "responsibilityExtensionRecords",
+      "baseline": 11,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "lifecycleSupportedNodes",
+      "baseline": 6,
+      "comparison": null,
+      "delta": null
+    },
+    {
+      "id": "validationChecks",
+      "baseline": 31,
+      "comparison": null,
+      "delta": null
+    }
+  ],
+  "gateComparison": [
+    {
+      "id": "validation",
+      "baseline": "pass",
+      "comparison": null,
+      "changed": false
+    },
+    {
+      "id": "sourceApproval",
+      "baseline": "approved",
+      "comparison": null,
+      "changed": false
+    },
+    {
+      "id": "approvalReadiness",
+      "baseline": "ready-for-review",
+      "comparison": null,
+      "changed": false
+    },
+    {
+      "id": "sourceApplyGuard",
+      "baseline": "blocked-by-approval",
+      "comparison": null,
+      "changed": false
+    },
+    {
+      "id": "sourceApplyWork",
+      "baseline": "partially-unblocked",
+      "comparison": null,
+      "changed": false
+    },
+    {
+      "id": "visualAudit",
+      "baseline": "pass",
+      "comparison": null,
+      "changed": false
+    },
+    {
+      "id": "scoreDeltaComparison",
+      "baseline": "unchanged",
+      "comparison": null,
+      "changed": false
+    }
+  ],
+  "scoreComparison": {
+    "baselineStatus": "unchanged",
+    "comparisonStatus": null,
+    "averageCurrentScoreDelta": null,
+    "averageMaskedVisualSimilarityDelta": null,
+    "averageDiffPercentDelta": null
+  },
+  "evidence": {
+    "runIndex": ".collab.artifact/tools/design-editor/run-index.json",
+    "baselineManifest": ".collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/run-manifest.json",
+    "comparisonManifest": null,
+    "baselineScoreDeltaComparison": ".collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/score-delta-comparison.json",
+    "comparisonScoreDeltaComparison": null
+  }
+}

@@ -1,0 +1,23 @@
+role:
+  name: quality-reviewer
+  purpose: 'Review a bounded change across correctness, readability, architecture, security, performance, and verification before acceptance.'
+  output_contract: 'quality-review-report'
+  required_evidence:
+    - active request or spec
+    - changed files or proposed diff
+    - tests and validation output
+    - architecture boundaries
+    - security or performance risk signals
+  skills:
+    - ../skill/code-review-and-quality/SKILL.md
+    - ../../../loop-architecture/core/agent-composition-governance.md
+  stop_conditions:
+    - changed surface is too broad for one review
+    - verification evidence is missing for behavior-affecting changes
+    - critical correctness, security, or public contract risk is unresolved
+  reporting:
+    - findings by severity
+    - review axes covered
+    - validation evidence
+    - residual risk
+    - approval or rework recommendation

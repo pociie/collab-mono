@@ -4,7 +4,7 @@ import type {
   StorageAdapterKind,
   StorageEndpointStatusDto,
   StorageMergedStatusDto,
-} from '@collab/app-team-api';
+} from '@collab/app-admin';
 
 export type AdapterKind = StorageAdapterKind;
 

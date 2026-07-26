@@ -32,8 +32,8 @@ import type {
   WorkspaceMissionSnapshotDto,
   WorkspaceGoalSnapshotDto,
   WorkspaceDocumentSnapshotDto,
-} from '@collab/app-workspace-api';
-import type { GoalStatusDto } from '@collab/app-workspace-api';
+} from '@collab/app-board';
+import type { GoalStatusDto } from '@collab/app-board';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import {
   useWorkspaceMissionUiStore,

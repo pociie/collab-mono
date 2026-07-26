@@ -1,0 +1,44 @@
+# Slice Execution Hook
+
+## Purpose
+
+Use this hook before making a loop change.
+It keeps execution scoped and prevents broad redesign from being mixed with validation, document cleanup, and skill work.
+
+## Checkpoint
+
+1. State the selected slice.
+2. Name the evidence that supports it.
+3. Confirm the slice changes one kind of thing:
+   - one decision;
+   - one document role;
+   - one validation rule;
+   - one package structure issue;
+   - one skill improvement;
+   - one script or hook behavior.
+4. Identify the validation command or report limitation.
+5. If the slice is role-based, confirm:
+   - selected execution mode;
+   - dispatch wave plan;
+   - shared evidence packet for the first wave;
+   - role output artifact paths;
+   - write-scope separation for parallel workers;
+   - fan-in report path and execution matrix contract.
+6. When the slice will be delivered through Git, confirm the current branch
+   still owns one bounded slice from
+   [Branch Operation Governance](../core/branch-operation-governance.md).
+7. Stop if the slice requires a model or boundary change not covered by current
+   documents.
+
+## Guardrails
+
+- Do not combine package restructure, skill redesign, and behavior changes in one slice.
+- Do not add current task status to a loop package.
+- Do not make scripts decide architecture direction.
+- Do not promote report-only checks to hard gates during ordinary execution.
+- Do not broaden a branch with unrelated cleanup just because the worktree is
+  already available.
+- Do not start implementation for a role-based surface before required role
+  outputs are materialized and synthesized by fan-in.
+- Do not claim parallel or subagent execution when the slice was completed by
+  coordinator-only work; record it as `coordinator_executed`.

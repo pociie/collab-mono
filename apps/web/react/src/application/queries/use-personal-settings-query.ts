@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { UpdatePersonalSettingsDto } from '@collab/app-team-api';
-import type { PersonalSettingsDto } from '@collab/app-team-api';
-import { parsePersonalSettings } from '@collab/app-team-api';
+import type { UpdatePersonalSettingsDto } from '@collab/app-admin';
+import type { PersonalSettingsDto } from '@collab/app-admin';
+import { parsePersonalSettings } from '@collab/app-admin';
 import { httpJson } from '@/application/http/http-client.js';
 import { personalSettingsResource } from '@/application/resources/personal-settings-resource.js';
 import { useResourceQuery } from './use-resource-query.js';

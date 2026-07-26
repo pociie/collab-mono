@@ -85,12 +85,17 @@ $RECYCLE.BIN/
 # ── Docker ────────────────────────────────────────────────────────────────────
 .env.docker
 config/ci/woodpecker/woodpecker.env
+config/cicd/woodpecker/woodpecker.env
 
 # ── Logs ──────────────────────────────────────────────────────────────────────
 logs/
 *.log
 artifacts/runlogs/
 .tmp/
+
+# ── Governance policy toolchain binaries ──────────────────────────────────────
+governance/toolchain/*/bin/*
+!governance/toolchain/*/bin/.gitkeep
 
 # ── Collab local session store (node:sqlite, 로컬 agent 소유) ──────────────────
 .collab.artifact/session/

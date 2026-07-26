@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Planning And Task Breakdown'
+  short_description: 'Split broad work into verifiable slices'
+  default_prompt: 'Use $planning-and-task-breakdown to turn a broad loop request into ordered slices with dependencies, acceptance criteria, checkpoints, and validation.'

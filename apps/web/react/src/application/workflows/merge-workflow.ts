@@ -4,7 +4,7 @@ import type {
   PersonalAgentSettingsDto,
   MergedWorkflowStep,
   WorkflowValidationStatus,
-} from '@collab/app-team-api';
+} from '@collab/app-admin';
 import { BUILT_IN_WORK_AREAS } from '@collab/feature-agent-runtime/read-model';
 
 interface GoalWorkspaceSummaryDto {

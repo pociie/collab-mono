@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Context Engineering'
+  short_description: 'Curate source evidence for loop work'
+  default_prompt: 'Use $context-engineering to select the smallest useful context packet before planning, execution, validation, or task-boundary changes.'

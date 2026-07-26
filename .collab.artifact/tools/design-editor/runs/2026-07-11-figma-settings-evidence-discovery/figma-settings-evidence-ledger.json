@@ -1,0 +1,1505 @@
+{
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "plan": "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+  "architectureDecision": {
+    "phaseIntent": "evidence-discovery",
+    "candidatePatterns": [
+      "pipeline",
+      "fan_out_fan_in",
+      "expert_pool",
+      "generator_validator",
+      "supervisor"
+    ],
+    "selectedPattern": "fan_out_fan_in",
+    "nestedPattern": "expert_pool",
+    "validationPattern": "generator_validator",
+    "parallelismLimit": {
+      "discoveryReviewers": 5,
+      "implementationLanes": 4
+    },
+    "aggregationRule": "Reviewer packets are merged by design-editor-coordinator; low-confidence claims cannot open implementation alone.",
+    "synthesisOwner": "design-editor-coordinator",
+    "runtimeBehaviorBoundary": "local-design-editor-preview-only"
+  },
+  "claims": [
+    {
+      "reviewer": "architecture-selection-reviewer",
+      "claim": "The current continuation should use the Harness Feature Evidence Discovery Pattern as a bounded phase selector: parallel read-only evidence collection, coordinator synthesis, then generator-validator checks after the smallest accepted slice.",
+      "source": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/architecture-selection-packet.md",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+        "user-provided Harness Feature Evidence Discovery Pattern"
+      ],
+      "targetComponent": "Design editor loop execution",
+      "targetFiles": [
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/parallel-dispatch-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/architecture-selection-packet.md"
+      ],
+      "ownerLane": "design-editor-coordinator",
+      "confidence": "high",
+      "validationHook": [
+        "plan-review",
+        "artifact-parse",
+        "dispatch-plan-review"
+      ],
+      "userVisibleOutcome": "The next loop can improve speed through parallel reviewers without allowing unbounded implementation, runtime A2A, direct queue mutation, or source writes from preview controls."
+    },
+    {
+      "reviewer": "figma-property-reviewer",
+      "claim": "The property model covers major Figma-informed sections, but position, typography, stroke, and effects still rely on coarse scalar/select values.",
+      "source": [
+        "tools/design-editor/src/settings-model/designPropertyTypes.ts",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts"
+      ],
+      "targetComponent": "Design settings",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/designPropertyTypes.ts",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts"
+      ],
+      "ownerLane": "settings-model-agent",
+      "confidence": "high",
+      "validationHook": [
+        "typecheck",
+        "smoke:shell"
+      ],
+      "userVisibleOutcome": "More precise controls for Figma-like editing axes."
+    },
+    {
+      "reviewer": "current-ui-reviewer",
+      "claim": "DesignControlsPanel renders sectioned controls and hides blocked properties, but planned source-mapping-required controls are still visible with a planned suffix.",
+      "source": [
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx"
+      ],
+      "targetComponent": "Design settings",
+      "targetFiles": [
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx"
+      ],
+      "ownerLane": "settings-panel-agent",
+      "confidence": "high",
+      "validationHook": [
+        "label-leak",
+        "smoke:shell"
+      ],
+      "userVisibleOutcome": "Cleaner settings panel that does not expose implementation state by default."
+    },
+    {
+      "reviewer": "selection-model-reviewer",
+      "claim": "Anatomy targets exist for root, containers, rows, cells, text, and state, but preview selection target kinds are narrower than editor anatomy kinds.",
+      "source": [
+        "tools/design-editor/src/anatomy/modulePriorityAnatomy.ts",
+        "tools/design-editor/src/preview/previewMessages.ts"
+      ],
+      "targetComponent": "Preview selection",
+      "targetFiles": [
+        "tools/design-editor/src/preview/previewMessages.ts",
+        "tools/agent-runtime-observer/src/design-preview-host/RuntimeDesignBridge.tsx"
+      ],
+      "ownerLane": "selection-interaction-agent",
+      "confidence": "high",
+      "validationHook": [
+        "smoke:preview-host",
+        "observer-typecheck"
+      ],
+      "userVisibleOutcome": "Pointer selection can select user-facing component elements with matching settings sections."
+    },
+    {
+      "reviewer": "adapter-capability-reviewer",
+      "claim": "Preview adapters can emit CSS variable, inline style, attribute, class, and compound operations; source candidates remain approval-gated.",
+      "source": [
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts"
+      ],
+      "targetComponent": "Live preview",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts"
+      ],
+      "ownerLane": "preview-adapter-agent",
+      "confidence": "high",
+      "validationHook": [
+        "smoke:preview-host"
+      ],
+      "userVisibleOutcome": "Live preview updates without direct source mutation."
+    },
+    {
+      "reviewer": "source-contract-reviewer",
+      "claim": "Token picker preview operations now carry approval-gated source binding metadata so token references can be traced through source candidates, source plans, work packets, merge proposals, and dry-run reports without writing source.",
+      "source": [
+        "tools/design-editor/src/preview/previewMessages.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/agent-runtime-observer-adapter.ts"
+      ],
+      "targetComponent": "Variables & Styles source planning",
+      "targetFiles": [
+        "tools/design-editor/src/preview/previewMessages.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/app-adapter.ts",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/agent-runtime-observer-adapter.ts",
+        "resources/plan/design/editor-model/source-candidates.schema.json",
+        "resources/plan/design/editor-model/source-candidate-plan.schema.json",
+        "resources/plan/design/editor-model/source-candidate-work-packets.schema.json"
+      ],
+      "ownerLane": "preview-adapter-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-typecheck",
+        "mcp-build",
+        "source-candidate-schema-validation"
+      ],
+      "userVisibleOutcome": "Token choices remain simple in Design settings while downstream planning can preserve the selected design token for approval."
+    },
+    {
+      "reviewer": "runtime-component-reviewer",
+      "claim": "Runtime Risk Overview is now covered by Figma-style Design settings for position, auto layout, typography, fill, stroke, radius, effects, and variable token selection.",
+      "source": [
+        "tools/design-editor/src/settings-model/runtimeRiskPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-preview-host.mjs"
+      ],
+      "targetComponent": "Runtime Risk Overview",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/runtimeRiskPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "ownerLane": "property-registry-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-typecheck",
+        "observer-typecheck",
+        "smoke:preview-host",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Selecting Runtime Risk Overview in the live preview shows practical Design settings instead of an empty or implementation-oriented panel."
+    },
+    {
+      "reviewer": "investigation-panel-reviewer",
+      "claim": "Selected Module Detail and Evidence Timeline now expose Figma-style Design settings for panel sizing, layout rhythm, typography, surface, stroke, radius, effects, and variable token selection.",
+      "source": [
+        "tools/design-editor/src/settings-model/investigationPanelPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-preview-host.mjs"
+      ],
+      "targetComponent": "Investigation panels",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/investigationPanelPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "ownerLane": "property-registry-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-typecheck",
+        "observer-typecheck",
+        "smoke:shell",
+        "smoke:preview-host",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Selecting Selected Module Detail or Evidence Timeline in the live preview shows practical Design settings for the visible panel rather than internal registry labels."
+    },
+    {
+      "reviewer": "operational-panel-reviewer",
+      "claim": "Runtime Static Correlation and System Status Strip now expose Figma-style Design settings for chart/status sizing, layout rhythm, typography, surface, stroke, radius, effects, and variable token selection.",
+      "source": [
+        "tools/design-editor/src/settings-model/operationalPanelPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-preview-host.mjs"
+      ],
+      "targetComponent": "Operational panels",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/operationalPanelPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "ownerLane": "property-registry-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-typecheck",
+        "observer-typecheck",
+        "smoke:shell",
+        "smoke:preview-host",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Selecting Runtime Static Correlation or System Status Strip in the live preview shows practical Design settings for the visible chart/status UI rather than internal registry labels."
+    },
+    {
+      "reviewer": "source-guardrail-reviewer",
+      "claim": "Preview-to-source candidates now carry explicit guardrail metadata so approval-gated planning can distinguish safe CSS variables, token references, responsive layout review, structural review, and blocked mappings; Module Priority offset and rotation variables are classified as responsive-layout-review instead of low-risk safe CSS-variable source candidates.",
+      "source": [
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "resources/plan/design/editor-model/source-candidates.schema.json",
+        "resources/plan/design/editor-model/source-candidate-plan.schema.json",
+        "tools/design-editor/scripts/validate-source-candidates.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-plan.mjs",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/agent-runtime-observer-adapter.ts"
+      ],
+      "targetComponent": "Source candidate contract",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/app-adapter.ts",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/agent-runtime-observer-adapter.ts",
+        "artifacts/mcp/collab-agent-mcp/src/tools/design-editor-tools.ts",
+        "resources/plan/design/editor-model/source-candidates.schema.json",
+        "resources/plan/design/editor-model/source-candidate-plan.schema.json"
+      ],
+      "ownerLane": "mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "mcp-build",
+        "source-candidate-schema-validation",
+        "source-candidate-plan-schema-validation",
+        "source-candidate-work-packets-schema-validation",
+        "smoke:shell",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Source candidate cards can show risk and guardrail checks while source writes remain disabled until coordinator-approved apply, and transform-like position edits require responsive layout review before source mapping."
+    },
+    {
+      "reviewer": "layer-order-reviewer",
+      "claim": "Module Priority now exposes a Figma-style Layer order control that applies preview-only front/back stacking attributes, while source candidates classify that operation as blocked structural-review work.",
+      "source": [
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "targetComponent": "Module Priority layer order",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/design-editor/src/design-system/publicLabels.ts",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "ownerLane": "settings-model-agent + mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "observer-typecheck",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Users can test layer-order intent in live preview without turning stacking-order changes into executable source patches."
+    },
+    {
+      "reviewer": "anatomy-selection-reviewer",
+      "claim": "Promoted observer components now have editable anatomy graphs and public-label selection navigation so preview selections can resolve and move across parent/child/sibling targets without exposing anatomy ids.",
+      "source": [
+        "tools/design-editor/src/anatomy/modulePriorityAnatomy.ts",
+        "tools/design-editor/src/anatomy/selectionNavigationModel.ts",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/agent-runtime-observer/src/design-preview-host/RuntimeDesignBridge.tsx",
+        "tools/design-editor/scripts/smoke-preview-host.mjs"
+      ],
+      "targetComponent": "Preview element selection",
+      "targetFiles": [
+        "tools/design-editor/src/anatomy/modulePriorityAnatomy.ts",
+        "tools/design-editor/src/anatomy/selectionNavigationModel.ts",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/scripts/smoke-preview-host.mjs"
+      ],
+      "ownerLane": "selection-interaction-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "smoke:preview-host",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Clicking internal preview elements such as evidence filter toggles, correlation insight grids, and status values resolves to practical labels like Cell, Container, and Text with matching settings; Design settings can move through Status Value, Status Item, Status Label, and sibling text targets."
+    },
+    {
+      "reviewer": "selection-action-reviewer",
+      "claim": "Design settings now exposes preview-safe selected-element actions and records structural proposals as blocked high-risk source candidates instead of mutating source.",
+      "source": [
+        "tools/design-editor/src/anatomy/selectionActionModel.ts",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/design-editor/scripts/smoke-preview-host.mjs"
+      ],
+      "targetComponent": "Selected element actions",
+      "targetFiles": [
+        "tools/design-editor/src/anatomy/selectionActionModel.ts",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/design-editor/scripts/smoke-preview-host.mjs"
+      ],
+      "ownerLane": "selection-interaction-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "smoke:preview-host",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Users can highlight a selected element and mark a structural proposal in live preview; source apply remains blocked pending coordinator approval."
+    },
+    {
+      "reviewer": "source-candidate-persistence-reviewer",
+      "claim": "Token-reference candidates and structural-review candidates now have stronger generator-validator coverage before coordinator-approved source promotion. Token candidates must preserve tokenPath and token-reference guardrails; structural candidates must remain blocked until coordinator approval maps them to source work.",
+      "source": [
+        "tools/design-editor/src/source/sourceCandidateModel.test.ts",
+        "tools/design-editor/scripts/validate-source-candidates.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-plan.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-work-packets.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-merge-proposal.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-merge-apply-report.mjs",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/agent-runtime-observer-adapter.ts"
+      ],
+      "targetComponent": "Source candidate persistence and promotion gate",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceCandidateModel.test.ts",
+        "tools/design-editor/scripts/validate-source-candidates.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-plan.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-work-packets.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-merge-proposal.mjs",
+        "tools/design-editor/scripts/validate-source-candidate-merge-apply-report.mjs",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/agent-runtime-observer-adapter.ts"
+      ],
+      "ownerLane": "mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "mcp-build",
+        "source-candidate-schema-validation",
+        "source-candidate-plan-schema-validation",
+        "source-candidate-work-packet-schema-validation",
+        "source-candidate-merge-proposal-schema-validation",
+        "source-candidate-merge-apply-report-schema-validation"
+      ],
+      "userVisibleOutcome": "Design settings can keep token choices simple while downstream artifacts preserve token metadata and structural proposals stay blocked from source writes."
+    },
+    {
+      "reviewer": "token-persistence-writer-reviewer",
+      "claim": "Coordinator-approved source-candidate merge now preserves tokenPath when writing token-reference operations into source-apply-work-packets.json, and source-apply-work apply/revert dry-run reports also retain tokenPath while still not writing application source files.",
+      "source": [
+        "tools/agent-runtime-observer/scripts/apply-source-candidate-merge.mjs",
+        "tools/agent-runtime-observer/scripts/apply-source-apply-work-packets.mjs",
+        "resources/plan/design/editor-model/source-apply-work-report.schema.json",
+        "tools/design-editor/scripts/smoke-source-candidate-token-merge.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-candidate-token-merge-smoke.json"
+      ],
+      "targetComponent": "Token persistence writer",
+      "targetFiles": [
+        "tools/agent-runtime-observer/scripts/apply-source-candidate-merge.mjs",
+        "tools/agent-runtime-observer/scripts/apply-source-apply-work-packets.mjs",
+        "resources/plan/design/editor-model/source-apply-work-report.schema.json",
+        "tools/design-editor/scripts/smoke-source-candidate-token-merge.mjs",
+        "tools/design-editor/package.json"
+      ],
+      "ownerLane": "mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-smoke-source-candidate-token-merge",
+        "tools-design-editor-typecheck",
+        "source-candidate-token-merge-smoke-report",
+        "source-apply-work-report-schema-parse"
+      ],
+      "userVisibleOutcome": "Token choices can be promoted into bounded source-apply work packets and audited through source-apply apply/revert dry-run reports with token metadata intact; actual source-file writes remain a separate approval-gated step."
+    },
+    {
+      "reviewer": "source-apply-work-execution-reviewer",
+      "claim": "Source apply work now has an execution smoke that creates a temporary approval-gated run, performs real bounded CSS variable writes across two packets, preserves tokenPath provenance for a token-reference operation, performs the matching revert, and verifies styles.css returns to its original content.",
+      "source": [
+        "tools/agent-runtime-observer/scripts/apply-source-apply-work-packets.mjs",
+        "tools/design-editor/scripts/smoke-source-apply-work-execution.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-execution-smoke.json"
+      ],
+      "targetComponent": "Source apply work execution",
+      "targetFiles": [
+        "tools/agent-runtime-observer/scripts/apply-source-apply-work-packets.mjs",
+        "tools/design-editor/scripts/smoke-source-apply-work-execution.mjs",
+        "tools/design-editor/package.json",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "ownerLane": "mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-smoke-source-apply-work-execution",
+        "agent-runtime-observer-typecheck",
+        "source-apply-work-execution-smoke-report"
+      ],
+      "userVisibleOutcome": "Coordinator-approved source apply/revert is no longer only a dry-run concept for the pilot path; the smoke proves multi-packet bounded writes can preserve token provenance and be restored without leaving source changed."
+    },
+    {
+      "reviewer": "post-apply-validation-bridge-reviewer",
+      "claim": "Post-apply validation now has a bridge smoke that pairs current source execution proof with current Design settings smoke, shell smoke, preview-host smoke, adapter capability evidence, and existing pilot visual audit/score-delta proof, while explicitly preserving the boundary that the temporary revert smoke is not a live visual audit run.",
+      "source": [
+        "tools/design-editor/scripts/smoke-post-apply-validation-bridge.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-shell-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-preview-host-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/property-adapter-capability-matrix.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/visual-audit-run.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/score-delta-comparison.json"
+      ],
+      "targetComponent": "Post-apply validation bridge",
+      "targetFiles": [
+        "tools/design-editor/scripts/smoke-post-apply-validation-bridge.mjs",
+        "tools/design-editor/package.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json"
+      ],
+      "ownerLane": "validation-agent + mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-smoke-post-apply-validation-bridge",
+        "json-parse",
+        "agent-runtime-observer-design-editor-validate-artifact-schemas",
+        "post-apply-default-diagnostics-hidden",
+        "post-apply-preview-host-metadata-hidden"
+      ],
+      "userVisibleOutcome": "The loop can now prove source execution, current preview controls, default diagnostics hidden by shell evidence, preview-host implementation metadata hidden, complete typography capability coverage, visual audit pass, and source-applied score comparison are all machine-readable before a future live post-apply audit packet."
+    },
+    {
+      "reviewer": "structural-proposal-reviewer",
+      "claim": "Structural-review candidates can now be exported into a review-only artifact that keeps source apply disabled, exposes no source operations, and requires a later source-structure packet before any React/source operation is considered.",
+      "source": [
+        "tools/design-editor/src/source/structuralProposalReviewModel.ts",
+        "tools/design-editor/src/source/structuralProposalReviewModel.test.ts",
+        "tools/design-editor/scripts/smoke-structural-proposal-review.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/structural-proposal-review-smoke.json"
+      ],
+      "targetComponent": "Structural proposal review",
+      "targetFiles": [
+        "tools/design-editor/src/source/structuralProposalReviewModel.ts",
+        "tools/design-editor/src/source/structuralProposalReviewModel.test.ts",
+        "tools/design-editor/scripts/smoke-structural-proposal-review.mjs",
+        "tools/design-editor/package.json"
+      ],
+      "ownerLane": "mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-smoke-structural-proposal-review",
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck"
+      ],
+      "userVisibleOutcome": "Selected-element structural requests can be handed to coordinator review without appearing as executable patches or mutating application source."
+    },
+    {
+      "reviewer": "source-structure-map-reviewer",
+      "claim": "Structural-review candidates now have a read-only source structure map that checks stable selector anchors against React source text, records source anchor status, exposes zero source operations, and keeps source apply disabled until a later coordinator-approved source-structure packet defines concrete edits.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructureMapModel.ts",
+        "tools/design-editor/src/source/sourceStructureMapModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-map.mjs",
+        "resources/plan/design/editor-model/source-structure-map.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-map.json"
+      ],
+      "targetComponent": "Source structure map",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructureMapModel.ts",
+        "tools/design-editor/src/source/sourceStructureMapModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-map.mjs",
+        "resources/plan/design/editor-model/source-structure-map.schema.json",
+        "tools/design-editor/package.json"
+      ],
+      "ownerLane": "source-structure-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-smoke-source-structure-map",
+        "json-parse"
+      ],
+      "userVisibleOutcome": "Structural proposals can now be reviewed with source anchor evidence before any source operation is generated, so future source-structure work can start from verified selector/source relationships instead of raw preview intent."
+    },
+    {
+      "reviewer": "source-structure-packet-reviewer",
+      "claim": "Structural proposal review and source structure map evidence can now be combined into a coordinator-facing source-structure packet that names the required mapping decision, allowed next actions, blocked write actions, anchor confidence, and approval-gated source boundary while exposing zero source operations.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructurePacketModel.ts",
+        "tools/design-editor/src/source/sourceStructurePacketModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-packet.mjs",
+        "resources/plan/design/editor-model/source-structure-packet.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-packet.json"
+      ],
+      "targetComponent": "Source structure coordinator packet",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructurePacketModel.ts",
+        "tools/design-editor/src/source/sourceStructurePacketModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-packet.mjs",
+        "tools/design-editor/package.json",
+        "resources/plan/design/editor-model/source-structure-packet.schema.json",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/parallel-dispatch-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.json"
+      ],
+      "ownerLane": "source-structure-agent + mcp-contract-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-smoke-source-structure-packet",
+        "json-parse"
+      ],
+      "userVisibleOutcome": "Coordinator review can now start from one packet that connects preview structural intent to source anchor evidence without source writes, source apply work mutation, or automatic preview-structure approval."
+    },
+    {
+      "reviewer": "source-structure-decision-reviewer",
+      "claim": "Source-structure packets can now produce manual approve/defer/reject coordinator decisions. Approval is limited to a future source-structure operation plan and still writes no source, mutates no source-apply work, and creates no source operations.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructureDecisionPacketModel.ts",
+        "tools/design-editor/src/source/sourceStructureDecisionPacketModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-decision-packet.mjs",
+        "resources/plan/design/editor-model/source-structure-decision-packet.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-decision-packet.json"
+      ],
+      "targetComponent": "Source structure coordinator decision",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructureDecisionPacketModel.ts",
+        "tools/design-editor/src/source/sourceStructureDecisionPacketModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-decision-packet.mjs",
+        "tools/design-editor/package.json",
+        "resources/plan/design/editor-model/source-structure-decision-packet.schema.json",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/parallel-dispatch-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.json"
+      ],
+      "ownerLane": "source-structure-agent + design-editor-coordinator + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-smoke-source-structure-decision-packet",
+        "json-parse"
+      ],
+      "userVisibleOutcome": "Coordinator can choose whether structural mapping evidence should open operation planning, wait for more evidence, or be rejected, without accidentally turning preview structure intent into source edits."
+    },
+    {
+      "reviewer": "source-structure-operation-plan-reviewer",
+      "claim": "Approved source-structure mapping evidence can now produce a review-only draft React/source operation plan with source anchors, implementation steps, dynamic-data preservation, and required revert planning while still writing no source and mutating no source-apply work.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructureOperationPlanModel.ts",
+        "tools/design-editor/src/source/sourceStructureOperationPlanModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-operation-plan.mjs",
+        "resources/plan/design/editor-model/source-structure-operation-plan.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-operation-plan.json"
+      ],
+      "targetComponent": "Source structure operation plan",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructureOperationPlanModel.ts",
+        "tools/design-editor/src/source/sourceStructureOperationPlanModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-operation-plan.mjs",
+        "tools/design-editor/package.json",
+        "resources/plan/design/editor-model/source-structure-operation-plan.schema.json",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/parallel-dispatch-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.json"
+      ],
+      "ownerLane": "source-structure-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-smoke-source-structure-operation-plan",
+        "json-parse"
+      ],
+      "userVisibleOutcome": "Coordinator can inspect concrete structural source-edit intent and revert requirements before any source apply packet or destructive write path is allowed."
+    },
+    {
+      "reviewer": "source-structure-artifact-validation-reviewer",
+      "claim": "Source-structure map, packet, decision packet, operation plan, exact-patch-authoring work packets, patch proposal, patch decision, non-executable apply plan, and apply guard report now have one validator that checks artifact/schema parsing, cross-references, no source operations before operation planning, no source writes, no source-apply-work mutation, patch-authoring requirements, exact revert snippets, no source apply packet creation, blocked destructive commands, and runtime data impact acknowledgement.",
+      "source": [
+        "tools/design-editor/scripts/validate-source-structure-artifacts.mjs",
+        "tools/design-editor/package.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-apply-guard-report.json"
+      ],
+      "targetComponent": "Source structure artifact validation",
+      "targetFiles": [
+        "tools/design-editor/scripts/validate-source-structure-artifacts.mjs",
+        "tools/design-editor/package.json",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/parallel-dispatch-plan.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-evidence-ledger.json"
+      ],
+      "ownerLane": "validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-validate-source-structure-artifacts",
+        "json-parse",
+        "tools-design-editor-smoke-source-structure-apply-guard"
+      ],
+      "userVisibleOutcome": "Future coordinator/source-apply loops can consume the full source-structure artifact chain only after the chain validates as internally consistent and source-safe."
+    },
+    {
+      "reviewer": "position-size-control-reviewer",
+      "claim": "Module Priority Position & Size exposes Lock ratio as a default preview-safe control, keeps W/H proportional when the lock is enabled, applies the derived H value through the observer preview host after camelCase inline style normalization, and keeps offset/rotation source candidates behind responsive layout review.",
+      "source": [
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/agent-runtime-observer/src/design-preview-host/previewOperationApplier.ts",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json"
+      ],
+      "targetComponent": "Module Priority position and size controls",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/agent-runtime-observer/src/design-preview-host/previewOperationApplier.ts",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "ownerLane": "settings-model-agent + settings-panel-agent + preview-adapter-agent + mcp-contract-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-smoke-figma-settings-controls",
+        "tools-design-editor-typecheck",
+        "agent-runtime-observer-typecheck",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Users can resize, offset, and rotate the Module Priority panel in preview while source planning treats transform-like position edits as approval-gated responsive layout work rather than ordinary low-risk CSS-variable patches."
+    },
+    {
+      "reviewer": "dedicated-position-size-ui-reviewer",
+      "claim": "Module Priority Position & Size renders through a dedicated SettingsPositionSizeStack card with public X/Y, W/H, bounds, rotation, lock ratio, and layer-order controls; observer CSS consumes offset and rotation variables in the panel transform so coordinate edits visibly affect preview rendering while implementation metadata stays hidden.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsPositionSizeStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/styles.css",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "targetComponent": "Module Priority position and size UI",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsPositionSizeStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/styles.css",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "ownerLane": "design-system-ui-agent + settings-panel-agent + preview-adapter-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "agent-runtime-observer-typecheck",
+        "tools-design-editor-build",
+        "label-leak",
+        "tools-design-editor-smoke-figma-settings-controls-next-live-server-run"
+      ],
+      "userVisibleOutcome": "Users see Position & Size as one Figma-like geometry card and can preview size, offset, rotation, lock ratio, and layer order without source writes."
+    },
+    {
+      "reviewer": "dedicated-auto-layout-ui-reviewer",
+      "claim": "Module Priority Auto Layout renders through a dedicated SettingsAutoLayoutStack card with public row-height, padding, and alignment controls; alignment is promoted to preview-only, observer CSS maps data-layout-align into vertical/text alignment variables, and manual Auto Layout edits switch conflicting density, spacing-token, and text-align presets to Custom so later whole-panel preview requests do not overwrite direct edits.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsAutoLayoutStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "targetComponent": "Module Priority auto layout UI",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsAutoLayoutStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "ownerLane": "design-system-ui-agent + settings-panel-agent + preview-adapter-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "agent-runtime-observer-typecheck",
+        "tools-design-editor-build",
+        "tools-design-editor-smoke-figma-settings-controls",
+        "label-leak",
+        "preset-conflict-unit-coverage"
+      ],
+      "userVisibleOutcome": "Users see Auto Layout as one Figma-like rhythm/padding/alignment card and can preview row spacing and alignment without density or token presets silently reverting the direct edit."
+    },
+    {
+      "reviewer": "typography-control-reviewer",
+      "claim": "Module Priority Typography exposes font family, vertical alignment, paragraph spacing, letter spacing, decoration, and truncation controls, accumulates rapid settings changes through the panel state ref, and applies mono font, bottom alignment, paragraph gap, letter spacing, underline, wrap, and clip preview variables in the observer iframe.",
+      "source": [
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json"
+      ],
+      "targetComponent": "Module Priority typography controls",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "ownerLane": "settings-model-agent + settings-panel-agent + preview-adapter-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-smoke-figma-settings-controls",
+        "tools-design-editor-typecheck",
+        "agent-runtime-observer-typecheck",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Users can adjust Figma-like font family, vertical text alignment, paragraph spacing, text spacing, underline/strike styling, and truncation/wrap behavior without editing runtime text content or exposing implementation labels."
+    },
+    {
+      "reviewer": "dedicated-typography-ui-reviewer",
+      "claim": "Module Priority Typography renders through a dedicated SettingsTypographyStack card with public font, weight, type scale, spacing, alignment, case, decoration, and truncation controls, while the smoke script checks that raw typography ids and CSS variables stay hidden and preview text styles apply in the observer iframe.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsTypographyStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "targetComponent": "Module Priority typography UI",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsTypographyStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "ownerLane": "design-system-ui-agent + settings-panel-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-build",
+        "label-leak",
+        "tools-design-editor-smoke-figma-settings-controls-next-live-server-run"
+      ],
+      "userVisibleOutcome": "Users see Typography as one coherent Figma-like text-style control surface rather than disconnected generic rows, and implementation metadata remains hidden."
+    },
+    {
+      "reviewer": "dedicated-fill-ui-reviewer",
+      "claim": "Module Priority Fill renders through a dedicated SettingsFillStack card with public Fill layer labels for selected-row gradient stop, angle, opacity, and visibility editing; data-fill-visible=false is kept as an explicit enabled preview attribute so CSS can hide selected-row fill without disabling stroke or exposing CSS variables/source metadata.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsFillStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "targetComponent": "Module Priority fill UI",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsFillStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "ownerLane": "design-system-ui-agent + settings-panel-agent + preview-adapter-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "agent-runtime-observer-typecheck",
+        "tools-design-editor-build",
+        "tools-design-editor-smoke-figma-settings-controls",
+        "label-leak",
+        "attribute-operation-unit-coverage"
+      ],
+      "userVisibleOutcome": "Users see Fill as one coherent Figma-like fill layer control surface and can preview-hide selected-row fill while keeping stroke, opacity variables, and implementation metadata separated."
+    },
+    {
+      "reviewer": "module-effects-control-reviewer",
+      "claim": "Module Priority Effects exposes shadow, opacity, blend mode, and background blur controls; the observer preview consumes module panel surface, shadow, opacity, blend-mode, and backdrop-blur CSS variables; and source candidates remain approval-gated CSS-variable work.",
+      "source": [
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "targetComponent": "Module Priority effects controls",
+      "targetFiles": [
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "ownerLane": "settings-model-agent + preview-adapter-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "agent-runtime-observer-typecheck",
+        "tools-design-editor-build",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Users can adjust panel opacity, blend mode, and background blur in preview without promoting those changes to source until the approval-gated CSS-variable path is accepted."
+    },
+    {
+      "reviewer": "dedicated-effects-ui-reviewer",
+      "claim": "Module Priority Effects render through a dedicated SettingsEffectStack card with public Layer effects labels for drop shadow tuple, opacity, blend mode, and background blur editing, while the smoke script checks that raw effect ids and CSS variables stay hidden and preview styles apply in the observer iframe.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsEffectStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "targetComponent": "Module Priority effects UI",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsEffectStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "ownerLane": "design-system-ui-agent + settings-panel-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-build",
+        "label-leak",
+        "tools-design-editor-smoke-figma-settings-controls-next-live-server-run"
+      ],
+      "userVisibleOutcome": "Users see Effects as one coherent Figma-like layer-effects control surface rather than disconnected generic rows, and implementation metadata remains hidden."
+    },
+    {
+      "reviewer": "dedicated-variables-styles-ui-reviewer",
+      "claim": "Module Priority Variables & Styles renders through a dedicated SettingsVariablesStylesStack card with public Surface, Type, Effect, and Spacing token controls, while raw module token ids, tokenPath, source adapter details, and CSS variables stay hidden in the default UI.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsVariablesStylesStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json"
+      ],
+      "targetComponent": "Module Priority variables and styles UI",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsVariablesStylesStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs"
+      ],
+      "ownerLane": "design-system-ui-agent + settings-panel-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-build",
+        "tools-design-editor-smoke-figma-settings-controls",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Users see Variables & Styles as one coherent Figma-like token card for surface, type, effect, and spacing choices while implementation metadata remains hidden."
+    },
+    {
+      "reviewer": "dedicated-state-preview-ui-reviewer",
+      "claim": "Module Priority State preview renders through a dedicated SettingsStatePreviewStack card with public Default, Hover, Active, Selected, and Disabled state choices, while raw state property ids and data-preview-state internals stay hidden in the default UI. State preview source candidates use sourceAdapter=interaction-state, remain blocked, and carry interaction-state-source-mapping-required guardrails instead of falling through to a generic blocked reason.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsStatePreviewStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/property-adapter-capability-matrix.json",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json"
+      ],
+      "targetComponent": "Module Priority state preview UI",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsStatePreviewStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/property-adapter-capability-matrix.json"
+      ],
+      "ownerLane": "design-system-ui-agent + settings-panel-agent + preview-adapter-agent + mcp-contract-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "apps-agent-runtime-observer-typecheck",
+        "tools-design-editor-build",
+        "tools-design-editor-smoke-figma-settings-controls",
+        "label-leak",
+        "interaction-state-source-candidate-unit-coverage"
+      ],
+      "userVisibleOutcome": "Users can switch component state previews with one public control and see the Active row and stroke preview in the observer iframe; source planning can explain why state persistence remains blocked until a component state contract is approved."
+    },
+    {
+      "reviewer": "dedicated-settings-control-reviewer",
+      "claim": "Runtime Risk Overview selection renders dedicated Figma-informed Radius and TokenPicker controls, including four corner inputs and a public token type chip, while hiding token paths, source adapters, CSS variables, and raw property ids.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsRadius.tsx",
+        "tools/design-editor/src/design-system/SettingsTokenPicker.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json"
+      ],
+      "targetComponent": "Design settings dedicated controls",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsRadius.tsx",
+        "tools/design-editor/src/design-system/SettingsTokenPicker.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        "tools/design-editor/package.json"
+      ],
+      "ownerLane": "design-system-ui-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-smoke-figma-settings-controls",
+        "tools-design-editor-typecheck",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Radius and Variables & Styles render as purpose-built Figma-like controls instead of generic quad/select rows, while implementation metadata remains hidden."
+    },
+    {
+      "reviewer": "dedicated-stroke-control-reviewer",
+      "claim": "Module Priority selection renders a dedicated Figma-informed SettingsStrokeStack card for Stroke color, weight, style, side, position, Join, Cap, and Dash / gap controls, hides registry/source/CSS internals, and applies selected side, outside position, miter join, round cap, custom stroke pattern, dash/gap variables, and a repeating-gradient stroke overlay into the observer iframe.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsStrokeStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json"
+      ],
+      "targetComponent": "Module Priority stroke controls",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsStrokeStack.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "ownerLane": "design-system-ui-agent + preview-adapter-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-smoke-figma-settings-controls",
+        "tools-design-editor-typecheck",
+        "agent-runtime-observer-typecheck",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Stroke editing uses one coherent layer card for color, weight, style, dash/gap numbers, and vector-like position/join/cap choices while source writes remain blocked until vector-stroke mapping is approved."
+    },
+    {
+      "reviewer": "component-property-control-reviewer",
+      "claim": "Module Priority renders Component Properties as dedicated variant/toggle controls, applies density, tone, rank visibility, and selected-row emphasis to the observer iframe, and records those preview attributes as blocked component-prop source candidates with component-property-source-mapping-required guardrails.",
+      "source": [
+        "tools/design-editor/src/design-system/SettingsVariantProperty.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/property-adapter-capability-matrix.json",
+        "tools/agent-runtime-observer/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json"
+      ],
+      "targetComponent": "Module Priority component properties",
+      "targetFiles": [
+        "tools/design-editor/src/design-system/SettingsVariantProperty.tsx",
+        "tools/design-editor/src/panels/DesignControlsPanel.tsx",
+        "tools/design-editor/src/settings-model/modulePriorityPropertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.ts",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/source/sourceGuardrailModel.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.ts",
+        "tools/design-editor/src/styles.css",
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        "tools/agent-runtime-observer/src/styles.css"
+      ],
+      "ownerLane": "design-system-ui-agent + property-registry-agent + preview-adapter-agent + mcp-contract-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-smoke-figma-settings-controls",
+        "tools-design-editor-typecheck",
+        "agent-runtime-observer-typecheck",
+        "label-leak",
+        "component-property-source-candidate-unit-coverage"
+      ],
+      "userVisibleOutcome": "Component Properties behave like component-level design variants in preview while remaining source-trackable but blocked until a coordinator-approved component contract maps the variant/boolean property to source."
+    },
+    {
+      "reviewer": "mcp-bridge-stability-reviewer",
+      "claim": "The tool UI defaults to the observer adapter and the local MCP bridge can rebuild its stdio server after cleanup removes the MCP dist directory, keeping AI variant queue operations from depending on a successful app discovery request or stale build promise.",
+      "source": [
+        "tools/design-editor/src/DesignEditorApp.tsx",
+        "tools/design-editor/server/spawnCollabAgentMcp.ts",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-preview-host-smoke.json"
+      ],
+      "targetComponent": "MCP bridge and AI design queue",
+      "targetFiles": [
+        "tools/design-editor/src/DesignEditorApp.tsx",
+        "tools/design-editor/server/spawnCollabAgentMcp.ts",
+        "tools/design-editor/scripts/smoke-preview-host.mjs"
+      ],
+      "ownerLane": "mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "collab-agent-mcp-build",
+        "tools-design-editor-smoke-preview-host",
+        "bridge-curl-check"
+      ],
+      "userVisibleOutcome": "AI variant generation and preview pass in the combined preview-host smoke after MCP dist recovery, while default UI still hides implementation metadata."
+    },
+    {
+      "reviewer": "validation-reviewer",
+      "claim": "Unit coverage now verifies registry filtering, preview operation serialization, token metadata, selection navigation, selected-element actions, and source candidate token/structural guardrails without relying on browser or MCP timing.",
+      "source": [
+        "tools/design-editor/package.json",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/anatomy/selectionNavigationModel.test.ts",
+        "tools/design-editor/src/anatomy/selectionActionModel.test.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.test.ts"
+      ],
+      "targetComponent": "Validation workflow",
+      "targetFiles": [
+        "tools/design-editor/package.json",
+        "tools/design-editor/src/settings-model/propertyRegistry.test.ts",
+        "tools/design-editor/src/anatomy/selectionNavigationModel.test.ts",
+        "tools/design-editor/src/anatomy/selectionActionModel.test.ts",
+        "tools/design-editor/src/source/sourceCandidateModel.test.ts",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/parallel-dispatch-plan.md"
+      ],
+      "ownerLane": "validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-build",
+        "label-leak"
+      ],
+      "userVisibleOutcome": "Future Design settings changes get fast feedback before shell and preview-host smoke run."
+    },
+    {
+      "reviewer": "phase-8-screenshot-evidence-reviewer",
+      "claim": "The dedicated Figma settings smoke exports reviewable screenshots for default, text selection, component selection, state preview, variant preview, and final dedicated-controls states, with each path recorded in result.screenshotPaths.",
+      "source": [
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-default.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-text-selection.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-component-selection.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-state-preview.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-variant-preview.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.png"
+      ],
+      "targetComponent": "Phase 8 screenshot evidence",
+      "targetFiles": [
+        "tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-default.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-text-selection.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-component-selection.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-state-preview.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-variant-preview.png",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.png"
+      ],
+      "ownerLane": "validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-smoke-figma-settings-controls",
+        "screenshot-existence-and-dimensions"
+      ],
+      "userVisibleOutcome": "Reviewers can inspect the main visual states required by Phase 8 without replaying the browser session."
+    },
+    {
+      "reviewer": "live-sync-reviewer",
+      "claim": "apps/web/live-design-sync can support the design-editor loop as an external design-canvas feedback bridge, but comments must remain review evidence until a coordinator-approved bridge contract maps selected comments into queue drafts.",
+      "source": [
+        "apps/web/live-design-sync/README.md",
+        "apps/web/live-design-sync/src/comment-overlay/install-comment-overlay.ts",
+        "apps/web/live-design-sync/check-routes.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/live-sync-feedback-bridge-audit.md"
+      ],
+      "targetComponent": "Live design feedback bridge",
+      "targetFiles": [
+        "apps/web/live-design-sync/README.md",
+        "apps/web/live-design-sync/src/comment-overlay/install-comment-overlay.ts",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/live-sync-feedback-bridge-audit.md"
+      ],
+      "ownerLane": "live-sync-agent",
+      "confidence": "high",
+      "validationHook": [
+        "live-design-sync-check-routes",
+        "live-design-sync-build-when-runtime-files-change"
+      ],
+      "userVisibleOutcome": "Canvas comments can later become selected queue drafts or evidence attachments without exposing sink internals or mutating application source from comment text."
+    },
+    {
+      "reviewer": "queue-intake-bridge-reviewer",
+      "claim": "The first live-sync queue bridge is implemented as read-only comment draft intake: open canvas comments are sanitized through one shared tested draft model, shown in Request Queue with public selected-component match chips, matched against stable component/slot selector anchors internally, copied individually or as a user-triggered related-comment batch prompt, submitted with live-sync provenance in the existing queue notes field, and surfaced in Batch Planner as request evidence with public component labels.",
+      "source": [
+        "apps/web/live-design-sync/src/comment-overlay/install-comment-overlay.ts",
+        "tools/design-editor/server/liveSyncCommentBridge.ts",
+        "tools/design-editor/src/live-sync/liveSyncCommentDrafts.ts",
+        "tools/design-editor/src/live-sync/liveSyncCommentDrafts.test.ts",
+        "tools/design-editor/src/live-sync/liveSyncCommentApi.ts",
+        "tools/design-editor/src/panels/RequestQueuePanel.tsx",
+        "tools/design-editor/src/panels/BatchPlannerPanel.tsx",
+        "tools/design-editor/src/DesignEditorApp.tsx",
+        "tools/design-editor/src/mcp/toolTypes.ts",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/agent-runtime-observer-adapter.ts",
+        "tools/design-editor/src/styles.css",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/queue-intake-bridge-implementation.md"
+      ],
+      "targetComponent": "Request Queue and Batch Planner live-sync evidence intake",
+      "targetFiles": [
+        "apps/web/live-design-sync/src/comment-overlay/install-comment-overlay.ts",
+        "tools/design-editor/server/liveSyncCommentBridge.ts",
+        "tools/design-editor/vite.config.ts",
+        "tools/design-editor/src/live-sync/liveSyncCommentDrafts.ts",
+        "tools/design-editor/src/live-sync/liveSyncCommentDrafts.test.ts",
+        "tools/design-editor/src/live-sync/liveSyncCommentApi.ts",
+        "tools/design-editor/src/panels/RequestQueuePanel.tsx",
+        "tools/design-editor/src/panels/BatchPlannerPanel.tsx",
+        "tools/design-editor/src/DesignEditorApp.tsx",
+        "tools/design-editor/src/mcp/toolTypes.ts",
+        "artifacts/mcp/collab-agent-mcp/src/design-editor/agent-runtime-observer-adapter.ts",
+        "tools/design-editor/src/styles.css"
+      ],
+      "ownerLane": "queue-prompt-agent + live-sync-agent + mcp-contract-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-build",
+        "collab-agent-mcp-build",
+        "live-design-sync-build",
+        "live-design-sync-check-routes"
+      ],
+      "userVisibleOutcome": "Users can reuse one or more design-canvas comments as prompt drafts and see whether they match the current selected component or element target; Batch Planner can then review request provenance before grouped execution while selector internals, automatic comment enqueue, and source candidates remain blocked."
+    },
+    {
+      "reviewer": "schema-validation-reviewer",
+      "claim": "Current run artifact schema validation passes after aligning queue snapshot assertions and source apply work reports with the generated artifact shapes.",
+      "source": [
+        "resources/plan/design/editor-model/design-queue-snapshot.schema.json",
+        "resources/plan/design/editor-model/source-apply-work-report.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/schema-validation-report.json"
+      ],
+      "targetComponent": "Run artifact schema validation",
+      "targetFiles": [
+        "resources/plan/design/editor-model/design-queue-snapshot.schema.json",
+        "resources/plan/design/editor-model/source-apply-work-report.schema.json"
+      ],
+      "ownerLane": "validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "agent-runtime-observer-design-editor-validate-artifact-schemas"
+      ],
+      "userVisibleOutcome": "Generated queue/source evidence can be validated as machine-readable run state before the next implementation packet proceeds."
+    },
+    {
+      "reviewer": "design-settings-label-leak-audit-reviewer",
+      "claim": "Design settings now has a fast fan-in label-leak audit that reads shell, preview-host, dedicated-control, and post-apply bridge smoke evidence to prove implementation metadata, raw ids, CSS variables, token paths, source adapters, and diagnostics stay hidden in the default UI.",
+      "source": [
+        "tools/design-editor/scripts/audit-design-settings-label-leaks.mjs",
+        "resources/plan/design/editor-model/design-settings-label-leak-audit.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/design-settings-label-leak-audit.md",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/figma-settings-dedicated-controls-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-shell-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/tools-design-editor-preview-host-smoke.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-validation-bridge-smoke.json"
+      ],
+      "targetComponent": "Design settings label leak validation",
+      "targetFiles": [
+        "tools/design-editor/scripts/audit-design-settings-label-leaks.mjs",
+        "tools/design-editor/package.json",
+        "resources/plan/design/editor-model/design-settings-label-leak-audit.schema.json",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md",
+        "resources/plan/design/README.md"
+      ],
+      "ownerLane": "validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-audit-design-settings-label-leaks",
+        "json-parse",
+        "tools-design-editor-test",
+        "tools-design-editor-typecheck"
+      ],
+      "userVisibleOutcome": "Future UI/control changes can get quick feedback on label leaks without replaying every browser smoke first, while the browser smokes remain the authoritative source of rendered evidence."
+    },
+    {
+      "reviewer": "source-structure-work-packet-reviewer",
+      "claim": "Reviewed structural operation plans can now become exact-patch-authoring work packets that carry source anchors, implementation steps, revert requirements, and dynamic-data preservation while still writing no source and staying outside CSS-variable source-apply work.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructureWorkPacketModel.ts",
+        "tools/design-editor/src/source/sourceStructureWorkPacketModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-work-packets.mjs",
+        "resources/plan/design/editor-model/source-structure-work-packets.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.json"
+      ],
+      "targetComponent": "Source structure exact patch authoring work packets",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructureWorkPacketModel.ts",
+        "tools/design-editor/scripts/smoke-source-structure-work-packets.mjs",
+        "tools/design-editor/scripts/validate-source-structure-artifacts.mjs",
+        "resources/plan/design/editor-model/source-structure-work-packets.schema.json"
+      ],
+      "ownerLane": "source-structure-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test-source-structure-work-packet",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-smoke-source-structure-work-packets",
+        "tools-design-editor-validate-source-structure-artifacts"
+      ],
+      "userVisibleOutcome": "Coordinator can hand structural source intent to exact patch authoring without confusing reviewed intent with executable source apply packets."
+    },
+    {
+      "reviewer": "source-structure-patch-proposal-reviewer",
+      "claim": "Exact source patch proposal text can now be generated from source-structure work packets. The proposal captures before/after/revert snippets, records selected-target runtime expression impact, requires coordinator acknowledgement, and still writes no source or source-apply work.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructurePatchProposalModel.ts",
+        "tools/design-editor/src/source/sourceStructurePatchProposalModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-patch-proposal.mjs",
+        "resources/plan/design/editor-model/source-structure-patch-proposal.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-patch-proposal.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.json"
+      ],
+      "targetComponent": "Source structure exact patch proposal",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructurePatchProposalModel.ts",
+        "tools/design-editor/scripts/smoke-source-structure-patch-proposal.mjs",
+        "tools/design-editor/scripts/validate-source-structure-artifacts.mjs",
+        "resources/plan/design/editor-model/source-structure-patch-proposal.schema.json"
+      ],
+      "ownerLane": "source-structure-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test-source-structure-patch-proposal",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-smoke-source-structure-patch-proposal",
+        "tools-design-editor-validate-source-structure-artifacts"
+      ],
+      "userVisibleOutcome": "Coordinator can review exact structural patch text and revert text before any source-structure apply packet or destructive source write can exist."
+    },
+    {
+      "reviewer": "source-structure-patch-decision-reviewer",
+      "claim": "Exact structural patch proposals can now produce manual approve/defer/reject coordinator choices. Approval only opens a later apply-plan packet and still writes no source, mutates no source-apply work, and creates no source apply packet.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructurePatchDecisionPacketModel.ts",
+        "tools/design-editor/src/source/sourceStructurePatchDecisionPacketModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-patch-decision-packet.mjs",
+        "resources/plan/design/editor-model/source-structure-patch-decision-packet.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-patch-decision-packet.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.json"
+      ],
+      "targetComponent": "Source structure patch decision packet",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructurePatchDecisionPacketModel.ts",
+        "tools/design-editor/scripts/smoke-source-structure-patch-decision-packet.mjs",
+        "tools/design-editor/scripts/validate-source-structure-artifacts.mjs",
+        "resources/plan/design/editor-model/source-structure-patch-decision-packet.schema.json"
+      ],
+      "ownerLane": "source-structure-agent + design-editor-coordinator + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test-source-structure-patch-decision-packet",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-smoke-source-structure-patch-decision-packet",
+        "tools-design-editor-validate-source-structure-artifacts"
+      ],
+      "userVisibleOutcome": "Coordinator can choose whether exact structural patch text should open apply planning, wait for revision, or be rejected without accidentally creating executable source apply work."
+    },
+    {
+      "reviewer": "source-structure-apply-plan-reviewer",
+      "claim": "Patch decision/proposal evidence can now produce a non-executable source-structure apply plan. The plan records apply/revert command shapes, required approval evidence, runtime expression impact, and revert snippets while keeping all destructive commands blocked and creating no source apply packet.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructureApplyPlanModel.ts",
+        "tools/design-editor/src/source/sourceStructureApplyPlanModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-apply-plan.mjs",
+        "resources/plan/design/editor-model/source-structure-apply-plan.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-apply-plan.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.json"
+      ],
+      "targetComponent": "Source structure non-executable apply plan",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructureApplyPlanModel.ts",
+        "tools/design-editor/scripts/smoke-source-structure-apply-plan.mjs",
+        "tools/design-editor/scripts/validate-source-structure-artifacts.mjs",
+        "resources/plan/design/editor-model/source-structure-apply-plan.schema.json"
+      ],
+      "ownerLane": "source-structure-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test-source-structure-apply-plan",
+        "tools-design-editor-typecheck",
+        "tools-design-editor-smoke-source-structure-apply-plan",
+        "tools-design-editor-validate-source-structure-artifacts"
+      ],
+      "userVisibleOutcome": "Coordinator can inspect the eventual structural apply/revert command shape while the loop still prevents executable source apply work."
+    },
+    {
+      "reviewer": "source-structure-apply-guard-reviewer",
+      "claim": "Non-executable source-structure apply plans now produce a separate guard report that records blocked --write-source apply/revert command shapes as evidence only, verifies no source writes or source-apply packets are created, and keeps runtime expression impact guarded.",
+      "source": [
+        "tools/design-editor/src/source/sourceStructureApplyGuardModel.ts",
+        "tools/design-editor/src/source/sourceStructureApplyGuardModel.test.ts",
+        "tools/design-editor/scripts/smoke-source-structure-apply-guard.mjs",
+        "resources/plan/design/editor-model/source-structure-apply-guard-report.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-apply-guard-report.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-artifacts-schema-validation-report.json"
+      ],
+      "targetComponent": "Source structure apply guard",
+      "targetFiles": [
+        "tools/design-editor/src/source/sourceStructureApplyGuardModel.ts",
+        "tools/design-editor/scripts/smoke-source-structure-apply-guard.mjs",
+        "tools/design-editor/scripts/validate-source-structure-artifacts.mjs",
+        "resources/plan/design/editor-model/source-structure-apply-guard-report.schema.json"
+      ],
+      "ownerLane": "source-structure-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-test-source-structure-apply-guard",
+        "tools-design-editor-smoke-source-structure-apply-guard",
+        "tools-design-editor-validate-source-structure-artifacts",
+        "json-parse"
+      ],
+      "userVisibleOutcome": "Coordinator can see that structural apply/revert command shapes remain blocked until a later explicit source-structure approval/apply packet exists."
+    },
+    {
+      "reviewer": "figma-settings-plan-completion-audit-reviewer",
+      "claim": "The Figma settings plan now has a dedicated completion audit that maps Acceptance Criteria to current run evidence, records the run as partial rather than complete, and narrows remaining work to live visual audit after a non-reverted approved source apply.",
+      "source": [
+        "tools/design-editor/scripts/audit-figma-settings-plan-completion.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/plan-completion-audit.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/plan-completion-audit.md",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md"
+      ],
+      "targetComponent": "Figma settings loop completion gate",
+      "targetFiles": [
+        "tools/design-editor/scripts/audit-figma-settings-plan-completion.mjs",
+        "tools/design-editor/package.json",
+        "resources/plan/design/design-editor-figma-settings-redesign-plan.md"
+      ],
+      "ownerLane": "validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-audit-figma-settings-plan-completion",
+        "json-parse"
+      ],
+      "userVisibleOutcome": "The next loop can see 12 achieved criteria, 1 pending criterion, and the exact post-apply visual validation evidence still required before completion can be claimed."
+    },
+    {
+      "reviewer": "post-apply-visual-readiness-reviewer",
+      "claim": "The remaining completion gap now has a read-only readiness audit that proves the current run is not ready for live post-apply visual validation, names the missing source apply work, approval, visual audit, score movement, and validation-result artifacts, and blocks destructive commands until those inputs exist.",
+      "source": [
+        "tools/design-editor/scripts/audit-post-apply-visual-validation-readiness.mjs",
+        "resources/plan/design/editor-model/post-apply-visual-validation-readiness.schema.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/post-apply-visual-validation-readiness.md"
+      ],
+      "targetComponent": "Post-apply visual validation gate",
+      "targetFiles": [
+        "tools/design-editor/scripts/audit-post-apply-visual-validation-readiness.mjs",
+        "tools/design-editor/package.json",
+        "resources/plan/design/editor-model/post-apply-visual-validation-readiness.schema.json"
+      ],
+      "ownerLane": "validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-audit-post-apply-visual-validation-readiness",
+        "json-parse"
+      ],
+      "userVisibleOutcome": "The next loop can create the current-run source apply inputs first instead of accidentally claiming live visual validation from bridge evidence alone."
+    },
+    {
+      "reviewer": "figma-settings-source-apply-input-reviewer",
+      "claim": "Current-run source apply inputs are now generated from browser-verified Figma settings preview evidence: live queue snapshot, source patch plan, pending source approval, and source apply work packets all exist, and the observer source apply script can read them to produce a blocked-pending-approval dry-run report without writing source.",
+      "source": [
+        "tools/design-editor/scripts/prepare-figma-settings-source-apply-inputs.mjs",
+        "tools/agent-runtime-observer/scripts/apply-source-apply-work-packets.mjs",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/live-queue-snapshot.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-patch-plan.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-approval.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-apply-work-report.json"
+      ],
+      "targetComponent": "Current-run source apply input gate",
+      "targetFiles": [
+        "tools/design-editor/scripts/prepare-figma-settings-source-apply-inputs.mjs",
+        "tools/agent-runtime-observer/scripts/*.mjs",
+        "tools/design-editor/package.json"
+      ],
+      "ownerLane": "mcp-contract-agent + validation-agent",
+      "confidence": "high",
+      "validationHook": [
+        "tools-design-editor-prepare-figma-settings-source-apply-inputs",
+        "agent-runtime-observer-source-apply-work-dry-run",
+        "post-apply-visual-validation-readiness"
+      ],
+      "userVisibleOutcome": "The remaining gate has moved from missing source-apply inputs to an explicit coordinator approval decision, while destructive source writes remain blocked."
+    }
+  ],
+  "synthesis": {
+    "nextSlice": "Keep post-apply validation hardening focused on evidence linkage: source execution, current Design settings controls, shell/preview-host metadata hiding, label-leak fan-in, and visual score evidence remain machine-readable while live visual audit after non-reverted apply stays separate.",
+    "stopConditions": [
+      "Conflicting edits to shared public types.",
+      "User-facing labels expose registry ids, CSS variables, adapter names, or anatomy ids.",
+      "Source integration bypasses approval-gated candidate flow."
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
-import type { MergedWorkflowStep } from '@collab/app-team-api';
+import type { MergedWorkflowStep } from '@collab/app-admin';
 import styles from '@/pages/workspace/workspace.module.css';
 
 // ── Human-readable description of a modification ─────────────────────────────

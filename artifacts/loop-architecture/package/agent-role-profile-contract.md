@@ -1,0 +1,140 @@
+# Agent Role Profile Contract
+
+## Purpose
+
+This contract defines the preferred shape for reusable role profiles stored in a
+loop package's `agents/` directory.
+
+Role profiles describe how a loop can use an agent-like responsibility. They are
+not model provider bindings and do not create a worker by themselves.
+
+## Standard Shape
+
+Prefer this layout inside context-specific packages:
+
+```text
+artifacts/agents/<context>/
+  <context>-governance-structure.md
+  agents/
+    <role-name>.yaml
+  skill/
+    <supporting-skill>/
+      SKILL.md
+```
+
+## Required Profile Semantics
+
+Each role profile should state:
+
+- `role.name`: stable role identifier;
+- `role.purpose`: the responsibility this role owns;
+- `role.output_contract`: the named report or artifact the role produces;
+- `role.required_evidence`: source evidence the role must inspect;
+- `role.skills`: local skills or common architecture docs that support the role;
+- `role.stop_conditions`: conditions that stop, re-scope, or keep the role
+  report-only;
+- `role.reporting`: what must be reported after the role is used.
+
+## Recommended YAML Shape
+
+```yaml
+role:
+  name: example-reviewer
+  purpose: 'Review a bounded evidence set for one loop responsibility.'
+  output_contract: 'example-review-report'
+  required_evidence:
+    - active request
+    - current source files
+  skills:
+    - ../skill/example-skill/SKILL.md
+  stop_conditions:
+    - missing output contract
+    - ownership boundary unclear
+  reporting:
+    - evidence inspected
+    - findings accepted
+    - residual risk
+```
+
+## Finding Packet Contract
+
+When a role participates in a specific loop run, it should produce a finding
+packet rather than only a prose summary.
+
+Minimum finding packet sections:
+
+- `role`: role identifier from the profile or plan;
+- `scope`: bounded responsibility for this run;
+- `execution_provenance`: execution mode, executor, task or agent reference,
+  files written, and provenance check;
+- `evidence_inspected`: files, commands, generated reports, or source categories
+  inspected;
+- `accepted_findings`: findings the role recommends accepting into the fan-in
+  report;
+- `rejected_findings`: inspected issues that were rejected or found
+  non-applicable;
+- `unresolved_decisions`: decisions that need an owner, model-change proposal,
+  or later slice;
+- `validation_refs`: commands, checks, reports, or review criteria used by the
+  role;
+- `residual_risk`: risk that remains after the role's review.
+
+Recommended file naming:
+
+```text
+<phase-number>-<role-name>-finding-packet.md
+```
+
+A role listed in a plan but missing its finding packet should be reported as
+`declared_not_executed` at fan-in.
+
+## Execution Provenance
+
+Execution provenance belongs in run artifacts, not reusable role profiles.
+
+Minimum `execution_provenance` fields:
+
+- `execution_mode`;
+- `executor`;
+- `task_or_agent_ref`;
+- `started_at`;
+- `completed_at`;
+- `files_written`;
+- `provenance_check`.
+
+Allowed status values for fan-in:
+
+- `completed`;
+- `coordinator_executed`;
+- `declared_not_executed`;
+- `blocked`;
+- `deferred`.
+
+Use
+[Execution Provenance Governance](../core/execution-provenance-governance.md)
+for execution mode semantics and artifact materialization rules.
+
+## Boundaries
+
+Role profiles may reference guaranteed local skills and common loop architecture
+documents. Runtime output, active run status, and discovered source evidence do
+not belong in the role profile.
+
+Use discovered source paths in a role profile only as categories, such as
+`current tests` or `package exports`, rather than as mandatory files.
+
+## Relationship To Skills
+
+Skills provide reusable execution behavior. Role profiles select and bound that
+behavior for a loop.
+
+A role profile should stay small. If it needs detailed procedure, put that
+procedure in a local skill or reference file and link to it from `role.skills`.
+
+## Validation
+
+Role profile validation starts report-only.
+
+A package may add deterministic checks for role profile shape when the schema is
+stable, but those checks should not block existing loop operation until the
+lifecycle hardening process accepts them.

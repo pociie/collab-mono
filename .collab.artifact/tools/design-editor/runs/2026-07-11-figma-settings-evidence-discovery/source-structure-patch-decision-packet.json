@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "design-editor/source-structure-patch-decision-packet/v1",
+  "id": "source-structure-patch-decision-packet-2026-07-11-figma-settings-evidence-discovery",
+  "runId": "2026-07-11-figma-settings-evidence-discovery",
+  "generatedAt": "2026-07-11T16:40:02.589Z",
+  "sourceStructurePatchProposalId": "source-structure-patch-proposal-2026-07-11-figma-settings-evidence-discovery",
+  "packetStatus": "ready-for-manual-decision",
+  "recommendedDecision": "manual-review-required",
+  "availableDecisions": [
+    {
+      "id": "approve-source-structure-patch-text",
+      "label": "Approve exact patch text for apply planning",
+      "allowed": true,
+      "resultingStatus": "approved-for-apply-planning",
+      "resultingNextPacket": "source-structure-apply-plan",
+      "requiresManualCoordinatorAction": true,
+      "acknowledgesRuntimeExpressionImpact": true,
+      "writesSource": false,
+      "mutatesSourceApplyWork": false,
+      "createsSourceApplyPacket": false,
+      "reason": "Coordinator may approve exact patch text so a later packet can plan apply/revert commands with explicit approval gates.",
+      "reviewArtifacts": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-patch-proposal.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-operation-plan.json"
+      ]
+    },
+    {
+      "id": "defer-source-structure-patch-text",
+      "label": "Defer for patch revision",
+      "allowed": true,
+      "resultingStatus": "deferred",
+      "resultingNextPacket": "source-structure-patch-revision-task",
+      "requiresManualCoordinatorAction": true,
+      "acknowledgesRuntimeExpressionImpact": false,
+      "writesSource": false,
+      "mutatesSourceApplyWork": false,
+      "createsSourceApplyPacket": false,
+      "reason": "Keeps the structural patch proposal open while exact patch text, runtime-expression impact, or revert evidence is revised.",
+      "reviewArtifacts": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-patch-proposal.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-operation-plan.json"
+      ]
+    },
+    {
+      "id": "reject-source-structure-patch-text",
+      "label": "Reject exact patch text",
+      "allowed": true,
+      "resultingStatus": "rejected",
+      "resultingNextPacket": "none",
+      "requiresManualCoordinatorAction": true,
+      "acknowledgesRuntimeExpressionImpact": false,
+      "writesSource": false,
+      "mutatesSourceApplyWork": false,
+      "createsSourceApplyPacket": false,
+      "reason": "Closes this structural patch proposal without writing source or creating source apply packets.",
+      "reviewArtifacts": [
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-patch-proposal.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-work-packets.json",
+        ".collab.artifact/tools/design-editor/runs/2026-07-11-figma-settings-evidence-discovery/source-structure-operation-plan.json"
+      ]
+    }
+  ],
+  "assertions": {
+    "referencesPatchProposal": true,
+    "exactPatchEvidencePassed": true,
+    "runtimeExpressionImpactRequiresAcknowledgement": true,
+    "decisionPacketDoesNotWriteSource": true,
+    "decisionPacketDoesNotMutateSourceApplyWork": true,
+    "approvedDecisionDoesNotCreateSourceApplyPacket": true,
+    "approvedDecisionRequiresManualCoordinatorAction": true,
+    "applicationSourceUnchanged": true
+  },
+  "notes": [
+    "This smoke exports coordinator decisions for exact source-structure patch text only.",
+    "Approve opens a later apply-plan packet; it does not create source apply packets or modify source.",
+    "Runtime expression impact is explicit because the selected target contains props.module.recommendedAction."
+  ]
+}

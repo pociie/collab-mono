@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Deprecation And Migration'
+  short_description: 'Move consumers safely from old surfaces to replacements'
+  default_prompt: 'Use $deprecation-and-migration to plan or review replacement, compatibility, consumer migration, and safe removal of old code or public contracts.'
