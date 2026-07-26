@@ -23,6 +23,27 @@ node config/cicd/scripts/vercel/update-woodpecker-gateway-origin.mjs --edge-conf
 node config/cicd/scripts/vercel/validate-woodpecker-gateway.mjs --edge-config woodpecker-gateway --require-current-tunnel
 ```
 
+For unattended operation, prefer the idempotent gateway ensure command. It
+checks the local Woodpecker server, the recorded Cloudflare quick tunnel,
+Vercel Edge Config, and the public gateway health endpoint. If the recorded
+quick tunnel is missing, expired, unreachable, or different from Edge Config, it
+starts a fresh tunnel and updates Edge Config before validating the gateway:
+
+```sh
+node config/cicd/scripts/vercel/ensure-woodpecker-gateway-origin.mjs
+```
+
+Use the read-only variant in health checks and dashboards:
+
+```sh
+node config/cicd/scripts/vercel/ensure-woodpecker-gateway-origin.mjs --check-only
+```
+
+Because GitHub webhook delivery depends on the Vercel gateway reaching
+Woodpecker, do not rely only on a Woodpecker pipeline step to repair an expired
+tunnel. Run the ensure command from a host-level launch agent, cron, or manual
+bootstrap task before expecting push-triggered pipelines to arrive.
+
 The Vercel manifest declares gateway runtime values with
 `purpose: "gateway-runtime"` and Woodpecker repository secret source/operator
 values with `purpose: "woodpecker-secret-source"` or

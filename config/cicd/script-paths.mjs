@@ -79,6 +79,10 @@ export const cicdScripts = {
       'update-woodpecker-gateway-origin.mjs',
     ),
     validateWoodpeckerGateway: cicdFamilyScript('vercel', 'validate-woodpecker-gateway.mjs'),
+    ensureWoodpeckerGatewayOrigin: cicdFamilyScript(
+      'vercel',
+      'ensure-woodpecker-gateway-origin.mjs',
+    ),
   },
   remoteCache: {
     auditTurborepoCi: cicdFamilyScript('remote-cache', 'audit-turborepo-ci.mjs'),
@@ -112,8 +116,7 @@ export const cicdManifests = {
   woodpeckerRequiredChecksSchema: 'config/cicd/woodpecker/required-checks.schema.json',
   woodpeckerDockerCompose: 'config/cicd/woodpecker/docker-compose.yml',
   woodpeckerEnvExample: 'config/cicd/woodpecker/woodpecker.env.example',
-  woodpeckerRepositorySecrets:
-    'config/cicd/secrets/woodpecker.repository-secrets.manifest.json',
+  woodpeckerRepositorySecrets: 'config/cicd/secrets/woodpecker.repository-secrets.manifest.json',
   cicdDevelopEnv: 'config/cicd/env/develop.env',
   cicdDaprSmokeEnv: 'config/cicd/env/dapr-smoke.env',
   localDeployTarget: 'config/deploy/targets/macbook-local.json',

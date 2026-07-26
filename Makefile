@@ -9,6 +9,7 @@
         ci-audit-coverage ci-audit-coverage-strict ci-audit-local-smoke ci-audit-local-smoke-strict \
         ci-audit-dapr-chat-smoke ci-audit-dapr-chat-smoke-strict ci-main-local-smoke ci-dapr-chat-smoke \
         ci-woodpecker-bootstrap ci-woodpecker-validate-env ci-woodpecker-validate-public-reachable \
+        ci-woodpecker-gateway-check ci-woodpecker-gateway-ensure \
         ci-woodpecker-config ci-woodpecker-up ci-woodpecker-down \
         ci-woodpecker-local-agent-up ci-woodpecker-local-agent-down \
         vercel-env-validate vercel-env-audit \
@@ -76,6 +77,8 @@ help:
 	@echo "    make ci-woodpecker-bootstrap"
 	@echo "    make ci-woodpecker-validate-env   Validate local Woodpecker secret env file"
 	@echo "    make ci-woodpecker-validate-public-reachable"
+	@echo "    make ci-woodpecker-gateway-check  Check tunnel ↔ Edge Config ↔ gateway health"
+	@echo "    make ci-woodpecker-gateway-ensure Refresh stale tunnel and Edge Config"
 	@echo "    make ci-woodpecker-config         Validate Woodpecker compose config"
 	@echo "    make ci-woodpecker-up             Start local Woodpecker server/agent"
 	@echo "    make ci-woodpecker-down           Stop local Woodpecker server/agent"
@@ -270,6 +273,12 @@ ci-woodpecker-validate-env:
 
 ci-woodpecker-validate-public-reachable:
 	PATH="$(CI_NODE_PATH)" node config/cicd/scripts/woodpecker/validate-woodpecker-env.mjs --require-public-host --check-reachable --require-current-tunnel
+
+ci-woodpecker-gateway-check:
+	PATH="$(CI_NODE_PATH)" node config/cicd/scripts/vercel/ensure-woodpecker-gateway-origin.mjs --check-only
+
+ci-woodpecker-gateway-ensure:
+	PATH="$(CI_NODE_PATH)" node config/cicd/scripts/vercel/ensure-woodpecker-gateway-origin.mjs
 
 ci-woodpecker-config:
 	PATH="$(CI_NODE_PATH)" node config/cicd/scripts/woodpecker/manage-woodpecker-docker.mjs --action config
