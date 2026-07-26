@@ -26,6 +26,7 @@ const tasksByGroup = {
     'source-structure-apply-guard': 'smoke-source-structure-apply-guard.mjs',
   },
   prepare: {
+    install: 'prepare-install.mjs',
     'figma-settings-source-apply-inputs': 'prepare-figma-settings-source-apply-inputs.mjs',
   },
   audit: {
@@ -84,9 +85,14 @@ if (!groupTasks) {
 }
 
 if (!taskName) {
-  console.error(`Missing task for design-editor task group: ${group}`);
-  printUsage();
-  process.exit(1);
+  const taskNames = Object.keys(groupTasks);
+  if (taskNames.length === 1) {
+    [taskName] = taskNames;
+  } else {
+    console.error(`Missing task for design-editor task group: ${group}`);
+    printUsage();
+    process.exit(1);
+  }
 }
 
 const scriptFile = groupTasks[taskName];

@@ -19,4 +19,4 @@ Source-control branch and pull request policy는
 ## Documents
 
 - [MacBook Local CI/CD Pipeline Stabilization Plan](./macbook-local-cicd-pipeline-stabilization-plan.md)
-
+- [Woodpecker Local Loop CI/CD Stabilization Plan](./woodpecker-local-loop-cicd-stabilization-plan.md)

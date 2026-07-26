@@ -13,7 +13,7 @@ const CATEGORY_WORKFLOWS = [
     file: '.woodpecker/ci-loop-architecture.yml',
     step: 'loop-architecture',
     image: 'python:3.12',
-    command: 'python3 resources/artifacts/loop-architecture/scripts/check_loop_architecture.py',
+    command: 'python3 artifacts/loop-architecture/scripts/check_loop_architecture.py',
     needsTurboEnv: false,
     needsNpmCi: false,
   },
@@ -166,7 +166,9 @@ function lintWithWoodpeckerCli(filePath, failures, warnings, requireCliLint) {
   });
   if (result.status !== 0) {
     failures.push(
-      `woodpecker-cli lint failed for ${filePath}: ${result.stderr.trim() || result.stdout.trim() || `exit code ${result.status}`}`,
+      `woodpecker-cli lint failed for ${filePath}: ${
+        result.stderr.trim() || result.stdout.trim() || `exit code ${result.status}`
+      }`,
     );
   }
 }
@@ -335,6 +337,49 @@ assertStepIncludes(
   failures,
 );
 lintWithWoodpeckerCli(smokeWorkflowPath, failures, warnings, requireCliLint);
+
+const runtimeReadinessWorkflowPath = '.woodpecker/runtime-component-readiness.yml';
+const runtimeReadinessWorkflow = await readWorkflow(runtimeReadinessWorkflowPath);
+assertIncludes(runtimeReadinessWorkflow, 'event: manual', runtimeReadinessWorkflowPath, failures);
+assertIncludes(
+  runtimeReadinessWorkflow,
+  'image: woodpeckerci/plugin-git',
+  runtimeReadinessWorkflowPath,
+  failures,
+);
+assertIncludes(runtimeReadinessWorkflow, 'lfs: false', runtimeReadinessWorkflowPath, failures);
+assertIncludes(runtimeReadinessWorkflow, 'backend: local', runtimeReadinessWorkflowPath, failures);
+assertStepCommandSequence(
+  runtimeReadinessWorkflow,
+  'install',
+  ['node --version', 'npm --version', 'npm ci'],
+  runtimeReadinessWorkflowPath,
+  failures,
+);
+for (const stepName of [
+  'plugin-runtime-contract',
+  'web-readiness',
+  'components-lite-readiness',
+  'components-full-readiness',
+  'components-grpc-readiness',
+  'tools-ui-readiness',
+]) {
+  assertStepIncludes(
+    runtimeReadinessWorkflow,
+    stepName,
+    'depends_on:',
+    runtimeReadinessWorkflowPath,
+    failures,
+  );
+  assertStepIncludes(
+    runtimeReadinessWorkflow,
+    stepName,
+    '- install',
+    runtimeReadinessWorkflowPath,
+    failures,
+  );
+}
+lintWithWoodpeckerCli(runtimeReadinessWorkflowPath, failures, warnings, requireCliLint);
 
 if (failures.length > 0) {
   for (const failure of failures) {

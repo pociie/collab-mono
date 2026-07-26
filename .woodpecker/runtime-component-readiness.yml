@@ -1,6 +1,12 @@
 when:
   - event: manual
 
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      lfs: false
+
 labels:
   backend: local
 

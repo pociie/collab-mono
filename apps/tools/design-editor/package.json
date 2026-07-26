@@ -11,7 +11,8 @@
     "test:coverage": "vitest run --config vitest.config.ts --coverage",
     "coverage": "npm run test:coverage",
     "smoke": "node scripts/run-design-editor-task.mjs smoke",
-    "prepare": "node scripts/run-design-editor-task.mjs prepare",
+    "prepare": "node scripts/run-design-editor-task.mjs prepare:install",
+    "prepare:source-apply-inputs": "node scripts/run-design-editor-task.mjs prepare:figma-settings-source-apply-inputs",
     "audit": "node scripts/run-design-editor-task.mjs audit",
     "validate": "node scripts/run-design-editor-task.mjs validate",
     "preview": "vite preview --host 127.0.0.1 --port 5181"
