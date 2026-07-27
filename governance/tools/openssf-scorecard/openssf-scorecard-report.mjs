@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { governanceToolPathEnv } from '../../toolchain/governance-policy-tool-paths.mjs';
+import {
+  governancePolicyTools,
+  governanceToolBinaryPath,
+  governanceToolPathEnv,
+} from '../../toolchain/governance-policy-tool-paths.mjs';
 
 const projectRoot = resolve('.');
 const outputPath = resolve(projectRoot, '.tmp/governance/openssf-scorecard/scorecard.json');
@@ -15,6 +19,7 @@ const repo = resolveRepository();
 const shouldRun = process.env.GOVERNANCE_RUN_OPENSSF === '1';
 const requireCli = process.env.GOVERNANCE_REQUIRE_POLICY_CLI === '1';
 const token = process.env.GITHUB_AUTH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
+const scorecardTool = governancePolicyTools.find(tool => tool.name === 'scorecard');
 const version = resolveCommand('scorecard');
 
 let raw = null;
@@ -102,6 +107,25 @@ if (!report.ok) {
 }
 
 function resolveCommand(command) {
+  const fixedPath =
+    command === 'scorecard' && scorecardTool ? governanceToolBinaryPath(scorecardTool) : null;
+  if (fixedPath && existsSync(fixedPath)) {
+    const fixedResult = spawnSync(fixedPath, ['version'], {
+      cwd: projectRoot,
+      env: toolEnv,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    if (fixedResult.status === 0) {
+      return {
+        ok: true,
+        path: fixedPath,
+        stdout: fixedResult.stdout.trim(),
+        stderr: fixedResult.stderr.trim(),
+      };
+    }
+  }
+
   const pathResult = spawnSync('sh', ['-lc', `command -v ${command}`], {
     cwd: projectRoot,
     env: toolEnv,

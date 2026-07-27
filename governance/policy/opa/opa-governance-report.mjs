@@ -4,7 +4,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { cicdManifests } from '../../../config/cicd/script-paths.mjs';
-import { governanceToolPathEnv } from '../../toolchain/governance-policy-tool-paths.mjs';
+import {
+  governancePolicyTools,
+  governanceToolBinaryPath,
+  governanceToolPathEnv,
+} from '../../toolchain/governance-policy-tool-paths.mjs';
 
 const projectRoot = resolve('.');
 const toolEnv = {
@@ -32,6 +36,7 @@ const input = buildPolicyInput(catalog, profile, waiverMarkdown);
 mkdirSync(dirname(generatedInputPath), { recursive: true });
 writeFileSync(generatedInputPath, `${JSON.stringify(input, null, 2)}\n`);
 const requireCli = process.env.GOVERNANCE_REQUIRE_POLICY_CLI === '1';
+const opaTool = governancePolicyTools.find(tool => tool.name === 'opa');
 const version = resolveCommand('opa');
 const cliAvailable = version.ok;
 
@@ -566,6 +571,24 @@ function evaluateCicd(cicd) {
 }
 
 function resolveCommand(command) {
+  const fixedPath = command === 'opa' && opaTool ? governanceToolBinaryPath(opaTool) : null;
+  if (fixedPath && existsSync(fixedPath)) {
+    const fixedResult = spawnSync(fixedPath, ['version'], {
+      cwd: projectRoot,
+      env: toolEnv,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    if (fixedResult.status === 0) {
+      return {
+        ok: true,
+        path: fixedPath,
+        stdout: fixedResult.stdout.trim(),
+        stderr: fixedResult.stderr.trim(),
+      };
+    }
+  }
+
   const pathResult = spawnSync('sh', ['-lc', `command -v ${command}`], {
     cwd: projectRoot,
     env: toolEnv,
