@@ -4,7 +4,10 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "types": ["node", "vitest"],
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@collab/app-admin": ["../apps/components/generic-sub-domain/admin/index.ts"]
+    }
   },
   "include": ["lib/**/*.ts", "specs/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
 }
