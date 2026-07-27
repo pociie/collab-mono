@@ -78,7 +78,10 @@ function writeValidationReport() {
     failures,
     warnings,
     evidence: {
-      toolInstallation: reportEvidence(toolInstallation, '.tmp/governance/tool-installation-report.json'),
+      toolInstallation: reportEvidence(
+        toolInstallation,
+        '.tmp/governance/tool-installation-report.json',
+      ),
       dependencyCruiserConfig: dependencyCruiserConfigEvidence(dependencyCruiserConfig),
       dependencyCruiser: reportEvidence(
         dependencyCruiser,
@@ -329,7 +332,9 @@ function validateDependencyCruiser(report) {
   if (typeof report.violationCount !== 'number') {
     failures.push('dependency-cruiser report must expose violationCount');
   }
-  if (report.baselinePath !== 'governance/tools/dependency-cruiser/dependency-cruiser-baseline.json') {
+  if (
+    report.baselinePath !== 'governance/tools/dependency-cruiser/dependency-cruiser-baseline.json'
+  ) {
     failures.push('dependency-cruiser report must record the governance baseline path');
   }
   for (const field of [
@@ -373,7 +378,9 @@ function validateDependencyCruiserLayerParity(report) {
   if (!report) return;
   if (report.ok !== true) failures.push('dependency-cruiser layer parity report must be ok');
   if (report.status !== 'parity-clean') {
-    failures.push(`dependency-cruiser layer parity status must be parity-clean, got ${report.status}`);
+    failures.push(
+      `dependency-cruiser layer parity status must be parity-clean, got ${report.status}`,
+    );
   }
   if (report.replacementDecision !== 'dual-run') {
     failures.push('dependency-cruiser layer parity must keep replacementDecision as dual-run');
@@ -388,10 +395,14 @@ function validateDependencyCruiserLayerParity(report) {
     failures.push('dependency-cruiser layer parity Node checks must all pass');
   }
   if (report.dependencyCruiser?.layerViolationCount !== 0) {
-    failures.push('dependency-cruiser layer parity must have 0 dependency-cruiser layer violations');
+    failures.push(
+      'dependency-cruiser layer parity must have 0 dependency-cruiser layer violations',
+    );
   }
   if (report.dependencyCruiser?.layerNewViolationCount !== 0) {
-    failures.push('dependency-cruiser layer parity must have 0 new dependency-cruiser layer violations');
+    failures.push(
+      'dependency-cruiser layer parity must have 0 new dependency-cruiser layer violations',
+    );
   }
 }
 
@@ -530,19 +541,28 @@ function validateOpa(report) {
     }
     if (requireLiveOpenSsf) {
       if (report.policyDecision.openssfAllow !== true) {
-        failures.push('OPA policyDecision must allow OpenSSF live evidence in Woodpecker mode');
+        warnings.push(
+          'OPA policyDecision does not allow OpenSSF threshold promotion yet; current OpenSSF rules remain report-only or warning controls',
+        );
       }
       if (report.policyDecision.openssfThresholdViolationCount !== 0) {
-        failures.push('OPA policyDecision must have no OpenSSF threshold violations');
+        warnings.push(
+          `OPA policyDecision recorded ${report.policyDecision.openssfThresholdViolationCount} OpenSSF threshold violation(s) for report-only or warning controls`,
+        );
       }
     }
   }
   if (requireLiveOpenSsf) {
-    if (report.localPolicyEvaluation?.openssf?.allow !== true) {
-      failures.push('OPA localPolicyEvaluation must allow OpenSSF live evidence');
-    }
     if (report.localPolicyEvaluation?.openssf?.runContext !== 'woodpecker') {
       failures.push('OPA localPolicyEvaluation OpenSSF runContext must be woodpecker');
+    }
+    if (report.localPolicyEvaluation?.openssf?.liveEvidence !== true) {
+      failures.push('OPA localPolicyEvaluation must include OpenSSF live evidence');
+    }
+    if (report.localPolicyEvaluation?.openssf?.allow !== true) {
+      warnings.push(
+        'OPA localPolicyEvaluation does not allow OpenSSF threshold promotion yet; threshold findings remain advisory until promoted',
+      );
     }
     if (report.localPolicyEvaluation?.cicd?.allow !== true) {
       failures.push('OPA localPolicyEvaluation must allow CI/CD governance contract');
@@ -659,7 +679,10 @@ function validateGovernanceCompletion(report) {
     failures.push('governance completion report must expose criteria');
     return;
   }
-  if (report.satisfiedCount + report.internalFailureCount + report.evidenceRequiredCount !== report.criteria.length) {
+  if (
+    report.satisfiedCount + report.internalFailureCount + report.evidenceRequiredCount !==
+    report.criteria.length
+  ) {
     failures.push('governance completion report status counts must match criteria length');
   }
   if (report.criteriaStatusCounts?.satisfied !== report.satisfiedCount) {
@@ -669,16 +692,23 @@ function validateGovernanceCompletion(report) {
     failures.push('governance completion report missing count must match criteriaStatusCounts');
   }
   if (report.criteriaStatusCounts?.evidenceRequired !== report.evidenceRequiredCount) {
-    failures.push('governance completion report evidence-required count must match criteriaStatusCounts');
+    failures.push(
+      'governance completion report evidence-required count must match criteriaStatusCounts',
+    );
   }
-  if (!Array.isArray(report.missingCriteria) || report.missingCriteria.length !== report.internalFailureCount) {
+  if (
+    !Array.isArray(report.missingCriteria) ||
+    report.missingCriteria.length !== report.internalFailureCount
+  ) {
     failures.push('governance completion report missingCriteria must match internalFailureCount');
   }
   if (
     !Array.isArray(report.evidenceRequiredCriteria) ||
     report.evidenceRequiredCriteria.length !== report.evidenceRequiredCount
   ) {
-    failures.push('governance completion report evidenceRequiredCriteria must match evidenceRequiredCount');
+    failures.push(
+      'governance completion report evidenceRequiredCriteria must match evidenceRequiredCount',
+    );
   }
   for (const id of [
     'source-of-truth-selected',
@@ -731,7 +761,6 @@ function validateGovernanceCompletionMarkdown(report) {
       failures.push(`${criterion.id}: governance completion markdown must list criterion`);
     }
   }
-
 }
 
 function validateWoodpeckerEnvironment() {
@@ -742,8 +771,6 @@ function validateWoodpeckerEnvironment() {
     failures.push('Woodpecker validation requires GitHub token env for Scorecard live evidence');
   }
   if (process.env.GOVERNANCE_OPENSSF_RUN_CONTEXT !== 'woodpecker') {
-    failures.push(
-      'Woodpecker validation requires GOVERNANCE_OPENSSF_RUN_CONTEXT=woodpecker',
-    );
+    failures.push('Woodpecker validation requires GOVERNANCE_OPENSSF_RUN_CONTEXT=woodpecker');
   }
 }

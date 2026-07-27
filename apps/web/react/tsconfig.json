@@ -1,6 +1,15 @@
 {
   "files": [],
   "references": [
+    { "path": "../../components/core-domain/agent-runtime" },
+    { "path": "../../components/core-domain/conversation" },
+    { "path": "../../components/core-domain/team-collaboration" },
+    { "path": "../../components/core-domain/workspace" },
+    { "path": "../../components/generic-sub-domain/admin" },
+    { "path": "../../components/generic-sub-domain/board" },
+    { "path": "../../components/supporting-domain/display-system" },
+    { "path": "../../components/supporting-domain/tool-runtime" },
+    { "path": "../shared" },
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
   ]

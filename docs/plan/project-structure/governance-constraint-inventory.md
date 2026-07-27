@@ -17,7 +17,7 @@ The inventory is not a second catalog. The catalog remains the machine-readable
 source for rule metadata. This document is the review surface that explains how
 the rules are grouped by constraint type, source of truth, and promotion state.
 
-Catalog rule count: `48`
+Catalog rule count: `51`
 
 ## Source Evidence
 
@@ -51,12 +51,13 @@ Generated evidence:
 
 | Constraint Type    | Source Of Truth      | Mode          | Rule Count |
 | ------------------ | -------------------- | ------------- | ---------- |
-| `cicd-contract`    | `node`               | `strict`      | 4          |
+| `cicd-contract`    | `node`               | `strict`      | 5          |
 | `import-graph`     | `dependency-cruiser` | `report-only` | 2          |
 | `import-graph`     | `dependency-cruiser` | `strict`      | 2          |
 | `import-graph`     | `dependency-cruiser` | `warning`     | 2          |
 | `import-graph`     | `node`               | `strict`      | 4          |
-| `package-metadata` | `node`               | `strict`      | 10         |
+| `package-metadata` | `node`               | `report-only` | 1          |
+| `package-metadata` | `node`               | `strict`      | 11         |
 | `policy-decision`  | `node`               | `report-only` | 14         |
 | `policy-decision`  | `node`               | `strict`      | 5          |
 | `policy-decision`  | `opa`                | `report-only` | 1          |
@@ -73,6 +74,9 @@ Generated evidence:
 | GOV-MODULE-003                       | module-boundaries      | package-metadata | node               | strict      | strict           | team      | governance/module-boundaries/workspace-boundary-fitness.mjs                    |
 | GOV-MODULE-004                       | module-boundaries      | import-graph     | node               | strict      | strict           | team      | governance/module-boundaries/import-path-fitness.mjs                           |
 | GOV-MODULE-005                       | module-boundaries      | package-metadata | node               | strict      | strict           | team      | governance/module-boundaries/generated-artifact-boundary-fitness.mjs           |
+| GOV-MODULE-006                       | module-boundaries      | package-metadata | node               | strict      | strict           | team      | governance/module-boundaries/package-manifest-fitness.mjs                      |
+| GOV-MODULE-007                       | module-boundaries      | cicd-contract    | node               | strict      | strict           | team      | governance/module-boundaries/root-script-surface-fitness.mjs                   |
+| GOV-MODULE-008                       | module-boundaries      | package-metadata | node               | report-only | report-only      | team      | governance/module-boundaries/package-manifest-policy-report.mjs                |
 | GOV-DDD-001                          | ddd                    | policy-decision  | node               | strict      | strict           | team      | governance/ddd/module-responsibility-fitness.mjs                               |
 | GOV-DDD-002                          | ddd                    | policy-decision  | node               | strict      | strict           | team      | governance/ddd/context-map-fitness.mjs                                         |
 | GOV-TYPESCRIPT-001                   | typescript             | package-metadata | node               | strict      | strict           | framework | governance/typescript/typescript-eslint-config-fitness.mjs                     |

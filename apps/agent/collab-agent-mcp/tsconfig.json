@@ -12,5 +12,6 @@
     "outDir": "dist",
     "rootDir": "src"
   },
+  "references": [{ "path": "../../components/supporting-domain/tool-runtime" }],
   "include": ["src/**/*.ts"]
 }

@@ -33,6 +33,8 @@ const allowedMakeTargets = new Set([
   'ci-woodpecker-bootstrap',
   'ci-woodpecker-validate-env',
   'ci-woodpecker-validate-public-reachable',
+  'ci-woodpecker-gateway-check',
+  'ci-woodpecker-gateway-ensure',
   'ci-woodpecker-config',
   'ci-woodpecker-up',
   'ci-woodpecker-down',

@@ -1,7 +1,4 @@
 {
-  "compilerOptions": {
-    "noEmit": true
-  },
   "files": [],
   "references": [
     { "path": "./shared" },

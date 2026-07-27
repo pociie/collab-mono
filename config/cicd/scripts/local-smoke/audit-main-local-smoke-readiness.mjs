@@ -56,6 +56,24 @@ function run(command, args, env = process.env) {
   });
 }
 
+function runningWoodpeckerAgentProcesses() {
+  const result = spawnSync('ps', ['-ax', '-o', 'pid=', '-o', 'command='], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  if (result.status !== 0) return [];
+  return result.stdout
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => {
+      const match = line.match(/^(\d+)\s+(.+)$/);
+      return match ? { pid: Number(match[1]), command: match[2] } : null;
+    })
+    .filter(processInfo => processInfo?.command.includes('woodpecker-agent'))
+    .filter(processInfo => isPidRunning(processInfo.pid));
+}
+
 function parseJsonOutput(result) {
   try {
     return JSON.parse(result.stdout);
@@ -376,29 +394,39 @@ if (existsSync(cicdLocalPaths.woodpeckerEnv)) {
   );
 }
 
+const runningLocalAgents = runningWoodpeckerAgentProcesses();
+
 if (existsSync('.tmp/ci-woodpecker/local-agent.json')) {
   const localAgentMetadata = JSON.parse(
     await readFile('.tmp/ci-woodpecker/local-agent.json', 'utf8'),
   );
+  const metadataPidRunning = isPidRunning(localAgentMetadata.pid);
   add(
     findings,
-    isPidRunning(localAgentMetadata.pid) ? 'pass' : 'blocker',
+    metadataPidRunning ? 'pass' : runningLocalAgents.length > 0 ? 'warn' : 'blocker',
     'woodpecker:local-agent-runtime',
-    isPidRunning(localAgentMetadata.pid)
+    metadataPidRunning
       ? 'Woodpecker host local backend agent is running.'
-      : 'Woodpecker host local backend agent metadata exists, but the process is not running.',
-    [
-      `pid=${localAgentMetadata.pid}`,
-      `server=${localAgentMetadata.server}`,
-      `labels=${localAgentMetadata.filterLabels}`,
-    ],
+      : runningLocalAgents.length > 0
+        ? 'Woodpecker host local backend agent metadata is stale, but a host agent process is running.'
+        : 'Woodpecker host local backend agent metadata exists, but the process is not running.',
+    metadataPidRunning
+      ? [
+          `pid=${localAgentMetadata.pid}`,
+          `server=${localAgentMetadata.server}`,
+          `labels=${localAgentMetadata.filterLabels}`,
+        ]
+      : runningLocalAgents.map(processInfo => `pid=${processInfo.pid}`),
   );
 } else {
   add(
     findings,
-    'blocker',
+    runningLocalAgents.length > 0 ? 'warn' : 'blocker',
     'woodpecker:local-agent-runtime',
-    'Woodpecker host local backend agent is not running. Start it with `node config/cicd/scripts/woodpecker/run-woodpecker-local-agent.mjs --daemon`.',
+    runningLocalAgents.length > 0
+      ? 'Woodpecker host local backend agent metadata is missing, but a host agent process is running.'
+      : 'Woodpecker host local backend agent is not running. Start it with `node config/cicd/scripts/woodpecker/run-woodpecker-local-agent.mjs --daemon`.',
+    runningLocalAgents.map(processInfo => `pid=${processInfo.pid}`),
   );
 }
 

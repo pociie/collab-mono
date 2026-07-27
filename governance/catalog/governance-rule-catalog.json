@@ -12,10 +12,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "governance/governance-fitness.mjs",
-        "package.json"
-      ],
+      "evidence": ["governance/governance-fitness.mjs", "package.json"],
       "promotionCriteria": "Existing root hard gate retained while runner command metadata is cataloged",
       "waiverPolicy": "No silent waiver; failures require a plan record and owner approval",
       "valueProtected": "Governance decisions stay traceable, reviewable, and aligned with the loop fitness lifecycle.",
@@ -41,9 +38,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "config/project-structure/module-boundary-map.mjs"
-      ],
+      "evidence": ["config/project-structure/module-boundary-map.mjs"],
       "promotionCriteria": "Module naming is already part of root governance fitness",
       "waiverPolicy": "Boundary-map exception or expiry-bound plan record",
       "valueProtected": "Workspace and package boundaries remain predictable while the project structure is reorganized.",
@@ -69,10 +64,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "package.json",
-        "apps/components/**/package.json"
-      ],
+      "evidence": ["package.json", "apps/components/**/package.json"],
       "promotionCriteria": "Package naming is already part of root governance fitness",
       "waiverPolicy": "Explicit boundary-map metadata or expiry-bound plan record",
       "valueProtected": "Workspace and package boundaries remain predictable while the project structure is reorganized.",
@@ -128,11 +120,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/**",
-        "shared/**",
-        "config/**"
-      ],
+      "evidence": ["apps/**", "shared/**", "config/**"],
       "promotionCriteria": "Absolute and stale import paths are objective project-structure drift",
       "waiverPolicy": "Expiry-bound plan record with source path and replacement path",
       "valueProtected": "Workspace and package boundaries remain predictable while the project structure is reorganized.",
@@ -158,10 +146,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "artifacts/**",
-        "apps/**"
-      ],
+      "evidence": ["artifacts/**", "apps/**"],
       "promotionCriteria": "Generated artifact ownership is part of accepted root governance fitness",
       "waiverPolicy": "Plan record with generated artifact owner and expiry",
       "valueProtected": "Workspace and package boundaries remain predictable while the project structure is reorganized.",
@@ -176,6 +161,89 @@
       "decisionLayer": "team",
       "controlStrength": "M",
       "replacementCandidateFor": []
+    },
+    {
+      "id": "GOV-MODULE-006",
+      "name": "Package manifest contract",
+      "category": "module-boundaries",
+      "owner": "project-structure",
+      "script": "governance/module-boundaries/package-manifest-fitness.mjs",
+      "scopeSource": "docs/plan/project-structure/package-manifest-contract-loop-plan.md",
+      "defaultMode": "strict",
+      "currentMode": "strict",
+      "blocking": true,
+      "evidence": ["package.json", "package-lock.json", "Makefile", "apps/**/package.json"],
+      "promotionCriteria": "Root and workspace package manifests are stable enough to block drift in shared package contracts.",
+      "waiverPolicy": "Plan record with package path, owner, and expiry",
+      "valueProtected": "Package metadata, root workspace coverage, and script references stay aligned with the accepted module operating model.",
+      "riskIfFailed": "CI can pass against stale package shape, missing workspaces, or commands that no longer match the repository contract.",
+      "maintenanceCost": "medium",
+      "reviewCadence": "per-pr",
+      "ciSurface": "woodpecker-docker",
+      "toolRuntime": "node",
+      "sourceOfTruth": "node",
+      "failureHandling": "strict",
+      "constraintType": "package-metadata",
+      "decisionLayer": "team",
+      "controlStrength": "L",
+      "replacementCandidateFor": []
+    },
+    {
+      "id": "GOV-MODULE-007",
+      "name": "Root script surface",
+      "category": "module-boundaries",
+      "owner": "project-structure",
+      "script": "governance/module-boundaries/root-script-surface-fitness.mjs",
+      "scopeSource": "docs/plan/project-structure/root-package-script-surface-loop-plan.md",
+      "defaultMode": "strict",
+      "currentMode": "strict",
+      "blocking": true,
+      "evidence": ["package.json", "Makefile", "config/cicd/README.md", "config/deploy/README.md"],
+      "promotionCriteria": "Root public commands are stable enough to block accidental implementation-detail aliases.",
+      "waiverPolicy": "Plan record with command owner and expiry",
+      "valueProtected": "The root command surface remains a small operator contract while detailed CI/CD behavior stays in config-owned scripts.",
+      "riskIfFailed": "Operators and CI jobs can depend on stale aliases or lose discoverable local commands for critical runtime operations.",
+      "maintenanceCost": "medium",
+      "reviewCadence": "per-pr",
+      "ciSurface": "woodpecker-docker",
+      "toolRuntime": "node",
+      "sourceOfTruth": "node",
+      "failureHandling": "strict",
+      "constraintType": "cicd-contract",
+      "decisionLayer": "team",
+      "controlStrength": "L",
+      "replacementCandidateFor": []
+    },
+    {
+      "id": "GOV-MODULE-008",
+      "name": "Package manifest policy report",
+      "category": "module-boundaries",
+      "owner": "project-structure",
+      "script": "governance/module-boundaries/package-manifest-policy-report.mjs",
+      "scopeSource": "docs/plan/project-structure/package-manifest-structural-completion-loop-plan.md",
+      "defaultMode": "report-only",
+      "currentMode": "report-only",
+      "blocking": false,
+      "evidence": [
+        "package.json",
+        "apps/**/package.json",
+        "docs/plan/project-structure/package-manifest-structural-completion/**"
+      ],
+      "promotionCriteria": "Remain report-only until dependency ownership and role-specific manifest policies are accepted.",
+      "waiverPolicy": "Report-only findings are triaged in a package-manifest plan record before strict promotion.",
+      "valueProtected": "Package manifest policy decisions remain visible before they become hard gates.",
+      "riskIfFailed": "Report-only package policy drift can disappear from fan-in evidence and later surprise strict CI runs.",
+      "maintenanceCost": "medium",
+      "reviewCadence": "per-slice",
+      "ciSurface": "manual",
+      "toolRuntime": "node",
+      "sourceOfTruth": "node",
+      "failureHandling": "report-only",
+      "constraintType": "package-metadata",
+      "decisionLayer": "team",
+      "controlStrength": "M",
+      "replacementCandidateFor": [],
+      "outputPath": "docs/plan/project-structure/package-manifest-structural-completion/13-package-manifest-policy-report.json"
     },
     {
       "id": "GOV-DDD-001",
@@ -216,10 +284,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/**",
-        "config/project-structure/module-boundary-map.mjs"
-      ],
+      "evidence": ["apps/components/**", "config/project-structure/module-boundary-map.mjs"],
       "promotionCriteria": "Forbidden package dependencies are explicit boundary-map policy",
       "waiverPolicy": "Update context map policy or add expiry-bound plan record",
       "valueProtected": "Bounded contexts keep clear responsibility and explicit collaboration paths.",
@@ -245,11 +310,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "tsconfig.json",
-        "tsconfig.base.json",
-        "eslint.config.js"
-      ],
+      "evidence": ["tsconfig.json", "tsconfig.base.json", "eslint.config.js"],
       "promotionCriteria": "Shared TypeScript and ESLint drift blocks project-structure reliability",
       "waiverPolicy": "Plan record with config owner and expiry",
       "valueProtected": "Shared TypeScript and ESLint configuration remains stable across packages.",
@@ -275,9 +336,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/**/package.json"
-      ],
+      "evidence": ["apps/components/**/package.json"],
       "promotionCriteria": "Package exports are accepted public surface hardening gates",
       "waiverPolicy": "Boundary-map package export policy or expiry-bound plan record",
       "valueProtected": "Package entrypoints and import contracts stay stable for internal consumers.",
@@ -303,10 +362,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/**/index.ts",
-        "apps/components/**/inbound.ts"
-      ],
+      "evidence": ["apps/components/**/index.ts", "apps/components/**/inbound.ts"],
       "promotionCriteria": "Root facade shape is accepted public surface governance",
       "waiverPolicy": "Boundary-map root facade policy or expiry-bound plan record",
       "valueProtected": "Package entrypoints and import contracts stay stable for internal consumers.",
@@ -332,10 +388,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/**",
-        "shared/**"
-      ],
+      "evidence": ["apps/**", "shared/**"],
       "promotionCriteria": "Public package imports are accepted hardening gates",
       "waiverPolicy": "Boundary-map public surface policy or expiry-bound plan record",
       "valueProtected": "Package entrypoints and import contracts stay stable for internal consumers.",
@@ -361,9 +414,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/core-domain/**/composition/**"
-      ],
+      "evidence": ["apps/components/core-domain/**/composition/**"],
       "promotionCriteria": "Feature composition surface is accepted root governance fitness",
       "waiverPolicy": "Plan record with composition owner and expiry",
       "valueProtected": "Package entrypoints and import contracts stay stable for internal consumers.",
@@ -389,9 +440,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/**"
-      ],
+      "evidence": ["apps/components/**"],
       "promotionCriteria": "Full-hexagonal shape is selected by boundary governance metadata",
       "waiverPolicy": "Boundary-map shape policy or expiry-bound plan record",
       "valueProtected": "Application, domain, adapter, and composition layers keep directional boundaries.",
@@ -417,9 +466,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/**"
-      ],
+      "evidence": ["apps/components/**"],
       "promotionCriteria": "Layer dependency direction is accepted as root governance fitness",
       "waiverPolicy": "Boundary-map shape policy or expiry-bound plan record",
       "valueProtected": "Application, domain, adapter, and composition layers keep directional boundaries.",
@@ -445,10 +492,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/**/composition/**",
-        "apps/components/**/application/**"
-      ],
+      "evidence": ["apps/components/**/composition/**", "apps/components/**/application/**"],
       "promotionCriteria": "Composition boundary is accepted as root governance fitness",
       "waiverPolicy": "Plan record with composition owner and expiry",
       "valueProtected": "Application, domain, adapter, and composition layers keep directional boundaries.",
@@ -474,9 +518,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/generic-sub-domain/chat-gateway/**"
-      ],
+      "evidence": ["apps/components/generic-sub-domain/chat-gateway/**"],
       "promotionCriteria": "Chat gateway port boundary is part of accepted root governance fitness",
       "waiverPolicy": "Chat gateway plan record with expiry",
       "valueProtected": "Application, domain, adapter, and composition layers keep directional boundaries.",
@@ -502,9 +544,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/web/react/src/**"
-      ],
+      "evidence": ["apps/web/react/src/**"],
       "promotionCriteria": "Web contract drift is part of accepted root governance fitness",
       "waiverPolicy": "Web plan record with expiry",
       "valueProtected": "Web application contracts remain compatible with the reorganized component model.",
@@ -530,10 +570,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "config/**",
-        ".env.example"
-      ],
+      "evidence": ["config/**", ".env.example"],
       "promotionCriteria": "Secret boundary failures are accepted root governance failures",
       "waiverPolicy": "Environment owner approval and expiry-bound plan record",
       "valueProtected": "Secrets, provider variables, and deployment configuration keep explicit ownership.",
@@ -559,9 +596,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "config/**"
-      ],
+      "evidence": ["config/**"],
       "promotionCriteria": "Vercel env ownership is part of accepted root governance fitness",
       "waiverPolicy": "Environment owner approval and expiry-bound plan record",
       "valueProtected": "Secrets, provider variables, and deployment configuration keep explicit ownership.",
@@ -648,9 +683,7 @@
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": [
-        "apps/components/**/README.md"
-      ],
+      "evidence": ["apps/components/**/README.md"],
       "promotionCriteria": "Module documentation strict mode is already part of npm run fitness",
       "waiverPolicy": "Documentation plan record with expiry",
       "valueProtected": "Agent-facing module documentation explains responsibility, entrypoints, and verification paths.",
@@ -676,9 +709,7 @@
       "defaultMode": "report-only",
       "currentMode": "report-only",
       "blocking": false,
-      "evidence": [
-        "governance/refactor-coupling/**"
-      ],
+      "evidence": ["governance/refactor-coupling/**"],
       "outputPath": ".tmp/governance/refactor-coupling/report.json",
       "promotionCriteria": "Promote only after coupling thresholds are accepted by the project owner",
       "waiverPolicy": "Report-only; no waiver needed until promoted",
@@ -705,9 +736,7 @@
       "defaultMode": "report-only",
       "currentMode": "report-only",
       "blocking": false,
-      "evidence": [
-        "governance/refactor-coupling/**"
-      ],
+      "evidence": ["governance/refactor-coupling/**"],
       "outputPath": ".tmp/governance/refactor-coupling/report.json",
       "promotionCriteria": "Keep as report evidence for refactor slices",
       "waiverPolicy": "Report-only; no waiver needed until promoted",
@@ -734,9 +763,7 @@
       "defaultMode": "report-only",
       "currentMode": "report-only",
       "blocking": false,
-      "evidence": [
-        "governance/catalog/governance-rule-catalog.json"
-      ],
+      "evidence": ["governance/catalog/governance-rule-catalog.json"],
       "outputPath": ".tmp/governance/catalog-report.json",
       "promotionCriteria": "Promote after every governance script and tool-backed rule is cataloged",
       "waiverPolicy": "Report-only; no waiver needed until promoted",
@@ -823,9 +850,7 @@
       "defaultMode": "report-only",
       "currentMode": "report-only",
       "blocking": false,
-      "evidence": [
-        "governance/process/governance-waiver-register.md"
-      ],
+      "evidence": ["governance/process/governance-waiver-register.md"],
       "outputPath": ".tmp/governance/governance-waiver-report.json",
       "promotionCriteria": "Promote after waiver register shape is accepted",
       "waiverPolicy": "Waiver checker itself cannot be waived without project owner approval",
@@ -852,10 +877,7 @@
       "defaultMode": "report-only",
       "currentMode": "report-only",
       "blocking": false,
-      "evidence": [
-        "governance/catalog/governance-rule-catalog.json",
-        ".tmp/governance/**"
-      ],
+      "evidence": ["governance/catalog/governance-rule-catalog.json", ".tmp/governance/**"],
       "outputPath": ".tmp/governance/governance-scorecard.json",
       "promotionCriteria": "Promote after scorecard output separates score from blocking violations",
       "waiverPolicy": "Report-only; no waiver needed until promoted",
@@ -1322,10 +1344,7 @@
       "defaultMode": "report-only",
       "currentMode": "report-only",
       "blocking": false,
-      "evidence": [
-        "package.json",
-        ".github/**"
-      ],
+      "evidence": ["package.json", ".github/**"],
       "outputPath": ".tmp/governance/openssf-scorecard/scorecard.json",
       "promotionCriteria": "Promote individual checks only after local applicability and false-positive risk are understood",
       "promotionReview": "keep-report-only",
