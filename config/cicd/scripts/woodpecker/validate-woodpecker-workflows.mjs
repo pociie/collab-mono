@@ -289,7 +289,7 @@ assertStepIncludes(
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
-  'git clone --no-checkout',
+  'git clone --no-checkout --depth 1 --filter=blob:none --single-branch --branch "${CI_COMMIT_BRANCH}"',
   smokeWorkflowPath,
   failures,
 );
