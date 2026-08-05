@@ -40,10 +40,9 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
 - EM5 preflight result: `RETURN-REMEDIATE`; no effective execution mode is active yet
 - Auto-route prerequisite: independent `PASS-AUTO-ROUTE-EVIDENCE`; the actual selected
   declaration fact refines only private mismatch evidence and cannot affect execution
-- D1 decision: bounded private `communication` activation is `YES-PENDING-INDEPENDENT-REVIEW`;
-  implementation remains stopped until exact decision bytes receive PASS
-- Current executable slice: D1 independent exact-byte review, followed by flag-gated
-  `communication` activation
+- D1 decision: independent `PASS-D1-INTERNAL-ACTIVATION` over exact decision commit `3405b4e`
+- Current executable slice: bounded flag-gated `communication` activation followed by
+  independent `PASS-COMMUNICATION-ACTIVATION`
 - Default public contract impact: `none`
 - Eventual public contract impact: separate decision required before explicit Socket/CLI
   `executionMode` input or breaking read-model changes

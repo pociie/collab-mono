@@ -30,10 +30,9 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 - Auto-route prerequisite: independent `PASS-AUTO-ROUTE-EVIDENCE`; legacy declaration
   selection is private mismatch evidence only and has no mode, route, capability, or authority
   effect
-- D1 decision: bounded private `communication` activation is `YES-PENDING-INDEPENDENT-REVIEW`;
-  source implementation remains stopped until exact decision bytes receive PASS
-- Next executable slice: D1 independent exact-byte review, then flag-gated `communication`
-  activation
+- D1 decision: independent `PASS-D1-INTERNAL-ACTIVATION` over exact decision commit `3405b4e`
+- Next executable slice: bounded flag-gated `communication` activation and independent
+  `PASS-COMMUNICATION-ACTIVATION`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
