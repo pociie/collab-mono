@@ -1,0 +1,60 @@
+# Harness Execution Mode Routing
+
+## Purpose
+
+이 디렉터리는 harness engineering 실행을 네 가지 목적별 모드로 분리하고,
+`conversation`, `chat-gateway`, `agent-runtime`의 책임을 다시 정렬하기 위한 활성
+계획을 보관한다.
+
+이 계획은 기존 gate-policy rebootstrap을 대체하지 않는다. Workspace와 무관한
+대화·작업·루프 실행은 먼저 열 수 있지만, 실제 workspace mutation은 기존
+Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에만 연결한다.
+
+## Active Plan
+
+- [Harness Execution Mode Routing Implementation Plan](./harness-execution-mode-routing-implementation-plan.md)
+
+## Related Plans And Architecture
+
+- [Harness Gate Policy Rebootstrap](../harness-gate-policy-rebootstrap/harness-gate-policy-rebootstrap-implementation-plan.md)
+- [Harness Loop Phase Module Feature Addition Plan](../harness/harness-loop-phase-module-feature-addition-plan.md)
+- [Loop Architecture](../../../artifacts/loop-architecture/README.md)
+- [Pre-Route Workflow Resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
+- [Module Operating Model](../../architecture/module-operating-model.md)
+
+## Current Position
+
+- Plan status: `active`
+- Source implementation status: `not_started`
+- First executable slice: `EM0 baseline and owner-contract evidence`
+- Workspace-independent modes: implementation may proceed after EM1 contract fan-in
+- Legacy design/develop/front/back auto routing: global route authority is removed; these
+  labels become bounded workstream capabilities inside the selected execution mode
+- `development_open`: retained as an orthogonal gate posture, not an execution mode or
+  frontend/backend selector
+- Agent workflow UI: EM7 adds a D5-approved live observation contract and EM8 renders
+  mode, pattern, loop/phase/task scope, active agents, parallelism, and follow-up loops
+- Static Spec/Design/Code workflow graph: compatibility-only; it must not remain the source
+  of live architecture truth
+- Actual workspace mutation: blocked by the existing Decision B and G3 gates
+- Public Socket/CLI mode field: not selected; requires a separate public-contract decision
+
+## Reading Order
+
+1. Read the active implementation plan.
+2. Confirm the current gate-rebootstrap Decision B state.
+3. Produce the EM0 shared evidence packet.
+4. Run bounded owner reviews and synthesize EM1 before editing product behavior.
+5. Implement one bounded slice and validate it before selecting the next slice.
+
+## Validation
+
+```sh
+npx prettier --check \
+  docs/plan/harness-execution-mode-routing/README.md \
+  docs/plan/harness-execution-mode-routing/harness-execution-mode-routing-implementation-plan.md \
+  docs/plan/harness/README.md
+python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
+python3 artifacts/loop-architecture/scripts/check_loop_links.py \
+  docs/plan/harness-execution-mode-routing/harness-execution-mode-routing-implementation-plan.md
+```
