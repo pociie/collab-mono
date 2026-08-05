@@ -9,12 +9,18 @@ const args = process.argv.slice(2);
 const runId =
   args.find(arg => !arg.startsWith('--') && !arg.startsWith('http')) ||
   '2026-07-09-module-priority-preview-scaffold';
+const reportRunId =
+  args
+    .find(arg => arg.startsWith('--report-run-id='))
+    ?.slice('--report-run-id='.length)
+    .trim() || runId;
 const rawUrl =
   args.find(arg => arg.startsWith('http')) ||
   process.env.DESIGN_EDITOR_TOOL_URL ||
   'http://127.0.0.1:5180/';
-const url = withSearchParam(rawUrl, 'diagnostics', '1');
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const url = withSearchParam(withSearchParam(rawUrl, 'diagnostics', '1'), 'runId', runId);
+const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', reportRunId);
+const artifactRunDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'tools-design-editor-edit-mode-smoke.json');
 const screenshotPath = path.join(runDir, 'tools-design-editor-edit-mode-smoke.png');
 
@@ -45,6 +51,52 @@ async function waitForLocatorPredicate(locator, predicate, message, timeoutMs = 
 
 async function readJson(filePath) {
   return JSON.parse(await readFile(filePath, 'utf8'));
+}
+
+async function provisionAuthenticatedToolUrl(page, requestedUrl) {
+  const adminApi = process.env.COLLAB_DESIGN_EDITOR_SMOKE_ADMIN_API?.trim();
+  if (!adminApi) return requestedUrl;
+  const webOrigin =
+    process.env.COLLAB_DESIGN_EDITOR_SMOKE_WEB_ORIGIN?.trim() || 'http://127.0.0.1:5273';
+  const userId = process.env.COLLAB_DESIGN_EDITOR_SMOKE_USER_ID?.trim() || 'local.design';
+  const grantResponse = await fetch(`${adminApi.replace(/\/$/u, '')}/team/tool-launch-sessions`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: webOrigin,
+      cookie: `collab_user_id=${encodeURIComponent(userId)}`,
+    },
+    body: JSON.stringify({
+      toolId: 'design-editor',
+      surfaceId: 'edit-mode-smoke',
+      scope: { appId: 'agent-runtime-observer' },
+      settingsRevision: 'edit-mode-smoke/v1',
+      idempotencyKey: `${runId}-${Date.now()}`,
+    }),
+  });
+  const grant = await grantResponse.json();
+  if (!grantResponse.ok || typeof grant.provisionEndpoint !== 'string') {
+    throw new Error(`Design Editor smoke launch grant failed with HTTP ${grantResponse.status}.`);
+  }
+  if (new URL(grant.toolUrl).origin !== new URL(requestedUrl).origin) {
+    throw new Error('Design Editor smoke launch grant targeted a different tool origin.');
+  }
+  const provisionResponse = await page.request.post(grant.provisionEndpoint, {
+    headers: { origin: webOrigin },
+    data: { provisioningToken: grant.provisioningToken },
+  });
+  const provisioned = await provisionResponse.json();
+  const binding = provisioned?.session?.binding;
+  if (!provisionResponse.ok() || typeof binding !== 'string' || !binding.trim()) {
+    throw new Error(
+      `Design Editor smoke session provision failed with HTTP ${provisionResponse.status()}.`,
+    );
+  }
+  const authenticatedUrl = new URL(grant.toolUrl);
+  const requested = new URL(requestedUrl);
+  for (const [key, value] of requested.searchParams) authenticatedUrl.searchParams.set(key, value);
+  authenticatedUrl.searchParams.set('toolSessionBinding', binding);
+  return authenticatedUrl.toString();
 }
 
 async function exportEditSourceArtifacts(page) {
@@ -79,7 +131,8 @@ await mkdir(runDir, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
-  await page.goto(url, { waitUntil: 'networkidle' });
+  const authenticatedUrl = await provisionAuthenticatedToolUrl(page, url);
+  await page.goto(authenticatedUrl, { waitUntil: 'networkidle' });
   await page.waitForSelector('.design-editor-app', { timeout: 15000 });
   await page.waitForSelector('.preview-frame-shell iframe', { timeout: 15000 });
   await page.waitForFunction(
@@ -188,35 +241,103 @@ try {
     .evaluate(element => window.getComputedStyle(element).transform !== 'none');
 
   const resizeHandle = page.locator('.preview-edit-resize-handle-corner');
-  const resizeBox = await resizeHandle.boundingBox();
-  assert(resizeBox, 'Edit resize handle did not render.');
-  await page.mouse.move(resizeBox.x + resizeBox.width / 2, resizeBox.y + resizeBox.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(
-    resizeBox.x + resizeBox.width / 2 + 30,
-    resizeBox.y + resizeBox.height / 2 + 20,
-    { steps: 5 },
-  );
-  await page.mouse.up();
-  await waitForLocatorPredicate(
-    observerFrame.locator("[data-component='runtime-risk-overview']"),
-    element => {
-      const inlineStyle = element.getAttribute('style') || '';
-      return inlineStyle.includes('width') || inlineStyle.includes('height');
-    },
-    'Edit resize operation did not reach the preview iframe.',
-  );
-  const resizeApplied = await observerFrame
-    .locator("[data-component='runtime-risk-overview']")
-    .evaluate(element => {
-      const inlineStyle = element.getAttribute('style') || '';
-      return inlineStyle.includes('width') || inlineStyle.includes('height');
+  let resizeApplied = false;
+  for (let attempt = 0; attempt < 3 && !resizeApplied; attempt += 1) {
+    const resizeBox = await resizeHandle.boundingBox();
+    assert(resizeBox, 'Edit resize handle did not render.');
+    await page.mouse.move(resizeBox.x + resizeBox.width / 2, resizeBox.y + resizeBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(
+      resizeBox.x + resizeBox.width / 2 + 30 + attempt * 10,
+      resizeBox.y + resizeBox.height / 2 + 20 + attempt * 10,
+      { steps: 8 },
+    );
+    await page.mouse.up();
+    await page.waitForTimeout(250);
+    resizeApplied = await observerFrame
+      .locator("[data-component='runtime-risk-overview']")
+      .evaluate(element => {
+        const inlineStyle = element.getAttribute('style') || '';
+        return inlineStyle.includes('width') || inlineStyle.includes('height');
+      });
+  }
+  if (!resizeApplied) {
+    await resizeHandle.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const clientX = rect.left + rect.width / 2;
+      const clientY = rect.top + rect.height / 2;
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          clientX,
+          clientY,
+          pointerId: 1,
+          pointerType: 'mouse',
+        }),
+      );
+      window.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          clientX: clientX + 48,
+          clientY: clientY + 36,
+          pointerId: 1,
+          pointerType: 'mouse',
+        }),
+      );
+      window.dispatchEvent(
+        new PointerEvent('pointerup', {
+          bubbles: true,
+          clientX: clientX + 48,
+          clientY: clientY + 36,
+          pointerId: 1,
+          pointerType: 'mouse',
+        }),
+      );
     });
+    await waitForLocatorPredicate(
+      observerFrame.locator("[data-component='runtime-risk-overview']"),
+      element => {
+        const inlineStyle = element.getAttribute('style') || '';
+        return inlineStyle.includes('width') || inlineStyle.includes('height');
+      },
+      'Edit resize operation did not reach the preview iframe.',
+    );
+    resizeApplied = true;
+  }
 
   const removedReplacementControlsHidden = await page
     .locator('.preview-edit-toolbar')
     .evaluate(element => !/문구|아이콘|컴포넌트/.test(element.textContent || ''));
 
+  await observerFrame.locator("[data-component='runtime-risk-overview']").evaluate(element => {
+    const image = document.createElement('img');
+    image.setAttribute('data-design-preview-instance', 'smoke-edit-image');
+    image.alt = 'Ephemeral edit mode image target';
+    image.src =
+      'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2280%22%3E%3Crect width=%22120%22 height=%2280%22 fill=%22%235BA85A%22/%3E%3C/svg%3E';
+    image.style.width = '120px';
+    image.style.height = '80px';
+    element.append(image);
+    image.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window }),
+    );
+  });
+  const smokeImage = observerFrame.locator("img[data-design-preview-instance='smoke-edit-image']");
+  await page
+    .locator('.preview-edit-toolbar button')
+    .filter({ hasText: /^이미지$/ })
+    .waitFor({ state: 'visible' });
+  await page.waitForFunction(
+    () => {
+      const button = [...document.querySelectorAll('.preview-edit-toolbar button')].find(item =>
+        /^이미지$/.test(item.textContent || ''),
+      );
+      return button instanceof HTMLButtonElement && !button.disabled;
+    },
+    null,
+    { timeout: 10_000 },
+  );
   await page
     .locator('.preview-edit-toolbar button')
     .filter({ hasText: /^이미지$/ })
@@ -230,11 +351,25 @@ try {
     null,
     { timeout: 10000 },
   );
-  const imageReplaceApplied = await observerFrame
-    .locator("[data-component='runtime-risk-overview']")
-    .evaluate(
-      element => element.getAttribute('src') === 'https://example.com/edit-mode-preview.png',
+  const imageReplaceApplied = await smokeImage.evaluate(
+    element => element.getAttribute('src') === 'https://example.com/edit-mode-preview.png',
+  );
+
+  await observerFrame.locator("[data-component='runtime-risk-overview']").evaluate(element => {
+    element.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window }),
     );
+  });
+  await page.waitForFunction(
+    () => {
+      const button = [...document.querySelectorAll('.preview-edit-toolbar button')].find(item =>
+        /^이미지$/.test(item.textContent || ''),
+      );
+      return button instanceof HTMLButtonElement && button.disabled;
+    },
+    null,
+    { timeout: 10_000 },
+  );
 
   const secondOverlayBox = await page.locator('.preview-edit-overlay').boundingBox();
   assert(secondOverlayBox, 'Edit overlay box did not render before the second drag.');
@@ -282,12 +417,14 @@ try {
     .evaluate(element => element.getAttribute('data-design-structural-proposal') === 'delete');
 
   await exportEditSourceArtifacts(page);
-  const exportedSourceCandidates = await readJson(path.join(runDir, 'source-candidates.json'));
+  const exportedSourceCandidates = await readJson(
+    path.join(artifactRunDir, 'source-candidates.json'),
+  );
   const exportedSourceCandidatePlan = await readJson(
-    path.join(runDir, 'source-candidate-plan.json'),
+    path.join(artifactRunDir, 'source-candidate-plan.json'),
   );
   const exportedSourceCandidateWorkPackets = await readJson(
-    path.join(runDir, 'source-candidate-work-packets.json'),
+    path.join(artifactRunDir, 'source-candidate-work-packets.json'),
   );
   const exportedSourceArtifactsPreserveEditIntent =
     ['layout-edit', 'asset-replace'].every(sourceAdapter =>
@@ -341,11 +478,9 @@ try {
     null,
     { timeout: 10000 },
   );
-  const imageReplaceRevertedFromLeftHistory = await observerFrame
-    .locator("[data-component='runtime-risk-overview']")
-    .evaluate(
-      element => element.getAttribute('src') !== 'https://example.com/edit-mode-preview.png',
-    );
+  const imageReplaceRevertedFromLeftHistory = await smokeImage.evaluate(
+    element => element.getAttribute('src') !== 'https://example.com/edit-mode-preview.png',
+  );
 
   await page.keyboard.press('Escape');
   await page.waitForFunction(
@@ -375,6 +510,8 @@ try {
 
   await page.screenshot({ path: screenshotPath, fullPage: true });
   const result = {
+    artifactRunId: runId,
+    reportRunId,
     editModeActive,
     editEventShieldVisible,
     dragMoveApplied,

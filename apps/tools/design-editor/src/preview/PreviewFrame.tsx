@@ -9,11 +9,20 @@ import {
   isDesignPreviewHoverEvent,
   isDesignPreviewSelectionEvent,
   type ControlPreviewRequest,
+  type PlacementIntent,
+  type PreviewComponentRecipeCatalogEntry,
+  type PreviewComponentRecipeExecutionReceipt,
   type PreviewDocumentSize,
+  type PreviewDropMode,
+  type PreviewDropTarget,
+  type PreviewDropZone,
+  type PreviewExecutableComponentRecipeCandidate,
+  type PreviewHitTestCandidate,
   type PreviewInteractionMode,
   type PreviewMeasurement,
   type PreviewOperation,
   type PreviewSelectionTarget,
+  type PreviewRuntimeBaselineReceipt,
 } from './previewMessages';
 import type { SourcePatchCandidate } from '../source/sourceCandidateModel';
 import type { EditableElementKind } from '../anatomy/anatomyTypes';
@@ -32,13 +41,25 @@ import {
 } from './editElementOperations';
 import {
   createApplyRequest,
+  createComponentRecipeApplyRequest,
+  createComponentRecipeResetRequest,
   createHandshakeRequest,
+  createHitTestRequest,
   createInteractionModeRequest,
   createMeasureRequest,
   createPreviewUrl,
   createResetRequest,
+  createRuntimeBaselineCaptureRequest,
+  createRuntimeBaselineReleaseRequest,
+  createRuntimeBaselineRestoreRequest,
   sendPreviewRequest,
 } from './previewRuntimeClient';
+import { applyAtomicPreviewGroup, type VariantPreviewSessionResult } from './variantPreviewSession';
+import { normalizeParentPointToPreviewViewport } from '../placement/previewCoordinateModel';
+import {
+  readStablePlacementSnapshot,
+  waitForBrowserLayout,
+} from '../placement/placementSnapshotStability';
 
 type PreviewViewportPreset = {
   id: string;
@@ -70,6 +91,59 @@ export type EditOperationHistoryItem = {
   strategy?: string;
 };
 
+export interface VariantPreviewSessionController {
+  apply(request: ControlPreviewRequest): Promise<VariantPreviewSessionResult>;
+  reset(): Promise<VariantPreviewSessionResult>;
+  applyComponentRecipe(input: {
+    candidate: PreviewExecutableComponentRecipeCandidate;
+    zoneId: string;
+    mode: PreviewDropMode;
+    placementIntent: PlacementIntent;
+  }): Promise<ComponentRecipePreviewSessionResult>;
+  resetComponentRecipe(): Promise<ComponentRecipePreviewSessionResult>;
+  captureBaseline(): Promise<RuntimeBaselineSessionResult>;
+  restoreBaseline(receipt: PreviewRuntimeBaselineReceipt): Promise<RuntimeBaselineSessionResult>;
+  releaseBaseline(receipt: PreviewRuntimeBaselineReceipt): Promise<RuntimeBaselineSessionResult>;
+  placementSnapshot(): VariantPlacementSnapshot | null;
+  refreshPlacementSnapshot(): Promise<VariantPlacementSnapshot | null>;
+  hitTestPlacement(input: {
+    clientX: number;
+    clientY: number;
+    candidate: PreviewHitTestCandidate;
+    mode: PreviewDropMode;
+    frozenLayoutContextRevision: number;
+  }): Promise<VariantPlacementHitTest>;
+}
+
+export interface RuntimeBaselineSessionResult {
+  ok: boolean;
+  receipt?: PreviewRuntimeBaselineReceipt;
+  error?: string;
+}
+
+export interface VariantPlacementSnapshot {
+  dropZones: PreviewDropZone[];
+  layoutContextRevision: number;
+  componentRecipes: PreviewComponentRecipeCatalogEntry[];
+  rendererStateRevision?: number;
+  supportedKinds: string[];
+}
+
+export interface ComponentRecipePreviewSessionResult {
+  ok: boolean;
+  receipt?: PreviewComponentRecipeExecutionReceipt;
+  error?: string;
+}
+
+export interface VariantPlacementHitTest {
+  insidePreview: boolean;
+  layoutContextRevision: number;
+  normalizedPoint: { x: number; y: number };
+  target?: PreviewDropTarget;
+  indicatorRect?: { top: number; left: number; width: number; height: number };
+  reason?: string;
+}
+
 export function PreviewFrame({
   interactionMode: controlledInteractionMode,
   layoutResizeEnabled = false,
@@ -77,9 +151,11 @@ export function PreviewFrame({
   onEditOperationRevertHandlerChange,
   onSourceCandidates,
   onInteractionModeChange,
+  onVariantPreviewSessionControllerChange,
   onTargetSelected,
   onViewportChange,
   selectedNodeId,
+  selectedTargetEditable,
   selectedTargetKind,
   selectedSelector,
   selectedTargetLabel,
@@ -91,11 +167,15 @@ export function PreviewFrame({
   onEditHistoryChange?(history: EditOperationHistoryItem[]): void;
   onEditOperationRevertHandlerChange?(handler: ((operationId: string) => void) | null): void;
   onInteractionModeChange?(mode: PreviewInteractionMode): void;
+  onVariantPreviewSessionControllerChange?(
+    controller: VariantPreviewSessionController | null,
+  ): void;
   onSourceCandidates?(candidates: SourcePatchCandidate[]): void;
   onTargetSelected?(target: PreviewSelectionTarget): void;
   onViewportChange?(viewportId: string): void;
   selectedTargetKind?: EditableElementKind;
   selectedNodeId: string;
+  selectedTargetEditable?: boolean;
   selectedSelector?: string;
   selectedTargetLabel?: string;
   url: string;
@@ -104,6 +184,9 @@ export function PreviewFrame({
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const activeControlOperationIdsRef = useRef<string[]>([]);
+  const activeRecipeReceiptRef = useRef<PreviewComponentRecipeExecutionReceipt | null>(null);
+  const rendererStateRevisionRef = useRef<number | undefined>(undefined);
+  const placementSnapshotRef = useRef<VariantPlacementSnapshot | null>(null);
   const activeLayoutOperationIdRef = useRef<string | null>(null);
   const activeEditOperationIdsRef = useRef<string[]>([]);
   const activeEditOperationsRef = useRef<Map<string, PreviewOperation>>(new Map());
@@ -163,23 +246,54 @@ export function PreviewFrame({
     });
   }, [previewOrigin, previewUrl]);
 
-  const requestHandshake = useCallback(async () => {
+  const requestHandshake = useCallback(async (): Promise<VariantPlacementSnapshot | null> => {
     const iframe = iframeRef.current;
-    if (!iframe) return;
+    if (!iframe) return null;
+    placementSnapshotRef.current = null;
     setBridgeStatus('미리보기 호스트에 연결하는 중입니다...');
     try {
       const response = await sendPreviewRequest(iframe, createHandshakeRequest());
       const editableCount = response.payload?.editableNodeIds?.length ?? 0;
       setDocumentSize(response.payload?.documentSize ?? null);
+      const nextPlacementSnapshot =
+        response.ok &&
+        response.payload?.supportedKinds?.includes('hit-test') &&
+        response.payload.dropZones?.length &&
+        response.payload.layoutContextRevision !== undefined
+          ? {
+              dropZones: response.payload.dropZones.map(zone => ({
+                ...zone,
+                accepts: [...zone.accepts],
+                modes: [...zone.modes],
+              })),
+              layoutContextRevision: response.payload.layoutContextRevision,
+              componentRecipes: [...(response.payload.componentRecipes ?? [])],
+              rendererStateRevision: response.payload.rendererStateRevision,
+              supportedKinds: [...(response.payload.supportedKinds ?? [])],
+            }
+          : null;
+      rendererStateRevisionRef.current = response.payload?.rendererStateRevision;
+      placementSnapshotRef.current = nextPlacementSnapshot;
       setBridgeStatus(
         response.ok
           ? `미리보기 호스트 연결됨 · 편집 가능 노드 ${editableCount}개`
           : (response.error ?? '미리보기 호스트가 연결 요청을 거부했습니다.'),
       );
+      return nextPlacementSnapshot;
     } catch (error) {
       setBridgeStatus(error instanceof Error ? error.message : String(error));
+      return null;
     }
   }, []);
+
+  const requestStablePlacementSnapshot = useCallback(
+    () =>
+      readStablePlacementSnapshot({
+        read: requestHandshake,
+        waitForLayout: waitForBrowserLayout,
+      }),
+    [requestHandshake],
+  );
 
   const syncInteractionMode = useCallback(
     async (nextMode: PreviewInteractionMode, announce = true) => {
@@ -243,36 +357,438 @@ export function PreviewFrame({
     }
   }, [selectedNodeId, selectedSelector, selectedTargetLabel]);
 
-  const applyControlPreview = useCallback(
-    async (request: ControlPreviewRequest) => {
+  const resetActiveRecipePreview =
+    useCallback(async (): Promise<ComponentRecipePreviewSessionResult> => {
       const iframe = iframeRef.current;
-      if (!iframe || request.operations.length === 0) return;
+      const receipt = activeRecipeReceiptRef.current;
+      const expectedRendererStateRevision = rendererStateRevisionRef.current;
+      if (!iframe || !receipt) return { ok: true };
+      if (expectedRendererStateRevision === undefined) {
+        return { ok: false, receipt, error: 'recipe renderer revision을 확인할 수 없습니다.' };
+      }
       try {
+        const response = await sendPreviewRequest(
+          iframe,
+          createComponentRecipeResetRequest({
+            receipt,
+            expectedRendererStateRevision,
+          }),
+        );
+        const result = response.payload?.componentRecipeResetResult;
+        if (!response.ok || !result?.reset) {
+          return {
+            ok: false,
+            receipt,
+            error:
+              response.error ??
+              (result && !result.reset
+                ? `recipe 미리보기 초기화 차단: ${result.reason}`
+                : 'recipe 미리보기를 초기화하지 못했습니다.'),
+          };
+        }
+        activeRecipeReceiptRef.current = null;
+        rendererStateRevisionRef.current = result.rendererStateRevision;
+        setBridgeStatus('component recipe 미리보기를 초기화했습니다.');
+        return { ok: true };
+      } catch (error) {
+        return {
+          ok: false,
+          receipt,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+    }, []);
+
+  const applyControlPreview = useCallback(
+    async (request: ControlPreviewRequest): Promise<VariantPreviewSessionResult> => {
+      const iframe = iframeRef.current;
+      if (!iframe) {
+        return {
+          ok: false,
+          operationIds: [],
+          error: '미리보기 iframe이 준비되지 않았습니다.',
+        };
+      }
+      try {
+        const recipeReset = await resetActiveRecipePreview();
+        if (!recipeReset.ok) {
+          return {
+            ok: false,
+            operationIds: [],
+            error: recipeReset.error ?? '기존 recipe 미리보기를 초기화하지 못했습니다.',
+          };
+        }
         if (activeControlOperationIdsRef.current.length > 0) {
-          await sendPreviewRequest(
+          const reset = await sendPreviewRequest(
             iframe,
             createResetRequest(activeControlOperationIdsRef.current),
           );
+          if (!reset.ok) {
+            return {
+              ok: false,
+              operationIds: [],
+              error: reset.error ?? '이전 컨트롤 미리보기를 초기화하지 못했습니다.',
+            };
+          }
+          activeControlOperationIdsRef.current = [];
         }
-        const responses = await applyPreviewOperations(iframe, request.operations);
-        activeControlOperationIdsRef.current = request.operations.map(operation => operation.id);
+        const result = await applyAtomicPreviewGroup({
+          operations: request.operations,
+          apply: operation => sendPreviewRequest(iframe, createApplyRequest(operation)),
+          reset: operationIds => sendPreviewRequest(iframe, createResetRequest(operationIds)),
+        });
+        if (!result.ok) {
+          setBridgeStatus(result.error ?? '컨트롤 미리보기에 실패했습니다.');
+          return result;
+        }
+        activeControlOperationIdsRef.current = result.operationIds;
         onSourceCandidates?.(sourceCandidatesFromPreviewRequest(request));
-        const failed = responses.find(response => !response.ok);
-        const measurementResponse = [...responses]
-          .reverse()
-          .find(response => response.payload?.measurement);
-        setMeasurement(measurementResponse?.payload?.measurement ?? measurement);
-        setBridgeStatus(
-          failed
-            ? (failed.error ?? '컨트롤 미리보기에 실패했습니다.')
-            : `컨트롤 미리보기 적용됨 · ${request.label}`,
-        );
+        setBridgeStatus(`컨트롤 미리보기 적용됨 · ${request.label}`);
+        return result;
       } catch (error) {
-        setBridgeStatus(error instanceof Error ? error.message : String(error));
+        const message = error instanceof Error ? error.message : String(error);
+        setBridgeStatus(message);
+        return { ok: false, operationIds: [], error: message };
       }
     },
-    [measurement],
+    [onSourceCandidates, resetActiveRecipePreview],
   );
+
+  const resetControlPreview = useCallback(async (): Promise<VariantPreviewSessionResult> => {
+    const iframe = iframeRef.current;
+    const operationIds = activeControlOperationIdsRef.current;
+    if (!iframe || operationIds.length === 0) {
+      return { ok: true, operationIds: [] };
+    }
+    try {
+      const response = await sendPreviewRequest(iframe, createResetRequest(operationIds));
+      if (!response.ok) {
+        return {
+          ok: false,
+          operationIds,
+          error: response.error ?? '컨트롤 미리보기를 초기화하지 못했습니다.',
+        };
+      }
+      activeControlOperationIdsRef.current = [];
+      onSourceCandidates?.([]);
+      setBridgeStatus('컨트롤 미리보기를 초기화했습니다.');
+      return { ok: true, operationIds: [] };
+    } catch (error) {
+      return {
+        ok: false,
+        operationIds,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }, [onSourceCandidates]);
+
+  const applyComponentRecipePreview = useCallback(
+    async (input: {
+      candidate: PreviewExecutableComponentRecipeCandidate;
+      zoneId: string;
+      mode: PreviewDropMode;
+      placementIntent: PlacementIntent;
+    }): Promise<ComponentRecipePreviewSessionResult> => {
+      const iframe = iframeRef.current;
+      if (!iframe) return { ok: false, error: '미리보기 iframe이 준비되지 않았습니다.' };
+
+      const styleReset = await resetControlPreview();
+      if (!styleReset.ok) {
+        return {
+          ok: false,
+          error: styleReset.error ?? '기존 style 미리보기를 초기화하지 못했습니다.',
+        };
+      }
+      const recipeReset = await resetActiveRecipePreview();
+      if (!recipeReset.ok) return recipeReset;
+
+      const expectedRendererStateRevision = rendererStateRevisionRef.current;
+      if (expectedRendererStateRevision === undefined) {
+        return { ok: false, error: 'recipe renderer가 실행 가능한 상태를 광고하지 않았습니다.' };
+      }
+      try {
+        const response = await sendPreviewRequest(
+          iframe,
+          createComponentRecipeApplyRequest({
+            operationId: `recipe-preview-${input.candidate.candidateId}-${Date.now().toString(36)}`,
+            ...input,
+            expectedRendererStateRevision,
+          }),
+        );
+        const result = response.payload?.componentRecipeApplyResult;
+        if (!response.ok || !result?.applied) {
+          return {
+            ok: false,
+            error:
+              response.error ??
+              (result && !result.applied
+                ? `recipe 미리보기 적용 차단: ${result.reason}`
+                : 'recipe 미리보기를 적용하지 못했습니다.'),
+          };
+        }
+        activeRecipeReceiptRef.current = result.receipt;
+        rendererStateRevisionRef.current = result.receipt.rendererStateRevision;
+        setBridgeStatus(`component recipe 미리보기 적용됨 · ${input.candidate.recipeId}`);
+        return { ok: true, receipt: result.receipt };
+      } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : String(error) };
+      }
+    },
+    [resetActiveRecipePreview, resetControlPreview],
+  );
+
+  const resetVariantPreview = useCallback(async (): Promise<VariantPreviewSessionResult> => {
+    const styleResult = await resetControlPreview();
+    if (!styleResult.ok) return styleResult;
+    const recipeResult = await resetActiveRecipePreview();
+    return recipeResult.ok
+      ? { ok: true, operationIds: [] }
+      : {
+          ok: false,
+          operationIds: [],
+          error: recipeResult.error ?? 'recipe 미리보기를 초기화하지 못했습니다.',
+        };
+  }, [resetActiveRecipePreview, resetControlPreview]);
+
+  const captureRuntimeBaseline = useCallback(async (): Promise<RuntimeBaselineSessionResult> => {
+    const iframe = iframeRef.current;
+    if (!iframe) return { ok: false, error: '미리보기 iframe이 준비되지 않았습니다.' };
+    try {
+      const response = await sendPreviewRequest(iframe, createRuntimeBaselineCaptureRequest());
+      const receipt = response.payload?.runtimeBaselineReceipt;
+      if (!response.ok || !receipt) {
+        return {
+          ok: false,
+          error: response.error ?? '미리보기 runtime 기준선을 캡처하지 못했습니다.',
+        };
+      }
+      setBridgeStatus(`runtime 기준선 캡처됨 · ${receipt.stateHash.slice(0, 20)}…`);
+      return { ok: true, receipt };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  }, []);
+
+  const restoreRuntimeBaseline = useCallback(
+    async (receipt: PreviewRuntimeBaselineReceipt): Promise<RuntimeBaselineSessionResult> => {
+      const iframe = iframeRef.current;
+      if (!iframe) return { ok: false, receipt, error: '미리보기 iframe이 준비되지 않았습니다.' };
+      try {
+        const response = await sendPreviewRequest(
+          iframe,
+          createRuntimeBaselineRestoreRequest(receipt),
+        );
+        const result = response.payload?.runtimeBaselineRestoreResult;
+        if (!response.ok || !result?.restored) {
+          return {
+            ok: false,
+            receipt,
+            error:
+              response.error ??
+              (result && !result.restored
+                ? `runtime 기준선 복원 차단: ${result.reason}`
+                : '미리보기 runtime 기준선을 복원하지 못했습니다.'),
+          };
+        }
+        activeControlOperationIdsRef.current = [...result.operationIds];
+        activeRecipeReceiptRef.current = result.activeRecipeReceipt ?? null;
+        rendererStateRevisionRef.current = result.rendererStateRevision;
+        setBridgeStatus(`runtime 기준선 복원됨 · ${receipt.stateHash.slice(0, 20)}…`);
+        return { ok: true, receipt };
+      } catch (error) {
+        return {
+          ok: false,
+          receipt,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+    },
+    [],
+  );
+
+  const releaseRuntimeBaseline = useCallback(
+    async (receipt: PreviewRuntimeBaselineReceipt): Promise<RuntimeBaselineSessionResult> => {
+      const iframe = iframeRef.current;
+      if (!iframe) return { ok: false, receipt, error: '미리보기 iframe이 준비되지 않았습니다.' };
+      try {
+        const response = await sendPreviewRequest(
+          iframe,
+          createRuntimeBaselineReleaseRequest(receipt),
+        );
+        if (!response.ok || response.payload?.runtimeBaselineReleased !== true) {
+          return {
+            ok: false,
+            receipt,
+            error: response.error ?? '미리보기 runtime 기준선 receipt를 해제하지 못했습니다.',
+          };
+        }
+        return { ok: true, receipt };
+      } catch (error) {
+        return {
+          ok: false,
+          receipt,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+    },
+    [],
+  );
+
+  const placementSnapshot = useCallback((): VariantPlacementSnapshot | null => {
+    const snapshot = placementSnapshotRef.current;
+    if (!snapshot) return null;
+    return {
+      layoutContextRevision: snapshot.layoutContextRevision,
+      dropZones: snapshot.dropZones.map(zone => ({
+        ...zone,
+        accepts: [...zone.accepts],
+        modes: [...zone.modes],
+      })),
+      componentRecipes: snapshot.componentRecipes.map(recipe => ({
+        ...recipe,
+        allowedTargetKinds: [...recipe.allowedTargetKinds],
+        allowedModes: [...recipe.allowedModes],
+        dataBindingRefs: [...recipe.dataBindingRefs],
+      })),
+      rendererStateRevision: snapshot.rendererStateRevision,
+      supportedKinds: [...snapshot.supportedKinds],
+    };
+  }, []);
+
+  const hitTestPlacement = useCallback(
+    async (input: {
+      clientX: number;
+      clientY: number;
+      candidate: PreviewHitTestCandidate;
+      mode: PreviewDropMode;
+      frozenLayoutContextRevision: number;
+    }): Promise<VariantPlacementHitTest> => {
+      const iframe = iframeRef.current;
+      const snapshot = placementSnapshotRef.current;
+      if (!iframe || !snapshot) {
+        return {
+          insidePreview: false,
+          layoutContextRevision: input.frozenLayoutContextRevision,
+          normalizedPoint: { x: 0, y: 0 },
+          reason: 'placement-hit-test-unavailable',
+        };
+      }
+
+      const frameRect = iframe.getBoundingClientRect();
+      const coordinate = normalizeParentPointToPreviewViewport(
+        { clientX: input.clientX, clientY: input.clientY },
+        {
+          frameLeft: frameRect.left,
+          frameTop: frameRect.top,
+          frameWidth: frameRect.width,
+          frameHeight: frameRect.height,
+          viewportWidth: effectiveViewportWidth,
+          viewportHeight: effectiveViewportHeight,
+          scrollX: 0,
+          scrollY: 0,
+          layoutContextRevision: snapshot.layoutContextRevision,
+        },
+      );
+      if (!coordinate.ok || !coordinate.coordinate.insideViewport) {
+        return {
+          insidePreview: false,
+          layoutContextRevision: snapshot.layoutContextRevision,
+          normalizedPoint: coordinate.ok ? coordinate.coordinate.normalizedPoint : { x: 0, y: 0 },
+          reason: coordinate.ok ? 'pointer-outside-preview' : coordinate.reason,
+        };
+      }
+
+      const response = await sendPreviewRequest(
+        iframe,
+        createHitTestRequest({
+          point: {
+            ...coordinate.coordinate.viewportPoint,
+            coordinateSpace: 'preview-viewport',
+          },
+          candidate: input.candidate,
+          mode: input.mode,
+          layoutContextRevision: input.frozenLayoutContextRevision,
+        }),
+      );
+      const currentRevision =
+        response.payload?.layoutContextRevision ??
+        response.payload?.hitTest?.layoutContextRevision ??
+        snapshot.layoutContextRevision;
+      placementSnapshotRef.current = {
+        ...snapshot,
+        layoutContextRevision: currentRevision,
+      };
+      if (!response.ok || !response.payload?.hitTest) {
+        return {
+          insidePreview: true,
+          layoutContextRevision: currentRevision,
+          normalizedPoint: coordinate.coordinate.normalizedPoint,
+          reason: response.error ?? 'placement-hit-test-failed',
+        };
+      }
+
+      const target = response.payload.hitTest.target;
+      let indicatorRect: VariantPlacementHitTest['indicatorRect'];
+      if (target?.compatible) {
+        const measurementResponse = await sendPreviewRequest(
+          iframe,
+          createMeasureRequest(undefined, target.selector),
+        );
+        const rect = measurementResponse.payload?.measurement?.rect;
+        if (measurementResponse.ok && rect) {
+          const scaleX = frameRect.width / effectiveViewportWidth;
+          const scaleY = frameRect.height / effectiveViewportHeight;
+          indicatorRect = {
+            top: frameRect.top + rect.top * scaleY,
+            left: frameRect.left + rect.left * scaleX,
+            width: rect.width * scaleX,
+            height: rect.height * scaleY,
+          };
+        }
+      }
+
+      return {
+        insidePreview: true,
+        layoutContextRevision: currentRevision,
+        normalizedPoint: coordinate.coordinate.normalizedPoint,
+        target,
+        indicatorRect,
+        reason: response.payload.hitTest.reason,
+      };
+    },
+    [effectiveViewportHeight, effectiveViewportWidth],
+  );
+
+  useEffect(() => {
+    onVariantPreviewSessionControllerChange?.({
+      apply: applyControlPreview,
+      reset: resetVariantPreview,
+      applyComponentRecipe: applyComponentRecipePreview,
+      resetComponentRecipe: resetActiveRecipePreview,
+      captureBaseline: captureRuntimeBaseline,
+      restoreBaseline: restoreRuntimeBaseline,
+      releaseBaseline: releaseRuntimeBaseline,
+      placementSnapshot,
+      refreshPlacementSnapshot: requestStablePlacementSnapshot,
+      hitTestPlacement,
+    });
+    return () => {
+      onVariantPreviewSessionControllerChange?.(null);
+    };
+  }, [
+    applyComponentRecipePreview,
+    applyControlPreview,
+    captureRuntimeBaseline,
+    hitTestPlacement,
+    onVariantPreviewSessionControllerChange,
+    placementSnapshot,
+    requestHandshake,
+    requestStablePlacementSnapshot,
+    resetActiveRecipePreview,
+    releaseRuntimeBaseline,
+    restoreRuntimeBaseline,
+    resetVariantPreview,
+  ]);
 
   const applyLayoutResizePreview = useCallback(
     async (width: number) => {
@@ -770,7 +1286,7 @@ export function PreviewFrame({
             ) : null}
             {interactionMode !== 'edit-elements' && measurement?.rect ? (
               <div
-                className={`preview-selection-overlay${selectedNodeId ? '' : ' preview-selection-overlay-preview-only'}`}
+                className={`preview-selection-overlay${selectedTargetEditable === false ? ' preview-selection-overlay-preview-only' : ''}`}
                 style={{
                   top: measurement.rect.top,
                   left: measurement.rect.left,
@@ -779,9 +1295,9 @@ export function PreviewFrame({
                 }}
               >
                 <span>
-                  {selectedNodeId
-                    ? (selectedTargetLabel ?? selectedNodeId)
-                    : `미리보기 전용 · ${selectedTargetLabel ?? '선택 대상'}`}
+                  {selectedTargetEditable === false
+                    ? `미리보기 전용 · ${selectedTargetLabel ?? '선택 대상'}`
+                    : (selectedTargetLabel ?? selectedNodeId)}
                 </span>
                 {layoutResizeEnabled ? (
                   <button
@@ -869,14 +1385,12 @@ function editOperationDetail(operation: PreviewOperation) {
 }
 
 function editReplacementAvailability({ kind }: { kind?: EditableElementKind }) {
-  const imageEnabled = kind === 'root' || kind === 'container' || kind === 'slot';
+  const imageEnabled = kind === 'image';
 
   return {
     image: {
       enabled: imageEnabled,
-      reason: imageEnabled
-        ? undefined
-        : '이미지 대체는 컨테이너 또는 슬롯 후보에서 제안할 수 있습니다.',
+      reason: imageEnabled ? undefined : '이미지 대체는 실제 이미지 요소에서만 미리볼 수 있습니다.',
     },
   };
 }

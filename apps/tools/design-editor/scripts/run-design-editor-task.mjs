@@ -7,6 +7,9 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const tasksByGroup = {
   smoke: {
     shell: 'smoke-shell.mjs',
+    'conversation-gallery': 'smoke-conversation-gallery.mjs',
+    'image-cancel-bridge': 'smoke-image-cancel-bridge.mjs',
+    'variant-placement': 'smoke-variant-placement.mjs',
     'preview-host': 'smoke-preview-host.mjs',
     'edit-mode': 'smoke-edit-mode.mjs',
     'figma-settings-controls': 'smoke-figma-settings-controls.mjs',
@@ -39,6 +42,7 @@ const tasksByGroup = {
     'source-candidate-plan': 'validate-source-candidate-plan.mjs',
     'source-candidate-work-packets': 'validate-source-candidate-work-packets.mjs',
     'source-candidate-merge-proposal': 'validate-source-candidate-merge-proposal.mjs',
+    'source-candidate-merge-approval': 'validate-source-candidate-merge-approval.mjs',
     'source-candidate-merge-apply-report': 'validate-source-candidate-merge-apply-report.mjs',
     'source-structure-artifacts': 'validate-source-structure-artifacts.mjs',
   },

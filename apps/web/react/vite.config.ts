@@ -6,6 +6,7 @@ import path from 'path';
 const componentsRoot = path.resolve(__dirname, '../../components');
 const supportingDomainRoot = path.resolve(componentsRoot, 'supporting-domain');
 const genericSubDomainRoot = path.resolve(componentsRoot, 'generic-sub-domain');
+const teamApiProxy = process.env.COLLAB_TEAM_API?.trim() || 'http://localhost:3003';
 
 export default defineConfig({
   appType: 'spa',
@@ -68,7 +69,7 @@ export default defineConfig({
       '/socket.io': { target: 'http://localhost:3001', changeOrigin: true, ws: true },
       // Rewrite rules before their shorter-prefix siblings
       '/team-admin': {
-        target: 'http://localhost:3003',
+        target: teamApiProxy,
         changeOrigin: true,
         rewrite: requestPath => requestPath.replace(/^\/team-admin/, '/admin'),
       },
@@ -78,7 +79,7 @@ export default defineConfig({
         rewrite: requestPath => requestPath.replace(/^\/workspace-admin/, '/admin'),
       },
       '/auth': {
-        target: 'http://localhost:3003',
+        target: teamApiProxy,
         changeOrigin: true,
       },
       '/report-api': {
@@ -87,9 +88,9 @@ export default defineConfig({
         rewrite: requestPath => requestPath.replace(/^\/report-api/, ''),
       },
       // Generic prefix routes last
-      '/local-tools': { target: 'http://localhost:3003', changeOrigin: true },
-      '/team': { target: 'http://localhost:3003', changeOrigin: true },
-      '/admin': { target: 'http://localhost:3003', changeOrigin: true },
+      '/local-tools': { target: teamApiProxy, changeOrigin: true },
+      '/team': { target: teamApiProxy, changeOrigin: true },
+      '/admin': { target: teamApiProxy, changeOrigin: true },
     },
   },
 });

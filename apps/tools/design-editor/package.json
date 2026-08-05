@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5180 --strictPort",
     "build": "tsc -b && vite build",
+    "preflight:paid-image": "node scripts/preflight-paid-image-provider.mjs",
+    "smoke:paid-image": "node scripts/smoke-paid-image-provider.mjs",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --config vitest.config.ts --coverage",
@@ -25,13 +27,16 @@
     "@vitejs/plugin-react": "6.0.2",
     "react": "19.2.7",
     "react-dom": "19.2.7",
+    "socket.io-client": "^4.8.3",
     "vite": "8.0.16"
   },
   "devDependencies": {
     "@types/node": "^25.9.2",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
+    "ajv": "^8.17.1",
     "playwright": "^1.61.0",
+    "socket.io": "^4.8.1",
     "typescript": "^5.6.2"
   }
 }

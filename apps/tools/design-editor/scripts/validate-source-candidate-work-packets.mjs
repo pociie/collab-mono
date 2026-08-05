@@ -277,17 +277,12 @@ function validatePacket(packet, pointer, root, sink) {
     `${pointer}.dynamicDataPolicy`,
     sink,
   );
+  requireHash(packet.integrityHash, `${pointer}.integrityHash`, sink);
   requireArray(packet.notes, `${pointer}.notes`, sink);
 
   const operations = Array.isArray(packet.sourceOperations) ? packet.sourceOperations : [];
   for (const [index, operation] of operations.entries()) {
-    requireObject(operation, `${pointer}.sourceOperations[${index}]`, sink);
-    requireString(operation.variable, `${pointer}.sourceOperations[${index}].variable`, sink);
-    requireString(operation.value, `${pointer}.sourceOperations[${index}].value`, sink, {
-      allowEmpty: true,
-    });
-    requireString(operation.targetFile, `${pointer}.sourceOperations[${index}].targetFile`, sink);
-    optionalString(operation.tokenPath, `${pointer}.sourceOperations[${index}].tokenPath`, sink);
+    validateSourceOperation(operation, `${pointer}.sourceOperations[${index}]`, sink);
   }
 
   if (packet.status === 'ready-for-approval' && operations.length === 0) {
@@ -340,6 +335,48 @@ function validatePacket(packet, pointer, root, sink) {
         ),
       );
     }
+  }
+}
+
+function validateSourceOperation(operation, pointer, sink) {
+  requireObject(operation, pointer, sink);
+  if (operation?.kind === 'set-registered-component-recipe-default') {
+    requireString(operation.adapterId, `${pointer}.adapterId`, sink);
+    requireString(operation.targetFile, `${pointer}.targetFile`, sink);
+    requireString(operation.recipeId, `${pointer}.recipeId`, sink);
+    requireObject(operation.compiledProps, `${pointer}.compiledProps`, sink);
+    requireHash(operation.operationHash, `${pointer}.operationHash`, sink);
+    if (
+      operation.compiledProps &&
+      typeof operation.compiledProps === 'object' &&
+      !Array.isArray(operation.compiledProps)
+    ) {
+      if (Object.keys(operation.compiledProps).length === 0) {
+        sink.push(errorAt(`${pointer}.compiledProps`, 'Expected at least one compiled prop.'));
+      }
+      for (const [key, value] of Object.entries(operation.compiledProps)) {
+        if (
+          !['string', 'number', 'boolean'].includes(typeof value) ||
+          (typeof value === 'number' && !Number.isFinite(value))
+        ) {
+          sink.push(errorAt(`${pointer}.compiledProps.${key}`, 'Expected a JSON primitive.'));
+        }
+      }
+    }
+    return;
+  }
+  if (operation?.kind !== undefined) {
+    requireEqual(operation.kind, 'css-variable', `${pointer}.kind`, sink);
+  }
+  requireString(operation?.variable, `${pointer}.variable`, sink);
+  requireString(operation?.value, `${pointer}.value`, sink, { allowEmpty: true });
+  requireString(operation?.targetFile, `${pointer}.targetFile`, sink);
+  optionalString(operation?.tokenPath, `${pointer}.tokenPath`, sink);
+}
+
+function requireHash(value, pointer, sink) {
+  if (typeof value !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(value)) {
+    sink.push(errorAt(pointer, 'Expected canonical sha256 hash.'));
   }
 }
 

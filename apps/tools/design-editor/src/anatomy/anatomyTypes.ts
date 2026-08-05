@@ -3,6 +3,7 @@ export type EditableElementKind =
   | 'container'
   | 'slot'
   | 'text'
+  | 'image'
   | 'icon'
   | 'chart'
   | 'row'

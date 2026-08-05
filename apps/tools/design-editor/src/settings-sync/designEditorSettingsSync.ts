@@ -18,6 +18,7 @@ export type DesignEditorSettingsState = {
   selectedSelector?: string;
   viewportId?: string;
   interactionMode?: PreviewInteractionMode;
+  designEditorImage?: ToolSettingsSnapshot['designEditorImage'];
   designValues: Record<
     string,
     {
@@ -30,6 +31,18 @@ export type DesignEditorSettingsState = {
 };
 
 export type DesignEditorSettingsApplyHandler = (snapshot: ToolSettingsSnapshot) => void;
+
+export function currentDesignEditorLauncherOrigin(): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const raw = new URL(window.location.href).searchParams.get('launcherOrigin');
+    if (!raw) return undefined;
+    const origin = new URL(raw).origin;
+    return origin === raw && origin !== window.location.origin ? origin : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export function readInitialToolSettingsFromUrl() {
   if (typeof window === 'undefined') return null;
@@ -53,6 +66,7 @@ export function createDesignEditorSettingsSnapshot(
       viewportId: state.viewportId ?? null,
       interactionMode: state.interactionMode ?? null,
     },
+    designEditorImage: state.designEditorImage,
     designValues: Object.fromEntries(
       Object.entries(state.designValues).map(([key, value]) => [
         key,
@@ -70,13 +84,15 @@ export function createDesignEditorSettingsSnapshot(
 
 export function postDesignEditorSettingsChanged(snapshot: ToolSettingsSnapshot) {
   if (typeof window === 'undefined' || !window.opener) return;
+  const launcherOrigin = currentDesignEditorLauncherOrigin();
+  if (!launcherOrigin) return;
   window.opener.postMessage(
     {
       protocol: TOOL_SETTINGS_BRIDGE_PROTOCOL,
       type: 'settings.changed',
       snapshot,
     },
-    '*',
+    launcherOrigin,
   );
 }
 
@@ -87,6 +103,9 @@ export function installDesignEditorSettingsBridge(options: {
   if (typeof window === 'undefined') return () => undefined;
 
   const onMessage = (event: MessageEvent<unknown>) => {
+    const launcherOrigin = currentDesignEditorLauncherOrigin();
+    if (!launcherOrigin || event.origin !== launcherOrigin || event.source !== window.opener)
+      return;
     if (!isToolSettingsBridgeMessage(event.data)) return;
     if (event.data.type === 'settings.read') {
       event.source?.postMessage(
@@ -95,7 +114,7 @@ export function installDesignEditorSettingsBridge(options: {
           type: 'settings.response',
           snapshot: options.getSnapshot(),
         },
-        { targetOrigin: event.origin || '*' },
+        { targetOrigin: launcherOrigin },
       );
       return;
     }
@@ -107,7 +126,7 @@ export function installDesignEditorSettingsBridge(options: {
           type: 'settings.response',
           snapshot: options.getSnapshot(),
         },
-        { targetOrigin: event.origin || '*' },
+        { targetOrigin: launcherOrigin },
       );
     }
   };

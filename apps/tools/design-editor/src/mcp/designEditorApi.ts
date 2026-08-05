@@ -2,11 +2,21 @@ import { callDesignEditorBridge } from './mcpBridgeClient';
 import type {
   AiDesignVariantData,
   DesignEditorAppSummary,
+  DesignConceptCommandFields,
+  DesignConceptSetData,
+  DesignImageGenerationCancellationData,
+  DesignDirectionReferenceData,
+  DesignDirectionPlanningData,
   DesignEditorSnapshot,
   BatchPlanData,
+  ComponentRecipeRegistryManifest,
+  ComponentRecipeSourceMappingData,
+  ComponentRecipeVariantData,
+  DesignConversationData,
   EditableModelData,
   NextActionData,
   PreviewData,
+  ProviderVariantProposalSet,
   QueueData,
   SourceCandidateExportData,
   SourceCandidateMergeApplyReportData,
@@ -17,11 +27,33 @@ import type {
   SourcePlanData,
   ValidationData,
 } from './toolTypes';
+import type { DesignIdeationBrief } from '../ideation/designIdeationModel';
+import { planDesignDirectionsWithLocalCodex } from '../prompt-engineering/designPromptClient';
+import { designEditorToolSessionHeaders } from './toolSessionBinding';
 
 interface SnapshotInput {
   appId: string;
   runId?: string;
   workspaceRoot?: string;
+}
+
+export async function endDesignEditorToolSession(): Promise<void> {
+  const response = await fetch('/api/tool-session/logout', {
+    method: 'POST',
+    credentials: 'include',
+    headers: designEditorToolSessionHeaders(),
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => undefined)) as
+      | { summary?: unknown }
+      | undefined;
+    throw new Error(
+      typeof payload?.summary === 'string'
+        ? payload.summary
+        : 'Design Editor tool session을 종료하지 못했습니다.',
+    );
+  }
 }
 
 function cleanCommonInput(input: SnapshotInput) {
@@ -40,6 +72,42 @@ export async function discoverDesignEditorApps(workspaceRoot?: string) {
   return result.payload.data?.apps ?? [];
 }
 
+async function settleSnapshotCapability<T>(
+  capability: string,
+  request: Promise<{ payload: { data?: T } }>,
+): Promise<{
+  capability: string;
+  data: T | null;
+  failure?: { capability: string; message: string };
+}> {
+  try {
+    const result = await request;
+    return {
+      capability,
+      data: result.payload.data ?? null,
+    };
+  } catch (error) {
+    return {
+      capability,
+      data: null,
+      failure: {
+        capability,
+        message: error instanceof Error ? error.message : String(error),
+      },
+    };
+  }
+}
+
+export async function loadDesignConversations(
+  input: SnapshotInput,
+): Promise<DesignConversationData | null> {
+  const result = await callDesignEditorBridge<DesignConversationData>(
+    'designEditor.getDesignConversations',
+    cleanCommonInput(input),
+  );
+  return result.payload.data ?? null;
+}
+
 export async function loadDesignEditorSnapshot(
   input: SnapshotInput,
 ): Promise<DesignEditorSnapshot> {
@@ -48,34 +116,186 @@ export async function loadDesignEditorSnapshot(
     appsResult,
     modelResult,
     queueResult,
+    conversationsResult,
+    conceptSetsResult,
+    directionReferencesResult,
+    componentRecipesResult,
     previewResult,
     sourcePlanResult,
     nextActionsResult,
     validationResult,
   ] = await Promise.all([
-    callDesignEditorBridge<{ apps: DesignEditorAppSummary[] }>('designEditor.discoverApps', {
-      ...(input.workspaceRoot ? { workspaceRoot: input.workspaceRoot } : {}),
-    }),
-    callDesignEditorBridge<EditableModelData>('designEditor.getEditableModel', common),
-    callDesignEditorBridge<QueueData>('designEditor.getQueue', common),
-    callDesignEditorBridge<PreviewData>('designEditor.getPreview', common),
-    callDesignEditorBridge<SourcePlanData>('designEditor.exportSourcePlan', {
-      ...common,
-      includeOperations: true,
-    }),
-    callDesignEditorBridge<NextActionData>('designEditor.getNextActions', common),
-    callDesignEditorBridge<ValidationData>('designEditor.validateRun', common),
+    settleSnapshotCapability(
+      'apps',
+      callDesignEditorBridge<{ apps: DesignEditorAppSummary[] }>('designEditor.discoverApps', {
+        ...(input.workspaceRoot ? { workspaceRoot: input.workspaceRoot } : {}),
+      }),
+    ),
+    settleSnapshotCapability(
+      'model',
+      callDesignEditorBridge<EditableModelData>('designEditor.getEditableModel', common),
+    ),
+    settleSnapshotCapability(
+      'queue',
+      callDesignEditorBridge<QueueData>('designEditor.getQueue', common),
+    ),
+    settleSnapshotCapability(
+      'conversations',
+      callDesignEditorBridge<DesignConversationData>('designEditor.getDesignConversations', common),
+    ),
+    settleSnapshotCapability(
+      'conceptSets',
+      callDesignEditorBridge<DesignConceptSetData>('designEditor.getDesignConceptSets', common),
+    ),
+    settleSnapshotCapability(
+      'directionReferences',
+      callDesignEditorBridge<DesignDirectionReferenceData>(
+        'designEditor.getDesignDirectionReferences',
+        common,
+      ),
+    ),
+    settleSnapshotCapability(
+      'componentRecipes',
+      callDesignEditorBridge<ComponentRecipeVariantData>(
+        'designEditor.getComponentRecipeVariants',
+        common,
+      ),
+    ),
+    settleSnapshotCapability(
+      'preview',
+      callDesignEditorBridge<PreviewData>('designEditor.getPreview', common),
+    ),
+    settleSnapshotCapability(
+      'sourcePlan',
+      callDesignEditorBridge<SourcePlanData>('designEditor.exportSourcePlan', {
+        ...common,
+        includeOperations: true,
+      }),
+    ),
+    settleSnapshotCapability(
+      'nextActions',
+      callDesignEditorBridge<NextActionData>('designEditor.getNextActions', common),
+    ),
+    settleSnapshotCapability(
+      'validation',
+      callDesignEditorBridge<ValidationData>('designEditor.validateRun', common),
+    ),
   ]);
+  const loadFailures = [
+    appsResult.failure,
+    modelResult.failure,
+    queueResult.failure,
+    conversationsResult.failure,
+    conceptSetsResult.failure,
+    directionReferencesResult.failure,
+    componentRecipesResult.failure,
+    previewResult.failure,
+    sourcePlanResult.failure,
+    nextActionsResult.failure,
+    validationResult.failure,
+  ].filter((failure): failure is { capability: string; message: string } => failure !== undefined);
 
   return {
-    apps: appsResult.payload.data?.apps ?? [],
-    model: modelResult.payload.data ?? null,
-    queue: queueResult.payload.data ?? null,
-    preview: previewResult.payload.data ?? null,
-    sourcePlan: sourcePlanResult.payload.data ?? null,
-    nextActions: nextActionsResult.payload.data ?? null,
-    validation: validationResult.payload.data ?? null,
+    apps: appsResult.data?.apps ?? [],
+    model: modelResult.data,
+    queue: queueResult.data,
+    conversations: conversationsResult.data,
+    conceptSets: conceptSetsResult.data,
+    directionReferences: directionReferencesResult.data,
+    componentRecipes: componentRecipesResult.data,
+    preview: previewResult.data,
+    sourcePlan: sourcePlanResult.data,
+    nextActions: nextActionsResult.data,
+    validation: validationResult.data,
+    loadFailures,
   };
+}
+
+export async function linkDesignConversationVariantSet(
+  input: SnapshotInput & {
+    expectedRevision?: number;
+    idempotencyKey: string;
+    threadId: string;
+    turnId: string;
+    conceptSetId: string;
+    conceptSetArtifactRevision: number;
+    planFingerprint: string;
+    requestId: string;
+    notes?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<DesignConversationData>(
+    'designEditor.linkDesignConversationVariantSet',
+    {
+      ...cleanCommonInput(input),
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      threadId: input.threadId,
+      turnId: input.turnId,
+      conceptSetId: input.conceptSetId,
+      conceptSetArtifactRevision: input.conceptSetArtifactRevision,
+      planFingerprint: input.planFingerprint,
+      requestId: input.requestId,
+      notes: input.notes,
+    },
+  );
+  return result.payload.data ?? null;
+}
+
+export async function recoverDesignConversationTurn(
+  input: SnapshotInput & {
+    expectedRevision?: number;
+    expectedTurnRevision: number;
+    idempotencyKey: string;
+    threadId: string;
+    turnId: string;
+    recovery: 'cancel' | 'retry';
+    recoveredAt: string;
+    notes?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<DesignConversationData>(
+    'designEditor.recoverDesignConversationTurn',
+    {
+      ...cleanCommonInput(input),
+      expectedRevision: input.expectedRevision,
+      expectedTurnRevision: input.expectedTurnRevision,
+      idempotencyKey: input.idempotencyKey,
+      threadId: input.threadId,
+      turnId: input.turnId,
+      recovery: input.recovery,
+      recoveredAt: input.recoveredAt,
+      notes: input.notes,
+    },
+  );
+  return result.payload.data ?? null;
+}
+
+export async function selectDesignDirectionReference(
+  input: SnapshotInput & {
+    conceptSetId: string;
+    conceptSetArtifactRevision: number;
+    imageConceptId: string;
+    imageContentHash: string;
+    expectedRevision?: number;
+    idempotencyKey: string;
+    notes?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<DesignDirectionReferenceData>(
+    'designEditor.selectDesignDirectionReference',
+    {
+      ...cleanCommonInput(input),
+      conceptSetId: input.conceptSetId,
+      conceptSetArtifactRevision: input.conceptSetArtifactRevision,
+      imageConceptId: input.imageConceptId,
+      imageContentHash: input.imageContentHash,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      notes: input.notes,
+    },
+  );
+  return result.payload.data ?? null;
 }
 
 export async function enqueueDesignRequest(
@@ -105,7 +325,7 @@ export async function enqueueAiDesignRequest(
     targetOverlaySelectors?: string[];
     selectedTargetLabel?: string;
     notes?: string;
-  },
+  } & DesignConceptCommandFields,
 ) {
   const result = await callDesignEditorBridge<AiDesignVariantData>(
     'designEditor.enqueueAiDesignRequest',
@@ -117,6 +337,12 @@ export async function enqueueAiDesignRequest(
       targetOverlayIds: input.targetOverlayIds,
       targetOverlaySelectors: input.targetOverlaySelectors,
       selectedTargetLabel: input.selectedTargetLabel,
+      threadId: input.threadId,
+      turnId: input.turnId,
+      ideationBrief: input.ideationBrief,
+      generationPlan: input.generationPlan,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
       notes: input.notes,
     },
   );
@@ -127,8 +353,9 @@ export async function generateDesignVariants(
   input: SnapshotInput & {
     requestId: string;
     variantId?: string;
+    providerProposal?: ProviderVariantProposalSet;
     notes?: string;
-  },
+  } & DesignConceptCommandFields,
 ) {
   const result = await callDesignEditorBridge<AiDesignVariantData>(
     'designEditor.generateDesignVariants',
@@ -136,7 +363,194 @@ export async function generateDesignVariants(
       ...cleanCommonInput(input),
       requestId: input.requestId,
       variantId: input.variantId,
+      threadId: input.threadId,
+      turnId: input.turnId,
+      ideationBrief: input.ideationBrief,
+      generationPlan: input.generationPlan,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      imageOperationId: input.imageOperationId,
+      retryImageOperationId: input.retryImageOperationId,
+      providerProposal: input.providerProposal,
       notes: input.notes,
+    },
+  );
+  return result.payload.data ?? null;
+}
+
+export async function requestStructuredDesignDirectionPlan(
+  input: SnapshotInput & {
+    brief: DesignIdeationBrief;
+    targetCount: number;
+  },
+) {
+  return (await planDesignDirectionsWithLocalCodex({
+    brief: input.brief,
+    targetCount: input.targetCount,
+  })) satisfies DesignDirectionPlanningData['directionPlanning'];
+}
+
+export async function cancelDesignImageGeneration(
+  input: SnapshotInput & {
+    operationId: string;
+    reason?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<DesignImageGenerationCancellationData>(
+    'designEditor.cancelDesignImageGeneration',
+    {
+      ...cleanCommonInput(input),
+      operationId: input.operationId,
+      reason: input.reason,
+    },
+  );
+  return result.payload.data?.cancellation ?? null;
+}
+
+export async function loadDesignConceptSets(input: SnapshotInput) {
+  const result = await callDesignEditorBridge<DesignConceptSetData>(
+    'designEditor.getDesignConceptSets',
+    cleanCommonInput(input),
+  );
+  return result.payload.data ?? null;
+}
+
+export async function loadComponentRecipeVariants(input: SnapshotInput) {
+  const result = await callDesignEditorBridge<ComponentRecipeVariantData>(
+    'designEditor.getComponentRecipeVariants',
+    cleanCommonInput(input),
+  );
+  return result.payload.data ?? null;
+}
+
+export async function publishComponentRecipeRegistryManifest(
+  input: SnapshotInput & {
+    manifest: ComponentRecipeRegistryManifest;
+    expectedRevision?: number;
+    idempotencyKey: string;
+    notes?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<{
+    publicationResult: {
+      status: 'committed' | 'replayed';
+      revision: number;
+      manifest: ComponentRecipeRegistryManifest;
+    };
+  }>('designEditor.publishComponentRecipeRegistryManifest', {
+    ...cleanCommonInput(input),
+    manifest: input.manifest,
+    expectedRevision: input.expectedRevision,
+    idempotencyKey: input.idempotencyKey,
+    notes: input.notes,
+  });
+  return result.payload.data ?? null;
+}
+
+export async function generateComponentRecipeVariants(
+  input: SnapshotInput & {
+    requestId: string;
+    allowedRecipeIds?: string[];
+    expectedRevision?: number;
+    idempotencyKey: string;
+    notes?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<ComponentRecipeVariantData>(
+    'designEditor.generateComponentRecipeVariants',
+    {
+      ...cleanCommonInput(input),
+      requestId: input.requestId,
+      allowedRecipeIds: input.allowedRecipeIds,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      notes: input.notes,
+    },
+  );
+  return result.payload.data ?? null;
+}
+
+export async function convertImageReferenceToRecipe(
+  input: SnapshotInput & {
+    conceptSetId: string;
+    conceptSetRevision: number;
+    imageConceptId: string;
+    imageContentHash: string;
+    allowedRecipeIds?: string[];
+    expectedRevision?: number;
+    idempotencyKey: string;
+    notes?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<ComponentRecipeVariantData>(
+    'designEditor.convertImageReferenceToRecipe',
+    {
+      ...cleanCommonInput(input),
+      conceptSetId: input.conceptSetId,
+      conceptSetRevision: input.conceptSetRevision,
+      imageConceptId: input.imageConceptId,
+      imageContentHash: input.imageContentHash,
+      allowedRecipeIds: input.allowedRecipeIds,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      notes: input.notes,
+    },
+  );
+  return result.payload.data ?? null;
+}
+
+export async function discardComponentRecipeVariant(
+  input: SnapshotInput & {
+    variantId: string;
+    expectedRevision?: number;
+    idempotencyKey: string;
+    notes?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<ComponentRecipeVariantData>(
+    'designEditor.discardComponentRecipeVariant',
+    {
+      ...cleanCommonInput(input),
+      variantId: input.variantId,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      notes: input.notes,
+    },
+  );
+  return result.payload.data ?? null;
+}
+
+export async function selectComponentRecipeVariant(
+  input: SnapshotInput & {
+    variantId: string;
+    expectedRevision?: number;
+    idempotencyKey: string;
+    notes?: string;
+  },
+) {
+  const result = await callDesignEditorBridge<ComponentRecipeVariantData>(
+    'designEditor.selectComponentRecipeVariant',
+    {
+      ...cleanCommonInput(input),
+      variantId: input.variantId,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      notes: input.notes,
+    },
+  );
+  return result.payload.data ?? null;
+}
+
+export async function mapComponentRecipeSource(
+  input: SnapshotInput & {
+    variantId: string;
+  },
+) {
+  const result = await callDesignEditorBridge<ComponentRecipeSourceMappingData>(
+    'designEditor.mapComponentRecipeSource',
+    {
+      ...cleanCommonInput(input),
+      variantId: input.variantId,
     },
   );
   return result.payload.data ?? null;
@@ -151,25 +565,6 @@ export async function previewDesignVariant(
 ) {
   const result = await callDesignEditorBridge<AiDesignVariantData>(
     'designEditor.previewDesignVariant',
-    {
-      ...cleanCommonInput(input),
-      requestId: input.requestId,
-      variantId: input.variantId,
-      notes: input.notes,
-    },
-  );
-  return result.payload.data ?? null;
-}
-
-export async function acceptDesignVariant(
-  input: SnapshotInput & {
-    requestId: string;
-    variantId?: string;
-    notes?: string;
-  },
-) {
-  const result = await callDesignEditorBridge<AiDesignVariantData>(
-    'designEditor.acceptDesignVariant',
     {
       ...cleanCommonInput(input),
       requestId: input.requestId,
