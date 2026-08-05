@@ -28,7 +28,9 @@ const DEFAULT_INSTANCE_ATTRIBUTE = 'data-design-preview-instance';
 const DEFAULT_HOVER_OVERLAY_ATTRIBUTE = 'data-design-preview-hover-overlay';
 let previewInstanceCounter = 0;
 
-export function createDomTargetRegistry(options: DomTargetRegistryOptions = {}): PreviewTargetRegistryPort & {
+export function createDomTargetRegistry(
+  options: DomTargetRegistryOptions = {},
+): PreviewTargetRegistryPort & {
   candidateFromEvent(event: Event): DomPreviewSelectionCandidate | null;
   candidateFromElement(value: EventTarget | null): DomPreviewSelectionCandidate | null;
 } {
@@ -50,8 +52,10 @@ export function createDomTargetRegistry(options: DomTargetRegistryOptions = {}):
     if (customSelector) return customSelector;
     if (selector) return selector;
     if (!nodeId) return componentSelector;
-    return explicitTargets.find(target => target.nodeId === nodeId)?.selector
-      ?? `[data-component='${cssString(nodeId)}']`;
+    return (
+      explicitTargets.find(target => target.nodeId === nodeId)?.selector ??
+      `[data-component='${cssString(nodeId)}']`
+    );
   }
 
   function candidateFromEvent(event: Event) {
@@ -69,14 +73,17 @@ export function createDomTargetRegistry(options: DomTargetRegistryOptions = {}):
     if (!(value instanceof Element)) return null;
     if (value.closest(`[${hoverOverlayAttribute}]`)) return null;
 
-    const markerElement = value.closest<HTMLElement | SVGElement>(`${slotSelector}, ${componentSelector}`);
+    const markerElement = value.closest<HTMLElement | SVGElement>(
+      `${slotSelector}, ${componentSelector}`,
+    );
     const semanticElement = closestSemanticElement(value);
-    const leafSemanticElement = semanticElement
-      && markerElement
-      && semanticElement !== markerElement
-      && markerElement.contains(semanticElement)
-      ? semanticElement
-      : null;
+    const leafSemanticElement =
+      semanticElement &&
+      markerElement &&
+      semanticElement !== markerElement &&
+      markerElement.contains(semanticElement)
+        ? semanticElement
+        : null;
     const element = leafSemanticElement ?? markerElement ?? semanticElement;
     if (!element) return null;
 
@@ -116,7 +123,9 @@ export function createDomTargetRegistry(options: DomTargetRegistryOptions = {}):
           editable,
           selectionPath,
           nodeId: root?.nodeId ?? options.nodeIdForElement?.(element),
-          targetKind: options.targetKindForElement?.(element) ?? targetKindForComponent(element, root?.selector),
+          targetKind:
+            options.targetKindForElement?.(element) ??
+            targetKindForComponent(element, root?.selector),
           parentSelector,
         },
         element,
@@ -133,7 +142,8 @@ export function createDomTargetRegistry(options: DomTargetRegistryOptions = {}):
         editable,
         selectionPath,
         nodeId: root?.nodeId ?? options.nodeIdForElement?.(element),
-        targetKind: options.targetKindForElement?.(element) ?? targetKindForSemanticElement(element),
+        targetKind:
+          options.targetKindForElement?.(element) ?? targetKindForSemanticElement(element),
         parentSelector,
       },
       element,
@@ -146,7 +156,9 @@ export function createDomTargetRegistry(options: DomTargetRegistryOptions = {}):
     if (explicitTargets.length > 0) return undefined;
     const root = element.closest(componentSelector);
     const nodeId = root ? nodeIdForComponentElement(root) : undefined;
-    return root && nodeId ? { nodeId, selector: `[data-component='${cssString(nodeId)}']` } : undefined;
+    return root && nodeId
+      ? { nodeId, selector: `[data-component='${cssString(nodeId)}']` }
+      : undefined;
   }
 
   return {
@@ -158,21 +170,26 @@ export function createDomTargetRegistry(options: DomTargetRegistryOptions = {}):
 }
 
 function nodeIdForComponentElement(element: Element) {
-  return element.getAttribute('data-preview-node-id')
-    ?? element.getAttribute('data-design-preview-node-id')
-    ?? element.getAttribute('data-component')
-    ?? undefined;
+  return (
+    element.getAttribute('data-preview-node-id') ??
+    element.getAttribute('data-design-preview-node-id') ??
+    element.getAttribute('data-component') ??
+    undefined
+  );
 }
 
 function instanceSelectorForElement(element: Element, instanceAttribute: string) {
   if (!(element instanceof HTMLElement) && !(element instanceof SVGElement)) return undefined;
   const existing = element.getAttribute(instanceAttribute);
-  const value = existing || `target-${Date.now().toString(36)}-${(previewInstanceCounter += 1).toString(36)}`;
+  const value =
+    existing || `target-${Date.now().toString(36)}-${(previewInstanceCounter += 1).toString(36)}`;
   if (!existing) element.setAttribute(instanceAttribute, value);
   return `[${instanceAttribute}='${cssString(value)}']`;
 }
 
-function selectionPathForElement(element: Element): NonNullable<PreviewSelectionTarget['selectionPath']> {
+function selectionPathForElement(
+  element: Element,
+): NonNullable<PreviewSelectionTarget['selectionPath']> {
   const path: NonNullable<PreviewSelectionTarget['selectionPath']> = [];
   const seen = new Set<string>();
   let current: Element | null = element;
@@ -198,55 +215,80 @@ function selectionPathForElement(element: Element): NonNullable<PreviewSelection
   return path;
 }
 
-function targetKindForComponent(element: Element, rootSelector?: string): NonNullable<PreviewSelectionTarget['targetKind']> {
+function targetKindForComponent(
+  element: Element,
+  rootSelector?: string,
+): NonNullable<PreviewSelectionTarget['targetKind']> {
   const componentName = element.getAttribute('data-component') ?? '';
   if (element.getAttribute('data-selected') === 'true') return 'state';
   if (rootSelector && element.matches(rootSelector)) return 'component';
   if (componentName.includes('row')) return 'row';
   if (componentName.includes('cell')) return 'cell';
-  if (componentName.includes('layout') || componentName.includes('grid') || componentName.includes('viewport')) return 'layout';
-  if (componentName.includes('filter') || componentName.includes('body') || componentName.includes('panel')) return 'container';
+  if (
+    componentName.includes('layout') ||
+    componentName.includes('grid') ||
+    componentName.includes('viewport')
+  )
+    return 'layout';
+  if (
+    componentName.includes('filter') ||
+    componentName.includes('body') ||
+    componentName.includes('panel')
+  )
+    return 'container';
   return 'part';
 }
 
 function targetKindForSlot(slotName: string): NonNullable<PreviewSelectionTarget['targetKind']> {
-  if (slotName.includes('text') || slotName.includes('title') || slotName.includes('label') || slotName.includes('primary') || slotName.includes('secondary')) return 'text';
+  if (
+    slotName.includes('text') ||
+    slotName.includes('title') ||
+    slotName.includes('label') ||
+    slotName.includes('primary') ||
+    slotName.includes('secondary')
+  )
+    return 'text';
   if (slotName.includes('icon')) return 'icon';
-  if (slotName.includes('cell') || slotName.includes('metric') || slotName.includes('action')) return 'cell';
+  if (slotName.includes('cell') || slotName.includes('metric') || slotName.includes('action'))
+    return 'cell';
   return 'slot';
 }
 
 function closestSemanticElement(element: Element): HTMLElement | SVGElement | null {
-  return element.closest<HTMLElement | SVGElement>([
-    'button',
-    'a[href]',
-    'input',
-    'select',
-    'textarea',
-    '[role]',
-    'h1',
-    'h2',
-    'h3',
-    'p',
-    'span',
-    'strong',
-    'em',
-    'li',
-    'th',
-    'td',
-    'tr',
-    'svg',
-    'path',
-    'circle',
-    'text',
-    'section',
-    'article',
-    'header',
-    'footer',
-    'nav',
-    'main',
-    'aside',
-  ].join(', '));
+  return element.closest<HTMLElement | SVGElement>(
+    [
+      'button',
+      'a[href]',
+      'input',
+      'select',
+      'textarea',
+      '[role]',
+      'h1',
+      'h2',
+      'h3',
+      'img',
+      'picture',
+      'p',
+      'span',
+      'strong',
+      'em',
+      'li',
+      'th',
+      'td',
+      'tr',
+      'svg',
+      'path',
+      'circle',
+      'text',
+      'section',
+      'article',
+      'header',
+      'footer',
+      'nav',
+      'main',
+      'aside',
+    ].join(', '),
+  );
 }
 
 function semanticSelectorForElement(element: Element) {
@@ -272,14 +314,19 @@ function semanticLabelForElement(element: Element) {
   return humanize(element.tagName.toLowerCase());
 }
 
-function targetKindForSemanticElement(element: Element): NonNullable<PreviewSelectionTarget['targetKind']> {
+function targetKindForSemanticElement(
+  element: Element,
+): NonNullable<PreviewSelectionTarget['targetKind']> {
   const tagName = element.tagName.toLowerCase();
   const role = element.getAttribute('role') ?? '';
+  if (tagName === 'img' || tagName === 'picture') return 'image';
   if (tagName === 'tr' || role === 'row') return 'row';
   if (tagName === 'td' || tagName === 'th' || role === 'cell' || role === 'gridcell') return 'cell';
   if (tagName === 'svg' || tagName === 'path' || tagName === 'circle') return 'icon';
-  if (tagName === 'text' || tagName === 'p' || tagName === 'strong' || tagName === 'span') return 'text';
-  if (tagName === 'section' || tagName === 'article' || tagName === 'main' || tagName === 'aside') return 'container';
+  if (tagName === 'text' || tagName === 'p' || tagName === 'strong' || tagName === 'span')
+    return 'text';
+  if (tagName === 'section' || tagName === 'article' || tagName === 'main' || tagName === 'aside')
+    return 'container';
   return 'part';
 }
 
@@ -288,7 +335,5 @@ function cssString(value: string) {
 }
 
 function humanize(value: string) {
-  return value
-    .replace(/[-_]+/g, ' ')
-    .replace(/\b\w/g, letter => letter.toUpperCase());
+  return value.replace(/[-_]+/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
 }

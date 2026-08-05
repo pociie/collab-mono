@@ -12,6 +12,16 @@ export const DEFAULT_PREVIEW_SUPPORTED_KINDS: DesignPreviewRequestKind[] = [
   'set-interaction-mode',
 ];
 
+export const PREVIEW_PLACEMENT_SUPPORTED_KIND = 'hit-test' as const;
+export const PREVIEW_COMPONENT_RECIPE_REPORT_SUPPORTED_KIND = 'report-component-recipe' as const;
+export const PREVIEW_COMPONENT_RECIPE_APPLY_SUPPORTED_KIND = 'apply-component-recipe' as const;
+export const PREVIEW_COMPONENT_RECIPE_RESET_SUPPORTED_KIND = 'reset-component-recipe' as const;
+export const PREVIEW_RUNTIME_BASELINE_SUPPORTED_KINDS = [
+  'capture-runtime-baseline',
+  'restore-runtime-baseline',
+  'release-runtime-baseline',
+] as const;
+
 export type PreviewHostOptions = {
   appId: string;
   allowedOrigins: string[];

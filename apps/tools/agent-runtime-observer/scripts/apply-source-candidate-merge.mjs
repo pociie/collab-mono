@@ -1,6 +1,14 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  assertCandidateMergeIntegrity,
+  registeredSourceMergeProvenance,
+} from './source-candidate-merge-integrity.mjs';
+import {
+  sameSourceOperation,
+  upsertSourceOperation,
+} from './source-candidate-operation-merge.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
@@ -32,30 +40,14 @@ function proposedSourceApplyPacketId(mergePacket) {
   return `source-apply-candidate-${mergePacket.sourceCandidateWorkPacketId}`;
 }
 
-function currentSourceOperationValue(sourceApplyWorkPackets, mergePacket, operation) {
-  const targetPacket = sourceApplyWorkPackets.packets.find(
-    packet =>
-      packet.targetNodeId === mergePacket.targetNodeId &&
-      packet.sourceOperations.some(
-        existing =>
-          existing.variable === operation.variable && existing.targetFile === operation.targetFile,
-      ),
-  );
-  if (!targetPacket) {
-    return '';
-  }
-  const targetOperation = targetPacket.sourceOperations.find(
-    existing =>
-      existing.variable === operation.variable && existing.targetFile === operation.targetFile,
-  );
-  return targetOperation?.value ?? '';
-}
-
-const [proposal, approval, sourceApplyWorkPackets] = await Promise.all([
+const [workPackets, proposal, approval, sourceApplyWorkPackets] = await Promise.all([
+  readJson('source-candidate-work-packets.json'),
   readJson('source-candidate-merge-proposal.json'),
   readJson('source-candidate-merge-approval.json'),
   readJson('source-apply-work-packets.json'),
 ]);
+
+assertCandidateMergeIntegrity({ workPackets, proposal, approval });
 
 assert(
   proposal.schemaVersion === 'design-editor/source-candidate-merge-proposal/v1',
@@ -124,11 +116,7 @@ if (shouldWrite && approvedForMerge) {
       packet =>
         packet.targetNodeId === mergePacket.targetNodeId &&
         packet.sourceOperations.some(existing =>
-          mergePacket.sourceOperations.some(
-            operation =>
-              existing.variable === operation.variable &&
-              existing.targetFile === operation.targetFile,
-          ),
+          mergePacket.sourceOperations.some(operation => sameSourceOperation(existing, operation)),
         ),
     );
 
@@ -151,7 +139,9 @@ if (shouldWrite && approvedForMerge) {
             ? 'approved'
             : 'blocked-pending-approval',
         targetNodeId: mergePacket.targetNodeId,
-        targetPropertyIds: mergePacket.sourceOperations.map(operation => operation.variable),
+        targetPropertyIds: mergePacket.sourceOperations.map(
+          operation => operation.variable ?? operation.recipeId,
+        ),
         targetOverlayIds: [],
         targetOverlaySelectors: [],
         writeScopes: mergePacket.writeScopes,
@@ -160,6 +150,7 @@ if (shouldWrite && approvedForMerge) {
         sourceApprovalId: nextSourceApplyWorkPackets.sourceApprovalId,
         requiredApprovalModes: mergePacket.requiredApprovalModes ?? ['apply'],
         sourceOperations: [],
+        sourceCandidateMergeProvenance: [],
         validationGates: templatePacket?.validationGates ?? [],
         dynamicDataPolicy: mergePacket.dynamicDataPolicy ?? 'preserve-runtime-values',
         notes: [
@@ -181,27 +172,30 @@ if (shouldWrite && approvedForMerge) {
       if (!targetPacket.writeScopes.includes(operation.targetFile)) {
         targetPacket.writeScopes.push(operation.targetFile);
       }
-      const targetOperation = targetPacket.sourceOperations.find(
-        existing =>
-          existing.variable === operation.variable && existing.targetFile === operation.targetFile,
+      targetPacket.sourceOperations = upsertSourceOperation(
+        targetPacket.sourceOperations,
+        operation,
       );
-      if (targetOperation) {
-        targetOperation.value = operation.value;
-        if (typeof operation.tokenPath === 'string' && operation.tokenPath.length > 0) {
-          targetOperation.tokenPath = operation.tokenPath;
-        } else {
-          delete targetOperation.tokenPath;
-        }
-      } else {
-        const nextOperation = {
-          variable: operation.variable,
-          value: operation.value,
-          targetFile: operation.targetFile,
-        };
-        if (typeof operation.tokenPath === 'string' && operation.tokenPath.length > 0) {
-          nextOperation.tokenPath = operation.tokenPath;
-        }
-        targetPacket.sourceOperations.push(nextOperation);
+      if (operation.kind === 'set-registered-component-recipe-default') {
+        const provenance = registeredSourceMergeProvenance({
+          operation,
+          sourceCandidateWorkPacketId: mergePacket.sourceCandidateWorkPacketId,
+          sourceCandidateWorkPacketIntegrityHash:
+            mergePacket.sourceCandidateWorkPacketIntegrityHash,
+          sourceCandidateMergeProposalId: proposal.id,
+          sourceCandidateMergeApprovalId: approval.id,
+        });
+        targetPacket.sourceCandidateMergeProvenance = [
+          ...(targetPacket.sourceCandidateMergeProvenance ?? []).filter(
+            existing =>
+              !(
+                existing.operationKind === provenance.operationKind &&
+                existing.adapterId === provenance.adapterId &&
+                existing.targetFile === provenance.targetFile
+              ),
+          ),
+          provenance,
+        ];
       }
       if (!targetPacket.notes.includes('Merged from source-candidate-merge-proposal.json.')) {
         targetPacket.notes.push('Merged from source-candidate-merge-proposal.json.');

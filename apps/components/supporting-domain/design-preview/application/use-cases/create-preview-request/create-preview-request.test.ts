@@ -3,11 +3,15 @@ import { DESIGN_PREVIEW_PROTOCOL } from '../../../domain/preview-protocol/index.
 import {
   createApplyRequest,
   createHandshakeRequest,
+  createHitTestRequest,
   createInteractionModeRequest,
   createMeasureRequest,
   createPreviewErrorResponse,
   createPreviewOkResponse,
   createResetRequest,
+  createRuntimeBaselineCaptureRequest,
+  createRuntimeBaselineReleaseRequest,
+  createRuntimeBaselineRestoreRequest,
 } from './create-preview-request.js';
 
 describe('create preview protocol messages', () => {
@@ -23,12 +27,73 @@ describe('create preview protocol messages', () => {
     });
     const reset = createResetRequest(['op-a']);
     const mode = createInteractionModeRequest('use-product');
+    const hitTest = createHitTestRequest({
+      point: {
+        x: 320,
+        y: 180,
+        coordinateSpace: 'preview-viewport',
+      },
+      candidate: {
+        kind: 'executable-variant',
+        requiredCapability: 'style-variant',
+      },
+      mode: 'inside',
+      layoutContextRevision: 2,
+    });
+    const captureBaseline = createRuntimeBaselineCaptureRequest();
+    const baselineReceipt = {
+      schemaVersion: 'collab-design-preview/runtime-baseline-receipt/v1' as const,
+      baselineId: 'baseline-1',
+      appId: 'preview-app',
+      stateHash: `sha256:${'a'.repeat(64)}` as const,
+      operationCount: 1,
+      capturedAt: '2026-08-05T00:00:00.000Z',
+      atomic: true as const,
+      sourceOwned: true as const,
+    };
+    const restoreBaseline = createRuntimeBaselineRestoreRequest(baselineReceipt);
+    const releaseBaseline = createRuntimeBaselineReleaseRequest(baselineReceipt);
 
-    expect(handshake).toMatchObject({ protocol: DESIGN_PREVIEW_PROTOCOL, kind: 'handshake', appId: 'preview-app' });
-    expect(measure).toMatchObject({ protocol: DESIGN_PREVIEW_PROTOCOL, kind: 'measure', nodeId: 'node-a' });
-    expect(apply).toMatchObject({ protocol: DESIGN_PREVIEW_PROTOCOL, kind: 'apply', operation: { id: 'op-a' } });
-    expect(reset).toMatchObject({ protocol: DESIGN_PREVIEW_PROTOCOL, kind: 'reset', operationIds: ['op-a'] });
-    expect(mode).toMatchObject({ protocol: DESIGN_PREVIEW_PROTOCOL, kind: 'set-interaction-mode', mode: 'use-product' });
+    expect(handshake).toMatchObject({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'handshake',
+      appId: 'preview-app',
+    });
+    expect(measure).toMatchObject({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'measure',
+      nodeId: 'node-a',
+    });
+    expect(apply).toMatchObject({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'apply',
+      operation: { id: 'op-a' },
+    });
+    expect(reset).toMatchObject({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'reset',
+      operationIds: ['op-a'],
+    });
+    expect(mode).toMatchObject({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'set-interaction-mode',
+      mode: 'use-product',
+    });
+    expect(hitTest).toMatchObject({
+      protocol: DESIGN_PREVIEW_PROTOCOL,
+      kind: 'hit-test',
+      mode: 'inside',
+      layoutContextRevision: 2,
+    });
+    expect(captureBaseline.kind).toBe('capture-runtime-baseline');
+    expect(restoreBaseline).toMatchObject({
+      kind: 'restore-runtime-baseline',
+      receipt: baselineReceipt,
+    });
+    expect(releaseBaseline).toMatchObject({
+      kind: 'release-runtime-baseline',
+      receipt: baselineReceipt,
+    });
   });
 
   it('creates success and error responses for the original request', () => {

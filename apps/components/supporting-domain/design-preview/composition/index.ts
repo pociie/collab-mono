@@ -8,3 +8,8 @@ export {
   installDesignPreviewHost,
   type BrowserPreviewHostOptions,
 } from './browser-preview-host.js';
+export type {
+  PreviewExecutableVariantRendererPort,
+  PreviewVariantRendererPort,
+} from '../application/ports/outbound/preview-variant-renderer-port.js';
+export { isPreviewExecutableVariantRendererPort } from '../application/ports/outbound/preview-variant-renderer-port.js';

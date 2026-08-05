@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertCandidateMergeIntegrity } from './source-candidate-merge-integrity.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
@@ -56,7 +57,10 @@ async function readJson(filename) {
   return JSON.parse(await readFile(path.join(runDir, filename), 'utf8'));
 }
 
-const proposal = await readJson('source-candidate-merge-proposal.json');
+const [proposal, workPackets] = await Promise.all([
+  readJson('source-candidate-merge-proposal.json'),
+  readJson('source-candidate-work-packets.json'),
+]);
 
 assert(
   proposal.schemaVersion === 'design-editor/source-candidate-merge-proposal/v1',
@@ -80,6 +84,13 @@ const approvedMergePacketIds =
   decisionId === 'approve-merge'
     ? proposal.mergePackets.map(packet => packet.sourceCandidateWorkPacketId)
     : [];
+const approvedPacketIntegrity =
+  decisionId === 'approve-merge'
+    ? proposal.mergePackets.map(packet => ({
+        sourceCandidateWorkPacketId: packet.sourceCandidateWorkPacketId,
+        integrityHash: packet.sourceCandidateWorkPacketIntegrityHash,
+      }))
+    : [];
 const excludedPacketIds = proposal.excludedPackets.map(
   packet => packet.sourceCandidateWorkPacketId,
 );
@@ -96,6 +107,7 @@ const approval = {
   decisionId,
   status: decisionStatus,
   approvedMergePacketIds,
+  approvedPacketIntegrity,
   excludedPacketIds,
   reviewer: 'coordinator',
   requiresExplicitApply: true,
@@ -122,6 +134,8 @@ const approval = {
     'Blocked fixed-width packets stay excluded from executable source work.',
   ],
 };
+
+assertCandidateMergeIntegrity({ workPackets, proposal, approval });
 
 assert(
   approval.assertions.referencesMergeProposal,

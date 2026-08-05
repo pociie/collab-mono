@@ -1,9 +1,15 @@
-import type {
-  ModulePriorityView,
-  ObserverData,
-  ObserverViewModel,
-  Tone,
-} from '../../observerModel';
+import { useMemo, useSyncExternalStore } from 'react';
+import type { ModulePriorityView, ObserverData, ObserverViewModel } from '../../observerModel';
+import { RuntimeCorrelationAlternateRecipeView } from './runtime-correlation/RuntimeCorrelationAlternateRecipeView';
+import {
+  createRuntimeCorrelationReadModel,
+  type RuntimeCorrelationReadModel,
+} from './runtime-correlation/runtimeCorrelationReadModel';
+import { RUNTIME_CORRELATION_RECIPE_IDS } from './runtime-correlation/runtimeCorrelationRecipeRegistry';
+import {
+  createRuntimeCorrelationRecipePreviewStore,
+  type RuntimeCorrelationRecipePreviewStore,
+} from './runtime-correlation/runtimeCorrelationRecipePreviewStore';
 
 type RuntimeStaticCorrelationProps = {
   modules: ModulePriorityView[];
@@ -11,40 +17,75 @@ type RuntimeStaticCorrelationProps = {
   sourceMode: ObserverData['sourceMode'];
   sourceLabel: string;
   selectedModuleId?: string;
+  recipePreviewStore: RuntimeCorrelationRecipePreviewStore;
   onSelectModule(id: string): void;
 };
 
 export function RuntimeStaticCorrelation(props: RuntimeStaticCorrelationProps) {
-  const points = props.modules.slice(0, 14);
-  const selectedModule = props.modules.find(module => module.id === props.selectedModuleId);
-  const selectedSignals = selectedModule
-    ? moduleRowSignals(selectedModule, props.viewModel)
-    : undefined;
-  const chartPoint = (module: ModulePriorityView) => ({
-    x: 54 + clamp(correlationStrength(module) * 252, 0, 252),
-    y:
-      186 -
-      clamp(module.priorityScore * 1.33 + Math.min(1, (module.hotspot ?? 0) / 8) * 19, 0, 150),
+  const readModel = createRuntimeCorrelationReadModel({
+    modules: props.modules,
+    viewModel: props.viewModel,
+    sourceMode: props.sourceMode,
+    sourceLabel: props.sourceLabel,
+    selectedModuleId: props.selectedModuleId,
   });
-  const chartPointRadius = (module: ModulePriorityView, selected: boolean) =>
-    selected ? 7.2 : module.tone === 'danger' ? 6.4 : 5.4;
-  const selectedPoint = selectedModule ? chartPoint(selectedModule) : undefined;
 
+  return (
+    <RuntimeCorrelationRecipeRenderer
+      readModel={readModel}
+      recipePreviewStore={props.recipePreviewStore}
+      onSelectModule={props.onSelectModule}
+    />
+  );
+}
+
+export function RuntimeStaticCorrelationScatter({
+  readModel,
+  onSelectModule,
+}: {
+  readModel: RuntimeCorrelationReadModel;
+  onSelectModule(id: string): void;
+}) {
+  const recipePreviewStore = useMemo(createRuntimeCorrelationRecipePreviewStore, []);
+  return (
+    <RuntimeCorrelationRecipeRenderer
+      readModel={readModel}
+      recipePreviewStore={recipePreviewStore}
+      onSelectModule={onSelectModule}
+    />
+  );
+}
+
+export function RuntimeCorrelationRecipeRenderer({
+  readModel,
+  recipePreviewStore,
+  onSelectModule,
+}: {
+  readModel: RuntimeCorrelationReadModel;
+  recipePreviewStore: RuntimeCorrelationRecipePreviewStore;
+  onSelectModule(id: string): void;
+}) {
+  const recipePreview = useSyncExternalStore(
+    recipePreviewStore.subscribe,
+    recipePreviewStore.getSnapshot,
+    recipePreviewStore.getSnapshot,
+  );
   return (
     <section
       id="runtime-static-correlation"
       className="panel correlation-panel"
       data-component="runtime-static-correlation"
+      data-active-recipe-id={recipePreview.recipeId}
       aria-labelledby="correlation-title"
     >
       <PanelHeader kicker="런타임 ↔ 정적 상관" labelId="correlation-title" />
-      {points.length === 0 ? (
+      {readModel.emptyState ? (
         <EmptyState
-          title={correlationEmptyCopy(props.sourceMode, props.sourceLabel).title}
-          description={correlationEmptyCopy(props.sourceMode, props.sourceLabel).description}
+          title={readModel.emptyState.title}
+          description={readModel.emptyState.description}
           compact
         />
-      ) : (
+      ) : recipePreview.recipeId === RUNTIME_CORRELATION_RECIPE_IDS.scatter ? (
         <svg
           className="correlation-chart"
           viewBox="0 0 360 230"
@@ -52,6 +93,7 @@ export function RuntimeStaticCorrelation(props: RuntimeStaticCorrelationProps) {
           aria-labelledby="correlation-chart-title correlation-chart-description"
           data-component="runtime-static-correlation-chart"
           data-slot="chart-viewport"
+          data-recipe-id={RUNTIME_CORRELATION_RECIPE_IDS.scatter}
         >
           <title id="correlation-chart-title">런타임과 정적 위험 산점도</title>
           <desc id="correlation-chart-description">
@@ -120,57 +162,55 @@ export function RuntimeStaticCorrelation(props: RuntimeStaticCorrelationProps) {
             ))}
           </g>
           <g data-component="correlation-chart-points" data-slot="point-layer">
-            {points.map(module => {
-              const { x, y } = chartPoint(module);
-              const selected = module.id === props.selectedModuleId;
+            {readModel.points.map(point => {
               return (
                 <g
-                  key={module.id}
+                  key={point.id}
                   role="button"
                   tabIndex={0}
                   className="chart-point-button"
-                  aria-pressed={selected}
-                  onClick={() => props.onSelectModule(module.id)}
+                  aria-pressed={point.selected}
+                  onClick={() => onSelectModule(point.id)}
                   onKeyDown={event => {
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault();
-                      props.onSelectModule(module.id);
+                      onSelectModule(point.id);
                     }
                   }}
-                  aria-label={`${selected ? '선택된 모듈' : '모듈 선택'} ${module.name}. 런타임 우선순위 ${Math.round(module.priorityScore)}. 정적 불안정도 ${formatNumber(module.instability, 2)}. 모듈 위험 ${moduleRiskLabel(module)}. 정적 상관도 ${formatNumber(correlationStrength(module), 2)}.`}
+                  aria-label={point.ariaLabel}
                   data-component="correlation-chart-point"
                   data-slot="point"
-                  data-module-id={module.id}
-                  data-selected={selected ? 'true' : 'false'}
+                  data-module-id={point.id}
+                  data-selected={point.selected ? 'true' : 'false'}
                 >
                   <circle
-                    className={`chart-point tone-${module.tone} ${selected ? 'selected' : ''}`}
-                    cx={x}
-                    cy={y}
-                    r={chartPointRadius(module, selected)}
+                    className={`chart-point tone-${point.tone} ${point.selected ? 'selected' : ''}`}
+                    cx={point.x}
+                    cy={point.y}
+                    r={point.radius}
                     data-slot="point-marker"
                   />
-                  {selected && (
+                  {point.selected && point.selectedLabel && (
                     <text
                       className="chart-selected-label"
-                      x={Math.min(x + 9, 216)}
-                      y={Math.max(y - 9, 28)}
+                      x={Math.min(point.x + 9, 216)}
+                      y={Math.max(point.y - 9, 28)}
                       data-slot="selected-label"
                     >
-                      {compactChartLabel(module.name)}
+                      {point.selectedLabel}
                     </text>
                   )}
                 </g>
               );
             })}
           </g>
-          {selectedModule && selectedPoint && selectedSignals && (
+          {readModel.tooltip && (
             <g
               className="chart-tooltip"
-              transform={`translate(${Math.min(selectedPoint.x + 12, 212)} ${Math.max(selectedPoint.y - 18, 38)})`}
+              transform={readModel.tooltip.transform}
               data-component="correlation-chart-tooltip"
               data-slot="tooltip"
-              data-module-id={selectedModule.id}
+              data-module-id={readModel.tooltip.moduleId}
             >
               <rect width="132" height="68" rx="5" />
               <text
@@ -180,23 +220,30 @@ export function RuntimeStaticCorrelation(props: RuntimeStaticCorrelationProps) {
                 data-slot="tooltip-title"
                 data-field="module-name"
               >
-                {compactChartLabel(selectedModule.name, 22)}
+                {readModel.tooltip.title}
               </text>
               <text x="8" y="29" data-slot="tooltip-field" data-field="runtime-risk">
-                런타임: {selectedSignals.riskLabel}
+                런타임: {readModel.tooltip.fields.runtimeRisk}
               </text>
               <text x="8" y="42" data-slot="tooltip-field" data-field="module-risk">
-                모듈: {moduleRiskLabel(selectedModule)}
+                모듈: {readModel.tooltip.fields.moduleRisk}
               </text>
               <text x="8" y="55" data-slot="tooltip-field" data-field="confidence">
-                신뢰도: {selectedSignals.confidenceLabel}
+                신뢰도: {readModel.tooltip.fields.confidence}
               </text>
               <text x="8" y="66" data-slot="tooltip-field" data-field="context">
-                맥락: {selectedSignals.contextLabel}
+                맥락: {readModel.tooltip.fields.context}
               </text>
             </g>
           )}
         </svg>
+      ) : (
+        <RuntimeCorrelationAlternateRecipeView
+          recipeId={recipePreview.recipeId}
+          props={recipePreview.props}
+          readModel={readModel}
+          onSelectModule={onSelectModule}
+        />
       )}
       <div
         className="chart-insight-card-grid"
@@ -205,26 +252,14 @@ export function RuntimeStaticCorrelation(props: RuntimeStaticCorrelationProps) {
         data-slot="insight-grid"
       >
         <ChartInsightCard
-          title={
-            selectedModule
-              ? `${correlationBand(correlationStrength(selectedModule))} (${formatNumber(correlationStrength(selectedModule), 2)})`
-              : '상관 신호 없음'
-          }
-          description={
-            selectedModule
-              ? `Runtime 위험과 정적 위험이 같은 방향으로 상승합니다.`
-              : '모듈을 선택하면 runtime/static 상관 근거가 표시됩니다.'
-          }
-          insightId="correlation-band"
+          title={readModel.insights[0].title}
+          description={readModel.insights[0].description}
+          insightId={readModel.insights[0].id}
         />
         <ChartInsightCard
-          title="우상단 (위험 중첩)"
-          description={
-            selectedModule
-              ? `${compactChartLabel(selectedModule.name, 24)}은 ${selectedSignals?.riskLabel ?? '알 수 없음'} 런타임 / ${moduleRiskLabel(selectedModule)} 구조 위험에 위치합니다.`
-              : '우상단 후보를 선택해 상세 evidence와 추천 작업을 연결하세요.'
-          }
-          insightId="risk-overlap"
+          title={readModel.insights[1].title}
+          description={readModel.insights[1].description}
+          insightId={readModel.insights[1].id}
         />
       </div>
     </section>
@@ -278,128 +313,4 @@ function EmptyState({
       <p>{description}</p>
     </div>
   );
-}
-
-function moduleRowSignals(module: ModulePriorityView, viewModel: ObserverViewModel) {
-  const priority = Math.round(module.priorityScore);
-  const hasRuntimeEvidence = viewModel.trace.runTraceEventCount > 0;
-  const hasContextEvidence = viewModel.context.inspectionStatus !== 'unknown';
-  const hasConfidenceEvidence = viewModel.confidence.decision !== 'unknown';
-  const contextReadiness = Math.round(
-    clamp(
-      viewModel.context.readinessScore -
-        priority * 0.18 -
-        (module.hasCycle ? 6 : 0) +
-        (module.testRatio ?? 0) * 8,
-    ),
-  );
-  const confidencePercent = Math.round(
-    clamp(
-      viewModel.confidence.score * 100 -
-        Math.max(0, priority - 60) * 0.35 -
-        (module.hasCycle ? 4 : 0),
-    ),
-  );
-  const openCoordinations = viewModel.routing.coordinations.filter(
-    coordination => coordination.status === 'open',
-  ).length;
-  const blockers = Math.min(
-    9,
-    openCoordinations + (module.hasCycle ? 1 : 0) + ((module.testRatio ?? 0) < 0.3 ? 1 : 0),
-  );
-  const migrationDebt =
-    module.architectureDebtSignal >= 30
-      ? '높음'
-      : module.architectureDebtSignal >= 15
-        ? '중간'
-        : '낮음';
-  return {
-    riskLabel: hasRuntimeEvidence
-      ? priority >= 85
-        ? '심각'
-        : priority >= 65
-          ? '높음'
-          : priority >= 40
-            ? '중간'
-            : '낮음'
-      : '정적 분석만',
-    contextReadiness,
-    contextLabel: hasContextEvidence ? `${contextReadiness}%` : 'N/A',
-    contextTone: hasContextEvidence ? percentTone(contextReadiness) : 'neutral',
-    confidencePercent,
-    confidenceLabel: hasConfidenceEvidence ? `${confidencePercent}%` : 'N/A',
-    confidenceTone: hasConfidenceEvidence ? percentTone(confidencePercent) : 'neutral',
-    blockers,
-    migrationDebt,
-  };
-}
-
-function correlationEmptyCopy(sourceMode: ObserverData['sourceMode'], sourceLabel: string) {
-  if (sourceLabel === 'No workspace reports found') {
-    return {
-      title: '비교할 workspace module이 없습니다.',
-      description:
-        'refactor-coupling report가 없어 runtime/static correlation을 그리지 않았습니다.',
-    };
-  }
-  if (sourceMode === 'context-report') {
-    return {
-      title: '정적 module 축이 없습니다.',
-      description:
-        'context evidence만 로드되어 correlation의 static module risk 축을 계산하지 못했습니다.',
-    };
-  }
-  if (sourceMode === 'empty') {
-    return {
-      title: '상관관계를 그릴 소스가 없습니다.',
-      description: 'workspace report, runtime import, 또는 live socket snapshot을 먼저 로드하세요.',
-    };
-  }
-  return {
-    title: '상관관계를 그릴 모듈이 없습니다.',
-    description:
-      '정적 구조 리포트를 import하거나 workspace analysis를 실행하면 산점도가 생성됩니다.',
-  };
-}
-
-function moduleRiskLabel(module: ModulePriorityView) {
-  if (module.architectureDebtSignal >= 45 || module.hasCycle || (module.testRatio ?? 0) < 0.25)
-    return '심각';
-  if (module.architectureDebtSignal >= 30 || (module.hotspot ?? 0) >= 5) return '높음';
-  if (module.architectureDebtSignal >= 15 || (module.testRatio ?? 0) < 0.5) return '중간';
-  return '낮음';
-}
-
-function correlationBand(value: number) {
-  if (value >= 0.7) return '높은 상관';
-  if (value >= 0.45) return '중간 상관';
-  return '낮은 상관';
-}
-
-function compactChartLabel(label: string, maxLength = 18) {
-  return label.length > maxLength ? `${label.slice(0, maxLength - 3)}...` : label;
-}
-
-function percentTone(value: number): Tone {
-  if (value >= 75) return 'good';
-  if (value >= 50) return 'warn';
-  return 'danger';
-}
-
-function correlationStrength(module: ModulePriorityView) {
-  return clamp(
-    (module.instability ?? 0) * 0.55 +
-      Math.min(1, (module.fanOut ?? 0) / 32) * 0.25 +
-      Math.min(1, module.priorityScore / 100) * 0.2,
-    0,
-    1,
-  );
-}
-
-function formatNumber(value: number | undefined, digits: number): string {
-  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '-';
-}
-
-function clamp(value: number, min = 0, max = 100): number {
-  return Math.min(max, Math.max(min, value));
 }

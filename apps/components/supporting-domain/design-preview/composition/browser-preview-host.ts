@@ -1,5 +1,18 @@
 import type { PreviewSelectionTarget } from '../domain/preview-protocol/index.js';
-import { DEFAULT_PREVIEW_SUPPORTED_KINDS, type InstalledPreviewHost, type PreviewHostState } from '../domain/preview-host/index.js';
+import {
+  createPreviewLayoutContextKey,
+  type PreviewDropZone,
+} from '../domain/preview-placement/index.js';
+import {
+  DEFAULT_PREVIEW_SUPPORTED_KINDS,
+  PREVIEW_COMPONENT_RECIPE_APPLY_SUPPORTED_KIND,
+  PREVIEW_COMPONENT_RECIPE_REPORT_SUPPORTED_KIND,
+  PREVIEW_COMPONENT_RECIPE_RESET_SUPPORTED_KIND,
+  PREVIEW_PLACEMENT_SUPPORTED_KIND,
+  PREVIEW_RUNTIME_BASELINE_SUPPORTED_KINDS,
+  type InstalledPreviewHost,
+  type PreviewHostState,
+} from '../domain/preview-host/index.js';
 import { handlePreviewRequest } from '../application/use-cases/handle-preview-request/handle-preview-request.js';
 import {
   createPreviewDocumentSizeEvent,
@@ -17,11 +30,20 @@ import {
 } from '../adapters/outbound/dom-target-registry/dom-target-registry.js';
 import { createDomMeasurementPort } from '../adapters/outbound/dom-measurement/dom-measurement.js';
 import { createDomOperationApplier } from '../adapters/outbound/dom-operation-applier/dom-operation-applier.js';
+import { createPreviewRuntimeBaselinePort } from '../adapters/outbound/runtime-baseline/runtime-baseline.js';
+import { createDomDropZoneHitTestPort } from '../adapters/outbound/dom-drop-zone-hit-test/dom-drop-zone-hit-test.js';
+import {
+  isPreviewExecutableVariantRendererPort,
+  isPreviewBaselineAwareVariantRendererPort,
+  type PreviewVariantRendererPort,
+} from '../application/ports/outbound/preview-variant-renderer-port.js';
 
 export type BrowserPreviewHostOptions = {
   appId: string;
   allowedOrigins: string[];
   targets?: DomPreviewTarget[];
+  dropZones?: PreviewDropZone[];
+  variantRenderer?: PreviewVariantRendererPort;
   selectors?: {
     component?: string;
     slot?: string;
@@ -50,6 +72,61 @@ export function installDesignPreviewHost(options: BrowserPreviewHostOptions): In
   });
   const measurement = createDomMeasurementPort(targetRegistry);
   const operation = createDomOperationApplier(targetRegistry);
+  const executableRenderer =
+    options.variantRenderer && isPreviewExecutableVariantRendererPort(options.variantRenderer)
+      ? options.variantRenderer
+      : undefined;
+  const baselineRenderer =
+    options.variantRenderer && isPreviewBaselineAwareVariantRendererPort(options.variantRenderer)
+      ? options.variantRenderer
+      : undefined;
+  const runtimeBaseline =
+    !executableRenderer || baselineRenderer
+      ? createPreviewRuntimeBaselinePort({
+          appId: options.appId,
+          operation,
+          ...(baselineRenderer ? { renderer: baselineRenderer } : {}),
+        })
+      : undefined;
+  let layoutContextRevision = 0;
+  const placementLayoutContextKey = () =>
+    createPreviewLayoutContextKey({
+      documentSize: measurement.documentSize(),
+      zones: (options.dropZones ?? []).map(zone => {
+        const element = document.querySelector(zone.selector);
+        const rect = element?.getBoundingClientRect();
+        return {
+          id: zone.id,
+          rect: rect
+            ? {
+                top: rect.top,
+                left: rect.left,
+                width: rect.width,
+                height: rect.height,
+              }
+            : null,
+        };
+      }),
+    });
+  let lastPlacementLayoutContextKey = placementLayoutContextKey();
+  const hitTest = options.dropZones?.length
+    ? createDomDropZoneHitTestPort({
+        dropZones: options.dropZones,
+        layoutContextRevision: () => layoutContextRevision,
+      })
+    : undefined;
+  const supportedKinds = [
+    ...DEFAULT_PREVIEW_SUPPORTED_KINDS,
+    ...(hitTest ? [PREVIEW_PLACEMENT_SUPPORTED_KIND] : []),
+    ...(options.variantRenderer ? [PREVIEW_COMPONENT_RECIPE_REPORT_SUPPORTED_KIND] : []),
+    ...(options.variantRenderer && isPreviewExecutableVariantRendererPort(options.variantRenderer)
+      ? [
+          PREVIEW_COMPONENT_RECIPE_APPLY_SUPPORTED_KIND,
+          PREVIEW_COMPONENT_RECIPE_RESET_SUPPORTED_KIND,
+        ]
+      : []),
+    ...(runtimeBaseline ? [...PREVIEW_RUNTIME_BASELINE_SUPPORTED_KINDS] : []),
+  ];
 
   let lastHoverKey: string | null = null;
   let hoverFrame = 0;
@@ -57,11 +134,15 @@ export function installDesignPreviewHost(options: BrowserPreviewHostOptions): In
   let lastDocumentSizeKey = '';
 
   const postHoverTarget = (candidate: DomPreviewSelectionCandidate | null) => {
-    eventPublisher.publish(createPreviewHoverEvent({
-      appId: options.appId,
-      target: candidate?.target ?? null,
-      measurement: candidate ? measurement.measureElement(candidate.target, candidate.element) : undefined,
-    }));
+    eventPublisher.publish(
+      createPreviewHoverEvent({
+        appId: options.appId,
+        target: candidate?.target ?? null,
+        measurement: candidate
+          ? measurement.measureElement(candidate.target, candidate.element)
+          : undefined,
+      }),
+    );
   };
 
   const clearHoverTarget = () => {
@@ -80,10 +161,12 @@ export function installDesignPreviewHost(options: BrowserPreviewHostOptions): In
     const nextKey = `${documentSize.width}:${documentSize.height}`;
     if (nextKey === lastDocumentSizeKey) return;
     lastDocumentSizeKey = nextKey;
-    eventPublisher.publish(createPreviewDocumentSizeEvent({
-      appId: options.appId,
-      documentSize,
-    }));
+    eventPublisher.publish(
+      createPreviewDocumentSizeEvent({
+        appId: options.appId,
+        documentSize,
+      }),
+    );
   };
 
   const scheduleDocumentSize = () => {
@@ -99,11 +182,18 @@ export function installDesignPreviewHost(options: BrowserPreviewHostOptions): In
     handleRequest({ request, origin, source }) {
       const response = handlePreviewRequest(
         request,
-        { targetRegistry, measurement, operation },
+        {
+          targetRegistry,
+          measurement,
+          operation,
+          hitTest,
+          variantRenderer: options.variantRenderer,
+          runtimeBaseline,
+        },
         {
           appId: options.appId,
           state,
-          supportedKinds: DEFAULT_PREVIEW_SUPPORTED_KINDS,
+          supportedKinds,
         },
       );
       if (request.kind === 'set-interaction-mode' && state.interactionMode === 'use-product') {
@@ -119,17 +209,21 @@ export function installDesignPreviewHost(options: BrowserPreviewHostOptions): In
     if (!candidate) return;
     event.preventDefault();
     event.stopPropagation();
-    eventPublisher.publish(createPreviewSelectionEvent({
-      appId: options.appId,
-      target: candidate.target,
-    }));
+    eventPublisher.publish(
+      createPreviewSelectionEvent({
+        appId: options.appId,
+        target: candidate.target,
+      }),
+    );
   };
 
   const hoverListener = (event: PointerEvent) => {
     if (state.interactionMode !== 'select') return;
     const candidate = targetRegistry.candidateFromEvent(event);
     const target = candidate?.target ?? null;
-    const nextHoverKey = target ? `${target.nodeId ?? ''}:${target.instanceSelector ?? target.selector}` : null;
+    const nextHoverKey = target
+      ? `${target.nodeId ?? ''}:${target.instanceSelector ?? target.selector}`
+      : null;
     if (nextHoverKey === lastHoverKey) return;
     lastHoverKey = nextHoverKey;
     if (hoverFrame) window.cancelAnimationFrame(hoverFrame);
@@ -149,21 +243,38 @@ export function installDesignPreviewHost(options: BrowserPreviewHostOptions): In
   document.addEventListener('mouseleave', clearHoverTarget, true);
   window.addEventListener('load', scheduleDocumentSize);
 
-  const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scheduleDocumentSize);
+  const markLayoutChanged = () => {
+    const nextLayoutContextKey = placementLayoutContextKey();
+    if (nextLayoutContextKey === lastPlacementLayoutContextKey) {
+      scheduleDocumentSize();
+      return;
+    }
+    lastPlacementLayoutContextKey = nextLayoutContextKey;
+    layoutContextRevision += 1;
+    scheduleDocumentSize();
+  };
+  const resizeObserver =
+    typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(markLayoutChanged);
   resizeObserver?.observe(document.documentElement);
   if (document.body) resizeObserver?.observe(document.body);
-  const mutationObserver = new MutationObserver(scheduleDocumentSize);
+  const mutationObserver = new MutationObserver(records => {
+    if (records.some(record => !isInspectorOverlayMutation(record))) {
+      markLayoutChanged();
+    }
+  });
   mutationObserver.observe(document.documentElement, {
     attributes: true,
     childList: true,
     subtree: true,
   });
 
-  eventPublisher.publish(createPreviewReadyEvent({
-    appId: options.appId,
-    editableNodeIds: targetRegistry.editableNodeIds(),
-    documentSize: measurement.documentSize(),
-  }));
+  eventPublisher.publish(
+    createPreviewReadyEvent({
+      appId: options.appId,
+      editableNodeIds: targetRegistry.editableNodeIds(),
+      documentSize: measurement.documentSize(),
+    }),
+  );
   scheduleDocumentSize();
 
   return {
@@ -184,6 +295,12 @@ export function installDesignPreviewHost(options: BrowserPreviewHostOptions): In
   };
 }
 
+function isInspectorOverlayMutation(record: MutationRecord) {
+  const target = record.target;
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest(`[${HOVER_OVERLAY_ATTRIBUTE}]`));
+}
+
 function showInspectorOverlay(element: Element, target: PreviewSelectionTarget) {
   const overlay = ensureInspectorOverlay();
   const label = overlay.querySelector<HTMLElement>('[data-design-preview-hover-label]');
@@ -200,7 +317,7 @@ function showInspectorOverlay(element: Element, target: PreviewSelectionTarget) 
   overlay.style.boxShadow = `0 0 0 1px rgba(255, 255, 255, 0.86), 0 0 0 3px ${tone.shadow}`;
 
   if (label) {
-    label.textContent = `${target.editable === false ? 'preview only' : target.targetKind ?? 'part'} · ${target.label}`;
+    label.textContent = `${target.editable === false ? 'preview only' : (target.targetKind ?? 'part')} · ${target.label}`;
     label.style.borderColor = tone.labelBorder;
     label.style.background = tone.labelBackground;
     label.style.color = tone.labelText;
@@ -247,7 +364,8 @@ function ensureInspectorOverlay() {
     border: '1px solid rgba(37, 99, 235, 0.28)',
     borderRadius: '5px',
     padding: '3px 7px',
-    fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    fontFamily:
+      'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
     fontSize: '11px',
     fontWeight: '800',
     lineHeight: '1.2',

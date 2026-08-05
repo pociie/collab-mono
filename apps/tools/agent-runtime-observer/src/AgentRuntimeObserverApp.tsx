@@ -21,6 +21,8 @@ import {
 import { loadWorkspaceObserverData } from './data/workspaceReportLoader';
 import { resolveDesignPreviewHostConfig } from './design-preview-host/designPreviewConfig';
 import { RuntimeDesignBridge } from './design-preview-host/RuntimeDesignBridge';
+import { createRuntimeCorrelationReadModel } from './components/analysis/runtime-correlation/runtimeCorrelationReadModel';
+import { createRuntimeCorrelationRecipePreviewStore } from './components/analysis/runtime-correlation/runtimeCorrelationRecipePreviewStore';
 
 const SOCKET_EVENTS = [
   'orchestrator_run_started',
@@ -73,6 +75,10 @@ export function AgentRuntimeObserverApp() {
   const autoAnalyzeStartedRef = useRef(false);
 
   const designPreviewHostConfig = useMemo(resolveDesignPreviewHostConfig, []);
+  const runtimeCorrelationRecipePreviewStore = useMemo(
+    createRuntimeCorrelationRecipePreviewStore,
+    [],
+  );
   const viewModel = useMemo(() => buildObserverViewModel(data), [data]);
   const alertCount = useMemo(
     () =>
@@ -102,6 +108,17 @@ export function AgentRuntimeObserverApp() {
       viewModel.refactor.modules.find(module => module.id === selectedModuleId) ??
       viewModel.refactor.modules[0],
     [filteredModules, selectedModuleId, viewModel.refactor.modules],
+  );
+  const runtimeCorrelationReadModel = useMemo(
+    () =>
+      createRuntimeCorrelationReadModel({
+        modules: filteredModules,
+        viewModel,
+        sourceMode: data.sourceMode,
+        sourceLabel: data.sourceLabel,
+        selectedModuleId: selectedModule?.id,
+      }),
+    [data.sourceLabel, data.sourceMode, filteredModules, selectedModule?.id, viewModel],
   );
 
   useEffect(
@@ -340,7 +357,11 @@ export function AgentRuntimeObserverApp() {
   return (
     <>
       {designPreviewHostConfig.enabled ? (
-        <RuntimeDesignBridge allowedOrigins={designPreviewHostConfig.allowedOrigins} />
+        <RuntimeDesignBridge
+          allowedOrigins={designPreviewHostConfig.allowedOrigins}
+          runtimeCorrelationReadModel={runtimeCorrelationReadModel}
+          runtimeCorrelationRecipePreviewStore={runtimeCorrelationRecipePreviewStore}
+        />
       ) : null}
       <OptionEBoard
         data={data}
@@ -353,6 +374,7 @@ export function AgentRuntimeObserverApp() {
         searchQuery={searchQuery}
         selectedModule={selectedModule}
         selectedModuleId={selectedModule?.id}
+        runtimeCorrelationRecipePreviewStore={runtimeCorrelationRecipePreviewStore}
         activeNavKey={activeNavKey}
         connectionStatus={connectionStatus}
         connectionMessage={connectionMessage}
