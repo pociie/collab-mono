@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { ContextEvidenceContinuationCommand } from '../../../../../domain/coordination/index.js';
 import {
   InMemoryPromptRunShadowModeBindingRegistry,
   InMemoryPromptRunShadowModeBindingSeedAuthority,
@@ -17,6 +18,29 @@ const principal = {
   claimedTeamId: 'team-one',
   claimedUserId: 'user-one',
 } as const;
+
+function continuationCommand(
+  overrides: Partial<ContextEvidenceContinuationCommand> = {},
+): ContextEvidenceContinuationCommand {
+  return {
+    kind: 'resume_with_context_evidence',
+    status: 'ready',
+    requestRefId: 'req-one',
+    orchestratorRunId: 'orchestrator-one',
+    subAgentRunId: 'sub-agent-one',
+    coordinationId: 'coordination-one',
+    evidenceKind: 'coordination_response',
+    loadedContext: [
+      {
+        kind: 'coordination_response',
+        label: 'Coordination response',
+        excerpt: 'Continue with the reviewed scope.',
+        sourceRef: 'coordination-one',
+      },
+    ],
+    ...overrides,
+  };
+}
 
 function seed(): PromptRunShadowModeBindingSeed {
   return {
@@ -468,9 +492,12 @@ describe('PromptRunShadowModeBindingLifetimeOwner', () => {
       'completed',
     );
     const candidate = create(owner);
-    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
-      'completed',
-    );
+    expect(
+      owner.attach({
+        candidate,
+        persistedOrchestratorRunId: 'orchestrator-one',
+      }).status,
+    ).toBe('completed');
 
     expect(owner.terminal({ orchestratorRunId: 'orchestrator-one' })).toEqual({
       status: 'completed',
@@ -479,6 +506,661 @@ describe('PromptRunShadowModeBindingLifetimeOwner', () => {
     expect(owner.terminal({ orchestratorRunId: 'orchestrator-one' }).status).toBe('completed');
     expect(reserved.registry.reserve).not.toHaveBeenCalled();
     expect(reserved.registry.consume).not.toHaveBeenCalled();
+  });
+
+  it('reserves from canonical candidate correlation and preserves exact command identity', () => {
+    const mutablePrincipal = {
+      connectionId: 'connection-one',
+      claimedTeamId: 'team-one',
+      claimedUserId: 'user-one',
+    };
+    const reserved = fakeRegistry({
+      reserve: vi.fn(() => ({
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+      })),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidateResult = owner.createCandidate({
+      requestRefId: 'req-one',
+      taskRefId: 'task-one',
+      claimedPrincipal: mutablePrincipal,
+      expiresAt: 200,
+    });
+    if (candidateResult.status !== 'completed') throw new Error('expected candidate');
+    mutablePrincipal.connectionId = 'connection-mutated';
+    mutablePrincipal.claimedTeamId = 'team-mutated';
+    mutablePrincipal.claimedUserId = 'user-mutated';
+    expect(
+      owner.attach({
+        candidate: candidateResult.value,
+        persistedOrchestratorRunId: 'orchestrator-one',
+      }).status,
+    ).toBe('completed');
+    const command = continuationCommand();
+
+    expect(owner.reserveForContinuation({ command, connectionId: 'connection-one' })).toEqual({
+      status: 'completed',
+      value: undefined,
+    });
+    expect(reserved.registry.reserve).toHaveBeenCalledWith({
+      handle: expect.any(Object),
+      expectedRevision: 1,
+      requestRefId: 'req-one',
+      taskRefId: 'task-one',
+      claimedPrincipal: principal,
+      coordinationId: 'coordination-one',
+      orchestratorRunId: 'orchestrator-one',
+      subAgentRunId: 'sub-agent-one',
+      expiresAt: 300_100,
+    });
+    const attached = (
+      Reflect.get(owner, 'attachedByOrchestrator') as Map<
+        string,
+        {
+          reservation?: { command: ContextEvidenceContinuationCommand };
+          revision: number;
+          expiresAt: number;
+        }
+      >
+    ).get('orchestrator-one');
+    expect(attached).toMatchObject({ revision: 2, expiresAt: 300_100 });
+    expect(attached?.reservation?.command).toBe(command);
+    expect(attached?.reservation?.command).not.toBe({ ...command });
+  });
+
+  it('preserves optional task absence when reserving', () => {
+    const reserved = fakeRegistry({
+      reserve: vi.fn(() => ({
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+      })),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, () => 100);
+    expect(
+      stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt, 'req-one', null)
+        .status,
+    ).toBe('completed');
+    const candidate = create(owner, 'req-one', null);
+    expect(
+      owner.attach({
+        candidate,
+        persistedOrchestratorRunId: 'orchestrator-one',
+      }).status,
+    ).toBe('completed');
+
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }).status,
+    ).toBe('completed');
+    const input = vi.mocked(reserved.registry.reserve).mock.calls[0]?.[0];
+    expect(input).not.toHaveProperty('taskRefId');
+  });
+
+  it('uses the retained revision and installs the reservation revision before terminal', () => {
+    const calls: string[] = [];
+    const reserved = fakeRegistry({
+      retain: vi.fn(() => ({ state: 'retained', revision: 2 })),
+      reserve: vi.fn(input => {
+        calls.push(`reserve:${input.expectedRevision}`);
+        return {
+          state: 'reserved_for_continuation',
+          revision: 3,
+          reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+        };
+      }),
+      terminal: vi.fn(input => {
+        calls.push(`terminal:${input.expectedRevision}`);
+        return { state: 'reserved_for_continuation', revision: 3 };
+      }),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+    expect(owner.retain({ orchestratorRunId: 'orchestrator-one', reason: 'approval' }).status).toBe(
+      'completed',
+    );
+
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }).status,
+    ).toBe('completed');
+    expect(owner.terminal({ orchestratorRunId: 'orchestrator-one' })).toEqual({
+      status: 'completed',
+      value: { disposition: 'reservation_preserved' },
+    });
+    expect(calls).toEqual(['reserve:2', 'terminal:3']);
+  });
+
+  it('replaces candidate expiry with the exact reservation expiry before lazy terminal sweep', () => {
+    let now = 100;
+    const authority = new InMemoryPromptRunShadowModeBindingSeedAuthority();
+    const registry = new InMemoryPromptRunShadowModeBindingRegistry({
+      now: () => now,
+      seedClaimant: authority,
+    });
+    const terminal = vi.spyOn(registry, 'terminal');
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(registry, 256, () => now);
+    const candidate = stagedCandidate(owner, authority);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }).status,
+    ).toBe('completed');
+
+    now = 201;
+    expect(owner.terminal({ orchestratorRunId: 'orchestrator-one' })).toEqual({
+      status: 'completed',
+      value: { disposition: 'reservation_preserved' },
+    });
+    expect(terminal).toHaveBeenCalledWith({
+      handle: expect.any(Object),
+      expectedRevision: 2,
+    });
+  });
+
+  it('does not burn the rightful attempt on invalid command or reconnect mismatch', () => {
+    const reserved = fakeRegistry({
+      reserve: vi.fn(() => ({
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+      })),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+
+    expect(
+      owner.reserveForContinuation({
+        command: { ...continuationCommand(), requestRefId: 'req-other' },
+        connectionId: 'connection-one',
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'correlation_mismatch' });
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-reconnected',
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'correlation_mismatch' });
+    expect(reserved.registry.reserve).not.toHaveBeenCalled();
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }).status,
+    ).toBe('completed');
+    expect(reserved.registry.reserve).toHaveBeenCalledOnce();
+  });
+
+  it('does not burn the rightful attempt on strict command-shape or orchestrator mismatch', () => {
+    const reserved = fakeRegistry({
+      reserve: vi.fn(() => ({
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+      })),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+
+    expect(
+      owner.reserveForContinuation({
+        command: { ...continuationCommand(), extra: true } as never,
+        connectionId: 'connection-one',
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'invalid_input' });
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand({ orchestratorRunId: 'orchestrator-other' }),
+        connectionId: 'connection-one',
+      }),
+    ).toMatchObject({ status: 'unavailable', reason: 'binding_missing' });
+    expect(reserved.registry.reserve).not.toHaveBeenCalled();
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }).status,
+    ).toBe('completed');
+  });
+
+  it('contains an overflowing owner clock without burning the rightful attempt', () => {
+    let now = Number.MAX_SAFE_INTEGER - 100_000;
+    const reserved = fakeRegistry({
+      reserve: vi.fn(() => ({
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+      })),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, () => now);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidateResult = owner.createCandidate({
+      requestRefId: 'req-one',
+      taskRefId: 'task-one',
+      claimedPrincipal: principal,
+      expiresAt: Number.MAX_SAFE_INTEGER,
+    });
+    if (candidateResult.status !== 'completed') throw new Error('expected candidate');
+    expect(
+      owner.attach({
+        candidate: candidateResult.value,
+        persistedOrchestratorRunId: 'orchestrator-one',
+      }).status,
+    ).toBe('completed');
+
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'invalid_input' });
+    expect(reserved.registry.reserve).not.toHaveBeenCalled();
+    now = 100;
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }).status,
+    ).toBe('completed');
+    expect(reserved.registry.reserve).toHaveBeenCalledWith(
+      expect.objectContaining({ expiresAt: 300_100 }),
+    );
+  });
+
+  it('makes an expired attached binding unavailable before reserve', () => {
+    let now = 100;
+    const authority = new InMemoryPromptRunShadowModeBindingSeedAuthority();
+    const registry = new InMemoryPromptRunShadowModeBindingRegistry({
+      now: () => now,
+      seedClaimant: authority,
+    });
+    const reserve = vi.spyOn(registry, 'reserve');
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(registry, 256, () => now);
+    const candidate = stagedCandidate(owner, authority);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+
+    now = 201;
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }),
+    ).toEqual({ status: 'unavailable', reason: 'binding_missing' });
+    expect(reserve).not.toHaveBeenCalled();
+  });
+
+  it('removes local reservation ownership after its exact expiry before terminal', () => {
+    let now = 100;
+    const authority = new InMemoryPromptRunShadowModeBindingSeedAuthority();
+    const registry = new InMemoryPromptRunShadowModeBindingRegistry({
+      now: () => now,
+      seedClaimant: authority,
+    });
+    const terminal = vi.spyOn(registry, 'terminal');
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(registry, 256, () => now);
+    const candidate = stagedCandidate(owner, authority);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }).status,
+    ).toBe('completed');
+
+    now = 300_101;
+    expect(owner.terminal({ orchestratorRunId: 'orchestrator-one' })).toEqual({
+      status: 'completed',
+      value: { disposition: 'already_absent' },
+    });
+    expect(terminal).not.toHaveBeenCalled();
+  });
+
+  it('invalidates the exact attached mapping when capacity eviction removes its handle', () => {
+    const authority = new InMemoryPromptRunShadowModeBindingSeedAuthority();
+    const registry = new InMemoryPromptRunShadowModeBindingRegistry({
+      now: () => 100,
+      seedClaimant: authority,
+      capacity: 1,
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(registry, 1, () => 100);
+    const first = stagedCandidate(owner, authority, 'req-one');
+    expect(
+      owner.attach({ candidate: first, persistedOrchestratorRunId: 'orchestrator-one' }).status,
+    ).toBe('completed');
+
+    stagedCandidate(owner, authority, 'req-two');
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }),
+    ).toEqual({ status: 'unavailable', reason: 'binding_missing' });
+  });
+
+  it('uses one immutable correlation snapshot when the command mutates during reserve', () => {
+    const command = continuationCommand();
+    const reserved = fakeRegistry({
+      reserve: vi.fn(() => {
+        (command as { coordinationId: string }).coordinationId = 'coordination-mutated';
+        (command as { subAgentRunId: string }).subAgentRunId = 'sub-agent-mutated';
+        return {
+          state: 'reserved_for_continuation',
+          revision: 2,
+          reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+        };
+      }),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+
+    expect(owner.reserveForContinuation({ command, connectionId: 'connection-one' }).status).toBe(
+      'completed',
+    );
+    expect(reserved.registry.reserve).toHaveBeenCalledWith(
+      expect.objectContaining({
+        coordinationId: 'coordination-one',
+        subAgentRunId: 'sub-agent-one',
+      }),
+    );
+    const attached = (
+      Reflect.get(owner, 'attachedByOrchestrator') as Map<
+        string,
+        {
+          reservation?: {
+            command: ContextEvidenceContinuationCommand;
+            coordinationId: string;
+            subAgentRunId: string;
+          };
+        }
+      >
+    ).get('orchestrator-one');
+    expect(attached?.reservation).toMatchObject({
+      coordinationId: 'coordination-one',
+      subAgentRunId: 'sub-agent-one',
+    });
+    expect(attached?.reservation?.command).toBe(command);
+    expect(command).toMatchObject({
+      coordinationId: 'coordination-mutated',
+      subAgentRunId: 'sub-agent-mutated',
+    });
+  });
+
+  it('installs no local reservation when the adapter mutates the command and throws', () => {
+    const command = continuationCommand();
+    const rejected = fakeRegistry({
+      reserve: vi.fn(() => {
+        (command as { coordinationId: string }).coordinationId = 'coordination-mutated';
+        throw new Error('mutated then failed');
+      }),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(rejected.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+
+    expect(owner.reserveForContinuation({ command, connectionId: 'connection-one' })).toMatchObject(
+      { status: 'contained', failure: 'registry_rejected' },
+    );
+    const attached = (
+      Reflect.get(owner, 'attachedByOrchestrator') as Map<
+        string,
+        { reservation?: unknown; reservationAttempted: boolean }
+      >
+    ).get('orchestrator-one');
+    expect(attached).toMatchObject({ reservationAttempted: true });
+    expect(attached?.reservation).toBeUndefined();
+  });
+
+  it('makes registry rejection a one-shot reserve failure while preserving terminal ownership', () => {
+    const rejected = fakeRegistry({
+      reserve: vi.fn(() => {
+        throw new Error('private reserve failed');
+      }),
+      terminal: vi.fn(() => ({ state: 'closed', revision: 2 })),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(rejected.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+    const command = continuationCommand();
+
+    expect(owner.reserveForContinuation({ command, connectionId: 'connection-one' })).toEqual({
+      status: 'contained',
+      operation: 'reserve_continuation',
+      failure: 'registry_rejected',
+    });
+    expect(
+      owner.reserveForContinuation({
+        command: { ...command },
+        connectionId: 'connection-one',
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'reservation_already_attempted' });
+    expect(rejected.registry.reserve).toHaveBeenCalledOnce();
+    expect(owner.terminal({ orchestratorRunId: 'orchestrator-one' })).toMatchObject({
+      status: 'completed',
+      value: { disposition: 'closed' },
+    });
+    expect(rejected.registry.terminal).toHaveBeenCalledWith({
+      handle: expect.any(Object),
+      expectedRevision: 1,
+    });
+  });
+
+  it.each([
+    [
+      'wrong state',
+      {
+        state: 'attached',
+        revision: 2,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+      },
+    ],
+    [
+      'wrong revision',
+      {
+        state: 'reserved_for_continuation',
+        revision: 4,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+      },
+    ],
+    ['missing reservation', { state: 'reserved_for_continuation', revision: 2 }],
+    [
+      'wrong expiry',
+      {
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_101 },
+      },
+    ],
+    [
+      'blank reservation id',
+      {
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: { reservationId: ' ', expiresAt: 300_100 },
+      },
+    ],
+    [
+      'unsafe revision',
+      {
+        state: 'reserved_for_continuation',
+        revision: Number.MAX_SAFE_INTEGER + 1,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+      },
+    ],
+    [
+      'unsafe expiry',
+      {
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: {
+          reservationId: 'reservation-one',
+          expiresAt: Number.MAX_SAFE_INTEGER + 1,
+        },
+      },
+    ],
+    [
+      'extra result key',
+      {
+        state: 'reserved_for_continuation',
+        revision: 2,
+        reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+        extra: true,
+      },
+    ],
+  ])('rejects a strict malformed reservation result: %s', (_label, result) => {
+    const malformed = fakeRegistry({ reserve: vi.fn(() => result as never) });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(malformed.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }),
+    ).toEqual({
+      status: 'contained',
+      operation: 'reserve_continuation',
+      failure: 'reservation_result_invalid',
+    });
+    expect(malformed.registry.reserve).toHaveBeenCalledOnce();
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'reservation_already_attempted' });
+  });
+
+  it('rejects accessor-backed reservation output and keeps the attempt one-shot', () => {
+    const accessorResult = {
+      state: 'reserved_for_continuation',
+      revision: 2,
+      get reservation() {
+        return { reservationId: 'reservation-one', expiresAt: 300_100 };
+      },
+    };
+    const malformed = fakeRegistry({ reserve: vi.fn(() => accessorResult as never) });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(malformed.registry, 256, () => 100);
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'reservation_result_invalid' });
+    expect(
+      owner.reserveForContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'reservation_already_attempted' });
+  });
+
+  it('contains reentrant reserve behind the attached binding busy guard', () => {
+    const ownerHolder: { current?: PromptRunShadowModeBindingLifetimeOwner } = {};
+    const command = continuationCommand();
+    const reentrantResults: unknown[] = [];
+    const reserved = fakeRegistry({
+      reserve: vi.fn(() => {
+        reentrantResults.push(
+          ownerHolder.current?.reserveForContinuation({
+            command,
+            connectionId: 'connection-one',
+          }),
+        );
+        return {
+          state: 'reserved_for_continuation',
+          revision: 2,
+          reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+        };
+      }),
+    });
+    const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, () => 100);
+    ownerHolder.current = owner;
+    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+      'completed',
+    );
+    const candidate = create(owner);
+    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+      'completed',
+    );
+
+    expect(owner.reserveForContinuation({ command, connectionId: 'connection-one' }).status).toBe(
+      'completed',
+    );
+    expect(reentrantResults).toEqual([
+      {
+        status: 'contained',
+        operation: 'reserve_continuation',
+        failure: 'binding_busy',
+      },
+    ]);
+    expect(reserved.registry.reserve).toHaveBeenCalledOnce();
   });
 
   it('bounds attached ownership and removes the oldest local entry at capacity', () => {
@@ -614,10 +1296,10 @@ describe('PromptRunShadowModeBindingLifetimeOwner', () => {
     },
   );
 
-  it('never exposes or invokes B2 reserve, consume, or transition authority', () => {
+  it('keeps dormant reserve explicit while consume and transition authority remain absent', () => {
     const { registry } = fakeRegistry();
     const owner = new PromptRunShadowModeBindingLifetimeOwner(registry, 256, () => 100);
-    expect(Object.keys(Object.getPrototypeOf(owner))).not.toContain('reserve');
+    expect('reserveForContinuation' in owner).toBe(true);
     expect('consume' in owner).toBe(false);
     expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
       'completed',

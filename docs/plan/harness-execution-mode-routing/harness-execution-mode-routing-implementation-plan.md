@@ -1172,6 +1172,13 @@ Binding and lifetime addendum:
   not activate a production reserve consumer; authorizer composition and consume remain
   stopped until B2-B passes, and P2-B2 remains incomplete until cumulative
   `PASS-CONTINUATION-TRANSFER`.
+- P2-B2-A completed with independent `PASS-DORMANT-RESERVATION-SEAM`. The lifetime owner
+  now preserves canonical request/task/copied-principal facts, snapshots complete-command
+  correlation before its one-shot registry call, and replaces local revision/expiry only
+  from a strict reservation result. Negotiation owns an exact post-command/pre-settlement
+  optional seam with private failure parity. Production providers still inject no reserve
+  collaborator, so reservation remains unreachable until B2-B installs exact successor
+  recognition and ordinary-candidate suppression in the same composition change.
 
 Output:
 

@@ -10,11 +10,16 @@ import {
   PromptRunShadowModeContinuationReadiness,
   PromptRunShadowModeReadiness,
 } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
+import { PromptRunShadowModeTransitionAuthorizer } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-transition-authorizer.js';
+import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import { NegotiationResolutionWorkflowService } from '../application/use-cases/negotiation/resolution/negotiation-resolution-workflow.service.js';
 import {
   InMemoryPromptRunShadowModeBindingRegistry,
   InMemoryPromptRunShadowModeBindingSeedAuthority,
 } from '../adapters/outbound/memory/in-memory-prompt-run-shadow-mode-binding-registry.js';
+import { CHAT_PROMPT_CLIENT_PUBLISHER } from '../application/ports/outbound/publisher/chat-prompt-client-publisher.js';
 import { CONVERSATION_MODULE_PROVIDERS } from './conversation-module.providers.js';
+import { COORDINATION_PROVIDERS } from './coordination.providers.js';
 import { GATE_ENFORCEMENT_POSTURE_MAPPER } from './gate-enforcement.providers.js';
 import {
   PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,
@@ -28,6 +33,7 @@ import {
   PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_AUTHORITY,
   PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
+  PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
   PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
 } from './chat-gateway.tokens.js';
 import {
@@ -136,6 +142,82 @@ describe('Prompt run shadow providers', () => {
           provider.provide !== PromptRunShadowModeContinuationReadiness,
       ),
     ).toBe(false);
+  });
+
+  it('keeps B2-A reservation and continuation transfer dormant in production composition', () => {
+    const negotiationResolutionProvider = COORDINATION_PROVIDERS.find(
+      provider =>
+        typeof provider === 'object' &&
+        'provide' in provider &&
+        provider.provide === NegotiationResolutionWorkflowService,
+    );
+
+    expect(negotiationResolutionProvider).toMatchObject({
+      inject: [CHAT_PROMPT_CLIENT_PUBLISHER],
+      useFactory: expect.any(Function),
+    });
+    if (
+      !negotiationResolutionProvider ||
+      typeof negotiationResolutionProvider !== 'object' ||
+      !('useFactory' in negotiationResolutionProvider) ||
+      typeof negotiationResolutionProvider.useFactory !== 'function'
+    ) {
+      throw new Error('negotiation resolution factory missing');
+    }
+    expect(negotiationResolutionProvider.useFactory).toHaveLength(1);
+    expect(negotiationResolutionProvider.useFactory({} as never)).toBeInstanceOf(
+      NegotiationResolutionWorkflowService,
+    );
+
+    const injectedByCoordination =
+      'inject' in negotiationResolutionProvider &&
+      Array.isArray(negotiationResolutionProvider.inject)
+        ? negotiationResolutionProvider.inject
+        : [];
+    expect(injectedByCoordination).not.toContain(PromptRunShadowModeBindingLifetimeOwner);
+    expect(injectedByCoordination).not.toContain(PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY);
+    expect(injectedByCoordination).not.toContain(
+      PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
+    );
+    expect(injectedByCoordination).not.toContain(PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER);
+    expect(injectedByCoordination).not.toContain(PromptRunShadowModeContinuationReadiness);
+    expect(injectedByCoordination).not.toContain(PromptRunShadowModeTransitionAuthorizer);
+
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.some(
+        provider =>
+          typeof provider === 'object' &&
+          'provide' in provider &&
+          provider.provide === PromptRunShadowModeTransitionAuthorizer,
+      ),
+    ).toBe(false);
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.filter(
+        provider =>
+          typeof provider === 'object' &&
+          'provide' in provider &&
+          'inject' in provider &&
+          Array.isArray(provider.inject) &&
+          provider.inject.includes(PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY),
+      ).map(provider => ('provide' in provider ? provider.provide : undefined)),
+    ).toEqual([PromptRunShadowModeBindingLifetimeOwner]);
+    for (const dormantToken of [
+      PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
+      PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
+      PromptRunShadowModeContinuationReadiness,
+    ]) {
+      expect(
+        PROMPT_RUN_SHADOW_PROVIDERS.some(
+          provider =>
+            typeof provider === 'object' &&
+            'provide' in provider &&
+            provider.provide !== dormantToken &&
+            'inject' in provider &&
+            Array.isArray(provider.inject) &&
+            provider.inject.includes(dormantToken),
+        ),
+      ).toBe(false);
+    }
   });
 
   it('selects the real observer by default and a frozen no-op for disabled or invalid settings', () => {
