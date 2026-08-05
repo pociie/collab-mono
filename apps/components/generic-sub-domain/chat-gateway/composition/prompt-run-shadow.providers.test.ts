@@ -1,15 +1,31 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DECIDE_CONVERSATION_PURPOSE } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
-import { DERIVE_RUNTIME_EXECUTION_PROFILE } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
+import {
+  DERIVE_RUNTIME_EXECUTION_PROFILE,
+  EVALUATE_RUNTIME_MODE_TRANSITION,
+} from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import { PROMPT_RUN_SHADOW_CAPABILITY_READER } from '../application/ports/outbound/run/prompt-run-shadow-capability-reader.js';
 import { PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER } from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
 import { PROMPT_RUN_SHADOW_POSTURE_READER } from '../application/ports/outbound/run/prompt-run-shadow-posture-reader.js';
 import { PROMPT_RUN_SHADOW_WORKSTREAM_READER } from '../application/ports/outbound/run/prompt-run-shadow-workstream-reader.js';
 import { PROMPT_RUN_TRUSTED_SHADOW_MODE_READER } from '../application/ports/outbound/run/prompt-run-trusted-shadow-mode-reader.js';
 import { PromptRunShadowModeReadiness } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
+import { PromptRunShadowModeTransitionAuthorizer } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-transition-authorizer.js';
+import {
+  InMemoryPromptRunShadowModeBindingRegistry,
+  InMemoryPromptRunShadowModeBindingSeedAuthority,
+} from '../adapters/outbound/memory/in-memory-prompt-run-shadow-mode-binding-registry.js';
 import { CONVERSATION_MODULE_PROVIDERS } from './conversation-module.providers.js';
 import { GATE_ENFORCEMENT_POSTURE_MAPPER } from './gate-enforcement.providers.js';
-import { PROMPT_RUN_SHADOW_MODE_OBSERVER } from './chat-gateway.tokens.js';
+import {
+  PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,
+  PROMPT_RUN_SHADOW_MODE_BINDING_KERNEL,
+  PROMPT_RUN_SHADOW_MODE_BINDING_SEED_AUTHORITY,
+  PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT,
+  PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_OBSERVER,
+  PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
+} from './chat-gateway.tokens.js';
 import {
   PROMPT_RUN_SHADOW_MODE_ENVIRONMENT,
   PROMPT_RUN_SHADOW_PROVIDERS,
@@ -43,12 +59,67 @@ describe('Prompt run shadow providers', () => {
         PROMPT_RUN_SHADOW_CAPABILITY_READER,
         PROMPT_RUN_SHADOW_POSTURE_READER,
         PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
+        PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER,
       ],
     });
     expect(providerFor(PROMPT_RUN_SHADOW_MODE_OBSERVER)).toMatchObject({
       inject: [PromptRunShadowModeReadiness, PROMPT_RUN_SHADOW_MODE_ENVIRONMENT],
       useFactory: selectPromptRunShadowModeObserver,
     });
+    expect(providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY)).toMatchObject({
+      provide: PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,
+      inject: [PROMPT_RUN_SHADOW_MODE_BINDING_KERNEL],
+      useFactory: expect.any(Function),
+    });
+    expect(providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_KERNEL)).toMatchObject({
+      inject: [PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT],
+    });
+    expect(providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER)).toMatchObject({
+      inject: [PROMPT_RUN_SHADOW_MODE_BINDING_SEED_AUTHORITY],
+    });
+    expect(providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT)).toMatchObject({
+      inject: [PROMPT_RUN_SHADOW_MODE_BINDING_SEED_AUTHORITY],
+    });
+    expect(providerFor(PromptRunShadowModeTransitionAuthorizer)).toMatchObject({
+      inject: [
+        EVALUATE_RUNTIME_MODE_TRANSITION,
+        PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT,
+        PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
+      ],
+    });
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.filter(
+        provider =>
+          typeof provider === 'object' &&
+          'provide' in provider &&
+          provider.provide === PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,
+      ),
+    ).toHaveLength(1);
+    const kernelProvider = providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_KERNEL);
+    const bindingProvider = providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY);
+    if (
+      !('useFactory' in kernelProvider) ||
+      typeof kernelProvider.useFactory !== 'function' ||
+      !('useFactory' in bindingProvider) ||
+      typeof bindingProvider.useFactory !== 'function'
+    ) {
+      throw new Error('binding kernel factory missing');
+    }
+    const authority = new InMemoryPromptRunShadowModeBindingSeedAuthority();
+    const kernel = kernelProvider.useFactory(authority);
+    expect(kernel).toBeInstanceOf(InMemoryPromptRunShadowModeBindingRegistry);
+    const publicRegistry = bindingProvider.useFactory(kernel) as Record<string, unknown>;
+    expect(publicRegistry).not.toHaveProperty('issue');
+    expect(Object.isFrozen(publicRegistry)).toBe(true);
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.some(
+        provider =>
+          typeof provider === 'object' &&
+          'inject' in provider &&
+          Array.isArray(provider.inject) &&
+          provider.inject.includes(PromptRunShadowModeTransitionAuthorizer),
+      ),
+    ).toBe(false);
   });
 
   it('selects the real observer by default and a frozen no-op for disabled or invalid settings', () => {
@@ -68,7 +139,7 @@ describe('Prompt run shadow providers', () => {
       });
       expect(observer).not.toBe(readiness);
       expect(Object.isFrozen(observer)).toBe(true);
-      observer.observe({} as never);
+      expect(observer.observe({} as never)).toBeUndefined();
     }
     expect(observe).not.toHaveBeenCalled();
   });

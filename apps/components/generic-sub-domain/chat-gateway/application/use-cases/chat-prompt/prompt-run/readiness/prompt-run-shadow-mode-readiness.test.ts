@@ -5,6 +5,10 @@ import type {
   HarnessExecutionMode,
 } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type { PromptRunShadowModeObservation } from '../../../../ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
+import type {
+  PromptRunShadowModeBindingSeed,
+  PromptRunShadowModeBindingSeedReceipt,
+} from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import { PromptRunShadowModeReadiness } from './prompt-run-shadow-mode-readiness.js';
 
 type InvalidSafetyMarker =
@@ -42,9 +46,21 @@ function dependencies(
     readonly forgedMarker?: InvalidSafetyMarker;
     readonly missingMarker?: InvalidSafetyMarker;
     readonly policyVersion?: string;
+    readonly trusted?: {
+      readonly mode: 'communication' | 'single_task' | 'loop';
+      readonly source: 'trusted_request' | 'trusted_session_default';
+      readonly evidenceRefs: readonly string[];
+    };
+    readonly invalidNested?:
+      | 'decision-extra'
+      | 'decision-overlap'
+      | 'budget-extra'
+      | 'duplicate-evidence';
   } = {},
 ) {
   const records: PromptRunShadowModeObservation[] = [];
+  const issuedSeeds: PromptRunShadowModeBindingSeed[] = [];
+  const seedReceipt = Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt;
   const derive = vi.fn((material: DeriveRuntimeExecutionProfileInput) => {
     if (input.deriveThrows) throw new Error('unavailable');
     return fakeDerivedProfile(
@@ -52,11 +68,14 @@ function dependencies(
       input.forgedMarker,
       input.missingMarker,
       input.policyVersion,
+      input.invalidNested,
     );
   });
   return {
     records,
     derive,
+    issuedSeeds,
+    seedReceipt,
     value: {
       decideConversationPurpose: {
         conduct: vi.fn(command =>
@@ -70,11 +89,17 @@ function dependencies(
         ),
       },
       deriveRuntimeExecutionProfile: { conduct: derive },
-      trustedModeReader: { read: vi.fn(() => undefined) },
+      trustedModeReader: { read: vi.fn(() => input.trusted) },
       workstreamReader: { read: vi.fn(() => input.workstreams ?? []) },
       capabilityReader: { read: vi.fn(() => input.capabilities ?? []) },
       postureReader: { read: vi.fn(() => 'enforced' as const) },
       recorder: { record: vi.fn(record => records.push(record)) },
+      seedIssuer: {
+        issue: vi.fn(seed => {
+          issuedSeeds.push(seed);
+          return seedReceipt;
+        }),
+      },
     },
   };
 }
@@ -84,6 +109,7 @@ function fakeDerivedProfile(
   forgedMarker?: InvalidSafetyMarker,
   missingMarker?: InvalidSafetyMarker,
   policyVersion = 'runtime-mode-policy-v1',
+  invalidNested?: 'decision-extra' | 'decision-overlap' | 'budget-extra' | 'duplicate-evidence',
 ): DerivedRuntimeExecutionProfile {
   const mode = material.mode as HarnessExecutionMode;
   const profile = {
@@ -98,7 +124,17 @@ function fakeDerivedProfile(
       mode,
       workflow: profile[mode].workflow,
       modelTier: profile[mode].modelTier,
+      reasoningEffort: 'low',
+      workspaceRequirement: 'none',
       capabilityRequests: material.capabilityRequests ?? [],
+      budget: {
+        contextTokenBudget: 8_000,
+        costBudget: 1,
+        workerBudget: 0,
+        retryBudget: 0,
+        loopBudget: 0,
+        parallelismBudget: 1,
+      },
       zeroGrant: true,
       hardSafety: 'preserved',
       finalEdgeEnforcement: 'required',
@@ -108,7 +144,9 @@ function fakeDerivedProfile(
     enforcementPosture: material.enforcementPosture ?? 'enforced',
     capabilityDecision: {
       decision: 'allow',
-      allowedCapabilityIds: [],
+      allowedCapabilityIds: (material.capabilityRequests ?? []).map(
+        request => request.capabilityId,
+      ),
       degradedCapabilityIds: [],
       deniedCapabilityIds: [],
       requiredActions: [],
@@ -118,6 +156,23 @@ function fakeDerivedProfile(
     hardSafety: 'preserved',
     finalEdgeEnforcement: 'required',
   } as const;
+  if (invalidNested !== undefined) {
+    const invalid = structuredClone(envelope) as unknown as Record<string, unknown>;
+    const execution = invalid['execution'] as Record<string, unknown>;
+    if (invalidNested === 'decision-extra') {
+      (invalid['capabilityDecision'] as Record<string, unknown>)['prompt'] = 'forbidden';
+    } else if (invalidNested === 'decision-overlap') {
+      const decision = invalid['capabilityDecision'] as Record<string, unknown>;
+      decision['allowedCapabilityIds'] = ['workspace.read'];
+      decision['degradedCapabilityIds'] = ['workspace.read'];
+    } else if (invalidNested === 'budget-extra') {
+      (execution['budget'] as Record<string, unknown>)['modelBudget'] = 1;
+    } else {
+      const requests = execution['capabilityRequests'] as Array<Record<string, unknown>>;
+      requests[0]!['evidenceRefs'] = ['task:workspace-read', 'task:workspace-read'];
+    }
+    return invalid as unknown as DerivedRuntimeExecutionProfile;
+  }
   const invalidMarker = forgedMarker ?? missingMarker;
   if (invalidMarker === undefined) return envelope as DerivedRuntimeExecutionProfile;
   const invalid = structuredClone(envelope) as unknown as Record<string, unknown>;
@@ -131,6 +186,112 @@ function fakeDerivedProfile(
 }
 
 describe('PromptRunShadowModeReadiness', () => {
+  it('returns only a deep-frozen value-free dormant binding seed', () => {
+    const harness = dependencies({
+      purpose: 'task',
+      workstreams: [{ workstream: 'implementation', evidenceRefs: ['task:implementation'] }],
+      capabilities: [
+        {
+          capabilityId: 'workspace.read',
+          requirement: 'required',
+          evidenceRefs: ['task:workspace-read'],
+        },
+      ],
+    });
+
+    const result = new PromptRunShadowModeReadiness(harness.value).observe({
+      requestRefId: 'req-binding-seed',
+      taskRefId: 'task-private-correlation',
+      content: 'private prompt body',
+      candidateWorkspacePath: '/private/workspace',
+      legacy: legacy(),
+    });
+
+    expect(result).toBe(harness.seedReceipt);
+    const seed = harness.issuedSeeds[0];
+    expect(seed).toMatchObject({
+      schemaVersion: 1,
+      mode: 'single_task',
+      policyVersion: 'runtime-mode-policy-v1',
+      workstreams: ['implementation'],
+      workspaceStatus: 'present_untrusted',
+      zeroGrant: true,
+      hardSafety: 'preserved',
+      finalEdgeEnforcement: 'required',
+    });
+    expect(Object.isFrozen(result)).toBe(true);
+    expect(Object.isFrozen(seed?.capabilityDecision)).toBe(true);
+    expect(Object.isFrozen(seed?.budget)).toBe(true);
+    expect(Object.isFrozen(seed?.evidenceRefs)).toBe(true);
+    expect(JSON.stringify(result)).toBe('{}');
+    const serialized = JSON.stringify(seed);
+    for (const forbidden of [
+      'private prompt body',
+      '/private/workspace',
+      'task-private-correlation',
+      'modelTier',
+      'reasoningEffort',
+      'workflow',
+      'selectionSource',
+      'authorityRef',
+      'provider',
+      'RuntimeRouteSession',
+    ]) {
+      expect(serialized).not.toContain(forbidden);
+    }
+  });
+
+  it.each(['decision-extra', 'decision-overlap', 'budget-extra', 'duplicate-evidence'] as const)(
+    'returns no seed for forged nested Runtime material: %s',
+    invalidNested => {
+      const harness = dependencies({
+        invalidNested,
+        capabilities: [
+          {
+            capabilityId: 'workspace.read',
+            requirement: 'required',
+            evidenceRefs: ['task:workspace-read'],
+          },
+        ],
+      });
+
+      const result = new PromptRunShadowModeReadiness(harness.value).observe({
+        requestRefId: `req-invalid-${invalidNested}`,
+        content: 'hello',
+        legacy: legacy(),
+      });
+
+      expect(result).toBeUndefined();
+      expect(harness.records).toHaveLength(1);
+      expect(harness.records[0]).toMatchObject({
+        policyVersion: 'runtime-mode-policy-v1',
+        selectedMode: 'communication',
+      });
+      expect(harness.records[0]?.mismatches).not.toContain('shadow_profile_derivation_unavailable');
+    },
+  );
+
+  it('retains accepted trusted selection evidence in the issued seed', () => {
+    const harness = dependencies({
+      purpose: 'loop',
+      trusted: {
+        mode: 'single_task',
+        source: 'trusted_request',
+        evidenceRefs: ['trusted:mode-selection'],
+      },
+    });
+
+    const result = new PromptRunShadowModeReadiness(harness.value).observe({
+      requestRefId: 'req-trusted-selection',
+      content: 'follow the plan',
+      legacy: legacy(),
+    });
+
+    expect(result).toBe(harness.seedReceipt);
+    expect(harness.issuedSeeds[0]?.mode).toBe('single_task');
+    expect(harness.issuedSeeds[0]?.evidenceRefs).toContain('trusted:mode-selection');
+  });
+
   it('keeps prompt wording out of selection and records an empty communication profile', () => {
     const harness = dependencies();
     const readiness = new PromptRunShadowModeReadiness(harness.value);
@@ -289,13 +450,13 @@ describe('PromptRunShadowModeReadiness', () => {
   it('degrades Runtime contract failure to a private unavailable record', () => {
     const harness = dependencies({ deriveThrows: true });
 
-    expect(() =>
+    expect(
       new PromptRunShadowModeReadiness(harness.value).observe({
         requestRefId: 'req-3',
         content: 'hello',
         legacy: legacy(),
       }),
-    ).not.toThrow();
+    ).toBeUndefined();
     expect(harness.records).toEqual([
       expect.objectContaining({
         policyVersion: 'unavailable',
@@ -363,12 +524,16 @@ describe('PromptRunShadowModeReadiness', () => {
       throw new Error('recorder unavailable');
     });
 
-    expect(() =>
+    expect(
       new PromptRunShadowModeReadiness(harness.value).observe({
         requestRefId: 'req-4',
         content: 'hello',
         legacy: legacy(),
       }),
-    ).not.toThrow();
+    ).toBe(harness.seedReceipt);
+    expect(harness.issuedSeeds[0]).toMatchObject({
+      mode: 'communication',
+      policyVersion: 'runtime-mode-policy-v1',
+    });
   });
 });

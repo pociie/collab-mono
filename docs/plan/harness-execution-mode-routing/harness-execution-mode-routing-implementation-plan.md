@@ -1131,6 +1131,10 @@ Binding and lifetime addendum:
   tests without activating a consumer; P2-B integrates attachment, hold, terminal,
   cancellation, and continuation transfer hooks while preserving public and effective
   behavior.
+- P2-B must derive transition lifecycle/check facts from named fresh-derivation,
+  cancellation, and budget owners. A consumer must not hand-author reevaluation or
+  cancellation booleans as `true`; integration tests must prove the owner calls and
+  ordering before the dormant authorizer can be activated.
 
 Output:
 

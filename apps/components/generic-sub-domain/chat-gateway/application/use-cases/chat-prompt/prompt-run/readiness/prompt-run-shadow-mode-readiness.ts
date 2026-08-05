@@ -14,6 +14,11 @@ import type {
 import type { PromptRunShadowWorkstreamReader } from '../../../../ports/outbound/run/prompt-run-shadow-workstream-reader.js';
 import type { PromptRunShadowPostureReader } from '../../../../ports/outbound/run/prompt-run-shadow-posture-reader.js';
 import type { PromptRunTrustedShadowModeReader } from '../../../../ports/outbound/run/prompt-run-trusted-shadow-mode-reader.js';
+import type {
+  PromptRunShadowModeBindingSeed,
+  PromptRunShadowModeBindingSeedIssuer,
+  PromptRunShadowModeBindingSeedReceipt,
+} from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import {
   PromptRunShadowMismatchClassifier,
   PromptRunShadowModeSelector,
@@ -42,6 +47,7 @@ export interface PromptRunShadowModeReadinessDependencies {
   readonly capabilityReader: PromptRunShadowCapabilityReader;
   readonly recorder: PromptRunShadowModeObservationRecorder;
   readonly postureReader: PromptRunShadowPostureReader;
+  readonly seedIssuer: PromptRunShadowModeBindingSeedIssuer;
 }
 
 export class PromptRunShadowModeReadiness {
@@ -51,7 +57,9 @@ export class PromptRunShadowModeReadiness {
 
   constructor(private readonly dependencies: PromptRunShadowModeReadinessDependencies) {}
 
-  observe(input: PromptRunShadowModeReadinessInput): void {
+  observe(
+    input: PromptRunShadowModeReadinessInput,
+  ): PromptRunShadowModeBindingSeedReceipt | undefined {
     try {
       const privateCorrelation = Object.freeze({ requestRefId: input.requestRefId });
       const purpose = this.dependencies.decideConversationPurpose.conduct({
@@ -59,9 +67,10 @@ export class PromptRunShadowModeReadiness {
         ...privateCorrelation,
         ...(input.taskRefId === undefined ? {} : { taskRefId: input.taskRefId }),
       });
+      const trusted = this.dependencies.trustedModeReader.read(privateCorrelation);
       const selection = this.selector.select({
         purpose,
-        trusted: this.dependencies.trustedModeReader.read(privateCorrelation),
+        trusted,
       });
       const workstreamEvidence = this.dependencies.workstreamReader.read(privateCorrelation);
       const workstreams = validatedWorkstreams(workstreamEvidence);
@@ -124,8 +133,31 @@ export class PromptRunShadowModeReadiness {
         rollbackOwner: 'chat-gateway-compatibility',
         rollbackDisposition: 'disable-shadow-observer',
       });
+      try {
+        return this.dependencies.seedIssuer.issue(
+          bindingSeed({
+            mode: shadow.execution.mode,
+            policyVersion,
+            workstreams: shadow.workstreams,
+            capabilityRequests: shadow.execution.capabilityRequests,
+            capabilityDecision: shadow.capabilityDecision,
+            workspaceStatus: shadowWorkspaceStatus(shadow.workspace.status),
+            budget: shadow.execution.budget,
+            evidenceRefs: [
+              ...purpose.evidence,
+              ...workstreamEvidence.flatMap(item => item.evidenceRefs),
+              ...capabilityRequests.flatMap(item => item.evidenceRefs),
+              ...(trusted !== undefined && !selection.trustedRejected ? trusted.evidenceRefs : []),
+            ],
+            ...ownerSafety,
+          }),
+        );
+      } catch {
+        return undefined;
+      }
     } catch {
       this.recordUnavailable(input);
+      return undefined;
     }
   }
 
@@ -224,11 +256,16 @@ function validatedWorkstreams(
 function copiedCapabilityRequests(
   input: readonly PromptRunShadowCapabilityRequest[],
 ): readonly PromptRunShadowCapabilityRequest[] {
-  return input.map(request => ({
-    capabilityId: request.capabilityId,
-    requirement: request.requirement,
-    evidenceRefs: [...request.evidenceRefs],
-  }));
+  return input.map(request => {
+    if (!hasValueFreeRefs(request.evidenceRefs)) {
+      throw new Error('shadow capability evidence invalid');
+    }
+    return {
+      capabilityId: request.capabilityId,
+      requirement: request.requirement,
+      evidenceRefs: [...request.evidenceRefs],
+    };
+  });
 }
 
 function hasValueFreeRefs(refs: readonly string[]): boolean {
@@ -241,3 +278,287 @@ function shadowWorkspaceStatus(value: string): PromptRunShadowWorkspaceStatus {
   }
   throw new Error('positive shadow workspace authority is forbidden');
 }
+
+function bindingSeed(input: {
+  readonly mode: unknown;
+  readonly policyVersion: string;
+  readonly workstreams: readonly string[];
+  readonly capabilityRequests: readonly {
+    readonly capabilityId: string;
+    readonly requirement: string;
+    readonly evidenceRefs: readonly string[];
+  }[];
+  readonly capabilityDecision: {
+    readonly decision: string;
+    readonly allowedCapabilityIds: readonly string[];
+    readonly degradedCapabilityIds: readonly string[];
+    readonly deniedCapabilityIds: readonly string[];
+    readonly requiredActions: readonly string[];
+    readonly stopCondition?: string;
+    readonly zeroGrant: unknown;
+  };
+  readonly workspaceStatus: PromptRunShadowWorkspaceStatus;
+  readonly budget: PromptRunShadowModeBindingSeed['budget'];
+  readonly evidenceRefs: readonly string[];
+  readonly zeroGrant: true;
+  readonly hardSafety: 'preserved';
+  readonly finalEdgeEnforcement: 'required';
+}): PromptRunShadowModeBindingSeed {
+  exactPlainObject(input, [
+    'mode',
+    'policyVersion',
+    'workstreams',
+    'capabilityRequests',
+    'capabilityDecision',
+    'workspaceStatus',
+    'budget',
+    'evidenceRefs',
+    'zeroGrant',
+    'hardSafety',
+    'finalEdgeEnforcement',
+  ]);
+  if (!MODES.includes(input.mode as (typeof MODES)[number])) throw new Error('mode invalid');
+  exactPlainArray(input.workstreams);
+  if (
+    input.workstreams.some(value => !WORKSTREAMS.includes(value as never)) ||
+    new Set(input.workstreams).size !== input.workstreams.length
+  ) {
+    throw new Error('workstreams invalid');
+  }
+  exactPlainArray(input.capabilityRequests);
+  const capabilityRequests = input.capabilityRequests.map(request => {
+    exactPlainObject(request, ['capabilityId', 'requirement', 'evidenceRefs']);
+    if (
+      !CAPABILITIES.includes(request.capabilityId as never) ||
+      (request.requirement !== 'required' && request.requirement !== 'optional')
+    ) {
+      throw new Error('capability request invalid');
+    }
+    return {
+      capabilityId:
+        request.capabilityId as PromptRunShadowModeBindingSeed['capabilityRequests'][number]['capabilityId'],
+      requirement:
+        request.requirement as PromptRunShadowModeBindingSeed['capabilityRequests'][number]['requirement'],
+      evidenceRefs: copiedValueFreeRefs(request.evidenceRefs, false),
+    };
+  });
+  if (
+    new Set(capabilityRequests.map(request => request.capabilityId)).size !==
+    capabilityRequests.length
+  ) {
+    throw new Error('capability request duplicate');
+  }
+  const evidenceRefs = copiedValueFreeRefs([...new Set(input.evidenceRefs)], false);
+  const decision = input.capabilityDecision;
+  exactPlainObject(
+    decision,
+    [
+      'decision',
+      'allowedCapabilityIds',
+      'degradedCapabilityIds',
+      'deniedCapabilityIds',
+      'requiredActions',
+      'zeroGrant',
+    ],
+    ['stopCondition'],
+  );
+  exactPlainArray(decision.requiredActions);
+  if (
+    !DECISIONS.includes(decision.decision as (typeof DECISIONS)[number]) ||
+    decision.zeroGrant !== true ||
+    decision.requiredActions.some(action => !REQUIRED_ACTIONS.includes(action as never)) ||
+    new Set(decision.requiredActions).size !== decision.requiredActions.length ||
+    (decision.stopCondition !== undefined &&
+      !STOP_CONDITIONS.includes(decision.stopCondition as never))
+  ) {
+    throw new Error('capability decision invalid');
+  }
+  for (const ids of [
+    decision.allowedCapabilityIds,
+    decision.degradedCapabilityIds,
+    decision.deniedCapabilityIds,
+  ]) {
+    exactPlainArray(ids);
+    if (ids.some(id => !CAPABILITIES.includes(id as never)) || new Set(ids).size !== ids.length) {
+      throw new Error('capability decision invalid');
+    }
+  }
+  const allDecisionCapabilityIds = [
+    ...decision.allowedCapabilityIds,
+    ...decision.degradedCapabilityIds,
+    ...decision.deniedCapabilityIds,
+  ];
+  if (new Set(allDecisionCapabilityIds).size !== allDecisionCapabilityIds.length) {
+    throw new Error('capability decision overlap invalid');
+  }
+  const requestedCapabilityIds = capabilityRequests.map(request => request.capabilityId);
+  if (
+    requestedCapabilityIds.length !== allDecisionCapabilityIds.length ||
+    requestedCapabilityIds.some(capabilityId => !allDecisionCapabilityIds.includes(capabilityId))
+  ) {
+    throw new Error('capability decision partition invalid');
+  }
+  exactPlainObject(input.budget, BUDGET_KEYS);
+  const budget = Object.fromEntries(
+    BUDGET_KEYS.map(key => {
+      const value = input.budget[key];
+      if (!Number.isSafeInteger(value) || value < 0 || value > 1_000_000) {
+        throw new Error('budget invalid');
+      }
+      return [key, value];
+    }),
+  ) as unknown as PromptRunShadowModeBindingSeed['budget'];
+  if (budget.parallelismBudget > Math.max(1, budget.workerBudget)) {
+    throw new Error('budget relationship invalid');
+  }
+  return deepFreeze({
+    schemaVersion: 1,
+    mode: input.mode as PromptRunShadowModeBindingSeed['mode'],
+    policyVersion: input.policyVersion,
+    workstreams: [...input.workstreams] as PromptRunShadowModeBindingSeed['workstreams'],
+    capabilityRequests,
+    capabilityDecision: {
+      decision:
+        decision.decision as PromptRunShadowModeBindingSeed['capabilityDecision']['decision'],
+      allowedCapabilityIds: [
+        ...decision.allowedCapabilityIds,
+      ] as PromptRunShadowModeBindingSeed['capabilityDecision']['allowedCapabilityIds'],
+      degradedCapabilityIds: [
+        ...decision.degradedCapabilityIds,
+      ] as PromptRunShadowModeBindingSeed['capabilityDecision']['degradedCapabilityIds'],
+      deniedCapabilityIds: [
+        ...decision.deniedCapabilityIds,
+      ] as PromptRunShadowModeBindingSeed['capabilityDecision']['deniedCapabilityIds'],
+      requiredActions: [...decision.requiredActions],
+      ...(decision.stopCondition === undefined
+        ? {}
+        : {
+            stopCondition: decision.stopCondition as NonNullable<
+              PromptRunShadowModeBindingSeed['capabilityDecision']['stopCondition']
+            >,
+          }),
+      zeroGrant: true,
+    },
+    workspaceStatus: input.workspaceStatus,
+    budget,
+    evidenceRefs,
+    zeroGrant: true,
+    hardSafety: 'preserved',
+    finalEdgeEnforcement: 'required',
+  });
+}
+
+function exactPlainObject(
+  value: unknown,
+  required: readonly string[],
+  optional: readonly string[] = [],
+): void {
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    Object.getPrototypeOf(value) !== Object.prototype
+  ) {
+    throw new Error('binding material invalid');
+  }
+  const keys = Reflect.ownKeys(value);
+  const allowed = [...required, ...optional];
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  if (
+    required.some(key => !keys.includes(key)) ||
+    keys.some(key => typeof key !== 'string' || !allowed.includes(key)) ||
+    keys.some(key => {
+      const descriptor = descriptors[key as string];
+      return descriptor === undefined || !('value' in descriptor) || descriptor.enumerable !== true;
+    })
+  ) {
+    throw new Error('binding material invalid');
+  }
+}
+
+function exactPlainArray(value: unknown): asserts value is readonly unknown[] {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
+    throw new Error('binding material invalid');
+  }
+  const keys = Reflect.ownKeys(value);
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  if (
+    value.length > 64 ||
+    keys.length !== value.length + 1 ||
+    keys.some(key => {
+      if (key === 'length') return false;
+      if (typeof key !== 'string' || !/^(0|[1-9][0-9]*)$/.test(key)) return true;
+      const descriptor = descriptors[key];
+      return (
+        Number(key) >= value.length ||
+        descriptor === undefined ||
+        !('value' in descriptor) ||
+        descriptor.enumerable !== true
+      );
+    })
+  ) {
+    throw new Error('binding material invalid');
+  }
+}
+
+function copiedValueFreeRefs(value: readonly string[], allowEmpty: boolean): readonly string[] {
+  exactPlainArray(value);
+  if (
+    (!allowEmpty && value.length === 0) ||
+    value.some(ref => !/^[a-z0-9][a-z0-9:._-]{0,159}$/i.test(ref)) ||
+    new Set(value).size !== value.length
+  ) {
+    throw new Error('binding evidence invalid');
+  }
+  return [...value];
+}
+
+function deepFreeze<T>(value: T): T {
+  if (Array.isArray(value)) value.forEach(deepFreeze);
+  else if (value !== null && typeof value === 'object') Object.values(value).forEach(deepFreeze);
+  return Object.freeze(value);
+}
+
+const MODES = ['communication', 'single_task', 'loop', 'deep_loop'] as const;
+const WORKSTREAMS = [
+  'planning',
+  'design',
+  'implementation',
+  'frontend_implementation',
+  'backend_implementation',
+  'review',
+] as const;
+const CAPABILITIES = [
+  'model.generate',
+  'artifact.session.write',
+  'workspace.read',
+  'workspace.write',
+  'tool.local.read',
+  'agent.reviewer.dispatch',
+  'agent.worker.dispatch',
+  'external.destructive',
+] as const;
+const DECISIONS = [
+  'allow',
+  'allow_degraded',
+  'require_context',
+  'require_approval',
+  'block',
+] as const;
+const REQUIRED_ACTIONS = [
+  'owner_approval_required',
+  'workspace_read_authority_required',
+  'workspace_write_authority_required',
+] as const;
+const STOP_CONDITIONS = [
+  'before_workspace_read',
+  'before_workspace_write',
+  'before_external_edge',
+] as const;
+const BUDGET_KEYS = [
+  'contextTokenBudget',
+  'costBudget',
+  'workerBudget',
+  'retryBudget',
+  'loopBudget',
+  'parallelismBudget',
+] as const;

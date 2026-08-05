@@ -8,6 +8,7 @@ import {
   type PromptRunWorkflowContextProvider,
 } from './prompt-run-workflow-context.js';
 import type { PromptRunShadowModeReadinessInput } from './prompt-run-shadow-mode-readiness.js';
+import type { PromptRunShadowModeBindingSeedReceipt } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 
 export interface PromptRunRequestIdProvider {
   (): string;
@@ -18,7 +19,9 @@ export interface PromptRunOpeningTimestampProvider {
 }
 
 export interface PromptRunShadowModeObserver {
-  observe(input: PromptRunShadowModeReadinessInput): void;
+  observe(
+    input: PromptRunShadowModeReadinessInput,
+  ): PromptRunShadowModeBindingSeedReceipt | undefined;
 }
 
 export interface PromptRunOpeningReadinessContext {
