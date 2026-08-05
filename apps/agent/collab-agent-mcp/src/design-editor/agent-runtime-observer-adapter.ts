@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { stat } from 'node:fs/promises';
 import type {
   DesignEditorAdapterContext,
   DesignEditorAppAdapter,
@@ -10,6 +12,7 @@ import type {
   EditableDesignModel,
   EditableNode,
   EditableProperty,
+  EnqueueAiDesignRequestInput,
   EnqueueDesignRequestInput,
   CreatePreviewPatchInput,
   ExportSourceCandidatesInput,
@@ -45,33 +48,551 @@ import {
   DEFAULT_DESIGN_EDITOR_RUN_ID,
   DESIGN_EDITOR_ARTIFACT_ROOT,
   readDesignEditorArtifact,
+  resolveDesignEditorRunArtifact,
   resolveDesignEditorWorkspaceRoot,
   writeDesignEditorArtifact,
 } from './app-adapter.js';
+import {
+  assertDesignConceptFollowUpContext,
+  commitDesignConceptSet,
+  fingerprintConceptPlan,
+  readDesignConceptSetArtifact,
+} from './design-concept-set-store.js';
+import {
+  DESIGN_DIRECTION_REFERENCE_SCHEMA_VERSION,
+  type DesignDirectionReference,
+} from './design-direction-reference-contracts.js';
+import {
+  readDesignDirectionReferenceArtifact,
+  selectDesignDirectionReference,
+} from './design-direction-reference-store.js';
+import {
+  commitComponentRecipeVariants,
+  discardComponentRecipeVariant,
+  fingerprintComponentRecipeCommand,
+  readComponentRecipeVariantArtifact,
+  replayComponentRecipeCommand,
+  selectComponentRecipeVariant,
+} from './component-recipe-variant-store.js';
+import {
+  publishComponentRecipeRegistryManifest,
+  readComponentRecipeRegistryPublication,
+} from './component-recipe-registry-store.js';
+import {
+  compileComponentRecipeProposals,
+  validateComponentRecipeRegistryPin,
+} from './component-recipe-proposal-compiler.js';
+import {
+  compileDesignRecipeSelectionPrompt,
+  type DesignRecipeSelectionPromptDirection,
+} from './design-recipe-selection-prompt-profile.js';
+import { compileImageReferenceToRecipePrompt } from './image-reference-to-recipe-prompt-profile.js';
+import {
+  compileProviderControlProposals,
+  DESIGN_VARIANT_CONTROL_PROPOSAL_VERSION,
+} from './design-variant-control-registry.js';
+import { compileDesignIdeationPrompt } from './design-ideation-prompt-profile.js';
+import {
+  runStructuredDesignDirectionPlanning,
+  type DesignDirectionPlanningPort,
+} from './design-direction-planning-port.js';
+import type {
+  DesignConceptGenerationState,
+  DesignConceptSet,
+  DesignConceptSetArtifact,
+  DesignIdeationBrief,
+  DesignImageProviderDiagnostics,
+  DesignImageProviderReadiness,
+} from './design-concept-contracts.js';
+import type { DesignConceptImageGenerationRequest } from './design-image-generation-port.js';
+import type {
+  DesignImageGenerationOperation,
+  DesignImageOperationState,
+} from './design-image-operation-contracts.js';
+import {
+  readDesignImageCancellationIntent,
+  readDesignImageOperationArtifact,
+  reconcileInterruptedDesignImageOperations,
+  requestDesignImageOperationCancellation,
+} from './design-image-operation-store.js';
+import type {
+  ComponentRecipeRegistryManifest,
+  ComponentRecipeRegistryPin,
+  ComponentRecipeSha256,
+  ComponentRecipeVariantCommandResult,
+  ComponentRecipeVariantProvenance,
+  ComponentRecipeVariantSummary,
+  ConvertImageReferenceToRecipeInput,
+  GenerateComponentRecipeVariantsInput,
+} from './component-recipe-contracts.js';
+import {
+  fingerprintRuntimeCorrelationSourceOperation,
+  mapRuntimeCorrelationRecipeSource,
+} from './runtime-correlation-source-mapper.js';
+import { composeDesignConceptGenerationState } from './design-concept-generation-state.js';
+import { designConceptImageGenerationRequest } from './design-image-concept-prompt-profile.js';
+import { generateAndMaterializeDesignImages } from './design-image-generation-orchestrator.js';
+import {
+  configuredOpenAIImageGenerationPort,
+  FileSystemImageAssetMaterializationAdapter,
+} from './adapters/outbound/image-generation/openai-images-http-adapter.js';
+import { configuredOpenAIImageQualityCriticPort } from './adapters/outbound/image-generation/openai-responses-image-quality-critic.js';
+import { type ImageGenerationGovernancePort } from './design-image-generation-governance-port.js';
+import { FileTransactionalImageGenerationGovernance } from './adapters/outbound/image-generation/file-image-generation-governance.js';
+import {
+  appendDesignConversationTurn,
+  beginDesignConversationTurn,
+  finalizeDesignConversationTurn,
+  linkDesignConversationVariantSet,
+  readDesignConversationArtifact,
+  recoverInterruptedDesignConversationTurn,
+  summarizeDesignConversations,
+} from './design-conversation-store.js';
+import type { DesignConversationArtifact } from './design-conversation-contracts.js';
 import { io, type Socket } from 'socket.io-client';
 
 export const AGENT_RUNTIME_OBSERVER_APP_ID = 'agent-runtime-observer';
 const AI_VARIANTS_ARTIFACT = 'ai-design-variants.json';
+const COMPONENT_RECIPE_REGISTRY_ARTIFACT = 'component-recipe-registry-manifest.json';
 const DESIGN_VARIANT_TIMEOUT_MS = Number(process.env.COLLAB_DESIGN_EDITOR_AI_TIMEOUT_MS ?? 120_000);
+const IMAGE_GENERATION_TIMEOUT_MS = Number(
+  process.env.COLLAB_DESIGN_EDITOR_IMAGE_TIMEOUT_MS ?? 180_000,
+);
+const IMAGE_OPERATION_RECOVERY_GRACE_MS = 10_000;
+const MAX_IMAGE_CONCEPT_BYTES = 25 * 1024 * 1024;
+const activeImageOperationControllers = new Map<string, AbortController>();
+const imageGenerationGovernanceByRuntime = new Map<
+  string,
+  { configuration: string; port: ImageGenerationGovernancePort }
+>();
+const DURABLE_IMAGE_CANCELLATION_POLL_MS = 100;
+
+function imageOperationRuntimeKey(
+  workspaceRoot: string,
+  activeRunId: string,
+  operationId: string,
+): string {
+  return `${workspaceRoot}\u0000${activeRunId}\u0000${operationId}`;
+}
+
+async function attachSelectedImageConditioningReference(input: {
+  request: DesignConceptImageGenerationRequest;
+  brief: DesignIdeationBrief;
+  artifact: DesignConceptSetArtifact;
+  workspaceRoot: string;
+  activeRunId: string;
+}): Promise<void> {
+  const selected = input.brief.followUp?.selectedConcept;
+  if (selected?.kind !== 'image-concept') return;
+  const concept = input.artifact.sets
+    .flatMap(set => set.imageConcepts)
+    .find(
+      candidate =>
+        candidate.id === selected.id &&
+        candidate.artifactRef === selected.imageReference.artifactRef &&
+        candidate.contentHash === selected.imageReference.contentHash,
+    );
+  if (!concept) {
+    throw new Error('selected image conditioning reference is not present in durable lineage');
+  }
+  if (
+    concept.mimeType !== 'image/png' ||
+    !/^sha256:[a-f0-9]{64}$/u.test(concept.contentHash) ||
+    !Number.isSafeInteger(concept.width) ||
+    concept.width < 1 ||
+    !Number.isSafeInteger(concept.height) ||
+    concept.height < 1
+  ) {
+    throw new Error('selected image conditioning reference metadata is unsupported or invalid');
+  }
+  const referencePath = resolveDesignEditorRunArtifact(
+    input.workspaceRoot,
+    input.activeRunId,
+    concept.artifactRef,
+  );
+  const referenceStat = await stat(referencePath);
+  if (
+    !referenceStat.isFile() ||
+    referenceStat.size < 1 ||
+    referenceStat.size > MAX_IMAGE_CONCEPT_BYTES
+  ) {
+    throw new Error('selected image conditioning reference file is unavailable or oversized');
+  }
+  const reference = {
+    artifactRef: concept.artifactRef,
+    contentHash: concept.contentHash as `sha256:${string}`,
+    mimeType: concept.mimeType,
+    width: concept.width,
+    height: concept.height,
+    byteLength: referenceStat.size,
+  };
+  for (const candidate of input.request.candidates) {
+    candidate.conditioningReferences = [reference];
+  }
+}
+
+function configuredImageGenerationGovernance(
+  workspaceRoot: string,
+  activeRunId: string,
+  env: NodeJS.ProcessEnv = process.env,
+): ImageGenerationGovernancePort | undefined {
+  const maxCostMinor = Number(env.COLLAB_DESIGN_EDITOR_IMAGE_MAX_COST_MINOR);
+  const quotaUnits = Number(env.COLLAB_DESIGN_EDITOR_IMAGE_QUOTA);
+  const criticQuotaUnits = Number(env.COLLAB_DESIGN_EDITOR_IMAGE_CRITIC_QUOTA ?? 0);
+  if (
+    !Number.isSafeInteger(maxCostMinor) ||
+    maxCostMinor < 0 ||
+    !Number.isSafeInteger(quotaUnits) ||
+    quotaUnits < 0 ||
+    !Number.isSafeInteger(criticQuotaUnits) ||
+    criticQuotaUnits < 0
+  ) {
+    return undefined;
+  }
+  const key = `${workspaceRoot}\u0000${activeRunId}`;
+  const configuration = `${maxCostMinor}:${quotaUnits}:${criticQuotaUnits}`;
+  const existing = imageGenerationGovernanceByRuntime.get(key);
+  if (existing?.configuration === configuration) return existing.port;
+  const port = new FileTransactionalImageGenerationGovernance({
+    ledgerPath: resolveDesignEditorRunArtifact(
+      workspaceRoot,
+      activeRunId,
+      'image-generation-governance-ledger.json',
+    ),
+    maxCostMinor,
+    quotaUnits,
+    criticQuotaUnits,
+  });
+  imageGenerationGovernanceByRuntime.set(key, { configuration, port });
+  return port;
+}
+
+export async function imageProviderDiagnostics(
+  workspaceRoot: string,
+  activeRunId: string,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<DesignImageProviderDiagnostics> {
+  const generator = providerReadiness({
+    selected: env.COLLAB_DESIGN_EDITOR_IMAGE_PROVIDER === 'openai',
+    providerId: 'openai-images',
+    modelId: env.COLLAB_DESIGN_EDITOR_IMAGE_MODEL,
+    credentialConfigured: Boolean(env.OPENAI_API_KEY?.trim()),
+    unit: 'generator-candidate',
+    unitCostMinor: Number(env.COLLAB_DESIGN_EDITOR_IMAGE_COST_PER_CANDIDATE_MINOR),
+    unitLimit: Number(env.COLLAB_DESIGN_EDITOR_IMAGE_QUOTA),
+  });
+  const critic = providerReadiness({
+    selected: env.COLLAB_DESIGN_EDITOR_IMAGE_CRITIC_PROVIDER === 'openai',
+    providerId: 'openai-responses-vision',
+    modelId: env.COLLAB_DESIGN_EDITOR_IMAGE_CRITIC_MODEL,
+    credentialConfigured: Boolean(env.OPENAI_API_KEY?.trim()),
+    unit: 'vision-critic-evaluation',
+    unitCostMinor: Number(env.COLLAB_DESIGN_EDITOR_IMAGE_CRITIC_COST_PER_EVALUATION_MINOR),
+    unitLimit: Number(env.COLLAB_DESIGN_EDITOR_IMAGE_CRITIC_QUOTA),
+  });
+  const governancePort = configuredImageGenerationGovernance(workspaceRoot, activeRunId, env);
+  let governance: DesignImageProviderDiagnostics['governance'] = {
+    readiness: governancePort ? 'ready' : 'incomplete',
+  };
+  if (governancePort?.snapshot) {
+    try {
+      const snapshot = await governancePort.snapshot();
+      governance = {
+        readiness: 'ready',
+        maxCostMinor: snapshot.maxCostMinor,
+        generatorQuotaUnits: snapshot.quotaUnits,
+        criticQuotaUnits: snapshot.criticQuotaUnits,
+        reservedMinorUnits: snapshot.reservedMinorUnits,
+        settledMinorUnits: snapshot.settledMinorUnits,
+        reservedGeneratorUnits: snapshot.reservedUnits,
+        consumedGeneratorUnits: snapshot.consumedUnits,
+        reservedCriticUnits: snapshot.reservedCriticUnits,
+        consumedCriticUnits: snapshot.consumedCriticUnits,
+      };
+    } catch {
+      governance = { readiness: 'ledger-mismatch' };
+    }
+  }
+  const aggregateReadiness =
+    generator.readiness === 'disabled' && critic.readiness === 'disabled'
+      ? 'disabled'
+      : generator.readiness === 'incomplete' ||
+          critic.readiness === 'incomplete' ||
+          governance.readiness !== 'ready'
+        ? 'incomplete'
+        : 'ready';
+  return {
+    schemaVersion: 'design-editor/image-provider-diagnostics/v1',
+    generatedAt: new Date().toISOString(),
+    aggregateReadiness,
+    generator,
+    critic,
+    governance,
+    redaction: {
+      credentialValuesExposed: false,
+      environmentDumpExposed: false,
+      authorizationHeadersExposed: false,
+    },
+  };
+}
+
+function providerReadiness(input: {
+  selected: boolean;
+  providerId: string;
+  modelId?: string;
+  credentialConfigured: boolean;
+  unit: DesignImageProviderReadiness['unit'];
+  unitCostMinor: number;
+  unitLimit: number;
+}): DesignImageProviderReadiness {
+  const common = {
+    providerId: input.providerId,
+    credential: input.credentialConfigured ? ('configured' as const) : ('missing' as const),
+    unit: input.unit,
+    currency: 'USD',
+    supportsAbort: true,
+  };
+  if (!input.selected) {
+    return {
+      readiness: 'disabled',
+      code: 'provider-not-selected',
+      credential: common.credential,
+      unit: input.unit,
+    };
+  }
+  if (!input.credentialConfigured) {
+    return { ...common, readiness: 'incomplete', code: 'credential-missing' };
+  }
+  const modelId = input.modelId?.trim();
+  if (!modelId) return { ...common, readiness: 'incomplete', code: 'model-missing' };
+  if (!Number.isSafeInteger(input.unitCostMinor) || input.unitCostMinor < 0) {
+    return { ...common, modelId, readiness: 'incomplete', code: 'quote-missing' };
+  }
+  if (!Number.isSafeInteger(input.unitLimit) || input.unitLimit < 1) {
+    return {
+      ...common,
+      modelId,
+      unitCostMinor: input.unitCostMinor,
+      readiness: 'incomplete',
+      code: 'quota-missing',
+    };
+  }
+  return {
+    ...common,
+    modelId,
+    unitCostMinor: input.unitCostMinor,
+    unitLimit: input.unitLimit,
+    readiness: 'ready',
+    code: 'ready',
+  };
+}
+
+function watchDurableImageCancellation(input: {
+  workspaceRoot: string;
+  runId: string;
+  operationId: string;
+  controller: AbortController;
+}): () => void {
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const poll = async () => {
+    if (stopped || input.controller.signal.aborted) return;
+    try {
+      const intent = await readDesignImageCancellationIntent({
+        workspaceRoot: input.workspaceRoot,
+        runId: input.runId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+        operationId: input.operationId,
+      });
+      if (intent) {
+        input.controller.abort(intent.reason);
+        return;
+      }
+    } catch {
+      // A transient read race must not fabricate a cancellation. The next bounded poll retries.
+    }
+    if (stopped || input.controller.signal.aborted) return;
+    timer = setTimeout(() => void poll(), DURABLE_IMAGE_CANCELLATION_POLL_MS);
+    timer.unref?.();
+  };
+  void poll();
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+  };
+}
 
 function runId(context: DesignEditorAdapterContext): string {
   return context.runId ?? DEFAULT_DESIGN_EDITOR_RUN_ID;
 }
 
+function imageOperationConceptState(
+  state: DesignImageOperationState,
+): DesignConceptGenerationState {
+  return state === 'queued' ? 'planned' : state;
+}
+
+function activeImageOperationIds(workspaceRoot: string, activeRunId: string): string[] {
+  const prefix = `${workspaceRoot}\u0000${activeRunId}\u0000`;
+  return [...activeImageOperationControllers.keys()]
+    .filter(key => key.startsWith(prefix))
+    .map(key => key.slice(prefix.length));
+}
+
+async function reconcileInterruptedImageOperations(
+  workspaceRoot: string,
+  activeRunId: string,
+): Promise<void> {
+  const governance = configuredImageGenerationGovernance(workspaceRoot, activeRunId);
+  const staleBefore = new Date(
+    Date.now() - Math.max(1, IMAGE_GENERATION_TIMEOUT_MS) - IMAGE_OPERATION_RECOVERY_GRACE_MS,
+  );
+  if (governance) {
+    const artifact = await readDesignImageOperationArtifact({
+      workspaceRoot,
+      runId: activeRunId,
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    });
+    const knownAuthorizationIds = [
+      ...artifact.operations.flatMap(operation =>
+        operation.governance ? [operation.governance.authorizationId] : [],
+      ),
+      ...activeImageOperationIds(workspaceRoot, activeRunId).map(
+        operationId => `image-governance:${operationId}`,
+      ),
+    ];
+    await governance.reconcileOrphaned({
+      knownAuthorizationIds,
+      staleBefore,
+      reason: 'image-generation-orphaned-runtime-restart',
+    });
+  }
+  await reconcileInterruptedDesignImageOperations({
+    workspaceRoot,
+    runId: activeRunId,
+    appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    staleBefore,
+    excludeOperationIds: activeImageOperationIds(workspaceRoot, activeRunId),
+    governance,
+  });
+}
+
+function projectCurrentImageOperation(
+  conceptSet: DesignConceptSet,
+  operation: DesignImageGenerationOperation | undefined,
+): DesignConceptSet {
+  if (!conceptSet.imageOperationRef || !operation) return conceptSet;
+  const imageState = imageOperationConceptState(operation.state);
+  const executableState =
+    conceptSet.generationChannels?.executable.state ??
+    (conceptSet.executableVariantIds.length > 0 ? 'completed' : 'unavailable');
+  const generation = composeDesignConceptGenerationState({
+    executable: {
+      state: executableState,
+      reason: conceptSet.generationChannels?.executable.reason,
+      resultCount: conceptSet.executableVariantIds.length,
+    },
+    image: {
+      state: imageState,
+      reason: operation.reason,
+      resultCount: operation.imageConcepts.length,
+    },
+  });
+  return {
+    ...conceptSet,
+    ...generation,
+    imageOperationRef: {
+      operationId: operation.id,
+      operationRevision: operation.revision,
+      state: operation.state,
+      retryOfOperationId: operation.retryOfOperationId,
+      cancellation: operation.cancellation
+        ? {
+            reason: operation.cancellation.reason,
+            requestedAt: operation.cancellation.requestedAt,
+            origin: operation.cancellation.origin,
+            runtimeAbortObserved: operation.cancellation.runtimeAbortObserved,
+            providerCompletion: operation.cancellation.providerCompletion,
+            settlement: operation.cancellation.settlement,
+          }
+        : undefined,
+      generationMetrics: operation.generationMetrics,
+      governance: operation.governance
+        ? {
+            status: operation.governance.status,
+            currency: operation.governance.currency,
+            authorizedMinorUnits:
+              operation.governance.authorizedMinorUnits +
+              (operation.governance.critic?.authorizedMinorUnits ?? 0),
+            consumedGeneratorUnits: operation.governance.consumedUnits,
+            consumedCriticUnits: operation.governance.critic?.consumedUnits ?? 0,
+            settledMinorUnits: operation.governance.settledMinorUnits,
+          }
+        : undefined,
+    },
+    imageConcepts: operation.imageConcepts,
+  };
+}
+
+export function sourceCandidateWorkPacketIntegrity(
+  packet: Omit<SourceCandidateWorkPacket, 'integrityHash'> | SourceCandidateWorkPacket,
+): `sha256:${string}` {
+  const { integrityHash: _integrityHash, ...integrityInput } = packet as SourceCandidateWorkPacket;
+  return canonicalIntegrityHash(integrityInput);
+}
+
+function canonicalIntegrityHash(value: unknown): `sha256:${string}` {
+  return `sha256:${createHash('sha256')
+    .update(JSON.stringify(sortIntegrityJson(value)))
+    .digest('hex')}`;
+}
+
+function sortIntegrityJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortIntegrityJson);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, child]) => [key, sortIntegrityJson(child)]),
+  );
+}
+
 function propertyCategory(propertyId: string): string {
-  if (propertyId.includes('density') || propertyId.includes('rhythm') || propertyId.includes('padding') || propertyId.includes('gap')) {
+  if (
+    propertyId.includes('density') ||
+    propertyId.includes('rhythm') ||
+    propertyId.includes('padding') ||
+    propertyId.includes('gap')
+  ) {
     return 'density-rhythm';
   }
-  if (propertyId.includes('color') || propertyId.includes('tone') || propertyId.includes('surface')) {
+  if (
+    propertyId.includes('color') ||
+    propertyId.includes('tone') ||
+    propertyId.includes('surface')
+  ) {
     return 'color-surface-state';
   }
-  if (propertyId.includes('width') || propertyId.includes('layout') || propertyId.includes('min-width')) {
+  if (
+    propertyId.includes('width') ||
+    propertyId.includes('layout') ||
+    propertyId.includes('min-width')
+  ) {
     return 'layout';
   }
-  if (propertyId.includes('font') || propertyId.includes('text') || propertyId.includes('value-scale')) {
+  if (
+    propertyId.includes('font') ||
+    propertyId.includes('text') ||
+    propertyId.includes('value-scale')
+  ) {
     return 'typography';
   }
-  if (propertyId.includes('chart') || propertyId.includes('sparkline') || propertyId.includes('progress') || propertyId.includes('marker')) {
+  if (
+    propertyId.includes('chart') ||
+    propertyId.includes('sparkline') ||
+    propertyId.includes('progress') ||
+    propertyId.includes('marker')
+  ) {
     return 'data-visualization';
   }
   return 'component-style';
@@ -80,10 +601,17 @@ function propertyCategory(propertyId: string): string {
 function controlType(property: EditableProperty): string {
   if (property.controlType) return property.controlType;
   if (property.options?.length) return 'segmented-control';
-  if (property.kind === 'layout' || property.id.includes('opacity') || property.id.includes('scale') || property.id.includes('width') || property.id.includes('padding')) {
+  if (
+    property.kind === 'layout' ||
+    property.id.includes('opacity') ||
+    property.id.includes('scale') ||
+    property.id.includes('width') ||
+    property.id.includes('padding')
+  ) {
     return 'numeric-control';
   }
-  if (property.kind === 'state' || property.id.includes('tone') || property.id.includes('color')) return 'color-or-state-control';
+  if (property.kind === 'state' || property.id.includes('tone') || property.id.includes('color'))
+    return 'color-or-state-control';
   return 'segmented-control';
 }
 
@@ -104,7 +632,10 @@ function writeScopesForNode(node: EditableNode): string[] {
 }
 
 function parallelSafetyForScopes(scopes: string[]): 'serial-required' | 'parallel-safe' {
-  return scopes.some(scope => scope.endsWith('/src/styles.css') || scope === 'tools/agent-runtime-observer/src/styles.css')
+  return scopes.some(
+    scope =>
+      scope.endsWith('/src/styles.css') || scope === 'tools/agent-runtime-observer/src/styles.css',
+  )
     ? 'serial-required'
     : 'parallel-safe';
 }
@@ -140,7 +671,21 @@ function createPreviewPatchId(input: CreatePreviewPatchInput, existingIds: Set<s
   return id;
 }
 
-function createQueuedRequest(input: EnqueueDesignRequestInput, id: string) {
+export function createQueuedRequest(
+  input: EnqueueAiDesignRequestInput,
+  id: string,
+  conversationRef?: QueueRequest['conversationRef'],
+) {
+  const requestFingerprint = fingerprintConceptPlan({
+    requestText: input.requestText,
+    targetNodeIds: input.targetNodeIds,
+    targetPropertyIds: input.targetPropertyIds ?? [],
+    targetOverlayIds: input.targetOverlayIds ?? [],
+    targetOverlaySelectors: input.targetOverlaySelectors ?? [],
+    conversationRef,
+    ideationBrief: input.ideationBrief,
+    generationPlan: input.generationPlan,
+  });
   return {
     schemaVersion: 'design-edit-request/v1',
     id,
@@ -152,9 +697,76 @@ function createQueuedRequest(input: EnqueueDesignRequestInput, id: string) {
     targetPropertyIds: input.targetPropertyIds ?? [],
     targetOverlayIds: input.targetOverlayIds ?? [],
     targetOverlaySelectors: input.targetOverlaySelectors ?? [],
+    conversationRef,
+    idempotencyKey: input.idempotencyKey,
+    requestFingerprint,
+    ideationBrief: input.ideationBrief,
+    generationPlan: input.generationPlan,
     gapClassification: ['editable-model-gap', 'preview-gap', 'source-apply-gap', 'batching-gap'],
-    notes: input.notes ?? 'Queued through the MCP design editor tool. Source apply remains approval-gated.',
+    notes:
+      input.notes ??
+      'Queued through the MCP design editor tool. Source apply remains approval-gated.',
   };
+}
+
+export function resolveFrozenDesignGenerationInput(
+  request: QueueRequest,
+  input: Pick<AiDesignVariantRequestInput, 'ideationBrief' | 'generationPlan'>,
+) {
+  if (
+    request.ideationBrief &&
+    input.ideationBrief &&
+    fingerprintConceptPlan(request.ideationBrief) !== fingerprintConceptPlan(input.ideationBrief)
+  ) {
+    throw new Error('generated design brief does not match the frozen queued brief');
+  }
+  if (
+    request.generationPlan &&
+    input.generationPlan &&
+    fingerprintConceptPlan(request.generationPlan) !== fingerprintConceptPlan(input.generationPlan)
+  ) {
+    throw new Error('generated design plan does not match the frozen queued plan');
+  }
+  return {
+    ideationBrief: request.ideationBrief ?? input.ideationBrief,
+    generationPlan: request.generationPlan ?? input.generationPlan,
+  };
+}
+
+export function completedConversationRef(
+  artifact: DesignConversationArtifact,
+  threadId?: string,
+  turnId?: string,
+): QueueRequest['conversationRef'] {
+  if (!threadId && !turnId) return undefined;
+  if (!threadId || !turnId) {
+    throw new Error('AI design request conversationRef requires both threadId and turnId');
+  }
+  const turn = artifact.threads
+    .find(thread => thread.id === threadId)
+    ?.turns.find(candidate => candidate.id === turnId);
+  if (!turn || turn.assistantState !== 'completed') {
+    throw new Error(
+      `AI design request requires a completed durable conversation turn: ${threadId}/${turnId}`,
+    );
+  }
+  return {
+    threadId,
+    turnId,
+    turnRevision: turn.revision,
+  };
+}
+
+export function assertConversationCausalReference(
+  reference: QueueRequest['conversationRef'],
+  threadId?: string,
+  turnId?: string,
+) {
+  if (reference && (reference.threadId !== threadId || reference.turnId !== turnId)) {
+    throw new Error(
+      `design concept conversation causal reference mismatch: ${reference.threadId}/${reference.turnId}`,
+    );
+  }
 }
 
 function emptyAiVariantArtifact(activeRunId: string): AiDesignVariantArtifact {
@@ -172,9 +784,16 @@ function emptyAiVariantArtifact(activeRunId: string): AiDesignVariantArtifact {
   };
 }
 
-async function readAiVariantArtifact(root: string, activeRunId: string): Promise<AiDesignVariantArtifact> {
+async function readAiVariantArtifact(
+  root: string,
+  activeRunId: string,
+): Promise<AiDesignVariantArtifact> {
   try {
-    return await readDesignEditorArtifact<AiDesignVariantArtifact>(root, activeRunId, AI_VARIANTS_ARTIFACT);
+    return await readDesignEditorArtifact<AiDesignVariantArtifact>(
+      root,
+      activeRunId,
+      AI_VARIANTS_ARTIFACT,
+    );
   } catch {
     return emptyAiVariantArtifact(activeRunId);
   }
@@ -195,94 +814,17 @@ function componentSelector(nodeId: string): string {
   return `[data-component='${nodeId}']`;
 }
 
-function variantOperation(name: string, value: string) {
-  return {
-    kind: 'css-variable' as const,
-    name,
-    value,
-  };
-}
-
-function buildAiDesignVariants(request: QueueRequest, existingIds: Set<string>): AiDesignVariant[] {
-  const now = new Date().toISOString();
-  const targetNodeId = request.targetNodeIds?.[0] ?? 'module-priority-table';
-  const targetSelector = componentSelector(targetNodeId);
-  const requestSeed = slug(request.id);
-  const candidates: Array<Omit<AiDesignVariant, 'id' | 'requestId' | 'targetNodeId' | 'targetSelector' | 'createdAt'>> = [
-    {
-      title: 'Compact reading rhythm',
-      summary: 'Tightens row height and cell padding so dense module data stays visible without changing live values.',
-      operations: [
-        variantOperation('--module-table-row-height', '27px'),
-        variantOperation('--module-table-cell-padding-x', '6px'),
-        variantOperation('--module-table-body-font-size', '9.4px'),
-      ],
-      status: 'generated',
-      source: 'local-design-rules',
-      sourceApplyAllowed: false,
-      approvalRequired: true,
-      preservesRuntimeData: true,
-    },
-    {
-      title: 'Clear selected state',
-      summary: 'Strengthens the selected row surface and border so click selection is easier to verify in preview.',
-      operations: [
-        variantOperation('--module-table-selected-row-bg', 'linear-gradient(90deg, rgba(255, 239, 239, 0.98), rgba(255, 248, 245, 0.98))'),
-        variantOperation('--module-table-selected-row-border-color', 'rgba(202, 61, 67, 0.88)'),
-      ],
-      status: 'generated',
-      source: 'local-design-rules',
-      sourceApplyAllowed: false,
-      approvalRequired: true,
-      preservesRuntimeData: true,
-    },
-    {
-      title: 'Wider scan layout',
-      summary: 'Gives the table a wider minimum layout and calmer spacing to reduce right-edge crowding.',
-      operations: [
-        variantOperation('--module-table-min-width', '920px'),
-        variantOperation('--module-table-cell-padding-x', '9px'),
-        variantOperation('--module-table-header-font-size', '8.5px'),
-      ],
-      status: 'generated',
-      source: 'local-design-rules',
-      sourceApplyAllowed: false,
-      approvalRequired: true,
-      preservesRuntimeData: true,
-    },
-  ];
-
-  return candidates.map((candidate, index) => {
-    const base = `variant-${requestSeed}-${index + 1}`;
-    let id = base;
-    let suffix = 2;
-    while (existingIds.has(id)) {
-      id = `${base}-${suffix}`;
-      suffix += 1;
-    }
-    existingIds.add(id);
-    return {
-      ...candidate,
-      id,
-      requestId: request.id,
-      targetNodeId,
-      targetSelector,
-      createdAt: now,
-    };
-  });
-}
-
 interface DesignEditorGatewayPromptResult {
   status: 'completed' | 'failed' | 'waiting_approval' | 'timeout';
   content?: string;
   error?: string;
 }
 
-interface ProviderVariantCandidate {
-  title?: unknown;
-  summary?: unknown;
-  targetSelector?: unknown;
-  operations?: unknown;
+interface ProviderVariantBuildResult {
+  variants: AiDesignVariant[];
+  note: string;
+  generationState: DesignConceptGenerationState;
+  generationReason?: string;
 }
 
 function chatNamespaceUrl(baseUrl: string): string {
@@ -303,7 +845,10 @@ function createGatewayRequestRef(request: QueueRequest) {
   };
 }
 
-function connectDesignEditorChatSocket(context: DesignEditorAdapterContext, request: QueueRequest): Promise<Socket> {
+function connectDesignEditorChatSocket(
+  context: DesignEditorAdapterContext,
+  request: QueueRequest,
+): Promise<Socket> {
   const url = chatNamespaceUrl(context.ctx.env.chatApi);
   const userId = context.ctx.env.userId || 'design-editor';
   const channelId = `design-editor-${request.id}`;
@@ -316,7 +861,9 @@ function connectDesignEditorChatSocket(context: DesignEditorAdapterContext, requ
     });
     const timer = setTimeout(() => {
       socket.close();
-      rejectSocket(new Error(`Chat gateway connection timed out after ${DESIGN_VARIANT_TIMEOUT_MS}ms.`));
+      rejectSocket(
+        new Error(`Chat gateway connection timed out after ${DESIGN_VARIANT_TIMEOUT_MS}ms.`),
+      );
     }, DESIGN_VARIANT_TIMEOUT_MS);
 
     socket.once('connect', () => {
@@ -347,48 +894,42 @@ function nodeSelector(node: EditableNode | undefined, targetNodeId: string): str
   return (node as { selector?: string } | undefined)?.selector ?? componentSelector(targetNodeId);
 }
 
-function propertySummaries(node: EditableNode | undefined, request: QueueRequest): Array<Record<string, unknown>> {
-  const requestedIds = new Set(request.targetPropertyIds ?? []);
-  return (node?.editableProperties ?? [])
-    .filter(property => requestedIds.size === 0 || requestedIds.has(property.id))
-    .map(property => ({
-      id: property.id,
-      kind: property.kind,
-      label: property.label,
-      controlType: property.controlType,
-      previewAdapter: (property as { previewAdapter?: string }).previewAdapter,
-      target: (property as { target?: string }).target,
-    }));
-}
-
 function designVariantPrompt(input: {
   request: QueueRequest;
   model: EditableDesignModel;
-  workspaceRoot?: string;
+  brief?: DesignIdeationBrief;
+  generationPlan?: AiDesignVariantRequestInput['generationPlan'];
 }): string {
   const targetNodeId = input.request.targetNodeIds?.[0] ?? AGENT_RUNTIME_OBSERVER_APP_ID;
   const node = selectedNode(input.model, input.request);
-  const selector = input.request.targetOverlaySelectors?.[0] ?? nodeSelector(node, targetNodeId);
-  const properties = propertySummaries(node, input.request);
-  return [
-    'You are generating reversible design preview variants for the Collab design editor.',
-    'Return only strict JSON. Do not include Markdown fences or prose.',
-    'The JSON shape must be:',
-    '{"variants":[{"title":"short title","summary":"one sentence","targetSelector":"CSS selector","operations":[{"kind":"css-variable","name":"--css-variable-name","value":"CSS value"}]}]}',
-    'Rules:',
-    '- Generate 1 to 3 variants.',
-    '- Use only css-variable operations.',
-    '- Preserve runtime data, labels, counts, chart points, and user content.',
-    '- Do not propose source file edits. This is preview-only and approval-gated.',
-    '- Keep operation values concrete CSS values.',
-    '',
-    `Workspace root: ${input.workspaceRoot ?? '(resolved by gateway)'}`,
-    `Target node id: ${targetNodeId}`,
-    `Target label: ${node?.label ?? targetNodeId}`,
-    `Target selector: ${selector}`,
-    `User request: ${input.request.requestText ?? ''}`,
-    `Editable properties: ${JSON.stringify(properties, null, 2)}`,
-  ].join('\n');
+  const requestText = input.request.requestText ?? '';
+  return compileDesignIdeationPrompt({
+    brief: input.brief ?? {
+      schemaVersion: 'design-editor/ideation-brief/v1',
+      request: requestText,
+      preserve: ['runtime data', 'labels', 'counts', 'chart points', 'user content'],
+      change: [requestText],
+      avoid: ['source edits', 'invented runtime values'],
+    },
+    target: {
+      nodeId: targetNodeId,
+      label: node?.label ?? targetNodeId,
+    },
+    requestedControlIds: input.request.targetPropertyIds ?? [],
+    directions: input.generationPlan?.directions,
+    countPlan: input.generationPlan
+      ? {
+          targetCount: input.generationPlan.targetCount,
+          batchSize: input.generationPlan.batchSize,
+          maxRegenerationRounds: input.generationPlan.budget.maxRegenerationRounds,
+          reason: input.generationPlan.countReason,
+        }
+      : {
+          targetCount: 6,
+          batchSize: 6,
+          maxRegenerationRounds: 1,
+        },
+  });
 }
 
 async function runDesignVariantPrompt(input: {
@@ -452,6 +993,334 @@ async function runDesignVariantPrompt(input: {
   });
 }
 
+function chatGatewayDesignDirectionPlanningPort(
+  context: DesignEditorAdapterContext,
+  workspaceRoot: string,
+): DesignDirectionPlanningPort {
+  const providerId = process.env.COLLAB_DESIGN_EDITOR_AI_PROVIDER || 'codex';
+  const modelId = process.env.COLLAB_DESIGN_EDITOR_AI_MODEL || 'runtime-default';
+  return {
+    async capability() {
+      return {
+        status: 'available',
+        providerId: `chat-gateway:${providerId}`,
+        modelId,
+      };
+    },
+    async plan(input, signal) {
+      if (signal.aborted) throw new Error(abortSignalReason(signal));
+      const request: QueueRequest = {
+        id: `direction-plan-${input.promptHash.slice('sha256:'.length, 'sha256:'.length + 24)}`,
+        status: 'planning',
+        requestText: input.brief.request,
+        targetNodeIds: input.brief.targetSnapshot?.nodeId
+          ? [input.brief.targetSnapshot.nodeId]
+          : [],
+        targetPropertyIds: input.brief.targetSnapshot?.propertyIds,
+      };
+      const result = await runDesignVariantPrompt({
+        context,
+        request,
+        content: input.prompt,
+        workspaceRoot,
+      });
+      if (signal.aborted) throw new Error(abortSignalReason(signal));
+      if (result.status !== 'completed' || !result.content) {
+        throw new Error(
+          result.error ?? `chat gateway direction planning ended with status ${result.status}`,
+        );
+      }
+      if (result.content.trim().startsWith('```')) {
+        throw new Error('direction planner must return bare JSON');
+      }
+      return JSON.parse(result.content);
+    },
+  };
+}
+
+function abortSignalReason(signal: AbortSignal) {
+  return typeof signal.reason === 'string' && signal.reason.trim()
+    ? signal.reason
+    : 'design-direction-planning-cancelled';
+}
+
+async function componentRecipeVariantSummary(
+  root: string,
+  activeRunId: string,
+): Promise<ComponentRecipeVariantSummary> {
+  const artifact = await readComponentRecipeVariantArtifact({
+    workspaceRoot: root,
+    runId: activeRunId,
+    appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+  });
+  try {
+    const registry = await readComponentRecipeRegistry(root, activeRunId);
+    const pin = pinComponentRecipeRegistry(registry);
+    const validation = validateComponentRecipeRegistryPin(registry, pin);
+    if (!validation.valid) throw new Error(validation.reason.message);
+    return {
+      revision: artifact.revision,
+      variantCount: artifact.variants.length,
+      variants: artifact.variants,
+      sourceApplyAllowed: false,
+      registryAvailability: {
+        status: 'available',
+        registryId: registry.registryId,
+        registryVersion: registry.registryVersion,
+        manifestHash: registry.manifestHash,
+      },
+      notes: artifact.notes,
+    };
+  } catch (error) {
+    return {
+      revision: artifact.revision,
+      variantCount: artifact.variants.length,
+      variants: artifact.variants,
+      sourceApplyAllowed: false,
+      registryAvailability: {
+        status: 'unavailable',
+        reason:
+          error instanceof Error
+            ? error.message
+            : 'Component recipe registry manifest is unavailable.',
+      },
+      notes: artifact.notes,
+    };
+  }
+}
+
+async function generateComponentRecipeCommand(input: {
+  context: DesignEditorAdapterContext;
+  root: string;
+  activeRunId: string;
+  request: QueueRequest;
+  conceptSet: DesignConceptSet;
+  registryAtPlan: ComponentRecipeRegistryManifest;
+  input: GenerateComponentRecipeVariantsInput | ConvertImageReferenceToRecipeInput;
+  provenance: ComponentRecipeVariantProvenance;
+  imageReference?: {
+    conceptSetId: string;
+    conceptSetRevision: number;
+    imageConceptId: string;
+    imageContentHash: string;
+    altDescription: string;
+    rationale: string;
+  };
+}): Promise<ComponentRecipeVariantCommandResult> {
+  const target = input.conceptSet.targetSnapshot;
+  if (!target) throw new Error('component recipe target snapshot is unavailable');
+  const directions = componentRecipeDirections(input.conceptSet);
+  if (directions.length === 0) {
+    throw new Error('component recipe generation requires at least one planned direction');
+  }
+  const registryPin = pinComponentRecipeRegistry(input.registryAtPlan);
+  const validation = validateComponentRecipeRegistryPin(input.registryAtPlan, registryPin);
+  if (!validation.valid) {
+    throw new Error(`${validation.reason.code}: ${validation.reason.message}`);
+  }
+  const allowedRecipeIds = resolveAllowedRecipeIds({
+    requestedIds: input.input.allowedRecipeIds,
+    recipes: validation.recipes,
+    targetNodeId: target.nodeId,
+  });
+  const targetCount = input.imageReference
+    ? 1
+    : Math.min(12, Math.max(1, input.conceptSet.countPlan?.targetCount ?? directions.length));
+  const commandFingerprint = {
+    requestId: input.request.id,
+    conceptSetId: input.conceptSet.id,
+    conceptPlanFingerprint: input.conceptSet.planFingerprint,
+    directions: input.conceptSet.directions,
+    target,
+    allowedRecipeIds,
+    registryPin,
+    provenance: input.provenance,
+    targetCount,
+  };
+  const replay = await replayComponentRecipeCommand({
+    workspaceRoot: input.root,
+    runId: input.activeRunId,
+    appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    idempotencyKey: input.input.idempotencyKey,
+    operation: input.imageReference ? 'convert-image-reference' : 'generate-direct',
+    fingerprintInput: commandFingerprint,
+  });
+  if (replay) return replay;
+  const prompt = input.imageReference
+    ? compileImageReferenceToRecipePrompt({
+        request: input.conceptSet.brief?.request ?? input.request.requestText ?? input.request.id,
+        imageReference: input.imageReference,
+        target: { nodeId: target.nodeId, label: target.label },
+        directions,
+        allowedRecipeIds,
+        registry: input.registryAtPlan,
+        registryPin,
+      })
+    : compileDesignRecipeSelectionPrompt({
+        brief: {
+          request: input.conceptSet.brief?.request ?? input.request.requestText ?? input.request.id,
+          preserve: input.conceptSet.brief?.preserve,
+          change: input.conceptSet.brief?.change,
+          avoid: input.conceptSet.brief?.avoid,
+          usageContext: input.conceptSet.brief?.usageContext,
+        },
+        target: { nodeId: target.nodeId, label: target.label },
+        directions,
+        targetCount,
+        allowedRecipeIds,
+        registry: input.registryAtPlan,
+        registryPin,
+      });
+  const provider = await runDesignVariantPrompt({
+    context: input.context,
+    request: input.request,
+    content: prompt,
+    workspaceRoot: input.root,
+  });
+  if (provider.status !== 'completed' || !provider.content) {
+    throw new Error(`component recipe provider unavailable: ${provider.error ?? provider.status}`);
+  }
+
+  const registryAtCommit = await readComponentRecipeRegistry(input.root, input.activeRunId);
+  const compiled = compileComponentRecipeProposals({
+    payload: provider.content,
+    requestId: input.request.id,
+    targetNodeId: target.nodeId,
+    targetSelector: target.selector,
+    allowedDirectionIds: directions.map(direction => direction.id),
+    allowedRecipeIds,
+    registry: registryAtCommit,
+    registryPin,
+    provenance: input.provenance,
+    maxVariants: targetCount,
+    createdAt: new Date().toISOString(),
+    variantIdPrefix: `recipe-${slug(input.request.id)}-${fingerprintComponentRecipeCommand(
+      input.input.idempotencyKey,
+    ).slice(0, 12)}`,
+  });
+  if (compiled.status === 'blocked') {
+    throw new Error(`${compiled.reason.code}: ${compiled.reason.message}`);
+  }
+  return commitComponentRecipeVariants({
+    workspaceRoot: input.root,
+    runId: input.activeRunId,
+    appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    expectedRevision: input.input.expectedRevision,
+    idempotencyKey: input.input.idempotencyKey,
+    operation: input.imageReference ? 'convert-image-reference' : 'generate-direct',
+    variants: compiled.variants,
+    fingerprintInput: commandFingerprint,
+    notes: input.input.notes,
+  });
+}
+
+function componentRecipeDirections(
+  conceptSet: DesignConceptSet,
+): DesignRecipeSelectionPromptDirection[] {
+  return conceptSet.directions.map(direction => ({
+    id: direction.id,
+    family: direction.family,
+    hypothesis: direction.hypothesis,
+    promptIntent: direction.promptIntent,
+  }));
+}
+
+function latestConceptSetForRequest(
+  sets: readonly DesignConceptSet[],
+  requestId: string,
+): DesignConceptSet {
+  const conceptSet = [...sets].reverse().find(set => set.requestId === requestId);
+  if (!conceptSet) throw new Error(`design concept set not found for request: ${requestId}`);
+  return conceptSet;
+}
+
+function resolveAllowedRecipeIds(input: {
+  requestedIds?: readonly string[];
+  recipes: ReadonlyMap<string, { targetNodeId: string }>;
+  targetNodeId: string;
+}): string[] {
+  const available = [...input.recipes.entries()]
+    .filter(([, recipe]) => recipe.targetNodeId === input.targetNodeId)
+    .map(([recipeId]) => recipeId);
+  const requested = input.requestedIds ? [...new Set(input.requestedIds)] : available;
+  const availableSet = new Set(available);
+  const unknown = requested.find(recipeId => !availableSet.has(recipeId));
+  if (unknown) throw new Error(`component recipe is not allowed for target: ${unknown}`);
+  if (requested.length === 0) {
+    throw new Error(`no component recipes are registered for target: ${input.targetNodeId}`);
+  }
+  return requested;
+}
+
+async function readComponentRecipeRegistry(
+  root: string,
+  activeRunId: string,
+): Promise<ComponentRecipeRegistryManifest> {
+  const publication = await readComponentRecipeRegistryPublication({
+    workspaceRoot: root,
+    runId: activeRunId,
+    appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+  });
+  if (!publication.manifest) {
+    throw new Error(
+      `Component recipe registry is unavailable: publish a validated host manifest to ${COMPONENT_RECIPE_REGISTRY_ARTIFACT}.`,
+    );
+  }
+  return publication.manifest;
+}
+
+function pinComponentRecipeRegistry(
+  registry: ComponentRecipeRegistryManifest,
+): ComponentRecipeRegistryPin {
+  if (!registry || !Array.isArray(registry.recipes)) {
+    throw new Error('Component recipe registry manifest is malformed.');
+  }
+  return {
+    registryId: registry.registryId,
+    registryVersion: registry.registryVersion,
+    manifestHash: registry.manifestHash,
+    recipes: registry.recipes.map(recipe => ({
+      recipeId: recipe.recipeId,
+      recipeRevision: recipe.recipeRevision,
+      recipeHash: recipe.recipeHash,
+      rendererId: recipe.rendererId,
+      targetNodeId: recipe.targetNodeId,
+      targetSelector: recipe.targetSelector,
+      placementCapability: recipe.placementCapability,
+      dataBinding: { ...recipe.dataBinding },
+    })),
+  };
+}
+
+function isComponentRecipeSha256(value: string): value is ComponentRecipeSha256 {
+  return /^sha256:[a-f0-9]{64}$/u.test(value);
+}
+
+function assertPublishedComponentRecipeRegistry(
+  manifest: ComponentRecipeRegistryManifest,
+  model: EditableDesignModel,
+) {
+  for (const recipe of manifest.recipes) {
+    if (recipe.targetNodeId !== 'runtime-static-correlation') {
+      throw new Error(
+        `component recipe registry target is outside the Phase 4 pilot: ${recipe.targetNodeId}`,
+      );
+    }
+    const node = model.nodes?.find(candidate => candidate.id === recipe.targetNodeId);
+    const selector = node ? nodeSelector(node, recipe.targetNodeId) : undefined;
+    if (!node || selector !== recipe.targetSelector) {
+      throw new Error(
+        `component recipe registry target does not match the editable model: ${recipe.recipeId}`,
+      );
+    }
+    if (recipe.placementCapability !== `component-recipe:${recipe.targetNodeId}`) {
+      throw new Error(
+        `component recipe registry capability is not target-bound: ${recipe.recipeId}`,
+      );
+    }
+  }
+}
+
 function extractJsonPayload(text: string): unknown | null {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1];
   const candidate = fenced ?? text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
@@ -463,35 +1332,83 @@ function extractJsonPayload(text: string): unknown | null {
   }
 }
 
-function providerOperation(value: unknown): AiDesignVariant['operations'][number] | null {
-  if (!value || typeof value !== 'object') return null;
-  const operation = value as Record<string, unknown>;
-  const kind = operation.kind === 'css-variable' ? 'css-variable' : null;
-  const name = typeof operation.name === 'string' && operation.name.trim().startsWith('--')
-    ? operation.name.trim()
-    : null;
-  const cssValue = typeof operation.value === 'string' ? operation.value.trim() : null;
-  if (!kind || !name || !cssValue) return null;
-  return { kind, name, value: cssValue };
-}
-
-function providerVariantsFromJson(input: {
+export function compileProviderVariantsFromJson(input: {
   text: string;
   request: QueueRequest;
   targetNodeId: string;
   targetSelector: string;
   existingIds: Set<string>;
-}): AiDesignVariant[] {
+  directions: readonly {
+    id: string;
+    family: 'conservative' | 'core' | 'divergent' | 'experimental';
+  }[];
+  targetCount: number;
+}): {
+  variants: AiDesignVariant[];
+  blockedReasons: string[];
+  parseError?: string;
+} {
   const payload = extractJsonPayload(input.text);
-  const candidates = Array.isArray((payload as { variants?: unknown[] } | null)?.variants)
-    ? (payload as { variants: ProviderVariantCandidate[] }).variants
-    : [];
+  if (
+    !isProviderVariantPayload(payload) ||
+    payload.schemaVersion !== DESIGN_VARIANT_CONTROL_PROPOSAL_VERSION
+  ) {
+    return {
+      variants: [],
+      blockedReasons: [],
+      parseError: 'Provider response did not match the exact versioned variant payload schema.',
+    };
+  }
+  const candidates = payload.variants;
   const now = new Date().toISOString();
-  return candidates.slice(0, 3).flatMap((candidate, index) => {
-    const operations = Array.isArray(candidate.operations)
-      ? candidate.operations.map(providerOperation).filter((operation): operation is AiDesignVariant['operations'][number] => Boolean(operation)).slice(0, 5)
-      : [];
-    if (operations.length === 0) return [];
+  const blockedReasons: string[] = [];
+  const variants: AiDesignVariant[] = [];
+  const directionById = new Map(input.directions.map(direction => [direction.id, direction]));
+  const operationSignatures = new Set<string>();
+
+  for (const [index, candidate] of candidates.slice(0, 12).entries()) {
+    if (variants.length >= input.targetCount) break;
+    if (!isExactProviderVariantCandidate(candidate)) {
+      blockedReasons.push(`malformed-candidate: Candidate ${index + 1} has invalid fields.`);
+      continue;
+    }
+    const direction =
+      typeof candidate.directionId === 'string'
+        ? directionById.get(candidate.directionId)
+        : undefined;
+    if (directionById.size > 0 && !direction) {
+      blockedReasons.push(
+        `unknown-direction: Candidate ${index + 1} did not use a supplied direction id.`,
+      );
+      continue;
+    }
+    if (directionById.size === 0 && candidate.directionId !== undefined) {
+      blockedReasons.push(
+        `unknown-direction: Candidate ${index + 1} supplied an unplanned direction id.`,
+      );
+      continue;
+    }
+    const compiled = compileProviderControlProposals({
+      proposalSchemaVersion: payload.schemaVersion,
+      targetNodeId: input.targetNodeId,
+      selectedOverlaySelector: input.targetSelector,
+      requestedControlIds: input.request.targetPropertyIds ?? [],
+      proposals: candidate.controlProposals,
+    });
+    if (compiled.status === 'blocked') {
+      blockedReasons.push(`${compiled.reason.code}: ${compiled.reason.message}`);
+      continue;
+    }
+    const operationSignature = JSON.stringify(
+      [...compiled.operations].sort((left, right) => left.name.localeCompare(right.name)),
+    );
+    if (operationSignatures.has(operationSignature)) {
+      blockedReasons.push(
+        `duplicate-candidate: Candidate ${index + 1} repeats an existing control combination.`,
+      );
+      continue;
+    }
+    operationSignatures.add(operationSignature);
     const base = `variant-provider-${slug(input.request.id)}-${index + 1}`;
     let id = base;
     let suffix = 2;
@@ -500,50 +1417,65 @@ function providerVariantsFromJson(input: {
       suffix += 1;
     }
     input.existingIds.add(id);
-    return [{
+    variants.push({
       id,
       requestId: input.request.id,
-      title: typeof candidate.title === 'string' ? compactText(candidate.title, 56) : `Gateway variant ${index + 1}`,
-      summary: typeof candidate.summary === 'string' ? compactText(candidate.summary, 180) : 'Generated through the chat gateway design prompt.',
+      title: compactText(candidate.title, 56),
+      summary: compactText(candidate.summary, 180),
+      directionId: direction?.id,
+      directionFamily: direction?.family,
       targetNodeId: input.targetNodeId,
-      targetSelector: typeof candidate.targetSelector === 'string' && candidate.targetSelector.trim()
-        ? candidate.targetSelector.trim()
-        : input.targetSelector,
-      operations,
-      status: 'generated' as const,
-      source: 'provider' as const,
+      targetSelector: compiled.targetSelector,
+      operations: [...compiled.operations],
+      status: 'generated',
+      source: 'provider',
       sourceApplyAllowed: false,
       approvalRequired: true,
       preservesRuntimeData: true,
       createdAt: now,
-    }];
-  });
+      validation: {
+        profileVersion: 'design-editor/provider-control-safety/v1',
+        targetNodeId: compiled.targetNodeId,
+        targetSelector: compiled.targetSelector,
+        controlIds: [...(input.request.targetPropertyIds ?? [])],
+      },
+    });
+  }
+  return { variants, blockedReasons };
 }
 
-function fallbackProviderVariants(input: {
-  text: string;
-  request: QueueRequest;
-  targetNodeId: string;
-  targetSelector: string;
-  existingIds: Set<string>;
-}): AiDesignVariant[] {
-  const base = `variant-provider-${slug(input.request.id)}-fallback`;
-  let id = base;
-  let suffix = 2;
-  while (input.existingIds.has(id)) {
-    id = `${base}-${suffix}`;
-    suffix += 1;
-  }
-  input.existingIds.add(id);
-  return buildAiDesignVariants(input.request, input.existingIds).slice(0, 1).map(variant => ({
-    ...variant,
-    id,
-    title: 'Gateway response needs review',
-    summary: compactText(input.text || 'The chat gateway responded without parseable design variant JSON.', 180),
-    source: 'provider',
-    targetNodeId: input.targetNodeId,
-    targetSelector: input.targetSelector,
-  }));
+function isProviderVariantPayload(value: unknown): value is {
+  schemaVersion: unknown;
+  variants: unknown[];
+} {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    Object.keys(record).length === 2 &&
+    Object.hasOwn(record, 'schemaVersion') &&
+    Array.isArray(record.variants)
+  );
+}
+
+function isExactProviderVariantCandidate(value: unknown): value is {
+  directionId?: string;
+  title: string;
+  summary: string;
+  controlProposals: unknown;
+} {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  const allowedKeys = new Set(['directionId', 'title', 'summary', 'controlProposals']);
+  return (
+    Object.keys(record).every(key => allowedKeys.has(key)) &&
+    Object.keys(record).length >= 3 &&
+    (record.directionId === undefined || typeof record.directionId === 'string') &&
+    typeof record.title === 'string' &&
+    record.title.trim().length > 0 &&
+    typeof record.summary === 'string' &&
+    record.summary.trim().length > 0 &&
+    Array.isArray(record.controlProposals)
+  );
 }
 
 async function buildProviderDesignVariants(input: {
@@ -551,43 +1483,100 @@ async function buildProviderDesignVariants(input: {
   request: QueueRequest;
   model: EditableDesignModel;
   existingIds: Set<string>;
-  workspaceRoot: string;
-}): Promise<{ variants: AiDesignVariant[]; note: string }> {
+  brief?: DesignIdeationBrief;
+  generationPlan?: AiDesignVariantRequestInput['generationPlan'];
+  providerProposal?: AiDesignVariantRequestInput['providerProposal'];
+}): Promise<ProviderVariantBuildResult> {
   const targetNodeId = input.request.targetNodeIds?.[0] ?? AGENT_RUNTIME_OBSERVER_APP_ID;
-  const targetSelector = input.request.targetOverlaySelectors?.[0]
-    ?? nodeSelector(selectedNode(input.model, input.request), targetNodeId);
-  const result = await runDesignVariantPrompt({
-    context: input.context,
-    request: input.request,
-    content: designVariantPrompt({
-      request: input.request,
-      model: input.model,
-      workspaceRoot: input.workspaceRoot,
-    }),
-    workspaceRoot: input.workspaceRoot,
-  });
-  if (result.status !== 'completed') {
-    throw new Error(result.error ?? `Chat gateway design prompt did not complete: ${result.status}`);
+  const targetSelector =
+    input.request.targetOverlaySelectors?.[0] ??
+    nodeSelector(selectedNode(input.model, input.request), targetNodeId);
+  let proposalText: string;
+  if (input.providerProposal) {
+    proposalText = JSON.stringify(input.providerProposal);
+  } else {
+    let prompt: string;
+    try {
+      prompt = designVariantPrompt({
+        request: input.request,
+        model: input.model,
+        brief: input.brief,
+        generationPlan: input.generationPlan,
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      return {
+        variants: [],
+        note: `Provider proposal compilation blocked before dispatch: ${reason}`,
+        generationState: 'blocked',
+        generationReason: reason,
+      };
+    }
+
+    let result: DesignEditorGatewayPromptResult;
+    try {
+      result = await runDesignVariantPrompt({
+        context: input.context,
+        request: input.request,
+        content: prompt,
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      return {
+        variants: [],
+        note: `Chat gateway unavailable: ${reason}`,
+        generationState: 'unavailable',
+        generationReason: reason,
+      };
+    }
+    if (result.status !== 'completed') {
+      const reason =
+        result.error ?? `Chat gateway design prompt did not complete: ${result.status}`;
+      return {
+        variants: [],
+        note: reason,
+        generationState: result.status === 'waiting_approval' ? 'blocked' : 'failed',
+        generationReason: reason,
+      };
+    }
+    proposalText = result.content ?? '';
   }
-  const variants = providerVariantsFromJson({
-    text: result.content ?? '',
+  const targetCount = Math.min(12, Math.max(4, Math.round(input.generationPlan?.targetCount ?? 6)));
+  const compiled = compileProviderVariantsFromJson({
+    text: proposalText,
     request: input.request,
     targetNodeId,
     targetSelector,
     existingIds: input.existingIds,
+    directions: input.generationPlan?.directions ?? [],
+    targetCount,
   });
-  if (variants.length > 0) {
-    return { variants, note: 'Generated preview variants through chat-gateway provider prompt.' };
+  if (compiled.variants.length > 0) {
+    const shortfall = Math.max(0, targetCount - compiled.variants.length);
+    const partialReasons = [
+      ...compiled.blockedReasons,
+      ...(shortfall > 0
+        ? [`candidate-shortfall: Provider returned ${compiled.variants.length} of ${targetCount}.`]
+        : []),
+    ];
+    return {
+      variants: compiled.variants,
+      note: partialReasons.length
+        ? `Generated ${compiled.variants.length} of ${targetCount} requested safe variants; excluded ${compiled.blockedReasons.length} invalid or duplicate candidate(s).`
+        : `Generated ${compiled.variants.length} safe variants across the versioned direction plan.`,
+      generationState: partialReasons.length ? 'partial' : 'completed',
+      generationReason: partialReasons.length ? partialReasons.join(' | ') : undefined,
+    };
   }
+  const reason =
+    compiled.parseError ??
+    compiled.blockedReasons.join(' | ') ??
+    'Provider response produced no safe control proposal.';
   return {
-    variants: fallbackProviderVariants({
-      text: result.content ?? '',
-      request: input.request,
-      targetNodeId,
-      targetSelector,
-      existingIds: input.existingIds,
-    }),
-    note: 'Chat-gateway provider response was not parseable JSON; stored a review fallback variant.',
+    variants: [],
+    note: `No provider variant was promoted: ${reason}`,
+    generationState: compiled.parseError ? 'failed' : 'blocked',
+    generationReason: reason,
   };
 }
 
@@ -598,7 +1587,10 @@ function updateVariantStatus(
 ) {
   let matched = false;
   const variants = artifact.variants.map(variant => {
-    if (variant.requestId !== input.requestId || (input.variantId && variant.id !== input.variantId)) {
+    if (
+      variant.requestId !== input.requestId ||
+      (input.variantId && variant.id !== input.variantId)
+    ) {
       return variant;
     }
     matched = true;
@@ -622,7 +1614,11 @@ function taskNodeId(taskId: string, tasks: QueueTask[]): string {
   return task.targetNodeId;
 }
 
-function sourceApplyStatus(reviewStatus: PreviewReviewDecision['reviewStatus'], included: boolean, approvalStatus: string): PreviewReviewDecision['sourceApplyStatus'] {
+function sourceApplyStatus(
+  reviewStatus: PreviewReviewDecision['reviewStatus'],
+  included: boolean,
+  approvalStatus: string,
+): PreviewReviewDecision['sourceApplyStatus'] {
   if (reviewStatus === 'rejected') return 'rejected';
   if (!included) return 'not-selected';
   return approvalStatus === 'approved' ? 'ready-for-apply' : 'planned-pending-approval';
@@ -664,7 +1660,9 @@ function recalculatePreviewReview(
   sourcePlanAcceptedPreviewPatchIds: string[],
 ): PreviewReviewReport {
   const patchIds = new Set(patches.map(patch => patch.id));
-  const decisions = report.previewDecisions.filter(decision => patchIds.has(decision.previewPatchId));
+  const decisions = report.previewDecisions.filter(decision =>
+    patchIds.has(decision.previewPatchId),
+  );
   const decisionIds = new Set(decisions.map(decision => decision.previewPatchId));
   const acceptedDecisions = decisions.filter(decision => decision.reviewStatus === 'accepted');
   const pendingDecisions = decisions.filter(decision => decision.reviewStatus === 'pending-review');
@@ -681,16 +1679,22 @@ function recalculatePreviewReview(
       rejectedCount: rejectedDecisions.length,
       reversibleCount: patches.filter(patch => patch.reversible).length,
       sourcePlannedCount: decisions.filter(decision => decision.sourcePatchPlanIncluded).length,
-      sourceApplyBlockedCount: decisions.filter(decision => decision.sourceApplyStatus === 'planned-pending-approval').length,
+      sourceApplyBlockedCount: decisions.filter(
+        decision => decision.sourceApplyStatus === 'planned-pending-approval',
+      ).length,
     },
     previewDecisions: decisions,
     assertions: {
       allPreviewPatchesReviewed: patches.every(patch => decisionIds.has(patch.id)),
-      allAcceptedPreviewsReferenceSourcePlan: acceptedDecisions.every(decision => decision.sourcePatchPlanIncluded),
-      allSourcePlanAcceptedPreviewsReviewed: sourcePlanAcceptedPreviewPatchIds.every(previewPatchId => {
-        const decision = decisions.find(candidate => candidate.previewPatchId === previewPatchId);
-        return decision?.reviewStatus === 'accepted' && sourcePlanIds.has(previewPatchId);
-      }),
+      allAcceptedPreviewsReferenceSourcePlan: acceptedDecisions.every(
+        decision => decision.sourcePatchPlanIncluded,
+      ),
+      allSourcePlanAcceptedPreviewsReviewed: sourcePlanAcceptedPreviewPatchIds.every(
+        previewPatchId => {
+          const decision = decisions.find(candidate => candidate.previewPatchId === previewPatchId);
+          return decision?.reviewStatus === 'accepted' && sourcePlanIds.has(previewPatchId);
+        },
+      ),
       allPreviewPatchesReversible: patches.every(patch => patch.reversible),
       sourceApplyRemainsApprovalGated: report.sourceApprovalStatus !== 'approved',
       dynamicDataPreserved: true,
@@ -755,7 +1759,7 @@ function summarizeSourcePlan({
     dynamicDataPolicy: 'preserve-runtime-values',
     sourceApplyWorkPacketCount: sourceApplyWork?.packets?.length ?? 0,
     writeScopes: plan.writeScopes ?? [],
-    operations: includeOperations ? plan.cssVariableOperations ?? [] : undefined,
+    operations: includeOperations ? (plan.cssVariableOperations ?? []) : undefined,
     artifacts: {
       sourcePlan: artifactPath(activeRunId, 'source-patch-plan.json'),
       sourceApproval: artifactPath(activeRunId, 'source-apply-approval.json'),
@@ -768,20 +1772,93 @@ function summarizeSourcePlan({
 function summarizeSourceCandidates(candidates: SourceCandidateExport['candidates']) {
   return {
     total: candidates.length,
-    approvalRequired: candidates.filter(candidate => candidate.status === 'approval-required').length,
+    approvalRequired: candidates.filter(candidate => candidate.status === 'approval-required')
+      .length,
     blocked: candidates.filter(candidate => candidate.status === 'blocked').length,
   };
 }
 
-function candidatePlanAction(candidate: SourceCandidateExport['candidates'][number]): SourceCandidatePlanOperation['planAction'] {
+function assertSourceCandidateIntegrity(
+  candidate: SourceCandidateExport['candidates'][number],
+): void {
+  const pin = candidate.componentRecipeApprovalPin;
+  const mapping = candidate.componentRecipeSourceMapping;
+  if (candidate.operationKind !== 'component-recipe') {
+    if (pin || mapping) {
+      throw new Error(
+        `component recipe source metadata is not allowed on ${candidate.operationKind}: ${candidate.id}`,
+      );
+    }
+    return;
+  }
+  if (
+    !pin ||
+    !mapping ||
+    pin.schemaVersion !== 'design-editor/component-recipe-approval-pin/v1' ||
+    pin.candidateId !== candidate.id ||
+    pin.candidateIdentityHash !== candidate.value ||
+    !isComponentRecipeSha256(pin.candidateIdentityHash) ||
+    !isComponentRecipeSha256(pin.recipeHash) ||
+    !isComponentRecipeSha256(pin.manifestHash) ||
+    !isComponentRecipeSha256(pin.writeScopeHash) ||
+    pin.sourceMappingRevision !== mapping.sourceMappingRevision ||
+    mapping.schemaVersion !== 'design-editor/component-recipe-source-mapping/v1' ||
+    !mapping.mapperId ||
+    mapping.operationHash !== fingerprintRuntimeCorrelationSourceOperation(mapping.operation) ||
+    mapping.operation.adapterId !== mapping.sourceAdapter ||
+    mapping.operation.targetFile !== mapping.targetFile ||
+    mapping.operation.recipeId !== candidate.property ||
+    mapping.sourceAdapter !== candidate.sourceAdapter ||
+    mapping.targetFile !== candidate.targetFile ||
+    mapping.writeScopes.length === 0 ||
+    new Set(mapping.writeScopes).size !== mapping.writeScopes.length ||
+    mapping.writeScopes.some((scope, index) => scope !== [...mapping.writeScopes].sort()[index]) ||
+    !mapping.writeScopes.includes(mapping.targetFile) ||
+    pin.writeScopeHash !== canonicalIntegrityHash(mapping.writeScopes) ||
+    candidate.sourceAdapter !== 'agent-runtime-observer/runtime-correlation-default-recipe/v1' ||
+    candidate.guardrailLevel !== 'structural-review' ||
+    (candidate.status !== 'blocked' && candidate.status !== 'approval-required') ||
+    candidate.sourceApplyAllowed !== false ||
+    !candidate.guardrailChecks.includes('source-approval-required') ||
+    !candidate.guardrailChecks.includes('structural-change-reviewed') ||
+    !candidate.guardrailChecks.includes('coordinator-approval-required')
+  ) {
+    throw new Error(
+      `invalid or prematurely promotable component recipe source candidate: ${candidate.id}`,
+    );
+  }
+}
+
+function assertSourceCandidatePlanOperationIntegrity(
+  operation: SourceCandidatePlanOperation,
+): void {
+  const candidateProjection = {
+    ...operation,
+    id: operation.candidateId,
+  } as SourceCandidateExport['candidates'][number];
+  assertSourceCandidateIntegrity(candidateProjection);
+  const expectedPlanAction = candidatePlanAction(candidateProjection);
+  if (
+    operation.planAction !== expectedPlanAction ||
+    operation.approvalRequired !== (operation.status === 'approval-required') ||
+    operation.sourceApplyAllowed !== false
+  ) {
+    throw new Error(`invalid persisted source candidate plan operation: ${operation.candidateId}`);
+  }
+}
+
+function candidatePlanAction(
+  candidate: SourceCandidateExport['candidates'][number],
+): SourceCandidatePlanOperation['planAction'] {
   if (candidate.status === 'blocked') return 'blocked';
   if (
-    candidate.sourceAdapter === 'layout-edit'
-    || candidate.sourceAdapter === 'text-replace'
-    || candidate.sourceAdapter === 'asset-replace'
-    || candidate.sourceAdapter === 'icon-replace'
-    || candidate.sourceAdapter === 'component-replace'
-    || candidate.sourceAdapter === 'structural-preview'
+    candidate.sourceAdapter === 'layout-edit' ||
+    candidate.sourceAdapter === 'text-replace' ||
+    candidate.sourceAdapter === 'asset-replace' ||
+    candidate.sourceAdapter === 'icon-replace' ||
+    candidate.sourceAdapter === 'component-replace' ||
+    candidate.sourceAdapter === 'component-recipe-placement' ||
+    candidate.sourceAdapter === 'structural-preview'
   ) {
     return 'needs-source-mapping';
   }
@@ -793,7 +1870,13 @@ function summarizeSourceCandidatePlan(
   operations: SourceCandidatePlanOperation[],
   acceptedPreviewPatchIds: string[],
 ) {
-  const writeScopes = [...new Set(operations.map(operation => operation.targetFile).filter((value): value is string => Boolean(value)))];
+  const writeScopes = [
+    ...new Set(
+      operations
+        .map(operation => operation.targetFile)
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ];
   return {
     writeScopes,
     summary: {
@@ -807,7 +1890,20 @@ function summarizeSourceCandidatePlan(
   };
 }
 
-function sourceCandidateWorkOperation(operation: SourceCandidatePlanOperation): SourceCandidateWorkPacket['sourceOperations'][number] | null {
+function sourceCandidateWorkOperation(
+  operation: SourceCandidatePlanOperation,
+): SourceCandidateWorkPacket['sourceOperations'][number] | null {
+  if (
+    operation.operationKind === 'component-recipe' &&
+    operation.planAction === 'propose-source-operation' &&
+    operation.componentRecipeSourceMapping
+  ) {
+    const mapping = operation.componentRecipeSourceMapping;
+    return {
+      ...mapping.operation,
+      operationHash: mapping.operationHash,
+    };
+  }
   if (!operation.value || !operation.targetFile) return null;
   if (operation.planAction === 'propose-source-operation' && operation.property?.startsWith('--')) {
     return {
@@ -819,10 +1915,10 @@ function sourceCandidateWorkOperation(operation: SourceCandidatePlanOperation): 
   }
 
   if (
-    operation.nodeId === 'module-priority-table'
-    && operation.targetSelector === "[data-component='module-table-grid']"
-    && operation.operationKind === 'inline-style'
-    && operation.property === 'min-width'
+    operation.nodeId === 'module-priority-table' &&
+    operation.targetSelector === "[data-component='module-table-grid']" &&
+    operation.operationKind === 'inline-style' &&
+    operation.property === 'min-width'
   ) {
     return {
       variable: '--module-table-min-width',
@@ -838,9 +1934,9 @@ function sourceCandidateWorkOperation(operation: SourceCandidatePlanOperation): 
 function sourceCandidateWorkSourceAdapter(operation: SourceCandidatePlanOperation): string {
   if (operation.sourceAdapter) return operation.sourceAdapter;
   if (
-    operation.nodeId === 'module-priority-table'
-    && operation.targetSelector === "[data-component='module-table-grid']"
-    && operation.property === 'min-width'
+    operation.nodeId === 'module-priority-table' &&
+    operation.targetSelector === "[data-component='module-table-grid']" &&
+    operation.property === 'min-width'
   ) {
     return 'module-priority-table-css';
   }
@@ -852,11 +1948,14 @@ function sourceCandidateWorkBucket(operation: SourceCandidatePlanOperation): 'ma
 }
 
 function sourceCandidateWorkMappingNote(operation: SourceCandidatePlanOperation): string {
+  if (operation.operationKind === 'component-recipe' && operation.componentRecipeSourceMapping) {
+    return `App-owned mapper ${operation.componentRecipeSourceMapping.mapperId}@${operation.componentRecipeSourceMapping.sourceMappingRevision} pinned registered operation ${operation.componentRecipeSourceMapping.operationHash}; execution still requires exact merge and source approval.`;
+  }
   if (
-    operation.nodeId === 'module-priority-table'
-    && operation.targetSelector === "[data-component='module-table-grid']"
-    && operation.operationKind === 'inline-style'
-    && operation.property === 'min-width'
+    operation.nodeId === 'module-priority-table' &&
+    operation.targetSelector === "[data-component='module-table-grid']" &&
+    operation.operationKind === 'inline-style' &&
+    operation.property === 'min-width'
   ) {
     return 'Source-structure review maps inline min-width preview to --module-table-min-width in tools/agent-runtime-observer/src/styles.css.';
   }
@@ -885,21 +1984,29 @@ function sourceCandidateWorkMappingNote(operation: SourceCandidatePlanOperation)
     return 'Candidate already exposes a source operation through a declared source adapter.';
   }
   if (
-    operation.nodeId === 'module-priority-table'
-    && operation.targetSelector === "[data-component='module-table-grid']"
-    && operation.operationKind === 'inline-style'
-    && operation.property === 'width'
+    operation.nodeId === 'module-priority-table' &&
+    operation.targetSelector === "[data-component='module-table-grid']" &&
+    operation.operationKind === 'inline-style' &&
+    operation.property === 'width'
   ) {
     return 'Inline width preview remains blocked because persisting a fixed table width would bypass the responsive --module-table-min-width contract.';
   }
-  return {
-    'inline-style': 'Inline style candidate still requires source-structure mapping before it can become executable source work.',
-    'class-toggle': 'Class toggle candidate still requires structural review before source work can be generated.',
-    'attribute': 'Attribute candidate still requires structural review before source work can be generated.',
-    'attribute-toggle': 'Attribute candidate still requires structural review before source work can be generated.',
-    'text-content': 'Text content candidate still requires runtime-data-safe source mapping before source work can be generated.',
-    'css-variable': 'CSS variable candidate could not be resolved to a safe source operation.',
-  }[operation.operationKind] ?? 'Candidate still requires source-structure mapping before source work can be generated.';
+  return (
+    {
+      'inline-style':
+        'Inline style candidate still requires source-structure mapping before it can become executable source work.',
+      'class-toggle':
+        'Class toggle candidate still requires structural review before source work can be generated.',
+      attribute:
+        'Attribute candidate still requires structural review before source work can be generated.',
+      'attribute-toggle':
+        'Attribute candidate still requires structural review before source work can be generated.',
+      'text-content':
+        'Text content candidate still requires runtime-data-safe source mapping before source work can be generated.',
+      'css-variable': 'CSS variable candidate could not be resolved to a safe source operation.',
+    }[operation.operationKind] ??
+    'Candidate still requires source-structure mapping before source work can be generated.'
+  );
 }
 
 function sourceCandidateWorkStatus({
@@ -921,9 +2028,14 @@ function summarizeSourceCandidateWorkPackets(packets: SourceCandidateWorkPacket[
   return {
     packetCount: packets.length,
     readyForApproval: packets.filter(packet => packet.status === 'ready-for-approval').length,
-    blockedSourceMapping: packets.filter(packet => packet.status === 'blocked-source-mapping').length,
-    blockedPendingApproval: packets.filter(packet => packet.status === 'blocked-pending-approval').length,
-    sourceOperationCount: packets.reduce((total, packet) => total + packet.sourceOperations.length, 0),
+    blockedSourceMapping: packets.filter(packet => packet.status === 'blocked-source-mapping')
+      .length,
+    blockedPendingApproval: packets.filter(packet => packet.status === 'blocked-pending-approval')
+      .length,
+    sourceOperationCount: packets.reduce(
+      (total, packet) => total + packet.sourceOperations.length,
+      0,
+    ),
   };
 }
 
@@ -948,27 +2060,62 @@ function summarizeSourceCandidateMergeProposal(
   return {
     readyPacketCount: mergePackets.length,
     excludedPacketCount: excludedPackets.length,
-    sourceOperationCount: mergePackets.reduce((total, packet) => total + packet.sourceOperations.length, 0),
+    sourceOperationCount: mergePackets.reduce(
+      (total, packet) => total + packet.sourceOperations.length,
+      0,
+    ),
     targetWriteScopeCount: targetWriteScopes.size,
   };
 }
 
-function sourceCandidateMergeApproved(
+export function sourceCandidateMergeApproved(
   proposal: SourceCandidateMergeProposalExport,
   approval: SourceCandidateMergeApproval,
 ): boolean {
-  return approval.status === 'approved'
-    && approval.sourceCandidateMergeProposalId === proposal.id
-    && proposal.mergePackets.every(packet => approval.approvedMergePacketIds.includes(packet.sourceCandidateWorkPacketId));
+  const proposedIds = proposal.mergePackets.map(packet => packet.sourceCandidateWorkPacketId);
+  const excludedIds = proposal.excludedPackets.map(packet => packet.sourceCandidateWorkPacketId);
+  const approvedPins = new Map(
+    (approval.approvedPacketIntegrity ?? []).map(pin => [
+      pin.sourceCandidateWorkPacketId,
+      pin.integrityHash,
+    ]),
+  );
+  return (
+    approval.status === 'approved' &&
+    approval.decisionId === 'approve-merge' &&
+    approval.requiresExplicitApply === true &&
+    approval.writesSource === false &&
+    approval.writesSourceApplyWorkPackets === false &&
+    proposal.sourceApplyAllowed === false &&
+    proposal.writesSource === false &&
+    approval.runId === proposal.runId &&
+    approval.sourceCandidateMergeProposalId === proposal.id &&
+    approval.sourceCandidateWorkPacketsId === proposal.sourceCandidateWorkPacketsId &&
+    approval.sourceApplyWorkPacketsId === proposal.sourceApplyWorkPacketsId &&
+    approval.sourceApprovalId === proposal.sourceApprovalId &&
+    approval.approvedMergePacketIds.length === proposedIds.length &&
+    new Set(approval.approvedMergePacketIds).size === proposedIds.length &&
+    proposedIds.every(id => approval.approvedMergePacketIds.includes(id)) &&
+    approval.excludedPacketIds.length === excludedIds.length &&
+    new Set(approval.excludedPacketIds).size === excludedIds.length &&
+    excludedIds.every(id => approval.excludedPacketIds.includes(id)) &&
+    approval.approvedPacketIntegrity.length === proposedIds.length &&
+    approvedPins.size === proposedIds.length &&
+    proposal.mergePackets.every(
+      packet =>
+        approvedPins.get(packet.sourceCandidateWorkPacketId) ===
+        packet.sourceCandidateWorkPacketIntegrityHash,
+    )
+  );
 }
 
 function sourceCandidateMergeApplyStatus(
   proposal: SourceCandidateMergeProposalExport,
   approval: SourceCandidateMergeApproval,
 ): SourceCandidateMergeApplyReport['status'] {
-  return sourceCandidateMergeApproved(proposal, approval)
-    && proposal.mergePackets.length > 0
-    && proposal.assertions.onlyReadyPacketsProposed
+  return sourceCandidateMergeApproved(proposal, approval) &&
+    proposal.mergePackets.length > 0 &&
+    proposal.assertions.onlyReadyPacketsProposed
     ? 'pass'
     : 'blocked';
 }
@@ -1040,17 +2187,20 @@ function summarizeValidationState({
 }
 
 function createTasksForRequests(requests: QueueRequest[], nodes: EditableNode[]): QueueTask[] {
-  return requests.flatMap(request => (
+  return requests.flatMap(request =>
     (request.targetNodeIds ?? [])
       .map(nodeId => nodes.find(node => node.id === nodeId))
       .filter((node): node is EditableNode => Boolean(node))
       .map(node => {
-        const selectedPropertyIds = (request.targetPropertyIds ?? []).length > 0
-          ? (node.editableProperties ?? [])
-            .filter(property => request.targetPropertyIds?.includes(property.id))
-            .map(property => property.id)
-          : (node.editableProperties ?? []).map(property => property.id);
-        const selectedProperties = (node.editableProperties ?? []).filter(property => selectedPropertyIds.includes(property.id));
+        const selectedPropertyIds =
+          (request.targetPropertyIds ?? []).length > 0
+            ? (node.editableProperties ?? [])
+                .filter(property => request.targetPropertyIds?.includes(property.id))
+                .map(property => property.id)
+            : (node.editableProperties ?? []).map(property => property.id);
+        const selectedProperties = (node.editableProperties ?? []).filter(property =>
+          selectedPropertyIds.includes(property.id),
+        );
         const writeScope = writeScopesForNode(node);
         const parallelSafety = parallelSafetyForScopes(writeScope);
         return {
@@ -1071,13 +2221,15 @@ function createTasksForRequests(requests: QueueRequest[], nodes: EditableNode[])
             'resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md',
           ],
           expectedOutputs: [
-            (request.targetOverlayIds ?? []).length > 0 ? 'group edit task for selected overlay targets' : 'decomposed design edit task',
+            (request.targetOverlayIds ?? []).length > 0
+              ? 'group edit task for selected overlay targets'
+              : 'decomposed design edit task',
             'preview-ready component control',
             'bounded source patch plan candidate',
           ],
         };
-      })
-  ));
+      }),
+  );
 }
 
 function createBatchesForTasks(tasks: QueueTask[]) {
@@ -1093,7 +2245,9 @@ function createBatchesForTasks(tasks: QueueTask[]) {
       id: 'batch-design-editor-serial-preview',
       batchKind: 'serial',
       taskIds: serialTasks.map(task => task.id),
-      status: serialTasks.every(task => task.status === 'preview-ready') ? 'preview-ready' : 'planned',
+      status: serialTasks.every(task => task.status === 'preview-ready')
+        ? 'preview-ready'
+        : 'planned',
       conflictReasons: [
         'Tasks touch shared preview infrastructure, source patch planning, or the shared application stylesheet.',
       ],
@@ -1107,7 +2261,9 @@ function createBatchesForTasks(tasks: QueueTask[]) {
       id: 'batch-design-editor-parallel-preview',
       batchKind: 'parallel-safe',
       taskIds: parallelTasks.map(task => task.id),
-      status: parallelTasks.every(task => task.status === 'preview-ready') ? 'preview-ready' : 'planned',
+      status: parallelTasks.every(task => task.status === 'preview-ready')
+        ? 'preview-ready'
+        : 'planned',
       conflictReasons: [],
       validationRequired: true,
     });
@@ -1134,12 +2290,52 @@ function assertQueueTargets(input: EnqueueDesignRequestInput, nodes: EditableNod
   if (propertyIds.length === 0) return;
 
   const validPropertyIds = new Set(
-    input.targetNodeIds.flatMap(nodeId => nodeMap.get(nodeId)?.editableProperties?.map(property => property.id) ?? []),
+    input.targetNodeIds.flatMap(
+      nodeId => nodeMap.get(nodeId)?.editableProperties?.map(property => property.id) ?? [],
+    ),
   );
   const missingProperties = propertyIds.filter(propertyId => !validPropertyIds.has(propertyId));
   if (missingProperties.length > 0) {
-    throw new Error(`대상 node에서 찾을 수 없는 editable property입니다: ${missingProperties.join(', ')}`);
+    throw new Error(
+      `대상 node에서 찾을 수 없는 editable property입니다: ${missingProperties.join(', ')}`,
+    );
   }
+}
+
+function assertAiQueueTarget(input: EnqueueDesignRequestInput, nodes: EditableNode[]) {
+  if (input.targetNodeIds.length !== 1) {
+    throw new Error('AI design variant generation supports exactly one target node.');
+  }
+  if ((input.targetOverlaySelectors?.length ?? 0) > 1) {
+    throw new Error('AI design variant generation supports at most one target overlay selector.');
+  }
+  const node = nodes.find(candidate => candidate.id === input.targetNodeIds[0]);
+  if (!node) {
+    throw new Error(`알 수 없는 design node입니다: ${input.targetNodeIds[0]}`);
+  }
+  const selectedSelector = input.targetOverlaySelectors?.[0];
+  if (!selectedSelector) return;
+  const declaredSelectors = new Set<string>([
+    ...(node.selector ? [node.selector] : []),
+    ...(node.editableProperties ?? [])
+      .map(property => property.target)
+      .filter((value): value is string => Boolean(value)),
+    ...selectorsFromUnknown(node.subparts),
+    ...selectorsFromUnknown(node.slots),
+  ]);
+  if (!declaredSelectors.has(selectedSelector)) {
+    throw new Error(
+      `선택한 overlay selector가 target node에 선언되어 있지 않습니다: ${selectedSelector}`,
+    );
+  }
+}
+
+function selectorsFromUnknown(values: unknown[] | undefined) {
+  return (values ?? []).flatMap(value => {
+    if (!value || typeof value !== 'object') return [];
+    const selector = (value as { selector?: unknown }).selector;
+    return typeof selector === 'string' && selector.trim() ? [selector.trim()] : [];
+  });
 }
 
 function visibleControlGroups(nodes: EditableNode[]): VisibleControlGroup[] {
@@ -1164,7 +2360,10 @@ function visibleControlGroups(nodes: EditableNode[]): VisibleControlGroup[] {
   });
 }
 
-function summarizeQueue(queue: QueueSnapshot, packets: SourceApplyWorkPackets | null): QueueSummary {
+function summarizeQueue(
+  queue: QueueSnapshot,
+  packets: SourceApplyWorkPackets | null,
+): QueueSummary {
   const requests = queue.snapshot?.requests ?? [];
   const tasks = queue.snapshot?.tasks ?? [];
   const batches = queue.snapshot?.batches ?? [];
@@ -1222,7 +2421,9 @@ function createBatchPlan(queue: QueueSummary, input: PlanBatchInput = {}): Batch
   const requestedIds = input.requestIds ?? queue.requests.map(request => request.id);
   const requestedIdSet = new Set(requestedIds);
   const requestedRequests = queue.requests.filter(request => requestedIdSet.has(request.id));
-  const liveSyncEvidenceCount = requestedRequests.filter(request => request.notes?.toLowerCase().includes('live-sync')).length;
+  const liveSyncEvidenceCount = requestedRequests.filter(request =>
+    request.notes?.toLowerCase().includes('live-sync'),
+  ).length;
   const tasks = queue.tasks.filter(task => task.requestId && requestedIdSet.has(task.requestId));
   const taskIds = new Set(tasks.map(task => task.id));
   const batches = queue.batches
@@ -1231,10 +2432,13 @@ function createBatchPlan(queue: QueueSummary, input: PlanBatchInput = {}): Batch
       taskIds: batch.taskIds.filter(taskId => taskIds.has(taskId)),
     }))
     .filter(batch => batch.taskIds.length > 0);
-  const scopeMap = new Map<string, {
-    requestIds: Set<string>;
-    taskIds: Set<string>;
-  }>();
+  const scopeMap = new Map<
+    string,
+    {
+      requestIds: Set<string>;
+      taskIds: Set<string>;
+    }
+  >();
 
   for (const task of tasks) {
     for (const scope of task.writeScope) {
@@ -1255,7 +2459,12 @@ function createBatchPlan(queue: QueueSummary, input: PlanBatchInput = {}): Batch
       requestIds: [...entry.requestIds],
       conflict: entry.taskIds.size > 1,
     }))
-    .sort((left, right) => Number(right.conflict) - Number(left.conflict) || right.taskIds.length - left.taskIds.length || left.writeScope.localeCompare(right.writeScope));
+    .sort(
+      (left, right) =>
+        Number(right.conflict) - Number(left.conflict) ||
+        right.taskIds.length - left.taskIds.length ||
+        left.writeScope.localeCompare(right.writeScope),
+    );
 
   return {
     requestIds: requestedIds,
@@ -1291,9 +2500,17 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
   capabilities: [
     'editable-model',
     'visible-control-model',
+    'design-conversation-read',
+    'design-conversation-write',
     'queue-read',
     'queue-write',
     'ai-design-variant-write',
+    'ai-design-concept-read',
+    'ai-design-concept-write',
+    'ai-design-image-generation-cancel',
+    'component-recipe-read',
+    'component-recipe-write',
+    'component-recipe-registry-write',
     'batch-plan-read',
     'preview-patch-write',
     'preview-review-write',
@@ -1324,9 +2541,99 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     };
   },
 
+  async getDesignConversations(context) {
+    const root = await workspaceRoot(context);
+    const artifact = await readDesignConversationArtifact({
+      workspaceRoot: root,
+      runId: runId(context),
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    });
+    return summarizeDesignConversations(artifact);
+  },
+
+  async commitDesignConversationTurn(context, input) {
+    const root = await workspaceRoot(context);
+    return appendDesignConversationTurn(
+      {
+        workspaceRoot: root,
+        runId: runId(context),
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      },
+      input,
+    );
+  },
+
+  async beginDesignConversationTurn(context, input) {
+    const root = await workspaceRoot(context);
+    return beginDesignConversationTurn(
+      {
+        workspaceRoot: root,
+        runId: runId(context),
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      },
+      input,
+    );
+  },
+
+  async finalizeDesignConversationTurn(context, input) {
+    const root = await workspaceRoot(context);
+    return finalizeDesignConversationTurn(
+      {
+        workspaceRoot: root,
+        runId: runId(context),
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      },
+      input,
+    );
+  },
+
+  async recoverDesignConversationTurn(context, input) {
+    const root = await workspaceRoot(context);
+    return recoverInterruptedDesignConversationTurn(
+      {
+        workspaceRoot: root,
+        runId: runId(context),
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      },
+      input,
+    );
+  },
+
+  async linkDesignConversationVariantSet(context, input) {
+    const root = await workspaceRoot(context);
+    const conceptArtifact = await readDesignConceptSetArtifact({
+      workspaceRoot: root,
+      runId: runId(context),
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    });
+    const conceptSet = conceptArtifact.sets.find(candidate => candidate.id === input.conceptSetId);
+    if (
+      !conceptSet ||
+      conceptArtifact.revision !== input.conceptSetArtifactRevision ||
+      conceptSet.planFingerprint !== input.planFingerprint ||
+      conceptSet.requestId !== input.requestId
+    ) {
+      throw new Error(
+        `conversation variant-set reference is stale or mismatched: ${input.conceptSetId}`,
+      );
+    }
+    return linkDesignConversationVariantSet(
+      {
+        workspaceRoot: root,
+        runId: runId(context),
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      },
+      input,
+    );
+  },
+
   async getEditableModel(context) {
     const root = await workspaceRoot(context);
-    return readDesignEditorArtifact<EditableDesignModel>(root, runId(context), 'editable-design-model.json');
+    return readDesignEditorArtifact<EditableDesignModel>(
+      root,
+      runId(context),
+      'editable-design-model.json',
+    );
   },
 
   async getVisibleControlGroups(context) {
@@ -1337,14 +2644,99 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
   async getQueueSummary(context) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
-    const queue = await readDesignEditorArtifact<QueueSnapshot>(root, activeRunId, 'live-queue-snapshot.json');
+    const queue = await readDesignEditorArtifact<QueueSnapshot>(
+      root,
+      activeRunId,
+      'live-queue-snapshot.json',
+    );
     let packets: SourceApplyWorkPackets | null = null;
     try {
-      packets = await readDesignEditorArtifact<SourceApplyWorkPackets>(root, activeRunId, 'source-apply-work-packets.json');
+      packets = await readDesignEditorArtifact<SourceApplyWorkPackets>(
+        root,
+        activeRunId,
+        'source-apply-work-packets.json',
+      );
     } catch {
       packets = null;
     }
     return summarizeQueue(queue, packets);
+  },
+
+  async getDesignConceptSets(context) {
+    const root = await workspaceRoot(context);
+    const activeRunId = runId(context);
+    await reconcileInterruptedImageOperations(root, activeRunId);
+    const [artifact, operationArtifact] = await Promise.all([
+      readDesignConceptSetArtifact({
+        workspaceRoot: root,
+        runId: activeRunId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      }),
+      readDesignImageOperationArtifact({
+        workspaceRoot: root,
+        runId: activeRunId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      }),
+    ]);
+    const operations = new Map(
+      operationArtifact.operations.map(operation => [operation.id, operation] as const),
+    );
+    const sets = artifact.sets.map(conceptSet =>
+      projectCurrentImageOperation(
+        conceptSet,
+        conceptSet.imageOperationRef
+          ? operations.get(conceptSet.imageOperationRef.operationId)
+          : undefined,
+      ),
+    );
+    return {
+      revision: artifact.revision,
+      setCount: sets.length,
+      sets,
+      notes: artifact.notes,
+      providerDiagnostics: await imageProviderDiagnostics(root, activeRunId),
+    };
+  },
+
+  async getDesignDirectionReferences(context) {
+    const root = await workspaceRoot(context);
+    const artifact = await readDesignDirectionReferenceArtifact({
+      workspaceRoot: root,
+      runId: runId(context),
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    });
+    return {
+      revision: artifact.revision,
+      referenceCount: artifact.references.length,
+      references: artifact.references,
+      sourceApplyAllowed: false,
+      notes: artifact.notes,
+    };
+  },
+
+  async getAiDesignVariants(context) {
+    const root = await workspaceRoot(context);
+    return summarizeAiVariants(await readAiVariantArtifact(root, runId(context)));
+  },
+
+  async getComponentRecipeVariants(context) {
+    const root = await workspaceRoot(context);
+    return componentRecipeVariantSummary(root, runId(context));
+  },
+
+  async publishComponentRecipeRegistryManifest(context, input) {
+    const root = await workspaceRoot(context);
+    const model = await this.getEditableModel(context);
+    assertPublishedComponentRecipeRegistry(input.manifest, model);
+    return publishComponentRecipeRegistryManifest({
+      workspaceRoot: root,
+      runId: runId(context),
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      manifest: input.manifest,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      notes: input.notes,
+    });
   },
 
   async enqueueRequest(context, input) {
@@ -1358,7 +2750,10 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     assertQueueTargets(input, nodes);
 
     const existingRequests = queue.snapshot?.requests ?? [];
-    const request = createQueuedRequest(input, createRequestId(input, new Set(existingRequests.map(item => item.id))));
+    const request = createQueuedRequest(
+      input,
+      createRequestId(input, new Set(existingRequests.map(item => item.id))),
+    );
     const requests = [...existingRequests, request];
     const tasks = createTasksForRequests(requests, nodes);
     const batches = createBatchesForTasks(tasks);
@@ -1380,7 +2775,11 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     await writeDesignEditorArtifact(root, activeRunId, 'live-queue-snapshot.json', nextQueue);
     let packets: SourceApplyWorkPackets | null = null;
     try {
-      packets = await readDesignEditorArtifact<SourceApplyWorkPackets>(root, activeRunId, 'source-apply-work-packets.json');
+      packets = await readDesignEditorArtifact<SourceApplyWorkPackets>(
+        root,
+        activeRunId,
+        'source-apply-work-packets.json',
+      );
     } catch {
       packets = null;
     }
@@ -1390,12 +2789,44 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
   async enqueueAiDesignRequest(context, input) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
-    const [model, artifact] = await Promise.all([
+    const [model, artifact, conversationArtifact, conceptArtifact] = await Promise.all([
       this.getEditableModel(context),
       readAiVariantArtifact(root, activeRunId),
+      readDesignConversationArtifact({
+        workspaceRoot: root,
+        runId: activeRunId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      }),
+      readDesignConceptSetArtifact({
+        workspaceRoot: root,
+        runId: activeRunId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      }),
     ]);
     assertQueueTargets(input, model.nodes ?? []);
-    const request = createQueuedRequest(input, createRequestId(input, new Set(artifact.requests.map(item => item.id))));
+    assertAiQueueTarget(input, model.nodes ?? []);
+    const conversationRef = completedConversationRef(
+      conversationArtifact,
+      input.threadId,
+      input.turnId,
+    );
+    if (input.ideationBrief?.followUp) {
+      assertDesignConceptFollowUpContext(conceptArtifact, input.ideationBrief.followUp);
+    }
+    const request = createQueuedRequest(
+      input,
+      createRequestId(input, new Set(artifact.requests.map(item => item.id))),
+      conversationRef,
+    );
+    const replay = input.idempotencyKey
+      ? artifact.requests.find(candidate => candidate.idempotencyKey === input.idempotencyKey)
+      : undefined;
+    if (replay) {
+      if (replay.requestFingerprint !== request.requestFingerprint) {
+        throw new Error(`AI design enqueue idempotency conflict: ${input.idempotencyKey}`);
+      }
+      return summarizeAiVariants(artifact);
+    }
     const nextArtifact: AiDesignVariantArtifact = {
       ...artifact,
       generatedAt: new Date().toISOString(),
@@ -1414,28 +2845,254 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     return summarizeAiVariants(nextArtifact);
   },
 
+  async planDesignDirections(context, input) {
+    const root = await workspaceRoot(context);
+    return runStructuredDesignDirectionPlanning({
+      port: chatGatewayDesignDirectionPlanningPort(context, root),
+      brief: input.brief,
+      targetCount: input.targetCount,
+      signal: new AbortController().signal,
+    });
+  },
+
   async generateDesignVariants(context, input) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
-    const [artifact, model] = await Promise.all([
+    const [artifact, model, currentConceptArtifact] = await Promise.all([
       readAiVariantArtifact(root, activeRunId),
       this.getEditableModel(context),
+      readDesignConceptSetArtifact({
+        workspaceRoot: root,
+        runId: activeRunId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      }),
     ]);
     const request = artifact.requests.find(candidate => candidate.id === input.requestId);
     if (!request) {
       throw new Error(`variant를 생성할 design request를 찾을 수 없습니다: ${input.requestId}`);
     }
-    const existingIds = new Set(artifact.variants.map(variant => variant.id));
-    const existingForRequest = artifact.variants.filter(variant => variant.requestId === input.requestId);
-    const generated = existingForRequest.length
-      ? { variants: existingForRequest, note: 'Existing provider variants were reused for this design request.' }
-      : await buildProviderDesignVariants({
-        context,
-        request,
-        model,
-        existingIds,
-        workspaceRoot: root,
+    assertConversationCausalReference(request.conversationRef, input.threadId, input.turnId);
+    const { ideationBrief, generationPlan } = resolveFrozenDesignGenerationInput(request, input);
+    if (ideationBrief?.followUp) {
+      assertDesignConceptFollowUpContext(currentConceptArtifact, ideationBrief.followUp, {
+        requireCurrentArtifactRevision: false,
       });
+    }
+    const existingIds = new Set(artifact.variants.map(variant => variant.id));
+    const existingForRequest = artifact.variants.filter(
+      variant => variant.requestId === input.requestId,
+    );
+    const generated: ProviderVariantBuildResult = existingForRequest.length
+      ? {
+          variants: existingForRequest,
+          note: 'Existing provider variants were reused for this design request.',
+          generationState: 'completed',
+        }
+      : await buildProviderDesignVariants({
+          context,
+          request,
+          model,
+          existingIds,
+          brief: ideationBrief,
+          generationPlan,
+          providerProposal: input.providerProposal,
+        });
+    const targetNodeId = request.targetNodeIds?.[0] ?? AGENT_RUNTIME_OBSERVER_APP_ID;
+    const targetSelector =
+      request.targetOverlaySelectors?.[0] ??
+      nodeSelector(selectedNode(model, request), targetNodeId);
+    const timestamp = new Date().toISOString();
+    const targetSnapshot = {
+      nodeId: targetNodeId,
+      selector: targetSelector,
+      label: selectedNode(model, request)?.label,
+      propertyIds: request.targetPropertyIds ?? [],
+    };
+    const conceptIdempotencyKey = input.idempotencyKey ?? `legacy-generate:${request.id}`;
+    let imageConcepts: DesignConceptSet['imageConcepts'] = [];
+    let imageOperationRef: DesignConceptSet['imageOperationRef'];
+    let imageState: DesignConceptGenerationState = 'unavailable';
+    let imageReason = 'image-generation-plan-missing';
+    if (ideationBrief && generationPlan) {
+      const operationId =
+        input.imageOperationId ??
+        `image-operation-${createHash('sha256')
+          .update(`${request.id}:${conceptIdempotencyKey}`)
+          .digest('hex')
+          .slice(0, 24)}`;
+      if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/u.test(operationId)) {
+        throw new Error(`invalid image operation id: ${operationId}`);
+      }
+      const imageRequest = designConceptImageGenerationRequest({
+        operationId,
+        requestId: request.id,
+        brief: ideationBrief,
+        targetSnapshot,
+        plan: generationPlan,
+      });
+      await attachSelectedImageConditioningReference({
+        request: imageRequest,
+        brief: ideationBrief,
+        artifact: currentConceptArtifact,
+        workspaceRoot: root,
+        activeRunId,
+      });
+      const stagingRoot = resolveDesignEditorRunArtifact(
+        root,
+        activeRunId,
+        'image-concepts/.staging',
+      );
+      const imagePort = configuredOpenAIImageGenerationPort({
+        stagingRoot,
+        artifactRoot: resolveDesignEditorRunArtifact(root, activeRunId, '.'),
+      });
+      const imageQualityCritic = configuredOpenAIImageQualityCriticPort({
+        artifactRoot: resolveDesignEditorRunArtifact(root, activeRunId, '.'),
+      });
+      const materializer = new FileSystemImageAssetMaterializationAdapter({
+        stagingRoot,
+        artifactRoot: resolveDesignEditorRunArtifact(root, activeRunId, 'image-concepts'),
+        artifactRefPrefix: 'image-concepts',
+      });
+      const controller = new AbortController();
+      const operationRuntimeKey = imageOperationRuntimeKey(root, activeRunId, operationId);
+      await reconcileInterruptedImageOperations(root, activeRunId);
+      if (activeImageOperationControllers.has(operationRuntimeKey)) {
+        throw new Error(`image generation operation is already active: ${operationId}`);
+      }
+      activeImageOperationControllers.set(operationRuntimeKey, controller);
+      const stopDurableCancellationWatch = watchDurableImageCancellation({
+        workspaceRoot: root,
+        runId: activeRunId,
+        operationId,
+        controller,
+      });
+      const timeout = setTimeout(
+        () => controller.abort('image-generation-timeout'),
+        IMAGE_GENERATION_TIMEOUT_MS,
+      );
+      try {
+        const imageResult = await generateAndMaterializeDesignImages({
+          workspaceRoot: root,
+          runId: activeRunId,
+          appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+          idempotencyKey: `image:${conceptIdempotencyKey}`,
+          request: imageRequest,
+          port: imagePort,
+          materializer,
+          qualityCritic: imageQualityCritic,
+          governance: configuredImageGenerationGovernance(root, activeRunId),
+          signal: controller.signal,
+          maxImageBytes: MAX_IMAGE_CONCEPT_BYTES,
+          retryOfOperationId: input.retryImageOperationId,
+        });
+        if (imageResult.dispatch === 'blocked-active') {
+          throw new Error(
+            `image generation operation is already active: ${imageResult.operationResult.operation.id}`,
+          );
+        }
+        imageConcepts =
+          imageResult.dispatch === 'replayed'
+            ? imageResult.operationResult.operation.imageConcepts
+            : imageResult.imageConcepts;
+        imageState = imageOperationConceptState(imageResult.operationResult.operation.state);
+        imageReason = imageResult.operationResult.operation.reason ?? '';
+        imageOperationRef = {
+          operationId: imageResult.operationResult.operation.id,
+          operationRevision: imageResult.operationResult.operation.revision,
+          state: imageResult.operationResult.operation.state,
+          retryOfOperationId: imageResult.operationResult.operation.retryOfOperationId,
+          cancellation: imageResult.operationResult.operation.cancellation
+            ? {
+                reason: imageResult.operationResult.operation.cancellation.reason,
+                requestedAt: imageResult.operationResult.operation.cancellation.requestedAt,
+                origin: imageResult.operationResult.operation.cancellation.origin,
+                runtimeAbortObserved:
+                  imageResult.operationResult.operation.cancellation.runtimeAbortObserved,
+                providerCompletion:
+                  imageResult.operationResult.operation.cancellation.providerCompletion,
+                settlement: imageResult.operationResult.operation.cancellation.settlement,
+              }
+            : undefined,
+          generationMetrics: imageResult.operationResult.operation.generationMetrics,
+          governance: imageResult.operationResult.operation.governance
+            ? {
+                status: imageResult.operationResult.operation.governance.status,
+                currency: imageResult.operationResult.operation.governance.currency,
+                authorizedMinorUnits:
+                  imageResult.operationResult.operation.governance.authorizedMinorUnits +
+                  (imageResult.operationResult.operation.governance.critic?.authorizedMinorUnits ??
+                    0),
+                consumedGeneratorUnits:
+                  imageResult.operationResult.operation.governance.consumedUnits,
+                consumedCriticUnits:
+                  imageResult.operationResult.operation.governance.critic?.consumedUnits ?? 0,
+                settledMinorUnits:
+                  imageResult.operationResult.operation.governance.settledMinorUnits,
+              }
+            : undefined,
+        };
+      } finally {
+        stopDurableCancellationWatch();
+        clearTimeout(timeout);
+        if (activeImageOperationControllers.get(operationRuntimeKey) === controller) {
+          activeImageOperationControllers.delete(operationRuntimeKey);
+        }
+      }
+    }
+    const generation = composeDesignConceptGenerationState({
+      executable: {
+        state: generated.generationState,
+        reason: generated.generationReason,
+        resultCount: generated.variants.length,
+      },
+      image: {
+        state: imageState,
+        reason: imageReason || undefined,
+        resultCount: imageConcepts.length,
+      },
+    });
+    const conceptSetInput: Omit<
+      DesignConceptSet,
+      'idempotencyKey' | 'planFingerprint' | 'createdAt' | 'updatedAt'
+    > = {
+      id: `concept-set-${slug(request.id)}-${createHash('sha256')
+        .update(conceptIdempotencyKey)
+        .digest('hex')
+        .slice(0, 12)}`,
+      requestId: request.id,
+      followUp: ideationBrief?.followUp,
+      conversationRef: request.conversationRef,
+      targetSnapshot,
+      brief: ideationBrief ?? null,
+      directions: generationPlan?.directions ?? [],
+      countPlan: generationPlan
+        ? {
+            targetCount: generationPlan.targetCount,
+            batchSize: generationPlan.batchSize,
+            minimum: 4,
+            maximum: 12,
+            maxRegenerationRounds: 1,
+            reason: generationPlan.countReason ?? 'default-balanced',
+          }
+        : null,
+      generationPlan,
+      generationState: generation.generationState,
+      generationReason: generation.generationReason,
+      generationChannels: generation.generationChannels,
+      imageOperationRef,
+      executableVariantIds: generated.variants.map(variant => variant.id),
+      imageConcepts,
+    };
+    const commandResult = await commitDesignConceptSet({
+      workspaceRoot: root,
+      runId: activeRunId,
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: conceptIdempotencyKey,
+      conceptSet: conceptSetInput,
+      now: () => new Date(timestamp),
+    });
     const nextVariants = existingForRequest.length
       ? artifact.variants
       : [...artifact.variants, ...generated.variants];
@@ -1450,13 +3107,69 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       ],
     };
     await writeDesignEditorArtifact(root, activeRunId, AI_VARIANTS_ARTIFACT, nextArtifact);
-    return summarizeAiVariants(nextArtifact);
+    const conceptArtifact = await readDesignConceptSetArtifact({
+      workspaceRoot: root,
+      runId: activeRunId,
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    });
+    return {
+      ...summarizeAiVariants(nextArtifact),
+      conceptSets: {
+        revision: conceptArtifact.revision,
+        setCount: conceptArtifact.sets.length,
+        sets: conceptArtifact.sets,
+        notes: conceptArtifact.notes,
+      },
+      commandResult,
+    };
+  },
+
+  async cancelDesignImageGeneration(context, input) {
+    const root = await workspaceRoot(context);
+    const activeRunId = runId(context);
+    const key = imageOperationRuntimeKey(root, activeRunId, input.operationId);
+    const reason = input.reason?.trim() || 'cancelled-by-design-editor-user';
+    const cancellation = await requestDesignImageOperationCancellation({
+      workspaceRoot: root,
+      runId: activeRunId,
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      operationId: input.operationId,
+      reason,
+    });
+    if (cancellation.status === 'already-terminal') {
+      return {
+        operationId: input.operationId,
+        status: 'already-terminal',
+        state: cancellation.operation?.state,
+        reason: cancellation.operation?.reason,
+      };
+    }
+    const controller = activeImageOperationControllers.get(key);
+    if (controller) {
+      if (!controller.signal.aborted) controller.abort(reason);
+      return {
+        operationId: input.operationId,
+        status: 'requested',
+        state: cancellation.operation?.state ?? 'generating',
+        reason,
+      };
+    }
+    return {
+      operationId: input.operationId,
+      status: 'requested',
+      state: cancellation.operation?.state,
+      reason,
+    };
   },
 
   async previewDesignVariant(context, input) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
-    const nextArtifact = updateVariantStatus(await readAiVariantArtifact(root, activeRunId), input, 'previewed');
+    const nextArtifact = updateVariantStatus(
+      await readAiVariantArtifact(root, activeRunId),
+      input,
+      'previewed',
+    );
     await writeDesignEditorArtifact(root, activeRunId, AI_VARIANTS_ARTIFACT, nextArtifact);
     return summarizeAiVariants(nextArtifact);
   },
@@ -1464,7 +3177,11 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
   async acceptDesignVariant(context, input) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
-    const nextArtifact = updateVariantStatus(await readAiVariantArtifact(root, activeRunId), input, 'accepted');
+    const nextArtifact = updateVariantStatus(
+      await readAiVariantArtifact(root, activeRunId),
+      input,
+      'accepted',
+    );
     await writeDesignEditorArtifact(root, activeRunId, AI_VARIANTS_ARTIFACT, nextArtifact);
     return summarizeAiVariants(nextArtifact);
   },
@@ -1472,9 +3189,230 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
   async discardDesignVariant(context, input) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
-    const nextArtifact = updateVariantStatus(await readAiVariantArtifact(root, activeRunId), input, 'discarded');
+    const nextArtifact = updateVariantStatus(
+      await readAiVariantArtifact(root, activeRunId),
+      input,
+      'discarded',
+    );
     await writeDesignEditorArtifact(root, activeRunId, AI_VARIANTS_ARTIFACT, nextArtifact);
     return summarizeAiVariants(nextArtifact);
+  },
+
+  async generateComponentRecipeVariants(context, input) {
+    const root = await workspaceRoot(context);
+    const activeRunId = runId(context);
+    const [conceptArtifact, aiArtifact, registryAtPlan] = await Promise.all([
+      readDesignConceptSetArtifact({
+        workspaceRoot: root,
+        runId: activeRunId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      }),
+      readAiVariantArtifact(root, activeRunId),
+      readComponentRecipeRegistry(root, activeRunId),
+    ]);
+    const conceptSet = latestConceptSetForRequest(conceptArtifact.sets, input.requestId);
+    const request = aiArtifact.requests.find(candidate => candidate.id === input.requestId);
+    if (!request) {
+      throw new Error(`component recipe request not found: ${input.requestId}`);
+    }
+    return generateComponentRecipeCommand({
+      context,
+      root,
+      activeRunId,
+      request,
+      conceptSet,
+      registryAtPlan,
+      input,
+      provenance: { kind: 'direct' },
+    });
+  },
+
+  async convertImageReferenceToRecipe(context, input) {
+    const root = await workspaceRoot(context);
+    const activeRunId = runId(context);
+    const [conceptArtifact, aiArtifact, registryAtPlan] = await Promise.all([
+      readDesignConceptSetArtifact({
+        workspaceRoot: root,
+        runId: activeRunId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      }),
+      readAiVariantArtifact(root, activeRunId),
+      readComponentRecipeRegistry(root, activeRunId),
+    ]);
+    if (conceptArtifact.revision !== input.conceptSetRevision) {
+      throw new Error(
+        `image reference concept revision conflict: expected ${input.conceptSetRevision}, current ${conceptArtifact.revision}`,
+      );
+    }
+    const conceptSet = conceptArtifact.sets.find(set => set.id === input.conceptSetId);
+    if (!conceptSet) {
+      throw new Error(`image reference concept set not found: ${input.conceptSetId}`);
+    }
+    const imageConcept = conceptSet.imageConcepts.find(
+      concept => concept.id === input.imageConceptId,
+    );
+    if (!imageConcept || imageConcept.contentHash !== input.imageContentHash) {
+      throw new Error('image reference id or content hash is stale');
+    }
+    if (!isComponentRecipeSha256(imageConcept.contentHash)) {
+      throw new Error('image reference content hash must be a canonical sha256 value');
+    }
+    if (imageConcept.origin.kind === 'test-fixture') {
+      throw new Error('test fixture images cannot be converted to component recipes');
+    }
+    const request = aiArtifact.requests.find(candidate => candidate.id === conceptSet.requestId);
+    if (!request) {
+      throw new Error(`component recipe request not found: ${conceptSet.requestId}`);
+    }
+    return generateComponentRecipeCommand({
+      context,
+      root,
+      activeRunId,
+      request,
+      conceptSet,
+      registryAtPlan,
+      input,
+      provenance: {
+        kind: 'image-reference-conversion',
+        conceptSetId: conceptSet.id,
+        conceptSetRevision: conceptArtifact.revision,
+        imageConceptId: imageConcept.id,
+        imageContentHash: imageConcept.contentHash,
+      },
+      imageReference: {
+        conceptSetId: conceptSet.id,
+        conceptSetRevision: conceptArtifact.revision,
+        imageConceptId: imageConcept.id,
+        imageContentHash: imageConcept.contentHash,
+        altDescription: imageConcept.altDescription,
+        rationale: imageConcept.rationale,
+      },
+    });
+  },
+
+  async discardComponentRecipeVariant(context, input) {
+    const root = await workspaceRoot(context);
+    const activeRunId = runId(context);
+    return discardComponentRecipeVariant({
+      workspaceRoot: root,
+      runId: activeRunId,
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      variantId: input.variantId,
+      fingerprintInput: {
+        variantId: input.variantId,
+        notes: input.notes,
+      },
+      notes: input.notes,
+    });
+  },
+
+  async selectComponentRecipeVariant(context, input) {
+    const root = await workspaceRoot(context);
+    const activeRunId = runId(context);
+    return selectComponentRecipeVariant({
+      workspaceRoot: root,
+      runId: activeRunId,
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      variantId: input.variantId,
+      fingerprintInput: {
+        variantId: input.variantId,
+        intent: 'select-preview-direction',
+        sourceApplyAllowed: false,
+        notes: input.notes,
+      },
+      notes: input.notes,
+    });
+  },
+
+  async mapComponentRecipeSource(context, input) {
+    const root = await workspaceRoot(context);
+    const activeRunId = runId(context);
+    const [artifact, registry] = await Promise.all([
+      readComponentRecipeVariantArtifact({
+        workspaceRoot: root,
+        runId: activeRunId,
+        appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      }),
+      readComponentRecipeRegistry(root, activeRunId),
+    ]);
+    const variant = artifact.variants.find(candidate => candidate.id === input.variantId);
+    if (!variant) {
+      throw new Error(`component recipe source mapping variant not found: ${input.variantId}`);
+    }
+    return mapRuntimeCorrelationRecipeSource({ variant, registry });
+  },
+
+  async selectDesignDirectionReference(context, input) {
+    const root = await workspaceRoot(context);
+    const activeRunId = runId(context);
+    const conceptArtifact = await readDesignConceptSetArtifact({
+      workspaceRoot: root,
+      runId: activeRunId,
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+    });
+    if (input.conceptSetArtifactRevision !== conceptArtifact.revision) {
+      throw new Error(
+        `design concept revision conflict: expected ${input.conceptSetArtifactRevision}, current ${conceptArtifact.revision}`,
+      );
+    }
+    const conceptSet = conceptArtifact.sets.find(candidate => candidate.id === input.conceptSetId);
+    const imageConcept = conceptSet?.imageConcepts.find(
+      candidate => candidate.id === input.imageConceptId,
+    );
+    if (!conceptSet || !imageConcept) {
+      throw new Error(
+        `provider image concept not found: ${input.conceptSetId}/${input.imageConceptId}`,
+      );
+    }
+    if (imageConcept.origin.kind !== 'provider') {
+      throw new Error('test fixture image concepts cannot become durable direction references');
+    }
+    if (imageConcept.contentHash !== input.imageContentHash) {
+      throw new Error(`image concept content hash mismatch: ${input.imageConceptId}`);
+    }
+    const reference: DesignDirectionReference = {
+      schemaVersion: DESIGN_DIRECTION_REFERENCE_SCHEMA_VERSION,
+      id: `direction-reference-${fingerprintComponentRecipeCommand({
+        conceptSetId: conceptSet.id,
+        imageConceptId: imageConcept.id,
+        imageContentHash: imageConcept.contentHash,
+      }).slice(0, 24)}`,
+      conceptSetId: conceptSet.id,
+      conceptSetPlanFingerprint: conceptSet.planFingerprint,
+      conceptSetArtifactRevision: conceptArtifact.revision,
+      requestId: conceptSet.requestId,
+      directionId: imageConcept.directionId,
+      imageConceptId: imageConcept.id,
+      imageContentHash: imageConcept.contentHash,
+      imageArtifactRef: imageConcept.artifactRef,
+      imageOrigin: imageConcept.origin,
+      targetSnapshot: conceptSet.targetSnapshot,
+      status: 'selected',
+      executable: false,
+      sourceApplyAllowed: false,
+      approvalRequired: true,
+      createdAt: new Date().toISOString(),
+    };
+    return selectDesignDirectionReference({
+      workspaceRoot: root,
+      runId: activeRunId,
+      appId: AGENT_RUNTIME_OBSERVER_APP_ID,
+      expectedRevision: input.expectedRevision,
+      idempotencyKey: input.idempotencyKey,
+      reference,
+      fingerprintInput: {
+        conceptSetId: input.conceptSetId,
+        conceptSetArtifactRevision: input.conceptSetArtifactRevision,
+        imageConceptId: input.imageConceptId,
+        imageContentHash: input.imageContentHash,
+        sourceApplyAllowed: false,
+      },
+      notes: input.notes,
+    });
   },
 
   async planBatch(context, input = {}) {
@@ -1483,7 +3421,9 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     const knownRequestIds = new Set(queue.requests.map(request => request.id));
     const missingRequestIds = requestedIds.filter(requestId => !knownRequestIds.has(requestId));
     if (missingRequestIds.length > 0) {
-      throw new Error(`batch planning 대상 request를 찾을 수 없습니다: ${missingRequestIds.join(', ')}`);
+      throw new Error(
+        `batch planning 대상 request를 찾을 수 없습니다: ${missingRequestIds.join(', ')}`,
+      );
     }
     return createBatchPlan(queue, {
       requestIds: requestedIds,
@@ -1495,7 +3435,11 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     const activeRunId = runId(context);
     const [patches, review] = await Promise.all([
       readDesignEditorArtifact<PreviewPatch[]>(root, activeRunId, 'preview-patches.json'),
-      readDesignEditorArtifact<PreviewReviewReport>(root, activeRunId, 'preview-review-report.json'),
+      readDesignEditorArtifact<PreviewReviewReport>(
+        root,
+        activeRunId,
+        'preview-review-report.json',
+      ),
     ]);
     return summarizePreview(patches, review);
   },
@@ -1509,8 +3453,16 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
 
     const [patches, review, sourcePlan, editTasks, queue] = await Promise.all([
       readDesignEditorArtifact<PreviewPatch[]>(root, activeRunId, 'preview-patches.json'),
-      readDesignEditorArtifact<PreviewReviewReport>(root, activeRunId, 'preview-review-report.json'),
-      readDesignEditorArtifact<{ acceptedPreviewPatchIds?: string[] }>(root, activeRunId, 'source-patch-plan.json'),
+      readDesignEditorArtifact<PreviewReviewReport>(
+        root,
+        activeRunId,
+        'preview-review-report.json',
+      ),
+      readDesignEditorArtifact<{ acceptedPreviewPatchIds?: string[] }>(
+        root,
+        activeRunId,
+        'source-patch-plan.json',
+      ),
       readDesignEditorArtifact<QueueTask[]>(root, activeRunId, 'edit-tasks.json'),
       readDesignEditorArtifact<QueueSnapshot>(root, activeRunId, 'live-queue-snapshot.json'),
     ]);
@@ -1526,17 +3478,21 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       notes: input.notes ?? 'Created through MCP preview patch tooling. Runtime data remains live.',
     };
     const nextPatches = [...patches, patch];
-    const nextReview = recalculatePreviewReview({
-      ...review,
-      previewDecisions: [
-        ...review.previewDecisions,
-        createPreviewDecision({
-          approvalStatus: review.sourceApprovalStatus,
-          nodeId,
-          patch,
-        }),
-      ],
-    }, nextPatches, sourcePlan.acceptedPreviewPatchIds ?? []);
+    const nextReview = recalculatePreviewReview(
+      {
+        ...review,
+        previewDecisions: [
+          ...review.previewDecisions,
+          createPreviewDecision({
+            approvalStatus: review.sourceApprovalStatus,
+            nodeId,
+            patch,
+          }),
+        ],
+      },
+      nextPatches,
+      sourcePlan.acceptedPreviewPatchIds ?? [],
+    );
 
     await Promise.all([
       writeDesignEditorArtifact(root, activeRunId, 'preview-patches.json', nextPatches),
@@ -1551,8 +3507,16 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     const activeRunId = runId(context);
     const [patches, review, sourcePlan] = await Promise.all([
       readDesignEditorArtifact<PreviewPatch[]>(root, activeRunId, 'preview-patches.json'),
-      readDesignEditorArtifact<PreviewReviewReport>(root, activeRunId, 'preview-review-report.json'),
-      readDesignEditorArtifact<{ acceptedPreviewPatchIds?: string[] }>(root, activeRunId, 'source-patch-plan.json'),
+      readDesignEditorArtifact<PreviewReviewReport>(
+        root,
+        activeRunId,
+        'preview-review-report.json',
+      ),
+      readDesignEditorArtifact<{ acceptedPreviewPatchIds?: string[] }>(
+        root,
+        activeRunId,
+        'source-patch-plan.json',
+      ),
     ]);
     const patch = patches.find(candidate => candidate.id === input.previewPatchId);
     if (!patch) {
@@ -1561,10 +3525,14 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     const sourcePlanIds = sourcePlan.acceptedPreviewPatchIds ?? [];
     const included = input.sourcePatchPlanIncluded ?? sourcePlanIds.includes(patch.id);
     if (included && !sourcePlanIds.includes(patch.id)) {
-      throw new Error('sourcePatchPlanIncluded=true는 source-patch-plan.json에 이미 포함된 preview patch에만 사용할 수 있습니다.');
+      throw new Error(
+        'sourcePatchPlanIncluded=true는 source-patch-plan.json에 이미 포함된 preview patch에만 사용할 수 있습니다.',
+      );
     }
 
-    const existingDecision = review.previewDecisions.find(decision => decision.previewPatchId === patch.id);
+    const existingDecision = review.previewDecisions.find(
+      decision => decision.previewPatchId === patch.id,
+    );
     if (!existingDecision) {
       throw new Error(`preview review decision을 찾을 수 없습니다: ${patch.id}`);
     }
@@ -1572,21 +3540,30 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       ...existingDecision,
       reviewStatus: input.reviewStatus,
       sourcePatchPlanIncluded: input.reviewStatus === 'accepted' ? included : false,
-      sourceApplyStatus: sourceApplyStatus(input.reviewStatus, input.reviewStatus === 'accepted' ? included : false, review.sourceApprovalStatus),
+      sourceApplyStatus: sourceApplyStatus(
+        input.reviewStatus,
+        input.reviewStatus === 'accepted' ? included : false,
+        review.sourceApprovalStatus,
+      ),
       notes: input.notes ?? existingDecision.notes,
     };
-    const nextReview = recalculatePreviewReview({
-      ...review,
-      previewDecisions: review.previewDecisions.map(decision => (
-        decision.previewPatchId === patch.id ? nextDecision : decision
-      )),
-    }, patches, sourcePlanIds);
+    const nextReview = recalculatePreviewReview(
+      {
+        ...review,
+        previewDecisions: review.previewDecisions.map(decision =>
+          decision.previewPatchId === patch.id ? nextDecision : decision,
+        ),
+      },
+      patches,
+      sourcePlanIds,
+    );
 
     await writeDesignEditorArtifact(root, activeRunId, 'preview-review-report.json', nextReview);
     return summarizePreview(patches, nextReview);
   },
 
   async exportSourceCandidates(context, input: ExportSourceCandidatesInput) {
+    input.candidates.forEach(assertSourceCandidateIntegrity);
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
     const exportArtifact: SourceCandidateExport = {
@@ -1610,19 +3587,25 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
   },
 
   async exportSourceCandidatePlan(context, input: ExportSourceCandidatePlanInput) {
+    input.candidates.forEach(assertSourceCandidateIntegrity);
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
     let review: PreviewReviewReport | null = null;
     try {
-      review = await readDesignEditorArtifact<PreviewReviewReport>(root, activeRunId, 'preview-review-report.json');
+      review = await readDesignEditorArtifact<PreviewReviewReport>(
+        root,
+        activeRunId,
+        'preview-review-report.json',
+      );
     } catch {
       review = null;
     }
-    const acceptedPreviewPatchIds = input.acceptedPreviewPatchIds
-      ?? review?.previewDecisions
+    const acceptedPreviewPatchIds =
+      input.acceptedPreviewPatchIds ??
+      review?.previewDecisions
         .filter(decision => decision.reviewStatus === 'accepted')
-        .map(decision => decision.previewPatchId)
-      ?? [];
+        .map(decision => decision.previewPatchId) ??
+      [];
     const operations: SourceCandidatePlanOperation[] = input.candidates.map(candidate => ({
       candidateId: candidate.id,
       nodeId: candidate.nodeId,
@@ -1636,6 +3619,8 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       editStrategy: candidate.editStrategy,
       layoutContextSummary: candidate.layoutContextSummary,
       editPatchIntent: candidate.editPatchIntent,
+      componentRecipeApprovalPin: candidate.componentRecipeApprovalPin,
+      componentRecipeSourceMapping: candidate.componentRecipeSourceMapping,
       guardrailLevel: candidate.guardrailLevel,
       guardrailChecks: candidate.guardrailChecks,
       sourceRisk: candidate.sourceRisk,
@@ -1645,7 +3630,10 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       sourceApplyAllowed: false,
       reason: candidate.reason,
     }));
-    const { summary, writeScopes } = summarizeSourceCandidatePlan(operations, acceptedPreviewPatchIds);
+    const { summary, writeScopes } = summarizeSourceCandidatePlan(
+      operations,
+      acceptedPreviewPatchIds,
+    );
     const exportArtifact: SourceCandidatePlanExport = {
       schemaVersion: 'design-editor/source-candidate-plan/v1',
       id: `source-candidate-plan-${activeRunId}`,
@@ -1658,28 +3646,48 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       operations,
       summary,
       notes: [
-        input.notes ?? 'Serialized from live preview source candidates for approval-gated source planning.',
+        input.notes ??
+          'Serialized from live preview source candidates for approval-gated source planning.',
         'This source candidate plan is a draft artifact only and does not mutate source files.',
         'Operations with planAction=needs-source-mapping require coordinator/source-structure review before they can become source-patch-plan operations.',
         'Destructive source apply remains unavailable from ordinary design controls.',
       ],
     };
 
-    await writeDesignEditorArtifact(root, activeRunId, 'source-candidate-plan.json', exportArtifact);
+    await writeDesignEditorArtifact(
+      root,
+      activeRunId,
+      'source-candidate-plan.json',
+      exportArtifact,
+    );
     return exportArtifact;
   },
 
-  async exportSourceCandidateWorkPackets(context, input: ExportSourceCandidateWorkPacketsInput = {}) {
+  async exportSourceCandidateWorkPackets(
+    context,
+    input: ExportSourceCandidateWorkPacketsInput = {},
+  ) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
     const [candidatePlan, sourceApproval, sourcePatchPlan] = await Promise.all([
-      readDesignEditorArtifact<SourceCandidatePlanExport>(root, activeRunId, 'source-candidate-plan.json'),
-      readDesignEditorArtifact<{ id: string; status?: string; approvedModes?: string[] }>(root, activeRunId, 'source-apply-approval.json'),
+      readDesignEditorArtifact<SourceCandidatePlanExport>(
+        root,
+        activeRunId,
+        'source-candidate-plan.json',
+      ),
+      readDesignEditorArtifact<{ id: string; status?: string; approvedModes?: string[] }>(
+        root,
+        activeRunId,
+        'source-apply-approval.json',
+      ),
       readDesignEditorArtifact<SourcePatchPlan>(root, activeRunId, 'source-patch-plan.json'),
     ]);
-    const approvedForApply = sourceApproval.status === 'approved' && (sourceApproval.approvedModes ?? []).includes('apply');
+    const approvedForApply =
+      sourceApproval.status === 'approved' &&
+      (sourceApproval.approvedModes ?? []).includes('apply');
     const operationsByPacket = new Map<string, SourceCandidatePlanOperation[]>();
     for (const operation of candidatePlan.operations) {
+      assertSourceCandidatePlanOperationIntegrity(operation);
       const packetKey = [
         operation.nodeId,
         sourceCandidateWorkBucket(operation),
@@ -1689,47 +3697,70 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       existing.push(operation);
       operationsByPacket.set(packetKey, existing);
     }
-    const packets: SourceCandidateWorkPacket[] = [...operationsByPacket.entries()].map(([packetKey, operations]) => {
-      const [nodeId, bucket, adapterKey = 'unmapped-source-candidate'] = packetKey.split(':');
-      const hasBlockedMapping = bucket === 'blocked';
-      const sourceOperations = hasBlockedMapping ? [] : operations
-        .map(sourceCandidateWorkOperation)
-        .filter((operation): operation is NonNullable<ReturnType<typeof sourceCandidateWorkOperation>> => Boolean(operation));
-      const writeScopes = [...new Set(operations.map(operation => operation.targetFile).filter((value): value is string => Boolean(value)))];
-      const firstOperation = operations[0];
+    const packets: SourceCandidateWorkPacket[] = [...operationsByPacket.entries()].map(
+      ([packetKey, operations]) => {
+        const [nodeId, bucket, adapterKey = 'unmapped-source-candidate'] = packetKey.split(':');
+        const hasBlockedMapping = bucket === 'blocked';
+        const sourceOperations = hasBlockedMapping
+          ? []
+          : operations
+              .map(sourceCandidateWorkOperation)
+              .filter(
+                (
+                  operation,
+                ): operation is NonNullable<ReturnType<typeof sourceCandidateWorkOperation>> =>
+                  Boolean(operation),
+              );
+        const writeScopes = [
+          ...new Set(
+            operations
+              .map(operation => operation.targetFile)
+              .filter((value): value is string => Boolean(value)),
+          ),
+        ];
+        const firstOperation = operations[0];
 
-      return {
-        schemaVersion: 'design-editor/source-candidate-work-packet/v1',
-        id: `source-candidate-work-${slug(nodeId)}-${bucket}-${slug(adapterKey)}`,
-        sourceCandidatePlanId: candidatePlan.id,
-        sourceApprovalId: sourceApproval.id,
-        status: sourceCandidateWorkStatus({
-          approvedForApply,
-          hasBlockedMapping,
-          sourceOperationCount: sourceOperations.length,
-        }),
-        targetNodeId: nodeId,
-        candidateOperationIds: operations.map(operation => operation.candidateId),
-        writeScopes,
-        sourceAdapter: firstOperation ? sourceCandidateWorkSourceAdapter(firstOperation) : 'unmapped-source-candidate',
-        requiredApprovalModes: ['apply'],
-        sourceApplyAllowed: false,
-        sourceOperations,
-        validationGates: [...new Set([
-          ...(sourcePatchPlan.validationGates ?? []),
-          ...operations.flatMap(operation => operation.guardrailChecks),
-        ])],
-        dynamicDataPolicy: 'preserve-runtime-values',
-        notes: [
-          hasBlockedMapping
-            ? 'At least one source candidate operation still requires source-structure mapping review.'
-            : 'Promoted from source-candidate-plan.json into a bounded work packet draft.',
-          ...operations.map(sourceCandidateWorkMappingNote),
-          'This packet draft does not write source files.',
-          'Runtime values, metric values, event text, chart points, workspace data, and alert counts remain excluded.',
-        ],
-      };
-    });
+        const packet: Omit<SourceCandidateWorkPacket, 'integrityHash'> = {
+          schemaVersion: 'design-editor/source-candidate-work-packet/v1',
+          id: `source-candidate-work-${slug(nodeId)}-${bucket}-${slug(adapterKey)}`,
+          sourceCandidatePlanId: candidatePlan.id,
+          sourceApprovalId: sourceApproval.id,
+          status: sourceCandidateWorkStatus({
+            approvedForApply,
+            hasBlockedMapping,
+            sourceOperationCount: sourceOperations.length,
+          }),
+          targetNodeId: nodeId,
+          candidateOperationIds: operations.map(operation => operation.candidateId),
+          writeScopes,
+          sourceAdapter: firstOperation
+            ? sourceCandidateWorkSourceAdapter(firstOperation)
+            : 'unmapped-source-candidate',
+          requiredApprovalModes: ['apply'],
+          sourceApplyAllowed: false,
+          sourceOperations,
+          validationGates: [
+            ...new Set([
+              ...(sourcePatchPlan.validationGates ?? []),
+              ...operations.flatMap(operation => operation.guardrailChecks),
+            ]),
+          ],
+          dynamicDataPolicy: 'preserve-runtime-values',
+          notes: [
+            hasBlockedMapping
+              ? 'At least one source candidate operation still requires source-structure mapping review.'
+              : 'Promoted from source-candidate-plan.json into a bounded work packet draft.',
+            ...operations.map(sourceCandidateWorkMappingNote),
+            'This packet draft does not write source files.',
+            'Runtime values, metric values, event text, chart points, workspace data, and alert counts remain excluded.',
+          ],
+        };
+        return {
+          ...packet,
+          integrityHash: sourceCandidateWorkPacketIntegrity(packet),
+        };
+      },
+    );
     const summary = summarizeSourceCandidateWorkPackets(packets);
     const exportArtifact: SourceCandidateWorkPacketExport = {
       schemaVersion: 'design-editor/source-candidate-work-packets/v1',
@@ -1743,53 +3774,86 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       sourceApplyAllowed: false,
       packets,
       assertions: {
-        allPacketsReferenceCandidatePlan: packets.every(packet => packet.sourceCandidatePlanId === candidatePlan.id),
-        allPacketsReferenceApproval: packets.every(packet => packet.sourceApprovalId === sourceApproval.id),
-        allPacketsPreserveDynamicData: packets.every(packet => packet.dynamicDataPolicy === 'preserve-runtime-values'),
-        unsafeMappingsRemainBlocked: packets.every(packet => (
-          packet.sourceAdapter !== 'unmapped-source-candidate' || packet.status !== 'ready-for-approval'
-        )),
+        allPacketsReferenceCandidatePlan: packets.every(
+          packet => packet.sourceCandidatePlanId === candidatePlan.id,
+        ),
+        allPacketsReferenceApproval: packets.every(
+          packet => packet.sourceApprovalId === sourceApproval.id,
+        ),
+        allPacketsPreserveDynamicData: packets.every(
+          packet => packet.dynamicDataPolicy === 'preserve-runtime-values',
+        ),
+        unsafeMappingsRemainBlocked: packets.every(
+          packet =>
+            packet.sourceAdapter !== 'unmapped-source-candidate' ||
+            packet.status !== 'ready-for-approval',
+        ),
         sourceApplyRemainsApprovalGated: true,
       },
       summary,
       notes: [
-        input.notes ?? 'Exported from source-candidate-plan.json as a post-approval work packet draft.',
+        input.notes ??
+          'Exported from source-candidate-plan.json as a post-approval work packet draft.',
         'This artifact is separate from source-apply-work-packets.json and does not overwrite queue-promoted source work.',
         'Declared CSS-variable operations and source-structure-reviewed inline min-width candidates can produce sourceOperations.',
         'Unsafe inline width candidates remain blocked until a responsive source contract is approved.',
       ],
     };
 
-    await writeDesignEditorArtifact(root, activeRunId, 'source-candidate-work-packets.json', exportArtifact);
+    await writeDesignEditorArtifact(
+      root,
+      activeRunId,
+      'source-candidate-work-packets.json',
+      exportArtifact,
+    );
     return exportArtifact;
   },
 
-  async exportSourceCandidateMergeProposal(context, input: ExportSourceCandidateMergeProposalInput = {}) {
+  async exportSourceCandidateMergeProposal(
+    context,
+    input: ExportSourceCandidateMergeProposalInput = {},
+  ) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
     const [candidateWorkPackets, sourceApplyWorkPackets, sourceApproval] = await Promise.all([
-      readDesignEditorArtifact<SourceCandidateWorkPacketExport>(root, activeRunId, 'source-candidate-work-packets.json'),
-      readDesignEditorArtifact<{ id?: string }>(root, activeRunId, 'source-apply-work-packets.json'),
+      readDesignEditorArtifact<SourceCandidateWorkPacketExport>(
+        root,
+        activeRunId,
+        'source-candidate-work-packets.json',
+      ),
+      readDesignEditorArtifact<{ id?: string }>(
+        root,
+        activeRunId,
+        'source-apply-work-packets.json',
+      ),
       readDesignEditorArtifact<{ id: string }>(root, activeRunId, 'source-apply-approval.json'),
     ]);
-    const mergeReadyPackets = candidateWorkPackets.packets.filter(packet => packet.status === 'ready-for-approval');
-    const excludedSourcePackets = candidateWorkPackets.packets.filter(packet => packet.status !== 'ready-for-approval');
-    const mergePackets: SourceCandidateMergeProposalExport['mergePackets'] = mergeReadyPackets.map(packet => ({
-      sourceCandidateWorkPacketId: packet.id,
-      targetNodeId: packet.targetNodeId,
-      sourceAdapter: packet.sourceAdapter,
-      writeScopes: packet.writeScopes,
-      sourceOperations: packet.sourceOperations,
-      requiredApprovalModes: packet.requiredApprovalModes,
-      dynamicDataPolicy: packet.dynamicDataPolicy,
-    }));
-    const excludedPackets: SourceCandidateMergeProposalExport['excludedPackets'] = excludedSourcePackets.map(packet => ({
-      sourceCandidateWorkPacketId: packet.id,
-      targetNodeId: packet.targetNodeId,
-      status: packet.status,
-      candidateOperationIds: packet.candidateOperationIds,
-      reason: excludedMergeReason(packet),
-    }));
+    const mergeReadyPackets = candidateWorkPackets.packets.filter(
+      packet => packet.status === 'ready-for-approval',
+    );
+    const excludedSourcePackets = candidateWorkPackets.packets.filter(
+      packet => packet.status !== 'ready-for-approval',
+    );
+    const mergePackets: SourceCandidateMergeProposalExport['mergePackets'] = mergeReadyPackets.map(
+      packet => ({
+        sourceCandidateWorkPacketId: packet.id,
+        targetNodeId: packet.targetNodeId,
+        sourceAdapter: packet.sourceAdapter,
+        writeScopes: packet.writeScopes,
+        sourceOperations: packet.sourceOperations,
+        requiredApprovalModes: packet.requiredApprovalModes,
+        dynamicDataPolicy: packet.dynamicDataPolicy,
+        sourceCandidateWorkPacketIntegrityHash: packet.integrityHash,
+      }),
+    );
+    const excludedPackets: SourceCandidateMergeProposalExport['excludedPackets'] =
+      excludedSourcePackets.map(packet => ({
+        sourceCandidateWorkPacketId: packet.id,
+        targetNodeId: packet.targetNodeId,
+        status: packet.status,
+        candidateOperationIds: packet.candidateOperationIds,
+        reason: excludedMergeReason(packet),
+      }));
     const summary = summarizeSourceCandidateMergeProposal(mergePackets, excludedPackets);
     const proposal: SourceCandidateMergeProposalExport = {
       schemaVersion: 'design-editor/source-candidate-merge-proposal/v1',
@@ -1810,39 +3874,61 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
         proposalDoesNotWriteSource: true,
         proposalDoesNotMutateSourceApplyWorkPackets: true,
         onlyReadyPacketsProposed: mergePackets.every(packet => packet.sourceOperations.length > 0),
-        blockedPacketsExcluded: excludedPackets.every(packet => packet.status !== 'ready-for-approval'),
-        allProposedPacketsPreserveDynamicData: mergePackets.every(packet => packet.dynamicDataPolicy === 'preserve-runtime-values'),
+        blockedPacketsExcluded: excludedPackets.every(
+          packet => packet.status !== 'ready-for-approval',
+        ),
+        allProposedPacketsPreserveDynamicData: mergePackets.every(
+          packet => packet.dynamicDataPolicy === 'preserve-runtime-values',
+        ),
         sourceApplyRemainsApprovalGated: true,
       },
       notes: [
-        input.notes ?? 'Prepared merge proposal from source-candidate-work-packets.json without mutating source-apply-work-packets.json.',
+        input.notes ??
+          'Prepared merge proposal from source-candidate-work-packets.json without mutating source-apply-work-packets.json.',
         'Only ready-for-approval candidate work packets are included in mergePackets.',
         'Blocked fixed-width candidates remain excluded from executable source work.',
         'A coordinator must explicitly approve and apply a future merge before bounded source apply work can change.',
       ],
     };
 
-    await writeDesignEditorArtifact(root, activeRunId, 'source-candidate-merge-proposal.json', proposal);
+    await writeDesignEditorArtifact(
+      root,
+      activeRunId,
+      'source-candidate-merge-proposal.json',
+      proposal,
+    );
     return proposal;
   },
 
-  async exportSourceCandidateMergeApplyReport(context, input: ExportSourceCandidateMergeApplyReportInput = {}) {
+  async exportSourceCandidateMergeApplyReport(
+    context,
+    input: ExportSourceCandidateMergeApplyReportInput = {},
+  ) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
     const [proposal, approval] = await Promise.all([
-      readDesignEditorArtifact<SourceCandidateMergeProposalExport>(root, activeRunId, 'source-candidate-merge-proposal.json'),
-      readDesignEditorArtifact<SourceCandidateMergeApproval>(root, activeRunId, 'source-candidate-merge-approval.json'),
+      readDesignEditorArtifact<SourceCandidateMergeProposalExport>(
+        root,
+        activeRunId,
+        'source-candidate-merge-proposal.json',
+      ),
+      readDesignEditorArtifact<SourceCandidateMergeApproval>(
+        root,
+        activeRunId,
+        'source-candidate-merge-approval.json',
+      ),
     ]);
     const approvedForMerge = sourceCandidateMergeApproved(proposal, approval);
-    const proposedPackets: SourceCandidateMergeApplyReport['proposedPackets'] = proposal.mergePackets.map(packet => ({
-      sourceCandidateWorkPacketId: packet.sourceCandidateWorkPacketId,
-      proposedSourceApplyPacketId: `source-apply-candidate-${slug(packet.sourceCandidateWorkPacketId)}`,
-      targetNodeId: packet.targetNodeId,
-      writeScopes: packet.writeScopes,
-      sourceAdapter: packet.sourceAdapter,
-      sourceOperations: packet.sourceOperations,
-      operationCount: packet.sourceOperations.length,
-    }));
+    const proposedPackets: SourceCandidateMergeApplyReport['proposedPackets'] =
+      proposal.mergePackets.map(packet => ({
+        sourceCandidateWorkPacketId: packet.sourceCandidateWorkPacketId,
+        proposedSourceApplyPacketId: `source-apply-candidate-${slug(packet.sourceCandidateWorkPacketId)}`,
+        targetNodeId: packet.targetNodeId,
+        writeScopes: packet.writeScopes,
+        sourceAdapter: packet.sourceAdapter,
+        sourceOperations: packet.sourceOperations,
+        operationCount: packet.sourceOperations.length,
+      }));
     const report: SourceCandidateMergeApplyReport = {
       schemaVersion: 'design-editor/source-candidate-merge-apply-report/v1',
       id: `source-candidate-merge-apply-report-${activeRunId}`,
@@ -1862,31 +3948,44 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
       wroteSourceApplyWorkPackets: false,
       mergePacketCount: proposedPackets.length,
       excludedPacketCount: proposal.excludedPackets.length,
-      sourceOperationCount: proposedPackets.reduce((total, packet) => total + packet.operationCount, 0),
+      sourceOperationCount: proposedPackets.reduce(
+        (total, packet) => total + packet.operationCount,
+        0,
+      ),
       proposedPackets,
       excludedPackets: proposal.excludedPackets,
       assertions: {
         referencesMergeProposal: true,
         dryRunDoesNotMutateSourceApplyWorkPackets: true,
         dryRunDoesNotWriteSource: true,
-        onlyReadyPacketsBecomeProposedPackets: proposedPackets.every(packet => packet.sourceOperations.length > 0),
-        blockedPacketsRemainExcluded: proposal.excludedPackets.every(packet => packet.status !== 'ready-for-approval'),
-        dynamicDataPreserved: proposal.mergePackets.every(packet => packet.dynamicDataPolicy === 'preserve-runtime-values'),
+        onlyReadyPacketsBecomeProposedPackets: proposedPackets.every(
+          packet => packet.sourceOperations.length > 0,
+        ),
+        blockedPacketsRemainExcluded: proposal.excludedPackets.every(
+          packet => packet.status !== 'ready-for-approval',
+        ),
+        dynamicDataPreserved: proposal.mergePackets.every(
+          packet => packet.dynamicDataPolicy === 'preserve-runtime-values',
+        ),
         explicitCoordinatorApplyStillRequired: true,
       },
       notes: [
-        input.notes ?? (
-          approvedForMerge
+        input.notes ??
+          (approvedForMerge
             ? 'Dry-run merge apply report generated from an approved source candidate merge proposal.'
-            : 'Merge is blocked because source-candidate-merge-approval.json is not approved for merge.'
-        ),
+            : 'Merge is blocked because source-candidate-merge-approval.json is not approved for merge.'),
         'This report does not mutate source-apply-work-packets.json.',
         'This report does not write source files.',
         'A future coordinator-approved apply step must explicitly confirm artifact mutation before merge packets become bounded source apply work.',
       ],
     };
 
-    await writeDesignEditorArtifact(root, activeRunId, 'source-candidate-merge-apply-report.json', report);
+    await writeDesignEditorArtifact(
+      root,
+      activeRunId,
+      'source-candidate-merge-apply-report.json',
+      report,
+    );
     return report;
   },
 
@@ -1895,7 +3994,11 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     const activeRunId = runId(context);
     const [plan, approval, readiness] = await Promise.all([
       readDesignEditorArtifact<SourcePatchPlan>(root, activeRunId, 'source-patch-plan.json'),
-      readDesignEditorArtifact<{ status?: string; approvedModes?: string[] }>(root, activeRunId, 'source-apply-approval.json'),
+      readDesignEditorArtifact<{ status?: string; approvedModes?: string[] }>(
+        root,
+        activeRunId,
+        'source-apply-approval.json',
+      ),
       readDesignEditorArtifact<{
         recommendation?: string;
         destructiveApplyAllowed?: boolean;
@@ -1904,7 +4007,11 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
     ]);
     let sourceApplyWork: SourceApplyWorkPackets | null = null;
     try {
-      sourceApplyWork = await readDesignEditorArtifact<SourceApplyWorkPackets>(root, activeRunId, 'source-apply-work-packets.json');
+      sourceApplyWork = await readDesignEditorArtifact<SourceApplyWorkPackets>(
+        root,
+        activeRunId,
+        'source-apply-work-packets.json',
+      );
     } catch {
       sourceApplyWork = null;
     }
@@ -1929,29 +4036,30 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
         evidence?: string;
       }>;
     }>(root, activeRunId, 'validation-result.json');
-    const readOptional = async <T,>(filename: string): Promise<T | null> => {
+    const readOptional = async <T>(filename: string): Promise<T | null> => {
       try {
         return await readDesignEditorArtifact<T>(root, activeRunId, filename);
       } catch {
         return null;
       }
     };
-    const [schemaValidation, runManifest, completion, nextActions, visualAudit, scoreDelta] = await Promise.all([
-      readOptional<{
-        assertions?: {
-          allValidationsPassed?: boolean;
-        };
-        summary?: {
-          artifactCount?: number;
-          failedCount?: number;
-        };
-      }>('schema-validation-report.json'),
-      readOptional<Record<string, unknown>>('run-manifest.json'),
-      readOptional<Record<string, unknown>>('plan-completion-audit.json'),
-      readOptional<Record<string, unknown>>('next-action-report.json'),
-      readOptional<Record<string, unknown>>('visual-audit-run.json'),
-      readOptional<Record<string, unknown>>('score-delta-comparison.json'),
-    ]);
+    const [schemaValidation, runManifest, completion, nextActions, visualAudit, scoreDelta] =
+      await Promise.all([
+        readOptional<{
+          assertions?: {
+            allValidationsPassed?: boolean;
+          };
+          summary?: {
+            artifactCount?: number;
+            failedCount?: number;
+          };
+        }>('schema-validation-report.json'),
+        readOptional<Record<string, unknown>>('run-manifest.json'),
+        readOptional<Record<string, unknown>>('plan-completion-audit.json'),
+        readOptional<Record<string, unknown>>('next-action-report.json'),
+        readOptional<Record<string, unknown>>('visual-audit-run.json'),
+        readOptional<Record<string, unknown>>('score-delta-comparison.json'),
+      ]);
 
     return summarizeValidationState({
       activeRunId,
@@ -1968,9 +4076,21 @@ export const agentRuntimeObserverDesignEditorAdapter: DesignEditorAppAdapter = {
   async getNextActionState(context) {
     const root = await workspaceRoot(context);
     const activeRunId = runId(context);
-    const nextActions = await readDesignEditorArtifact<Record<string, unknown>>(root, activeRunId, 'next-action-report.json');
-    const completion = await readDesignEditorArtifact<Record<string, unknown>>(root, activeRunId, 'plan-completion-audit.json');
-    const postApproval = await readDesignEditorArtifact<Record<string, unknown>>(root, activeRunId, 'post-approval-execution-plan.json');
+    const nextActions = await readDesignEditorArtifact<Record<string, unknown>>(
+      root,
+      activeRunId,
+      'next-action-report.json',
+    );
+    const completion = await readDesignEditorArtifact<Record<string, unknown>>(
+      root,
+      activeRunId,
+      'plan-completion-audit.json',
+    );
+    const postApproval = await readDesignEditorArtifact<Record<string, unknown>>(
+      root,
+      activeRunId,
+      'post-approval-execution-plan.json',
+    );
     return {
       nextActions,
       completion,
