@@ -1,25 +1,17 @@
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  MaterializedDynamicWorkflowPlan,
-} from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
+import type { MaterializedDynamicWorkflowPlan } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type {
   RuntimeFilesystemSandboxPolicy,
   WorkflowAIToolPolicy,
 } from '../../../ports/outbound/runtime/index.js';
-import type {
-  PromptRunContextRef,
-} from '../../../../domain/prompt-run/index.js';
-import {
-  handoffPackageIdFromRun,
-} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
+import { handoffPackageIdFromRun } from '../../../../domain/prompt-run/index.js';
 import {
   createWorkspaceEditDynamicWorkflowReviewContext,
   type WorkspaceEditDynamicWorkflowReviewContext,
   type WorkspaceEditDynamicWorkflowReviewContextInput,
 } from './workspace-edit-dynamic-workflow-review-collaborators.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export type {
   DynamicWorkflowCompanionMaterializer,
@@ -36,7 +28,9 @@ export interface WorkspaceEditDynamicWorkflowReviewResult {
 export class WorkspaceEditDynamicWorkflowReview {
   private constructor(private readonly context: WorkspaceEditDynamicWorkflowReviewContext) {}
 
-  static from(input: WorkspaceEditDynamicWorkflowReviewContextInput): WorkspaceEditDynamicWorkflowReview {
+  static from(
+    input: WorkspaceEditDynamicWorkflowReviewContextInput,
+  ): WorkspaceEditDynamicWorkflowReview {
     return new WorkspaceEditDynamicWorkflowReview(
       createWorkspaceEditDynamicWorkflowReviewContext(input),
     );
@@ -55,6 +49,7 @@ export class WorkspaceEditDynamicWorkflowReview {
     readonly toolPolicy: WorkflowAIToolPolicy;
     readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
     readonly reasoningEffort?: 'low' | 'medium' | 'high';
+    readonly runtimeRouteSession: RuntimeRouteSession;
   }): Promise<WorkspaceEditDynamicWorkflowReviewResult> {
     const companionRuns = this.context.materializeCompanionRuns({
       prepareDynamicWorkflowExecution: this.context.prepareDynamicWorkflowExecution,

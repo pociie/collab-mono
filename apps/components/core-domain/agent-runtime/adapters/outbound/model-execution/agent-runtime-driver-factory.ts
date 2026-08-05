@@ -35,6 +35,9 @@ import {
   createDefaultRuntimeDriverSessionCollaborators,
   type RuntimeDriverSessionCollaborators,
 } from '../../../application/runtime-driver-session.js';
+import {
+  admitRuntimeDriverMaterial,
+} from '../../../application/runtime-driver-event-admission.js';
 
 export interface CreateAgentRuntimeDriverInput extends CreateWorkflowAIClientInput {
   readonly preferredSurface?: ExecutionSurface;
@@ -293,7 +296,7 @@ export function createAgentRuntimeDriverForModel(
 
   return {
     ok: true,
-    driver: driverCreation.driver,
+    driver: admitRuntimeDriverMaterial(driverCreation.driver),
     selection,
     config: resolution.config,
   };

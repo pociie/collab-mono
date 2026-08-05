@@ -60,6 +60,63 @@ files.
 
 ## Validation
 
+### Fresh checkout and deterministic developer-ready smoke
+
+Use the repository-pinned Node 22/npm 10 toolchain. A fresh checkout must
+install from the root lockfile and build before typechecking or running the
+smoke because the gateway consumes referenced package build outputs:
+
+```sh
+npm ci
+npm --prefix apps/components/generic-sub-domain/chat-gateway run build
+npm --prefix apps/components/generic-sub-domain/chat-gateway run typecheck
+npm --prefix apps/components/generic-sub-domain/chat-gateway run test
+npm --prefix apps/components/generic-sub-domain/chat-gateway run developer-ready-smoke
+```
+
+`developer-ready-smoke` uses only Node built-ins and the already-built package.
+It allocates ephemeral ports on `127.0.0.1`, starts an in-process Team settings
+HTTP stub, starts the gateway, checks `/health`, runs a deterministic CLI
+prompt, and completes a real Engine.IO/Socket.IO WebSocket handshake and
+`send_chat_prompt`/`chat_reply` exchange on `/chat`. It verifies request-ref
+continuity and closes the WebSocket, gateway child process, and Team stub on
+success or failure. It does not contact a provider, LightRAG, Dapr, MCP, or any
+non-loopback service.
+
+One explicit `mkdtemp` directory is the child-process working directory,
+`INIT_CWD`, `COLLAB_ROOT`, CLI `--workspace`, and Socket.IO `workspacePath`.
+Only the built entrypoint locations use the package source path.
+
+The smoke supplies this deterministic process contract:
+
+| Setting                             | Smoke value and purpose                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `CHAT_PORT`                         | An ephemeral loopback gateway port.                                                                     |
+| `TEAM_SERVICE_URL`                  | The ephemeral loopback Team settings stub.                                                              |
+| `COLLAB_ROOT`                       | The exact isolated temporary root also used for CLI and socket workspaces, then removed during cleanup. |
+| `COLLAB_ROUTING_KNOWLEDGE_PROVIDER` | `none`, so no LightRAG service is required.                                                             |
+| `COLLAB_AGENT_EXECUTION_DRIVER`     | `unified`, selecting the package runtime-driver path.                                                   |
+| `COLLAB_AGENT_EXECUTION_SURFACE`    | `local_cli`, the deterministic local surface.                                                           |
+| `CHAT_GATEWAY_TEST_RUNTIME`         | `1`, enabling the credential-free deterministic model only for this smoke.                              |
+| `NODE_ENV`                          | `test`, required by the production guard.                                                               |
+
+When `CHAT_GATEWAY_TEST_RUNTIME` is omitted, server and CLI behavior is
+unchanged. `CHAT_GATEWAY_TEST_RUNTIME=1` is rejected when
+`NODE_ENV=production` before the server starts or the CLI constructs a prompt
+application context. The test runtime server binds to `127.0.0.1`; it is
+development evidence only and does not grant gate, provider, tool, or runtime
+authority.
+
+CLI help and prompt examples use the current package path:
+
+```sh
+npm --prefix apps/components/generic-sub-domain/chat-gateway run cli -- --help
+npm --prefix apps/components/generic-sub-domain/chat-gateway run cli -- \
+  --content "질문" --workspace . --json
+```
+
+### Package checks
+
 ```sh
 npm --prefix apps/components/generic-sub-domain/chat-gateway run typecheck
 npm --prefix apps/components/generic-sub-domain/chat-gateway run test

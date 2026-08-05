@@ -15,6 +15,7 @@ import type {
   PublishMessage,
   ReceiveInstruction,
   SubmitAdjustment,
+  RouteInstructionRequest,
 } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
 import type {
   AdjustmentResponse,
@@ -23,6 +24,10 @@ import type {
 import { ROUTE_INSTRUCTION_REQUEST } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
 import { GatewayOrchestratedInstructionProcessorService } from '../adapters/outbound/conversation/gateway-orchestrated-instruction-processor.service.js';
 import {
+  PROMPT_RUN_GATE_EVALUATION_RECORDER,
+  type PromptRunGateEvaluationRecorder,
+} from '../application/ports/outbound/run/prompt-run-gate-evaluation-recorder.js';
+import {
   CHAT_COMPOSITION,
   CHAT_EVENT_PUBLISHER,
   CHAT_STATE_INSTRUCTION_PROCESSOR,
@@ -30,6 +35,10 @@ import {
   CHAT_WORKFLOW_REGISTRY,
   DAPR_CLIENT,
 } from './chat-gateway.tokens.js';
+import {
+  GATE_ENFORCEMENT_POSTURE_MAPPER,
+  type GatewayGatePostureMapper,
+} from './gate-enforcement.providers.js';
 
 export interface ChatComposition {
   readonly openChatSession: OpenChatSession;
@@ -84,7 +93,57 @@ export const CONVERSATION_MODULE_PROVIDERS: Provider[] = [
   },
   {
     provide: ROUTE_INSTRUCTION_REQUEST,
-    useFactory: () => instructionRoutingUseCases().routeInstructionRequest,
+    useFactory: (
+      postureMapper: GatewayGatePostureMapper,
+      recorder: PromptRunGateEvaluationRecorder,
+    ): RouteInstructionRequest => ({
+      conduct(input) {
+        const mapping = postureMapper.map({
+          ownerModule: 'conversation',
+          requestRefId: input.requestRefId,
+          workspaceRoot: input.workspacePath,
+        });
+        const result = instructionRoutingUseCases({
+          routeGovernancePosture: mapping.conversationPosture,
+        }).governedRouteInstructionRequest.conduct(input);
+        const governance = result.routeGovernance;
+        if (
+          governance.wouldBlock ||
+          governance.evaluatedDecision.disposition !== governance.effectiveDecision.disposition ||
+          governance.evaluatedDecision.authority !== governance.effectiveDecision.authority ||
+          governance.ruleEvaluations.some(
+            rule => rule.wouldBlock || rule.evaluatedDecision !== rule.effectiveDecision,
+          )
+        ) {
+          throw new Error('conversation gate posture relaxation not authorized');
+        }
+        recorder.recordConversation({
+          scope: mapping.scope,
+          evaluation: {
+            posture: governance.posture.mode,
+            evaluatedDecision: governance.evaluatedDecision.disposition,
+            effectiveDecision: governance.effectiveDecision.disposition,
+            wouldBlock: governance.wouldBlock,
+            rules: governance.ruleEvaluations.map(rule => ({
+              ruleId: rule.ruleId,
+              evaluatedDecision: rule.evaluatedDecision,
+              effectiveDecision: rule.effectiveDecision,
+              hardSafety: rule.hardSafety,
+              wouldBlock: rule.wouldBlock,
+            })),
+          },
+        });
+        return {
+          intent: result.route.intent,
+          signalProfile: result.route.signalProfile,
+          continuationSignal: result.route.continuationSignal,
+          route: result.route.route,
+          routeContract: result.routeGovernance.effectiveDecision.routeContract,
+          requestRef: result.route.requestRef,
+        };
+      },
+    }),
+    inject: [GATE_ENFORCEMENT_POSTURE_MAPPER, PROMPT_RUN_GATE_EVALUATION_RECORDER],
   },
   {
     provide: CHAT_COMPOSITION,

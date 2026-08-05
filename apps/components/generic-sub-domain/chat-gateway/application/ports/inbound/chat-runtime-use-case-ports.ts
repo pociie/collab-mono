@@ -22,6 +22,9 @@ import type {
   PrepareRuntimeExecution,
   RuntimeExecutionPreparation,
   RuntimeExecutionPreparationInput,
+  OpenRuntimeRouteSession,
+  CloseRuntimeRouteSession,
+  RuntimeRouteSession,
   RunNegotiationSession,
   ValidateAgentConsensus,
 } from '@collab/feature-agent-runtime/inbound';
@@ -55,6 +58,9 @@ export type {
   PrepareRuntimeExecution,
   RuntimeExecutionPreparation,
   RuntimeExecutionPreparationInput,
+  OpenRuntimeRouteSession,
+  CloseRuntimeRouteSession,
+  RuntimeRouteSession,
   RunNegotiationSession,
   ValidateAgentConsensus,
 };

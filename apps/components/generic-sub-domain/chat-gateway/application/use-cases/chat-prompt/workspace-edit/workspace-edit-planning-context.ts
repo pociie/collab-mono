@@ -1,27 +1,14 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-  } from '../../../../domain/prompt-run/index.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../domain/prompt-run/index.js';
+import type {} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
 import type {
   PromptRunContextRef,
   PromptRunPromptFileAttachment,
   PromptRunPromptHistoryEntry,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-  } from '../../../../domain/prompt-run/index.js';
+} from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -30,30 +17,18 @@ import type {
   RuntimeWorkflowKnowledgeEvidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
-  } from '../../../ports/outbound/runtime/index.js';
-import type {
-  WorkspaceEditRunOpeningInput,
-} from './workspace-edit-planning-run-opening.js';
-import type {
-  WorkspaceEditRouteControlNegotiationInput,
-} from './workspace-edit-route-control-negotiation-opening.js';
-import type {
-  WorkspaceEditRuntimePreparationInput,
-} from './workspace-edit-runtime-preparation.js';
-import type {
-  WorkspaceEditPreExecutionInterruptionInput,
-} from '../pre-execution/workspace-edit-pre-execution-interruption-response.js';
-import type {
-  WorkspaceEditPlanCreationInput,
-} from './workspace-edit-plan-creation.js';
-import type {
-  PromptRunLookup,
-} from '../../../ports/outbound/run/prompt-run-lookup.js';
-import type {
-  RouteExecutionAuthorityAssessment,
-} from '../../../../domain/prompt-run/index.js';
+} from '../../../ports/outbound/runtime/index.js';
+import type { WorkspaceEditRunOpeningInput } from './workspace-edit-planning-run-opening.js';
+import type { WorkspaceEditRouteControlNegotiationInput } from './workspace-edit-route-control-negotiation-opening.js';
+import type { WorkspaceEditRuntimePreparationInput } from './workspace-edit-runtime-preparation.js';
+import type { WorkspaceEditPreExecutionInterruptionInput } from '../pre-execution/workspace-edit-pre-execution-interruption-response.js';
+import type { WorkspaceEditPlanCreationInput } from './workspace-edit-plan-creation.js';
+import type { PromptRunLookup } from '../../../ports/outbound/run/prompt-run-lookup.js';
+import type { RouteExecutionAuthorityAssessment } from '../../../../domain/prompt-run/index.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
-type WorkspaceEditPreExecutionInterruption = WorkspaceEditPreExecutionInterruptionInput['interruption'];
+type WorkspaceEditPreExecutionInterruption =
+  WorkspaceEditPreExecutionInterruptionInput['interruption'];
 export interface WorkspaceEditAttachment extends PromptRunPromptFileAttachment {}
 
 export interface WorkspaceEditPlanningContextInput {
@@ -81,6 +56,7 @@ export interface WorkspaceEditPlanningContextInput {
   readonly promptRunLookup: PromptRunLookup;
   readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
   readonly routeExecutionAuthority: RouteExecutionAuthorityAssessment;
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export class WorkspaceEditPlanningContext {
@@ -132,6 +108,7 @@ export class WorkspaceEditPlanningContext {
       requestRefId: this.input.requestRef.id,
       primaryFlowId: this.input.primaryFlowId,
       userRequest: this.input.content,
+      runtimeRouteSession: this.input.runtimeRouteSession,
     };
   }
 

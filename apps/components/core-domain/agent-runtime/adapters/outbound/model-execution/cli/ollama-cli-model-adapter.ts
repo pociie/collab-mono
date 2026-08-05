@@ -2,12 +2,7 @@ import type {
   WorkflowAIReasoningEffort,
   WorkflowAIStreamEvent,
 } from '../../../../application/ports/outbound/workflow-ai-client.js';
-import type {
-  CliCommand,
-} from '../cli-command-runner.js';
-import {
-  normalizedToolPolicy,
-} from '../tool-policy-prompt.js';
+import type { CliCommand } from '../cli-command-runner.js';
 import type {
   CliModelAdapter,
   CliStructuredCommandInput,
@@ -31,18 +26,24 @@ function ollamaThinkLevel(effort?: WorkflowAIReasoningEffort): string {
   return effort ?? 'medium';
 }
 
-function ollamaCommand(input: CliTextCommandInput): CliCommand {
-  const policy = normalizedToolPolicy(input.chatInput.toolPolicy);
+function optionSafeOllamaPrompt(prompt: string): string {
+  return prompt.startsWith('-') ? `\n${prompt}` : prompt;
+}
+
+function ollamaCommand(executable: string, input: CliTextCommandInput): CliCommand {
   const flags = [
     '--nowordwrap',
     `--think=${ollamaThinkLevel(input.chatInput.reasoningEffort)}`,
-    ...(policy.providerNativeTools === 'allowed' ? ['--experimental'] : []),
-    ...(policy.webSearch === 'allowed' ? ['--experimental-websearch'] : []),
+    '--experimental=false',
+    '--experimental-websearch=false',
+    '--experimental-yolo=false',
   ];
 
   return {
-    executable: ollamaExecutable(),
-    args: ['run', ...flags, input.model, input.prompt],
+    profile: 'ollama_model',
+    policyVersion: 'g2-a1-v1',
+    executable,
+    args: ['run', ...flags, input.model, optionSafeOllamaPrompt(input.prompt)],
     env: {
       TERM: 'dumb',
       NO_COLOR: '1',
@@ -53,10 +54,21 @@ function ollamaCommand(input: CliTextCommandInput): CliCommand {
   };
 }
 
-function ollamaStructuredCommand(input: CliStructuredCommandInput): CliCommand {
+function ollamaStructuredCommand(executable: string, input: CliStructuredCommandInput): CliCommand {
   return {
-    executable: ollamaExecutable(),
-    args: ['run', '--nowordwrap', `--think=${ollamaThinkLevel()}`, input.model, input.prompt],
+    profile: 'ollama_model',
+    policyVersion: 'g2-a1-v1',
+    executable,
+    args: [
+      'run',
+      '--nowordwrap',
+      `--think=${ollamaThinkLevel()}`,
+      '--experimental=false',
+      '--experimental-websearch=false',
+      '--experimental-yolo=false',
+      input.model,
+      optionSafeOllamaPrompt(input.prompt),
+    ],
     env: {
       TERM: 'dumb',
       NO_COLOR: '1',
@@ -69,17 +81,18 @@ function ollamaStructuredCommand(input: CliStructuredCommandInput): CliCommand {
 
 export class OllamaCliModelAdapter implements CliModelAdapter {
   readonly tool = 'ollama' as const;
+  readonly executable = ollamaExecutable();
 
   commandForText(input: CliTextCommandInput): CliCommand {
-    return ollamaCommand(input);
+    return ollamaCommand(this.executable, input);
   }
 
   commandForStructured(input: CliStructuredCommandInput): CliCommand {
-    return ollamaStructuredCommand(input);
+    return ollamaStructuredCommand(this.executable, input);
   }
 
   commandForStructuredRepair(input: CliStructuredCommandInput): CliCommand {
-    return ollamaStructuredCommand(input);
+    return ollamaStructuredCommand(this.executable, input);
   }
 
   decodeTextResult(result: { readonly stdout: string; readonly stderr: string }): string {
@@ -117,7 +130,7 @@ export class OllamaCliModelAdapter implements CliModelAdapter {
       return events;
     };
 
-    for await (const event of input.runner.stream!(command)) {
+    for await (const event of input.runner.stream!(command, input.cancellationSignal)) {
       if (event.kind === 'stdout') {
         for (const outputEvent of eventsFromOllamaModelChunk(event.chunk)) yield outputEvent;
         continue;
@@ -144,7 +157,9 @@ export class OllamaCliModelAdapter implements CliModelAdapter {
 
     const text = splitOllamaThinking(stdout).visible.trim();
     if (!text) {
-      throw new Error(stripTerminalControls(stderrAccumulated).trim() || 'CLI 응답이 비어 있습니다.');
+      throw new Error(
+        stripTerminalControls(stderrAccumulated).trim() || 'CLI 응답이 비어 있습니다.',
+      );
     }
     yield { type: 'completed', text };
   }

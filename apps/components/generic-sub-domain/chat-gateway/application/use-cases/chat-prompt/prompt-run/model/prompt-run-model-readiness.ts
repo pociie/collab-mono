@@ -23,6 +23,7 @@ import type {
 import type {
   RuntimeModelInteractions,
 } from '../../../../ports/outbound/runtime/runtime-model-interactions.js';
+import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import {
   PromptRunModelExecutionAvailability,
 } from '../../../../../domain/prompt-run/index.js';
@@ -42,6 +43,7 @@ export interface PromptRunModelReadinessInput {
   readonly reasoningEffort?: WorkflowAIReasoningEffort;
   readonly requestRef: PromptRunRequestRef;
   readonly taskRef?: PromptRunTaskRef;
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export class PromptRunModelReadiness {
@@ -72,6 +74,7 @@ export class PromptRunModelReadiness {
       providerId: input.providerId,
       model: input.model,
       reasoningEffort: input.reasoningEffort,
+      runtimeRouteSession: input.runtimeRouteSession,
     });
     const unavailableMessage = PromptRunModelExecutionAvailability
       .from(modelExecution)

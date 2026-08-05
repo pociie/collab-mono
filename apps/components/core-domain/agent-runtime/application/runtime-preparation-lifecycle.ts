@@ -6,6 +6,8 @@ import {
   type GateFactory,
   GateGuardrailMaterial,
   type GateMaterialPreparation,
+  RuntimeEnforcementPostureError,
+  RuntimeEnforcementPosturePolicy,
 } from '../domain/decision-gate/index.js';
 import {
   type CapabilityGrantSource,
@@ -24,6 +26,7 @@ import {
   RuntimeExecutionPlan,
 } from '../domain/runtime-session/index.js';
 import type {
+  RuntimeAccessPreparer,
   RuntimeAssemblyPreparation,
   RuntimeConfidencePreparation,
   RuntimeDynamicWorkflowPreparation,
@@ -31,8 +34,299 @@ import type {
   RuntimePreparationLifecyclePreparer,
 } from './use-cases/prepare-runtime-execution-use-case.js';
 import type {
+  RuntimeAccessPreparationInput,
+  RuntimePolicyEvaluationSnapshot,
+  RuntimeExecutionPreparation,
   RuntimeExecutionPreparationInput,
 } from './ports/inbound/prepare-runtime-execution.js';
+import {
+  RuntimeFilesystemSandbox,
+  RuntimeFilesystemSandboxPolicyResolver,
+} from './runtime-filesystem-sandbox.js';
+import type {
+  WorkflowAIToolPolicy,
+} from './ports/outbound/workflow-ai-client.js';
+import {
+  SystemRuntimeClock,
+  type RuntimeClock,
+} from './runtime-clock.js';
+import type {
+  RuntimeExecutionCompatibilityPreflight,
+} from './runtime-execution-compatibility-preflight.js';
+
+const RUNTIME_ACCESS_INPUT_KEYS = [
+  'artifactRoot',
+  'posture',
+  'sessionRoot',
+  'surface',
+  'tempRoot',
+  'workspaceRoot',
+] as const;
+
+type RuntimeAccessInputMaterial = {
+  readonly posture?: unknown;
+  readonly workspaceRoot?: string;
+  readonly artifactRoot?: string;
+  readonly sessionRoot?: string;
+  readonly tempRoot?: string;
+  readonly surface?: RuntimeAccessPreparationInput['surface'];
+};
+
+function cloneToolPolicy(policy: WorkflowAIToolPolicy): WorkflowAIToolPolicy {
+  return {
+    ...policy,
+    approvedRoots: policy.approvedRoots ? [...policy.approvedRoots] : undefined,
+    blockedPatterns: policy.blockedPatterns ? [...policy.blockedPatterns] : undefined,
+  };
+}
+
+function cloneGuardrail(
+  guardrail: RuntimeGuardrailPreparation['blockingGuardrail'],
+): RuntimeGuardrailPreparation['blockingGuardrail'] {
+  return guardrail
+    ? {
+        ...guardrail,
+        traceLabels: [...guardrail.traceLabels],
+      }
+    : undefined;
+}
+
+function isPlainRecord(value: unknown): value is Record<PropertyKey, unknown> {
+  return typeof value === 'object'
+    && value !== null
+    && Reflect.getPrototypeOf(value) === Object.prototype;
+}
+
+function optionalOwnString(record: object, key: string): string | undefined {
+  const descriptor = Reflect.getOwnPropertyDescriptor(record, key);
+  if (!descriptor) return undefined;
+  if (!('value' in descriptor) || typeof descriptor.value !== 'string' || !descriptor.value.trim()) {
+    throw new RuntimeEnforcementPostureError('runtime_access_material_malformed');
+  }
+  return descriptor.value.trim();
+}
+
+function runtimeAccessInput(value: unknown): RuntimeAccessInputMaterial {
+  if (value === undefined) return {};
+  try {
+    if (!isPlainRecord(value)) {
+      throw new RuntimeEnforcementPostureError('runtime_access_material_malformed');
+    }
+    const keys = Reflect.ownKeys(value);
+    if (keys.some(key => (
+      typeof key !== 'string'
+      || !RUNTIME_ACCESS_INPUT_KEYS.some(allowed => allowed === key)
+    ))) {
+      throw new RuntimeEnforcementPostureError('runtime_access_material_malformed');
+    }
+    const postureDescriptor = Reflect.getOwnPropertyDescriptor(value, 'posture');
+    if (postureDescriptor && !('value' in postureDescriptor)) {
+      throw new RuntimeEnforcementPostureError('runtime_access_material_malformed');
+    }
+    const surface = optionalOwnString(value, 'surface');
+    if (
+      surface !== undefined
+      && surface !== 'local_cli'
+      && surface !== 'openai_agents_sdk'
+      && surface !== 'strands_agents_sdk'
+      && surface !== 'workflow_ai_client'
+    ) {
+      throw new RuntimeEnforcementPostureError('runtime_access_material_malformed');
+    }
+    return {
+      posture: postureDescriptor && 'value' in postureDescriptor
+        ? postureDescriptor.value
+        : undefined,
+      workspaceRoot: optionalOwnString(value, 'workspaceRoot'),
+      artifactRoot: optionalOwnString(value, 'artifactRoot'),
+      sessionRoot: optionalOwnString(value, 'sessionRoot'),
+      tempRoot: optionalOwnString(value, 'tempRoot'),
+      surface,
+    };
+  } catch (error) {
+    if (error instanceof RuntimeEnforcementPostureError) throw error;
+    throw new RuntimeEnforcementPostureError('runtime_access_material_malformed');
+  }
+}
+
+function guardrailEvaluation(input: {
+  readonly guardrail: RuntimeGuardrailPreparation['guardrails'][number];
+  readonly enforcementMode: RuntimePolicyEvaluationSnapshot['enforcementMode'];
+  readonly observedAt: number;
+  readonly scopeRefs: readonly string[];
+}): RuntimePolicyEvaluationSnapshot {
+  const evaluatedDecision = input.guardrail.decision === 'block'
+    ? 'block'
+    : input.guardrail.decision === 'warn'
+      ? 'warn'
+      : 'allow';
+  const effectiveDecision = evaluatedDecision === 'warn'
+    ? 'allow_with_warning'
+    : evaluatedDecision;
+  return {
+    ruleId: `runtime.hook.${input.guardrail.hookName}`,
+    target: input.guardrail.hookName === 'validateHandoffPackage' ? 'handoff' : 'hook',
+    strength: 'hard_safety',
+    enforcementMode: input.enforcementMode,
+    evaluatedDecision,
+    effectiveDecision,
+    wouldBlock: evaluatedDecision === 'block',
+    reason: input.guardrail.decision === 'modify'
+      ? 'runtime_guardrail_modification_preserved'
+      : 'runtime_guardrail_decision_preserved',
+    scopeRefs: [...input.scopeRefs],
+    observedAt: input.observedAt,
+  };
+}
+
+export class DefaultRuntimeAccessPreparer implements RuntimeAccessPreparer {
+  constructor(
+    private readonly posturePolicy: RuntimeEnforcementPosturePolicy =
+      new RuntimeEnforcementPosturePolicy(),
+    private readonly sandboxResolver: RuntimeFilesystemSandboxPolicyResolver =
+      new RuntimeFilesystemSandboxPolicyResolver(),
+    private readonly clock: RuntimeClock = new SystemRuntimeClock(),
+  ) {}
+
+  preflight(
+    request: RuntimeExecutionPreparationInput,
+  ): RuntimeExecutionPreparation['runtimeAccess'] {
+    const observedAt = this.clock.nowMs();
+    const access = runtimeAccessInput(request.runtimeAccess);
+    const posture = this.posturePolicy.evaluate(access.posture, observedAt);
+    const workspaceRoot = this.workspaceRootFor({
+      requestWorkspacePath: request.workspacePath,
+      accessWorkspaceRoot: access.workspaceRoot,
+    });
+    this.assertDevelopmentOpenRoot({
+      posture: posture.posture,
+      workspaceRoot,
+    });
+    const sandbox = RuntimeFilesystemSandbox.resolve({
+      workspaceRoot,
+      artifactRoot: access.artifactRoot,
+      sessionRoot: access.sessionRoot,
+      tempRoot: access.tempRoot,
+      toolPolicy: request.toolPolicy,
+      surface: access.surface,
+    }, this.sandboxResolver).snapshot();
+    const scopeRefs = [...posture.scopeRefs];
+    return {
+      posture: posture.posture,
+      effectiveToolPolicy: cloneToolPolicy(request.toolPolicy),
+      sandbox,
+      evaluations: [
+        {
+          ruleId: posture.ruleId,
+          target: 'posture',
+          strength: 'development_gate',
+          enforcementMode: posture.posture.mode,
+          evaluatedDecision: 'allow',
+          effectiveDecision: 'allow',
+          wouldBlock: false,
+          reason: posture.reason,
+          scopeRefs,
+          observedAt,
+        },
+        {
+          ruleId: 'runtime.tool_policy.strict_parity',
+          target: 'tool',
+          strength: 'hard_safety',
+          enforcementMode: posture.posture.mode,
+          evaluatedDecision: 'allow',
+          effectiveDecision: 'allow',
+          wouldBlock: false,
+          reason: 'runtime_tool_policy_preserved',
+          scopeRefs,
+          observedAt,
+        },
+        {
+          ruleId: 'runtime.sandbox.strict_parity',
+          target: 'sandbox',
+          strength: 'hard_safety',
+          enforcementMode: posture.posture.mode,
+          evaluatedDecision: 'allow',
+          effectiveDecision: 'allow',
+          wouldBlock: false,
+          reason: 'runtime_sandbox_policy_preserved',
+          scopeRefs,
+          observedAt,
+        },
+      ],
+    };
+  }
+
+  settle(input: {
+    readonly runtimeAccess: RuntimeExecutionPreparation['runtimeAccess'];
+    readonly guardrails: RuntimeGuardrailPreparation;
+  }): RuntimeExecutionPreparation['runtimeAccess'] {
+    const posture = input.runtimeAccess.posture;
+    const scopeRefs = posture.mode === 'development_open'
+      ? posture.activation.scopeRefs
+      : [];
+    const observedAt = input.runtimeAccess.evaluations[0]?.observedAt ?? this.clock.nowMs();
+    const effectiveBlockingGuardrail = cloneGuardrail(input.guardrails.blockingGuardrail);
+    return {
+      posture: posture.mode === 'development_open'
+        ? {
+            ...posture,
+            activation: {
+              ...posture.activation,
+              scopeRefs: [...posture.activation.scopeRefs],
+              approvedWorkspaceRoots: [...posture.activation.approvedWorkspaceRoots],
+            },
+          }
+        : { ...posture },
+      effectiveToolPolicy: cloneToolPolicy(input.runtimeAccess.effectiveToolPolicy),
+      sandbox: RuntimeFilesystemSandbox.from(input.runtimeAccess.sandbox).snapshot(),
+      evaluations: [
+        ...input.runtimeAccess.evaluations.map(evaluation => ({
+          ...evaluation,
+          scopeRefs: [...evaluation.scopeRefs],
+        })),
+        ...input.guardrails.guardrails.map(guardrail => guardrailEvaluation({
+          guardrail,
+          enforcementMode: posture.mode,
+          observedAt,
+          scopeRefs,
+        })),
+      ],
+      ...(effectiveBlockingGuardrail ? { effectiveBlockingGuardrail } : {}),
+    };
+  }
+
+  private workspaceRootFor(input: {
+    readonly requestWorkspacePath?: string;
+    readonly accessWorkspaceRoot?: string;
+  }): string | undefined {
+    const requestRoot = this.canonicalRoot(input.requestWorkspacePath);
+    const accessRoot = this.canonicalRoot(input.accessWorkspaceRoot);
+    if (requestRoot && accessRoot && requestRoot !== accessRoot) {
+      throw new RuntimeEnforcementPostureError('runtime_workspace_root_mismatch');
+    }
+    return accessRoot ?? requestRoot;
+  }
+
+  private assertDevelopmentOpenRoot(input: {
+    readonly posture: ReturnType<RuntimeEnforcementPosturePolicy['evaluate']>['posture'];
+    readonly workspaceRoot?: string;
+  }): void {
+    if (input.posture.mode !== 'development_open') return;
+    if (!input.workspaceRoot) {
+      throw new RuntimeEnforcementPostureError('runtime_workspace_root_required');
+    }
+    const approvedRoots = input.posture.activation.approvedWorkspaceRoots
+      .map(root => this.canonicalRoot(root));
+    if (!approvedRoots.includes(input.workspaceRoot)) {
+      throw new RuntimeEnforcementPostureError('runtime_workspace_root_not_approved');
+    }
+  }
+
+  private canonicalRoot(path: string | undefined): string | undefined {
+    if (!path) return undefined;
+    return this.sandboxResolver.resolve({ workspaceRoot: path }).workspaceRoot;
+  }
+}
 
 export class DefaultRuntimePreparationLifecyclePreparer implements RuntimePreparationLifecyclePreparer {
   constructor(
@@ -42,6 +336,7 @@ export class DefaultRuntimePreparationLifecyclePreparer implements RuntimePrepar
     private readonly materialPreparation: RuntimePreparationMaterialPreparation,
     private readonly materialPlanInputAssembler: RuntimePreparationMaterialPlanInputAssembly =
       new DefaultRuntimePreparationMaterialPlanInputAssembler(),
+    private readonly compatibilityPreflight?: RuntimeExecutionCompatibilityPreflight,
   ) {}
 
   prepare(input: {
@@ -73,6 +368,16 @@ export class DefaultRuntimePreparationLifecyclePreparer implements RuntimePrepar
     });
 
     preparation.acceptMaterialPlan(material);
+
+    if (input.request.runtimeRouteSession) {
+      if (!this.compatibilityPreflight) {
+        throw new Error('Runtime execution compatibility is unavailable.');
+      }
+      this.compatibilityPreflight.bindFullExecution({
+        session: input.request.runtimeRouteSession,
+        configuration,
+      });
+    }
 
     return preparation;
   }

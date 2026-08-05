@@ -1,46 +1,24 @@
-import type {
-  AgentRuntimeUserProfile,
-} from '../../runtime-agent-profile.js';
-import type {
-  ChatRuntimeManifestSnapshot,
-} from '../../chat-runtime-manifest.js';
-import type {
-  ContextAssemblyPlan,
-  HandoffContextPackage,
-} from '../../chat-runtime-assembly.js';
-import type {
-  ContextInspectionReport,
-} from '../inbound/inspect-context.js';
+import type { AgentRuntimeUserProfile } from '../../runtime-agent-profile.js';
+import type { ChatRuntimeManifestSnapshot } from '../../chat-runtime-manifest.js';
+import type { ContextAssemblyPlan, HandoffContextPackage } from '../../chat-runtime-assembly.js';
+import type { ContextInspectionReport } from '../inbound/inspect-context.js';
 import type {
   AgentCapabilityCard,
   MaterializedDynamicWorkflowPlan,
 } from '../inbound/plan-dynamic-workflow.js';
-import type {
-  HandoffReloadPlan,
-  SessionContinuationState,
-} from '../../../domain/handoff/index.js';
-import type {
-  WorkflowObservation,
-} from '../../../domain/quality/index.js';
+import type { HandoffReloadPlan, SessionContinuationState } from '../../../domain/handoff/index.js';
+import type { WorkflowObservation } from '../../../domain/quality/index.js';
 import type {
   WorkflowAIChatMessage,
   WorkflowAIReasoningEffort,
   WorkflowAIToolPolicy,
 } from './workflow-ai-client.js';
-import type {
-  RuntimePolicyHookResult,
-} from '../../runtime-policy-hooks.js';
-import type {
-  RuntimeFilesystemSandboxPolicy,
-} from '../../runtime-filesystem-sandbox.js';
-import type {
-  RuntimeToolProjection,
-} from '../../runtime-tool-projection.js';
+import type { RuntimePolicyHookResult } from '../../runtime-policy-hooks.js';
+import type { RuntimeFilesystemSandboxPolicy } from '../../runtime-filesystem-sandbox.js';
+import type { RuntimeToolProjection } from '../../runtime-tool-projection.js';
+import type { RuntimeRouteSession } from '../../../domain/execution-configuration/runtime-route-session.js';
 
-export type ExecutionSurface =
-  | 'local_cli'
-  | 'openai_agents_sdk'
-  | 'strands_agents_sdk';
+export type ExecutionSurface = 'local_cli' | 'openai_agents_sdk' | 'strands_agents_sdk';
 
 export type RuntimeExecutionRoute =
   | 'status_query'
@@ -54,7 +32,11 @@ export type RuntimeExecutionRoute =
 
 export type RuntimeOutputContract =
   | { readonly kind: 'text'; readonly summary?: string }
-  | { readonly kind: 'structured'; readonly schemaName?: string; readonly schema?: Record<string, unknown> }
+  | {
+      readonly kind: 'structured';
+      readonly schemaName?: string;
+      readonly schema?: Record<string, unknown>;
+    }
   | { readonly kind: 'workspace_edit_plan'; readonly requiresApproval: true };
 
 export interface AgentExecutionSelection {
@@ -95,6 +77,10 @@ export interface AgentRuntimeDriverExecutionInput {
   readonly outputContract: RuntimeOutputContract;
   readonly agentProfile?: AgentRuntimeUserProfile;
   readonly selection: AgentExecutionSelection;
+  /** Private full-execution A4 carrier; never emitted in driver events. */
+  readonly runtimeRouteSession?: RuntimeRouteSession;
+  /** Process-local cancellation carrier; never emitted or serialized. */
+  readonly cancellationSignal?: AbortSignal;
 }
 
 export type AgentRuntimeOutput =
@@ -116,15 +102,27 @@ export type AgentRuntimeOutput =
     };
 
 export type AgentRuntimeDriverEvent =
-  | { readonly type: 'driver_selected'; readonly surface: ExecutionSurface; readonly reason: string }
+  | {
+      readonly type: 'driver_selected';
+      readonly surface: ExecutionSurface;
+      readonly reason: string;
+    }
   | { readonly type: 'runtime_manifest_snapshot'; readonly manifest: ChatRuntimeManifestSnapshot }
   | { readonly type: 'context_assembly'; readonly assemblyPlan: ContextAssemblyPlan }
   | { readonly type: 'runtime_tools_projected'; readonly projection: RuntimeToolProjection }
   | { readonly type: 'context_inspection'; readonly report: ContextInspectionReport }
   | { readonly type: 'continuation_loaded'; readonly state: SessionContinuationState }
   | { readonly type: 'handoff_package_created'; readonly package: HandoffContextPackage }
-  | { readonly type: 'handoff_reload_loaded'; readonly plan: HandoffReloadPlan; readonly packageId: string }
-  | { readonly type: 'handoff_reload_deferred'; readonly plan: HandoffReloadPlan; readonly reason: string }
+  | {
+      readonly type: 'handoff_reload_loaded';
+      readonly plan: HandoffReloadPlan;
+      readonly packageId: string;
+    }
+  | {
+      readonly type: 'handoff_reload_deferred';
+      readonly plan: HandoffReloadPlan;
+      readonly reason: string;
+    }
   | { readonly type: 'guardrail'; readonly decision: RuntimePolicyHookResult }
   | {
       readonly type: 'tool_call';

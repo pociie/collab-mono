@@ -27,6 +27,13 @@ export type * from './application/ports/inbound/plan-dynamic-workflow.js';
 export type * from './application/ports/inbound/prepare-companion-agent-turn.js';
 export type * from './application/ports/inbound/prepare-dynamic-workflow-execution.js';
 export type * from './application/ports/inbound/prepare-runtime-execution.js';
+export type * from './application/ports/inbound/open-runtime-route-session.js';
+export type * from './application/ports/inbound/close-runtime-route-session.js';
+// A4 exposes only the opaque session identity; compatibility views and edge
+// taxonomy stay inside the composition-owned implementation.
+export type {
+  RuntimeRouteSession,
+} from './domain/execution-configuration/runtime-route-session.js';
 export type * from './application/ports/inbound/propose-improvement.js';
 export type * from './application/ports/inbound/record-execution-trace.js';
 export type * from './application/ports/inbound/record-workflow-observation.js';

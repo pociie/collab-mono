@@ -1,13 +1,5 @@
-import type {
-  WorkflowAIChatInput,
-  WorkflowAIStreamEvent,
-} from '../../../../application/ports/outbound/workflow-ai-client.js';
-import type {
-  CliCommand,
-} from '../cli-command-runner.js';
-import {
-  normalizedToolPolicy,
-} from '../tool-policy-prompt.js';
+import type { WorkflowAIStreamEvent } from '../../../../application/ports/outbound/workflow-ai-client.js';
+import type { CliCommand } from '../cli-command-runner.js';
 import type {
   CliModelAdapter,
   CliStructuredCommandInput,
@@ -37,12 +29,15 @@ function claudeExecutable(): string {
 }
 
 function claudePrintCommand(
+  executable: string,
   prompt: string,
   sandbox: CliTextCommandInput['sandbox'],
 ): CliCommand {
   return {
-    executable: claudeExecutable(),
-    args: ['-p'],
+    profile: 'claude_model',
+    policyVersion: 'g2-a1-v1',
+    executable,
+    args: ['-p', '--tools', '', '--safe-mode', '--strict-mcp-config', '--mcp-config', '{}'],
     stdin: prompt,
     cwd: sandbox.workspaceRoot,
     sandbox,
@@ -50,27 +45,28 @@ function claudePrintCommand(
 }
 
 function claudeStreamCommand(
+  executable: string,
   prompt: string,
-  input: WorkflowAIChatInput,
   sandbox: CliTextCommandInput['sandbox'],
 ): CliCommand {
-  const policy = normalizedToolPolicy(input.toolPolicy);
-  const providerToolsAllowed = policy.providerNativeTools === 'allowed';
-  const shellBlocked = policy.shellCommand === 'disabled';
   const roots = [...new Set(sandbox.readRoots.map(root => root.trim()).filter(Boolean))];
-  const disallowedTools = shellBlocked ? ['--disallowedTools', 'Bash'] : [];
 
   return {
-    executable: claudeExecutable(),
+    profile: 'claude_model',
+    policyVersion: 'g2-a1-v1',
+    executable,
     args: [
       '-p',
       '--verbose',
       '--output-format',
       'stream-json',
       '--include-partial-messages',
-      ...(providerToolsAllowed
-        ? ['--tools', 'default', '--permission-mode', 'auto', ...disallowedTools]
-        : []),
+      '--tools',
+      '',
+      '--safe-mode',
+      '--strict-mcp-config',
+      '--mcp-config',
+      '{}',
       ...roots.flatMap(root => ['--add-dir', root]),
     ],
     stdin: prompt,
@@ -81,17 +77,18 @@ function claudeStreamCommand(
 
 export class ClaudeCliModelAdapter implements CliModelAdapter {
   readonly tool = 'claude' as const;
+  readonly executable = claudeExecutable();
 
   commandForText(input: CliTextCommandInput): CliCommand {
-    return claudePrintCommand(input.prompt, input.sandbox);
+    return claudePrintCommand(this.executable, input.prompt, input.sandbox);
   }
 
   commandForStructured(input: CliStructuredCommandInput): CliCommand {
-    return claudePrintCommand(input.prompt, input.sandbox);
+    return claudePrintCommand(this.executable, input.prompt, input.sandbox);
   }
 
   commandForStructuredRepair(input: CliStructuredCommandInput): CliCommand {
-    return claudePrintCommand(input.prompt, input.sandbox);
+    return claudePrintCommand(this.executable, input.prompt, input.sandbox);
   }
 
   decodeTextResult(result: { readonly stdout: string }): string {
@@ -103,7 +100,7 @@ export class ClaudeCliModelAdapter implements CliModelAdapter {
   }
 
   async *streamText(input: CliStreamInput): AsyncIterable<WorkflowAIStreamEvent> {
-    const command = claudeStreamCommand(input.prompt, input.chatInput, input.sandbox);
+    const command = claudeStreamCommand(this.executable, input.prompt, input.sandbox);
     let lineBuffer = '';
     let finalText = '';
     let prevText = '';
@@ -111,7 +108,7 @@ export class ClaudeCliModelAdapter implements CliModelAdapter {
     let stderrAccumulated = '';
     const toolNamesById = new Map<string, string>();
 
-    for await (const chunk of input.runner.stream!(command)) {
+    for await (const chunk of input.runner.stream!(command, input.cancellationSignal)) {
       if (chunk.kind === 'stderr') {
         stderrAccumulated += chunk.chunk;
         continue;
@@ -126,8 +123,11 @@ export class ClaudeCliModelAdapter implements CliModelAdapter {
         if (!trimmed) continue;
 
         let parsed: ClaudeStreamJsonEvent;
-        try { parsed = JSON.parse(trimmed) as ClaudeStreamJsonEvent; }
-        catch { continue; }
+        try {
+          parsed = JSON.parse(trimmed) as ClaudeStreamJsonEvent;
+        } catch {
+          continue;
+        }
 
         if (parsed.type === 'assistant' && parsed.message?.content) {
           let currentText = '';
@@ -178,7 +178,7 @@ export class ClaudeCliModelAdapter implements CliModelAdapter {
           for (const block of parsed.message.content) {
             if (block.type !== 'tool_result') continue;
             const toolName = block.tool_use_id
-              ? toolNamesById.get(block.tool_use_id) ?? 'tool'
+              ? (toolNamesById.get(block.tool_use_id) ?? 'tool')
               : 'tool';
             if (/^(bash|shell|terminal)$/i.test(toolName)) {
               yield {
@@ -206,7 +206,9 @@ export class ClaudeCliModelAdapter implements CliModelAdapter {
           }
         } else if (parsed.type === 'result') {
           if (parsed.is_error) {
-            throw new Error(`Claude CLI 오류: ${(parsed.result ?? stderrAccumulated.trim()) || '알 수 없는 오류'}`);
+            throw new Error(
+              `Claude CLI 오류: ${(parsed.result ?? stderrAccumulated.trim()) || '알 수 없는 오류'}`,
+            );
           }
           if (parsed.result && parsed.result.length > finalText.length) {
             finalText = parsed.result;

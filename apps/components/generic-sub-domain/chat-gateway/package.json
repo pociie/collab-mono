@@ -12,6 +12,7 @@
     "serve": "nodemon",
     "start": "node dist/main.js",
     "cli": "node dist/cli.js",
+    "developer-ready-smoke": "node scripts/developer-ready-smoke.mjs",
     "paired-evidence": "node dist/paired-evidence-cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --exclude 'dist/**'",

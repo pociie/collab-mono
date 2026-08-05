@@ -1,25 +1,10 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunContextRef,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-  } from '../../../../domain/prompt-run/index.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../domain/prompt-run/index.js';
+import type {} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -29,27 +14,17 @@ import type {
   SessionContinuationState,
   WorkflowAIReasoningEffort,
   WorkflowAIToolPolicy,
-  } from '../../../ports/outbound/runtime/index.js';
-import type {
-  ExecutionSurface,
-  } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
-import type {
-  StatusReportRunOpeningInput,
-} from './status-report-run-opening.js';
-import type {
-  StatusReportRuntimePreparationInput,
-} from './status-report-runtime-preparation.js';
-import type {
-  StatusReportPreExecutionInterruptionInput,
-} from './status-report-pre-execution-interruption-response.js';
-import type {
-  StatusReportAnswerGenerationInput,
-} from './status-report-answer-generation.js';
-import type {
-  ManifestPreparationResult,
-} from '../runtime-manifest/runtime-manifest-preparation.js';
+} from '../../../ports/outbound/runtime/index.js';
+import type { ExecutionSurface } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
+import type { StatusReportRunOpeningInput } from './status-report-run-opening.js';
+import type { StatusReportRuntimePreparationInput } from './status-report-runtime-preparation.js';
+import type { StatusReportPreExecutionInterruptionInput } from './status-report-pre-execution-interruption-response.js';
+import type { StatusReportAnswerGenerationInput } from './status-report-answer-generation.js';
+import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
-type StatusReportPreExecutionInterruption = StatusReportPreExecutionInterruptionInput['interruption'];
+type StatusReportPreExecutionInterruption =
+  StatusReportPreExecutionInterruptionInput['interruption'];
 
 export interface StatusReportExecutionContextInput {
   readonly requestRef: PromptRunRequestRef;
@@ -72,6 +47,8 @@ export interface StatusReportExecutionContextInput {
   readonly reasoningEffort?: WorkflowAIReasoningEffort;
   readonly executionSurface?: ExecutionSurface;
   readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
+  readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly cancellationSignal?: AbortSignal;
 }
 
 export class StatusReportExecutionContext {
@@ -109,6 +86,7 @@ export class StatusReportExecutionContext {
       requestRefId: this.input.requestRef.id,
       primaryFlowId: this.input.primaryFlowId,
       userRequest: this.input.content,
+      runtimeRouteSession: this.input.runtimeRouteSession,
     };
   }
 
@@ -145,6 +123,8 @@ export class StatusReportExecutionContext {
       runtimeSandbox: this.input.runtimeSandbox,
       agentRuntimeProfile: this.input.agentRuntimeProfile,
       continuationState: this.input.continuationState,
+      runtimeRouteSession: this.input.runtimeRouteSession,
+      cancellationSignal: this.input.cancellationSignal,
     };
   }
 }

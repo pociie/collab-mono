@@ -1,28 +1,11 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  ChatPromptClientPort,
-  } from '../../../ports/client/chat-client-port.js';
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  EvaluateContextSufficiency,
-  } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../domain/prompt-run/index.js';
+import type {} from '../../../../domain/prompt-run/index.js';
+import type { ChatPromptClientPort } from '../../../ports/client/chat-client-port.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
+import type { EvaluateContextSufficiency } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -32,39 +15,26 @@ import type {
   SessionContinuationState,
   WorkflowAIReasoningEffort,
   WorkflowAIToolPolicy,
-  } from '../../../ports/outbound/runtime/index.js';
-import type {
-  PromptRunContextRef,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  ExecutionSurface,
-  } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
+} from '../../../ports/outbound/runtime/index.js';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
+import type { ExecutionSurface } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
 
-import type {
-  GenerateAgentReply,
-} from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { GenerateAgentReply } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import {
   StatusReportExecutionContext,
   type StatusReportExecutionContextInput,
 } from './status-report-execution-context.js';
-import {
-  PromptRunPreparedExecutionFlow,
-} from '../prompt-run/prepared/prompt-run-prepared-execution-flow.js';
-import type {
-  ManifestPreparationResult,
-} from '../runtime-manifest/runtime-manifest-preparation.js';
-import type {
-  StatusReportAnswerGenerationInput,
-} from './status-report-answer-generation.js';
-import type {
-  StatusReportPreExecutionInterruptionInput,
-} from './status-report-pre-execution-interruption-response.js';
+import { PromptRunPreparedExecutionFlow } from '../prompt-run/prepared/prompt-run-prepared-execution-flow.js';
+import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
+import type { StatusReportAnswerGenerationInput } from './status-report-answer-generation.js';
+import type { StatusReportPreExecutionInterruptionInput } from './status-report-pre-execution-interruption-response.js';
 import {
   createStatusReportResponseContext,
   type StatusReportResponseContext,
   type StatusReportResponseContextInput,
   type StatusReportResponseDependencies,
 } from './status-report-response-collaborators.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export type {
   StatusReportAnswerGenerator,
@@ -76,7 +46,8 @@ export type {
   StatusReportRuntimePreparer,
 } from './status-report-response-collaborators.js';
 
-type StatusReportPreExecutionInterruption = StatusReportPreExecutionInterruptionInput['interruption'];
+type StatusReportPreExecutionInterruption =
+  StatusReportPreExecutionInterruptionInput['interruption'];
 
 export interface AnswerStatusReportInput extends StatusReportResponseDependencies {
   readonly client: ChatPromptClientPort;
@@ -102,6 +73,8 @@ export interface AnswerStatusReportInput extends StatusReportResponseDependencie
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
   readonly evaluateSufficiency: EvaluateContextSufficiency;
   readonly generateAgentReply: GenerateAgentReply;
+  readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly cancellationSignal?: AbortSignal;
 }
 
 export class StatusReportResponse {
@@ -129,10 +102,8 @@ export class StatusReportResponse {
         subAgentRun: SubAgentRun,
         interruption: StatusReportPreExecutionInterruption,
       ) => execution.preExecutionInterruptionInput(subAgentRun, interruption),
-      preparedExecutionInput: (subAgentRun: SubAgentRun, prepared: ManifestPreparationResult) => execution.answerGenerationInput(
-        subAgentRun,
-        prepared,
-      ),
+      preparedExecutionInput: (subAgentRun: SubAgentRun, prepared: ManifestPreparationResult) =>
+        execution.answerGenerationInput(subAgentRun, prepared),
     });
   }
 }
@@ -174,5 +145,7 @@ export async function answerStatusReport(input: AnswerStatusReportInput): Promis
     continuationState: input.continuationState,
     handoffReloadPlan: input.handoffReloadPlan,
     runtimeKnowledgeEvidence: input.runtimeKnowledgeEvidence,
+    runtimeRouteSession: input.runtimeRouteSession,
+    cancellationSignal: input.cancellationSignal,
   });
 }

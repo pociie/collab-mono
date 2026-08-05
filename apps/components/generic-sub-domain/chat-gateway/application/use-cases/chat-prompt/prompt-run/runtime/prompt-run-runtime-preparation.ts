@@ -14,6 +14,7 @@ import { PromptRoute, type PromptRuntimeRoute } from '../../../../../domain/prom
 import type { RuntimeExecutionPreparationInput } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type { PromptRunContextRef } from '../../../../../domain/prompt-run/index.js';
 import type { ManifestPreparationResult } from '../../runtime-manifest/runtime-manifest-preparation.js';
+import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import {
   createPromptRunRuntimePreparationContext,
   type PromptRunRuntimePreparationContext,
@@ -46,6 +47,7 @@ export interface PromptRunRuntimePreparationInput {
   readonly requestRefId: string;
   readonly primaryFlowId: string;
   readonly userRequest: string;
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export interface PromptRunRuntimePreparer {
@@ -88,6 +90,7 @@ export class PromptRunRuntimePreparation {
         intent: PromptRoute.fromConversationRoute(input.route).contextIntent(),
         evaluateSufficiency: this.context.evaluateSufficiency,
         userRequest: input.userRequest,
+        runtimeRouteSession: input.runtimeRouteSession,
       },
     );
   }

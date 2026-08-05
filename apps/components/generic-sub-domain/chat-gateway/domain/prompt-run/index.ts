@@ -610,6 +610,14 @@ export {
   PromptRunPreExecutionInterruption,
 } from './pre-execution/pre-execution-interruption.js';
 export type {
+  WorkspaceWriteAuthorityConsumptionInput,
+  WorkspaceWriteAuthorityConsumptionResult,
+  WorkspaceWriteAuthorityPreparationInput,
+  WorkspaceWriteAuthorityPreparationResult,
+  WorkspaceWriteAuthorityRunBindingInput,
+  WorkspaceWriteAuthorityRunBindingResult,
+} from './workspace-edit/workspace-write-authority.js';
+export type {
   WorkspaceEditAccessOutput,
   WorkspaceEditAccessPatch,
   WorkspaceEditAccessPolicy,

@@ -1,22 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  RouteInstructionRequestOutput,
-} from '@collab/feature-conversation/inbound';
-import type {
-  AgentWorkflowRouteContract,
-} from '@collab/feature-conversation/read-model';
-import {
-  resolveStructuredPromptRoute,
-} from './structured-prompt-routing.js';
-import type {
-  GenerateStructuredOutput,
-} from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
-import {
-  RoutedPromptRequest,
-} from '../../prompt-route/index.js';
-import type {
-  PromptRunRoutingContext,
-} from '../../../../../domain/prompt-run/index.js';
+import type { RouteInstructionRequestOutput } from '@collab/feature-conversation/inbound';
+import type { AgentWorkflowRouteContract } from '@collab/feature-conversation/read-model';
+import { resolveStructuredPromptRoute } from './structured-prompt-routing.js';
+import type { GenerateStructuredOutput } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import { RoutedPromptRequest } from '../../prompt-route/index.js';
+import type { PromptRunRoutingContext } from '../../../../../domain/prompt-run/index.js';
+import type { WorkspaceWriteAccessEvidence } from '../../../../ports/outbound/workspace/workspace-write-access-resolver.js';
 
 function routeContract(input: {
   readonly id: string;
@@ -58,12 +47,14 @@ function routeContract(input: {
   };
 }
 
-function routedOutput(input: {
-  readonly route?: RouteInstructionRequestOutput['route'];
-  readonly contractId?: string;
-  readonly confidence?: number;
-  readonly intentKind?: 'reply_requested' | 'status_requested';
-} = {}): RouteInstructionRequestOutput {
+function routedOutput(
+  input: {
+    readonly route?: RouteInstructionRequestOutput['route'];
+    readonly contractId?: string;
+    readonly confidence?: number;
+    readonly intentKind?: 'reply_requested' | 'status_requested';
+  } = {},
+): RouteInstructionRequestOutput {
   const route = input.route ?? 'model_response';
   return {
     intent: {
@@ -96,7 +87,9 @@ function routedOutput(input: {
       targetType: 'unknown',
       targetRefs: [],
     },
-    signalProfile: { source: input.contractId ?? 'deterministic' } as unknown as RouteInstructionRequestOutput['signalProfile'],
+    signalProfile: {
+      source: input.contractId ?? 'deterministic',
+    } as unknown as RouteInstructionRequestOutput['signalProfile'],
     continuationSignal: {
       present: false,
       phrases: [],
@@ -126,13 +119,22 @@ const routingContext: PromptRunRoutingContext = {
   },
   workspace: {
     path: '/workspace',
-    hasWriteAccess: true,
+    hasWriteAccess: false,
   },
   availableAgents: [],
   availableWorkflowTopologies: [],
   availableTools: [],
   qualitySignals: [],
 };
+
+function workspaceWriteAccessEvidence(): WorkspaceWriteAccessEvidence {
+  return Object.freeze({
+    hasWriteAccess: false,
+    workspacePath: '/workspace',
+    source: 'verified_read_only',
+    evidenceRefs: Object.freeze(['opaque-authority-ref-1']),
+  });
+}
 
 function structuredOutputFrom(value: unknown): GenerateStructuredOutput & {
   readonly conductSpy: (input: unknown) => void;
@@ -149,11 +151,14 @@ function structuredOutputFrom(value: unknown): GenerateStructuredOutput & {
 
 describe('resolveStructuredPromptRoute', () => {
   it('keeps deterministic route when structured router policy says to skip', async () => {
-    const routedPrompt = RoutedPromptRequest.from(routedOutput({
-      route: 'status_query',
-      intentKind: 'status_requested',
-      confidence: 0.99,
-    }));
+    const workspaceWriteAccess = workspaceWriteAccessEvidence();
+    const routedPrompt = RoutedPromptRequest.from(
+      routedOutput({
+        route: 'status_query',
+        intentKind: 'status_requested',
+        confidence: 0.99,
+      }),
+    );
     const generateStructuredOutput = structuredOutputFrom(undefined);
     const routeInstructionRequest = { conduct: vi.fn() };
 
@@ -163,6 +168,7 @@ describe('resolveStructuredPromptRoute', () => {
       generateStructuredOutput,
       routingContext,
       content: 'status',
+      workspaceWriteAccess,
       requestRef: routedPrompt.requestRef(),
     });
 
@@ -172,6 +178,7 @@ describe('resolveStructuredPromptRoute', () => {
   });
 
   it('selects a structured route after LLM judgement and route port rerun', async () => {
+    const workspaceWriteAccess = workspaceWriteAccessEvidence();
     const routedPrompt = RoutedPromptRequest.from(routedOutput());
     const structuredOutput = routedOutput({
       route: 'workspace_edit_plan',
@@ -204,23 +211,32 @@ describe('resolveStructuredPromptRoute', () => {
       generateStructuredOutput,
       routingContext,
       content: 'Edit files',
-      workspacePath: '/workspace',
+      workspaceWriteAccess,
       requestRef: routedPrompt.requestRef(),
       model: 'gpt-test',
       providerId: 'openai',
     });
 
-    expect(routeInstructionRequest.conduct).toHaveBeenCalledWith(expect.objectContaining({
-      content: 'Edit files',
-      workspacePath: '/workspace',
-      requestRefId: 'req-1',
-      contextRefKinds: ['workspace_file'],
-      providerId: 'openai',
-      modelId: 'gpt-test',
-      structuredJudgement: expect.objectContaining({
-        primaryIntent: 'edit_workspace',
+    expect(routeInstructionRequest.conduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: 'Edit files',
+        workspacePath: '/workspace',
+        hasWriteAccess: false,
+        requestRefId: 'req-1',
+        contextRefKinds: ['workspace_file'],
+        providerId: 'openai',
+        modelId: 'gpt-test',
+        structuredJudgement: expect.objectContaining({
+          primaryIntent: 'edit_workspace',
+        }),
       }),
-    }));
+    );
+    expect(JSON.stringify(generateStructuredOutput.conductSpy.mock.calls)).not.toContain(
+      'opaque-authority-ref-1',
+    );
+    expect(JSON.stringify(routeInstructionRequest.conduct.mock.calls)).not.toContain(
+      'opaque-authority-ref-1',
+    );
     expect(resolved.route()).toBe('workspace_edit_plan');
     expect(resolved.structuredRouteDecision()).toMatchObject({
       kind: 'selected',
@@ -232,9 +248,12 @@ describe('resolveStructuredPromptRoute', () => {
   });
 
   it('keeps deterministic route with fallback decision when LLM judgement fails', async () => {
-    const routedPrompt = RoutedPromptRequest.from(routedOutput({
-      contractId: 'deterministic',
-    }));
+    const workspaceWriteAccess = workspaceWriteAccessEvidence();
+    const routedPrompt = RoutedPromptRequest.from(
+      routedOutput({
+        contractId: 'deterministic',
+      }),
+    );
     const routeInstructionRequest = { conduct: vi.fn() };
     const rawJudgement = { primaryIntent: 'not-valid' };
     const generateStructuredOutput = structuredOutputFrom(rawJudgement);
@@ -245,6 +264,7 @@ describe('resolveStructuredPromptRoute', () => {
       generateStructuredOutput,
       routingContext,
       content: 'Edit files',
+      workspaceWriteAccess,
       requestRef: routedPrompt.requestRef(),
     });
 

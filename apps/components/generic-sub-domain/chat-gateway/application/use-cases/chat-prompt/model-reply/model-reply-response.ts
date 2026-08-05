@@ -1,28 +1,11 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  ChatPromptClientPort,
-  } from '../../../ports/client/chat-client-port.js';
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  EvaluateContextSufficiency,
-  } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../domain/prompt-run/index.js';
+import type {} from '../../../../domain/prompt-run/index.js';
+import type { ChatPromptClientPort } from '../../../ports/client/chat-client-port.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
+import type { EvaluateContextSufficiency } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -32,40 +15,25 @@ import type {
   SessionContinuationState,
   WorkflowAIReasoningEffort,
   WorkflowAIToolPolicy,
-  } from '../../../ports/outbound/runtime/index.js';
+} from '../../../ports/outbound/runtime/index.js';
 import type {
   PromptRunContextRef,
   PromptRunPromptHistoryEntry,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  ExecutionSurface,
-  } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
+} from '../../../../domain/prompt-run/index.js';
+import type { ExecutionSurface } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
 
-import type {
-  GenerateAgentReply,
-} from '../../../ports/inbound/chat-runtime-use-case-ports.js';
-import type {
-  PromptRouteControl,
-} from '../prompt-route/index.js';
+import type { GenerateAgentReply } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { PromptRouteControl } from '../prompt-route/index.js';
 import {
   ModelReplyExecutionContext,
   type ModelReplyExecutionContextInput,
 } from './model-reply-execution-context.js';
-import {
-  PromptRunPreparedExecutionFlow,
-} from '../prompt-run/prepared/prompt-run-prepared-execution-flow.js';
-import type {
-  PromptRunLookup,
-} from '../../../ports/outbound/run/prompt-run-lookup.js';
-import type {
-  ManifestPreparationResult,
-} from '../runtime-manifest/runtime-manifest-preparation.js';
-import type {
-  ModelReplyAnswerGenerationInput,
-} from './model-reply-answer-generation.js';
-import type {
-  ModelReplyPreExecutionInterruptionInput,
-} from './model-reply-pre-execution-interruption-response.js';
+import { PromptRunPreparedExecutionFlow } from '../prompt-run/prepared/prompt-run-prepared-execution-flow.js';
+import type { PromptRunLookup } from '../../../ports/outbound/run/prompt-run-lookup.js';
+import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
+import type { ModelReplyAnswerGenerationInput } from './model-reply-answer-generation.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ModelReplyPreExecutionInterruptionInput } from './model-reply-pre-execution-interruption-response.js';
 import {
   createModelReplyResponseContext,
   type ModelReplyResponseContext,
@@ -111,9 +79,15 @@ export interface AnswerModelReplyInput extends ModelReplyResponseDependencies {
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
   readonly evaluateSufficiency: EvaluateContextSufficiency;
   readonly generateAgentReply: GenerateAgentReply;
-  readonly effectiveAttachments?: readonly { readonly path: string; readonly name: string; readonly content?: string }[];
+  readonly effectiveAttachments?: readonly {
+    readonly path: string;
+    readonly name: string;
+    readonly content?: string;
+  }[];
   readonly promptRunLookup: PromptRunLookup;
   readonly routeControl: PromptRouteControl;
+  readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly cancellationSignal?: AbortSignal;
 }
 
 export class ModelReplyResponse {
@@ -146,10 +120,8 @@ export class ModelReplyResponse {
         subAgentRun: SubAgentRun,
         interruption: ModelReplyPreExecutionInterruption,
       ) => execution.preExecutionInterruptionInput(subAgentRun, interruption),
-      preparedExecutionInput: (subAgentRun: SubAgentRun, prepared: ManifestPreparationResult) => execution.answerGenerationInput(
-        subAgentRun,
-        prepared,
-      ),
+      preparedExecutionInput: (subAgentRun: SubAgentRun, prepared: ManifestPreparationResult) =>
+        execution.answerGenerationInput(subAgentRun, prepared),
     });
   }
 }
@@ -194,6 +166,8 @@ export async function answerModelReply(input: AnswerModelReplyInput): Promise<vo
     effectiveAttachments: input.effectiveAttachments,
     promptRunLookup: input.promptRunLookup,
     routeControl: input.routeControl,
+    runtimeRouteSession: input.runtimeRouteSession,
+    cancellationSignal: input.cancellationSignal,
     primaryFlowId: input.primaryFlowId,
   });
 }

@@ -1,32 +1,24 @@
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
 import type {
   OrchestratorRun,
   OrchestratorRunPatch,
   SubAgentRunPatch,
   SubAgentRun,
 } from '../../../../domain/prompt-run/index.js';
-import type {
-  ChatRunClientPort,
-} from '../../../ports/client/chat-client-port.js';
-import type {
-  RunCancellationPublisher,
-} from '../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
+import type { ChatRunClientPort } from '../../../ports/client/chat-client-port.js';
+import type { RunCancellationPublisher } from '../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
 import type {
   CancelPromptRunRequest,
   CancelPromptRun,
 } from '../../../ports/inbound/prompt-run-cancellation-use-case-ports.js';
-import type {
-  WorkspaceEditApprovalRequest,
-} from '../../../../domain/prompt-run/index.js';
+import type { WorkspaceEditApprovalRequest } from '../../../../domain/prompt-run/index.js';
 import {
   PROMPT_RUN_USER_CANCELLATION_MESSAGE,
   PromptRunCancellationReply,
   PromptRunCancellationRequest,
   PromptRun,
 } from '../../../../domain/prompt-run/index.js';
+import type { PromptRunCancellationSessionRegistry } from '../../../ports/outbound/run/prompt-run-cancellation-session-registry.js';
 
 export interface RunCancellationRuns {
   getOrchestratorRun(id: string): OrchestratorRun | undefined;
@@ -70,6 +62,7 @@ export class RunCancellationWorkflowService implements CancelPromptRun {
     private readonly approvals: RunCancellationApprovals,
     private readonly chatPrompts: RunCancellationPromptRefs,
     private readonly clientPublisher: RunCancellationPublisher,
+    private readonly cancellationSessions: PromptRunCancellationSessionRegistry,
     private readonly clock: RunCancellationClock = systemRunCancellationClock,
   ) {}
 
@@ -88,13 +81,13 @@ export class RunCancellationWorkflowService implements CancelPromptRun {
 
     const now = this.clock.now();
     const cancellation = PromptRun.fromOrchestrator(
-      target.orchestratorRun?.id
-        ?? target.subAgentRun?.orchestratorRunId
-        ?? target.runId,
+      target.orchestratorRun?.id ?? target.subAgentRun?.orchestratorRunId ?? target.runId,
     ).cancel({
       orchestratorRun: target.orchestratorRun,
       subAgentRun: target.subAgentRun,
-      childSubAgentRuns: target.orchestratorRun?.subAgentRunIds.map(id => this.runs.getSubAgentRun(id)),
+      childSubAgentRuns: target.orchestratorRun?.subAgentRunIds.map(id =>
+        this.runs.getSubAgentRun(id),
+      ),
       parentOrchestratorRun: target.subAgentRun
         ? this.runs.getOrchestratorRun(target.subAgentRun.orchestratorRunId)
         : undefined,
@@ -118,9 +111,17 @@ export class RunCancellationWorkflowService implements CancelPromptRun {
       this.clientPublisher.approvalUpdated(client, approval);
     }
 
-    const replyRequestRefId = PromptRunCancellationReply
-      .from(cancellation.replyError)
-      .requestRefId();
+    const activeOrchestratorRunId =
+      target.orchestratorRun?.id ?? target.subAgentRun?.orchestratorRunId ?? target.runId;
+    try {
+      this.cancellationSessions.cancel(activeOrchestratorRunId);
+    } catch {
+      // Session cleanup must not suppress the user's cancellation reply.
+    }
+
+    const replyRequestRefId = PromptRunCancellationReply.from(
+      cancellation.replyError,
+    ).requestRefId();
     if (!replyRequestRefId) return;
 
     const requestRef = this.chatPrompts.requestRefById(replyRequestRefId);

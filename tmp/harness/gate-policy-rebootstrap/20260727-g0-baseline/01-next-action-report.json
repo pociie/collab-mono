@@ -1,0 +1,1123 @@
+{
+  "workItem": {
+    "workItemId": "new_evidence_required",
+    "ownerModule": "harness-plan-workflow",
+    "classification": "no_active_work_item",
+    "activePacket": "none",
+    "activePacketPath": "none",
+    "goal": "No active product, evidence, or hardening packet remains after closing the selected P4 rollback target.",
+    "productCodeAllowed": "false",
+    "parallelPattern": "none_until_new_target",
+    "currentResult": "No active work item remains. Completed P4 lifecycle, boundary, scheduler, preflight, driver, synthesis, trace, CLI-summary, worker-budget, and rollback slices are historical records, and the current P2/P3/P4 safe defers remain closed without new evidence.",
+    "nextRequiredInput": "Select one different P2 target or new scenario, choose a concrete P3/P4 evidence lane, or keep the validated safe defer. Do not reopen worker-budget, rollback behavior, artifact-readiness, planning, diagnostics, runtime-preparation, selected-agent grant narrowing, or continuity work without a new filled intake.",
+    "stopCondition": "Stop if the proposal repeats a completed packet, broad audit, unchanged support validation, or source inspection without a new target, new scenario, changed artifact, patch evidence delta, or targeted user decision."
+  },
+  "decisionGateSummary": {
+    "productCodeAllowed": false,
+    "reason": "No priority gate currently allows open_module_feature_slice.",
+    "firstGate": {
+      "priority": "P1",
+      "candidate": "runtime_phase_requirement_consumption",
+      "gateStatus": "evidence_gated",
+      "allowedPromotionDecisions": [
+        "open_patch_evidence_task",
+        "ask_user_for_decision",
+        "reject_or_defer"
+      ]
+    },
+    "nextDecision": {
+      "title": "New Evidence Required",
+      "question": "No active decision packet or current ask-decision draft remains. Select a different P2 target or new scenario, choose a concrete P3/P4 evidence lane, or keep the validated safe defer; do not reopen completed P2 artifact-readiness, planning, diagnostics, runtime-preparation condition, runtime-preparation policy input, review-required package decisions, selected-agent grant narrowing, continuity work, P4 worker-budget stops, or P4 rollback stops without a new filled intake."
+    },
+    "availableDeferDecision": {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`",
+      "currentMeaning": "The current evidence supports keeping unselected `skill_packages` behavior at implemented dynamic workflow/capability continuity plus count-only driver diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness condition evidence, structured runtime preparation policy input, review-required package decisions, internal gateway artifact-readiness summary, and selected-agent grant policy narrowing. Routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger grant behavior beyond selected-agent narrowing, hook execution, ref-valued diagnostics, lifecycle, A2A, and public payload behavior remain closed until a later targeted decision selects exactly one target or new scenario.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-continuity-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    "guardrail": "Fast feature development mode may open product code only when the live board marks one candidate as ready_for_intake or projection_ready. Do not open product code or product tests outside those gates until one selected option names owner, changed TypeScript artifact, TypeScript handoff target, execution flow binding, acceptance scenario, runtime/public impact, and validation."
+  },
+  "decisionStateFingerprint": {
+    "hash": "aa0a5f98768f2dba",
+    "trackedFields": [
+      "productCodeAllowed",
+      "firstGate",
+      "nextDecision",
+      "availableDeferDecision",
+      "currentSafeDeferDecisions",
+      "p2BehaviorTargetReadiness",
+      "validatedAskDecisionDrafts",
+      "validatedDeferDecisionDrafts",
+      "currentLoopResult",
+      "activeDecisionPackets"
+    ],
+    "state": {
+      "productCodeAllowed": false,
+      "firstGate": {
+        "priority": "P1",
+        "candidate": "runtime_phase_requirement_consumption",
+        "gateStatus": "evidence_gated",
+        "allowedPromotionDecisions": [
+          "open_patch_evidence_task",
+          "ask_user_for_decision",
+          "reject_or_defer"
+        ]
+      },
+      "nextDecision": {
+        "title": "New Evidence Required",
+        "question": "No active decision packet or current ask-decision draft remains. Select a different P2 target or new scenario, choose a concrete P3/P4 evidence lane, or keep the validated safe defer; do not reopen completed P2 artifact-readiness, planning, diagnostics, runtime-preparation condition, runtime-preparation policy input, review-required package decisions, selected-agent grant narrowing, continuity work, P4 worker-budget stops, or P4 rollback stops without a new filled intake."
+      },
+      "availableDeferDecision": {
+        "priority": "P2",
+        "intakeDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+        "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`",
+        "currentMeaning": "The current evidence supports keeping unselected `skill_packages` behavior at implemented dynamic workflow/capability continuity plus count-only driver diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness condition evidence, structured runtime preparation policy input, review-required package decisions, internal gateway artifact-readiness summary, and selected-agent grant policy narrowing. Routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger grant behavior beyond selected-agent narrowing, hook execution, ref-valued diagnostics, lifecycle, A2A, and public payload behavior remain closed until a later targeted decision selects exactly one target or new scenario.",
+        "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-continuity-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+      },
+      "currentSafeDeferDecisions": [
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`",
+          "currentMeaning": "The current evidence supports keeping unselected `skill_packages` behavior at implemented dynamic workflow/capability continuity plus count-only driver diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness condition evidence, structured runtime preparation policy input, review-required package decisions, internal gateway artifact-readiness summary, and selected-agent grant policy narrowing. Routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger grant behavior beyond selected-agent narrowing, hook execution, ref-valued diagnostics, lifecycle, A2A, and public payload behavior remain closed until a later targeted decision selects exactly one target or new scenario.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-continuity-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-routing-context-mediation-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = routing-context mediation`",
+          "currentMeaning": "Focused routing-context evidence found no concrete gateway projection gap for the current `skill_packages` scenario. `PromptRunRoutingContextProjection` already exposes artifact-bundle-derived route consultation capabilities, structured route readiness returns through `conversation`, and route execution handoff consumes conversation-owned route workflow expectation. Product code remains closed until a later scenario proves one named missing gateway projection consumer field.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-routing-context-mediation-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-hook-loading-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = hook loading boundary`",
+          "currentMeaning": "Current material-present evidence selects `skill_packages`, not `assistant_hooks`; the local hook counts remain zero, and no assistant hook ref, load timing, default decision, policy boundary, rollback, or focused validation is selected. Product code remains closed until a later hook-specific intake supplies actual assistant hook evidence and names the `agent-runtime` hook-loading policy artifact and validation.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-hook-loading-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-runtime-policy-enforcement-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = stronger runtime policy behavior beyond review-required package decision`",
+          "currentMeaning": "Advisory conditions, structured `PreparationPackageDecision.policyInputs`, and review-required package decisions are implemented for canonical loop-operation evidence, but no stronger deny, hard-stop, extension execution, lifecycle, A2A, public payload, broader permission behavior, or focused validation is selected. Product code remains closed until a later `agent-runtime` intake names one concrete stronger behavior and validation.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-runtime-policy-enforcement-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-ref-valued-driver-diagnostics-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = ref-valued driver-facing diagnostics`",
+          "currentMeaning": "Count-only internal `artifact_skill_package_diagnostic` is implemented, but no ref-valued diagnostic field, diagnostic sink, public payload guardrail, raw ref exposure rule, grant/hook/policy diagnostic behavior, or focused validation is selected. Product code remains closed until a later diagnostics intake names one concrete internal/public diagnostic boundary and validation.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-ref-valued-driver-diagnostics-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-stronger-grant-behavior-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = stronger grant behavior beyond selected-agent narrowing`",
+          "currentMeaning": "Selected-agent skill grant narrowing is implemented, but no broader grant approval, denial, escalation, provider-tool grant, MCP grant, hook grant, public grant reporting, no-permission-widening proof, or focused validation is selected. Product code remains closed until a later `agent-runtime` grant intake names one concrete grant decision and validation.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-stronger-grant-behavior-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-new-readiness-scenario-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = new artifact-readiness scenario beyond summary`",
+          "currentMeaning": "Internal `artifactReadinessSummary` and route collaboration preservation are implemented, but no new readiness gap, consumer flow, conflict boundary, changed `chat-gateway` artifact, acceptance scenario, or focused validation is selected. Product code remains closed until a later readiness intake names one concrete gap and consumer.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-new-readiness-scenario-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        },
+        {
+          "priority": "P3",
+          "intakeDraft": "tmp/harness/downstream-websocket-parity/current-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `decisionClassification = no_drift / missing_capture_evidence / source_bound_replay_decision_required aggregation`",
+          "currentMeaning": "Current P3 evidence is sufficient to close product parity work: direct paired same-execution and production-like same-identity comparisons are `no_drift`, independent plan-document captures remain `missing_capture_evidence`, the paired harness-readiness route/runtime capture, narrower workspace-readable P3 plan-context capture, and artifact-readiness/P3 continuation capture validate as `no_drift`, and source-bound replay remains classifier-only with `defer_product_patch_until_direct_or_repeated_evidence`. Reopen only with direct same-run or repeated-stable non-`no_drift` evidence, or an explicit public contract gate.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/downstream-websocket-parity/current-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        },
+        {
+          "priority": "P4",
+          "intakeDraft": "tmp/harness/a2a-bounded-synthesis-cli-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; bounded local worker execution driver plus report-only synthesis trace/CLI summary safe defer",
+          "currentMeaning": "The bounded local driver, report-only synthesis policy, internal synthesis trace projection, and count-only CLI synthesis evidence summary are the current P4 implementation. Worker-budget stop behavior is `validated_existing_budget_stop`, and rollback stop behavior is `validated_existing_rollback_stop`. Stronger model/tool/MCP/hook invocation, public payloads, socket projection, route ownership, raw reviewer detail exposure, grant approval/denial, worker-budget behavior beyond the validated stop behavior, rollback behavior beyond the validated stop behavior, or distributed runtime execution remain closed until a new filled intake selects exactly one stronger target and focused validation.",
+          "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/a2a-bounded-synthesis-cli-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+        }
+      ],
+      "p2BehaviorTargetReadiness": [
+        {
+          "behaviorTarget": "keep implemented dynamic workflow/capability continuity",
+          "owner": "none for new product code",
+          "status": "implemented_report_only",
+          "missingEvidence": "Current implemented continuity result; no new product code is justified unless continuity regresses.",
+          "nextAction": "Use existing continuity tests and keep broader P2 behavior closed."
+        },
+        {
+          "behaviorTarget": "planning-decision behavior beyond continuity",
+          "owner": "agent-runtime",
+          "status": "implemented_planning_only",
+          "missingEvidence": "Canonical loop-architecture skill packages now influence dynamic workflow planning through DynamicWorkflowPlan.skillPackagePlanning.",
+          "nextAction": "Use existing planning tests and keep broader P2 behavior closed unless a new scenario selects a different target."
+        },
+        {
+          "behaviorTarget": "runtime preparation behavior",
+          "owner": "agent-runtime",
+          "status": "implemented_runtime_preparation_review_required",
+          "missingEvidence": "RuntimePackageReadiness preserves advisory skill package readiness conditions, PreparationPackageDecision preserves canonical loop-operation package evidence as structured policyInputs, and readiness_review_required policyInputs now produce review-required package decisions.",
+          "nextAction": "Use existing runtime-preparation tests; open a new runtime preparation target only for stronger behavior beyond review-required package decisions."
+        },
+        {
+          "behaviorTarget": "tool grant policy",
+          "owner": "agent-runtime",
+          "status": "implemented_selected_agent_grant_narrowing",
+          "missingEvidence": "selected-agent boundary is implemented: selected-agent skillRefs now narrow skill grant preparation through Artifact Selected-Agent Grant Policy Slice; stronger grant behavior still needs a new scenario.",
+          "nextAction": "Use existing execution-configuration tests for selected agent skillRefs grant narrowing; open a new tool grant target only for behavior beyond selected-agent skill grant narrowing."
+        },
+        {
+          "behaviorTarget": "hook loading boundary",
+          "owner": "agent-runtime",
+          "status": "requires_hook_evidence",
+          "missingEvidence": "Missing assistant hook evidence, load timing, default decision, policy boundary, and rollback.",
+          "nextAction": "Capture actual assistant hook material before proposing hook loading behavior."
+        },
+        {
+          "behaviorTarget": "driver-facing diagnostics",
+          "owner": "`agent-runtime` with `chat-gateway` handoff projection",
+          "status": "implemented_count_only",
+          "missingEvidence": "Count-only internal driver diagnostics are implemented; ref-valued, grant, hook, policy, lifecycle, or public diagnostics still require a new target decision.",
+          "nextAction": "Use existing driver/gateway handoff tests for count-only diagnostics; open a new target only for stronger diagnostic behavior."
+        },
+        {
+          "behaviorTarget": "artifact readiness",
+          "owner": "chat-gateway",
+          "status": "implemented_internal_readiness_summary",
+          "missingEvidence": "Internal gateway artifact-readiness summary is implemented for the selected skill_packages scenario; stronger readiness behavior still needs a new target-specific scenario.",
+          "nextAction": "Use existing readiness summary tests and do not reopen the completed filled intake without a new readiness gap, consumer flow, conflict rule, acceptance scenario, and validation."
+        },
+        {
+          "behaviorTarget": "routing-context mediation",
+          "owner": "`chat-gateway` with `conversation` route-meaning guardrail",
+          "status": "requires_gateway_route_boundary",
+          "missingEvidence": "Missing routing context source, projection consumer, and route-meaning guardrail.",
+          "nextAction": "Keep conversation as route-meaning owner and public payload changes closed."
+        },
+        {
+          "behaviorTarget": "keep manifest diagnostic/report-only",
+          "owner": "none for new product code",
+          "status": "report_only_safe_option",
+          "missingEvidence": "Safe diagnostic-only result when no behavior target is selected.",
+          "nextAction": "Use document/checker/validator tests only; do not add product tests unless diagnostics change."
+        }
+      ],
+      "validatedAskDecisionDrafts": [],
+      "validatedDeferDecisionDrafts": [
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-routing-context-mediation-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = routing-context mediation`"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-hook-loading-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = hook loading boundary`"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-runtime-policy-enforcement-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = stronger runtime policy behavior beyond review-required package decision`"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-ref-valued-driver-diagnostics-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = ref-valued driver-facing diagnostics`"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-stronger-grant-behavior-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = stronger grant behavior beyond selected-agent narrowing`"
+        },
+        {
+          "priority": "P2",
+          "intakeDraft": "tmp/harness/artifact-component-new-readiness-scenario-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `behaviorTarget = new artifact-readiness scenario beyond summary`"
+        },
+        {
+          "priority": "P3",
+          "intakeDraft": "tmp/harness/downstream-websocket-parity/current-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; `decisionClassification = no_drift / missing_capture_evidence / source_bound_replay_decision_required aggregation`"
+        },
+        {
+          "priority": "P4",
+          "intakeDraft": "tmp/harness/a2a-bounded-synthesis-cli-safe-defer/promotion-intake.json",
+          "validatedDecision": "`reject_or_defer`; bounded local worker execution driver plus report-only synthesis trace/CLI summary safe defer"
+        }
+      ],
+      "currentLoopResult": {
+        "loopResult": "accepted_safe_defer",
+        "candidate": "P2 `artifact_component_promotion`",
+        "safeDeferDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+        "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`",
+        "validation": "`python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-continuity-defer/promotion-intake.json --plan-dir docs/plan/harness --format json` returned `ok: true` on 2026-07-11.",
+        "productCodeAllowed": "`false` for stronger behavior targets; later packets selected and implemented count-only `driver-facing diagnostics`, canonical loop-skill `planning-decision behavior beyond continuity`, advisory runtime preparation readiness conditions, structured runtime preparation policy input, review-required package decisions, internal gateway `artifact readiness`, and selected-agent `tool grant policy` narrowing as bounded feature slices.",
+        "decisionMeaning": "Keep `skill_packages` at implemented dynamic workflow/capability continuity, count-only diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness condition evidence, structured runtime preparation policy input, review-required package decisions, internal gateway artifact-readiness summary, and selected-agent grant policy narrowing for completed behavior targets. Routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger grant behavior beyond selected-agent narrowing, hook execution, ref-valued diagnostics, lifecycle, A2A, and public payload behavior remain closed.",
+        "nextReopenCondition": "Reopen P2 only when a later packet selects exactly one additional behavior target or new scenario with owner, changed TypeScript artifact, execution flow, acceptance scenario, runtime/public impact, conflict rule, and focused validation."
+      },
+      "activeDecisionPackets": []
+    }
+  },
+  "repeatStopRecommendation": {
+    "stopBroadDiscovery": true,
+    "recommendedResult": "validated_existing_draft",
+    "reason": "The safe defer decision is already recorded as the current loop result; do not accept it again or repeat broad discovery.",
+    "currentLoopResult": {
+      "loopResult": "accepted_safe_defer",
+      "candidate": "P2 `artifact_component_promotion`",
+      "safeDeferDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`",
+      "validation": "`python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-continuity-defer/promotion-intake.json --plan-dir docs/plan/harness --format json` returned `ok: true` on 2026-07-11.",
+      "productCodeAllowed": "`false` for stronger behavior targets; later packets selected and implemented count-only `driver-facing diagnostics`, canonical loop-skill `planning-decision behavior beyond continuity`, advisory runtime preparation readiness conditions, structured runtime preparation policy input, review-required package decisions, internal gateway `artifact readiness`, and selected-agent `tool grant policy` narrowing as bounded feature slices.",
+      "decisionMeaning": "Keep `skill_packages` at implemented dynamic workflow/capability continuity, count-only diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness condition evidence, structured runtime preparation policy input, review-required package decisions, internal gateway artifact-readiness summary, and selected-agent grant policy narrowing for completed behavior targets. Routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger grant behavior beyond selected-agent narrowing, hook execution, ref-valued diagnostics, lifecycle, A2A, and public payload behavior remain closed.",
+      "nextReopenCondition": "Reopen P2 only when a later packet selects exactly one additional behavior target or new scenario with owner, changed TypeScript artifact, execution flow, acceptance scenario, runtime/public impact, conflict rule, and focused validation."
+    },
+    "fallbackResult": "asked_targeted_question",
+    "fallbackQuestion": {
+      "title": "New Evidence Required",
+      "question": "No active decision packet or current ask-decision draft remains. Select a different P2 target or new scenario, choose a concrete P3/P4 evidence lane, or keep the validated safe defer; do not reopen completed P2 artifact-readiness, planning, diagnostics, runtime-preparation condition, runtime-preparation policy input, review-required package decisions, selected-agent grant narrowing, continuity work, P4 worker-budget stops, or P4 rollback stops without a new filled intake."
+    },
+    "newEvidenceDeltaRequired": true
+  },
+  "currentLoopResult": {
+    "loopResult": "accepted_safe_defer",
+    "candidate": "P2 `artifact_component_promotion`",
+    "safeDeferDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+    "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`",
+    "validation": "`python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-continuity-defer/promotion-intake.json --plan-dir docs/plan/harness --format json` returned `ok: true` on 2026-07-11.",
+    "productCodeAllowed": "`false` for stronger behavior targets; later packets selected and implemented count-only `driver-facing diagnostics`, canonical loop-skill `planning-decision behavior beyond continuity`, advisory runtime preparation readiness conditions, structured runtime preparation policy input, review-required package decisions, internal gateway `artifact readiness`, and selected-agent `tool grant policy` narrowing as bounded feature slices.",
+    "decisionMeaning": "Keep `skill_packages` at implemented dynamic workflow/capability continuity, count-only diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness condition evidence, structured runtime preparation policy input, review-required package decisions, internal gateway artifact-readiness summary, and selected-agent grant policy narrowing for completed behavior targets. Routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger grant behavior beyond selected-agent narrowing, hook execution, ref-valued diagnostics, lifecycle, A2A, and public payload behavior remain closed.",
+    "nextReopenCondition": "Reopen P2 only when a later packet selects exactly one additional behavior target or new scenario with owner, changed TypeScript artifact, execution flow, acceptance scenario, runtime/public impact, conflict rule, and focused validation."
+  },
+  "currentSafeDeferDecisions": [
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`",
+      "currentMeaning": "The current evidence supports keeping unselected `skill_packages` behavior at implemented dynamic workflow/capability continuity plus count-only driver diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness condition evidence, structured runtime preparation policy input, review-required package decisions, internal gateway artifact-readiness summary, and selected-agent grant policy narrowing. Routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger grant behavior beyond selected-agent narrowing, hook execution, ref-valued diagnostics, lifecycle, A2A, and public payload behavior remain closed until a later targeted decision selects exactly one target or new scenario.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-continuity-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-routing-context-mediation-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = routing-context mediation`",
+      "currentMeaning": "Focused routing-context evidence found no concrete gateway projection gap for the current `skill_packages` scenario. `PromptRunRoutingContextProjection` already exposes artifact-bundle-derived route consultation capabilities, structured route readiness returns through `conversation`, and route execution handoff consumes conversation-owned route workflow expectation. Product code remains closed until a later scenario proves one named missing gateway projection consumer field.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-routing-context-mediation-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-hook-loading-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = hook loading boundary`",
+      "currentMeaning": "Current material-present evidence selects `skill_packages`, not `assistant_hooks`; the local hook counts remain zero, and no assistant hook ref, load timing, default decision, policy boundary, rollback, or focused validation is selected. Product code remains closed until a later hook-specific intake supplies actual assistant hook evidence and names the `agent-runtime` hook-loading policy artifact and validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-hook-loading-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-runtime-policy-enforcement-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = stronger runtime policy behavior beyond review-required package decision`",
+      "currentMeaning": "Advisory conditions, structured `PreparationPackageDecision.policyInputs`, and review-required package decisions are implemented for canonical loop-operation evidence, but no stronger deny, hard-stop, extension execution, lifecycle, A2A, public payload, broader permission behavior, or focused validation is selected. Product code remains closed until a later `agent-runtime` intake names one concrete stronger behavior and validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-runtime-policy-enforcement-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-ref-valued-driver-diagnostics-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = ref-valued driver-facing diagnostics`",
+      "currentMeaning": "Count-only internal `artifact_skill_package_diagnostic` is implemented, but no ref-valued diagnostic field, diagnostic sink, public payload guardrail, raw ref exposure rule, grant/hook/policy diagnostic behavior, or focused validation is selected. Product code remains closed until a later diagnostics intake names one concrete internal/public diagnostic boundary and validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-ref-valued-driver-diagnostics-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-stronger-grant-behavior-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = stronger grant behavior beyond selected-agent narrowing`",
+      "currentMeaning": "Selected-agent skill grant narrowing is implemented, but no broader grant approval, denial, escalation, provider-tool grant, MCP grant, hook grant, public grant reporting, no-permission-widening proof, or focused validation is selected. Product code remains closed until a later `agent-runtime` grant intake names one concrete grant decision and validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-stronger-grant-behavior-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-new-readiness-scenario-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = new artifact-readiness scenario beyond summary`",
+      "currentMeaning": "Internal `artifactReadinessSummary` and route collaboration preservation are implemented, but no new readiness gap, consumer flow, conflict boundary, changed `chat-gateway` artifact, acceptance scenario, or focused validation is selected. Product code remains closed until a later readiness intake names one concrete gap and consumer.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-new-readiness-scenario-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P3",
+      "intakeDraft": "tmp/harness/downstream-websocket-parity/current-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `decisionClassification = no_drift / missing_capture_evidence / source_bound_replay_decision_required aggregation`",
+      "currentMeaning": "Current P3 evidence is sufficient to close product parity work: direct paired same-execution and production-like same-identity comparisons are `no_drift`, independent plan-document captures remain `missing_capture_evidence`, the paired harness-readiness route/runtime capture, narrower workspace-readable P3 plan-context capture, and artifact-readiness/P3 continuation capture validate as `no_drift`, and source-bound replay remains classifier-only with `defer_product_patch_until_direct_or_repeated_evidence`. Reopen only with direct same-run or repeated-stable non-`no_drift` evidence, or an explicit public contract gate.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/downstream-websocket-parity/current-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P4",
+      "intakeDraft": "tmp/harness/a2a-bounded-synthesis-cli-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; bounded local worker execution driver plus report-only synthesis trace/CLI summary safe defer",
+      "currentMeaning": "The bounded local driver, report-only synthesis policy, internal synthesis trace projection, and count-only CLI synthesis evidence summary are the current P4 implementation. Worker-budget stop behavior is `validated_existing_budget_stop`, and rollback stop behavior is `validated_existing_rollback_stop`. Stronger model/tool/MCP/hook invocation, public payloads, socket projection, route ownership, raw reviewer detail exposure, grant approval/denial, worker-budget behavior beyond the validated stop behavior, rollback behavior beyond the validated stop behavior, or distributed runtime execution remain closed until a new filled intake selects exactly one stronger target and focused validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/a2a-bounded-synthesis-cli-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    }
+  ],
+  "candidateDecisions": [
+    {
+      "candidate": "runtime_phase_requirement_consumption",
+      "decision": "P1 trace-only handoff implemented in [Runtime Phase Requirement Trace Projection Slice](./runtime-phase-requirement-trace-projection-slice.md), gateway handoff preservation implemented in [Runtime Phase Requirement Handoff Preservation Slice](./runtime-phase-requirement-handoff-preservation-slice.md), CLI evidence visibility implemented in [Runtime Phase Requirement CLI Evidence Summary Slice](./runtime-phase-requirement-cli-evidence-summary-slice.md), trace-present/absent intake drafting implemented in [Phase Requirement Promotion Intake Slice](./phase-requirement-promotion-intake-slice.md), trace-present decision classification implemented in [Runtime Phase Requirement Output Gap Decision Classifier Slice](./runtime-phase-requirement-output-gap-decision-classifier-slice.md), dynamic workflow architecture planning evidence implemented in [Runtime Phase Requirement Dynamic Workflow Planning Slice](./runtime-phase-requirement-dynamic-workflow-planning-slice.md), and materialized dynamic workflow driver handoff visibility implemented in [Dynamic Workflow Driver Diagnostic Slice](./dynamic-workflow-driver-diagnostic-slice.md). The architecture output now also carries token budget class, conflict rule, synthesis owner, workflow generation decision, and `planning_output_only` runtime boundary. Driver diagnostic detail is id/status/count based only. Direct consumption still needs runtime output gap evidence before manifest, guardrail, tool grant, capability-ref driver diagnostics, lifecycle, or hard gate behavior changes."
+    },
+    {
+      "candidate": "artifact_component_promotion",
+      "decision": "P2 policy manifest diagnostic implemented in [Artifact Policy Manifest Diagnostic Slice](./artifact-policy-manifest-diagnostic-slice.md), CLI evidence visibility implemented in [Artifact Manifest CLI Evidence Summary Slice](./artifact-manifest-cli-evidence-summary-slice.md), material-present/absent intake drafting implemented in [Artifact Manifest Promotion Intake Slice](./artifact-manifest-promotion-intake-slice.md), material-present decision classification implemented in [Artifact Behavior Target Decision Classifier Slice](./artifact-behavior-target-decision-classifier-slice.md), `skill_packages` dynamic workflow/capability continuity implemented in [Artifact Skill Package Dynamic Workflow Continuity Slice](./artifact-skill-package-dynamic-workflow-continuity-slice.md), selected-agent grant boundary CLI summary implemented in [Artifact Selected-Agent Grant Boundary CLI Summary Slice](./artifact-selected-agent-grant-boundary-cli-summary-slice.md), count-only driver-facing diagnostics implemented in [Artifact Skill Package Driver Diagnostic Slice](./artifact-skill-package-driver-diagnostic-slice.md), canonical loop-skill planning decision evidence implemented in [Artifact Skill Package Planning Decision Slice](./artifact-skill-package-planning-decision-slice.md), and internal gateway artifact-readiness summary implemented in [Artifact Skill Package Readiness Summary Slice](./artifact-skill-package-readiness-summary-slice.md). Broader behavior promotion still needs one accepted remaining behavior target or new scenario, owner, scenario, conflict rule, and impact decision; grant/policy behavior must target the selected-agent capability/grant path, not candidate continuity."
+    },
+    {
+      "candidate": "downstream_websocket_parity",
+      "decision": "P3 inspection, classifier acceptance, and no-drift defers are completed. Do not open feature code. A value-free live-evidence-derived shared replay validates as raw `patch_owned_drift`, but its decision classification plus direct no-drift evidence keep product code closed until direct/repeated evidence proves non-`no_drift` or an explicit gate chooses otherwise. Isolated prompt-run checks must make `--file` refs workspace-readable before model behavior is judged."
+    },
+    {
+      "candidate": "a2a_runtime_behavior",
+      "decision": "P4 inspection, evidence projection, hardening-intake drafting, and decision classification completed. Do not open runtime behavior. Need hardening proposal plus repeated local-execution failure or insufficiency evidence before runtime A2A behavior."
+    }
+  ],
+  "priorityOrder": [
+    {
+      "priority": "P1",
+      "candidate": "runtime_phase_requirement_consumption",
+      "workType": "Trace-only, gateway handoff preservation, CLI evidence, intake drafting, decision classification, dynamic workflow planning evidence, and dynamic workflow driver diagnostic TypeScript slices implemented; broader direct consumption still evidence-gated",
+      "whyThisOrder": "This is closest to core runtime preparation and phase requirement collaboration. The safe report-only handoff, `decisionClassification = runtime_output_gap_decision_required`, `DynamicWorkflowPlan.architecture` planning output, and internal materialized-workflow driver diagnostic now exist.",
+      "requiredBeforeWork": "New evidence is required before phase requirements affect manifest, guardrail, tool grant, capability-ref driver diagnostics, lifecycle, or hard gate behavior."
+    },
+    {
+      "priority": "P2",
+      "candidate": "artifact_component_promotion",
+      "workType": "Policy diagnostic, CLI evidence projection, intake drafting, material-present decision classification, `skill_packages` dynamic workflow/capability continuity, selected-agent grant-boundary CLI summary, selected-agent grant policy narrowing, count-only driver diagnostics, canonical loop-skill planning decision, advisory runtime preparation readiness condition, structured runtime preparation policy input, review-required package decisions, and internal gateway artifact-readiness summary TypeScript slices implemented; broader material-present evidence still asks for any additional behavior target or new scenario",
+      "whyThisOrder": "Artifact promotion can influence runtime readiness, but material presence, grant-boundary visibility, selected-agent grant narrowing, count-only diagnostics, planning-only evidence, advisory readiness conditions, structured policy input, review-required package decisions, and the completed internal readiness summary must not silently turn resource vocabulary into broader runtime behavior. Selected-agent skill refs already have a runtime load/grant-source path, and that path is now narrowed for skill grants; any stronger grant change must be an explicit new policy decision.",
+      "requiredBeforeWork": "A behavior target decision is required before `skill_packages` affects hook loading boundary, stronger runtime policy beyond review-required package decisions, routing-context mediation, ref-valued diagnostics, lifecycle, A2A, public payload, stronger grant behavior beyond selected-agent narrowing, or any artifact-readiness behavior beyond the implemented internal summary."
+    },
+    {
+      "priority": "P3",
+      "candidate": "downstream_websocket_parity",
+      "workType": "Patch evidence before feature work; source-bound classifier acceptance implemented",
+      "whyThisOrder": "This may be user-visible, but current evidence is source-bound replay triage, not direct product-code permission.",
+      "requiredBeforeWork": "Direct same-run evidence, repeated-stable evidence, or explicit public contract gate before CLI capture parity, socket publication parity, or public payload changes."
+    },
+    {
+      "priority": "P4",
+      "candidate": "a2a_runtime_behavior",
+      "workType": "Lifecycle hardening only; CLI policy evidence projection, hardening-intake drafting, and decision classification implemented",
+      "whyThisOrder": "This has the highest execution and lifecycle risk. It must remain last unless repeated scenario evidence proves local phase execution failed or is insufficient and lifecycle controls are accepted. The implemented CLI summary, intake runner, and classifier only improve hardening-decision evidence.",
+      "requiredBeforeWork": "Hardening proposal with repeated local-execution failure or insufficiency, lifecycle, budget, aggregation, stop condition, rollback, tool boundary, cost, and regression evidence."
+    }
+  ],
+  "priorityGateStatus": [
+    {
+      "priority": "P1",
+      "candidate": "runtime_phase_requirement_consumption",
+      "gateStatus": "evidence_gated",
+      "missingEvidence": "The selected `dynamic workflow plan` output target is implemented as planning evidence in `agent-runtime`, and trace-present intake now exposes `decisionClassification = runtime_output_gap_decision_required`. Remaining P1 behavior gaps are only for broader direct consumption: manifest assembly, guardrail changes, tool grants, driver behavior, lifecycle roots, or A2A execution.",
+      "nextEvidenceAction": "Do not reopen P1 for planning evidence or trace-presence discovery. Consider P2 only through the next-action report or a new target/scenario; a new P1 scenario must name a different runtime output gap, owner, changed artifact, impact, and validation.",
+      "allowedPromotionDecisions": [
+        "open_patch_evidence_task",
+        "ask_user_for_decision",
+        "reject_or_defer"
+      ]
+    },
+    {
+      "priority": "P2",
+      "candidate": "artifact_component_promotion",
+      "gateStatus": "evidence_gated",
+      "missingEvidence": "Continuity, selected-agent grant-boundary visibility, count-only driver diagnostics, canonical loop-skill planning decision evidence, advisory runtime preparation condition evidence, structured runtime preparation policy input for canonical `loop-operation` evidence, the bounded internal `artifact readiness` summary, selected-agent grant narrowing, and the review-required runtime preparation package decision in [Artifact Runtime Policy Enforcement Slice](./artifact-runtime-policy-enforcement-slice.md) are complete for their bounded scenarios.",
+      "nextEvidenceAction": "Do not reopen completed dynamic workflow/capability continuity, runtime-preparation condition, runtime-preparation policy-input, review-required package decisions, artifact-readiness, selected-agent grant narrowing, routing-context safe defer, hook-loading safe defer, ref-valued diagnostics safe defer, stronger-grant safe defer, new-readiness-scenario safe defer, public payload, lifecycle, A2A, provider tool, or route behavior as product code without a new filled intake and later ready-for-intake feature draft.",
+      "allowedPromotionDecisions": [
+        "open_patch_evidence_task",
+        "ask_user_for_decision",
+        "reject_or_defer"
+      ]
+    },
+    {
+      "priority": "P3",
+      "candidate": "downstream_websocket_parity",
+      "gateStatus": "patch_evidence_required",
+      "missingEvidence": "Current P3 evidence is consumed by `tmp/harness/downstream-websocket-parity/current-safe-defer/promotion-intake.json`: direct paired same-execution and production-like same-identity comparisons are `no_drift`, independent plan-document captures remain `missing_capture_evidence`, and source-bound replay remains classifier-only with `defer_product_patch_until_direct_or_repeated_evidence`; public payload, `SubmitPromptRequest`, route meaning, and runtime behavior remain closed. The additional paired plan-doc harness-readiness route/runtime run at `tmp/harness/downstream-websocket-parity/20260711-p3-paired-plan-doc-harness-readiness-route-runtime/out/promotion-intake.json` validates as `reject_or_defer` / `no_drift` and records `request_context` as an operating-scope issue, not transport drift. The narrower workspace-readable file-ref run at `tmp/harness/downstream-websocket-parity/20260711-p3-paired-narrow-plan-context-file-ref/out/promotion-intake.json` also validates as `reject_or_defer` / `no_drift`. The continuation run at `tmp/harness/downstream-websocket-parity/20260711-p3-paired-harness-artifact-readiness-continuation/out/promotion-intake.json` validates as `reject_or_defer` / `no_drift` with direct same-run evidence and 27 compared envelopes.",
+      "nextEvidenceAction": "Keep the current P3 safe defer. Capture direct same-run or repeated-stable CLI/socket evidence only for a new scenario that could prove non-`no_drift`, or open a public contract gate only when explicitly requested. Future isolated prompt-run checks must copy or generate selected `--file` refs inside the workspace before judging model behavior.",
+      "allowedPromotionDecisions": [
+        "open_patch_evidence_task",
+        "ask_user_for_decision",
+        "reject_or_defer"
+      ]
+    },
+    {
+      "priority": "P4",
+      "candidate": "a2a_runtime_behavior",
+      "gateStatus": "lifecycle_hardening_required",
+      "missingEvidence": "The non-owner `chat-gateway` count-only CLI evidence summary for internal `agent-runtime` `a2a_reviewer_lifecycle` traces is implemented by [A2A Reviewer Lifecycle CLI Evidence Summary Slice](./a2a-reviewer-lifecycle-cli-evidence-summary-slice.md), and count-only CLI evidence for internal `agent-runtime` `a2a_reviewer_worker_synthesis` traces is implemented by [A2A Reviewer Worker Synthesis CLI Evidence Summary Slice](./a2a-reviewer-worker-synthesis-cli-evidence-summary-slice.md). The runtime boundary, scheduler, preflight, bounded local execution driver, report-only synthesis, internal synthesis trace projection, CLI synthesis summary, worker-budget target, and rollback target are consumed historical evidence; `tmp/harness/a2a-bounded-synthesis-cli-safe-defer/promotion-intake.json` validates the current P4 defer, and [A2A Rollback Stronger Target Slice](./a2a-rollback-stronger-target-slice.md) records `validated_existing_rollback_stop`, meaning existing lifecycle/boundary/driver/synthesis tests already satisfy rollback stop behavior. Stronger model/tool/MCP/hook, public payload, socket projection, route ownership, raw-detail exposure, grant approval/denial, worker-budget behavior, rollback behavior, and distributed runtime execution remain unselected and safely deferred unless new evidence selects exactly one target.",
+      "nextEvidenceAction": "Keep P4 safe defer. Open implementation only if a later filled intake selects one different stronger target or proves a new concrete rollback propagation gap.",
+      "allowedPromotionDecisions": [
+        "open_lifecycle_hardening_proposal",
+        "ask_user_for_decision",
+        "reject_or_defer"
+      ]
+    }
+  ],
+  "validatedAskDecisionDrafts": [],
+  "validatedDeferDecisionDrafts": [
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-continuity-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = keep implemented dynamic workflow/capability continuity`",
+      "currentMeaning": "The current evidence supports keeping unselected `skill_packages` behavior at implemented dynamic workflow/capability continuity plus count-only driver diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness condition evidence, structured runtime preparation policy input, review-required package decisions, internal gateway artifact-readiness summary, and selected-agent grant policy narrowing. Routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger grant behavior beyond selected-agent narrowing, hook execution, ref-valued diagnostics, lifecycle, A2A, and public payload behavior remain closed until a later targeted decision selects exactly one target or new scenario.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-continuity-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-routing-context-mediation-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = routing-context mediation`",
+      "currentMeaning": "Focused routing-context evidence found no concrete gateway projection gap for the current `skill_packages` scenario. `PromptRunRoutingContextProjection` already exposes artifact-bundle-derived route consultation capabilities, structured route readiness returns through `conversation`, and route execution handoff consumes conversation-owned route workflow expectation. Product code remains closed until a later scenario proves one named missing gateway projection consumer field.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-routing-context-mediation-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-hook-loading-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = hook loading boundary`",
+      "currentMeaning": "Current material-present evidence selects `skill_packages`, not `assistant_hooks`; the local hook counts remain zero, and no assistant hook ref, load timing, default decision, policy boundary, rollback, or focused validation is selected. Product code remains closed until a later hook-specific intake supplies actual assistant hook evidence and names the `agent-runtime` hook-loading policy artifact and validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-hook-loading-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-runtime-policy-enforcement-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = stronger runtime policy behavior beyond review-required package decision`",
+      "currentMeaning": "Advisory conditions, structured `PreparationPackageDecision.policyInputs`, and review-required package decisions are implemented for canonical loop-operation evidence, but no stronger deny, hard-stop, extension execution, lifecycle, A2A, public payload, broader permission behavior, or focused validation is selected. Product code remains closed until a later `agent-runtime` intake names one concrete stronger behavior and validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-runtime-policy-enforcement-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-ref-valued-driver-diagnostics-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = ref-valued driver-facing diagnostics`",
+      "currentMeaning": "Count-only internal `artifact_skill_package_diagnostic` is implemented, but no ref-valued diagnostic field, diagnostic sink, public payload guardrail, raw ref exposure rule, grant/hook/policy diagnostic behavior, or focused validation is selected. Product code remains closed until a later diagnostics intake names one concrete internal/public diagnostic boundary and validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-ref-valued-driver-diagnostics-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-stronger-grant-behavior-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = stronger grant behavior beyond selected-agent narrowing`",
+      "currentMeaning": "Selected-agent skill grant narrowing is implemented, but no broader grant approval, denial, escalation, provider-tool grant, MCP grant, hook grant, public grant reporting, no-permission-widening proof, or focused validation is selected. Product code remains closed until a later `agent-runtime` grant intake names one concrete grant decision and validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-stronger-grant-behavior-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P2",
+      "intakeDraft": "tmp/harness/artifact-component-new-readiness-scenario-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `behaviorTarget = new artifact-readiness scenario beyond summary`",
+      "currentMeaning": "Internal `artifactReadinessSummary` and route collaboration preservation are implemented, but no new readiness gap, consumer flow, conflict boundary, changed `chat-gateway` artifact, acceptance scenario, or focused validation is selected. Product code remains closed until a later readiness intake names one concrete gap and consumer.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component-new-readiness-scenario-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P3",
+      "intakeDraft": "tmp/harness/downstream-websocket-parity/current-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; `decisionClassification = no_drift / missing_capture_evidence / source_bound_replay_decision_required aggregation`",
+      "currentMeaning": "Current P3 evidence is sufficient to close product parity work: direct paired same-execution and production-like same-identity comparisons are `no_drift`, independent plan-document captures remain `missing_capture_evidence`, the paired harness-readiness route/runtime capture, narrower workspace-readable P3 plan-context capture, and artifact-readiness/P3 continuation capture validate as `no_drift`, and source-bound replay remains classifier-only with `defer_product_patch_until_direct_or_repeated_evidence`. Reopen only with direct same-run or repeated-stable non-`no_drift` evidence, or an explicit public contract gate.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/downstream-websocket-parity/current-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    },
+    {
+      "priority": "P4",
+      "intakeDraft": "tmp/harness/a2a-bounded-synthesis-cli-safe-defer/promotion-intake.json",
+      "validatedDecision": "`reject_or_defer`; bounded local worker execution driver plus report-only synthesis trace/CLI summary safe defer",
+      "currentMeaning": "The bounded local driver, report-only synthesis policy, internal synthesis trace projection, and count-only CLI synthesis evidence summary are the current P4 implementation. Worker-budget stop behavior is `validated_existing_budget_stop`, and rollback stop behavior is `validated_existing_rollback_stop`. Stronger model/tool/MCP/hook invocation, public payloads, socket projection, route ownership, raw reviewer detail exposure, grant approval/denial, worker-budget behavior beyond the validated stop behavior, rollback behavior beyond the validated stop behavior, or distributed runtime execution remain closed until a new filled intake selects exactly one stronger target and focused validation.",
+      "validateCommand": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/a2a-bounded-synthesis-cli-safe-defer/promotion-intake.json --plan-dir docs/plan/harness --format json"
+    }
+  ],
+  "validatedEvidenceDrafts": [],
+  "activeEvidenceTasks": [],
+  "activeDecisionPackets": [],
+  "additionalConsiderations": [
+    {
+      "information": "User-visible failure or impossible workflow",
+      "whyItMatters": "Prevents adding speculative TypeScript fields without a real acceptance scenario."
+    },
+    {
+      "information": "Existing TypeScript consumer",
+      "whyItMatters": "Confirms the changed artifact will be consumed by prompt opening, route collaboration, route execution handoff, submission trace, runtime preparation, artifact readiness, phase requirement aggregation, or collaboration policy selection."
+    },
+    {
+      "information": "Consumer-chain survival",
+      "whyItMatters": "Confirms selected material survives the full TypeScript consumer path before a feature slice opens, instead of only appearing in static resources or an earlier manifest diagnostic."
+    },
+    {
+      "information": "Public contract exposure",
+      "whyItMatters": "Decides whether the work stays diagnostic/internal or needs `public_contract_gate`."
+    },
+    {
+      "information": "Runtime behavior boundary",
+      "whyItMatters": "Separates report-only evidence, runtime preparation, driver behavior, and lifecycle hardening."
+    },
+    {
+      "information": "Patch evidence source",
+      "whyItMatters": "Determines whether the next work is feature, patch scenario, or hardening proposal."
+    },
+    {
+      "information": "Test justification",
+      "whyItMatters": "Keeps tests tied to changed behavior or proven regression instead of unchanged boundary audits."
+    }
+  ],
+  "decisionOptions": [
+    {
+      "candidate": "runtime_phase_requirement_consumption",
+      "options": [
+        "manifest assembly gap",
+        "guardrail decision gap",
+        "confidence decision gap",
+        "handoff package gap",
+        "driver-facing diagnostic gap",
+        "keep implemented dynamic workflow planning evidence",
+        "keep report-only trace projection"
+      ]
+    },
+    {
+      "candidate": "artifact_component_promotion",
+      "options": [
+        "keep implemented dynamic workflow/capability continuity",
+        "planning-decision behavior beyond continuity",
+        "runtime preparation behavior",
+        "tool grant policy",
+        "hook loading boundary",
+        "driver-facing diagnostics",
+        "artifact readiness",
+        "routing-context mediation",
+        "lifecycle/A2A hardening evidence",
+        "public payload gate",
+        "keep manifest diagnostic/report-only"
+      ]
+    },
+    {
+      "candidate": "downstream_websocket_parity",
+      "options": [
+        "honor expectedBehaviorDecisionGate before product patch",
+        "capture superseding production-like CLI/socket evidence",
+        "repeat stable live capture",
+        "defer patch drift fix"
+      ]
+    },
+    {
+      "candidate": "a2a_runtime_behavior",
+      "options": [
+        "collect repeated local-execution failure or insufficiency evidence",
+        "define lifecycle owner/root",
+        "define budget/aggregation/stop/rollback/tool-boundary controls",
+        "select stronger model/tool/MCP/hook/public/grant behavior after bounded driver",
+        "keep bounded local worker execution driver",
+        "keep local_phase_execution"
+      ]
+    }
+  ],
+  "immediateTargetedDecisions": [
+    {
+      "title": "P1 Further-Behavior Question",
+      "question": "For `runtime_phase_requirement_consumption`, should phase requirement material affect one remaining runtime output beyond trace projection, dynamic workflow planning evidence, and internal dynamic workflow driver diagnostics? Choose exactly one: manifest assembly, guardrail decision, confidence decision, handoff package, driver-facing diagnostic, lifecycle behavior, A2A behavior, or keep the implemented planning evidence only.",
+      "requirements": [
+        {
+          "field": "`ownerModule`",
+          "requirement": "`agent-runtime`"
+        },
+        {
+          "field": "`changedArtifact`",
+          "requirement": "The specific runtime artifact beyond `DynamicWorkflowPlan.architecture` that will consume phase requirement material."
+        },
+        {
+          "field": "`typescriptHandoffTarget`",
+          "requirement": "`agent-runtime`"
+        },
+        {
+          "field": "`moduleExecutionFlowBinding`",
+          "requirement": "The selected runtime preparation, handoff, driver, lifecycle, or A2A subflow."
+        },
+        {
+          "field": "`runtimePreparationOutputTarget`",
+          "requirement": "Required before any new P1 code: name the exact runtime preparation output that phase requirement material should affect, such as manifest assembly, guardrail decision, confidence decision, handoff package, driver-facing diagnostic, lifecycle behavior, A2A behavior, or keep implemented dynamic workflow planning evidence only."
+        },
+        {
+          "field": "`qualitySpeedTokenTradeoff`",
+          "requirement": "Required when workflow planning changes: explain why the selected architecture/topology is worth its quality, latency, parallelism, and token cost."
+        },
+        {
+          "field": "`tokenBudgetClass`",
+          "requirement": "Required when workflow planning changes: record `low`, `medium`, or `high` so bounded parallelism and review depth have an explicit cost class."
+        },
+        {
+          "field": "`parallelismLimit`",
+          "requirement": "Required when workflow planning changes: record the maximum parallel reviewers/workers or `1` for sequential planning."
+        },
+        {
+          "field": "`aggregationRule`",
+          "requirement": "Required when workflow planning changes: record how independent outputs become one accepted workflow decision."
+        },
+        {
+          "field": "`conflictRule`",
+          "requirement": "Required when workflow planning changes: record what wins when phase evidence, module ownership, route expectation, or runtime policy disagrees."
+        },
+        {
+          "field": "`synthesisOwner`",
+          "requirement": "Required when workflow planning changes: name the owner that accepts, rejects, or narrows the workflow decision."
+        },
+        {
+          "field": "`workflowGenerationDecision`",
+          "requirement": "Required when workflow planning changes: record the generated workflow shape, such as sequential handoff, bounded parallel review, generator/validator, delegated planning, or hierarchy."
+        },
+        {
+          "field": "`runtimeBehaviorBoundary`",
+          "requirement": "Required when workflow planning changes: record `planning_output_only` unless a separate feature or hardening gate explicitly opens runtime behavior."
+        },
+        {
+          "field": "`acceptanceScenario`",
+          "requirement": "One prompt-run/runtime scenario where current report-only trace projection is insufficient."
+        },
+        {
+          "field": "`runtimeImpact`",
+          "requirement": "`runtime_preparation`, `driver_behavior`, or `lifecycle_hardening`, matching the selected target."
+        },
+        {
+          "field": "`publicSurfaceImpact`",
+          "requirement": "`none` unless a separate public contract gate is opened."
+        },
+        {
+          "field": "`architectureSelectionEvidence`",
+          "requirement": "Already implemented for dynamic workflow planning; new work must state why that is insufficient."
+        },
+        {
+          "field": "`antiPatternGuardrails`",
+          "requirement": "Preserve the guardrails against manifest/guardrail/tool/driver/lifecycle/public behavior changes unless the selected output target explicitly accepts them."
+        },
+        {
+          "field": "`typescriptTestScope`",
+          "requirement": "Focused `agent-runtime` test for the selected changed artifact; no product test if the decision stays report-only."
+        }
+      ]
+    },
+    {
+      "title": "P2 Fallback Question",
+      "question": "For `artifact_component_promotion`, should observed `skill_packages` affect one new behavior target or scenario beyond implemented dynamic workflow/capability continuity, count-only driver diagnostics, canonical loop-skill planning evidence, advisory runtime preparation readiness conditions, structured runtime preparation policy input, review-required package decisions, internal artifact-readiness summary, and selected-agent grant policy narrowing? Choose exactly one target or scenario: keep implemented dynamic workflow/capability continuity, planning-decision behavior beyond continuity, runtime preparation behavior beyond review-required package decisions, tool grant policy beyond selected-agent narrowing, hook loading boundary, ref-valued driver-facing diagnostics, artifact readiness, routing-context mediation, lifecycle/A2A hardening evidence, public payload gate, or keep manifest diagnostic/report-only. Already implemented targets must not be selected again without a new scenario: keep implemented dynamic workflow/capability continuity, count-only driver-facing diagnostics, planning-decision behavior beyond continuity for canonical loop-skill planning through `DynamicWorkflowPlan.skillPackagePlanning`, runtime preparation behavior through advisory readiness `conditions`, structured `policyInputs`, and review-required package decisions, artifact readiness through the internal gateway artifact-readiness summary, and selected-agent grant policy narrowing.",
+      "requirements": [
+        {
+          "field": "`ownerModule`",
+          "requirement": "`agent-runtime` for runtime preparation, stronger grant behavior beyond selected-agent narrowing, hook loading boundary, or ref-valued driver-facing diagnostics; `chat-gateway` only for artifact readiness or routing-context mediation."
+        },
+        {
+          "field": "`changedArtifact`",
+          "requirement": "The specific runtime policy, planning-decision contract, readiness/projection artifact, tool policy, hook boundary, or diagnostic artifact that will consume `skill_packages` beyond continuity."
+        },
+        {
+          "field": "`typescriptHandoffTarget`",
+          "requirement": "`agent-runtime` or `chat-gateway`, matching the owner."
+        },
+        {
+          "field": "`moduleExecutionFlowBinding`",
+          "requirement": "Artifact readiness, routing-context mediation, runtime preparation, stronger grant behavior beyond selected-agent narrowing, hook loading boundary, ref-valued diagnostics, or report-only defer. Lifecycle/A2A hardening evidence and public payload gate are escalation scenarios, not P2 module feature flows."
+        },
+        {
+          "field": "`acceptanceScenario`",
+          "requirement": "One prompt-run/runtime/artifact scenario where the implemented continuity, count-only diagnostics, canonical planning evidence, advisory readiness conditions, structured policy input, review-required package decisions, and internal readiness summary are insufficient for the selected new target."
+        },
+        {
+          "field": "`runtimeImpact`",
+          "requirement": "`runtime_preparation`, `driver_behavior`, or `report_only`, matching the selected target."
+        },
+        {
+          "field": "`publicSurfaceImpact`",
+          "requirement": "`none`; public payload expansion remains rejected without a separate gate."
+        },
+        {
+          "field": "`conflictRule`",
+          "requirement": "What wins if `skill_packages` conflicts with team settings, route expectations, or runtime policy."
+        },
+        {
+          "field": "`chatGatewayArtifactTargetBoundary`",
+          "requirement": "Required when the selected target is `artifact readiness` or `routing-context mediation`: for readiness, name the readiness gap, consumer flow, and conflict boundary; for routing-context mediation, name the routing context source, projection consumer, and route-meaning guardrail that keeps `conversation` as route-meaning owner."
+        },
+        {
+          "field": "`selectedAgentGrantBoundary`",
+          "requirement": "Required only when the selected target is stronger grant behavior beyond selected-agent narrowing: bind the decision to the selected-agent capability/grant path where `agent.skillRefs` become runtime `skillLoads` and `skill` grant sources, then name the new approval, denial, escalation, or rejection behavior."
+        },
+        {
+          "field": "`typescriptTestScope`",
+          "requirement": "Focused TypeScript test for the selected changed artifact; no product test if the decision stays diagnostic."
+        },
+        {
+          "field": "`lifecycle/A2A hardening evidence`",
+          "requirement": "P4 lifecycle hardening evidence/proposal packet with repeated local-execution failure or insufficiency, lifecycle owner/root, budget, aggregation, stop condition, rollback owner, tool boundary, and validation."
+        },
+        {
+          "field": "`public payload gate`",
+          "requirement": "Public contract decision packet with public surface, compatibility path, rollback/deprecation plan, validation, and owner approval."
+        }
+      ]
+    },
+    {
+      "title": "P3/P4 Only After P1/P2 Decisions",
+      "question": "Do not move to P3 or P4 merely because they have runnable helpers. Move to them only after P1 and P2 are either intentionally deferred, still missing user/project intent, or lower-risk patch evidence is explicitly selected.",
+      "requirements": [
+        {
+          "field": "`downstream_websocket_parity`",
+          "requirement": "Continue from [Downstream Websocket Parity Source-Bound Replay Classifier Slice](./downstream-websocket-parity-source-bound-replay-classifier-slice.md) as the current safe result with `expectedBehaviorDecisionGate`, or recapture `directDownstreamParityEvidence` before choosing CLI capture parity, socket publication parity, or public contract work. The currently selected recapture candidate is a minimal prompt-run with route workflow plus runtime trace, provider `codex`, model `gpt-5.5`, workspace under `tmp/harness/...`, and plan documents from `resources/plan/`; expected evidence compares CLI/socket event envelope count and classification for the same scenario identity."
+        },
+        {
+          "field": "`a2a_runtime_behavior`",
+          "requirement": "Keep in lifecycle hardening evidence mode until `lifecycleControlBoundary` records repeated local-execution failure or insufficiency and lifecycle controls are accepted. The selected hardening evidence candidate treats plan documents as composable loops and asks why repeated `local_phase_execution` is insufficient, then requires worker cap, budget, aggregation rule, rollback owner, tool boundary, lifecycle root, and validation before any A2A behavior can open. The non-owner [A2A CLI Evidence Summary Decision Follow-Up](./a2a-cli-evidence-summary-decision-follow-up.md) has been consumed by [A2A Reviewer Lifecycle CLI Evidence Summary Slice](./a2a-reviewer-lifecycle-cli-evidence-summary-slice.md); it is completion evidence only, not runtime A2A permission or an active continuation."
+        }
+      ]
+    }
+  ],
+  "targetedQuestions": [
+    {
+      "decisionArea": "Promotion target",
+      "requiredAnswer": "Which remaining capability should be promoted first: runtime phase requirement consumption, artifact runtime promotion, downstream websocket parity regression, or A2A hardening?"
+    },
+    {
+      "decisionArea": "Acceptance scenario",
+      "requiredAnswer": "What concrete prompt-run, runtime, artifact, or socket scenario should fail today or be impossible today and pass after the change?"
+    },
+    {
+      "decisionArea": "TypeScript handoff target",
+      "requiredAnswer": "Which TypeScript module surface should own the next feature slice: `conversation`, `chat-gateway`, or `agent-runtime`?"
+    },
+    {
+      "decisionArea": "Execution flow binding",
+      "requiredAnswer": "Which existing flow should consume the changed artifact: prompt opening, route collaboration, route execution handoff, submission trace, runtime preparation, artifact readiness, phase requirement aggregation, or collaboration policy selection?"
+    },
+    {
+      "decisionArea": "Runtime impact",
+      "requiredAnswer": "Should the selected capability remain `report_only`, affect `runtime_preparation`, affect `driver_behavior`, or wait for `lifecycle_hardening`?"
+    },
+    {
+      "decisionArea": "Artifact promotion",
+      "requiredAnswer": "For the current P2 candidate, should observed `skill_packages` influence a new artifact-readiness scenario, routing-context mediation, stronger runtime policy beyond review-required package decisions, stronger tool grant policy beyond selected-agent grant narrowing, hook loading boundary, ref-valued diagnostics, lifecycle, A2A, or public payload beyond continuity/count-only diagnostics/canonical loop-skill planning evidence/advisory runtime preparation readiness conditions/structured runtime preparation policy input/review-required package decisions/internal artifact-readiness summary?"
+    },
+    {
+      "decisionArea": "Patch evidence",
+      "requiredAnswer": "If downstream parity is selected, which provider/model/workspace scenario should be captured as socket evidence and compared through the runner with `--intake-output`?"
+    },
+    {
+      "decisionArea": "TypeScript test scope",
+      "requiredAnswer": "Which TypeScript behavior should a focused product test protect, or why should the selected path remain patch/support evidence without a product test?"
+    }
+  ],
+  "evidenceIntakeFields": [
+    {
+      "field": "selectedCandidate",
+      "purpose": "One of `runtime_phase_requirement_consumption`, `artifact_component_promotion`, `downstream_websocket_parity`, or `a2a_runtime_behavior`."
+    },
+    {
+      "field": "promotionDecision",
+      "purpose": "`open_module_feature_slice`, `open_patch_evidence_task`, `open_lifecycle_hardening_proposal`, `support_only`, `ask_user_for_decision`, or `reject_or_defer`."
+    },
+    {
+      "field": "selectedArchitecturePattern",
+      "purpose": "Evidence discovery pattern selected for this intake using the TypeScript-compatible pattern vocabulary: `fan_out_fan_in`, `pipeline`, `supervisor`, `hierarchical_delegation`, or `generator_validator`."
+    },
+    {
+      "field": "architectureRationale",
+      "purpose": "Why the selected pattern fits the current evidence gap, and why heavier runtime/A2A behavior is accepted, rejected, or deferred."
+    },
+    {
+      "field": "ownerModule",
+      "purpose": "The single module that owns the next changed artifact, or `harness-plan-workflow` for another decision packet."
+    },
+    {
+      "field": "changedArtifact",
+      "purpose": "Type, read model, port, projection, policy, compatibility input, script, patch scenario, or artifact package to change."
+    },
+    {
+      "field": "acceptanceScenario",
+      "purpose": "Concrete prompt-run, route, runtime, artifact, or socket scenario that fails, is missing, or cannot be represented today."
+    },
+    {
+      "field": "evidenceSearchPlan",
+      "purpose": "The concrete surfaces to inspect across module source, business flow, runtime policy, artifact/resource evidence, patch/scenario evidence, and validation."
+    },
+    {
+      "field": "perspectiveFindings",
+      "purpose": "Findings from at least three discovery perspectives such as `module_owner_reviewer`, `business_flow_reviewer`, `runtime_policy_reviewer`, `artifact_resource_reviewer`, `patch_evidence_reviewer`, `test_scope_reviewer`, and `synthesis_reviewer`."
+    },
+    {
+      "field": "typescriptHandoffTarget",
+      "purpose": "The TypeScript module surface that must receive the next feature slice: `conversation`, `chat-gateway`, `agent-runtime`, or explicit `not_applicable_support_only`."
+    },
+    {
+      "field": "moduleExecutionFlowBinding",
+      "purpose": "The existing execution flow where the TypeScript artifact will be consumed, such as prompt opening, route collaboration, route execution handoff, submission trace, runtime preparation, artifact readiness, phase requirement aggregation, or collaboration policy selection."
+    },
+    {
+      "field": "typescriptTestScope",
+      "purpose": "Focused TypeScript test files or explicit no-test reason tied to the selected changed artifact."
+    },
+    {
+      "field": "localEvidenceRefs",
+      "purpose": "Source files, packet docs, tests, scenario captures, or artifact refs inspected before selecting the candidate."
+    },
+    {
+      "field": "rejectedEvidence",
+      "purpose": "Evidence that was considered but must not drive implementation."
+    },
+    {
+      "field": "runtimeImpact",
+      "purpose": "`none`, `report_only`, `runtime_preparation`, `driver_behavior`, or `lifecycle_hardening`."
+    },
+    {
+      "field": "publicSurfaceImpact",
+      "purpose": "`none`, `diagnostic_only`, or `public_contract_gate_required`."
+    },
+    {
+      "field": "patchEvidencePlan",
+      "purpose": "Scenario command, fixture, live capture, or explicit `not_required` decision."
+    },
+    {
+      "field": "testJustification",
+      "purpose": "The changed behavior or proven regression that justifies any new test."
+    },
+    {
+      "field": "validationCommands",
+      "purpose": "Focused commands that prove the selected changed artifact and document synchronization."
+    },
+    {
+      "field": "nonOwnerRules",
+      "purpose": "What adjacent modules and support tooling must not implement."
+    },
+    {
+      "field": "nextPacket",
+      "purpose": "Feature slice, patch scenario, hardening proposal, support packet, or targeted user question that follows this intake."
+    }
+  ],
+  "conditionalCandidateEvidence": [
+    {
+      "conditionalEvidence": "selectedAgentGrantBoundary",
+      "appliesWhen": "`artifact_component_promotion` selects `tool grant policy` or otherwise mentions tool grants, grant policy, grant source, or grant-source behavior.",
+      "whereToRecord": "`moduleExecutionFlowBinding`, `evidenceSearchPlan`, `perspectiveFindings`, `rejectedEvidence`, and `nonOwnerRules`.",
+      "requiredMeaning": "Bind the question to the selected-agent capability/grant path where selected `agent.skillRefs` become runtime `skillLoads` and `skill` grant sources. Dynamic workflow candidate refs and continuity evidence are not enough."
+    },
+    {
+      "conditionalEvidence": "chatGatewayArtifactTargetBoundary",
+      "appliesWhen": "`artifact_component_promotion` selects `artifact readiness` or `routing-context mediation`.",
+      "whereToRecord": "`changedArtifact`, `moduleExecutionFlowBinding`, `acceptanceScenario`, `evidenceSearchPlan`, `perspectiveFindings`, and `nonOwnerRules`.",
+      "requiredMeaning": "For artifact readiness, name the readiness gap, consumer flow, and conflict boundary. For routing-context mediation, name the routing context source, projection consumer, and route-meaning guardrail; `conversation` remains the route-meaning owner and public payload changes stay closed."
+    },
+    {
+      "conditionalEvidence": "expectedBehaviorDecisionGate",
+      "appliesWhen": "`downstream_websocket_parity` uses source-bound shared replay or live-derived replay as patch evidence.",
+      "whereToRecord": "`evidenceSearchPlan`, `perspectiveFindings`, `patchEvidencePlan`, or `nextPacket`.",
+      "requiredMeaning": "Preserve the default `defer_product_patch_until_direct_or_repeated_evidence` decision before opening product publication or parity fixes."
+    },
+    {
+      "conditionalEvidence": "directDownstreamParityEvidence",
+      "appliesWhen": "`downstream_websocket_parity` is considered for CLI capture parity, socket publication parity, or other product parity work.",
+      "whereToRecord": "`evidenceSearchPlan`, `patchEvidencePlan`, `perspectiveFindings`, `localEvidenceRefs`, and `nextPacket`.",
+      "requiredMeaning": "Name same scenario identity, direct same-run or repeated-stable CLI/socket evidence, stored comparison classification, `SubmitPromptRequest` preservation, and public socket payload guardrail before product parity work."
+    },
+    {
+      "conditionalEvidence": "runtimePreparationOutputTarget",
+      "appliesWhen": "`runtime_phase_requirement_consumption` asks which output phase requirement material should affect.",
+      "whereToRecord": "`moduleExecutionFlowBinding`, `evidenceSearchPlan`, `perspectiveFindings`, or `nextPacket`.",
+      "requiredMeaning": "Name the exact runtime preparation output, such as dynamic workflow plan, report-only diagnostic summary, or compatibility input, and keep manifest/guardrail/tool/driver/lifecycle changes closed unless separately accepted."
+    },
+    {
+      "conditionalEvidence": "lifecycleControlBoundary",
+      "appliesWhen": "`a2a_runtime_behavior` asks for lifecycle hardening.",
+      "whereToRecord": "`architectureRationale`, `evidenceSearchPlan`, `perspectiveFindings`, `patchEvidencePlan`, `nonOwnerRules`, or `nextPacket`.",
+      "requiredMeaning": "Preserve lifecycle owner/root, budget, aggregation, stop condition, rollback, and tool-boundary controls before proposing runtime hardening. If the selected scenario is plan-loop composition over `docs/plan/harness`, also preserve repeat-stop or unchanged decision-state evidence such as `stopAfterUnchangedDecisionState=3`."
+    }
+  ],
+  "p2BehaviorTargetHandoffs": [
+    {
+      "behaviorTarget": "keep implemented dynamic workflow/capability continuity",
+      "owner": "none for new product code",
+      "candidateTypeScriptArtifact": "[Artifact Skill Package Dynamic Workflow Continuity Slice](./artifact-skill-package-dynamic-workflow-continuity-slice.md), `apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/runtime-manifest/runtime-execution-preparation-request.ts`, `core-domain/agent-runtime/domain/workflow-declaration/dynamic-workflow-materialization.ts`",
+      "executionFlowBinding": "`chat-gateway` runtime preparation candidate projection -> `agent-runtime` dynamic workflow planning/capability material",
+      "evidenceStillNeeded": "No new evidence needed; this is the current implemented continuity result.",
+      "validationDirection": "Existing continuity tests only; no new product test unless continuity regresses."
+    },
+    {
+      "behaviorTarget": "planning-decision behavior beyond continuity",
+      "owner": "agent-runtime",
+      "candidateTypeScriptArtifact": "[Artifact Skill Package Planning Decision Slice](./artifact-skill-package-planning-decision-slice.md), `core-domain/agent-runtime/application/dynamic-workflow-planning.ts`, `core-domain/agent-runtime/domain/workflow-declaration/dynamic-workflow-plan.ts`",
+      "executionFlowBinding": "candidate `skillRefs` -> `DynamicWorkflowPlan.skillPackagePlanning` -> planning-only role hints and validation depth",
+      "evidenceStillNeeded": "Implemented for canonical `artifacts/loop-architecture/skill/*` refs. New planning behavior beyond `DynamicWorkflowPlan.skillPackagePlanning` still needs a separate scenario.",
+      "validationDirection": "Existing planning tests for canonical loop-skill evidence; future planning changes need focused tests tied to the changed decision."
+    },
+    {
+      "behaviorTarget": "runtime preparation behavior",
+      "owner": "agent-runtime",
+      "candidateTypeScriptArtifact": "[Artifact Skill Package Runtime Preparation Readiness Condition Slice](./artifact-skill-package-runtime-preparation-readiness-condition-slice.md), [Artifact Skill Package Runtime Preparation Policy Input Slice](./artifact-skill-package-runtime-preparation-policy-input-slice.md), [Artifact Runtime Policy Enforcement Slice](./artifact-runtime-policy-enforcement-slice.md), `core-domain/agent-runtime/domain/runtime-preparation/runtime-preparation.ts`, `core-domain/agent-runtime/domain/runtime-preparation/runtime-package-readiness.ts`, `core-domain/agent-runtime/domain/runtime-preparation/preparation-policies.ts`, `core-domain/agent-runtime/application/use-cases/prepare-runtime-execution-use-case.ts`",
+      "executionFlowBinding": "runtime preparation input -> runtime package readiness/policy input -> runtime manifest preparation",
+      "evidenceStillNeeded": "Implemented for advisory readiness conditions, structured `policyInputs`, and review-required package decisions. A future runtime-preparation target must name permission approval/denial, hard readiness behavior, or another scenario beyond review-required package decisions, plus the conflict rule against runtime policy.",
+      "validationDirection": "Existing runtime-preparation/readiness tests for advisory conditions, structured policy input, and review-required package decisions; future stronger policy changes need focused tests proving the changed behavior and unchanged behavior without selected material."
+    },
+    {
+      "behaviorTarget": "tool grant policy",
+      "owner": "agent-runtime",
+      "candidateTypeScriptArtifact": "[Artifact Selected-Agent Grant Policy Slice](./artifact-selected-agent-grant-policy-slice.md), `core-domain/agent-runtime/domain/execution-configuration/grant-preparation.ts`, `core-domain/agent-runtime/domain/execution-configuration/configuration-material.ts`, `core-domain/agent-runtime/application/runtime-preparation-lifecycle.ts`",
+      "executionFlowBinding": "selected `agent.skillRefs` -> runtime `skillLoads` -> `skill` grant sources -> selected-agent grant narrowing approval, denial, or approval-required decision",
+      "evidenceStillNeeded": "Implemented for selected-agent skill grant narrowing. Future stronger grant behavior needs a new grant scenario beyond selected-agent grant narrowing, conflict rule, no-permission-widening proof, and focused validation.",
+      "validationDirection": "Existing execution-configuration tests for selected-agent grant narrowing; future stronger grant behavior needs focused tests tied to the new grant scenario."
+    },
+    {
+      "behaviorTarget": "hook loading boundary",
+      "owner": "agent-runtime",
+      "candidateTypeScriptArtifact": "`core-domain/agent-runtime/domain/decision-gate/policy-hook-dispatch.ts`, `core-domain/agent-runtime/application/runtime-policy-hooks.ts`, `core-domain/agent-runtime/domain/runtime-session/runtime-agent-manifest-assets.ts`",
+      "executionFlowBinding": "assistant hook refs -> policy-controlled hook loading/dispatch timing -> runtime preparation or lifecycle event",
+      "evidenceStillNeeded": "Actual assistant hook evidence, when the hook runs, default decision, policy boundary, rollback, and proof that `skill_packages` presence is not hook permission.",
+      "validationDirection": "Focused policy-hook dispatch/loading tests plus regression that no hook loads without accepted hook evidence."
+    },
+    {
+      "behaviorTarget": "driver-facing diagnostics",
+      "owner": "`agent-runtime` with `chat-gateway` handoff projection",
+      "candidateTypeScriptArtifact": "[Artifact Skill Package Driver Diagnostic Slice](./artifact-skill-package-driver-diagnostic-slice.md), `core-domain/agent-runtime/application/runtime-driver-session.ts`, `apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/runtime-text/runtime-text-execution-context.ts`",
+      "executionFlowBinding": "`chat-gateway` runtime text handoff -> `AgentRuntimeDriverExecutionInput.dynamicWorkflowCapabilityCards` -> internal driver `model_trace` count summary",
+      "evidenceStillNeeded": "Count-only diagnostic implemented. Ref-valued diagnostics, grant/hook/policy diagnostics, public payloads, lifecycle, or A2A still need a new target decision.",
+      "validationDirection": "Existing driver/gateway handoff tests for count-only diagnostics; public payload tests only after a separate public contract gate."
+    },
+    {
+      "behaviorTarget": "artifact readiness",
+      "owner": "chat-gateway",
+      "candidateTypeScriptArtifact": "[Artifact Skill Package Readiness Summary Slice](./artifact-skill-package-readiness-summary-slice.md), `apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/runtime/prompt-run-runtime-material-readiness.ts`, `apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/route/prompt-run-route-collaboration-readiness.ts`",
+      "executionFlowBinding": "approved artifact bundle -> `PromptRunRuntimeMaterialReadiness.artifactReadinessSummary` -> route collaboration readiness handoff",
+      "evidenceStillNeeded": "Implemented for the selected `skill_packages` internal summary. A future readiness change needs a new readiness gap, consumer flow, conflict boundary, acceptance scenario, and validation.",
+      "validationDirection": "Existing readiness summary and route collaboration tests; future readiness changes need focused tests tied to the new scenario."
+    },
+    {
+      "behaviorTarget": "routing-context mediation",
+      "owner": "`chat-gateway` with `conversation` route-meaning guardrail",
+      "candidateTypeScriptArtifact": "`apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-route-context.ts`, `apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-route-expectation-projection.ts`, `core-domain/conversation/domain/execution/agent-workflow-route-contract.ts` as meaning source",
+      "executionFlowBinding": "conversation route meaning -> gateway routing context/projection -> route execution handoff/readiness",
+      "evidenceStillNeeded": "The routing context source, projection consumer, and route-meaning guardrail proving `conversation` remains the source of route meaning.",
+      "validationDirection": "Focused gateway route context/projection/handoff tests; conversation tests only if route meaning contract changes."
+    },
+    {
+      "behaviorTarget": "keep manifest diagnostic/report-only",
+      "owner": "none for new product code",
+      "candidateTypeScriptArtifact": "[Artifact Manifest CLI Evidence Summary Slice](./artifact-manifest-cli-evidence-summary-slice.md), [Artifact Manifest Promotion Intake Slice](./artifact-manifest-promotion-intake-slice.md), [Artifact Behavior Target Decision Classifier Slice](./artifact-behavior-target-decision-classifier-slice.md)",
+      "executionFlowBinding": "runtime manifest diagnostic -> CLI evidence summary -> promotion intake decision classification",
+      "evidenceStillNeeded": "No new behavior evidence; this is the safe report-only result when no behavior target is selected.",
+      "validationDirection": "Document/checker/validator tests only; no product tests unless diagnostic generation changes."
+    }
+  ],
+  "p2BehaviorTargetReadiness": [
+    {
+      "behaviorTarget": "keep implemented dynamic workflow/capability continuity",
+      "owner": "none for new product code",
+      "status": "implemented_report_only",
+      "missingEvidence": "Current implemented continuity result; no new product code is justified unless continuity regresses.",
+      "nextAction": "Use existing continuity tests and keep broader P2 behavior closed."
+    },
+    {
+      "behaviorTarget": "planning-decision behavior beyond continuity",
+      "owner": "agent-runtime",
+      "status": "implemented_planning_only",
+      "missingEvidence": "Canonical loop-architecture skill packages now influence dynamic workflow planning through DynamicWorkflowPlan.skillPackagePlanning.",
+      "nextAction": "Use existing planning tests and keep broader P2 behavior closed unless a new scenario selects a different target."
+    },
+    {
+      "behaviorTarget": "runtime preparation behavior",
+      "owner": "agent-runtime",
+      "status": "implemented_runtime_preparation_review_required",
+      "missingEvidence": "RuntimePackageReadiness preserves advisory skill package readiness conditions, PreparationPackageDecision preserves canonical loop-operation package evidence as structured policyInputs, and readiness_review_required policyInputs now produce review-required package decisions.",
+      "nextAction": "Use existing runtime-preparation tests; open a new runtime preparation target only for stronger behavior beyond review-required package decisions."
+    },
+    {
+      "behaviorTarget": "tool grant policy",
+      "owner": "agent-runtime",
+      "status": "implemented_selected_agent_grant_narrowing",
+      "missingEvidence": "selected-agent boundary is implemented: selected-agent skillRefs now narrow skill grant preparation through Artifact Selected-Agent Grant Policy Slice; stronger grant behavior still needs a new scenario.",
+      "nextAction": "Use existing execution-configuration tests for selected agent skillRefs grant narrowing; open a new tool grant target only for behavior beyond selected-agent skill grant narrowing."
+    },
+    {
+      "behaviorTarget": "hook loading boundary",
+      "owner": "agent-runtime",
+      "status": "requires_hook_evidence",
+      "missingEvidence": "Missing assistant hook evidence, load timing, default decision, policy boundary, and rollback.",
+      "nextAction": "Capture actual assistant hook material before proposing hook loading behavior."
+    },
+    {
+      "behaviorTarget": "driver-facing diagnostics",
+      "owner": "`agent-runtime` with `chat-gateway` handoff projection",
+      "status": "implemented_count_only",
+      "missingEvidence": "Count-only internal driver diagnostics are implemented; ref-valued, grant, hook, policy, lifecycle, or public diagnostics still require a new target decision.",
+      "nextAction": "Use existing driver/gateway handoff tests for count-only diagnostics; open a new target only for stronger diagnostic behavior."
+    },
+    {
+      "behaviorTarget": "artifact readiness",
+      "owner": "chat-gateway",
+      "status": "implemented_internal_readiness_summary",
+      "missingEvidence": "Internal gateway artifact-readiness summary is implemented for the selected skill_packages scenario; stronger readiness behavior still needs a new target-specific scenario.",
+      "nextAction": "Use existing readiness summary tests and do not reopen the completed filled intake without a new readiness gap, consumer flow, conflict rule, acceptance scenario, and validation."
+    },
+    {
+      "behaviorTarget": "routing-context mediation",
+      "owner": "`chat-gateway` with `conversation` route-meaning guardrail",
+      "status": "requires_gateway_route_boundary",
+      "missingEvidence": "Missing routing context source, projection consumer, and route-meaning guardrail.",
+      "nextAction": "Keep conversation as route-meaning owner and public payload changes closed."
+    },
+    {
+      "behaviorTarget": "keep manifest diagnostic/report-only",
+      "owner": "none for new product code",
+      "status": "report_only_safe_option",
+      "missingEvidence": "Safe diagnostic-only result when no behavior target is selected.",
+      "nextAction": "Use document/checker/validator tests only; do not add product tests unless diagnostics change."
+    }
+  ],
+  "guidanceCommands": {
+    "compareAllCandidates": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py guide all --plan-dir docs/plan/harness --format markdown",
+    "printSchema": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py schema --plan-dir docs/plan/harness",
+    "createTemplateExample": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py template runtime_phase_requirement_consumption --plan-dir docs/plan/harness",
+    "createArtifactBehaviorTargetTemplate": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py template artifact_component_promotion --plan-dir docs/plan/harness",
+    "createArtifactBehaviorTargetSelectedTemplate": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py template artifact_component_promotion --behavior-target \"<target>\" --plan-dir docs/plan/harness",
+    "createArtifactBehaviorTargetBareTemplate": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py template artifact_component_promotion --bare --plan-dir docs/plan/harness",
+    "validateFilledIntake": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate filled-intake.json --plan-dir docs/plan/harness --format json",
+    "validateGuidanceRunnerCommands": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate-runners --plan-dir docs/plan/harness --format json",
+    "validateListedDrafts": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate-listed-drafts --plan-dir docs/plan/harness --format json",
+    "buildChatGatewayEvidenceRunners": "npm --prefix apps/components/generic-sub-domain/chat-gateway run build",
+    "captureRuntimePhaseRequirementCliEvidence": "npm --prefix apps/components/generic-sub-domain/chat-gateway run cli -- --content \"<scenario prompt>\" --provider \"<provider-id>\" --model \"<model-id>\" --workspace \"<workspace path>\" --scenario \"<scenario-id>\" --patch-run-id \"<run-id>\" --plan docs/plan/harness/runtime-phase-requirement-output-gap-evidence-task.md --evidence-json tmp/harness/runtime-phase-requirement/cli-evidence.json --json",
+    "draftRuntimePhaseRequirementIntake": "node apps/components/generic-sub-domain/chat-gateway/dist/adapters/inbound/cli/phase-requirement-promotion-intake.js --cli-evidence tmp/harness/runtime-phase-requirement/cli-evidence.json --output tmp/harness/runtime-phase-requirement/promotion-intake.json",
+    "validateRuntimePhaseRequirementIntake": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/runtime-phase-requirement/promotion-intake.json --plan-dir docs/plan/harness --format json",
+    "captureArtifactManifestCliEvidence": "npm --prefix apps/components/generic-sub-domain/chat-gateway run cli -- --content \"<scenario prompt>\" --provider \"<provider-id>\" --model \"<model-id>\" --workspace \"<workspace path with approved artifact material>\" --scenario \"<scenario-id>\" --patch-run-id \"<run-id>\" --plan docs/plan/harness/artifact-component-behavior-target-evidence-task.md --evidence-json tmp/harness/artifact-component/cli-evidence.json --json",
+    "draftArtifactManifestPromotionIntake": "node apps/components/generic-sub-domain/chat-gateway/dist/adapters/inbound/cli/artifact-manifest-promotion-intake.js --cli-evidence tmp/harness/artifact-component/cli-evidence.json --material skill_packages --output tmp/harness/artifact-component/promotion-intake.json",
+    "validateArtifactManifestPromotionIntake": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/artifact-component/promotion-intake.json --plan-dir docs/plan/harness --format json",
+    "captureDownstreamWebsocketCliEvidence": "npm --prefix apps/components/generic-sub-domain/chat-gateway run cli -- --content \"<scenario prompt>\" --provider \"<provider-id>\" --model \"<model-id>\" --workspace \"<workspace path>\" --scenario \"<scenario-id>\" --patch-run-id \"<run-id>-cli\" --plan docs/plan/harness/downstream-websocket-parity-production-evidence-task.md --evidence-json tmp/harness/downstream-websocket-parity/cli-evidence.json --json",
+    "captureDownstreamWebsocketSocketEvidence": "node apps/components/generic-sub-domain/chat-gateway/dist/socket-evidence-cli.js --content \"<scenario prompt>\" --provider \"<provider-id>\" --model \"<model-id>\" --workspace \"<workspace path>\" --scenario \"<scenario-id>\" --patch-run-id \"<run-id>-socket\" --plan docs/plan/harness/downstream-websocket-parity-production-evidence-task.md --evidence-json tmp/harness/downstream-websocket-parity/socket-evidence.json --json",
+    "compareDownstreamWebsocketParityEvidence": "node apps/components/generic-sub-domain/chat-gateway/dist/adapters/inbound/cli/prompt-run-event-envelope-evidence-comparator.js --cli-evidence tmp/harness/downstream-websocket-parity/cli-evidence.json --socket-evidence tmp/harness/downstream-websocket-parity/socket-evidence.json --output tmp/harness/downstream-websocket-parity/comparison.json --intake-output tmp/harness/downstream-websocket-parity/promotion-intake.json",
+    "validateDownstreamWebsocketParityIntake": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/downstream-websocket-parity/promotion-intake.json --plan-dir docs/plan/harness --format json",
+    "writeDownstreamWebsocketSharedReplayEvidence": "node apps/components/generic-sub-domain/chat-gateway/dist/adapters/inbound/cli/prompt-run-shared-replay-evidence.js --fixture tmp/harness/p3-shared-replay/fixture.json --output-dir tmp/harness/p3-shared-replay/out",
+    "validateDownstreamWebsocketSharedReplayIntake": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/p3-shared-replay/out/promotion-intake.json --plan-dir docs/plan/harness --format json",
+    "writeDownstreamWebsocketLiveDerivedSharedReplayEvidence": "node apps/components/generic-sub-domain/chat-gateway/dist/adapters/inbound/cli/prompt-run-shared-replay-evidence.js --cli-evidence tmp/harness/live-p3-codex-parity/cli-evidence.json --socket-evidence tmp/harness/live-p3-codex-parity/socket-evidence.json --run-id shared-replay-from-live-p3-codex --output-dir tmp/harness/p3-live-derived-shared-replay/out",
+    "validateDownstreamWebsocketLiveDerivedSharedReplayIntake": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/p3-live-derived-shared-replay/out/promotion-intake.json --plan-dir docs/plan/harness --format json",
+    "captureA2ARuntimePolicyCliEvidence": "npm --prefix apps/components/generic-sub-domain/chat-gateway run cli -- --content \"<scenario prompt>\" --provider \"<provider-id>\" --model \"<model-id>\" --workspace \"<workspace path>\" --scenario \"<scenario-id>\" --patch-run-id \"<run-id>\" --plan docs/plan/harness/a2a-runtime-lifecycle-hardening-evidence-task.md --evidence-json tmp/harness/a2a/cli-evidence.json --json",
+    "draftA2ARuntimePolicyHardeningIntake": "node apps/components/generic-sub-domain/chat-gateway/dist/adapters/inbound/cli/a2a-runtime-policy-hardening-intake.js --cli-evidence tmp/harness/a2a/cli-evidence.json --output tmp/harness/a2a/promotion-intake.json",
+    "validateA2ARuntimePolicyHardeningIntake": "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py validate tmp/harness/a2a/promotion-intake.json --plan-dir docs/plan/harness --format json"
+  },
+  "runnerEvidenceSignals": [
+    {
+      "runner": "phase-requirement-promotion-intake.js",
+      "requiredSignals": [
+        "phase requirement evidence signal:"
+      ]
+    },
+    {
+      "runner": "artifact-manifest-promotion-intake.js",
+      "requiredSignals": [
+        "artifact material evidence signal:",
+        "runtime grant source evidence signal:"
+      ]
+    },
+    {
+      "runner": "prompt-run-event-envelope-evidence-comparator.js",
+      "requiredSignals": [
+        "event envelope comparison signal:"
+      ]
+    },
+    {
+      "runner": "a2a-runtime-policy-hardening-intake.js",
+      "requiredSignals": [
+        "a2a policy evidence signal:",
+        "lifecycleControlBoundary"
+      ]
+    }
+  ],
+  "guardrail": "Fast feature development mode may open product code only when the live board marks one candidate as ready_for_intake or projection_ready. Do not open product code or product tests outside those gates until one selected option names owner, changed TypeScript artifact, TypeScript handoff target, execution flow binding, acceptance scenario, runtime/public impact, and validation."
+}

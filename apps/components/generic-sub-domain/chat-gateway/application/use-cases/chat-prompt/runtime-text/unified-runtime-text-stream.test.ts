@@ -1,12 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import type {
-  AgentRuntimeDriverEvent,
-} from '@collab/feature-agent-runtime/read-model';
-import {
-  consumeUnifiedRuntimeTextStream,
-} from './unified-runtime-text-stream.js';
+import { describe, expect, it, vi } from 'vitest';
+import type { AgentRuntimeDriverEvent } from '@collab/feature-agent-runtime/read-model';
+import { consumeUnifiedRuntimeTextStream } from './unified-runtime-text-stream.js';
 
-async function* events(items: readonly AgentRuntimeDriverEvent[]): AsyncIterable<AgentRuntimeDriverEvent> {
+async function* events(
+  items: readonly AgentRuntimeDriverEvent[],
+): AsyncIterable<AgentRuntimeDriverEvent> {
   for (const item of items) yield item;
 }
 
@@ -58,17 +56,18 @@ describe('consumeUnifiedRuntimeTextStream', () => {
       reply: 'hello world',
       subAgentRun: { reasoningStream: 'thinking' },
     });
-    expect(traces).toEqual(expect.arrayContaining([
-      expect.objectContaining({ type: 'context_assembly', summary: 'runtime driver=local_cli: configured' }),
-      expect.objectContaining({ type: 'runtime_tools_projected', status: 'running' }),
-      expect.objectContaining({ type: 'reasoning_delta', summary: 'thinking' }),
-    ]));
-    expect(streamed).toEqual([
-      { type: 'reasoning_summary_delta', text: 'thinking' },
-    ]);
-    expect(deltas).toEqual([
-      expect.objectContaining({ delta: 'hello' }),
-    ]);
+    expect(traces).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: 'context_assembly',
+          summary: 'runtime driver=local_cli: configured',
+        }),
+        expect.objectContaining({ type: 'runtime_tools_projected', status: 'running' }),
+        expect.objectContaining({ type: 'reasoning_delta', summary: 'thinking' }),
+      ]),
+    );
+    expect(streamed).toEqual([{ type: 'reasoning_summary_delta', text: 'thinking' }]);
+    expect(deltas).toEqual([expect.objectContaining({ delta: 'hello' })]);
   });
 
   it('returns the collected reply when a run is cancelled mid-stream', async () => {
@@ -80,9 +79,7 @@ describe('consumeUnifiedRuntimeTextStream', () => {
       },
       cancellationStep: () => {
         callCount += 1;
-        return callCount > 1
-          ? { kind: 'stop_execution' }
-          : { kind: 'continue_execution' };
+        return callCount > 1 ? { kind: 'stop_execution' } : { kind: 'continue_execution' };
       },
       appendSubAgentReasoning: (_client: unknown, run: unknown) => run,
       emitRunTrace: () => undefined,
@@ -105,5 +102,56 @@ describe('consumeUnifiedRuntimeTextStream', () => {
       cancelled: true,
       reply: 'partial',
     });
+  });
+
+  it('returns promptly from a never-resolving next and publishes no event after abort', async () => {
+    const controller = new AbortController();
+    const replyDelta = vi.fn();
+    const streamEvent = vi.fn();
+    const emitRunTrace = vi.fn();
+    let resolveNext: ((value: IteratorResult<AgentRuntimeDriverEvent>) => void) | undefined;
+    const next = vi.fn(
+      () =>
+        new Promise<IteratorResult<AgentRuntimeDriverEvent>>(resolve => {
+          resolveNext = resolve;
+        }),
+    );
+    const returnIterator = vi.fn(() => Promise.reject(new Error('late return rejection')));
+    const neverResolvingEvents: AsyncIterable<AgentRuntimeDriverEvent> = {
+      [Symbol.asyncIterator]: () => ({ next, return: returnIterator }),
+    };
+
+    const consuming = consumeUnifiedRuntimeTextStream({
+      events: neverResolvingEvents,
+      client: {} as never,
+      runs: {
+        isCancelled: () => false,
+        appendSubAgentReasoning: (_client: unknown, run: unknown) => run,
+        emitRunTrace,
+      } as never,
+      publisher: { streamEvent, replyDelta } as never,
+      orchestratorRun: { id: 'orch-1' } as never,
+      subAgentRun: { id: 'sub-1' } as never,
+      requestRef: { id: 'req-1' } as never,
+      cancellationSignal: controller.signal,
+    });
+    await Promise.resolve();
+    controller.abort();
+
+    const result = await Promise.race([
+      consuming,
+      new Promise<never>((_resolve, reject) => {
+        setTimeout(() => reject(new Error('abort did not settle')), 100);
+      }),
+    ]);
+
+    expect(result).toMatchObject({ cancelled: true, reply: '' });
+    expect(returnIterator).toHaveBeenCalledTimes(1);
+    resolveNext?.({ done: false, value: { type: 'text_delta', text: 'late' } });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(replyDelta).not.toHaveBeenCalled();
+    expect(streamEvent).not.toHaveBeenCalled();
+    expect(emitRunTrace).not.toHaveBeenCalled();
   });
 });

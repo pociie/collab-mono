@@ -1,38 +1,24 @@
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  SubAgentRun,
-  } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../domain/prompt-run/index.js';
+import type {} from '../../../../domain/prompt-run/index.js';
+import type { SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import type {
   ContextRequestIntent,
   DynamicWorkflowAgentCandidate,
   RuntimeExecutionPreparationInput,
-  } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+} from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type {
   AgentRuntimeUserProfile,
   HandoffReloadPlan,
   RuntimeWorkflowKnowledgeEvidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
-  } from '../../../ports/outbound/runtime/index.js';
-import type {
-  PromptRuntimeRoute,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunContextRef,
-  } from '../../../../domain/prompt-run/index.js';
-import {
-  chatSystemPrompt,
-  } from '../prompt-run/prompt-material/prompt-run-prompt-composition.js';
-import {
-  gatewayReferenceId,
-} from '../support/gateway-reference-id.js';
+} from '../../../ports/outbound/runtime/index.js';
+import type { PromptRuntimeRoute } from '../../../../domain/prompt-run/index.js';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
+import { chatSystemPrompt } from '../prompt-run/prompt-material/prompt-run-prompt-composition.js';
+import { gatewayReferenceId } from '../support/gateway-reference-id.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export interface RuntimePreparationRequest {
   readonly providerId?: string;
@@ -55,6 +41,8 @@ export interface RuntimePreparationRequest {
   readonly primaryFlowId: string;
   readonly intent?: ContextRequestIntent;
   readonly userRequest?: string;
+  /** Private A4 session identity, excluded from traces and projections. */
+  readonly runtimeRouteSession?: RuntimeRouteSession;
 }
 
 export type RuntimePreparationIdFactory = (prefix: 'rtprep' | 'manifest') => string;
@@ -95,6 +83,7 @@ export function runtimeExecutionPreparationInput(
     phaseRequirements: request.phaseRequirements,
     agentRuntimeProfile: request.agentRuntimeProfile,
     intent: request.intent,
+    runtimeRouteSession: request.runtimeRouteSession,
   };
 }
 

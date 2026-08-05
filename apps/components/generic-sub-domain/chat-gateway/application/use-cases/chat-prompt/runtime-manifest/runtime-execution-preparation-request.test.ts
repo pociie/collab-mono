@@ -1,22 +1,11 @@
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
 import { describe, expect, it } from 'vitest';
-import type {
-  WorkflowAIToolPolicy,
-} from '@collab/feature-agent-runtime/read-model';
-import {
-  projectAgentRuntimePhaseRequirementSnapshot,
-} from '@collab/feature-agent-runtime/read-model';
-import type {
-  PromptRunContextRef,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
-import {
-  runtimeExecutionPreparationInput,
-} from './runtime-execution-preparation-request.js';
+import type { WorkflowAIToolPolicy } from '@collab/feature-agent-runtime/read-model';
+import { projectAgentRuntimePhaseRequirementSnapshot } from '@collab/feature-agent-runtime/read-model';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
+import type { SubAgentRun } from '../../../../domain/prompt-run/index.js';
+import { runtimeExecutionPreparationInput } from './runtime-execution-preparation-request.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 const toolPolicy: WorkflowAIToolPolicy = {
   executionProfile: 'guided',
@@ -100,22 +89,28 @@ describe('runtimeExecutionPreparationInput', () => {
       rtprep: 'rtprep-1',
       manifest: 'manifest-1',
     };
+    const runtimeRouteSession = {} as RuntimeRouteSession;
 
-    const input = runtimeExecutionPreparationInput(subAgentRun, {
-      providerId: 'openai',
-      model: 'gpt-test',
-      workspacePath: '/workspace',
-      toolPolicy,
-      claimedAgent: personalAgent,
-      agentCandidates: [personalAgent, teamAgent, agentEntry({ id: '', tier: 'team' })],
-      contextRefs: [contextRef],
-      requestRefId: 'req-1',
-      route: 'model_response',
-      workAreaIds: ['docs'],
-      boundFlowIds: ['flow-1'],
-      primaryFlowId: 'flow-1',
-      userRequest: 'Write docs',
-    }, prefix => ids[prefix]);
+    const input = runtimeExecutionPreparationInput(
+      subAgentRun,
+      {
+        providerId: 'openai',
+        model: 'gpt-test',
+        workspacePath: '/workspace',
+        toolPolicy,
+        claimedAgent: personalAgent,
+        agentCandidates: [personalAgent, teamAgent, agentEntry({ id: '', tier: 'team' })],
+        contextRefs: [contextRef],
+        requestRefId: 'req-1',
+        route: 'model_response',
+        workAreaIds: ['docs'],
+        boundFlowIds: ['flow-1'],
+        primaryFlowId: 'flow-1',
+        userRequest: 'Write docs',
+        runtimeRouteSession,
+      },
+      prefix => ids[prefix],
+    );
 
     expect(input).toMatchObject({
       id: 'rtprep-1',
@@ -134,6 +129,7 @@ describe('runtimeExecutionPreparationInput', () => {
       agentSource: 'compiled-artifact',
       contextRefs: [contextRef],
       toolPolicy,
+      runtimeRouteSession,
     });
     expect(input.manifestInstructions).toContain('/workspace');
     expect(input.agent?.policies).toEqual({
@@ -171,87 +167,109 @@ describe('runtimeExecutionPreparationInput', () => {
       id: 'front',
       tier: 'personal',
       name: 'Front Engineer',
-      skillRefs: [{
-        name: 'react',
-        source: 'compiled-artifact',
-        packageRef: 'file://.collab.artifact/skills/react',
-        descriptorPath: '.collab.artifact/skills/react/SKILL.md',
-        selection: {
-          workAreas: ['ui'],
-          loadMode: 'descriptor',
+      skillRefs: [
+        {
+          name: 'react',
+          source: 'compiled-artifact',
+          packageRef: 'file://.collab.artifact/skills/react',
+          descriptorPath: '.collab.artifact/skills/react/SKILL.md',
+          selection: {
+            workAreas: ['ui'],
+            loadMode: 'descriptor',
+          },
         },
-      }],
-      mcpRefs: [{
-        name: 'docs',
-        source: 'compiled-artifact',
-        args: ['--readonly'],
-        capabilitySnapshot: {
-          tools: ['search_docs'],
-          resources: [],
-          prompts: [],
+      ],
+      mcpRefs: [
+        {
+          name: 'docs',
+          source: 'compiled-artifact',
+          args: ['--readonly'],
+          capabilitySnapshot: {
+            tools: ['search_docs'],
+            resources: [],
+            prompts: [],
+          },
         },
-      }],
-      assistantHookRefs: [{
-        name: 'review',
-        source: 'compiled-artifact',
-        path: '.collab.artifact/assistant-hooks/review.ts',
-        trigger: 'workflow_event',
-      }],
+      ],
+      assistantHookRefs: [
+        {
+          name: 'review',
+          source: 'compiled-artifact',
+          path: '.collab.artifact/assistant-hooks/review.ts',
+          trigger: 'workflow_event',
+        },
+      ],
     });
 
-    const input = runtimeExecutionPreparationInput(subAgentRun, {
-      toolPolicy,
-      agentCandidates: [personalAgent],
-      route: 'model_response',
-      workAreaIds: ['ui'],
-      boundFlowIds: ['flow-1'],
-      primaryFlowId: 'flow-1',
-    }, prefix => `${prefix}-fixed`);
+    const input = runtimeExecutionPreparationInput(
+      subAgentRun,
+      {
+        toolPolicy,
+        agentCandidates: [personalAgent],
+        route: 'model_response',
+        workAreaIds: ['ui'],
+        boundFlowIds: ['flow-1'],
+        primaryFlowId: 'flow-1',
+      },
+      prefix => `${prefix}-fixed`,
+    );
 
-    expect(input.agentCandidates).toEqual([expect.objectContaining({
-      id: 'front',
-      name: 'Front Engineer',
-      tier: 'personal',
-      skillRefs: [{
-        name: 'react',
-        source: 'compiled-artifact',
-        packageRef: 'file://.collab.artifact/skills/react',
-        descriptorPath: '.collab.artifact/skills/react/SKILL.md',
-        selection: {
-          workAreas: ['ui'],
-          loadMode: 'descriptor',
-        },
-      }],
-      mcpRefs: [{
-        name: 'docs',
-        source: 'compiled-artifact',
-        args: ['--readonly'],
-        capabilitySnapshot: {
-          tools: ['search_docs'],
-          resources: [],
-          prompts: [],
-        },
-      }],
-      assistantHookRefs: [{
-        name: 'review',
-        source: 'compiled-artifact',
-        path: '.collab.artifact/assistant-hooks/review.ts',
-        trigger: 'workflow_event',
-      }],
-    })]);
+    expect(input.agentCandidates).toEqual([
+      expect.objectContaining({
+        id: 'front',
+        name: 'Front Engineer',
+        tier: 'personal',
+        skillRefs: [
+          {
+            name: 'react',
+            source: 'compiled-artifact',
+            packageRef: 'file://.collab.artifact/skills/react',
+            descriptorPath: '.collab.artifact/skills/react/SKILL.md',
+            selection: {
+              workAreas: ['ui'],
+              loadMode: 'descriptor',
+            },
+          },
+        ],
+        mcpRefs: [
+          {
+            name: 'docs',
+            source: 'compiled-artifact',
+            args: ['--readonly'],
+            capabilitySnapshot: {
+              tools: ['search_docs'],
+              resources: [],
+              prompts: [],
+            },
+          },
+        ],
+        assistantHookRefs: [
+          {
+            name: 'review',
+            source: 'compiled-artifact',
+            path: '.collab.artifact/assistant-hooks/review.ts',
+            trigger: 'workflow_event',
+          },
+        ],
+      }),
+    ]);
   });
 
   it('uses team-settings source for team agents and fallback request fields when omitted', () => {
     const teamAgent = agentEntry({ id: 'team-writer', tier: 'team' });
 
-    const input = runtimeExecutionPreparationInput(subAgentRun, {
-      toolPolicy,
-      claimedAgent: teamAgent,
-      route: 'workspace_edit_plan',
-      workAreaIds: [],
-      boundFlowIds: [],
-      primaryFlowId: 'flow-1',
-    }, prefix => `${prefix}-fixed`);
+    const input = runtimeExecutionPreparationInput(
+      subAgentRun,
+      {
+        toolPolicy,
+        claimedAgent: teamAgent,
+        route: 'workspace_edit_plan',
+        workAreaIds: [],
+        boundFlowIds: [],
+        primaryFlowId: 'flow-1',
+      },
+      prefix => `${prefix}-fixed`,
+    );
 
     expect(input).toMatchObject({
       id: 'rtprep-fixed',
@@ -264,13 +282,17 @@ describe('runtimeExecutionPreparationInput', () => {
   });
 
   it('uses dynamic-fallback when no claimed agent is available', () => {
-    const input = runtimeExecutionPreparationInput(subAgentRun, {
-      toolPolicy,
-      route: 'status_query',
-      workAreaIds: [],
-      boundFlowIds: [],
-      primaryFlowId: 'flow-1',
-    }, prefix => `${prefix}-fixed`);
+    const input = runtimeExecutionPreparationInput(
+      subAgentRun,
+      {
+        toolPolicy,
+        route: 'status_query',
+        workAreaIds: [],
+        boundFlowIds: [],
+        primaryFlowId: 'flow-1',
+      },
+      prefix => `${prefix}-fixed`,
+    );
 
     expect(input.agent).toBeUndefined();
     expect(input.agentSource).toBe('dynamic-fallback');
@@ -285,14 +307,18 @@ describe('runtimeExecutionPreparationInput', () => {
       validationRefs: ['runtime-phase-requirement-output-gap-evidence-task'],
     });
 
-    const input = runtimeExecutionPreparationInput(subAgentRun, {
-      toolPolicy,
-      phaseRequirements: [phaseRequirement],
-      route: 'model_response',
-      workAreaIds: [],
-      boundFlowIds: [],
-      primaryFlowId: 'flow-1',
-    }, prefix => `${prefix}-fixed`);
+    const input = runtimeExecutionPreparationInput(
+      subAgentRun,
+      {
+        toolPolicy,
+        phaseRequirements: [phaseRequirement],
+        route: 'model_response',
+        workAreaIds: [],
+        boundFlowIds: [],
+        primaryFlowId: 'flow-1',
+      },
+      prefix => `${prefix}-fixed`,
+    );
 
     expect(input.phaseRequirements).toEqual([phaseRequirement]);
     expect(input.phaseRequirements?.[0]).toMatchObject({

@@ -1,21 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  AgentWorkflowRouteContract,
-} from '@collab/feature-conversation/read-model';
-import type {
-  RouteInstructionRequestOutput,
-} from '@collab/feature-conversation/inbound';
-import type {
-  PromptRunRoutingContext,
-} from '../../../../../domain/prompt-run/index.js';
-import {
-  RoutedPromptRequest,
-} from '../../prompt-route/index.js';
-import {
-  PromptRunStructuredRouteReadiness,
-} from './prompt-run-structured-route-readiness.js';
+import type { AgentWorkflowRouteContract } from '@collab/feature-conversation/read-model';
+import type { RouteInstructionRequestOutput } from '@collab/feature-conversation/inbound';
+import type { PromptRunRoutingContext } from '../../../../../domain/prompt-run/index.js';
+import { RoutedPromptRequest } from '../../prompt-route/index.js';
+import { PromptRunStructuredRouteReadiness } from './prompt-run-structured-route-readiness.js';
+import type { WorkspaceWriteAccessEvidence } from '../../../../ports/outbound/workspace/workspace-write-access-resolver.js';
 
-function routeContract(routeKind: AgentWorkflowRouteContract['routeKind']): AgentWorkflowRouteContract {
+function routeContract(
+  routeKind: AgentWorkflowRouteContract['routeKind'],
+): AgentWorkflowRouteContract {
   return {
     id: 'route-1',
     requestRefId: 'req-1',
@@ -50,7 +43,9 @@ function routeContract(routeKind: AgentWorkflowRouteContract['routeKind']): Agen
   };
 }
 
-function routedOutput(route: RouteInstructionRequestOutput['route']): RouteInstructionRequestOutput {
+function routedOutput(
+  route: RouteInstructionRequestOutput['route'],
+): RouteInstructionRequestOutput {
   return {
     intent: {
       kind: 'reply_requested',
@@ -108,7 +103,7 @@ const routingContext: PromptRunRoutingContext = {
   },
   workspace: {
     path: '/workspace',
-    hasWriteAccess: true,
+    hasWriteAccess: false,
   },
   availableAgents: [],
   availableWorkflowTopologies: [],
@@ -118,6 +113,12 @@ const routingContext: PromptRunRoutingContext = {
 
 describe('PromptRunStructuredRouteReadiness', () => {
   it('prepares the structured route through the route readiness collaboration', async () => {
+    const workspaceWriteAccess: WorkspaceWriteAccessEvidence = Object.freeze({
+      hasWriteAccess: false,
+      workspacePath: '/workspace',
+      source: 'unavailable',
+      evidenceRefs: Object.freeze([]),
+    });
     const routedPrompt = RoutedPromptRequest.from(routedOutput('model_response'));
     const resolvedPrompt = RoutedPromptRequest.from(routedOutput('workspace_edit_plan'));
     const routeInstructionRequest = { conduct: vi.fn() };
@@ -132,7 +133,7 @@ describe('PromptRunStructuredRouteReadiness', () => {
       generateStructuredOutput: generateStructuredOutput as never,
       routingContext,
       content: 'Write docs',
-      workspacePath: '/workspace',
+      workspaceWriteAccess,
       requestRef: routedPrompt.requestRef(),
       model: 'gpt-test',
       providerId: 'openai',
@@ -145,7 +146,7 @@ describe('PromptRunStructuredRouteReadiness', () => {
       generateStructuredOutput,
       routingContext,
       content: 'Write docs',
-      workspacePath: '/workspace',
+      workspaceWriteAccess,
       requestRef: routedPrompt.requestRef(),
       model: 'gpt-test',
       providerId: 'openai',

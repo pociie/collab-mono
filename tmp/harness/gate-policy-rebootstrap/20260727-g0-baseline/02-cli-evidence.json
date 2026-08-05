@@ -1,0 +1,706 @@
+{
+  "runId": "20260727-g0b-cli",
+  "scenarioId": "g0b-deterministic-cli",
+  "plan": "docs/plan/harness-gate-policy-rebootstrap/harness-gate-policy-rebootstrap-implementation-plan.md",
+  "status": "captured_by_chat_gateway_cli",
+  "promptText": "developer-ready deterministic prompt",
+  "execution": {
+    "executionSurface": "local_cli",
+    "provider": "test-runtime",
+    "model": "test-runtime-model",
+    "reasoningEffort": "medium",
+    "workspacePath": "/Users/judangs/orca/workspaces/collab-mono/orca-harness-plugin",
+    "completedAt": "2026-07-27T02:54:37.349Z",
+    "finalEventKind": "chat_reply"
+  },
+  "capturedEvidence": {
+    "selectedRoute": "model_response",
+    "runtimeManifestSummary": {
+      "id": "manifest-ms2mvocx-yiq3o",
+      "runId": "sub-ms2mvocv-30ozn",
+      "providerId": "test-runtime",
+      "model": "test-runtime-model",
+      "workspacePath": "/Users/judangs/orca/workspaces/collab-mono/orca-harness-plugin",
+      "toolPolicy": {
+        "executionProfile": "guided",
+        "webSearch": "allowed",
+        "browserFetch": "allowed",
+        "fileRead": "workspaceOnly",
+        "shellCommand": "disabled",
+        "workspaceEdit": "proposalOnly",
+        "providerNativeTools": "disabled",
+        "approvedRootCount": 1
+      },
+      "skillsCount": 0,
+      "mcpsCount": 0,
+      "assistantHooksCount": 0,
+      "initScriptsCount": 1,
+      "artifactAssetSummary": {
+        "skillSourceCounts": {},
+        "assistantHookSourceCounts": {},
+        "skillPackageRefCount": 0,
+        "skillDescriptorPathCount": 0,
+        "mcpCapabilitySnapshotCount": 0,
+        "assistantHookTriggerCount": 0,
+        "assistantHookPathCount": 0,
+        "initScriptsCount": 1
+      },
+      "loadedContextCount": 2,
+      "loadedContextKinds": [
+        "workspace_root",
+        "agent_instruction"
+      ],
+      "assembly": {
+        "artifactSource": "compiled-artifact",
+        "selectedSkillCount": 0,
+        "selectedMcpCount": 0,
+        "selectedAssistantHookCount": 0,
+        "selectedRuntimePolicyHookCount": 4,
+        "blockedToolCapabilityCount": 0,
+        "requiredApprovalCount": 1
+      }
+    },
+    "runtimeGrantSourceSummary": {
+      "observed": true,
+      "boundary": "selected_agent_skill_refs_to_runtime_skill_loads_to_skill_grant_sources",
+      "selectedAgentBoundaryObserved": false,
+      "skillLoadCount": 0,
+      "skillPackageRefCount": 0,
+      "skillDescriptorPathCount": 0,
+      "selectedSkillCount": 0,
+      "requiredApprovalCount": 1,
+      "skillSourceCounts": {},
+      "toolGrantPolicyDecision": "not_selected"
+    },
+    "phaseRequirementTraceSummary": {
+      "observedCount": 0,
+      "phaseIds": [],
+      "decisions": {},
+      "statusCounts": {},
+      "sourceCounts": {},
+      "totals": {
+        "agentRoleCount": 0,
+        "artifactBindingCount": 0,
+        "interruptionCount": 0,
+        "findingCount": 0,
+        "validationRefCount": 0
+      }
+    },
+    "a2aReviewerLifecycleTraceSummary": {
+      "observedCount": 0,
+      "decisions": {},
+      "statusCounts": {},
+      "modeCounts": {},
+      "stopReasonCounts": {},
+      "aggregationRuleCounts": {},
+      "synthesisOwnerCounts": {},
+      "rollbackModeCounts": {},
+      "totals": {
+        "roleCount": 0,
+        "evidenceRefCount": 0,
+        "rejectedReasonCount": 0,
+        "boundaryConflictCount": 0,
+        "workerCapTotal": 0,
+        "maximumReviewRoundTotal": 0,
+        "unchangedFingerprintLimitTotal": 0,
+        "unchangedFingerprintCountTotal": 0,
+        "maximumRevisionCountTotal": 0
+      },
+      "runtimeBehaviorDecision": "not_selected",
+      "publicPayloadDecision": "not_selected"
+    },
+    "a2aReviewerWorkerSynthesisTraceSummary": {
+      "observedCount": 0,
+      "decisions": {},
+      "statusCounts": {},
+      "synthesisStateCounts": {},
+      "stopReasonCounts": {},
+      "aggregationRuleCounts": {},
+      "synthesisOwnerCounts": {},
+      "rollbackModeCounts": {},
+      "totals": {
+        "completedWorkerCount": 0,
+        "acceptedFindingCount": 0,
+        "disagreementCount": 0,
+        "unresolvedFindingCount": 0,
+        "boundaryConflictCount": 0,
+        "workerBudgetTotal": 0,
+        "unchangedFingerprintLimitTotal": 0
+      },
+      "runtimeBehaviorDecision": "not_selected",
+      "publicPayloadDecision": "not_selected"
+    },
+    "runtimePolicyInterruptionSummary": {
+      "interruptionProjectionCount": 0,
+      "projectionStatusCounts": {},
+      "interruptionCount": 0,
+      "agentRuntimeInterruptionCount": 0,
+      "interruptionKindCounts": {},
+      "ownerCounts": {},
+      "evidenceRefCount": 0,
+      "resumeRefCount": 0,
+      "collaborationPolicySnapshotSummary": {
+        "observedCount": 0,
+        "requestedModeCounts": {},
+        "selectedModeCounts": {},
+        "a2aEligibilityCounts": {},
+        "rejectedReasonCounts": {},
+        "totals": {
+          "contractCount": 0,
+          "riskControlCount": 0,
+          "rejectedReasonCount": 0,
+          "findingCount": 0
+        }
+      },
+      "rejectedReasonCounts": {}
+    },
+    "contextProjectionSummary": {
+      "routeMissingContextKinds": [],
+      "runtimeLoadedContextKinds": [
+        "workspace_root",
+        "agent_instruction"
+      ],
+      "contextInspectionStatus": "success",
+      "resolvedMissingContextKinds": [],
+      "unresolvedMissingContextKinds": [],
+      "fit": "no_route_missing_context"
+    },
+    "toolAttemptSummary": {
+      "terminalAttemptCount": 0,
+      "blockedTerminalAttemptCount": 0,
+      "disabledPolicyBlockCount": 0
+    },
+    "eventEnvelopeSummary": [
+      {
+        "surface": "cli",
+        "label": "chat_trace_event",
+        "originalLabel": "chat_trace_event",
+        "payloadKeys": [
+          "event",
+          "requestRef",
+          "taskRef"
+        ],
+        "nestedEventKeys": [
+          "routeContract",
+          "routeExecutionExpectation",
+          "routeKind",
+          "routeWorkflowExpectation",
+          "summary",
+          "topology",
+          "type"
+        ],
+        "nestedEventType": "route_workflow_expectation",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "orchestrator_run_started",
+        "originalLabel": "orchestrator_run_started",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "instruction_created",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "routing_decision",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "orchestrator_run_updated",
+        "originalLabel": "orchestrator_run_updated",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "orchestrator_run_updated",
+        "originalLabel": "orchestrator_run_updated",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "reasoning_delta",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "chat_reply_started",
+        "originalLabel": "chat_reply_started",
+        "payloadKeys": [
+          "requestRef",
+          "startedAt",
+          "taskRef"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "sub_agent_run_started",
+        "originalLabel": "sub_agent_run_started",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "orchestrator_run_updated",
+        "originalLabel": "orchestrator_run_updated",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "handoff",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "instruction_created",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "runtime_manifest_snapshot",
+        "originalLabel": "runtime_manifest_snapshot",
+        "payloadKeys": [
+          "manifest"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "context_assembly",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "guardrail",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "guardrail",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "context_inspection",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "confidence",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "sub_agent_run_updated",
+        "originalLabel": "sub_agent_run_updated",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "model_started",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "sub_agent_run_updated",
+        "originalLabel": "sub_agent_run_updated",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "reasoning_delta",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "chat_reasoning_delta",
+        "originalLabel": "chat_reasoning_delta",
+        "payloadKeys": [
+          "delta",
+          "requestRef",
+          "taskRef"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "detail",
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "model_started",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "chat_trace_event",
+        "originalLabel": "chat_trace_event",
+        "payloadKeys": [
+          "event",
+          "requestRef",
+          "taskRef"
+        ],
+        "nestedEventKeys": [
+          "content",
+          "label",
+          "type"
+        ],
+        "nestedEventType": "step",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "chat_reply_delta",
+        "originalLabel": "chat_reply_delta",
+        "payloadKeys": [
+          "delta",
+          "requestRef",
+          "taskRef"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "sub_agent_run_updated",
+        "originalLabel": "sub_agent_run_updated",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "run_trace_event",
+        "originalLabel": "run_trace_event",
+        "payloadKeys": [
+          "event"
+        ],
+        "nestedEventKeys": [
+          "id",
+          "runId",
+          "runKind",
+          "status",
+          "summary",
+          "ts",
+          "type"
+        ],
+        "nestedEventType": "output_created",
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "orchestrator_run_updated",
+        "originalLabel": "orchestrator_run_updated",
+        "payloadKeys": [
+          "run"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      },
+      {
+        "surface": "cli",
+        "label": "chat_reply",
+        "originalLabel": "chat_reply",
+        "payloadKeys": [
+          "completedAt",
+          "content",
+          "requestRef",
+          "taskRef"
+        ],
+        "nestedEventKeys": [],
+        "publicContractGateRequired": false
+      }
+    ],
+    "chatTraceEventLabels": [
+      "chat_trace_event",
+      "orchestrator_run_started",
+      "run_trace_event",
+      "run_trace_event",
+      "orchestrator_run_updated",
+      "orchestrator_run_updated",
+      "run_trace_event",
+      "chat_reply_started",
+      "sub_agent_run_started",
+      "orchestrator_run_updated",
+      "run_trace_event",
+      "run_trace_event",
+      "runtime_manifest_snapshot",
+      "run_trace_event",
+      "run_trace_event",
+      "run_trace_event",
+      "run_trace_event",
+      "run_trace_event",
+      "sub_agent_run_updated",
+      "run_trace_event",
+      "sub_agent_run_updated",
+      "run_trace_event",
+      "chat_reasoning_delta",
+      "run_trace_event",
+      "chat_trace_event",
+      "chat_reply_delta",
+      "sub_agent_run_updated",
+      "run_trace_event",
+      "orchestrator_run_updated",
+      "chat_reply"
+    ],
+    "runTraceEventCounts": {
+      "chat_trace_event": 2,
+      "orchestrator_run_started": 1,
+      "run_trace_event": 14,
+      "orchestrator_run_updated": 4,
+      "chat_reply_started": 1,
+      "sub_agent_run_started": 1,
+      "runtime_manifest_snapshot": 1,
+      "sub_agent_run_updated": 3,
+      "chat_reasoning_delta": 1,
+      "chat_reply_delta": 1,
+      "chat_reply": 1
+    },
+    "finalOutputExcerpt": "작업 상태 보고\nmodel=test-runtime-model\nprompt=developer-ready deterministic prompt\ncontext inspection, confidence, and output traces were generated by the test runtime."
+  },
+  "conversationCheckpoint": {
+    "routeKind": "model_response",
+    "topology": "direct",
+    "actionAuthority": "read_only",
+    "finalAuthority": "read_only",
+    "approvalRequired": false,
+    "workspaceEdit": "disabled",
+    "webSearch": "disabled",
+    "localTools": "guided",
+    "canExecuteWithoutHumanDecision": true,
+    "missingContextKinds": [],
+    "coordinationRequired": false,
+    "coordinationKinds": [],
+    "unexpectedGateSignals": [],
+    "fitFindings": [],
+    "projectionComparison": []
+  },
+  "defects": [],
+  "notes": [
+    "Evidence JSON was generated by chat-gateway CLI event capture.",
+    "This file is an input for patch_work_writer.py and does not write patch/work directly."
+  ]
+}

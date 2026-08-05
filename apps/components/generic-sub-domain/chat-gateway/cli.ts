@@ -9,6 +9,9 @@ import { runChatPromptCli } from './adapters/inbound/cli/chat-prompt-cli-runner.
 import {
   CHAT_PROMPT_CLI_USAGE,
 } from './adapters/inbound/cli/chat-prompt-cli-request.js';
+import {
+  chatGatewayTestRuntimeEnabled,
+} from './composition/chat-gateway-test-runtime.js';
 
 async function main(): Promise<void> {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
@@ -16,6 +19,7 @@ async function main(): Promise<void> {
     return;
   }
 
+  chatGatewayTestRuntimeEnabled(process.env);
   const app = await NestFactory.createApplicationContext(AppModule, {
     abortOnError: false,
     logger: false,

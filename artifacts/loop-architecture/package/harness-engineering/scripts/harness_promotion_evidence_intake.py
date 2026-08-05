@@ -31,11 +31,24 @@ from harness_next_action_report import (
     parse_priority_gate_status,
     strip_code,
 )
-from harness_priority_gate_policy import allowed_promotion_decisions
+from harness_priority_gate_policy import (
+    SUPPORT_ACTIVATION_ENVIRONMENTS,
+    SUPPORT_ENFORCEMENT_MODES,
+    SupportEnforcementConfigurationError,
+    SupportGateEvaluation,
+    allowed_promotion_decisions,
+    evaluate_support_gate,
+    resolve_support_enforcement,
+)
 
 
 EVIDENCE_INTAKE_FILE = "harness-promotion-evidence-intake-slice.md"
 CURRENT_STATE_FILE = "harness-loop-phase-module-current-state.md"
+SUPPORT_SIMULATION_WARNING = (
+    "This validation is a Harness support-lane simulation only. It does not "
+    "itself select product work or evaluate or authorize runtime filesystem, "
+    "tool, hook, grant, provider, network, or external-action behavior."
+)
 STRICT_ALLOWED_VALUE_FIELDS = frozenset({
     "selectedCandidate",
     "promotionDecision",
@@ -386,16 +399,66 @@ class CandidateGuidance:
 @dataclass(frozen=True)
 class ValidationResult:
     issues: tuple[str, ...]
+    warnings: tuple[str, ...] = ()
+    support_evaluation: SupportGateEvaluation | None = None
+    explicit_mode: bool = False
+    enforcement_mode: str | None = None
+    activation_environment: str | None = None
+    requested_decision: str | None = None
 
     def ok(self) -> bool:
         return not self.issues
 
+    def would_block(self) -> bool:
+        return bool(
+            self.support_evaluation
+            and self.requested_decision
+            and self.requested_decision
+            not in self.support_evaluation.evaluated_decisions
+            and self.requested_decision
+            in self.support_evaluation.effective_decisions
+        )
+
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "ok": self.ok(),
             "issues": list(self.issues),
             "issueCount": len(self.issues),
         }
+        if self.explicit_mode:
+            evaluation = self.support_evaluation
+            payload.update({
+                "warnings": list(self.warnings),
+                "warningCount": len(self.warnings),
+                "enforcementMode": (
+                    self.enforcement_mode
+                    or (evaluation.enforcement_mode if evaluation else "enforced")
+                ),
+                "activationEnvironment": (
+                    self.activation_environment
+                    if self.activation_environment is not None
+                    else (evaluation.activation_environment if evaluation else None)
+                ),
+                "evidenceState": (
+                    evaluation.evidence_state
+                    if evaluation
+                    else None
+                ),
+                "evaluatedPromotionDecisions": (
+                    list(evaluation.evaluated_decisions)
+                    if evaluation
+                    else []
+                ),
+                "effectivePromotionDecisions": (
+                    list(evaluation.effective_decisions)
+                    if evaluation
+                    else []
+                ),
+                "wouldBlock": self.would_block(),
+                "runtimeStatus": "runtime_not_evaluated",
+                "supportSimulationWarning": SUPPORT_SIMULATION_WARNING,
+            })
+        return payload
 
     def json(self) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
@@ -407,10 +470,51 @@ class ValidationResult:
             f"- issues: {len(self.issues)}",
             "",
         ]
+        if self.explicit_mode:
+            evaluation = self.support_evaluation
+            lines[3:3] = [
+                f"- warnings: {len(self.warnings)}",
+                (
+                    f"- enforcement mode: "
+                    f"`{self.enforcement_mode or (evaluation.enforcement_mode if evaluation else 'enforced')}`"
+                ),
+                (
+                    f"- activation environment: "
+                    f"`{self.activation_environment or (evaluation.activation_environment if evaluation and evaluation.activation_environment else 'not_specified')}`"
+                ),
+                (
+                    f"- evidence state: "
+                    f"`{evaluation.evidence_state if evaluation else 'not_recorded'}`"
+                ),
+                (
+                    "- evaluated promotion decisions: "
+                    + (
+                        ", ".join(evaluation.evaluated_decisions)
+                        if evaluation and evaluation.evaluated_decisions
+                        else "none"
+                    )
+                ),
+                (
+                    "- effective promotion decisions: "
+                    + (
+                        ", ".join(evaluation.effective_decisions)
+                        if evaluation and evaluation.effective_decisions
+                        else "none"
+                    )
+                ),
+                f"- would block: {str(self.would_block()).lower()}",
+                "- runtime status: `runtime_not_evaluated`",
+                f"- warning: {SUPPORT_SIMULATION_WARNING}",
+                "",
+            ]
         if self.issues:
             lines.append("## Issues")
             for issue in self.issues:
                 lines.append(f"- {issue}")
+        if self.warnings:
+            lines.extend(["", "## Warnings"])
+            for warning in self.warnings:
+                lines.append(f"- {warning}")
         return "\n".join(lines)
 
 
@@ -819,9 +923,19 @@ def guidance_output(
     return "\n".join(["# Harness Promotion Candidate Guidance", "", guidance.markdown()])
 
 
-def validate_intake(plan_dir: Path, intake: dict[str, Any]) -> ValidationResult:
+def validate_intake(
+    plan_dir: Path,
+    intake: dict[str, Any],
+    enforcement_mode: str | None = None,
+    activation_environment: str | None = None,
+) -> ValidationResult:
+    resolved_mode, resolved_environment, explicit_mode = resolve_support_enforcement(
+        enforcement_mode,
+        activation_environment,
+    )
     spec = read_intake_spec(plan_dir)
     issues: list[str] = []
+    warnings: list[str] = []
     for field in spec.fields:
         if field not in intake:
             issues.append(f"missing field `{field}`")
@@ -837,7 +951,11 @@ def validate_intake(plan_dir: Path, intake: dict[str, Any]) -> ValidationResult:
     issues.extend(validate_candidate_decision_semantics(intake))
     issues.extend(validate_template_helper_field_semantics(intake))
     issues.extend(validate_conditional_evidence_top_level_semantics(intake))
-    issues.extend(validate_priority_gate_decision_semantics(plan_dir, intake))
+    priority_gate_issues = validate_priority_gate_decision_semantics(plan_dir, intake)
+    if resolved_mode == "development_open":
+        warnings.extend(priority_gate_issues)
+    else:
+        issues.extend(priority_gate_issues)
     issues.extend(validate_typescript_handoff_semantics(intake))
     issues.extend(validate_owner_handoff_semantics(intake))
     issues.extend(validate_impact_semantics(intake))
@@ -850,7 +968,37 @@ def validate_intake(plan_dir: Path, intake: dict[str, Any]) -> ValidationResult:
     issues.extend(validate_a2a_lifecycle_hardening_semantics(intake))
     issues.extend(validate_a2a_cli_projection_feature_semantics(intake))
     issues.extend(validate_perspective_evidence_semantics(intake))
-    return ValidationResult(tuple(issues))
+    selected_candidate = intake.get("selectedCandidate")
+    gate_status = (
+        priority_gate_status_by_candidate(plan_dir)
+        .get(selected_candidate, {})
+        .get("gateStatus")
+        if isinstance(selected_candidate, str)
+        else None
+    )
+    support_evaluation = (
+        evaluate_support_gate(
+            selected_candidate,
+            gate_status,
+            resolved_mode,
+            resolved_environment,
+        )
+        if isinstance(selected_candidate, str) and isinstance(gate_status, str)
+        else None
+    )
+    return ValidationResult(
+        issues=tuple(issues),
+        warnings=tuple(warnings),
+        support_evaluation=support_evaluation,
+        explicit_mode=explicit_mode,
+        enforcement_mode=resolved_mode if explicit_mode else None,
+        activation_environment=resolved_environment if explicit_mode else None,
+        requested_decision=(
+            intake.get("promotionDecision")
+            if isinstance(intake.get("promotionDecision"), str)
+            else None
+        ),
+    )
 
 
 def validate_listed_drafts(plan_dir: Path, repo_root: Path | None = None) -> ValidationResult:
@@ -2318,6 +2466,16 @@ def main() -> int:
         default=DEFAULT_PLAN_DIR,
         help="Harness plan directory. Defaults to docs/plan/harness.",
     )
+    command_parent.add_argument(
+        "--enforcement-mode",
+        choices=SUPPORT_ENFORCEMENT_MODES,
+        help="Explicit support-only enforcement mode. Omit to preserve legacy strict output.",
+    )
+    command_parent.add_argument(
+        "--activation-environment",
+        choices=SUPPORT_ACTIVATION_ENVIRONMENTS,
+        help="Explicit support activation environment; development_open requires local or test.",
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser(
@@ -2406,6 +2564,18 @@ def main() -> int:
 
     if not args.plan_dir.exists():
         raise SystemExit(f"plan directory does not exist: {args.plan_dir}")
+    try:
+        _, _, explicit_mode = resolve_support_enforcement(
+            args.enforcement_mode,
+            args.activation_environment,
+        )
+    except SupportEnforcementConfigurationError as error:
+        parser.error(str(error))
+    if explicit_mode and args.command != "validate":
+        parser.error(
+            "`--enforcement-mode` and `--activation-environment` are supported "
+            "only by the `validate` subcommand",
+        )
 
     if args.command == "schema":
         print(read_intake_spec(args.plan_dir).json())
@@ -2440,7 +2610,12 @@ def main() -> int:
         print(result.json() if args.format == "json" else result.markdown())
         return 0 if result.ok() else 1
 
-    result = validate_intake(args.plan_dir, load_json(args.intake_json))
+    result = validate_intake(
+        args.plan_dir,
+        load_json(args.intake_json),
+        args.enforcement_mode,
+        args.activation_environment,
+    )
     print(result.json() if args.format == "json" else result.markdown())
     return 0 if result.ok() else 1
 

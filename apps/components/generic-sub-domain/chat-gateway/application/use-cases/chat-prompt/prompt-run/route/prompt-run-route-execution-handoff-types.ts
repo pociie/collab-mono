@@ -62,6 +62,7 @@ import type {
 import type {
   PromptRunRouteExecutionBaseHandoffSnapshot,
 } from './prompt-run-route-execution-base-handoff.js';
+import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export interface StatusReportHandoffInput extends PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly content: string;
@@ -111,6 +112,8 @@ export interface PromptRunRouteExecutionHandoffInput {
   readonly evaluateSufficiency: EvaluateContextSufficiency;
   readonly generateAgentReply: GenerateAgentReply;
   readonly generateStructuredOutput: GenerateStructuredOutput;
+  /** Private carrier, retained by all internal route branches only. */
+  readonly runtimeRouteSession: RuntimeRouteSession;
   readonly effectiveAttachments?: readonly { readonly path: string; readonly name: string; readonly content?: string }[];
   readonly promptRunLookup: PromptRunLookup;
   readonly routeControl: PromptRouteControl;

@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  WorkspaceEditApprovalRequest,
-} from '../../../../domain/prompt-run/index.js';
+import type { WorkspaceEditApprovalRequest } from '../../../../domain/prompt-run/index.js';
 import type {
   OrchestratorRun,
   OrchestratorRunPatch,
@@ -71,15 +69,22 @@ function workflow(input?: {
   readonly orchestratorRun?: OrchestratorRun;
   readonly subAgentRun?: SubAgentRun;
   readonly approvals?: WorkspaceEditApprovalRequest[];
+  readonly cancellationCleanupError?: Error;
 }) {
   const runs = {
-    getOrchestratorRun: vi.fn((id: string) => id === input?.orchestratorRun?.id ? input.orchestratorRun : undefined),
-    getSubAgentRun: vi.fn((id: string) => id === input?.subAgentRun?.id ? input.subAgentRun : undefined),
+    getOrchestratorRun: vi.fn((id: string) =>
+      id === input?.orchestratorRun?.id ? input.orchestratorRun : undefined,
+    ),
+    getSubAgentRun: vi.fn((id: string) =>
+      id === input?.subAgentRun?.id ? input.subAgentRun : undefined,
+    ),
     markCancelled: vi.fn(),
-    updateOrchestratorRun: vi.fn((_client: Client, run: OrchestratorRun, patch: OrchestratorRunPatch) => ({
-      ...run,
-      ...patch,
-    })),
+    updateOrchestratorRun: vi.fn(
+      (_client: Client, run: OrchestratorRun, patch: OrchestratorRunPatch) => ({
+        ...run,
+        ...patch,
+      }),
+    ),
     updateSubAgentRun: vi.fn((_client: Client, run: SubAgentRun, patch: SubAgentRunPatch) => ({
       ...run,
       ...patch,
@@ -96,16 +101,26 @@ function workflow(input?: {
     approvalUpdated: vi.fn((client: Client, item: WorkspaceEditApprovalRequest) => {
       client.emit('approval_updated', { approval: item });
     }),
-    replyError: vi.fn((client: Client, input: {
-      readonly message: string;
-      readonly requestRef: unknown;
-      readonly taskRef?: { readonly status?: string };
-    }) => {
-      client.emit('chat_reply_error', {
-        message: input.message,
-        requestRef: input.requestRef,
-        taskRef: input.taskRef ? { ...input.taskRef, status: 'failed' } : undefined,
-      });
+    replyError: vi.fn(
+      (
+        client: Client,
+        input: {
+          readonly message: string;
+          readonly requestRef: unknown;
+          readonly taskRef?: { readonly status?: string };
+        },
+      ) => {
+        client.emit('chat_reply_error', {
+          message: input.message,
+          requestRef: input.requestRef,
+          taskRef: input.taskRef ? { ...input.taskRef, status: 'failed' } : undefined,
+        });
+      },
+    ),
+  };
+  const cancellationSessions = {
+    cancel: vi.fn(() => {
+      if (input?.cancellationCleanupError) throw input.cancellationCleanupError;
     }),
   };
 
@@ -114,11 +129,13 @@ function workflow(input?: {
     approvals,
     chatPrompts,
     clientPublisher,
+    cancellationSessions,
     service: new RunCancellationWorkflowService(
       runs as never,
       approvals as never,
       chatPrompts as never,
       clientPublisher as never,
+      cancellationSessions as never,
     ),
   };
 }
@@ -136,24 +153,41 @@ describe('RunCancellationWorkflowService', () => {
 
     expect(setup.runs.markCancelled).toHaveBeenCalledWith('orch-1');
     expect(setup.runs.markCancelled).toHaveBeenCalledWith('sub-1');
-    expect(setup.runs.updateOrchestratorRun).toHaveBeenCalledWith(c, expect.objectContaining({
-      id: 'orch-1',
-    }), expect.objectContaining({
-      status: 'cancelled',
-      finalAnswer: '사용자가 작업을 중단했습니다.',
-    }));
-    expect(setup.runs.updateSubAgentRun).toHaveBeenCalledWith(c, expect.objectContaining({
-      id: 'sub-1',
-    }), expect.objectContaining({
-      status: 'cancelled',
-      output: {
-        kind: 'error',
-        summary: '사용자가 작업을 중단했습니다.',
-      },
-    }));
-    expect(setup.approvals.cancelWorkspaceApprovalsForRun).toHaveBeenCalledWith(expect.objectContaining({
-      runId: 'orch-1',
-    }));
+    expect(setup.runs.updateOrchestratorRun).toHaveBeenCalledWith(
+      c,
+      expect.objectContaining({
+        id: 'orch-1',
+      }),
+      expect.objectContaining({
+        status: 'cancelled',
+        finalAnswer: '사용자가 작업을 중단했습니다.',
+      }),
+    );
+    expect(setup.runs.updateSubAgentRun).toHaveBeenCalledWith(
+      c,
+      expect.objectContaining({
+        id: 'sub-1',
+      }),
+      expect.objectContaining({
+        status: 'cancelled',
+        output: {
+          kind: 'error',
+          summary: '사용자가 작업을 중단했습니다.',
+        },
+      }),
+    );
+    expect(setup.approvals.cancelWorkspaceApprovalsForRun).toHaveBeenCalledWith(
+      expect.objectContaining({
+        runId: 'orch-1',
+      }),
+    );
+    expect(setup.cancellationSessions.cancel).toHaveBeenCalledWith('orch-1');
+    expect(setup.runs.updateOrchestratorRun.mock.invocationCallOrder[0]).toBeLessThan(
+      setup.cancellationSessions.cancel.mock.invocationCallOrder[0]!,
+    );
+    expect(setup.cancellationSessions.cancel.mock.invocationCallOrder[0]).toBeLessThan(
+      setup.clientPublisher.replyError.mock.invocationCallOrder[0]!,
+    );
     expect(c.events).toContainEqual({
       event: 'approval_updated',
       payload: { approval: approval() },
@@ -175,6 +209,33 @@ describe('RunCancellationWorkflowService', () => {
     setup.service.cancel(c, { runId: 'missing' });
 
     expect(setup.runs.markCancelled).not.toHaveBeenCalled();
+    expect(setup.cancellationSessions.cancel).not.toHaveBeenCalled();
     expect(c.events).toEqual([]);
+  });
+
+  it('settles the parent orchestrator execution when cancellation targets a sub-agent', () => {
+    const c = client();
+    const setup = workflow({
+      orchestratorRun: orchestrator(),
+      subAgentRun: subAgent(),
+    });
+
+    setup.service.cancel(c, { runId: 'sub-1' });
+
+    expect(setup.cancellationSessions.cancel).toHaveBeenCalledTimes(1);
+    expect(setup.cancellationSessions.cancel).toHaveBeenCalledWith('orch-1');
+  });
+
+  it('publishes the cancellation reply even when session cleanup fails', () => {
+    const c = client();
+    const setup = workflow({
+      orchestratorRun: orchestrator(),
+      subAgentRun: subAgent(),
+      cancellationCleanupError: new Error('close failed'),
+    });
+
+    expect(() => setup.service.cancel(c, { runId: 'orch-1' })).not.toThrow();
+    expect(setup.clientPublisher.replyError).toHaveBeenCalledTimes(1);
+    expect(c.events).toContainEqual(expect.objectContaining({ event: 'chat_reply_error' }));
   });
 });

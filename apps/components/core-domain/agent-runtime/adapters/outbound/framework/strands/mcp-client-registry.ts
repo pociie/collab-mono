@@ -12,6 +12,9 @@ import {
   type RuntimeToolProjection,
 } from '../../../../application/runtime-tool-projection.js';
 import type { MCPServerConfig } from '../openai-agents/types.js';
+import {
+  requireEmptyProviderHostMcpNames,
+} from '../../../../application/model-execution/provider-host-enforcement.js';
 
 // AgentMcp[] + MCPServerConfig[] → McpClient[] (Strands tools 배열에 직접 전달)
 export const resolveMcpClients = async (
@@ -24,6 +27,7 @@ export const resolveMcpClients = async (
   failed: string[];
   disconnect: () => Promise<void>;
 }> => {
+  requireEmptyProviderHostMcpNames('strands_mcp', mcpNames);
   const active: McpClient[] = [];
   const failed: string[] = [];
 
