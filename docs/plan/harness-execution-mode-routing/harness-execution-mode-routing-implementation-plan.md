@@ -1107,6 +1107,31 @@ Work:
 6. Make workspace authority resolution capability-conditional in shadow first.
 7. Preserve cancellation and route-session lifetime.
 
+Binding and lifetime addendum:
+
+- Treat the Runtime route session as the lifetime of one awaited execution attempt. Its
+  existing cancellation-registry claim remains the only close-once owner and normal
+  submission settlement must not be extended across approval or continuation waits.
+- Treat the shadow mode binding as a separate logical continuation lifetime. A private,
+  bounded atomic registry retains it through approval or handoff holds, closes it on a
+  semantic terminal/cancel/expiry edge, or moves it through a one-shot continuation
+  reservation created before an old run becomes terminal.
+- A `completed` run status is not sufficient terminal evidence by itself. Context
+  continuation may complete the old run while remaining resumable, so the central
+  terminal hook must first consult an existing reservation owned by the same registry.
+- Until an authenticated stable-principal port exists, continuation correlation is the
+  exact tuple of server-observed `client.id`, claimed team/user values, and an optional
+  original task reference. This tuple is correlation evidence, not authority; reconnect
+  reuse fails closed.
+- The binding contains no Runtime route session, prompt content, path, provider/model
+  value, workspace authority, or public DTO material. Mode transitions are re-evaluated
+  by the Runtime-owned transition port before a reservation can be consumed.
+- Implement this addendum in two independently reviewed slices: P2-A establishes the
+  composition-private registry, immutable seed, state machine, expiry, and atomic race
+  tests without activating a consumer; P2-B integrates attachment, hold, terminal,
+  cancellation, and continuation transfer hooks while preserving public and effective
+  behavior.
+
 Output:
 
 - mode-selection observation
@@ -1119,6 +1144,11 @@ Stop if:
 - mode material leaks into public events;
 - shadow computation invokes tools, providers, or workspace mutation;
 - mismatch has no owner or rollback path.
+- implementation treats submission Promise settlement as logical run termination;
+- a continuation can resolve from request ref or claimed team/user values without exact
+  server connection, task, run, coordination, expiry, and Runtime-transition checks;
+- binding lifetime requires a public carrier, broad event bus, or changes to Runtime or
+  Conversation source.
 
 Validation:
 
