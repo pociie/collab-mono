@@ -1,38 +1,65 @@
+import { WsException } from '@nestjs/websockets';
 import { describe, expect, it, vi } from 'vitest';
+import { requireSocketRequestAuthority } from '../../security/socket-request-authority-context.js';
 import { ChatGateway } from './chat.gateway.js';
 
-const client = { id: 'client-1' };
+const SESSION = 's'.repeat(48);
 
-const conversationCapability = <TResult>(result: TResult) => ({
-  conduct: vi.fn(() => result),
-});
+const memberSubject = {
+  principalId: 'principal-1',
+  memberships: [{ teamId: 'team-1', role: 'member' as const, projectIds: ['project-1'] }],
+  expiresAt: '2099-01-01T00:00:00.000Z',
+};
 
-function gatewayWithPorts() {
-  const openSession = conversationCapability({ sessionId: 'session-1' });
-  const publishMessage = conversationCapability({ messageId: 'message-1' });
-  const receiveInstruction = conversationCapability({ instructionId: 'instruction-1' });
-  const haltExecution = conversationCapability({ halted: true });
-  const confirmPlan = conversationCapability({ confirmed: true });
-  const submitAdjustment = conversationCapability(undefined);
-  const closeDiscussion = conversationCapability({ closed: true });
+function authenticated(subject = memberSubject) {
+  return { outcome: 'authenticated' as const, subject };
+}
 
-  const negotiationResolution = { resolveNegotiation: vi.fn() };
-  const coordinationResolution = { resolveCoordination: vi.fn() };
-  const coordinationResponse = { submitResponse: vi.fn() };
-  const sockets = {
-    register: vi.fn(),
-    unregister: vi.fn(),
+function socket(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'socket-1',
+    handshake: {
+      headers: {
+        origin: 'http://localhost:5173',
+        cookie: `other=value; collab_session=${SESSION}`,
+      },
+      auth: { collab_session: 'attacker-auth-token', userId: 'attacker' },
+      query: { collab_session: 'attacker-query-token', teamId: 'other-team' },
+    },
+    emit: vi.fn(),
+    disconnect: vi.fn(),
+    ...overrides,
   };
-  const workspaceApprovals = { resolve: vi.fn(async () => undefined) };
-  const runtimeInspection = {
-    publishStatus: vi.fn(),
-    publishInspection: vi.fn(),
+}
+
+function gatewayWithPorts(resolutions = [authenticated(), authenticated()]) {
+  const openSession = { conduct: vi.fn(input => ({ ...input })) };
+  const publishMessage = { conduct: vi.fn(input => ({ ...input })) };
+  const receiveInstruction = {
+    conduct: vi.fn(() => ({
+      outcome: 'accepted' as const,
+      channelId: 'channel-1',
+      exchangeId: 'exchange-1',
+      executionId: 'execution-1',
+    })),
   };
-  const runCancellation = { cancel: vi.fn() };
-  const routingRecommendations = { settle: vi.fn() };
-  const sessionSearch = { publishResults: vi.fn(async () => undefined) };
-  const promptSubmission = { send: vi.fn(async () => undefined) };
+  const haltExecution = { conduct: vi.fn(input => ({ ...input })) };
+  const confirmPlan = { conduct: vi.fn(input => ({ ...input })) };
+  const closeDiscussion = { conduct: vi.fn(input => ({ ...input })) };
+  const sockets = { register: vi.fn(), unregister: vi.fn() };
+  const promptSubmission = {
+    send: vi.fn(async () => {
+      expect(requireSocketRequestAuthority().opaqueSession).toBe(SESSION);
+    }),
+  };
   const workflowModifications = { proposeForClient: vi.fn(async () => undefined) };
+  const sessionAuthority = {
+    resolve: vi.fn(),
+  };
+  for (const resolution of resolutions) {
+    sessionAuthority.resolve.mockResolvedValueOnce(resolution);
+  }
+  sessionAuthority.resolve.mockResolvedValue(authenticated());
 
   const gateway = new ChatGateway(
     openSession as never,
@@ -40,21 +67,21 @@ function gatewayWithPorts() {
     receiveInstruction as never,
     haltExecution as never,
     confirmPlan as never,
-    submitAdjustment as never,
     closeDiscussion as never,
-    negotiationResolution as never,
-    coordinationResolution as never,
-    coordinationResponse as never,
     sockets as never,
-    workspaceApprovals as never,
-    runtimeInspection as never,
-    runCancellation as never,
-    routingRecommendations as never,
-    sessionSearch as never,
     promptSubmission as never,
     workflowModifications as never,
+    sessionAuthority,
+    {
+      trustedOrigins: ['http://localhost:5173'],
+      adminServiceUrl: 'http://localhost:3003',
+      boardServiceUrl: 'http://localhost:3002',
+      serviceAuthorities: {
+        admin: { serviceId: 'chat-admin', audience: 'admin', token: 'a'.repeat(48) },
+        board: { serviceId: 'chat-board', audience: 'board', token: 'b'.repeat(48) },
+      },
+    },
   );
-
   return {
     gateway,
     ports: {
@@ -63,129 +90,328 @@ function gatewayWithPorts() {
       receiveInstruction,
       haltExecution,
       confirmPlan,
-      submitAdjustment,
       closeDiscussion,
-      negotiationResolution,
-      coordinationResolution,
-      coordinationResponse,
       sockets,
-      workspaceApprovals,
-      runtimeInspection,
-      runCancellation,
-      routingRecommendations,
-      sessionSearch,
       promptSubmission,
       workflowModifications,
+      sessionAuthority,
     },
   };
 }
 
-describe('ChatGateway capability delegation smoke', () => {
-  it('registers and unregisters socket clients through the client registry', () => {
+async function passHandshake(gateway: ChatGateway, client: ReturnType<typeof socket>) {
+  let middleware: ((client: never, next: (error?: Error) => void) => void) | undefined;
+  gateway.afterInit({
+    use: vi.fn(handler => {
+      middleware = handler;
+    }),
+  } as never);
+  const failure = await new Promise<Error | undefined>(resolve => {
+    middleware?.(client as never, resolve);
+  });
+  return failure;
+}
+
+async function connectedGateway(resolutions?: ReturnType<typeof authenticated>[]) {
+  const fixture = gatewayWithPorts(resolutions);
+  const client = socket();
+  expect(await passHandshake(fixture.gateway, client)).toBeUndefined();
+  fixture.gateway.handleConnection(client as never);
+  return { ...fixture, client };
+}
+
+async function socketFailure(work: Promise<unknown>) {
+  try {
+    await work;
+  } catch (error) {
+    expect(error).toBeInstanceOf(WsException);
+    return (error as WsException).getError() as { code: string; message: string };
+  }
+  throw new Error('expected socket failure');
+}
+
+describe('ChatGateway locked authorization boundary', () => {
+  it('authenticates only the cookie after an exact-origin handshake and registers afterward', async () => {
     const { gateway, ports } = gatewayWithPorts();
+    const client = socket();
+
+    expect(ports.sockets.register).not.toHaveBeenCalled();
+    expect(await passHandshake(gateway, client)).toBeUndefined();
+    expect(ports.sessionAuthority.resolve).toHaveBeenCalledWith(SESSION);
+    expect(ports.sessionAuthority.resolve).not.toHaveBeenCalledWith('attacker-auth-token');
 
     gateway.handleConnection(client as never);
-    gateway.handleDisconnect(client as never);
-
     expect(ports.sockets.register).toHaveBeenCalledWith(client);
-    expect(ports.sockets.unregister).toHaveBeenCalledWith('client-1');
   });
 
-  it('delegates conversation commands to conversation application capabilities', () => {
-    const { gateway, ports } = gatewayWithPorts();
+  it.each([undefined, 'http://localhost:5173.attacker.test', 'http://localhost:51730', '*'])(
+    'rejects a missing or non-exact origin: %s',
+    async origin => {
+      const { gateway, ports } = gatewayWithPorts();
+      const client = socket({
+        handshake: {
+          headers: { origin, cookie: `collab_session=${SESSION}` },
+          auth: {},
+          query: {},
+        },
+      });
 
-    expect(gateway.handleOpenSession({ sessionId: 'session-1' } as never)).toEqual({ sessionId: 'session-1' });
-    expect(gateway.handlePublishMessage({ content: 'hello' } as never)).toEqual({ messageId: 'message-1' });
-    expect(gateway.handleReceiveInstruction(client as never, { text: 'plan this' } as never)).toEqual({ instructionId: 'instruction-1' });
-    expect(gateway.handleHaltExecution({ sessionId: 'session-1' } as never)).toEqual({ halted: true });
-    expect(gateway.handleConfirmPlan({ planId: 'plan-1' } as never)).toEqual({ confirmed: true });
-    expect(gateway.handleSubmitAdjustment({ adjustmentId: 'adjustment-1' } as never)).toEqual({ ok: true });
-    expect(gateway.handleCloseDiscussion({ discussionId: 'discussion-1' } as never)).toEqual({ closed: true });
+      const failure = await passHandshake(gateway, client);
+      expect(failure?.message).toBe('auth.forbidden');
+      expect(ports.sessionAuthority.resolve).not.toHaveBeenCalled();
+      gateway.handleConnection(client as never);
+      expect(ports.sockets.register).not.toHaveBeenCalled();
+      expect(client.disconnect).toHaveBeenCalledWith(true);
+    },
+  );
 
-    expect(ports.openSession.conduct).toHaveBeenCalledWith({ sessionId: 'session-1' });
-    expect(ports.publishMessage.conduct).toHaveBeenCalledWith({ content: 'hello' });
-    expect(ports.receiveInstruction.conduct).toHaveBeenCalledWith({ text: 'plan this' });
-    expect(ports.haltExecution.conduct).toHaveBeenCalledWith({ sessionId: 'session-1' });
-    expect(ports.confirmPlan.conduct).toHaveBeenCalledWith({ planId: 'plan-1' });
-    expect(ports.submitAdjustment.conduct).toHaveBeenCalledWith({ adjustmentId: 'adjustment-1' });
-    expect(ports.closeDiscussion.conduct).toHaveBeenCalledWith({ discussionId: 'discussion-1' });
+  it('re-resolves each event and canonicalizes human actors and participants', async () => {
+    const { gateway, ports, client } = await connectedGateway();
+
+    await gateway.handleOpenSession(client as never, {
+      id: 'channel-1',
+      mode: 'sequential',
+      participantIds: ['attacker', 'victim'],
+    });
+    await gateway.handlePublishMessage(client as never, {
+      messageId: 'message-1',
+      channelId: 'channel-1',
+      content: 'hello',
+      authorId: 'attacker',
+    });
+    await gateway.handleReceiveInstruction(client as never, {
+      channelId: 'channel-1',
+      content: 'plan',
+      authorId: 'attacker',
+      ids: { exchangeId: 'exchange-1', executionId: 'execution-1' },
+    });
+    await gateway.handleConfirmPlan(client as never, {
+      executionId: 'execution-1',
+      confirmingUserId: 'attacker',
+    });
+    await gateway.handleHaltExecution(client as never, {
+      executionId: 'execution-1',
+      requestedBy: 'attacker',
+    });
+    await gateway.handleCloseDiscussion(client as never, {
+      channelId: 'channel-1',
+      anchorTargetId: 'anchor-1',
+    });
+
+    expect(ports.sessionAuthority.resolve).toHaveBeenCalledTimes(7);
+    expect(ports.openSession.conduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        participantIds: ['principal-1'],
+      }),
+    );
+    expect(ports.receiveInstruction.conduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        authorId: 'principal-1',
+      }),
+    );
+    expect(ports.publishMessage.conduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        authorId: 'principal-1',
+      }),
+    );
+    expect(ports.confirmPlan.conduct).toHaveBeenCalledWith({
+      executionId: 'execution-1',
+      confirmingUserId: 'principal-1',
+    });
+    expect(ports.haltExecution.conduct).toHaveBeenCalledWith({
+      executionId: 'execution-1',
+      requestedBy: 'principal-1',
+    });
   });
 
-  it('delegates prompt submission, runtime inspection, and cancellation through public ports', async () => {
-    const { gateway, ports } = gatewayWithPorts();
-    const prompt = {
+  it('binds prompt and workflow actors to a current writable team membership', async () => {
+    const { gateway, ports, client } = await connectedGateway();
+
+    await gateway.handleSendChatPrompt(client as never, {
       teamId: 'team-1',
-      userId: 'user-1',
+      userId: 'attacker',
       content: 'write docs',
       history: [],
-    };
+      contextRefs: [{ kind: 'mission_doc', id: 'doc-1', label: 'Mission' }],
+    });
+    await gateway.handleParseWorkflowModification(client as never, {
+      teamId: 'team-1',
+      userId: 'attacker',
+      text: 'change the plan',
+      stepContext: [],
+    });
 
-    gateway.handleRequestRunStatus(client as never);
-    gateway.handleInspectRuntime(client as never);
-    gateway.handleCancelRun(client as never, { runId: 'run-1' });
-    await gateway.handleSendChatPrompt(client as never, prompt);
-
-    expect(ports.runtimeInspection.publishStatus).toHaveBeenCalledWith(client);
-    expect(ports.runtimeInspection.publishInspection).toHaveBeenCalledWith(client);
-    expect(ports.runCancellation.cancel).toHaveBeenCalledWith(client, { runId: 'run-1' });
-    expect(ports.promptSubmission.send).toHaveBeenCalledWith(client, prompt);
+    expect(ports.promptSubmission.send).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({
+        teamId: 'team-1',
+        userId: 'principal-1',
+      }),
+    );
+    expect(ports.workflowModifications.proposeForClient).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({ userId: 'principal-1' }),
+    );
   });
 
-  it('delegates approval and coordination flows through public ports', async () => {
-    const { gateway, ports } = gatewayWithPorts();
+  it('converges unknown and cross-team targets on resource.not-found', async () => {
+    const { gateway, ports, client } = await connectedGateway();
 
-    await gateway.handleResolveApproval(client as never, { approvalId: 'approval-1', approved: true });
-    gateway.handleResolveNegotiation(client as never, { sessionId: 'negotiation-1', approved: true });
-    gateway.handleResolveCoordination(client as never, {
-      coordinationId: 'coordination-1',
-      approved: false,
-      resolution: { action: 'reject_and_cancel' },
-    } as never);
-    gateway.handleSubmitCoordinationResponse(client as never, {
-      sessionId: 'coordination-1',
-      responderId: 'user-1',
-      response: { note: 'use safer option' },
-    });
+    const crossTeam = await socketFailure(
+      gateway.handleSendChatPrompt(client as never, {
+        teamId: 'team-other',
+        userId: 'principal-1',
+        content: 'secret',
+        history: [],
+      }),
+    );
+    const malformed = await socketFailure(
+      gateway.handleSendChatPrompt(client as never, {
+        teamId: '',
+        userId: 'principal-1',
+        content: 'secret',
+        history: [],
+      }),
+    );
 
-    expect(ports.workspaceApprovals.resolve).toHaveBeenCalledWith(client, {
-      approvalId: 'approval-1',
-      approved: true,
-    });
-    expect(ports.negotiationResolution.resolveNegotiation).toHaveBeenCalledWith(client, {
-      sessionId: 'negotiation-1',
-      approved: true,
-    });
-    expect(ports.coordinationResolution.resolveCoordination).toHaveBeenCalledWith(client, {
-      coordinationId: 'coordination-1',
-      approved: false,
-      resolution: { action: 'reject_and_cancel' },
-    });
-    expect(ports.coordinationResponse.submitResponse).toHaveBeenCalledWith(client, {
-      sessionId: 'coordination-1',
-      responderId: 'user-1',
-      response: { note: 'use safer option' },
-    });
+    expect(crossTeam.code).toBe('resource.not-found');
+    expect(malformed.code).toBe('resource.not-found');
+    expect(ports.promptSubmission.send).not.toHaveBeenCalled();
   });
 
-  it('delegates support capabilities through public ports', async () => {
-    const { gateway, ports } = gatewayWithPorts();
-
-    gateway.handleRoutingRecommendationDecision(client as never, {
-      runId: 'run-1',
-      recommendationId: 'recommendation-1',
-      accepted: true,
-    } as never);
-    await gateway.handleSearchSession(client as never, { queryId: 'query-1', query: 'handoff' });
-    await gateway.handleParseWorkflowModification(client as never, { content: 'change the plan' } as never);
-
-    expect(ports.routingRecommendations.settle).toHaveBeenCalledWith(client, {
-      runId: 'run-1',
-      recommendationId: 'recommendation-1',
-      accepted: true,
+  it('rejects an authenticated observer from team write events', async () => {
+    const observer = authenticated({
+      ...memberSubject,
+      memberships: [{ teamId: 'team-1', role: 'observer', projectIds: ['project-1'] }],
     });
-    expect(ports.sessionSearch.publishResults).toHaveBeenCalledWith(client, { queryId: 'query-1', query: 'handoff' });
-    expect(ports.workflowModifications.proposeForClient).toHaveBeenCalledWith(client, {
-      content: 'change the plan',
+    const { gateway, ports, client } = await connectedGateway([observer, observer]);
+
+    const failure = await socketFailure(
+      gateway.handleSendChatPrompt(client as never, {
+        teamId: 'team-1',
+        userId: 'principal-1',
+        content: 'mutate',
+        history: [],
+      }),
+    );
+
+    expect(failure.code).toBe('auth.forbidden');
+    expect(ports.promptSubmission.send).not.toHaveBeenCalled();
+  });
+
+  it('fails closed for caller-selected filesystem and process-global context', async () => {
+    const { gateway, ports, client } = await connectedGateway();
+
+    expect(
+      (
+        await socketFailure(
+          gateway.handleSendChatPrompt(client as never, {
+            teamId: 'team-1',
+            userId: 'principal-1',
+            content: 'read elsewhere',
+            history: [],
+            workspacePath: '/other-tenant',
+          }),
+        )
+      ).code,
+    ).toBe('resource.not-found');
+    expect(
+      (
+        await socketFailure(
+          gateway.handleSendChatPrompt(client as never, {
+            teamId: 'team-1',
+            userId: 'principal-1',
+            content: 'replay run',
+            history: [],
+            contextRefs: [{ kind: 'orchestrator_run', runId: 'run-1', label: 'run' }],
+          }),
+        )
+      ).code,
+    ).toBe('resource.not-found');
+    const globalEvents = [
+      () => gateway.handleRequestRunStatus(client as never),
+      () => gateway.handleRoutingRecommendationDecision(client as never),
+      () => gateway.handleInspectRuntime(client as never),
+      () => gateway.handleSearchSession(client as never),
+      () => gateway.handleResolveApproval(client as never),
+      () => gateway.handleResolveNegotiation(client as never),
+      () => gateway.handleResolveCoordination(client as never),
+      () => gateway.handleSubmitCoordinationResponse(client as never),
+      () => gateway.handleSubmitAdjustment(client as never),
+      () => gateway.handleCancelRun(client as never),
+    ];
+    for (const event of globalEvents) {
+      expect((await socketFailure(event())).code).toBe('resource.not-found');
+    }
+    expect(ports.promptSubmission.send).not.toHaveBeenCalled();
+    expect(ports.sessionAuthority.resolve).toHaveBeenCalledTimes(13);
+  });
+
+  it('disconnects a socket whose session is revoked before its next event', async () => {
+    const { gateway, ports, client } = await connectedGateway([
+      authenticated(),
+      { outcome: 'unauthenticated' },
+    ] as never);
+
+    const failure = await socketFailure(
+      gateway.handleOpenSession(client as never, {
+        id: 'channel-1',
+        mode: 'sequential',
+        participantIds: ['principal-1'],
+      }),
+    );
+
+    expect(failure.code).toBe('auth.unauthenticated');
+    expect(client.disconnect).toHaveBeenCalledWith(true);
+    expect(ports.openSession.conduct).not.toHaveBeenCalled();
+  });
+
+  it('normalizes adapter failures without exposing upstream tokens, paths, or stacks', async () => {
+    const { gateway, ports, client } = await connectedGateway();
+    ports.promptSubmission.send.mockRejectedValueOnce(
+      new Error(`upstream ${'t'.repeat(48)} failed at /private/workspace`),
+    );
+
+    const failure = await socketFailure(
+      gateway.handleSendChatPrompt(client as never, {
+        teamId: 'team-1',
+        userId: 'principal-1',
+        content: 'hello',
+        history: [],
+      }),
+    );
+
+    expect(failure).toEqual({
+      code: 'internal.unavailable',
+      message: 'internal.unavailable',
     });
+    expect(JSON.stringify(failure)).not.toContain('/private/workspace');
+    expect(JSON.stringify(failure)).not.toContain('t'.repeat(48));
+  });
+
+  it('regenerates a safe-looking socket exception without its malicious message or extra fields', async () => {
+    const { gateway, ports, client } = await connectedGateway();
+    ports.promptSubmission.send.mockRejectedValueOnce(
+      new WsException({
+        code: 'auth.forbidden',
+        message: 'provider token tok_secret at https://provider.invalid/private',
+        requestId: 'req-secret',
+      }),
+    );
+
+    const failure = await socketFailure(
+      gateway.handleSendChatPrompt(client as never, {
+        teamId: 'team-1',
+        userId: 'principal-1',
+        content: 'hello',
+        history: [],
+      }),
+    );
+
+    expect(failure).toEqual({ code: 'auth.forbidden', message: 'auth.forbidden' });
+    expect(Object.keys(failure).sort()).toEqual(['code', 'message']);
+    expect(JSON.stringify(failure)).not.toContain('tok_secret');
+    expect(JSON.stringify(failure)).not.toContain('provider.invalid');
+    expect(JSON.stringify(failure)).not.toContain('req-secret');
   });
 });

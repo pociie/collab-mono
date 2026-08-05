@@ -67,35 +67,35 @@ describe('PromptRunFailureResponse', () => {
       completedAt: 456,
       output: {
         kind: 'error',
-        summary: 'boom',
+        summary: '응답 생성 실패',
       },
     });
     expect(runs.updateOrchestratorRun).toHaveBeenCalledWith(client, orchestratorRun, {
       status: 'failed',
       completedAt: 456,
-      finalAnswer: 'boom',
+      finalAnswer: '응답 생성 실패',
     });
     expect(runs.emitRunTrace).toHaveBeenCalledWith(client, {
       runId: 'sub-1',
       runKind: 'sub_agent',
       type: 'error',
       status: 'failed',
-      summary: 'boom',
+      summary: '응답 생성 실패',
     });
     expect(runs.emitRunTrace).toHaveBeenCalledWith(client, {
       runId: 'orch-1',
       runKind: 'orchestrator',
       type: 'error',
       status: 'failed',
-      summary: 'boom',
+      summary: '응답 생성 실패',
     });
     expect(clientPublisher.replyError).toHaveBeenCalledWith(client, {
-      message: 'boom',
+      message: '응답 생성 실패',
       requestRef,
       taskRef: { id: 'task-1', label: 'Task' },
     });
     expect(response).toMatchObject({
-      message: 'boom',
+      message: '응답 생성 실패',
       subAgentRun: { status: 'failed' },
       orchestratorRun: { status: 'failed' },
     });

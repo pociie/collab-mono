@@ -6,9 +6,11 @@ import {
 } from './prompt-run-failure-message.js';
 
 describe('PromptRunFailureMessage', () => {
-  it('strips terminal controls and spinner glyphs from raw errors', () => {
+  it('strips terminal controls without exposing arbitrary raw errors', () => {
     expect(stripTerminalControls('\u001b[31m⠋ failure\r\n\n\n')).toBe('failure');
-    expect(PromptRunFailureMessage.fromError(new Error('\u001b[31mboom')).text()).toBe('boom');
+    expect(PromptRunFailureMessage.fromError(new Error('\u001b[31mboom')).text()).toBe(
+      '응답 생성 실패',
+    );
   });
 
   it('maps common Ollama errors to user-facing guidance', () => {
@@ -24,7 +26,12 @@ describe('PromptRunFailureMessage', () => {
     );
   });
 
-  it('falls back to a generic failure message for empty errors', () => {
+  it('uses the same bounded failure message for empty and sensitive errors', () => {
     expect(friendlyAIErrorMessage('')).toBe('응답 생성 실패');
+    expect(
+      friendlyAIErrorMessage(
+        new Error('provider body token=secret /private/workspace/project.md stack trace'),
+      ),
+    ).toBe('응답 생성 실패');
   });
 });

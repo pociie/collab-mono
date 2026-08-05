@@ -3,6 +3,7 @@ import type { ReportSection } from './report-section.js';
 export type ReportInitialized = {
   type: 'report.initialized';
   reportId: string;
+  teamId: string;
   missionId: string;
   title: string;
 };

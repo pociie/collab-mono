@@ -1,66 +1,79 @@
 import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
 import type { ReportRecord } from '../application/ports/outbound/report-repository.js';
+import {
+  REPORT_OBO_SESSION_METADATA,
+  REPORT_SERVICE_AUDIENCE,
+  REPORT_SERVICE_AUDIENCE_METADATA,
+  REPORT_SERVICE_ID_METADATA,
+  REPORT_SERVICE_TOKEN_METADATA,
+} from '../adapters/inbound/grpc/security/report-grpc-authority.js';
 
-// ── 공개 클라이언트 인터페이스 ────────────────────────────────────────────────
+export interface ReportGrpcServiceIdentity {
+  readonly serviceId: string;
+  readonly token: string;
+}
+
+export interface ReportGrpcCallContext {
+  readonly onBehalfOfSession: string;
+}
 
 export interface ReportInitializeInput {
-  reportId:  string;
+  reportId: string;
+  teamId: string;
   missionId: string;
-  title:     string;
-  userId:    string;
+  title: string;
 }
 
 export interface ReportOutlineSection {
-  id:      string;
-  goalId:  string;
-  title:   string;
+  id: string;
+  goalId: string;
+  title: string;
   summary: string;
-  order:   number;
+  order: number;
 }
 
 export interface ReportCaptureOutlineInput {
-  reportId:  string;
-  sections:  ReportOutlineSection[];
-  userId:    string;
+  reportId: string;
+  sections: ReportOutlineSection[];
 }
 
 export interface ReportGrpcClient {
-  initialize(input: ReportInitializeInput): Promise<ReportRecord>;
-  captureOutline(input: ReportCaptureOutlineInput): Promise<ReportRecord>;
-  readReport(reportId: string): Promise<ReportRecord | undefined>;
+  initialize(input: ReportInitializeInput, context: ReportGrpcCallContext): Promise<ReportRecord>;
+  captureOutline(input: ReportCaptureOutlineInput, context: ReportGrpcCallContext): Promise<ReportRecord>;
+  readReport(reportId: string, context: ReportGrpcCallContext): Promise<ReportRecord | undefined>;
 }
-
-// ── 내부 gRPC 타입 ────────────────────────────────────────────────────────────
 
 interface RawReportRecordResponse {
   recordJson: Buffer;
 }
 
 interface RawReportSectionInput {
-  id:      string;
-  goalId:  string;
-  title:   string;
+  id: string;
+  goalId: string;
+  title: string;
   summary: string;
-  order:   number;
+  order: number;
 }
 
+type UnaryCallback = (err: grpc.ServiceError | null, res: RawReportRecordResponse) => void;
 type ReportServiceStub = grpc.Client & {
   initialize(
-    req: { reportId: string; missionId: string; title: string; actor: { id: string; kind: string } },
-    cb: (err: grpc.ServiceError | null, res: RawReportRecordResponse) => void,
+    req: { reportId: string; teamId: string; missionId: string; title: string },
+    metadata: grpc.Metadata,
+    cb: UnaryCallback,
   ): grpc.ClientUnaryCall;
   captureOutline(
-    req: { reportId: string; sections: RawReportSectionInput[]; actor: { id: string; kind: string } },
-    cb: (err: grpc.ServiceError | null, res: RawReportRecordResponse) => void,
+    req: { reportId: string; sections: RawReportSectionInput[] },
+    metadata: grpc.Metadata,
+    cb: UnaryCallback,
   ): grpc.ClientUnaryCall;
   readReport(
     req: { reportId: string },
-    cb: (err: grpc.ServiceError | null, res: RawReportRecordResponse) => void,
+    metadata: grpc.Metadata,
+    cb: UnaryCallback,
   ): grpc.ClientUnaryCall;
 };
-
-// ── 팩토리 ────────────────────────────────────────────────────────────────────
 
 function parseRecordResponse(raw: RawReportRecordResponse): ReportRecord {
   const json = Buffer.isBuffer(raw.recordJson)
@@ -69,89 +82,119 @@ function parseRecordResponse(raw: RawReportRecordResponse): ReportRecord {
   return JSON.parse(json) as ReportRecord;
 }
 
+export function createReportGrpcCallMetadata(
+  identity: ReportGrpcServiceIdentity,
+  context: ReportGrpcCallContext,
+): grpc.Metadata {
+  requireIdentity(identity);
+  if (!boundedSecret(context.onBehalfOfSession)) {
+    throw new TypeError('Reporting gRPC call context is invalid');
+  }
+  const metadata = new grpc.Metadata();
+  metadata.set(REPORT_SERVICE_ID_METADATA, identity.serviceId);
+  metadata.set(REPORT_SERVICE_AUDIENCE_METADATA, REPORT_SERVICE_AUDIENCE);
+  metadata.set(REPORT_SERVICE_TOKEN_METADATA, identity.token);
+  metadata.set(REPORT_OBO_SESSION_METADATA, context.onBehalfOfSession);
+  return metadata;
+}
+
 export function createReportGrpcClient(options: {
-  url:       string;
-  protoPath: string;
+  readonly url: string;
+  readonly protoPath: string;
+  readonly identity: ReportGrpcServiceIdentity;
 }): ReportGrpcClient {
+  requireIdentity(options.identity);
   const packageDefinition = protoLoader.loadSync(options.protoPath, {
     keepCase: false,
-    longs:    String,
-    enums:    String,
+    longs: String,
+    enums: String,
     defaults: true,
-    oneofs:   true,
+    oneofs: true,
   });
-
   const grpcObject = grpc.loadPackageDefinition(packageDefinition) as unknown as {
-    collab: {
-      report: {
-        v1: {
-          ReportService: new (
-            address: string,
-            credentials: grpc.ChannelCredentials,
-          ) => ReportServiceStub;
-        };
-      };
-    };
+    collab: { report: { v1: { ReportService: new (
+      address: string,
+      credentials: grpc.ChannelCredentials,
+    ) => ReportServiceStub } } };
   };
-
   const stub = new grpcObject.collab.report.v1.ReportService(
     options.url,
     grpc.credentials.createInsecure(),
   );
 
   return {
-    initialize({ reportId, missionId, title, userId }) {
-      return new Promise((resolve, reject) => {
-        stub.initialize(
-          { reportId, missionId, title, actor: { id: userId, kind: 'user' } },
-          (err, res) => {
-            if (err) { reject(err); return; }
-            resolve(parseRecordResponse(res));
-          },
-        );
-      });
+    initialize(input, context) {
+      return unary((metadata, callback) => stub.initialize(input, metadata, callback), context);
     },
-
-    captureOutline({ reportId, sections, userId }) {
-      return new Promise((resolve, reject) => {
-        stub.captureOutline(
-          {
-            reportId,
-            sections: sections.map(s => ({
-              id:      s.id,
-              goalId:  s.goalId,
-              title:   s.title,
-              summary: s.summary,
-              order:   s.order,
-            })),
-            actor: { id: userId, kind: 'user' },
-          },
-          (err, res) => {
-            if (err) { reject(err); return; }
-            resolve(parseRecordResponse(res));
-          },
-        );
-      });
+    captureOutline(input, context) {
+      return unary(
+        (metadata, callback) => stub.captureOutline({
+          reportId: input.reportId,
+          sections: input.sections,
+        }, metadata, callback),
+        context,
+      );
     },
-
-    readReport(reportId) {
+    readReport(reportId, context) {
       return new Promise((resolve, reject) => {
-        stub.readReport({ reportId }, (err, res) => {
-          if (err) {
-            if ((err as grpc.ServiceError).code === grpc.status.NOT_FOUND) {
-              resolve(undefined);
+        stub.readReport(
+          { reportId },
+          createReportGrpcCallMetadata(options.identity, context),
+          (error, response) => {
+            if (error) {
+              if (error.code === grpc.status.NOT_FOUND) {
+                resolve(undefined);
+                return;
+              }
+              reject(error);
               return;
             }
-            reject(err);
-            return;
-          }
-          try {
-            resolve(parseRecordResponse(res));
-          } catch {
-            resolve(undefined);
-          }
-        });
+            try {
+              resolve(parseRecordResponse(response));
+            } catch {
+              reject(new Error('Reporting gRPC response is invalid'));
+            }
+          },
+        );
       });
     },
   };
+
+  function unary(
+    invoke: (metadata: grpc.Metadata, callback: UnaryCallback) => grpc.ClientUnaryCall,
+    context: ReportGrpcCallContext,
+  ): Promise<ReportRecord> {
+    return new Promise((resolve, reject) => {
+      invoke(createReportGrpcCallMetadata(options.identity, context), (error, response) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        try {
+          resolve(parseRecordResponse(response));
+        } catch {
+          reject(new Error('Reporting gRPC response is invalid'));
+        }
+      });
+    });
+  }
+}
+
+function requireIdentity(identity: ReportGrpcServiceIdentity): void {
+  if (!safeIdentifier(identity.serviceId) || !boundedSecret(identity.token)) {
+    throw new TypeError('Reporting gRPC service identity is invalid');
+  }
+}
+
+function safeIdentifier(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    value.length <= 200 &&
+    /^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(value)
+  );
+}
+
+function boundedSecret(value: unknown): value is string {
+  return typeof value === 'string' && value.length >= 32 && value.length <= 512 && !/[\s,]/.test(value);
 }

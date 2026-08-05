@@ -1,192 +1,244 @@
-// gRPC 인바운드 어댑터 포트 — NestJS @nestjs/microservices 구현 계약
-//
-// 실제 NestJS 구현:
-//   @GrpcMethod('ReportService', '<Method>')
-//   async <method>(request: <Request>): Promise<{ recordJson: Buffer }> {
-//     const result = await this.commands.<method>(toCommand(request));
-//     return { recordJson: Buffer.from(JSON.stringify(result)) };
-//   }
-//
-// NestJS 설치 후 apps/services/report/src/report.controller.ts 에 구현한다.
+import { status, type Metadata } from '@grpc/grpc-js';
 import type { ReportCommandPort } from '../../../application/ports/inbound/report-command-port.js';
 import type { ReportReaderPort } from '../../../application/ports/inbound/report-reader-port.js';
+import {
+  authorizeReportResource,
+  type ReportSubject,
+} from '../../../domain/report/report-authorization.js';
+import {
+  ReportGrpcSafeError,
+} from './security/report-grpc-authority.js';
+import type { ReportGrpcAuthorityResolver } from './security/report-grpc-authority.js';
 
-// proto ReportRecordResponse.record_json 에 들어갈 직렬화 결과
 export type GrpcReportRecordResponse = { recordJson: Buffer };
+export type ReportGrpcMetadata = Pick<Metadata, 'get'>;
 
-// gRPC 서버가 구현해야 하는 핸들러 인터페이스
-// @GrpcMethod 데코레이터를 붙이기 전 순수 TypeScript 계약
+type ReportRequest = { reportId: string };
+
 export interface ReportGrpcHandler {
   initialize(req: {
-    reportId: string; missionId: string; title: string;
-    actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+    reportId: string; teamId: string; missionId: string; title: string;
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   captureOutline(req: {
     reportId: string;
     sections: Array<{
       id: string; goalId: string; title: string; summary: string; order: number;
       workflowId?: string; stepIds: string[]; adjustmentRequestIds: string[]; evidenceIds: string[];
     }>;
-    actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   captureWorkflowSnapshot(req: {
-    reportId: string; snapshotJson: Buffer; actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
-  submitWorkspaceResult(req: {
-    reportId: string; actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+    reportId: string; snapshotJson: Buffer;
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
+  submitWorkspaceResult(req: ReportRequest, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   openReviewSession(req: {
-    reportId: string; sessionId: string; actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+    reportId: string; sessionId: string;
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   recordFeedback(req: {
     reportId: string; sessionId: string; feedbackId: string; sectionId: string;
-    goalId?: string; adjustmentRequestId?: string;
-    authorId: string; quote?: string; body: string;
-    actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+    goalId?: string; adjustmentRequestId?: string; quote?: string; body: string;
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   resolveFeedback(req: {
-    reportId: string; sessionId: string; feedbackId: string;
-    resolvedAt?: string; actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+    reportId: string; sessionId: string; feedbackId: string; resolvedAt?: string;
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   acceptDecision(req: {
     reportId: string; sessionId: string; decisionId: string; sectionId: string;
-    goalId: string; adjustmentRequestId?: string;
-    selectedOptionIds: string[]; rationale?: string;
-    actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+    goalId: string; adjustmentRequestId?: string; selectedOptionIds: string[]; rationale?: string;
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   attachEvidence(req: {
     reportId: string;
     evidence: {
-      id: string; kind: string; label: string;
-      goalId?: string; workflowId?: string; stepId?: string;
-      adjustmentRequestId?: string; ref?: string; preview?: string;
+      id: string; kind: string; label: string; goalId?: string; workflowId?: string;
+      stepId?: string; adjustmentRequestId?: string; ref?: string; preview?: string;
       beforeRef?: string; afterRef?: string;
     };
-    actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   preparePublication(req: {
-    reportId: string; publicationId: string; target: string;
-    evidenceIds: string[]; actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
+    reportId: string; publicationId: string; target: string; evidenceIds: string[];
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
   completePublication(req: {
     reportId: string; publicationId: string; externalRef?: string;
-    actor: { id: string; kind: string };
-  }): Promise<GrpcReportRecordResponse>;
-
-  readReport(req: { reportId: string }): Promise<GrpcReportRecordResponse>;
+  }, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
+  readReport(req: ReportRequest, metadata: ReportGrpcMetadata): Promise<GrpcReportRecordResponse>;
 }
 
-// 어댑터 팩토리 — NestJS @Injectable() 클래스가 이 팩토리를 호출해 구현체를 반환한다
-export const createReportGrpcAdapter = (
-  commands: ReportCommandPort,
-  reader: ReportReaderPort,
-): ReportGrpcHandler => ({
-  async initialize({ reportId, missionId, title, actor }) {
-    const result = await commands.initialize({
-      reportId, missionId, title,
-      actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
+export const createReportGrpcAdapter = (deps: {
+  commands: ReportCommandPort;
+  reader: ReportReaderPort;
+  authority: ReportGrpcAuthorityResolver;
+}): ReportGrpcHandler => {
+  const write = async (
+    reportId: string,
+    metadata: ReportGrpcMetadata,
+    conduct: (actor: { id: string; kind: 'user' }) => Promise<unknown>,
+  ): Promise<GrpcReportRecordResponse> => safeGrpc(async () => {
+    const authority = await deps.authority.resolve(metadata, 'report:write');
+    const record = await requireReport(reportId);
+    requireAccess(authority.subject, record.report.teamId, 'write');
+    return encode(await conduct({ id: authority.subject.principalId, kind: 'user' }));
+  });
 
-  async captureOutline({ reportId, sections, actor }) {
-    const result = await commands.captureOutline({
-      reportId,
-      sections: sections.map(s => ({
-        id: s.id, goalId: s.goalId, title: s.title, summary: s.summary, order: s.order,
-        workflowId: s.workflowId, stepIds: s.stepIds,
-        adjustmentRequestIds: s.adjustmentRequestIds, evidenceIds: s.evidenceIds,
-      })),
-      actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
+  const requireReport = async (reportId: string) => {
+    const record = await deps.reader.read(reportId);
+    if (!record) throw new ReportGrpcSafeError(status.NOT_FOUND, 'resource.not-found');
+    return record;
+  };
 
-  async captureWorkflowSnapshot({ reportId, snapshotJson, actor }) {
-    const result = await commands.captureWorkflowSnapshot({
-      reportId,
-      snapshot: JSON.parse(snapshotJson.toString()),
-      actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
+  return {
+    initialize: (request, metadata) => safeGrpc(async () => {
+      const authority = await deps.authority.resolve(metadata, 'report:write');
+      requireValidInitialize(request);
+      requireAccess(authority.subject, request.teamId, 'write');
+      return encode(await deps.commands.initialize({
+        reportId: request.reportId,
+        teamId: request.teamId,
+        missionId: request.missionId,
+        title: request.title,
+        actor: { id: authority.subject.principalId, kind: 'user' },
+      }));
+    }),
+    captureOutline: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.captureOutline({
+        reportId: request.reportId,
+        sections: request.sections.map(section => ({
+          id: section.id,
+          goalId: section.goalId,
+          title: section.title,
+          summary: section.summary,
+          order: section.order,
+          workflowId: section.workflowId,
+          stepIds: section.stepIds,
+          adjustmentRequestIds: section.adjustmentRequestIds,
+          evidenceIds: section.evidenceIds,
+        })),
+        actor,
+      }),
+    ),
+    captureWorkflowSnapshot: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.captureWorkflowSnapshot({
+        reportId: request.reportId,
+        snapshot: parseJsonBuffer(request.snapshotJson),
+        actor,
+      }),
+    ),
+    submitWorkspaceResult: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.submitWorkspaceResult({ reportId: request.reportId, actor }),
+    ),
+    openReviewSession: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.openReviewSession({
+        reportId: request.reportId,
+        sessionId: request.sessionId,
+        actor,
+      }),
+    ),
+    recordFeedback: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.recordFeedback({
+        reportId: request.reportId,
+        sessionId: request.sessionId,
+        feedbackId: request.feedbackId,
+        sectionId: request.sectionId,
+        goalId: request.goalId,
+        adjustmentRequestId: request.adjustmentRequestId,
+        authorId: actor.id,
+        quote: request.quote,
+        body: request.body,
+        actor,
+      }),
+    ),
+    resolveFeedback: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.resolveFeedback({
+        reportId: request.reportId,
+        sessionId: request.sessionId,
+        feedbackId: request.feedbackId,
+        resolvedAt: request.resolvedAt,
+        actor,
+      }),
+    ),
+    acceptDecision: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.acceptDecision({
+        reportId: request.reportId,
+        sessionId: request.sessionId,
+        decisionId: request.decisionId,
+        sectionId: request.sectionId,
+        goalId: request.goalId,
+        adjustmentRequestId: request.adjustmentRequestId,
+        selectedOptionIds: request.selectedOptionIds,
+        rationale: request.rationale,
+        actor,
+      }),
+    ),
+    attachEvidence: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.attachEvidence({
+        reportId: request.reportId,
+        evidence: { ...request.evidence, kind: request.evidence.kind as never },
+        actor,
+      }),
+    ),
+    preparePublication: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.preparePublication({
+        reportId: request.reportId,
+        publicationId: request.publicationId,
+        target: request.target as never,
+        evidenceIds: request.evidenceIds,
+        actor,
+      }),
+    ),
+    completePublication: (request, metadata) => write(request.reportId, metadata, actor =>
+      deps.commands.completePublication({
+        reportId: request.reportId,
+        publicationId: request.publicationId,
+        externalRef: request.externalRef,
+        actor,
+      }),
+    ),
+    readReport: (request, metadata) => safeGrpc(async () => {
+      const authority = await deps.authority.resolve(metadata, 'report:read');
+      const record = await requireReport(request.reportId);
+      requireAccess(authority.subject, record.report.teamId, 'read');
+      return encode(record);
+    }),
+  };
+};
 
-  async submitWorkspaceResult({ reportId, actor }) {
-    const result = await commands.submitWorkspaceResult({
-      reportId, actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
+function requireAccess(
+  subject: ReportSubject,
+  teamId: string,
+  action: 'read' | 'write',
+): void {
+  const decision = authorizeReportResource(subject, teamId, action);
+  if (decision.allowed) return;
+  if (decision.reason === 'forbidden') {
+    throw new ReportGrpcSafeError(status.PERMISSION_DENIED, 'auth.forbidden');
+  }
+  throw new ReportGrpcSafeError(status.NOT_FOUND, 'resource.not-found');
+}
 
-  async openReviewSession({ reportId, sessionId, actor }) {
-    const result = await commands.openReviewSession({
-      reportId, sessionId, actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
+async function safeGrpc(task: () => Promise<GrpcReportRecordResponse>): Promise<GrpcReportRecordResponse> {
+  try {
+    return await task();
+  } catch (error) {
+    if (error instanceof ReportGrpcSafeError) throw error;
+    throw new ReportGrpcSafeError(status.UNAVAILABLE, 'service.unavailable');
+  }
+}
 
-  async recordFeedback({ reportId, sessionId, feedbackId, sectionId, goalId, adjustmentRequestId, authorId, quote, body, actor }) {
-    const result = await commands.recordFeedback({
-      reportId, sessionId, feedbackId, sectionId, goalId, adjustmentRequestId,
-      authorId, quote, body, actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
+function requireValidInitialize(request: {
+  reportId: string; teamId: string; missionId: string; title: string;
+}): void {
+  if (!request.reportId || !request.teamId || !request.missionId || !request.title) {
+    throw new ReportGrpcSafeError(status.INVALID_ARGUMENT, 'request.invalid');
+  }
+}
 
-  async resolveFeedback({ reportId, sessionId, feedbackId, resolvedAt, actor }) {
-    const result = await commands.resolveFeedback({
-      reportId, sessionId, feedbackId, resolvedAt,
-      actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
+function parseJsonBuffer(value: Buffer): never {
+  try {
+    return JSON.parse(value.toString('utf8')) as never;
+  } catch {
+    throw new ReportGrpcSafeError(status.INVALID_ARGUMENT, 'request.invalid');
+  }
+}
 
-  async acceptDecision({ reportId, sessionId, decisionId, sectionId, goalId, adjustmentRequestId, selectedOptionIds, rationale, actor }) {
-    const result = await commands.acceptDecision({
-      reportId, sessionId, decisionId, sectionId, goalId, adjustmentRequestId,
-      selectedOptionIds, rationale,
-      actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
+function encode(value: unknown): GrpcReportRecordResponse {
+  return { recordJson: Buffer.from(JSON.stringify(value)) };
+}
 
-  async attachEvidence({ reportId, evidence, actor }) {
-    const result = await commands.attachEvidence({
-      reportId,
-      evidence: { ...evidence, kind: evidence.kind as never },
-      actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
-
-  async preparePublication({ reportId, publicationId, target, evidenceIds, actor }) {
-    const result = await commands.preparePublication({
-      reportId, publicationId, target: target as never, evidenceIds,
-      actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
-
-  async completePublication({ reportId, publicationId, externalRef, actor }) {
-    const result = await commands.completePublication({
-      reportId, publicationId, externalRef,
-      actor: { id: actor.id, kind: actor.kind as never },
-    });
-    return { recordJson: Buffer.from(JSON.stringify(result)) };
-  },
-
-  async readReport({ reportId }) {
-    const result = await reader.read(reportId);
-    return { recordJson: Buffer.from(JSON.stringify(result ?? null)) };
-  },
-});
+export * from './security/report-grpc-authority.js';

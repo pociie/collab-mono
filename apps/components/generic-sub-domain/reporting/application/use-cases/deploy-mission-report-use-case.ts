@@ -10,10 +10,11 @@ export const createDeployMissionReportUseCase = (deps: {
   clock: Clock;
 }): DeployMissionReport => ({
   async execute(command: DeployMissionReportCommand) {
-    const actor = { id: command.userId, kind: 'user' as const };
+    const actor = command.actor;
 
     await deps.commands.initialize({
       reportId: command.reportId,
+      teamId: command.teamId,
       missionId: command.missionId,
       title: command.title,
       actor,

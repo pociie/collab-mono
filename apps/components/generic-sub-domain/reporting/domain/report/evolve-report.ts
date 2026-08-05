@@ -33,6 +33,7 @@ const replaceSession = (
 const eventHandlers = {
   'report.initialized': (_state, event) => ({
     id: event.reportId,
+    teamId: event.teamId,
     missionId: event.missionId,
     title: event.title,
     status: 'draft',

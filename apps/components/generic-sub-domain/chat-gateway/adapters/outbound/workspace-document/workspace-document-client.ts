@@ -1,12 +1,12 @@
 // Workspace 서비스 HTTP 클라이언트 — @document 첨부 시 문서 body 요약을 조회한다.
 // team-settings-client와 동일 패턴: 직접 HTTP fetch + 응답 로컬 미러링(cross-app 의존 회피).
 import { Injectable } from '@nestjs/common';
-import type {
-  WorkspaceDocumentReader,
-} from '../../../application/ports/outbound/workspace/workspace-document-reader.js';
-import type {
-  PromptRunMissionDocumentBodySummary,
-} from '../../../domain/prompt-run/index.js';
+import type { WorkspaceDocumentReader } from '../../../application/ports/outbound/workspace/workspace-document-reader.js';
+import type { PromptRunMissionDocumentBodySummary } from '../../../domain/prompt-run/index.js';
+import {
+  protectedServiceHeaders,
+  type ChatGatewayServiceAuthority,
+} from '../security/protected-service-request.js';
 
 // dashboard-overview의 activeDocument 일부만 미러링한다.
 interface DashboardOverviewActiveDocumentResponse {
@@ -21,7 +21,6 @@ interface DashboardOverviewResponse {
   activeDocument?: DashboardOverviewActiveDocumentResponse;
 }
 
-const WORKSPACE_SERVICE_URL = process.env['WORKSPACE_SERVICE_URL'] ?? 'http://localhost:3002';
 const WORKSPACE_TIMEOUT_MS = 8_000;
 const MAX_BODY_CHARS = 8_000;
 
@@ -29,14 +28,29 @@ const MAX_BODY_CHARS = 8_000;
 export async function fetchDocumentBody(
   teamId: string,
   docId: string,
+  dependencies?: {
+    readonly serviceUrl: string;
+    readonly authority: ChatGatewayServiceAuthority;
+    readonly fetcher?: typeof fetch;
+  },
 ): Promise<PromptRunMissionDocumentBodySummary | null> {
   if (!teamId?.trim() || !docId?.trim()) return null;
+  if (!dependencies) throw new Error('internal.unavailable');
+  const headers = protectedServiceHeaders({
+    authority: dependencies.authority,
+    audience: 'board',
+    teamId,
+  });
 
   let res: Response;
   try {
-    res = await fetch(
-      `${WORKSPACE_SERVICE_URL}/workspace/dashboard-overview?teamId=${encodeURIComponent(teamId)}&activeDocId=${encodeURIComponent(docId)}`,
-      { signal: AbortSignal.timeout(WORKSPACE_TIMEOUT_MS) },
+    res = await (dependencies.fetcher ?? fetch)(
+      `${dependencies.serviceUrl}/workspace/dashboard-overview?teamId=${encodeURIComponent(teamId)}&activeDocId=${encodeURIComponent(docId)}`,
+      {
+        cache: 'no-store',
+        headers,
+        signal: AbortSignal.timeout(WORKSPACE_TIMEOUT_MS),
+      },
     );
   } catch {
     return null;
@@ -52,7 +66,9 @@ export async function fetchDocumentBody(
   const header = [
     doc.workAreaLabel ? `워크 영역: ${doc.workAreaLabel}` : '',
     doc.candidateCount ? `미션 후보 ${doc.candidateCount}개` : '',
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const bodyRaw = [header, ...lines.map(line => `- ${line}`)].filter(Boolean).join('\n');
 
   return {
@@ -64,7 +80,18 @@ export async function fetchDocumentBody(
 
 @Injectable()
 export class WorkspaceDocumentClient implements WorkspaceDocumentReader {
-  readDocumentBody(teamId: string, documentId: string): Promise<PromptRunMissionDocumentBodySummary | null> {
-    return fetchDocumentBody(teamId, documentId);
+  constructor(
+    private readonly serviceUrl: string,
+    private readonly authority: ChatGatewayServiceAuthority,
+  ) {}
+
+  readDocumentBody(
+    teamId: string,
+    documentId: string,
+  ): Promise<PromptRunMissionDocumentBodySummary | null> {
+    return fetchDocumentBody(teamId, documentId, {
+      serviceUrl: this.serviceUrl,
+      authority: this.authority,
+    });
   }
 }

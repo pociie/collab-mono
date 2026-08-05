@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 import { QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
-import type { ReportReaderPort } from '@collab/service-reporting';
+import type { ReportReaderPort } from '../../application/ports/inbound/report-reader-port.js';
 import { REPORT_READER } from '../../providers/report.tokens.js';
 import { ReadReportQuery } from '../queries/read-report.query.js';
 

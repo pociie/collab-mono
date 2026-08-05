@@ -1,5 +1,5 @@
 import type { DocumentSnapshot } from '../../../domain/tracking/document-snapshot.js';
-import type { ReportRecord } from '../outbound/report-repository.js';
+import type { ReportActor, ReportRecord } from '../outbound/report-repository.js';
 
 export type DeployMissionReportSectionInput = {
   id: string;
@@ -16,9 +16,10 @@ export type DeployMissionReportDocumentSnapshotInput = Omit<
 
 export type DeployMissionReportCommand = {
   reportId: string;
+  teamId: string;
   missionId: string;
   title: string;
-  userId: string;
+  actor: ReportActor;
   sections: DeployMissionReportSectionInput[];
   documentSnapshot?: DeployMissionReportDocumentSnapshotInput;
 };

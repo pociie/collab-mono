@@ -1,4 +1,4 @@
-import type { ReportRecord } from '@collab/service-reporting';
+import type { ReportRecord } from '../index.js';
 import type {
   ReportShareView,
   ReportSectionView,
@@ -42,7 +42,7 @@ function toSectionStatus(
   return hasOpen ? 'reviewing' : 'resolved';
 }
 
-export function toReportShareView(record: ReportRecord, teamId: string): ReportShareView {
+export function toReportShareView(record: ReportRecord): ReportShareView {
   const { report } = record;
 
   // ── 리뷰어 목록 (feedbackId authorId 수집으로 추론) ──────────────────────
@@ -144,7 +144,7 @@ export function toReportShareView(record: ReportRecord, teamId: string): ReportS
   });
 
   return {
-    teamId,
+    teamId: report.teamId,
     reportId: report.id,
     title: report.title,
     blocks,
