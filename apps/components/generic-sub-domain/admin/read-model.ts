@@ -63,3 +63,19 @@ export { parsePersonalSettings, PersonalSettingsSchema } from './domain/personal
 
 export type { PluginSettingsDto } from './domain/plugin-settings/index.js';
 export { parsePluginSettings } from './domain/plugin-settings/index.js';
+
+export type {
+  AuthSessionDto,
+  AuthUserDto,
+  BootstrapStatusDto,
+  SafeBootstrapFailureCodeDto,
+  SafeErrorDto,
+  SetupFailureDto,
+  SetupProgressDto,
+  SetupStepStateDto,
+  StorageAdministrationDto,
+  StorageHealthDto,
+  SystemCapabilityDto,
+  TeamCapabilityDto,
+  TeamRoleDto,
+} from './application/security-control/security-http.contracts.js';

@@ -4,139 +4,107 @@ import {
   Controller,
   Get,
   HttpCode,
-  HttpException,
   HttpStatus,
+  Inject,
   Post,
   Req,
   Res,
-  Inject,
 } from '@nestjs/common';
-import { TeamStorageSession } from '../../outbound/storage/team-storage-session.js';
-
-const SESSION_COOKIE = 'collab_user_id';
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
-
-interface HeaderRequest {
-  headers: {
-    cookie?: string | string[];
-  };
-}
-
-interface HeaderResponse {
-  setHeader(name: string, value: string | string[]): void;
-}
-
-interface LoginBody {
-  userId?: string;
-}
-
-export interface AuthUserDto {
-  userId: string;
-  displayName: string;
-  activeTeamIds: string[];
-}
-
-export type AuthSessionDto = { authenticated: true; user: AuthUserDto } | { authenticated: false };
-
-function parseCookie(header: string | string[] | undefined, key: string): string | undefined {
-  const raw = Array.isArray(header) ? header.join(';') : header;
-  if (!raw) return undefined;
-
-  for (const part of raw.split(';')) {
-    const [name, ...valueParts] = part.trim().split('=');
-    if (name !== key) continue;
-    const value = valueParts.join('=');
-    return value ? decodeURIComponent(value) : undefined;
-  }
-  return undefined;
-}
-
-function sessionCookie(userId: string): string {
-  return [
-    `${SESSION_COOKIE}=${encodeURIComponent(userId)}`,
-    'Path=/',
-    `Max-Age=${SESSION_MAX_AGE_SECONDS}`,
-    'SameSite=Lax',
-    'HttpOnly',
-  ].join('; ');
-}
-
-function expiredSessionCookie(): string {
-  return [`${SESSION_COOKIE}=`, 'Path=/', 'Max-Age=0', 'SameSite=Lax', 'HttpOnly'].join('; ');
-}
+import { AdminSecurityApplicationService } from '../../../application/security-control/admin-security-application.service.js';
+import type {
+  AuthSessionDto,
+  AuthUserDto,
+  DevPickerLoginRequestDto,
+} from '../../../application/security-control/security-http.contracts.js';
+import type { SecurityHttpRequest, SecurityHttpResponse } from './security/http-types.js';
+import { safeHttpException } from './security/safe-http-error.js';
+import {
+  clearNormalSessionCookies,
+  NORMAL_SESSION_COOKIE,
+  readCookie,
+  setNormalSessionCookie,
+} from './security/security-cookies.js';
+import { SecurityHttpPolicy } from './security/security-http-policy.js';
+import { hasExactTrustedOrigin } from './security/trusted-origin.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(@Inject(TeamStorageSession) private readonly teamSession: TeamStorageSession) {}
+  constructor(
+    @Inject(AdminSecurityApplicationService)
+    private readonly security: AdminSecurityApplicationService,
+    @Inject(SecurityHttpPolicy) private readonly policy: SecurityHttpPolicy,
+  ) {}
 
   @Get('users')
-  async listUsers(): Promise<{ users: AuthUserDto[] }> {
-    return { users: await this.users() };
+  async listUsers(
+    @Res({ passthrough: true }) response?: SecurityHttpResponse,
+  ): Promise<{ readonly users: readonly AuthUserDto[] }> {
+    this.requireDevPicker();
+    response?.setHeader('Cache-Control', 'private, no-store');
+    return { users: await this.security.listDevPickerUsers() };
   }
 
   @Get('session')
-  async getSession(@Req() request: HeaderRequest): Promise<AuthSessionDto> {
-    const userId = parseCookie(request.headers.cookie, SESSION_COOKIE);
-    if (!userId) return { authenticated: false };
-
-    const user = await this.findUser(userId);
-    if (!user) return { authenticated: false };
-
-    return { authenticated: true, user };
+  async getSession(
+    @Req() request: SecurityHttpRequest,
+    @Res({ passthrough: true }) response: SecurityHttpResponse,
+  ): Promise<AuthSessionDto> {
+    response.setHeader('Cache-Control', 'private, no-store');
+    const token = readCookie(request.headers.cookie, NORMAL_SESSION_COOKIE);
+    const projection = await this.security.readSession(token);
+    if (!projection.authenticated && token) {
+      clearNormalSessionCookies(response, { secure: this.policy.secureCookies });
+    }
+    return projection;
   }
 
   @Post('login')
   @HttpCode(200)
   async login(
-    @Body() body: LoginBody,
-    @Res({ passthrough: true }) response: HeaderResponse,
+    @Body() body: DevPickerLoginRequestDto,
+    @Req() request: SecurityHttpRequest,
+    @Res({ passthrough: true }) response: SecurityHttpResponse,
   ): Promise<AuthSessionDto> {
+    this.requireDevPicker();
+    this.requireTrustedOrigin(request);
+    response.setHeader('Cache-Control', 'private, no-store');
     const userId = body?.userId?.trim();
     if (!userId) {
-      throw new HttpException('userId is required', HttpStatus.BAD_REQUEST);
+      throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
     }
 
-    const user = await this.findUser(userId);
-    if (!user) {
-      throw new HttpException(`user "${userId}" is not available`, HttpStatus.NOT_FOUND);
-    }
-
-    response.setHeader('Set-Cookie', sessionCookie(user.userId));
-    return { authenticated: true, user };
+    const issued = await this.security.issueDevPickerSession(userId);
+    if (!issued) this.throwNotFound();
+    setNormalSessionCookie(response, issued.token, issued.expiresAt, {
+      secure: this.policy.secureCookies,
+    });
+    return issued.projection;
   }
 
   @Post('logout')
   @HttpCode(200)
-  logout(@Res({ passthrough: true }) response: HeaderResponse): AuthSessionDto {
-    response.setHeader('Set-Cookie', expiredSessionCookie());
+  logout(
+    @Req() request: SecurityHttpRequest,
+    @Res({ passthrough: true }) response: SecurityHttpResponse,
+  ): AuthSessionDto {
+    this.requireTrustedOrigin(request);
+    const token = readCookie(request.headers.cookie, NORMAL_SESSION_COOKIE);
+    this.security.revokeSession(token);
+    clearNormalSessionCookies(response, { secure: this.policy.secureCookies });
     return { authenticated: false };
   }
 
-  private async users(): Promise<AuthUserDto[]> {
-    await this.teamSession.ensureFresh();
-    const byUser = new Map<string, AuthUserDto>();
-
-    for (const team of this.teamSession.allTeams()) {
-      for (const member of team.members) {
-        const existing = byUser.get(member.userId);
-        if (existing) {
-          existing.activeTeamIds.push(team.id);
-          continue;
-        }
-
-        byUser.set(member.userId, {
-          userId: member.userId,
-          displayName: member.displayName,
-          activeTeamIds: [team.id],
-        });
-      }
-    }
-
-    return [...byUser.values()].sort((a, b) => a.displayName.localeCompare(b.displayName));
+  private requireDevPicker(): void {
+    if (this.policy.authMode !== 'dev-picker') this.throwNotFound();
   }
 
-  private async findUser(userId: string): Promise<AuthUserDto | undefined> {
-    const users = await this.users();
-    return users.find(user => user.userId === userId);
+  private requireTrustedOrigin(request: SecurityHttpRequest): void {
+    if (!hasExactTrustedOrigin(request, this.policy.trustedOrigins)) {
+      throw safeHttpException(HttpStatus.FORBIDDEN, 'auth.forbidden');
+    }
+  }
+
+  private throwNotFound(): never {
+    throw safeHttpException(HttpStatus.NOT_FOUND, 'resource.not-found');
   }
 }

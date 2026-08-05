@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import {
   createWorkspaceStorageComposition,
   type WorkspaceStorageCompositionDescriptor,
 } from '@collab/feature-workspace-model/composition';
+import type { WorkspaceStorageEndpointStatus } from '@collab/feature-workspace-model/inbound';
 import {
   ConfigureWorkspaceStorageUseCase,
   CreateWorkspaceDocumentUseCase,
@@ -13,14 +15,19 @@ import {
   WriteWorkspaceExtractionRecordUseCase,
   WriteWorkspaceMissionDeployRecordUseCase,
 } from '../../application/use-cases/workspace-storage/workspace-storage.use-cases.js';
+import { ProvisionWorkspaceStorageUseCase } from '../../application/use-cases/workspace-storage/provision-workspace-storage.use-case.js';
 import type { WorkspaceStorageOperationsPort } from '../../application/ports/outbound/workspace-storage-operations.js';
 import { WorkspaceStorageConfigService } from '../../adapters/outbound/storage/runtime-config/workspace-storage-config.service.js';
-import { WorkspaceStorageSession } from '../../adapters/outbound/storage/workspace-storage-session.js';
+import {
+  WorkspaceStorageSession,
+  type WorkspaceStorageStatus,
+} from '../../adapters/outbound/storage/workspace-storage-session.js';
 import { WorkspaceStorageWriter } from '../../adapters/outbound/storage/workspace-storage-writer.js';
 import { WorkspaceStorageAdapterFactory } from './workspace-storage-adapter.factory.js';
 import {
   CONFIGURE_WORKSPACE_STORAGE,
   CREATE_WORKSPACE_DOCUMENT,
+  PROVISION_WORKSPACE_STORAGE,
   READ_WORKSPACE_STORAGE_STATUS,
   RELOAD_WORKSPACE_STORAGE,
   SWITCH_WORKSPACE_STORAGE,
@@ -45,28 +52,24 @@ export const WORKSPACE_STORAGE_PROVIDERS = [
       writer: WorkspaceStorageWriter,
     ): WorkspaceStorageCompositionDescriptor =>
       createWorkspaceStorageComposition({
-        readStatus: () => {
-          const status = session.status;
-          return {
-            current: status.current,
-            available: status.available,
-            configured: {
-              obsidian: status.obsidianConfigured,
-              notion: status.notionConfigured,
-            },
-            revision: status.revision,
-            lastSyncedAt: status.lastSyncedAt,
-            itemCount: status.itemCount,
-            refreshMs: status.refreshMs,
-            error: status.error,
-            details: {
-              ...(status.obsidianApiUrl ? { obsidianApiUrl: status.obsidianApiUrl } : {}),
-              ...(status.notionDocumentsUrl
-                ? { notionDocumentsUrl: status.notionDocumentsUrl }
-                : {}),
-            },
-          };
+        provisioner: {
+          async provision(input) {
+            return {
+              ok: false,
+              provider: input.provider,
+              phase: 'inspect',
+              failureCode: 'unavailable',
+              retryable: true,
+              reconciliationRequired: false,
+              diagnostics: ['endpoint-unreachable'],
+            };
+          },
         },
+        receiptDigester: {
+          digest: canonicalReceipt =>
+            createHash('sha256').update(canonicalReceipt, 'utf8').digest('base64url'),
+        },
+        readStatus: () => releaseWorkspaceStorageStatus(session.status),
         configureStorage: input => config.configure(input),
         reloadStorage: () => session.reload(),
         switchStorage: adapter => session.setAdapter(adapter),
@@ -86,6 +89,12 @@ export const WORKSPACE_STORAGE_PROVIDERS = [
       WorkspaceStorageAdapterFactory,
       WorkspaceStorageWriter,
     ],
+  },
+  {
+    provide: ProvisionWorkspaceStorageUseCase,
+    useFactory: (composition: WorkspaceStorageOperationsPort) =>
+      new ProvisionWorkspaceStorageUseCase(composition),
+    inject: [WORKSPACE_STORAGE_COMPOSITION],
   },
   {
     provide: ReadWorkspaceStorageStatusUseCase,
@@ -144,6 +153,7 @@ export const WORKSPACE_STORAGE_PROVIDERS = [
   { provide: TEST_WORKSPACE_STORAGE, useExisting: TestWorkspaceStorageUseCase },
   { provide: SWITCH_WORKSPACE_STORAGE, useExisting: SwitchWorkspaceStorageUseCase },
   { provide: RELOAD_WORKSPACE_STORAGE, useExisting: ReloadWorkspaceStorageUseCase },
+  { provide: PROVISION_WORKSPACE_STORAGE, useExisting: ProvisionWorkspaceStorageUseCase },
   { provide: CREATE_WORKSPACE_DOCUMENT, useExisting: CreateWorkspaceDocumentUseCase },
   {
     provide: WRITE_WORKSPACE_EXTRACTION_RECORD,
@@ -155,3 +165,25 @@ export const WORKSPACE_STORAGE_PROVIDERS = [
     useExisting: WriteWorkspaceMissionDeployRecordUseCase,
   },
 ];
+
+export function releaseWorkspaceStorageStatus(
+  status: WorkspaceStorageStatus,
+): WorkspaceStorageEndpointStatus {
+  const error =
+    status.error === 'storage.unavailable' || status.error === 'storage.unconfigured'
+      ? status.error
+      : undefined;
+  return {
+    current: status.current,
+    available: status.available,
+    configured: {
+      obsidian: status.obsidianConfigured,
+      notion: status.notionConfigured,
+    },
+    revision: status.revision,
+    lastSyncedAt: status.lastSyncedAt,
+    itemCount: status.itemCount,
+    refreshMs: status.refreshMs,
+    error,
+  };
+}

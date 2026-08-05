@@ -38,6 +38,7 @@ export class ReadWorkspaceDataHandler implements IQueryHandler<ReadWorkspaceData
       this.readWorkspaceData.conduct({
         teamId: query.teamId,
         projectId: query.projectId,
+        allowedProjectIds: query.allowedProjectIds,
       }),
     );
     return {
@@ -64,6 +65,7 @@ export class ReadDashboardOverviewHandler implements IQueryHandler<ReadDashboard
       this.readDashboardOverview.conduct({
         teamId: query.teamId,
         activeDocId: query.activeDocId,
+        allowedProjectIds: query.allowedProjectIds,
       }),
     );
     const docId = overview.activeDocument.id;
@@ -97,8 +99,13 @@ export class ReadRevisionHandler implements IQueryHandler<ReadRevisionQuery> {
     @Inject(READ_WORKSPACE_REVISION)
     private readonly readWorkspaceRevision: ReadWorkspaceRevision,
   ) {}
-  async execute() {
-    return mapUseCaseError(() => this.readWorkspaceRevision.conduct());
+  async execute(query: ReadRevisionQuery) {
+    return mapUseCaseError(() =>
+      this.readWorkspaceRevision.conduct({
+        teamId: query.teamId,
+        allowedProjectIds: query.allowedProjectIds,
+      }),
+    );
   }
 }
 

@@ -9,6 +9,7 @@ import {
   HttpException,
   HttpStatus,
   Inject,
+  Req,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type {
@@ -39,6 +40,8 @@ import {
   ReadMissionSummaryQuery,
 } from '../cqrs/goal-workspace/index.js';
 import { ReadWorkspaceHealthQuery } from '../cqrs/document-graph-runtime/index.js';
+import { BoardAuthorizationService } from './security/board-authorization.service.js';
+import type { BoardSecurityHttpRequest } from './security/board-http-authority.js';
 
 function isIsoDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -51,25 +54,36 @@ export class WorkspaceController {
     private readonly commandBus: CommandBus,
     @Inject(QueryBus)
     private readonly queryBus: QueryBus,
+    @Inject(BoardAuthorizationService)
+    private readonly authorization: BoardAuthorizationService,
   ) {}
 
   @Get('workspace-data')
   async getWorkspaceData(
     @Query('teamId') teamId: string,
     @Query('projectId') projectId?: string,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<WorkspaceDataDto> {
-    if (!teamId) {
-      throw new HttpException('teamId is required', HttpStatus.BAD_REQUEST);
-    }
-    return this.queryBus.execute<ReadWorkspaceDataQuery, WorkspaceDataDto>(
-      new ReadWorkspaceDataQuery(teamId, projectId),
+    const authority = await this.authorization.resolve(requiredRequest(request));
+    const access = this.authorization.requireScope(authority, { teamId, projectId }, 'read');
+    const data = await this.queryBus.execute<ReadWorkspaceDataQuery, WorkspaceDataDto>(
+      new ReadWorkspaceDataQuery(teamId, projectId, access.membership.projectIds),
     );
+    const allowedProjects = new Set(access.membership.projectIds);
+    return {
+      ...data,
+      documents: data.documents.filter(document => allowedProjects.has(document.projectId)),
+      missions: data.missions.filter(mission => allowedProjects.has(mission.projectId)),
+    };
   }
 
   @Post('documents')
   async createDocument(
     @Body() body: Partial<CreateWorkspaceDocumentInput>,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<CreateWorkspaceDocumentResult> {
+    const securityRequest = requiredRequest(request);
+    const authority = await this.authorization.resolveMutation(securityRequest);
     const required: Array<keyof CreateWorkspaceDocumentInput> = [
       'teamId',
       'projectId',
@@ -87,6 +101,17 @@ export class WorkspaceController {
     if (!isIsoDate(body.dueDate!)) {
       throw new HttpException('dueDate must be YYYY-MM-DD', HttpStatus.BAD_REQUEST);
     }
+
+    const access = this.authorization.requireScope(
+      authority,
+      { teamId: body.teamId!.trim(), projectId: body.projectId!.trim() },
+      'write',
+    );
+    await this.authorization.requireWorkArea(
+      access,
+      body.projectId!.trim(),
+      body.workAreaId!.trim(),
+    );
 
     try {
       return await this.commandBus.execute<
@@ -114,34 +139,65 @@ export class WorkspaceController {
   async getDashboardOverview(
     @Query('teamId') teamId: string,
     @Query('activeDocId') activeDocId?: string,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<WorkspaceDashboardOverviewDto> {
-    if (!teamId) {
-      throw new HttpException('teamId is required', HttpStatus.BAD_REQUEST);
+    const authority = await this.authorization.resolve(requiredRequest(request));
+    const access = this.authorization.requireScope(authority, { teamId }, 'read');
+    if (activeDocId) {
+      const activeDocument = await this.authorization.requireResolvedScope(
+        authority,
+        { kind: 'document', documentId: activeDocId },
+        'read',
+      );
+      if (activeDocument.scope.teamId !== teamId) {
+        throw new HttpException({ code: 'resource.not-found' }, HttpStatus.NOT_FOUND);
+      }
     }
     return this.queryBus.execute<ReadDashboardOverviewQuery, WorkspaceDashboardOverviewDto>(
-      new ReadDashboardOverviewQuery(teamId, activeDocId),
+      new ReadDashboardOverviewQuery(teamId, activeDocId, access.membership.projectIds),
     );
   }
 
   @Get('dashboard-deadlines')
   async getDashboardDeadlines(
     @Query('teamId') teamId: string,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<WorkspaceDashboardDeadlinesDto> {
-    if (!teamId) {
-      throw new HttpException('teamId is required', HttpStatus.BAD_REQUEST);
-    }
-    return this.queryBus.execute<ReadDashboardDeadlinesQuery, WorkspaceDashboardDeadlinesDto>(
-      new ReadDashboardDeadlinesQuery(teamId),
-    );
+    const authority = await this.authorization.resolve(requiredRequest(request));
+    const access = this.authorization.requireScope(authority, { teamId }, 'read');
+    const deadlines = await this.queryBus.execute<
+      ReadDashboardDeadlinesQuery,
+      WorkspaceDashboardDeadlinesDto
+    >(new ReadDashboardDeadlinesQuery(teamId));
+    const allowedMissions = await this.authorization.missionIdsFor(access);
+    return {
+      ...deadlines,
+      missions: deadlines.missions.filter(mission => allowedMissions.has(mission.id)),
+    };
   }
 
   @Get('goal')
   async getGoalWorkspace(
     @Query('missionId') missionId: string,
     @Query('goalId') goalId: string,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<GoalWorkspace> {
-    if (!missionId || !goalId) {
-      throw new HttpException('missionId and goalId are required', HttpStatus.BAD_REQUEST);
+    const authority = await this.authorization.resolve(requiredRequest(request));
+    const missionAccess = await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'mission', missionId },
+      'read',
+    );
+    const goalAccess = await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'goal', goalId },
+      'read',
+    );
+    if (
+      missionAccess.scope.teamId !== goalAccess.scope.teamId ||
+      missionAccess.scope.projectId !== goalAccess.scope.projectId
+    ) {
+      throw new HttpException({ code: 'resource.not-found' }, HttpStatus.NOT_FOUND);
     }
     return this.queryBus.execute<ReadGoalWorkspaceQuery, GoalWorkspace>(
       new ReadGoalWorkspaceQuery(missionId, goalId),
@@ -151,10 +207,14 @@ export class WorkspaceController {
   @Get('mission')
   async getMissionGoalsWorkspace(
     @Query('missionId') missionId: string,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<MissionGoalsWorkspace> {
-    if (!missionId) {
-      throw new HttpException('missionId is required', HttpStatus.BAD_REQUEST);
-    }
+    const authority = await this.authorization.resolve(requiredRequest(request));
+    await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'mission', missionId },
+      'read',
+    );
     return this.queryBus.execute<ReadMissionGoalsWorkspaceQuery, MissionGoalsWorkspace>(
       new ReadMissionGoalsWorkspaceQuery(missionId),
     );
@@ -163,11 +223,14 @@ export class WorkspaceController {
   @Get('mission-summary')
   async getMissionWorkspaceSummary(
     @Query('missionId') missionId: string,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<MissionWorkspaceSummaryDto> {
-    if (!missionId) {
-      throw new HttpException('missionId is required', HttpStatus.BAD_REQUEST);
-    }
-
+    const authority = await this.authorization.resolve(requiredRequest(request));
+    await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'mission', missionId },
+      'read',
+    );
     return this.queryBus.execute<ReadMissionSummaryQuery, MissionWorkspaceSummaryDto>(
       new ReadMissionSummaryQuery(missionId),
     );
@@ -175,10 +238,13 @@ export class WorkspaceController {
 
   @Get('revision')
   async getRevision(
-    @Query('teamId') _teamId?: string,
+    @Query('teamId') teamId?: string,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<{ revision: string; syncedAt?: string }> {
+    const authority = await this.authorization.resolve(requiredRequest(request));
+    const access = this.authorization.requireScope(authority, { teamId: teamId ?? '' }, 'read');
     return this.queryBus.execute<ReadRevisionQuery, { revision: string; syncedAt?: string }>(
-      new ReadRevisionQuery(),
+      new ReadRevisionQuery(teamId ?? '', access.membership.projectIds),
     );
   }
 
@@ -196,7 +262,10 @@ export class WorkspaceController {
    * Access via: GET /workspace/diagnostics?teamId=product
    */
   @Get('diagnostics')
-  async getDiagnostics(@Query('teamId') teamId?: string): Promise<{
+  async getDiagnostics(
+    @Query('teamId') teamId?: string,
+    @Req() request?: BoardSecurityHttpRequest,
+  ): Promise<{
     adapter: string;
     revision: string;
     totalDocs: number;
@@ -211,6 +280,12 @@ export class WorkspaceController {
       dueDateValid: boolean;
     }>;
   }> {
+    const authority = await this.authorization.resolve(requiredRequest(request));
+    this.authorization.requireDiagnosticsReader(authority);
     return this.queryBus.execute(new ReadWorkspaceDiagnosticsQuery(teamId));
   }
+}
+
+function requiredRequest(request: BoardSecurityHttpRequest | undefined): BoardSecurityHttpRequest {
+  return request ?? { headers: {} };
 }

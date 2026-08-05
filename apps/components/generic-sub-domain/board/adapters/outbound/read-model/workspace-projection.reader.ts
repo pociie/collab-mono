@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import {
   projectWorkspaceData,
   projectWorkspaceOverview,
@@ -23,11 +24,17 @@ export class WorkspaceProjectionReader {
     return this.session.status;
   }
 
-  findWorkspaceData(teamId: string, projectId?: string): WorkspaceDataDto {
+  findWorkspaceData(
+    teamId: string,
+    projectId?: string,
+    allowedProjectIds?: readonly string[],
+  ): WorkspaceDataDto {
     const snapshot = this.session.snapshot;
+    const allowed = allowedProjectIds ? new Set(allowedProjectIds) : undefined;
     const teamDocs = snapshot.documents.filter(
       doc =>
         (doc.doc.teamId ?? 'default') === teamId &&
+        (!allowed || allowed.has(doc.doc.projectId)) &&
         // Docs with an empty/unset projectId (e.g. Notion rows missing the ProjectId field)
         // are treated as "unassigned" and shown in every project scope.
         (projectId ? !doc.doc.projectId || doc.doc.projectId === projectId : true),
@@ -38,9 +45,14 @@ export class WorkspaceProjectionReader {
   findDashboardOverview(
     teamId: string,
     activeDocId?: string,
+    allowedProjectIds?: readonly string[],
   ): WorkspaceDashboardOverviewDto | undefined {
     const snapshot = this.session.snapshot;
-    const teamDocs = snapshot.documents.filter(doc => (doc.doc.teamId ?? 'default') === teamId);
+    const allowed = allowedProjectIds ? new Set(allowedProjectIds) : undefined;
+    const teamDocs = snapshot.documents.filter(
+      doc =>
+        (doc.doc.teamId ?? 'default') === teamId && (!allowed || allowed.has(doc.doc.projectId)),
+    );
     return projectWorkspaceOverview(
       teamDocs,
       snapshot.source,
@@ -57,5 +69,27 @@ export class WorkspaceProjectionReader {
 
   findDashboardDeadlines(teamId: string): WorkspaceDashboardDeadlinesDto | undefined {
     return this.session.snapshot.deadlines.find(d => d.teamId === teamId);
+  }
+
+  findScopedRevision(
+    teamId: string,
+    allowedProjectIds: readonly string[],
+  ): { readonly revision: string; readonly syncedAt?: string } {
+    const allowed = new Set(allowedProjectIds);
+    const documents = this.session.snapshot.documents
+      .filter(
+        document =>
+          (document.doc.teamId ?? 'default') === teamId && allowed.has(document.doc.projectId),
+      )
+      .sort((left, right) => left.doc.id.localeCompare(right.doc.id));
+    const revision = createHash('sha256')
+      .update(JSON.stringify(documents), 'utf8')
+      .digest('base64url');
+    const syncedAt = documents
+      .map(document => document.doc.syncedAt)
+      .filter((value): value is string => typeof value === 'string')
+      .sort()
+      .at(-1);
+    return { revision, ...(syncedAt ? { syncedAt } : {}) };
   }
 }
