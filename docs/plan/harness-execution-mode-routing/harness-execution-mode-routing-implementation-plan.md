@@ -36,8 +36,10 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
   - `validation_loop`
 - Governance fit: `XL`
 - Current plan status: `active`
-- Current implementation status: `EM4 complete (PASS-CONTINUATION-TRANSFER)`
-- Current executable slice: `EM5 workspace-independent communication-mode preflight and activation`
+- Current implementation status: `EM5-P0 workspace-absent enforced-path prerequisite implemented`
+- EM5 preflight result: `RETURN-REMEDIATE`; no effective execution mode is active yet
+- Current executable slice: trusted legacy auto-route mismatch-only evidence, followed by
+  D1 exact-byte decision and flag-gated `communication` activation
 - Default public contract impact: `none`
 - Eventual public contract impact: separate decision required before explicit Socket/CLI
   `executionMode` input or breaking read-model changes

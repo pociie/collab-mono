@@ -13,7 +13,9 @@ const HEALTH_TIMEOUT_MS = 20_000;
 const PROCESS_TIMEOUT_MS = 20_000;
 const SOCKET_TIMEOUT_MS = 20_000;
 const DETERMINISTIC_PROMPT = 'developer-ready deterministic prompt';
+const WORKSPACELESS_PROMPT = 'developer-ready workspace-independent communication prompt';
 const SOCKET_REQUEST_REF_ID = 'developer-ready-socket-request';
+const WORKSPACELESS_SOCKET_REQUEST_REF_ID = 'developer-ready-workspaceless-socket-request';
 
 const packageRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const builtServer = path.join(packageRoot, 'dist', 'main.js');
@@ -94,12 +96,71 @@ try {
   );
   assertRequestRefContinuity(cliEvents);
 
-  const socketResult = await runSocketPrompt(gatewayPort, collabRoot);
+  const workspacelessCli = await runProcess(
+    process.execPath,
+    [
+      builtCli,
+      '--content',
+      WORKSPACELESS_PROMPT,
+      '--team',
+      'developer-ready-team',
+      '--user',
+      'developer-ready-user',
+      '--provider',
+      'test-runtime',
+      '--model',
+      'test-runtime-model',
+      '--json',
+    ],
+    {
+      cwd: collabRoot,
+      env: deterministicEnv,
+    },
+  );
+  assert.equal(
+    workspacelessCli.code,
+    0,
+    `Workspace-independent CLI failed:\n${workspacelessCli.stderr}\n${workspacelessCli.stdout}`,
+  );
+  const workspacelessCliEvents = jsonLines(workspacelessCli.stdout);
+  const workspacelessCliReply = eventPayload(workspacelessCliEvents, 'chat_reply');
+  assert.match(String(workspacelessCliReply.content), /model=test-runtime-model/);
+  assert.match(
+    String(workspacelessCliReply.content),
+    new RegExp(`prompt=${escapeRegExp(WORKSPACELESS_PROMPT)}`),
+  );
+  assertRequestRefContinuity(workspacelessCliEvents);
+
+  const socketResult = await runSocketPrompt({
+    port: gatewayPort,
+    workspacePath: collabRoot,
+    requestRefId: SOCKET_REQUEST_REF_ID,
+    content: 'developer-ready socket prompt',
+  });
   socket = socketResult.socket;
   assert.equal(socketResult.orchestratorRequestRefId, SOCKET_REQUEST_REF_ID);
   assert.equal(socketResult.reply.requestRef?.id, SOCKET_REQUEST_REF_ID);
   assert.match(String(socketResult.reply.content), /model=test-runtime-model/);
   assert.match(String(socketResult.reply.content), /prompt=developer-ready socket prompt/);
+
+  await closeWebSocket(socket);
+  socket = undefined;
+  const workspacelessSocketResult = await runSocketPrompt({
+    port: gatewayPort,
+    requestRefId: WORKSPACELESS_SOCKET_REQUEST_REF_ID,
+    content: 'developer-ready workspace-independent socket prompt',
+  });
+  socket = workspacelessSocketResult.socket;
+  assert.equal(
+    workspacelessSocketResult.orchestratorRequestRefId,
+    WORKSPACELESS_SOCKET_REQUEST_REF_ID,
+  );
+  assert.equal(workspacelessSocketResult.reply.requestRef?.id, WORKSPACELESS_SOCKET_REQUEST_REF_ID);
+  assert.match(String(workspacelessSocketResult.reply.content), /model=test-runtime-model/);
+  assert.match(
+    String(workspacelessSocketResult.reply.content),
+    /prompt=developer-ready workspace-independent socket prompt/,
+  );
 
   result = {
     status: 'passed',
@@ -112,9 +173,13 @@ try {
       health: true,
       deterministicCliReply: true,
       cliRequestRefContinuity: true,
+      workspacelessCliReply: true,
+      workspacelessCliRequestRefContinuity: true,
       socketIoProtocolHandshake: true,
       socketTerminalReply: true,
       socketRequestRefContinuity: true,
+      workspacelessSocketTerminalReply: true,
+      workspacelessSocketRequestRefContinuity: true,
     },
   };
 } catch (error) {
@@ -259,7 +324,9 @@ function eventPayload(events, eventName) {
   const event = events.find(candidate => candidate.event === eventName);
   assert.ok(
     event,
-    `Expected ${eventName}; observed ${events.map(candidate => candidate.event).join(', ')}`,
+    `Expected ${eventName}; observed ${events
+      .map(candidate => `${candidate.event}:${JSON.stringify(candidate.payload)}`)
+      .join(', ')}`,
   );
   return event.payload;
 }
@@ -275,7 +342,7 @@ function assertRequestRefContinuity(events) {
   }
 }
 
-async function runSocketPrompt(port, workspacePath) {
+async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
   const socket = new WebSocket(
     `ws://${LOOPBACK_HOST}:${port}/socket.io/?EIO=4&transport=websocket`,
   );
@@ -317,14 +384,14 @@ async function runSocketPrompt(port, workspacePath) {
               {
                 teamId: 'developer-ready-team',
                 userId: 'developer-ready-user',
-                content: 'developer-ready socket prompt',
+                content,
                 providerId: 'test-runtime',
                 model: 'test-runtime-model',
-                workspacePath,
+                ...(workspacePath === undefined ? {} : { workspacePath }),
                 requestRef: {
-                  id: SOCKET_REQUEST_REF_ID,
+                  id: requestRefId,
                   label: 'Developer-ready socket smoke',
-                  excerpt: 'developer-ready socket prompt',
+                  excerpt: content,
                 },
                 history: [],
               },

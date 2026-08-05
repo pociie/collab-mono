@@ -306,6 +306,108 @@ describe('Gateway gate enforcement providers', () => {
     );
   });
 
+  it('omits absent filesystem roots instead of sending malformed optional runtime access material', () => {
+    const provider = RUNTIME_COLLABORATION_PROVIDERS.find(
+      entry =>
+        typeof entry === 'object' &&
+        'provide' in entry &&
+        entry.provide === PREPARE_RUNTIME_EXECUTION,
+    ) as FactoryProvider;
+    const mapper = createGatewayGatePostureMapper(
+      {
+        requestedMode: 'enforced',
+        effectiveMode: 'enforced',
+        environment: 'test',
+        source: 'explicit',
+        resolvedAt: 2_000,
+      },
+      () => new Date(2_000),
+    );
+    const toolPolicy = Object.freeze({
+      workspaceEdit: 'disabled' as const,
+      providerNativeTools: 'disabled' as const,
+    });
+    const rawSandbox = Object.freeze({
+      kind: 'runtime-filesystem-sandbox' as const,
+      mode: 'disabled' as const,
+      workspaceRoot: undefined,
+      artifactRoot: undefined,
+      sessionRoot: undefined,
+      tempRoot: undefined,
+      readRoots: Object.freeze([]),
+      writeRoots: Object.freeze([]),
+      mounts: Object.freeze([]),
+      blockedPatterns: Object.freeze([]),
+      allowSymlink: false,
+      maxReadBytes: 1,
+      maxWriteBytes: 1,
+      execution: Object.freeze({
+        surface: 'workflow_ai_client' as const,
+        cwd: undefined,
+        allowedExecutables: Object.freeze([]),
+        inheritEnvironment: false,
+        providerNativeTools: 'disabled' as const,
+      }),
+    });
+    let ownerInput: Record<string, unknown> | undefined;
+    const runtimeAccess = Object.freeze({
+      posture: Object.freeze({ mode: 'enforced' as const, environment: 'test' as const }),
+      effectiveToolPolicy: toolPolicy,
+      sandbox: rawSandbox,
+      evaluations: Object.freeze([
+        Object.freeze({
+          ruleId: 'runtime.posture.enforced',
+          target: 'posture' as const,
+          strength: 'development_gate' as const,
+          enforcementMode: 'enforced' as const,
+          evaluatedDecision: 'allow' as const,
+          effectiveDecision: 'allow' as const,
+          wouldBlock: false,
+          reason: 'runtime_posture_explicit_enforced',
+          scopeRefs: Object.freeze([]),
+          observedAt: 2_000,
+        }),
+      ]),
+    });
+    const prepare = provider.useFactory(
+      {
+        prepareRuntimeExecution: {
+          conduct(input: Record<string, unknown>) {
+            ownerInput = input;
+            return Object.freeze({ runtimeAccess });
+          },
+        },
+      },
+      mapper,
+      { recordConversation: vi.fn(), recordRuntime: vi.fn() },
+      {
+        configuredSurface: vi.fn(() => undefined),
+        filesystemSandboxFor: vi.fn(() => rawSandbox),
+      },
+    );
+
+    expect(() =>
+      prepare.conduct({
+        id: 'prep-workspaceless',
+        requestRefId: 'req-workspaceless',
+        runId: 'run-workspaceless',
+        manifestId: 'manifest-workspaceless',
+        route: 'model_response',
+        content: 'explain the current status',
+        workAreaIds: [],
+        boundFlowIds: ['orchestrator-dynamic'],
+        primaryFlowId: 'orchestrator-dynamic',
+        agentSource: 'dynamic-fallback',
+        toolPolicy,
+      }),
+    ).not.toThrow();
+    expect(ownerInput?.runtimeAccess).toEqual({
+      posture: { mode: 'enforced', environment: 'test' },
+      surface: 'workflow_ai_client',
+    });
+    expect(Object.keys(ownerInput?.runtimeAccess as object).sort()).toEqual(['posture', 'surface']);
+  });
+
   it('fails before recording when an owner result is missing or malformed', () => {
     const provider = RUNTIME_COLLABORATION_PROVIDERS.find(
       entry =>

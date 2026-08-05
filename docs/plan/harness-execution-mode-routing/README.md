@@ -25,8 +25,10 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM4 complete (PASS-CONTINUATION-TRANSFER)`
-- Next executable slice: `EM5 workspace-independent communication-mode preflight and activation`
+- Source implementation status: `EM5-P0 workspace-absent enforced-path prerequisite implemented`
+- EM5 preflight result: `RETURN-REMEDIATE`; effective `communication` is not active yet
+- Next executable slice: trusted legacy auto-route mismatch-only evidence, then D1 exact-byte
+  decision and flag-gated `communication` activation
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
@@ -38,6 +40,9 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
   of live architecture truth
 - Actual workspace mutation: blocked by the existing Decision B and G3 gates
 - Public Socket/CLI mode field: not selected; requires a separate public-contract decision
+- Workspace-omitted compatibility: CLI and Socket model replies pass under `enforced`
+  posture without a request workspace; this does not pass D2 or enable
+  workspace-less `development_open`
 - P2-B2 activation: B2-A reservation, B2-B exact reserved-successor suppression, and B2-C
   cancellation-proof authorize/consume and attempt transfer are production-wired through one
   coordinator singleton and accepted cumulatively

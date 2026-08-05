@@ -146,10 +146,16 @@ export const RUNTIME_COLLABORATION_PROVIDERS: Provider[] = [
           ...input,
           runtimeAccess: {
             posture: mapping.runtimePosture,
-            workspaceRoot: rawSandbox.workspaceRoot,
-            artifactRoot: rawSandbox.artifactRoot,
-            sessionRoot: rawSandbox.sessionRoot,
-            tempRoot: rawSandbox.tempRoot,
+            ...(rawSandbox.workspaceRoot === undefined
+              ? {}
+              : { workspaceRoot: rawSandbox.workspaceRoot }),
+            ...(rawSandbox.artifactRoot === undefined
+              ? {}
+              : { artifactRoot: rawSandbox.artifactRoot }),
+            ...(rawSandbox.sessionRoot === undefined
+              ? {}
+              : { sessionRoot: rawSandbox.sessionRoot }),
+            ...(rawSandbox.tempRoot === undefined ? {} : { tempRoot: rawSandbox.tempRoot }),
             surface: rawSandbox.execution.surface,
           },
         });
