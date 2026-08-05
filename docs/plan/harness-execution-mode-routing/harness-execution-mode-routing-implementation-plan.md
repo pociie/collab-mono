@@ -1179,6 +1179,14 @@ Binding and lifetime addendum:
   optional seam with private failure parity. Production providers still inject no reserve
   collaborator, so reservation remains unreachable until B2-B installs exact successor
   recognition and ordinary-candidate suppression in the same composition change.
+- P2-B2-B preflight completed with independent `PASS-B2B-PREFLIGHT-SYNTHESIS` after the
+  first review returned a generation/cancellation-challenge circular dependency and the
+  private fresh result was corrected to retain the exact opaque receipt/generation pair.
+  B2-B now proceeds through three independent gates: B2-B1 dormant exact carrier,
+  B2-B2 dormant exact three-run cancellation authority, and B2-B3 atomic production
+  activation of reservation with opening-seed/candidate suppression. Only B2-B1 is
+  authorized now. Production cancellation issuance, transition authorization, consume,
+  and attempt transfer remain stopped through B2-B.
 
 Output:
 

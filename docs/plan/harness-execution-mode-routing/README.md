@@ -25,8 +25,8 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM4 P2-B2-A complete (PASS-DORMANT-RESERVATION-SEAM)`
-- Next executable slice: `EM4 P2-B2-B reserved-successor authority and candidate suppression`
+- Source implementation status: `EM4 P2-B2-A complete; B2-B preflight accepted`
+- Next executable slice: `EM4 P2-B2-B1 dormant exact-carrier foundation`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
@@ -45,6 +45,10 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 - P2-B2-A result: canonical correlation, one-shot reservation ownership, immutable
   command-correlation snapshot, and the pre-settlement optional seam are implemented and
   independently accepted; production composition still supplies no reservation consumer
+- P2-B2-B preflight result: `PASS-B2B-PREFLIGHT-SYNTHESIS`; implement B2-B1 dormant
+  exact-carrier foundation, then B2-B2 dormant cancellation authority, then B2-B3 atomic
+  reserve plus opening-seed/candidate suppression. Only B2-B1 is currently authorized;
+  cancellation issuance, authorizer, consume, and attempt transfer remain stopped.
 
 ## Reading Order
 
