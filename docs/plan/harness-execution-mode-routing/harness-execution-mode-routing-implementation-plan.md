@@ -385,9 +385,11 @@ interface AgentWorkflowObservationSnapshotDto {
     readonly status: WorkflowObservationStatus;
     readonly degraded: boolean;
   };
+  readonly plans: readonly PlanScopeObservationDto[];
   readonly loops: readonly LoopScopeObservationDto[];
   readonly phases: readonly PhaseScopeObservationDto[];
   readonly tasks: readonly TaskScopeObservationDto[];
+  readonly patterns: readonly ArchitecturePatternOperationObservationDto[];
   readonly agents: readonly AgentExecutionObservationDto[];
   readonly edges: readonly WorkflowRelationshipObservationDto[];
 }
@@ -395,7 +397,8 @@ interface AgentWorkflowObservationSnapshotDto {
 
 The exact transport names require D5, but the accepted contract must preserve:
 
-- one stable ID and explicit parent reference for every loop, phase, task, agent, and edge;
+- one stable ID and explicit parent reference for every plan, loop, phase, task, pattern,
+  agent, and edge;
 - a clear distinction between `planned`, `selected`, `materialized`, and `running` state;
 - pattern source and confidence, including `report_only` when applicable;
 - monotonically increasing sequence numbers and idempotent delta application;
@@ -407,8 +410,18 @@ The exact transport names require D5, but the accepted contract must preserve:
 ### Loop, Phase, And Task Scope
 
 ```ts
+interface PlanScopeObservationDto {
+  readonly planRef: string;
+  readonly title: string;
+  readonly status: WorkflowObservationStatus;
+  readonly source: 'loop_plan' | 'runtime_plan';
+  readonly planState: 'planned' | 'selected' | 'materialized' | 'running';
+  readonly loopRefs: readonly string[];
+}
+
 interface LoopScopeObservationDto {
   readonly loopRef: string;
+  readonly planRef: string;
   readonly parentLoopRef?: string;
   readonly predecessorLoopRefs: readonly string[];
   readonly successorLoopRefs: readonly string[];
@@ -424,6 +437,8 @@ interface PhaseScopeObservationDto {
   readonly status: WorkflowObservationStatus;
   readonly primaryPattern: PhaseArchitecturePattern;
   readonly nestedPatterns: readonly PhaseArchitecturePattern[];
+  readonly primaryPatternRef: string;
+  readonly nestedPatternRefs: readonly string[];
   readonly patternState: 'planned' | 'selected' | 'materialized' | 'running';
   readonly patternSource: 'report_only' | 'effective_runtime';
   readonly confidence: 'low' | 'medium' | 'high';
@@ -437,21 +452,27 @@ interface TaskScopeObservationDto {
   readonly title: string;
   readonly status: WorkflowObservationStatus;
   readonly workstreams: readonly RuntimeWorkstreamCapability[];
+  readonly architecturePatternRefs: readonly string[];
   readonly assignedAgentRefs: readonly string[];
 }
 ```
 
 UI scope rules:
 
+- A plan is the outermost source boundary and contains one or more explicit loop refs. A
+  plan summary cannot be rendered as if it were a running loop.
 - A loop is rendered as the outer bounded container with its own title, status, progress,
   predecessor/successor relationship, and phase list.
 - A phase is rendered as a nested pattern container inside exactly one loop.
 - A task is rendered inside exactly one phase and carries the workstream and assigned-agent
-  relationship. A task card cannot visually masquerade as an entire loop.
+  relationship plus the architecture pattern refs that govern that work. A task card
+  cannot visually masquerade as an entire loop.
 - Nested loops use explicit `parentLoopRef`; follow-up loops use explicit predecessor and
   successor refs. Neither relationship is inferred from rendering order.
 - Collapsed views preserve a breadcrumb such as `loop > phase > task` and visible counts
   for running, waiting, blocked, and completed children.
+- The full breadcrumb is `plan > loop > phase > task`; every level has a distinct semantic
+  label, accessible name, and selection target even when intermediate containers collapse.
 - Completed loops remain available in condensed history. They may visually settle, but
   must not disappear after the current terminal-run fade grace period.
 
@@ -519,6 +540,79 @@ orchestrator tree. Pattern selection marked `report_only` is labeled as a recomm
 it cannot be animated as running until effective runtime evidence says it materialized or
 started.
 
+The required information above is owner data, not text reconstructed by React. The D5
+contract includes a discriminated pattern-operation observation such as:
+
+```ts
+type ArchitecturePatternOperationObservationDto =
+  | {
+      readonly patternRef: string;
+      readonly kind: 'pipeline';
+      readonly orderedNodeRefs: readonly string[];
+      readonly currentNodeRef?: string;
+      readonly blockedDependencyRefs: readonly string[];
+      readonly handoffResultLabels: readonly string[];
+    }
+  | {
+      readonly patternRef: string;
+      readonly kind: 'fan_out_fan_in';
+      readonly branchRefs: readonly string[];
+      readonly maxParallelism: number;
+      readonly requiredInputLabels: readonly string[];
+      readonly aggregationRuleLabel: string;
+      readonly conflictRuleLabel: string;
+      readonly synthesisOwnerRef: string;
+    }
+  | {
+      readonly patternRef: string;
+      readonly kind: 'expert_pool';
+      readonly requestedCapabilityLabels: readonly string[];
+      readonly candidateRoleLabels: readonly string[];
+      readonly selectedAgentRef?: string;
+      readonly selectionReasonLabel: string;
+      readonly confidence: 'low' | 'medium' | 'high';
+    }
+  | {
+      readonly patternRef: string;
+      readonly kind: 'generator_validator';
+      readonly generatorRef: string;
+      readonly validatorRefs: readonly string[];
+      readonly currentIteration: number;
+      readonly maximumIterations: number;
+      readonly validationResultLabel?: string;
+      readonly stopConditionLabel: string;
+    }
+  | {
+      readonly patternRef: string;
+      readonly kind: 'supervisor';
+      readonly supervisorAgentRef: string;
+      readonly workerRefs: readonly string[];
+      readonly workerCap: number;
+      readonly delegatedOutputLabels: readonly string[];
+      readonly failedWorkerRefs: readonly string[];
+      readonly synthesisOwnerRef: string;
+    }
+  | {
+      readonly patternRef: string;
+      readonly kind: 'hierarchical_delegation';
+      readonly coordinatorRef: string;
+      readonly leadRefs: readonly string[];
+      readonly ownershipLabels: readonly string[];
+      readonly childCounts: readonly {
+        readonly leadRef: string;
+        readonly count: number;
+      }[];
+      readonly evidenceRefs: readonly string[];
+      readonly aggregationPathRefs: readonly string[];
+      readonly escalationRuleLabel: string;
+    };
+```
+
+Every pattern observation also has an owner-supplied state/source envelope matching the
+phase `patternState` and `patternSource`. References resolve only to nodes in the same
+snapshot. Missing refs, invalid caps, negative iterations, or a running `report_only`
+pattern make the observation invalid and trigger resync; React does not repair it.
+
 ### Real-Time State And Motion Semantics
 
 - `running`: pulse the agent status indicator and animate only active outgoing/return edges.
@@ -534,6 +628,36 @@ started.
   focus, screen-reader status, and `prefers-reduced-motion` behavior.
 - A live badge is shown only while ordered deltas are current. Sequence gaps, disconnects,
   or stale snapshots replace it with an explicit reconnecting/stale state.
+
+### Observation Ordering And Unknown Data
+
+- A delta with the current sequence is an idempotent duplicate and is a no-op.
+- A delta older than the current sequence is ignored and counted as out-of-order evidence;
+  it never rolls the graph back.
+- A delta greater than the next sequence marks the view stale, stops active animation, and
+  requests a full snapshot before applying more deltas.
+- A snapshot or delta with an unsupported schema version is not partially applied. The UI
+  retains the last compatible snapshot as stale, shows an `update required` state, and
+  requests a compatible full snapshot.
+- Unknown required status, pattern, relationship, or scope values normalize to an explicit
+  UI-only `unknown` state with no active animation. They cannot become `running`,
+  `completed`, or an inferred generic edge.
+- An invalid parent/ref graph, cycle where the relationship kind forbids it, or missing
+  pattern operation material rejects the update and follows the same stale/resync path.
+
+### Read-Only Observation Boundary
+
+- Snapshot and delta DTOs are read-only projections. They contain no capability grant,
+  approval token, provider/tool handle, filesystem path, workspace authority, command
+  callback, or replayable owner aggregate.
+- Selecting, expanding, filtering, or focusing a graph node changes UI state only. It
+  cannot dispatch an agent, select a mode/pattern, approve work, resume a loop, or invoke a
+  tool.
+- Existing approval, cancellation, or workflow-control commands remain separate inbound
+  contracts with their own authorization. An observation ref is correlation material only
+  and is never sufficient command authority.
+- React cannot write observation data back as an execution request. Gateway publication is
+  one-way, sanitized, and independently versioned from D4 mode-selection input.
 
 ### React UI Composition
 
@@ -1120,8 +1244,9 @@ Prerequisite:
 
 Work:
 
-1. Extend the Agent Runtime read-model surface with immutable loop, phase, task, agent,
-   pattern, and relationship observations. Do not expose runtime aggregates or adapters.
+1. Extend the Agent Runtime read-model surface with immutable plan, loop, phase, task,
+   agent, pattern-operation, and relationship observations. Do not expose runtime
+   aggregates or adapters.
 2. Preserve the existing Loop Architecture pattern vocabulary and distinguish
    report-only recommendations from effective materialized/running patterns.
 3. Add a Chat Gateway projection that joins effective execution mode, canonical
@@ -1134,6 +1259,11 @@ Work:
    and workspace authority material.
 6. Preserve existing run events during a compatibility window; do not make React join
    several legacy events into owner semantics permanently.
+7. Validate pattern-specific operational material, parent/ref integrity, out-of-order
+   deltas, unknown required values, and report-only/effective state consistency before
+   publication.
+8. Keep the observation port one-way and read-only; no observation DTO or ref may satisfy
+   an approval, cancellation, mode-selection, agent-dispatch, or authority input.
 
 Stop if:
 
@@ -1142,6 +1272,8 @@ Stop if:
 - report-only pattern evidence would be represented as effective execution;
 - an effective-mode label cannot be exposed without private gate material;
 - delta ordering, reconnect, or schema-version behavior is undefined;
+- plan/loop/phase/task parentage or pattern operations require React inference;
+- an observation ref can be replayed as command authority;
 - D5 is not approved.
 
 Validation:
@@ -1157,8 +1289,10 @@ node governance/public-surfaces/root-facade-fitness.mjs
 ```
 
 Required contract tests cover snapshot/delta equivalence, duplicate delta idempotency,
-sequence-gap resync, reconnect replacement, unknown-version fallback, projection privacy,
-terminal history retention, and no inferred relationships.
+older/out-of-order delta rejection, sequence-gap resync, reconnect replacement,
+unknown-version and unknown-required-value fallback, parent/ref validation,
+pattern-operation validation, projection privacy, read-only command separation, terminal
+history retention, and no inferred relationships.
 
 ### EM8. React Agent Workflow Visualization
 
@@ -1171,14 +1305,14 @@ Intent:
 Work:
 
 1. Add an `agent-workflow` feature with DTO normalization and a pure UI view model.
-2. Replace authoritative hard-coded workflow lanes/agents with observation-driven loop,
-   phase, task, agent, and edge components. Preserve an honest empty/compatibility state
-   until D5 data is available.
+2. Replace authoritative hard-coded workflow lanes/agents with observation-driven plan,
+   loop, phase, task, pattern-operation, agent, and edge components. Preserve an honest
+   empty/compatibility state until D5 data is available.
 3. Render `communication`, `single_task`, `loop`, and `deep_loop` with distinct mode-level
    shapes and labels.
 4. Add pattern renderers for pipeline, fan-out/fan-in, expert pool,
    generator-validator, supervisor, and hierarchical delegation, including nested pattern
-   boundaries and required pattern metadata.
+   boundaries and owner-supplied pattern operation metadata.
 5. Show single execution, explicitly parallel execution, fan-in, feedback, handoff,
    interruption, and resume without deriving concurrency from timestamps.
 6. Add outer loop containers, nested phase/task containers, loop breadcrumbs, parent-loop
@@ -1193,6 +1327,11 @@ Work:
 10. Add deterministic view-model/delta tests and component-level fixture tests. The React
     package currently has no `test` script, so EM1/D5 must select a bounded test harness or
     record a separate approved test-infrastructure slice before UI completion is claimed.
+11. Reject or safely normalize duplicates, older/out-of-order deltas, sequence gaps,
+    unsupported versions, unknown required values, invalid refs, and invalid pattern
+    operations without fabricating a live graph.
+12. Prove graph interaction is presentation-only and cannot emit mode-selection,
+    dispatch, approval, tool, resume, or authority commands.
 
 Stop if:
 
@@ -1200,6 +1339,7 @@ Stop if:
   rules;
 - a static Spec/Design/Code graph is presented as the live workflow;
 - loop and task boundaries cannot be distinguished visually and semantically;
+- plan, loop, phase, and task breadcrumbs lose a parent boundary when collapsed;
 - animation implies activity absent from the latest observation;
 - color or motion is the only status channel;
 - completed/failed work disappears before the loop relationship can be inspected.
@@ -1224,6 +1364,44 @@ Visual evidence must cover all four modes, all six architecture patterns, nested
 single and parallel execution, interruption/resume, parent/follow-up loops, reconnect/stale
 state, narrow layout, and reduced motion. A live smoke blocked by loopback `EPERM` remains
 non-green. Visual evidence complements deterministic tests and cannot replace them.
+
+Required deterministic UI acceptance tests cover:
+
+- one fixture for each of the four execution modes and each of the six architecture
+  patterns, including every required pattern-operation field;
+- distinct semantic and visual `plan > loop > phase > task` boundaries, collapsed
+  breadcrumbs, nested loops, and predecessor/successor follow-up loops;
+- one single-agent topology and one explicit fan-out/fan-in topology with split, concurrent
+  branches, join, conflict rule, and synthesis owner;
+- current agent state transitions across queued, running, waiting, blocked, completed,
+  failed, and cancelled, with animation only for observed active refs;
+- keyboard order, accessible names, live-region announcements, non-color status channels,
+  and `prefers-reduced-motion` equivalence;
+- duplicate, older, out-of-order, gapped, stale, disconnected, unknown-version,
+  unknown-required-value, invalid-ref, and reconnect replacement cases;
+- `report_only` pattern rendering without running animation and effective runtime pattern
+  rendering with owner-supplied state only;
+- graph interaction producing no execution/approval/authority command.
+
+### Workflow UI Requirement Traceability
+
+| Requirement                                    | Owner evidence                                        | Gate and implementation | Acceptance evidence                                           | Completion link                                |
+| ---------------------------------------------- | ----------------------------------------------------- | ----------------------- | ------------------------------------------------------------- | ---------------------------------------------- |
+| real-time workflow for all four modes          | effective mode and ordered state deltas               | D5, EM7-EM8             | four mode fixtures plus reconnect/live smoke                  | React renders four modes from owner evidence   |
+| plan/loop/phase/task scope separation          | stable parent refs and plan/loop/phase/task DTOs      | D5, EM7-EM8             | hierarchy, collapse, breadcrumb, and accessible-name tests    | all four boundaries remain distinct            |
+| selected Loop Architecture pattern             | phase/task pattern refs, state, and source            | D5, EM7-EM8             | six pattern fixtures and report-only/effective tests          | six patterns render without UI selection logic |
+| pattern-specific operating information         | discriminated pattern-operation observation           | D5, EM7-EM8             | required-field and invalid-operation contract/component tests | graph reflects owner operation evidence        |
+| single and parallel topology                   | explicit dispatch, branch, fan-in, and synthesis refs | D5, EM7-EM8             | single-agent and fan-out/fan-in fixtures                      | single/parallel/fan-in are distinguishable     |
+| currently executing agents and motion          | agent `status`, `active`, and active edge refs        | D5, EM7-EM8             | state-transition, animation, and reduced-motion tests         | active/terminal states are accessible          |
+| nested, predecessor, and follow-up loops       | parent/predecessor/successor refs                     | D5, EM7-EM8             | nested and follow-up loop fixtures                            | relations are not inferred from order          |
+| read-only observation and authority separation | sanitized one-way projection                          | D5, EM7                 | privacy and no-command-emission tests                         | observation cannot grant capability/authority  |
+| stale, out-of-order, and unknown handling      | stream/version/sequence and validation result         | D5, EM7-EM8             | duplicate/older/gap/unknown/resync tests                      | reconnect and sequence-gap recovery are proven |
+| accessible and responsive operation            | UI-only view model and presentation semantics         | EM8                     | keyboard, screen reader, narrow layout, reduced motion        | visual states remain truthful and accessible   |
+
+No row is complete from screenshots alone. D5 contract tests prove owner projection and
+stream behavior; EM8 deterministic tests prove normalization and interaction; visual
+evidence proves layout and motion; live smoke proves integration when the environment
+allows it.
 
 ### EM9. Positive Workspace Authority Integration
 
@@ -1414,9 +1592,17 @@ The fan-in report includes an execution matrix with `completed`,
 | single-task UI                                 | one task boundary and truthful specialist assignment        |
 | loop UI                                        | distinct loop, phase, task boundaries and phase transition  |
 | deep-loop UI                                   | bounded branches, synthesis, nested/follow-up loop relation |
+| plan/loop/phase/task UI                        | four distinct scope boundaries and full breadcrumb          |
+| pipeline UI                                    | explicit order, current node, dependency, handoff result    |
 | fan-out/fan-in UI                              | explicit fork, parallel branches, join, aggregation rule    |
+| expert-pool UI                                 | capability, selected specialist, reason, confidence         |
 | generator-validator UI                         | bounded feedback edge and visible iteration/stop condition  |
+| supervisor UI                                  | supervisor, bounded workers, failures, synthesis owner      |
+| hierarchical-delegation UI                     | ownership levels, child counts, aggregation/escalation path |
 | snapshot sequence gap                          | stale indicator and full resync; no speculative graph       |
+| older/out-of-order delta                       | no rollback; ignored evidence and current graph retained    |
+| unknown schema or required value               | no partial apply or animation; stale/update-required state  |
+| observation graph interaction                  | UI-only state change; no execution or authority command     |
 | reduced-motion preference                      | no continuous motion; equivalent text/icon status           |
 | default mode omitted                           | compatibility behavior preserved until activation           |
 
@@ -1566,13 +1752,18 @@ This roadmap is complete only when:
 - `development_open` remains an orthogonal gate posture and cannot select mode,
   workstream, topology, or authority;
 - Gateway publishes a D5-approved, versioned, value-safe workflow snapshot/delta contract
-  with deterministic reconnect and sequence-gap recovery;
+  with deterministic duplicate, out-of-order, reconnect, unknown-data, and sequence-gap
+  recovery;
 - React renders all four modes and all six Loop Architecture patterns from owner evidence,
   without route or topology selection logic;
+- every rendered pattern exposes its owner-supplied operation information and distinguishes
+  report-only selection from effective materialized/running execution;
 - single and parallel agent execution, active/waiting/blocked/terminal state, fan-in,
   feedback, handoff, and synthesis are visually and accessibly distinguishable;
-- loop, phase, and task boundaries are distinct, and nested/parent/follow-up loop
+- plan, loop, phase, and task boundaries are distinct, and nested/parent/follow-up loop
   relationships come from explicit refs rather than display order;
+- workflow observations remain read-only and no observation ref or UI interaction grants
+  capability, approval, execution, tool, or workspace authority;
 - communication and non-mutating single-task requests work without workspace;
 - loop and deep-loop requests can run artifact-only without workspace and stop honestly at
   mutation edges;
