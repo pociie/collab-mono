@@ -14,6 +14,14 @@ import type {
   PersonalAgentSettingsDto,
 } from '@collab/app-admin';
 import { LocalCliAuthService } from './local-cli-auth.service.js';
+import {
+  modelConnectionRef,
+  normalizePersistedModelAuthUpdate,
+  redactModelAuthEntries,
+} from '../../../domain/model-connection/model-connection.js';
+import { ModelCredentialVault, type ResolvedModelCredential } from './model-credential-vault.js';
+import { OpenAiImageModelAccessProbe } from '../../../application/ports/outbound/openai-image-model-access-probe.js';
+import type { OpenAiImageModelAccessAttestation } from '../../../application/ports/outbound/openai-image-model-access-probe.js';
 
 export type { PersonalAgentSettingsDto };
 
@@ -41,6 +49,14 @@ export interface UpdatePersonalAgentSettingsInput {
   modelAuth?: ModelAuthEntry[];
 }
 
+export type PreparedOpenAiCredential = Readonly<{
+  userId: string;
+  apiKey: string;
+  selectedModel: string;
+  additionalModels?: string[];
+  verification: OpenAiImageModelAccessAttestation;
+}>;
+
 @Injectable()
 export class PersonalSettingsService {
   private readonly adapter: TeamPersonalSettingsStore;
@@ -51,6 +67,10 @@ export class PersonalSettingsService {
     config: StorageConfigService,
     @Inject(LocalCliAuthService)
     private readonly localCliAuth: LocalCliAuthService,
+    @Inject(ModelCredentialVault)
+    private readonly credentialVault: ModelCredentialVault,
+    @Inject(OpenAiImageModelAccessProbe)
+    private readonly openAiImageModelAccess: OpenAiImageModelAccessProbe,
   ) {
     this.adapter = createTeamPersonalSettingsStore(config);
     this.runtimeProfileArtifact = createTeamRuntimeProfileWriter(config);
@@ -122,9 +142,21 @@ export class PersonalSettingsService {
 
   async findAgentSettingsByUser(userId: string): Promise<PersonalAgentSettingsDto | undefined> {
     const all = await this.adapter.readAll();
-    const found = all.find(s => s.userId === userId);
+    const foundIndex = all.findIndex(s => s.userId === userId);
+    const found = all[foundIndex];
     if (!found) return undefined;
-    const modelAuth = await this.withLocalCliModelAuth(found.modelAuth ?? []);
+    const legacyEntries = found.modelAuth ?? [];
+    const capturedLegacyCredential = this.captureLegacyCredentials(found.userId, legacyEntries);
+    const persistedModelAuth = capturedLegacyCredential
+      ? stripCredentialValues(legacyEntries)
+      : legacyEntries;
+    if (capturedLegacyCredential) {
+      const migrated = { ...found, modelAuth: persistedModelAuth };
+      all[foundIndex] = migrated;
+      await this.adapter.writeAll(all);
+      await this.runtimeProfileArtifact.writeUserProfile(migrated);
+    }
+    const modelAuth = await this.publicModelAuth(found.userId, persistedModelAuth);
     return {
       userId: found.userId,
       overrides: found.workflowOverrides ?? [],
@@ -142,10 +174,18 @@ export class PersonalSettingsService {
         ? all[idx]!
         : { userId: input.userId, activeTeamId: '', activeProjectId: '', assignedWorkAreaIds: [] };
 
+    this.captureLegacyCredentials(input.userId, existing.modelAuth ?? []);
+    const modelAuth = input.modelAuth
+      ? normalizePersistedModelAuthUpdate({
+          userId: input.userId,
+          existing: stripCredentialValues(existing.modelAuth ?? []),
+          incoming: stripCredentialValues(input.modelAuth),
+        })
+      : stripCredentialValues(existing.modelAuth ?? []);
     const updated: CollabPersonalSettings = {
       ...existing,
       workflowOverrides: input.overrides ?? existing.workflowOverrides,
-      modelAuth: input.modelAuth ?? existing.modelAuth,
+      modelAuth,
     };
 
     if (idx >= 0) {
@@ -159,7 +199,7 @@ export class PersonalSettingsService {
     return {
       userId: updated.userId,
       overrides: updated.workflowOverrides ?? [],
-      modelAuth: await this.withLocalCliModelAuth(updated.modelAuth ?? []),
+      modelAuth: await this.publicModelAuth(updated.userId, updated.modelAuth ?? []),
     };
   }
 
@@ -167,13 +207,142 @@ export class PersonalSettingsService {
     return {
       userId,
       overrides: [],
-      modelAuth: await this.withLocalCliModelAuth([]),
+      modelAuth: await this.publicModelAuth(userId, []),
     };
+  }
+
+  async storeOpenAiCredential(input: {
+    userId: string;
+    apiKey: string;
+    selectedModel: string;
+    additionalModels?: string[];
+  }): Promise<PersonalAgentSettingsDto> {
+    return this.commitPreparedOpenAiCredential(await this.prepareOpenAiCredential(input));
+  }
+
+  async prepareOpenAiCredential(input: {
+    userId: string;
+    apiKey: string;
+    selectedModel: string;
+    additionalModels?: string[];
+  }): Promise<PreparedOpenAiCredential> {
+    const verification = await this.openAiImageModelAccess.verify({
+      apiKey: input.apiKey,
+      generatorModel: input.selectedModel,
+      ...(input.additionalModels?.[0] ? { criticModel: input.additionalModels[0] } : {}),
+    });
+    return Object.freeze({
+      ...input,
+      ...(input.additionalModels ? { additionalModels: [...input.additionalModels] } : {}),
+      verification,
+    });
+  }
+
+  async commitPreparedOpenAiCredential(
+    prepared: PreparedOpenAiCredential,
+  ): Promise<PersonalAgentSettingsDto> {
+    this.credentialVault.storeOpenAiApiKey({
+      userId: prepared.userId,
+      apiKey: prepared.apiKey,
+      selectedModel: prepared.selectedModel,
+      ...(prepared.additionalModels ? { additionalModels: [...prepared.additionalModels] } : {}),
+      verification: {
+        capabilities: prepared.verification.capabilities,
+        availableModels: prepared.verification.availableModels,
+        checkedAt: prepared.verification.checkedAt,
+        revision: prepared.verification.revision,
+      },
+    });
+    const current = await this.findAgentSettingsByUser(prepared.userId);
+    return {
+      userId: prepared.userId,
+      overrides: current?.overrides ?? [],
+      modelAuth: await this.publicModelAuth(prepared.userId, current?.modelAuth ?? []),
+    };
+  }
+
+  resolveModelCredential(
+    userId: string,
+    connectionRef: string,
+  ): ResolvedModelCredential | undefined {
+    return this.credentialVault.resolve(userId, connectionRef);
+  }
+
+  async listPublicModelAuth(userId: string): Promise<ModelAuthEntry[]> {
+    const current = await this.findAgentSettingsByUser(userId);
+    return this.publicModelAuth(userId, current?.modelAuth ?? []);
+  }
+
+  async revokeModelCredential(
+    userId: string,
+    connectionRef: string,
+  ): Promise<PersonalAgentSettingsDto> {
+    this.credentialVault.revoke(userId, connectionRef);
+    return (await this.findAgentSettingsByUser(userId)) ?? this.defaultAgentSettingsForUser(userId);
+  }
+
+  private async publicModelAuth(
+    userId: string,
+    entries: ModelAuthEntry[],
+  ): Promise<ModelAuthEntry[]> {
+    this.captureLegacyCredentials(userId, entries);
+    const vaultEntries: ModelAuthEntry[] = this.credentialVault.list(userId).map(entry => ({
+      providerId: entry.providerId,
+      connectionRef: entry.connectionRef,
+      connectionMethod: 'apiKey',
+      selectedModel: entry.selectedModel,
+      availableModels: entry.availableModels,
+      capabilities: entry.capabilities,
+      credentialStatus: entry.verified ? 'ready' : 'unavailable',
+      checkedAt: entry.checkedAt,
+      modelCatalogRevision: entry.modelCatalogRevision,
+      apiKey: 'write-only-vault-credential',
+    }));
+    const mergedEntries = [
+      ...stripCredentialValues(entries).filter(
+        entry => !vaultEntries.some(vaultEntry => vaultEntry.connectionRef === entry.connectionRef),
+      ),
+      ...vaultEntries,
+    ];
+    const connected = (await this.withLocalCliModelAuth(mergedEntries)).map(entry => {
+      const connectionRef = entry.connectionRef;
+      return connectionRef && this.credentialVault.has(userId, connectionRef)
+        ? { ...entry, apiKey: 'write-only-vault-credential' }
+        : entry;
+    });
+    return redactModelAuthEntries(userId, connected);
+  }
+
+  private captureLegacyCredentials(userId: string, entries: readonly ModelAuthEntry[]): boolean {
+    let containsLegacyCredential = false;
+    for (const entry of entries) {
+      if (
+        entry.providerId === 'openai' &&
+        entry.connectionMethod === 'apiKey' &&
+        entry.apiKey?.trim() &&
+        entry.selectedModel?.trim()
+      ) {
+        containsLegacyCredential = true;
+        const connectionRef =
+          entry.connectionRef ??
+          modelConnectionRef(userId, entry.providerId, entry.connectionMethod);
+        if (this.credentialVault.has(userId, connectionRef)) continue;
+        this.credentialVault.storeOpenAiApiKey({
+          userId,
+          apiKey: entry.apiKey,
+          selectedModel: entry.selectedModel,
+          additionalModels: entry.availableModels,
+        });
+      }
+    }
+    return containsLegacyCredential;
   }
 
   private async withLocalCliModelAuth(modelAuth: ModelAuthEntry[]): Promise<ModelAuthEntry[]> {
     const now = new Date().toISOString();
-    const next = [...modelAuth];
+    const next = modelAuth.filter(
+      entry => !(entry.providerId === 'openai' && entry.connectionMethod === 'cli'),
+    );
     const merge = (entry: ModelAuthEntry) => {
       const index = next.findIndex(candidate => candidate.providerId === entry.providerId);
       if (index >= 0) {
@@ -189,8 +358,14 @@ export class PersonalSettingsService {
           connectionMethod: preservesExplicitApiCredential
             ? existing.connectionMethod
             : entry.connectionMethod,
-          selectedModel: existing.selectedModel ?? entry.selectedModel,
+          selectedModel:
+            existing.selectedModel && entry.availableModels?.includes(existing.selectedModel)
+              ? existing.selectedModel
+              : entry.selectedModel,
           reasoningEffort: existing.reasoningEffort ?? entry.reasoningEffort,
+          availableModels: entry.availableModels,
+          modelCatalogRevision: entry.modelCatalogRevision,
+          credentialStatus: entry.credentialStatus,
           checkedAt: entry.checkedAt,
         };
       } else {
@@ -200,17 +375,19 @@ export class PersonalSettingsService {
 
     const codex = await this.localCliAuth.status('codex');
     if (codex.found) {
+      const catalog = codex.modelCatalog;
       merge({
         providerId: 'codex',
-        selectedModel: process.env['COLLAB_DEFAULT_CODEX_MODEL'] || 'gpt-5.5',
-        reasoningEffort: 'high',
-        connectionMethod: 'cli',
-        authenticated: codex.authenticated,
-        checkedAt: now,
-      });
-      merge({
-        providerId: 'openai',
-        selectedModel: process.env['COLLAB_DEFAULT_CODEX_MODEL'] || 'gpt-5.5',
+        ...(catalog
+          ? {
+              selectedModel: catalog.selectedModel,
+              availableModels: catalog.availableModels,
+              modelCatalogRevision: catalog.revision,
+            }
+          : {
+              availableModels: [],
+              ...(codex.authenticated ? { credentialStatus: 'unavailable' as const } : {}),
+            }),
         reasoningEffort: 'high',
         connectionMethod: 'cli',
         authenticated: codex.authenticated,
@@ -231,4 +408,8 @@ export class PersonalSettingsService {
       slotPluginMap: s.slotPluginMap ?? {},
     };
   }
+}
+
+function stripCredentialValues(entries: readonly ModelAuthEntry[]): ModelAuthEntry[] {
+  return entries.map(({ apiKey: _apiKey, ...entry }) => entry);
 }

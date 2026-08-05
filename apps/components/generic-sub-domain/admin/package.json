@@ -23,10 +23,13 @@
     "start": "node dist/main.js",
     "serve": "nodemon",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@collab/app-infra": "*",
+    "@collab/app-tool-runtime": "*",
     "@collab/feature-agent-runtime": "*",
     "@collab/feature-team-collaboration": "*",
     "@collab/service-plugin-catalog": "*",
@@ -43,6 +46,7 @@
     "@vitejs/plugin-rsc": "^0.5.27",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "vite": "8.0.16"
+    "vite": "8.0.16",
+    "vitest": "^4.1.8"
   }
 }

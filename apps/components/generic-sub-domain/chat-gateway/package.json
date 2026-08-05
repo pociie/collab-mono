@@ -22,6 +22,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@collab/app-infra": "*",
     "@collab/engine": "*",
     "@collab/feature-conversation": "*",
     "@collab/feature-agent-runtime": "*",

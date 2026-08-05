@@ -5,6 +5,7 @@
     "outDir": "./dist",
     "rootDir": ".",
     "paths": {
+      "@collab/app-infra/development-webhook": ["../../../infra/development-webhook/index.ts"],
       "@collab/feature-agent-runtime": ["../../core-domain/agent-runtime/index.ts"],
       "@collab/feature-agent-runtime/composition": [
         "../../core-domain/agent-runtime/composition/index.ts"
@@ -27,6 +28,7 @@
     }
   },
   "references": [
+    { "path": "../../../infra" },
     { "path": "../../core-domain/agent-runtime" },
     { "path": "../../core-domain/workspace" },
     { "path": "../../core-domain/conversation" }

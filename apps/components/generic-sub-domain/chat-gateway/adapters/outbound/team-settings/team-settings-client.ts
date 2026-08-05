@@ -1,14 +1,13 @@
-import type {
-  ModelAuthEntry,
-  ModelProvider,
-  TeamModelSettings,
-} from '../../../domain/prompt-run/index.js';
+import { createHmac } from 'node:crypto';
+import type { ModelProvider, TeamModelSettings } from '../../../domain/prompt-run/index.js';
 import type {
   CollabAgentEntry,
   LocalWorkflowDeclaration,
 } from '../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../domain/prompt-run/index.js';
+import {
+  mergeConnectionModelsIntoProviders,
+  projectModelConnectionsForChat,
+} from './model-connection-projection.js';
 
 // Mirrors @collab/team-contracts contracts to avoid a cross-app dependency
 // while keeping the chat-gateway application port as the local contract owner.
@@ -28,9 +27,7 @@ const DEFAULT_MODEL_PROVIDERS: readonly ModelProvider[] = [
   {
     id: 'ollama',
     kind: 'ollama',
-    models: [
-      'gemma4:31b-cloud',
-    ],
+    models: ['gemma4:31b-cloud'],
   },
 ];
 
@@ -46,10 +43,14 @@ const TEAM_SERVICE_URL = process.env['TEAM_SERVICE_URL'] ?? 'http://localhost:30
 // team 서비스가 응답 없이 멈췄을 때(다운이 아니라 행) chat 파이프라인 전체가
 // 영원히 대기하는 것을 막기 위한 타임아웃. 일반 조회는 수 ms~수백 ms면 끝나야 한다.
 const TEAM_SETTINGS_TIMEOUT_MS = 8_000;
+const PERSONAL_AGENT_SETTINGS_PATH = '/team/personal-agent-settings';
 
 // ── Team service HTTP client — fetches Preset-configured providers/auth ───────
 
-export async function fetchTeamModelSettings(teamId: string, userId: string): Promise<TeamModelSettings> {
+export async function fetchTeamModelSettings(
+  teamId: string,
+  userId: string,
+): Promise<TeamModelSettings> {
   let agentSettingsRes: Response;
   let personalSettingsRes: Response;
   try {
@@ -57,9 +58,17 @@ export async function fetchTeamModelSettings(teamId: string, userId: string): Pr
       fetch(`${TEAM_SERVICE_URL}/team/agent-settings?teamId=${encodeURIComponent(teamId)}`, {
         signal: AbortSignal.timeout(TEAM_SETTINGS_TIMEOUT_MS),
       }),
-      fetch(`${TEAM_SERVICE_URL}/team/personal-agent-settings?userId=${encodeURIComponent(userId)}`, {
-        signal: AbortSignal.timeout(TEAM_SETTINGS_TIMEOUT_MS),
-      }),
+      fetch(
+        `${TEAM_SERVICE_URL}${PERSONAL_AGENT_SETTINGS_PATH}?userId=${encodeURIComponent(userId)}`,
+        {
+          headers: teamSettingsServiceAuthHeaders({
+            method: 'GET',
+            path: PERSONAL_AGENT_SETTINGS_PATH,
+            userId,
+          }),
+          signal: AbortSignal.timeout(TEAM_SETTINGS_TIMEOUT_MS),
+        },
+      ),
     ]);
   } catch (err) {
     if (err instanceof Error && err.name === 'TimeoutError') {
@@ -69,22 +78,71 @@ export async function fetchTeamModelSettings(teamId: string, userId: string): Pr
   }
 
   if (!agentSettingsRes.ok) throw new Error(`팀 설정 조회 실패: ${agentSettingsRes.status}`);
-  if (!personalSettingsRes.ok) throw new Error(`개인 설정 조회 실패: ${personalSettingsRes.status}`);
+  if (!personalSettingsRes.ok)
+    throw new Error(`개인 설정 조회 실패: ${personalSettingsRes.status}`);
 
-  const agentSettings = await agentSettingsRes.json() as {
-    defaultModel?: string;
-    modelProviders?: ModelProvider[];
-    entries?: CollabAgentEntry[];
-    declarations?: LocalWorkflowDeclaration[];
-    contextEvidence?: TeamModelSettings['contextEvidence'];
+  return projectTeamModelSettings(
+    (await agentSettingsRes.json()) as TeamAgentSettingsPayload,
+    (await personalSettingsRes.json()) as PersonalAgentSettingsPayload,
+  );
+}
+
+export function teamSettingsServiceAuthHeaders(input: {
+  method: 'GET' | 'PATCH';
+  path: string;
+  userId: string;
+  env?: NodeJS.ProcessEnv;
+  now?: () => number;
+}): Record<string, string> {
+  const secret = (input.env ?? process.env).COLLAB_TEAM_SETTINGS_SERVICE_SECRET?.trim();
+  if (!secret || Buffer.byteLength(secret, 'utf8') < 32) return {};
+  const timestamp = String((input.now ?? Date.now)());
+  const payload = createTeamSettingsServiceAuthPayload({ ...input, timestamp });
+  const signature = createHmac('sha256', secret).update(payload).digest('base64url');
+  return {
+    'x-collab-team-settings-timestamp': timestamp,
+    'x-collab-team-settings-signature': `v1:${signature}`,
   };
-  const personalSettings = await personalSettingsRes.json() as { modelAuth?: ModelAuthEntry[] };
-  const modelProviders = agentSettings.modelProviders ?? [];
+}
+
+function createTeamSettingsServiceAuthPayload(input: {
+  timestamp: string;
+  method: 'GET' | 'PATCH';
+  path: string;
+  userId: string;
+}): string {
+  const userId = input.userId.trim();
+  if (!/^\d{13}$/u.test(input.timestamp)) throw new Error('invalid timestamp');
+  if (!input.path.startsWith('/team/') || input.path.includes('\n')) throw new Error('invalid path');
+  if (!userId || userId.length > 256 || /[\n\r]/u.test(userId)) throw new Error('invalid userId');
+  return ['collab-team-settings/v1', input.timestamp, input.method, input.path, userId].join('\n');
+}
+
+export interface TeamAgentSettingsPayload {
+  defaultModel?: string;
+  modelProviders?: ModelProvider[];
+  entries?: CollabAgentEntry[];
+  declarations?: LocalWorkflowDeclaration[];
+  contextEvidence?: TeamModelSettings['contextEvidence'];
+}
+
+export interface PersonalAgentSettingsPayload {
+  modelAuth?: unknown;
+}
+
+export function projectTeamModelSettings(
+  agentSettings: TeamAgentSettingsPayload,
+  personalSettings: PersonalAgentSettingsPayload,
+): TeamModelSettings {
+  const modelAuth = projectModelConnectionsForChat(personalSettings.modelAuth);
+  const configuredProviders = agentSettings.modelProviders ?? [];
+  const modelProviders =
+    configuredProviders.length > 0 ? configuredProviders : defaultModelProviders();
 
   return {
     defaultModel: agentSettings.defaultModel,
-    modelProviders: modelProviders.length > 0 ? modelProviders : defaultModelProviders(),
-    modelAuth: personalSettings.modelAuth ?? [],
+    modelProviders: mergeConnectionModelsIntoProviders(modelProviders, modelAuth),
+    modelAuth,
     entries: agentSettings.entries ?? [],
     declarations: agentSettings.declarations ?? [],
     contextEvidence: agentSettings.contextEvidence,

@@ -85,6 +85,11 @@ export interface CliAuthStatus {
   version?: string;
   authenticated: boolean;
   user?: string;
+  modelCatalog?: {
+    availableModels: string[];
+    selectedModel: string;
+    revision: string;
+  };
   loginInProgress: boolean;
 }
 

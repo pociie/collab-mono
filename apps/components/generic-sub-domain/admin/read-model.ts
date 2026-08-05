@@ -57,6 +57,7 @@ export type {
   WorkflowWarning,
 } from './domain/agent-settings/index.js';
 export { DEFAULT_MODEL_PROVIDERS, defaultModelProviders } from './domain/agent-settings/index.js';
+export type { ModelConnectionCapability } from './domain/model-connection/index.js';
 
 export type { PersonalSettingsDto } from './domain/personal-settings/index.js';
 export { parsePersonalSettings, PersonalSettingsSchema } from './domain/personal-settings/index.js';

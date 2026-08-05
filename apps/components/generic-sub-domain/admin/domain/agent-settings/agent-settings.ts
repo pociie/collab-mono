@@ -115,11 +115,27 @@ export interface PersonalAgentOverride {
 
 export interface ModelAuthEntry {
   providerId: string;
+  connectionRef?: string;
   selectedModel?: string;
   reasoningEffort?: 'low' | 'medium' | 'high';
   toolPolicy?: WorkflowAIToolPolicy;
   connectionMethod?: 'apiKey' | 'cli' | 'cloudSignin' | 'localHttp';
+  credentialStatus?:
+    | 'ready'
+    | 'not_authenticated'
+    | 'missing'
+    | 'invalid'
+    | 'unavailable'
+    | 'unknown'
+    | 'migration_required';
+  capabilities?: Array<
+    'text.generate' | 'code.generate' | 'image.generate' | 'image.edit' | 'image.evaluate'
+  >;
+  availableModels?: string[];
+  /** Server-attested revision of the provider/account model catalog. */
+  modelCatalogRevision?: string;
   authenticated?: boolean;
+  /** @deprecated Write-only compatibility input. Public read responses redact this field. */
   apiKey?: string;
   baseUrl?: string;
   organization?: string;

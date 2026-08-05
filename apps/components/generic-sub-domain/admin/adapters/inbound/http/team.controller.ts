@@ -8,6 +8,7 @@ import {
   HttpStatus,
   Patch,
   Query,
+  Req,
   Inject,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
@@ -43,6 +44,10 @@ import {
   UpdatePersonalAgentSettingsCommand,
   UpdatePersonalSettingsCommand,
 } from '../cqrs/personal-workspace-settings/index.js';
+import {
+  isAuthorizedPersonalSettingsRequest,
+  type PersonalSettingsAuthRequest,
+} from './personal-settings-auth.js';
 
 @Controller('team')
 export class TeamController {
@@ -72,10 +77,14 @@ export class TeamController {
   }
 
   @Get('personal-settings')
-  async getPersonalSettings(@Query('userId') userId: string): Promise<PersonalSettingsDto> {
+  async getPersonalSettings(
+    @Req() request: PersonalSettingsAuthRequest,
+    @Query('userId') userId: string,
+  ): Promise<PersonalSettingsDto> {
     if (!userId) {
       throw new HttpException('userId is required', HttpStatus.BAD_REQUEST);
     }
+    requirePersonalSettingsAccess(request, userId, 'GET', '/team/personal-settings');
     return this.queryBus.execute<ReadPersonalSettingsQuery, PersonalSettingsDto>(
       new ReadPersonalSettingsQuery(userId),
     );
@@ -84,11 +93,13 @@ export class TeamController {
   @Patch('personal-settings')
   @HttpCode(200)
   async updatePersonalSettings(
+    @Req() request: PersonalSettingsAuthRequest,
     @Body() body: UpdatePersonalSettingsInput,
   ): Promise<PersonalSettingsDto> {
     if (!body?.userId) {
       throw new HttpException('userId is required', HttpStatus.BAD_REQUEST);
     }
+    requirePersonalSettingsAccess(request, body.userId, 'PATCH', '/team/personal-settings');
     return this.commandBus.execute<UpdatePersonalSettingsCommand, PersonalSettingsDto>(
       new UpdatePersonalSettingsCommand(body),
     );
@@ -143,11 +154,13 @@ export class TeamController {
 
   @Get('personal-agent-settings')
   async getPersonalAgentSettings(
+    @Req() request: PersonalSettingsAuthRequest,
     @Query('userId') userId: string,
   ): Promise<PersonalAgentSettingsDto> {
     if (!userId) {
       throw new HttpException('userId is required', HttpStatus.BAD_REQUEST);
     }
+    requirePersonalSettingsAccess(request, userId, 'GET', '/team/personal-agent-settings');
     return this.queryBus.execute<ReadPersonalAgentSettingsQuery, PersonalAgentSettingsDto>(
       new ReadPersonalAgentSettingsQuery(userId),
     );
@@ -156,12 +169,14 @@ export class TeamController {
   @Patch('personal-agent-settings')
   @HttpCode(200)
   async updatePersonalAgentSettings(
+    @Req() request: PersonalSettingsAuthRequest,
     @Query('userId') userId: string,
     @Body() body: Partial<PersonalAgentSettingsDto>,
   ): Promise<PersonalAgentSettingsDto> {
     if (!userId) {
       throw new HttpException('userId is required', HttpStatus.BAD_REQUEST);
     }
+    requirePersonalSettingsAccess(request, userId, 'PATCH', '/team/personal-agent-settings');
     return this.commandBus.execute<UpdatePersonalAgentSettingsCommand, PersonalAgentSettingsDto>(
       new UpdatePersonalAgentSettingsCommand({
         userId,
@@ -212,4 +227,14 @@ export class TeamController {
   health(): Promise<{ ok: boolean }> {
     return this.queryBus.execute<ReadTeamHealthQuery, { ok: boolean }>(new ReadTeamHealthQuery());
   }
+}
+
+function requirePersonalSettingsAccess(
+  request: PersonalSettingsAuthRequest,
+  userId: string,
+  method: 'GET' | 'PATCH',
+  path: '/team/personal-settings' | '/team/personal-agent-settings',
+): void {
+  if (isAuthorizedPersonalSettingsRequest({ request, userId, method, path })) return;
+  throw new HttpException('Personal settings access is not authorized', HttpStatus.FORBIDDEN);
 }

@@ -58,6 +58,20 @@ core-domain packages. If another module needs a reusable contract, export it
 from the owning feature or service package instead of deep-importing gateway
 files.
 
+### Personal model settings service authentication
+
+The HTTP fallback to Admin signs personal-agent-settings reads with a 30-second
+HMAC over timestamp, method, exact path, and user ID. Configure the same
+deployment-managed secret on Admin and Chat Gateway:
+
+```text
+COLLAB_TEAM_SETTINGS_SERVICE_SECRET=<at least 32 random bytes>
+```
+
+The secret is not a model credential and must not be logged or projected into
+conversation state, tool settings, launch policy, or development webhook
+payloads.
+
 ## Validation
 
 ```sh

@@ -1,7 +1,5 @@
 import type { Provider } from '@nestjs/common';
-import {
-  runtimeModelAdapters,
-} from '@collab/feature-agent-runtime/composition';
+import { runtimeModelAdapters } from '@collab/feature-agent-runtime/composition';
 import { createFileMcpDescriptorApprovalCache } from '../adapters/outbound/agent-artifact/file-mcp-descriptor-approval-cache.js';
 import { createFileRuntimeArtifactReader } from '../adapters/outbound/agent-artifact/file-runtime-artifact-reader.js';
 import { createFileAgentRuntimeProfileReader } from '../adapters/outbound/agent-profile/file-agent-runtime-profile-reader.js';
@@ -10,7 +8,7 @@ import {
   createServerAIClient,
 } from '../adapters/outbound/model/server-ai-clients.js';
 import { LocalRuntimeExecutionEnvironmentService } from '../adapters/outbound/runtime/local-runtime-execution-environment.service.js';
-import { fetchTeamModelSettings } from '../adapters/outbound/team-settings/team-settings-client.js';
+import { createConfiguredTeamModelSettingsReader } from '../adapters/outbound/team-settings/development-webhook-team-settings-client.js';
 import {
   MCP_DESCRIPTOR_APPROVAL_CACHE,
   type McpDescriptorApprovalCache,
@@ -27,9 +25,7 @@ import {
   RUNTIME_ARTIFACT_READER,
   type RuntimeArtifactReader,
 } from '../application/ports/outbound/runtime/runtime-artifact-reader.js';
-import {
-  RUNTIME_EXECUTION_ENVIRONMENT,
-} from '../application/ports/outbound/runtime/runtime-execution-environment.js';
+import { RUNTIME_EXECUTION_ENVIRONMENT } from '../application/ports/outbound/runtime/runtime-execution-environment.js';
 import {
   AGENT_RUNTIME_DRIVER_FACTORY,
   MODEL_CLIENT_FACTORY,
@@ -40,7 +36,7 @@ import {
 export const RUNTIME_ADAPTER_PROVIDERS: Provider[] = [
   {
     provide: TEAM_MODEL_SETTINGS_READER,
-    useFactory: (): TeamModelSettingsReader => ({ read: fetchTeamModelSettings }),
+    useFactory: (): TeamModelSettingsReader => createConfiguredTeamModelSettingsReader(),
   },
   {
     provide: MODEL_CLIENT_FACTORY,
@@ -66,7 +62,8 @@ export const RUNTIME_ADAPTER_PROVIDERS: Provider[] = [
   },
   {
     provide: RUNTIME_EXECUTION_ENVIRONMENT,
-    useFactory: (): LocalRuntimeExecutionEnvironmentService => new LocalRuntimeExecutionEnvironmentService(),
+    useFactory: (): LocalRuntimeExecutionEnvironmentService =>
+      new LocalRuntimeExecutionEnvironmentService(),
   },
   {
     provide: MCP_DESCRIPTOR_APPROVAL_CACHE,

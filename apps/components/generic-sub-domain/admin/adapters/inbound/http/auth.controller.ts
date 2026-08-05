@@ -12,15 +12,12 @@ import {
   Inject,
 } from '@nestjs/common';
 import { TeamStorageSession } from '../../outbound/storage/team-storage-session.js';
-
-const SESSION_COOKIE = 'collab_user_id';
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
-
-interface HeaderRequest {
-  headers: {
-    cookie?: string | string[];
-  };
-}
+import {
+  authenticatedUserId,
+  createAuthSessionCookie,
+  createExpiredAuthSessionCookie,
+  type CookieHeaderRequest,
+} from './auth-session.js';
 
 interface HeaderResponse {
   setHeader(name: string, value: string | string[]): void;
@@ -38,33 +35,6 @@ export interface AuthUserDto {
 
 export type AuthSessionDto = { authenticated: true; user: AuthUserDto } | { authenticated: false };
 
-function parseCookie(header: string | string[] | undefined, key: string): string | undefined {
-  const raw = Array.isArray(header) ? header.join(';') : header;
-  if (!raw) return undefined;
-
-  for (const part of raw.split(';')) {
-    const [name, ...valueParts] = part.trim().split('=');
-    if (name !== key) continue;
-    const value = valueParts.join('=');
-    return value ? decodeURIComponent(value) : undefined;
-  }
-  return undefined;
-}
-
-function sessionCookie(userId: string): string {
-  return [
-    `${SESSION_COOKIE}=${encodeURIComponent(userId)}`,
-    'Path=/',
-    `Max-Age=${SESSION_MAX_AGE_SECONDS}`,
-    'SameSite=Lax',
-    'HttpOnly',
-  ].join('; ');
-}
-
-function expiredSessionCookie(): string {
-  return [`${SESSION_COOKIE}=`, 'Path=/', 'Max-Age=0', 'SameSite=Lax', 'HttpOnly'].join('; ');
-}
-
 @Controller('auth')
 export class AuthController {
   constructor(@Inject(TeamStorageSession) private readonly teamSession: TeamStorageSession) {}
@@ -75,8 +45,8 @@ export class AuthController {
   }
 
   @Get('session')
-  async getSession(@Req() request: HeaderRequest): Promise<AuthSessionDto> {
-    const userId = parseCookie(request.headers.cookie, SESSION_COOKIE);
+  async getSession(@Req() request: CookieHeaderRequest): Promise<AuthSessionDto> {
+    const userId = authenticatedUserId(request);
     if (!userId) return { authenticated: false };
 
     const user = await this.findUser(userId);
@@ -101,14 +71,14 @@ export class AuthController {
       throw new HttpException(`user "${userId}" is not available`, HttpStatus.NOT_FOUND);
     }
 
-    response.setHeader('Set-Cookie', sessionCookie(user.userId));
+    response.setHeader('Set-Cookie', createAuthSessionCookie(user.userId));
     return { authenticated: true, user };
   }
 
   @Post('logout')
   @HttpCode(200)
   logout(@Res({ passthrough: true }) response: HeaderResponse): AuthSessionDto {
-    response.setHeader('Set-Cookie', expiredSessionCookie());
+    response.setHeader('Set-Cookie', createExpiredAuthSessionCookie());
     return { authenticated: false };
   }
 
@@ -130,6 +100,15 @@ export class AuthController {
           activeTeamIds: [team.id],
         });
       }
+    }
+
+    const developmentUserId = process.env.COLLAB_DEVELOPMENT_USER_ID?.trim();
+    if (developmentUserId && process.env.NODE_ENV !== 'production' && !byUser.has(developmentUserId)) {
+      byUser.set(developmentUserId, {
+        userId: developmentUserId,
+        displayName: process.env.COLLAB_DEVELOPMENT_USER_NAME?.trim() || 'Local Developer',
+        activeTeamIds: [],
+      });
     }
 
     return [...byUser.values()].sort((a, b) => a.displayName.localeCompare(b.displayName));
