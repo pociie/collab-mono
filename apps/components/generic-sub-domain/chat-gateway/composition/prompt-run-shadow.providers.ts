@@ -30,8 +30,11 @@ import type {
   PromptRunShadowModeFreshDerivationIssuer,
   PromptRunShadowModePreparedSuccessorClaimant,
   PromptRunShadowModeReservationChallengeIssuer,
+  PromptRunShadowModeRunCancellationChallengeIssuer,
+  PromptRunShadowModeRunCancellationClaimant,
   PromptRunShadowModeTransitionReceiptIssuer,
 } from '../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
+import { RUN_STORE, type RunStore } from '../application/ports/outbound/run/run-store.js';
 import {
   PROMPT_RUN_SHADOW_WORKSTREAM_READER,
   type PromptRunShadowWorkstreamReader,
@@ -50,6 +53,10 @@ import {
   PromptRunShadowModeReadiness,
 } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import {
+  PromptRunShadowModeRunCancellationAuthority,
+  type PromptRunShadowModeCancellationRuns,
+} from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-run-cancellation-authority.js';
 import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
 import {
   GATE_ENFORCEMENT_POSTURE_MAPPER,
@@ -68,6 +75,9 @@ import {
   PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
   PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY,
+  PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
 } from './chat-gateway.tokens.js';
 
@@ -192,6 +202,34 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
       authority: InMemoryPromptRunShadowModeFreshDerivationAuthority,
     ): PromptRunShadowModeFreshDerivationClaimant =>
       Object.freeze({ claim: authority.claim.bind(authority) }),
+  },
+  {
+    provide: PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY,
+    inject: [RUN_STORE],
+    useFactory: (store: RunStore): PromptRunShadowModeRunCancellationAuthority => {
+      const runs: PromptRunShadowModeCancellationRuns = Object.freeze({
+        getOrchestratorRun: store.getOrchestratorRun.bind(store),
+        getSubAgentRun: store.getSubAgentRun.bind(store),
+        isCancelled: store.isCancelled.bind(store),
+      });
+      return new PromptRunShadowModeRunCancellationAuthority(runs);
+    },
+  },
+  {
+    provide: PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
+    inject: [PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY],
+    useFactory: (
+      authority: PromptRunShadowModeRunCancellationAuthority,
+    ): PromptRunShadowModeRunCancellationChallengeIssuer =>
+      Object.freeze({ issue: authority.issue.bind(authority) }),
+  },
+  {
+    provide: PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
+    inject: [PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY],
+    useFactory: (
+      authority: PromptRunShadowModeRunCancellationAuthority,
+    ): PromptRunShadowModeRunCancellationClaimant =>
+      Object.freeze({ evaluate: authority.evaluate.bind(authority) }),
   },
   {
     provide: PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,

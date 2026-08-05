@@ -3,7 +3,9 @@ import { DECIDE_CONVERSATION_PURPOSE } from '../application/ports/inbound/chat-c
 import { DERIVE_RUNTIME_EXECUTION_PROFILE } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import { PROMPT_RUN_SHADOW_CAPABILITY_READER } from '../application/ports/outbound/run/prompt-run-shadow-capability-reader.js';
 import { PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER } from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
+import type { PromptRunShadowModeRunCancellationChallenge } from '../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import { PROMPT_RUN_SHADOW_POSTURE_READER } from '../application/ports/outbound/run/prompt-run-shadow-posture-reader.js';
+import { RUN_STORE, type RunStore } from '../application/ports/outbound/run/run-store.js';
 import { PROMPT_RUN_SHADOW_WORKSTREAM_READER } from '../application/ports/outbound/run/prompt-run-shadow-workstream-reader.js';
 import { PROMPT_RUN_TRUSTED_SHADOW_MODE_READER } from '../application/ports/outbound/run/prompt-run-trusted-shadow-mode-reader.js';
 import {
@@ -12,6 +14,7 @@ import {
 } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 import { PromptRunShadowModeTransitionAuthorizer } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-transition-authorizer.js';
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import { PromptRunShadowModeRunCancellationAuthority } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-run-cancellation-authority.js';
 import { NegotiationResolutionWorkflowService } from '../application/use-cases/negotiation/resolution/negotiation-resolution-workflow.service.js';
 import {
   InMemoryPromptRunShadowModeBindingRegistry,
@@ -34,6 +37,9 @@ import {
   PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
   PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY,
+  PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
 } from './chat-gateway.tokens.js';
 import {
@@ -218,6 +224,147 @@ describe('Prompt run shadow providers', () => {
         ),
       ).toBe(false);
     }
+  });
+
+  it('provides frozen run-cancellation facets over one read-only singleton', () => {
+    const authorityProvider = providerFor(PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY);
+    const issuerProvider = providerFor(PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER);
+    const claimantProvider = providerFor(PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT);
+    expect(authorityProvider).toMatchObject({ inject: [RUN_STORE] });
+    expect(issuerProvider).toMatchObject({
+      inject: [PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY],
+    });
+    expect(claimantProvider).toMatchObject({
+      inject: [PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY],
+    });
+    if (
+      !('useFactory' in authorityProvider) ||
+      typeof authorityProvider.useFactory !== 'function' ||
+      !('useFactory' in issuerProvider) ||
+      typeof issuerProvider.useFactory !== 'function' ||
+      !('useFactory' in claimantProvider) ||
+      typeof claimantProvider.useFactory !== 'function'
+    ) {
+      throw new Error('run cancellation provider factory missing');
+    }
+
+    const accessedStoreMembers: PropertyKey[] = [];
+    const store = new Proxy(
+      {
+        getOrchestratorRun: vi.fn(),
+        getSubAgentRun: vi.fn(),
+        isCancelled: vi.fn(),
+      } as unknown as RunStore,
+      {
+        get(target, property, receiver) {
+          accessedStoreMembers.push(property);
+          return Reflect.get(target, property, receiver);
+        },
+      },
+    );
+    const authority = authorityProvider.useFactory(store);
+    expect(authority).toBeInstanceOf(PromptRunShadowModeRunCancellationAuthority);
+    expect(accessedStoreMembers).toEqual(['getOrchestratorRun', 'getSubAgentRun', 'isCancelled']);
+    const privateRuns = Reflect.get(authority as object, 'runs') as Record<string, unknown>;
+    expect(privateRuns).not.toBe(store);
+    expect(Object.isFrozen(privateRuns)).toBe(true);
+    expect(Object.keys(privateRuns)).toEqual([
+      'getOrchestratorRun',
+      'getSubAgentRun',
+      'isCancelled',
+    ]);
+
+    const challenge = Object.freeze({}) as PromptRunShadowModeRunCancellationChallenge;
+    const boundReceivers: unknown[] = [];
+    const fakeSingleton = {
+      issue(this: unknown) {
+        boundReceivers.push(this);
+        return challenge;
+      },
+      evaluate<T>(
+        this: unknown,
+        _challenge: unknown,
+        _expected: unknown,
+        accept: (facts: {
+          readonly cancellationChecked: true;
+          readonly successorOrchestratorRunId: string;
+        }) => T,
+      ): T {
+        boundReceivers.push(this);
+        return accept(
+          Object.freeze({
+            cancellationChecked: true,
+            successorOrchestratorRunId: 'successor-one',
+          }),
+        );
+      },
+    } as unknown as PromptRunShadowModeRunCancellationAuthority;
+    const issuer = issuerProvider.useFactory(fakeSingleton) as {
+      issue(input: unknown): PromptRunShadowModeRunCancellationChallenge;
+    };
+    const claimant = claimantProvider.useFactory(fakeSingleton) as {
+      evaluate<T>(
+        challenge: PromptRunShadowModeRunCancellationChallenge,
+        expected: unknown,
+        accept: (facts: unknown) => T,
+      ): T;
+    };
+
+    expect(Object.isFrozen(issuer)).toBe(true);
+    expect(Object.isFrozen(claimant)).toBe(true);
+    expect(Object.keys(issuer)).toEqual(['issue']);
+    expect(Object.keys(claimant)).toEqual(['evaluate']);
+    expect(issuer.issue({})).toBe(challenge);
+    expect(claimant.evaluate(challenge, {}, () => 'checked')).toBe('checked');
+    expect(boundReceivers).toEqual([fakeSingleton, fakeSingleton]);
+  });
+
+  it('keeps run-cancellation issue/evaluate and transition consumption production-dormant', () => {
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.filter(
+        provider =>
+          typeof provider === 'object' &&
+          'inject' in provider &&
+          Array.isArray(provider.inject) &&
+          provider.inject.includes(PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_AUTHORITY),
+      ).map(provider => ('provide' in provider ? provider.provide : undefined)),
+    ).toEqual([
+      PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
+      PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
+    ]);
+
+    for (const dormantFacet of [
+      PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
+      PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
+    ]) {
+      expect(
+        PROMPT_RUN_SHADOW_PROVIDERS.some(
+          provider =>
+            typeof provider === 'object' &&
+            'inject' in provider &&
+            Array.isArray(provider.inject) &&
+            provider.inject.includes(dormantFacet),
+        ),
+      ).toBe(false);
+    }
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.some(
+        provider =>
+          typeof provider === 'object' &&
+          'provide' in provider &&
+          provider.provide === PromptRunShadowModeTransitionAuthorizer,
+      ),
+    ).toBe(false);
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.filter(
+        provider =>
+          typeof provider === 'object' &&
+          'provide' in provider &&
+          'inject' in provider &&
+          Array.isArray(provider.inject) &&
+          provider.inject.includes(PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY),
+      ).map(provider => ('provide' in provider ? provider.provide : undefined)),
+    ).toEqual([PromptRunShadowModeBindingLifetimeOwner]);
   });
 
   it('selects the real observer by default and a frozen no-op for disabled or invalid settings', () => {

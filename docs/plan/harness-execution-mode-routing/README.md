@@ -25,8 +25,8 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM4 P2-B2-B1 complete (PASS-DORMANT-RESERVED-CARRIER-FOUNDATION)`
-- Next executable slice: `EM4 P2-B2-B2 dormant exact cancellation authority`
+- Source implementation status: `EM4 P2-B2-B2 complete (PASS-DORMANT-EXACT-CANCELLATION-AUTHORITY)`
+- Next executable slice: `EM4 P2-B2-B3 atomic reserve plus opening-seed/candidate suppression`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
@@ -53,6 +53,11 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
   receipt/generation continuity are implemented but have no production consumer. B2-B2
   is now authorized; production reservation, cancellation issuance, authorizer, consume,
   and attempt transfer remain stopped.
+- P2-B2-B2 result: `PASS-DORMANT-EXACT-CANCELLATION-AUTHORITY`; a bounded one-shot
+  authority now proves the exact old orchestrator, required sub-agent, and persisted
+  successor identities/relationships/cancellation state before and after synchronous
+  evaluation. Its issuer/claimant facets have no production consumer. B2-B3 is now
+  authorized; transition authorizer, consume, and attempt transfer remain stopped.
 
 ## Reading Order
 

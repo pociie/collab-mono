@@ -1,4 +1,5 @@
 import type {
+  OrchestratorRun,
   PromptRunShadowCapabilityId,
   PromptRunShadowCapabilityRequest,
   PromptRunShadowMode,
@@ -179,6 +180,18 @@ export interface PromptRunShadowModeFreshDerivationMaterial {
   readonly reason: PromptRunShadowModeTransitionReason;
   readonly correlation: PromptRunShadowModeContinuationCorrelation;
   readonly evidenceRefs: readonly string[];
+}
+
+export interface IssuePromptRunShadowModeRunCancellationChallengeInput {
+  readonly generation: PromptRunShadowModePreparedSuccessorGeneration;
+  readonly correlation: PromptRunShadowModeContinuationCorrelation;
+  readonly persistedSuccessor: OrchestratorRun;
+}
+
+export interface PromptRunShadowModeRunCancellationChallengeIssuer {
+  issue(
+    input: IssuePromptRunShadowModeRunCancellationChallengeInput,
+  ): PromptRunShadowModeRunCancellationChallenge;
 }
 
 export interface PromptRunShadowModeRunCancellationClaimant {

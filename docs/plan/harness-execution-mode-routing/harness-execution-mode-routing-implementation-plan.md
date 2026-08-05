@@ -1196,6 +1196,17 @@ Binding and lifetime addendum:
   No production provider consumes the coordinator. B2-B2 dormant cancellation authority
   may begin, while B2-B3 production reserve/suppression activation and B2-C
   authorize-consume transfer remain stopped.
+- P2-B2-B2 completed with independent `PASS-DORMANT-EXACT-CANCELLATION-AUTHORITY` after
+  the first review returned asymmetric mandatory test evidence. The private authority now
+  owns bounded, one-shot, weak-witness cancellation challenges; exact-validates and freezes
+  the complete continuation correlation; and rechecks the exact old orchestrator, required
+  sub-agent, and persisted successor identities, relationships, and cancellation state
+  before and after synchronous evaluation. Remediation added the full relationship-drift,
+  missing/replacement, nested-input, optional-task-absence, cross-challenge, side-effect,
+  and active-guard cleanup matrix. Production composition exposes only unconsumed frozen
+  issuer/claimant facets. B2-B3 atomic reservation plus opening-seed/candidate suppression
+  activation may begin, while transition authorization, binding consume, and attempt
+  transfer remain stopped until B2-C.
 
 Output:
 
