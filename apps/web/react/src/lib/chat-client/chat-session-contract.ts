@@ -164,7 +164,12 @@ export interface WorkflowControlActionDto {
 
 export interface BaseWorkflowControlSurfaceDto {
   id: string;
-  kind: 'design_alternative_gallery' | 'clarification_request' | 'permission_gate' | 'scope_adjustment' | 'review_checklist';
+  kind:
+    | 'design_alternative_gallery'
+    | 'clarification_request'
+    | 'permission_gate'
+    | 'scope_adjustment'
+    | 'review_checklist';
   title: string;
   summary: string;
   blocking: boolean;
@@ -283,7 +288,13 @@ export type ChatTraceEventDto =
       policy?: 'disabled' | 'readOnly' | 'allowed';
     };
 
-export type RunStatusDto = 'queued' | 'running' | 'waiting_approval' | 'completed' | 'failed' | 'cancelled';
+export type RunStatusDto =
+  | 'queued'
+  | 'running'
+  | 'waiting_approval'
+  | 'completed'
+  | 'failed'
+  | 'cancelled';
 
 export type ApprovalStatusDto = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
@@ -441,7 +452,15 @@ export type AdjustmentProposalDto = {
     | { kind: 'single_select'; options: AdjustmentOptionDto[] }
     | { kind: 'visual_select'; options: AdjustmentOptionDto[] }
     | { kind: 'code_direction'; options: AdjustmentOptionDto[] }
-    | { kind: 'qa_review'; items: Array<{ id: string; label: string; description?: string; priority?: 'low' | 'normal' | 'high' }> }
+    | {
+        kind: 'qa_review';
+        items: Array<{
+          id: string;
+          label: string;
+          description?: string;
+          priority?: 'low' | 'normal' | 'high';
+        }>;
+      }
     | { kind: 'form'; fields: AdjustmentFieldDto[] };
 };
 
@@ -470,7 +489,14 @@ export interface CoordinationRequestDto {
 }
 
 export interface ApprovalRuntimeDecisionDto {
-  kind: 'context' | 'skill' | 'mcp' | 'assistant_hook' | 'runtime_policy_hook' | 'tool' | 'consensus';
+  kind:
+    | 'context'
+    | 'skill'
+    | 'mcp'
+    | 'assistant_hook'
+    | 'runtime_policy_hook'
+    | 'tool'
+    | 'consensus';
   name: string;
   status: 'selected' | 'allowed' | 'blocked' | 'requires_approval' | 'warning' | 'not_applicable';
   source?: string;
@@ -724,10 +750,7 @@ export type ChatRenderableComponentKindDto =
   | 'chat-coordination-card'
   | 'workflow-modification-proposal-card';
 
-export type ChatComponentSettingsSourceDto =
-  | 'web-preset'
-  | 'observer-local'
-  | 'gateway-default';
+export type ChatComponentSettingsSourceDto = 'web-preset' | 'observer-local' | 'gateway-default';
 
 export interface ChatComponentSettingsScopeDto {
   source: ChatComponentSettingsSourceDto;
@@ -790,14 +813,43 @@ export interface SessionSearchHitDto {
 }
 
 export type ChatInboundCommand =
-  | { kind: 'open_session';                channelId: string; userId: string }
+  | { kind: 'open_session'; channelId: string; userId: string }
   | { kind: 'search_session'; queryId: string; query: string; workspacePath?: string }
-  | { kind: 'send_instruction';            channelId: string; content: string; authorId: string; exchangeId: string; executionId: string }
-  | { kind: 'halt_execution';              channelId: string; executionId: string }
-  | { kind: 'submit_adjustment';           adjustmentId: string; executionId: string; responderId: string; response: string }
-  | { kind: 'submit_coordination_response'; sessionId: string; responderId: string; response: unknown }
-  | { kind: 'resolve_coordination'; coordinationId: string; approved: boolean; action?: CoordinationResolutionActionDto }
-  | { kind: 'parse_workflow_modification'; teamId: string; userId: string; text: string; stepContext: StepContextDto[] }
+  | {
+      kind: 'send_instruction';
+      channelId: string;
+      content: string;
+      authorId: string;
+      exchangeId: string;
+      executionId: string;
+    }
+  | { kind: 'halt_execution'; channelId: string; executionId: string }
+  | {
+      kind: 'submit_adjustment';
+      adjustmentId: string;
+      executionId: string;
+      responderId: string;
+      response: string;
+    }
+  | {
+      kind: 'submit_coordination_response';
+      sessionId: string;
+      responderId: string;
+      response: unknown;
+    }
+  | {
+      kind: 'resolve_coordination';
+      coordinationId: string;
+      approved: boolean;
+      action?: CoordinationResolutionActionDto;
+    }
+  | {
+      kind: 'parse_workflow_modification';
+      teamId: string;
+      userId: string;
+      text: string;
+      stepContext: StepContextDto[];
+    }
   | { kind: 'resolve_approval'; approvalId: string; approved: boolean }
   | { kind: 'resolve_negotiation'; sessionId: string; approved: boolean }
   | { kind: 'cancel_run'; runId: string }
@@ -822,15 +874,15 @@ export type ChatInboundCommand =
 // ── Outbound (server → client) ────────────────────────────────────────────────
 
 export type ChatOutboundEvent =
-  | { kind: 'session_opened';                channelId: string }
-  | { kind: 'instruction_accepted';          channelId: string; executionId: string }
-  | { kind: 'agent_started';                 agentId: string }
-  | { kind: 'text_delta';                    agentId: string; delta: string }
-  | { kind: 'tool_called';                   agentId: string; toolName: string }
-  | { kind: 'handoff_initiated';             fromAgentId: string; toAgentId: string }
-  | { kind: 'adjustment_requested';          adjustmentId: string; executionId: string }
-  | { kind: 'workflow_completed';            executionId: string; finalOutput: string }
-  | { kind: 'adjustment_settled';            adjustmentId: string }
+  | { kind: 'session_opened'; channelId: string }
+  | { kind: 'instruction_accepted'; channelId: string; executionId: string }
+  | { kind: 'agent_started'; agentId: string }
+  | { kind: 'text_delta'; agentId: string; delta: string }
+  | { kind: 'tool_called'; agentId: string; toolName: string }
+  | { kind: 'handoff_initiated'; fromAgentId: string; toAgentId: string }
+  | { kind: 'adjustment_requested'; adjustmentId: string; executionId: string }
+  | { kind: 'workflow_completed'; executionId: string; finalOutput: string }
+  | { kind: 'adjustment_settled'; adjustmentId: string }
   | { kind: 'workflow_modification_proposed'; modification: WorkflowModification | null }
   | { kind: 'orchestrator_run_started'; run: OrchestratorRunDto }
   | { kind: 'orchestrator_run_updated'; run: OrchestratorRunDto }
@@ -850,13 +902,44 @@ export type ChatOutboundEvent =
   | { kind: 'coordination_resolved'; coordination: CoordinationRequestDto }
   | { kind: 'negotiation_session_started'; session: NegotiationSessionDto }
   | { kind: 'negotiation_session_updated'; session: NegotiationSessionDto }
-  | { kind: 'chat_reply_started';            requestRef?: ChatRequestRefDto; taskRef?: ChatTaskRefDto; startedAt?: number }
-  | { kind: 'chat_reasoning_delta';          delta: string; requestRef?: ChatRequestRefDto; taskRef?: ChatTaskRefDto }
-  | { kind: 'chat_trace_event';              event: ChatTraceEventDto; requestRef?: ChatRequestRefDto; taskRef?: ChatTaskRefDto }
-  | { kind: 'chat_reply_delta';              delta: string; requestRef?: ChatRequestRefDto; taskRef?: ChatTaskRefDto }
-  | { kind: 'chat_reply';                    content: string; requestRef?: ChatRequestRefDto; taskRef?: ChatTaskRefDto; completedAt?: number }
-  | { kind: 'chat_reply_error';              message: string; requestRef?: ChatRequestRefDto; taskRef?: ChatTaskRefDto }
-  | { kind: 'error';                         code: string; message: string };
+  | {
+      kind: 'chat_reply_started';
+      requestRef?: ChatRequestRefDto;
+      taskRef?: ChatTaskRefDto;
+      startedAt?: number;
+    }
+  | {
+      kind: 'chat_reasoning_delta';
+      delta: string;
+      requestRef?: ChatRequestRefDto;
+      taskRef?: ChatTaskRefDto;
+    }
+  | {
+      kind: 'chat_trace_event';
+      event: ChatTraceEventDto;
+      requestRef?: ChatRequestRefDto;
+      taskRef?: ChatTaskRefDto;
+    }
+  | {
+      kind: 'chat_reply_delta';
+      delta: string;
+      requestRef?: ChatRequestRefDto;
+      taskRef?: ChatTaskRefDto;
+    }
+  | {
+      kind: 'chat_reply';
+      content: string;
+      requestRef?: ChatRequestRefDto;
+      taskRef?: ChatTaskRefDto;
+      completedAt?: number;
+    }
+  | {
+      kind: 'chat_reply_error';
+      message: string;
+      requestRef?: ChatRequestRefDto;
+      taskRef?: ChatTaskRefDto;
+    }
+  | { kind: 'error'; code: string; message: string };
 
 // ── Connection state ──────────────────────────────────────────────────────────
 

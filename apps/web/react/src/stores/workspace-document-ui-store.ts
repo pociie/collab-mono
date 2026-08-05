@@ -23,7 +23,7 @@ interface WorkspaceDocumentUiStore {
   resetDocumentSelection(): void;
 }
 
-export const useWorkspaceDocumentUiStore = create<WorkspaceDocumentUiStore>((set) => ({
+export const useWorkspaceDocumentUiStore = create<WorkspaceDocumentUiStore>(set => ({
   activeDocumentId: undefined,
   documentViewMode: 'all',
   documentSearch: '',
@@ -32,12 +32,12 @@ export const useWorkspaceDocumentUiStore = create<WorkspaceDocumentUiStore>((set
   deadlineRange: null,
   documentSort: 'due-asc',
 
-  setActiveDocument: (id) => set({ activeDocumentId: id }),
-  setDocumentViewMode: (mode) => set({ documentViewMode: mode }),
-  setDocumentSearch: (q) => set({ documentSearch: q }),
-  setSelectedWorkAreaIds: (ids) => set({ selectedWorkAreaIds: ids }),
-  setSelectedSources: (sources) => set({ selectedSources: sources }),
-  setDeadlineRange: (range) => set({ deadlineRange: range }),
-  setDocumentSort: (sort) => set({ documentSort: sort }),
+  setActiveDocument: id => set({ activeDocumentId: id }),
+  setDocumentViewMode: mode => set({ documentViewMode: mode }),
+  setDocumentSearch: q => set({ documentSearch: q }),
+  setSelectedWorkAreaIds: ids => set({ selectedWorkAreaIds: ids }),
+  setSelectedSources: sources => set({ selectedSources: sources }),
+  setDeadlineRange: range => set({ deadlineRange: range }),
+  setDocumentSort: sort => set({ documentSort: sort }),
   resetDocumentSelection: () => set({ activeDocumentId: undefined }),
 }));

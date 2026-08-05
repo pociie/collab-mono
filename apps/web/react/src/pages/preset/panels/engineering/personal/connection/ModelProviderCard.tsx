@@ -12,22 +12,22 @@ function statusLabel(status: ConnectionStatus): string {
 
 function statusTone(status: ConnectionStatus): 'positive' | 'warn' | 'muted' {
   if (status === 'connected') return 'positive';
-  if (status === 'error')     return 'warn';
+  if (status === 'error') return 'warn';
   return 'muted';
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
 interface ModelProviderCardProps {
-  id:             string;
-  name:           string;
-  desc:           string;
-  color:          string;
-  status:         ConnectionStatus;
+  id: string;
+  name: string;
+  desc: string;
+  color: string;
+  status: ConnectionStatus;
   selectedModel?: string;
-  expanded:       boolean;
-  onToggle:       () => void;
-  children:       ReactNode;
+  expanded: boolean;
+  onToggle: () => void;
+  children: ReactNode;
 }
 
 export function ModelProviderCard({
@@ -41,7 +41,7 @@ export function ModelProviderCard({
   onToggle,
   children,
 }: ModelProviderCardProps) {
-  const tone  = statusTone(status);
+  const tone = statusTone(status);
 
   return (
     <div
@@ -70,9 +70,14 @@ export function ModelProviderCard({
         </button>
 
         <span className="eng-status-pill" data-tone={tone}>
-          {status === 'detecting'
-            ? <span className="eng-conn-spinner" />
-            : <span className="eng-conn-dot-mark" data-on={status === 'connected' ? 'true' : 'false'} />}
+          {status === 'detecting' ? (
+            <span className="eng-conn-spinner" />
+          ) : (
+            <span
+              className="eng-conn-dot-mark"
+              data-on={status === 'connected' ? 'true' : 'false'}
+            />
+          )}
           {statusLabel(status)}
         </span>
 
@@ -87,9 +92,7 @@ export function ModelProviderCard({
         </button>
       </div>
 
-      {expanded && (
-        <div className="eng-list-entry__detail">{children}</div>
-      )}
+      {expanded && <div className="eng-list-entry__detail">{children}</div>}
     </div>
   );
 }

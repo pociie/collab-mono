@@ -38,7 +38,11 @@ interface ChatRuntimeState {
   cancelRun?: (runId: string) => void;
   settleRoutingRecommendation?: (id: string, status: 'accepted' | 'dismissed') => void;
   resolveNegotiation?: (sessionId: string, approved: boolean) => void;
-  resolveCoordination?: (coordinationId: string, approved: boolean, action?: CoordinationRequestDto['recommendedAction']) => void;
+  resolveCoordination?: (
+    coordinationId: string,
+    approved: boolean,
+    action?: CoordinationRequestDto['recommendedAction'],
+  ) => void;
   submitCoordinationResponse?: (coordinationId: string, response: unknown) => void;
 
   upsertOrchestratorRun(run: OrchestratorRunDto): void;
@@ -55,7 +59,11 @@ interface ChatRuntimeState {
     cancelRun?: (runId: string) => void;
     settleRoutingRecommendation?: (id: string, status: 'accepted' | 'dismissed') => void;
     resolveNegotiation?: (sessionId: string, approved: boolean) => void;
-    resolveCoordination?: (coordinationId: string, approved: boolean, action?: CoordinationRequestDto['recommendedAction']) => void;
+    resolveCoordination?: (
+      coordinationId: string,
+      approved: boolean,
+      action?: CoordinationRequestDto['recommendedAction'],
+    ) => void;
     submitCoordinationResponse?: (coordinationId: string, response: unknown) => void;
   }): void;
   resetRuntime(): void;
@@ -98,9 +106,10 @@ export const useChatRuntimeStore = create<ChatRuntimeState>()((set, get) => ({
   resolveCoordination: undefined,
   submitCoordinationResponse: undefined,
 
-  upsertOrchestratorRun: run => set(state => ({
-    orchestratorRuns: { ...state.orchestratorRuns, [run.id]: run },
-  })),
+  upsertOrchestratorRun: run =>
+    set(state => ({
+      orchestratorRuns: { ...state.orchestratorRuns, [run.id]: run },
+    })),
 
   upsertSubAgentRun: run => {
     const prev = get().subAgentRuns[run.id];
@@ -124,78 +133,90 @@ export const useChatRuntimeStore = create<ChatRuntimeState>()((set, get) => ({
     }
   },
 
-  appendRunTrace: event => set(state => ({
-    runTraceEvents: {
-      ...state.runTraceEvents,
-      [event.runId]: [...(state.runTraceEvents[event.runId] ?? []), event],
-    },
-  })),
+  appendRunTrace: event =>
+    set(state => ({
+      runTraceEvents: {
+        ...state.runTraceEvents,
+        [event.runId]: [...(state.runTraceEvents[event.runId] ?? []), event],
+      },
+    })),
 
-  upsertManifestSnapshot: manifest => set(state => ({
-    manifestSnapshots: { ...state.manifestSnapshots, [manifest.id]: manifest },
-  })),
+  upsertManifestSnapshot: manifest =>
+    set(state => ({
+      manifestSnapshots: { ...state.manifestSnapshots, [manifest.id]: manifest },
+    })),
 
-  upsertApprovalRequest: approval => set(state => ({
-    approvalRequests: { ...state.approvalRequests, [approval.id]: approval },
-  })),
+  upsertApprovalRequest: approval =>
+    set(state => ({
+      approvalRequests: { ...state.approvalRequests, [approval.id]: approval },
+    })),
 
-  upsertCoordinationRequest: coordination => set(state => ({
-    coordinationRequests: { ...state.coordinationRequests, [coordination.id]: coordination },
-  })),
+  upsertCoordinationRequest: coordination =>
+    set(state => ({
+      coordinationRequests: { ...state.coordinationRequests, [coordination.id]: coordination },
+    })),
 
-  upsertNegotiationSession: session => set(state => ({
-    negotiationSessions: { ...state.negotiationSessions, [session.id]: session },
-  })),
+  upsertNegotiationSession: session =>
+    set(state => ({
+      negotiationSessions: { ...state.negotiationSessions, [session.id]: session },
+    })),
 
   upsertQualitySnapshot: snapshot => set({ qualitySnapshot: snapshot }),
 
-  hydrateFromSnapshot: snapshot => set(state => {
-    const orchestratorRuns = { ...state.orchestratorRuns };
-    const subAgentRuns = { ...state.subAgentRuns };
-    for (const run of snapshot.activeOrchestratorRuns ?? []) orchestratorRuns[run.id] = run;
-    for (const run of snapshot.recentCompletedOrchestratorRuns ?? []) orchestratorRuns[run.id] = run;
-    for (const run of snapshot.activeSubAgentRuns ?? []) subAgentRuns[run.id] = run;
-    for (const run of snapshot.recentCompletedSubAgentRuns ?? []) subAgentRuns[run.id] = run;
-    for (const run of snapshot.recentFailedRuns ?? []) {
-      if (isSubAgentRun(run)) subAgentRuns[run.id] = run;
-      else orchestratorRuns[run.id] = run;
-    }
-    const negotiationSessions = { ...state.negotiationSessions };
-    for (const session of snapshot.activeNegotiationSessions ?? []) negotiationSessions[session.id] = session;
-    for (const session of snapshot.recentResolvedNegotiationSessions ?? []) negotiationSessions[session.id] = session;
-    const coordinationRequests = { ...state.coordinationRequests };
-    for (const coordination of snapshot.activeCoordinations ?? []) coordinationRequests[coordination.id] = coordination;
-    for (const coordination of snapshot.recentResolvedCoordinations ?? []) coordinationRequests[coordination.id] = coordination;
-    return {
-      orchestratorRuns,
-      subAgentRuns,
-      runTraceEvents: { ...state.runTraceEvents, ...(snapshot.tracesByRunId ?? {}) },
-      manifestSnapshots: { ...state.manifestSnapshots, ...(snapshot.manifestsById ?? {}) },
-      coordinationRequests,
-      negotiationSessions,
-      qualitySnapshot: snapshot.quality ?? state.qualitySnapshot,
-    };
-  }),
+  hydrateFromSnapshot: snapshot =>
+    set(state => {
+      const orchestratorRuns = { ...state.orchestratorRuns };
+      const subAgentRuns = { ...state.subAgentRuns };
+      for (const run of snapshot.activeOrchestratorRuns ?? []) orchestratorRuns[run.id] = run;
+      for (const run of snapshot.recentCompletedOrchestratorRuns ?? [])
+        orchestratorRuns[run.id] = run;
+      for (const run of snapshot.activeSubAgentRuns ?? []) subAgentRuns[run.id] = run;
+      for (const run of snapshot.recentCompletedSubAgentRuns ?? []) subAgentRuns[run.id] = run;
+      for (const run of snapshot.recentFailedRuns ?? []) {
+        if (isSubAgentRun(run)) subAgentRuns[run.id] = run;
+        else orchestratorRuns[run.id] = run;
+      }
+      const negotiationSessions = { ...state.negotiationSessions };
+      for (const session of snapshot.activeNegotiationSessions ?? [])
+        negotiationSessions[session.id] = session;
+      for (const session of snapshot.recentResolvedNegotiationSessions ?? [])
+        negotiationSessions[session.id] = session;
+      const coordinationRequests = { ...state.coordinationRequests };
+      for (const coordination of snapshot.activeCoordinations ?? [])
+        coordinationRequests[coordination.id] = coordination;
+      for (const coordination of snapshot.recentResolvedCoordinations ?? [])
+        coordinationRequests[coordination.id] = coordination;
+      return {
+        orchestratorRuns,
+        subAgentRuns,
+        runTraceEvents: { ...state.runTraceEvents, ...(snapshot.tracesByRunId ?? {}) },
+        manifestSnapshots: { ...state.manifestSnapshots, ...(snapshot.manifestsById ?? {}) },
+        coordinationRequests,
+        negotiationSessions,
+        qualitySnapshot: snapshot.quality ?? state.qualitySnapshot,
+      };
+    }),
 
   setRuntimeActions: actions => set(actions),
 
-  resetRuntime: () => set({
-    orchestratorRuns: {},
-    subAgentRuns: {},
-    runTraceEvents: {},
-    manifestSnapshots: {},
-    approvalRequests: {},
-    coordinationRequests: {},
-    negotiationSessions: {},
-    qualitySnapshot: undefined,
-    fadingRunIds: {},
-    resolveApproval: undefined,
-    cancelRun: undefined,
-    settleRoutingRecommendation: undefined,
-    resolveNegotiation: undefined,
-    resolveCoordination: undefined,
-    submitCoordinationResponse: undefined,
-  }),
+  resetRuntime: () =>
+    set({
+      orchestratorRuns: {},
+      subAgentRuns: {},
+      runTraceEvents: {},
+      manifestSnapshots: {},
+      approvalRequests: {},
+      coordinationRequests: {},
+      negotiationSessions: {},
+      qualitySnapshot: undefined,
+      fadingRunIds: {},
+      resolveApproval: undefined,
+      cancelRun: undefined,
+      settleRoutingRecommendation: undefined,
+      resolveNegotiation: undefined,
+      resolveCoordination: undefined,
+      submitCoordinationResponse: undefined,
+    }),
 }));
 
 // ── 동적 워크플로 셀렉터 ─────────────────────────────────────────────────────

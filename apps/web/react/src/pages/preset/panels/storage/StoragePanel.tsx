@@ -1,14 +1,18 @@
-import { useEffect, useCallback, useMemo } from 'react';
+import { useEffect, useCallback, useMemo, useRef } from 'react';
 import { Icon } from '@/features/display/ui/Icon';
 import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-catalog-query';
 import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useCanManageStorage } from '@/application/authorization/use-session-authority';
+import { AppError } from '@/application/errors/app-error';
+import { httpJson } from '@/application/http/http-client';
 import { useMutationExecutor } from '@/application/mutations/use-mutation-executor';
 import {
   saveObsidianSettingsWorkflow,
   saveNotionSettingsWorkflow,
 } from '@/application/workflows/save-storage-settings';
 import { useStorageStore } from '../../store/storage-store';
+import { usePresetStore } from '../../store/preset-store';
 import { TEAM_API, WORKSPACE_API } from './types';
 import type {
   AdapterKind,
@@ -22,6 +26,7 @@ import type { NotionCredentials } from '@/pages/preset/panels/storage/NotionSetu
 import { AdapterCard } from './AdapterCard';
 import { NotionSetupForm } from './NotionSetupForm';
 import { ObsidianSetupForm } from './ObsidianSetupForm';
+import styles from './storage-panel.module.css';
 
 // ── 연결 상태 계산 ─────────────────────────────────────────────────────────────
 
@@ -43,11 +48,13 @@ function connectionState(
 
 // ── 연결 테스트 헬퍼 ──────────────────────────────────────────────────────────
 
-async function postJson(url: string, body: object): Promise<Response> {
-  return fetch(url, {
+async function testEndpoint(url: string, body: object): Promise<StorageTestResultDto> {
+  return httpJson<StorageTestResultDto>(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
+    cache: 'no-store',
+    errorMessage: '저장소 연결을 확인하지 못했습니다.',
   });
 }
 
@@ -79,7 +86,9 @@ function combineTestResult(
   team: StorageTestResultDto,
   workspace: StorageTestResultDto,
 ): StorageCombinedTestResultDto {
-  const diagnostics = [...team.diagnostics, ...workspace.diagnostics];
+  const hasEndpointError = [...team.diagnostics, ...workspace.diagnostics].some(
+    item => item.severity === 'error',
+  );
   return {
     ok: team.ok && workspace.ok,
     adapter,
@@ -92,8 +101,8 @@ function combineTestResult(
       ...(team.discovered ?? {}),
       ...(workspace.discovered ?? {}),
     },
-    diagnostics,
-    error: diagnostics.find(item => item.severity === 'error')?.message,
+    diagnostics: [],
+    error: hasEndpointError ? '저장소 연결을 확인하지 못했습니다.' : undefined,
   };
 }
 
@@ -107,80 +116,75 @@ function latestSyncedAt(status: MergedStorageStatus): string | undefined {
 }
 
 async function testNotion(token: string, areaIds: string[]): Promise<StorageCombinedTestResultDto> {
-  const [teamRes, wsRes] = await Promise.all([
-    postJson(`${TEAM_API}/test`, {
-      adapter: 'notion',
-      notionToken: token,
-    }),
-    postJson(`${WORKSPACE_API}/test`, {
-      adapter: 'notion',
-      notionToken: token,
-      areaIds,
-    }),
-  ]);
-
-  if (!teamRes.ok) {
-    const msg = await teamRes.text().catch(() => String(teamRes.status));
-    return errorResult('notion', `팀 서비스: ${msg}`, 'team');
+  try {
+    const [team, ws] = await Promise.all([
+      testEndpoint(`${TEAM_API}/test`, {
+        adapter: 'notion',
+        notionToken: token,
+      }),
+      testEndpoint(`${WORKSPACE_API}/test`, {
+        adapter: 'notion',
+        notionToken: token,
+        areaIds,
+      }),
+    ]);
+    return combineTestResult('notion', team, ws);
+  } catch (error) {
+    return errorResult(
+      'notion',
+      error instanceof AppError && (error.status === 403 || error.status === 404)
+        ? '저장소 관리 리소스를 사용할 수 없습니다.'
+        : '저장소 연결을 확인하지 못했습니다.',
+    );
   }
-  if (!wsRes.ok) {
-    const msg = await wsRes.text().catch(() => String(wsRes.status));
-    return errorResult('notion', `워크스페이스: ${msg}`, 'workspace');
-  }
-
-  const [team, ws] = await Promise.all([
-    teamRes.json() as Promise<StorageTestResultDto>,
-    wsRes.json() as Promise<StorageTestResultDto>,
-  ]);
-  return combineTestResult('notion', team, ws);
 }
 
 async function testObsidian(
   creds: ObsidianCreds,
   areaIds: string[],
 ): Promise<StorageCombinedTestResultDto> {
-  const [teamRes, wsRes] = await Promise.all([
-    postJson(`${TEAM_API}/test`, {
-      adapter: 'obsidian',
-      obsidianApiUrl: creds.apiUrl,
-      obsidianApiKey: creds.apiKey,
-    }),
-    postJson(`${WORKSPACE_API}/test`, {
-      adapter: 'obsidian',
-      obsidianApiUrl: creds.apiUrl,
-      obsidianApiKey: creds.apiKey,
-      areaIds,
-    }),
-  ]);
-
-  if (!teamRes.ok) {
-    const msg = await teamRes.text().catch(() => String(teamRes.status));
-    return errorResult('obsidian', `팀 서비스: ${msg}`, 'team');
+  try {
+    const [team, ws] = await Promise.all([
+      testEndpoint(`${TEAM_API}/test`, {
+        adapter: 'obsidian',
+        obsidianApiUrl: creds.apiUrl,
+        obsidianApiKey: creds.apiKey,
+      }),
+      testEndpoint(`${WORKSPACE_API}/test`, {
+        adapter: 'obsidian',
+        obsidianApiUrl: creds.apiUrl,
+        obsidianApiKey: creds.apiKey,
+        areaIds,
+      }),
+    ]);
+    return combineTestResult('obsidian', team, ws);
+  } catch (error) {
+    return errorResult(
+      'obsidian',
+      error instanceof AppError && (error.status === 403 || error.status === 404)
+        ? '저장소 관리 리소스를 사용할 수 없습니다.'
+        : '저장소 연결을 확인하지 못했습니다.',
+    );
   }
-  if (!wsRes.ok) {
-    const msg = await wsRes.text().catch(() => String(wsRes.status));
-    return errorResult('obsidian', `워크스페이스: ${msg}`, 'workspace');
-  }
-
-  const [team, ws] = await Promise.all([
-    teamRes.json() as Promise<StorageTestResultDto>,
-    wsRes.json() as Promise<StorageTestResultDto>,
-  ]);
-  return combineTestResult('obsidian', team, ws);
 }
 
 // ── StoragePanel ──────────────────────────────────────────────────────────────
 
 export function StoragePanel() {
+  const { expandedFor, setExpandedFor } = useStorageStore();
+  const canManageStorage = useCanManageStorage();
+  const setActiveCategory = usePresetStore(state => state.setActiveCategory);
+  const errorRef = useRef<HTMLDivElement>(null);
   const {
-    expandedFor,
-    setExpandedFor,
-    verifiedNotionToken,
-    verifiedObsidianKey,
-    setVerifiedNotionToken,
-    setVerifiedObsidianKey,
-  } = useStorageStore();
-  const { data: status, error: fetchError, isLoading } = useStorageStatusQuery();
+    data: status,
+    error: fetchError,
+    isLoading,
+    refetch,
+  } = useStorageStatusQuery(canManageStorage);
+
+  useEffect(() => {
+    if (fetchError) errorRef.current?.focus();
+  }, [fetchError]);
 
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
@@ -231,19 +235,69 @@ export function StoragePanel() {
     setExpandedFor(expandedFor === adapter ? null : adapter);
   }
 
-  if (fetchError) {
+  if (!canManageStorage) {
     return (
-      <div className="stm-status-bar error">
+      <div
+        className={styles.statusPanel}
+        data-component="forbidden-state"
+        data-resource="storage"
+        data-state="forbidden"
+      >
+        <h3 tabIndex={-1} data-slot="heading">
+          저장소 관리 권한이 없습니다
+        </h3>
+        <p>저장소 상태와 자격증명은 표시하거나 요청하지 않습니다.</p>
+        <button
+          type="button"
+          className={styles.actionButton}
+          data-slot="return-action"
+          onClick={() => setActiveCategory('general')}
+        >
+          일반 설정으로 돌아가기
+        </button>
+      </div>
+    );
+  }
+
+  if (fetchError) {
+    const unavailable =
+      fetchError instanceof AppError && (fetchError.status === 403 || fetchError.status === 404);
+    return (
+      <div
+        ref={errorRef}
+        className={`${styles.statusPanel} ${styles.errorStatus}`}
+        role="alert"
+        tabIndex={-1}
+        data-component="storage-management-panel"
+        data-state="retryable-error"
+      >
         <Icon name="alert-triangle" size={14} />
-        서비스에 연결할 수 없습니다: {fetchError.message}
+        {unavailable
+          ? '저장소 관리 리소스를 사용할 수 없습니다.'
+          : '저장소 상태를 확인하지 못했습니다.'}
+        <button
+          type="button"
+          className={styles.actionButton}
+          data-slot="retry-action"
+          onClick={() => void refetch()}
+        >
+          다시 시도
+        </button>
       </div>
     );
   }
 
   if (isLoading || !status) {
     return (
-      <div className="stm-loading">
-        <span className="cs-spinner" />
+      <div
+        className={styles.loading}
+        role="status"
+        aria-live="polite"
+        data-component="storage-management-panel"
+        data-state="loading"
+        data-slot="status"
+      >
+        <span className={styles.spinner} aria-hidden="true" />
         저장소 설정을 불러오는 중…
       </div>
     );
@@ -252,17 +306,17 @@ export function StoragePanel() {
   const syncedAt = latestSyncedAt(status);
 
   return (
-    <>
-      <div className="stm-section">저장소 어댑터</div>
+    <div className={styles.root} data-component="storage-management-panel" data-state="success">
+      <div className={styles.sectionLabel}>저장소 어댑터</div>
 
-      <div className="stm-adapter-grid">
+      <div className={styles.adapterGrid} data-slot="credential-form">
         {status.available.map(adapter => {
           const state = connectionState(adapter, status);
           const isOpen = expandedFor === adapter;
           return (
             <div
               key={adapter}
-              className={`stm-adapter-item${isOpen ? ' stm-adapter-item--open' : ''}`}
+              className={`${styles.adapterItem} ${isOpen ? styles.adapterItemOpen : ''}`}
             >
               <AdapterCard
                 adapter={adapter}
@@ -275,12 +329,7 @@ export function StoragePanel() {
                 <NotionSetupForm
                   currentState={state}
                   notionConfigured={status.configured.notion}
-                  verifiedToken={verifiedNotionToken ?? undefined}
-                  onTest={async token => {
-                    const res = await testNotion(token, enabledAreaIds);
-                    if (res.ok) setVerifiedNotionToken(token);
-                    return res;
-                  }}
+                  onTest={token => testNotion(token, enabledAreaIds)}
                   onSave={(creds, activate) => handleNotionSave(creds, activate)}
                   onCancel={() => setExpandedFor(null)}
                 />
@@ -291,12 +340,7 @@ export function StoragePanel() {
                   currentState={state}
                   currentApiUrl={obsidianApiUrl}
                   obsidianConfigured={status.configured.obsidian}
-                  verifiedApiKey={verifiedObsidianKey ?? undefined}
-                  onTest={async creds => {
-                    const res = await testObsidian(creds, enabledAreaIds);
-                    if (res.ok) setVerifiedObsidianKey(creds.apiKey);
-                    return res;
-                  }}
+                  onTest={creds => testObsidian(creds, enabledAreaIds)}
                   onSave={(creds, activate) => handleObsidianSave(creds, activate)}
                   onCancel={() => setExpandedFor(null)}
                 />
@@ -306,59 +350,83 @@ export function StoragePanel() {
         })}
       </div>
 
-      <div className="stm-section" style={{ marginTop: 16 }}>
-        현재 상태
-      </div>
+      <div data-slot="diagnostics">
+        <div className={`${styles.sectionLabel} ${styles.statusSection}`}>현재 상태</div>
 
-      {obsidianApiUrl && (
-        <div className="stm-row">
-          <div className="stm-row-meta">
-            <div className="stm-row-label">Obsidian API URL</div>
+        {obsidianApiUrl && (
+          <div className={styles.statusRow}>
+            <div className={styles.statusRowMeta}>
+              <div className={styles.statusRowLabel}>Obsidian API URL</div>
+            </div>
+            <code className={styles.endpointValue} data-visual-sensitive="true">
+              {obsidianApiUrl}
+            </code>
           </div>
-          <code style={{ fontSize: 11, color: 'var(--fg-muted)', wordBreak: 'break-all' }}>
-            {obsidianApiUrl}
-          </code>
-        </div>
-      )}
+        )}
 
-      <div className="stm-row">
-        <div className="stm-row-meta">
-          <div className="stm-row-label">로드된 프로젝트</div>
-        </div>
-        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>{status.counts.teams ?? 0}개</span>
-      </div>
-
-      <div className="stm-row">
-        <div className="stm-row-meta">
-          <div className="stm-row-label">로드된 문서</div>
-        </div>
-        <span style={{ fontSize: 13, color: 'var(--fg-muted)' }}>
-          {status.counts.documents ?? 0}개
-        </span>
-      </div>
-
-      {syncedAt && (
-        <div className="stm-row">
-          <div className="stm-row-meta">
-            <div className="stm-row-label">최근 동기화</div>
+        <div className={styles.statusRow} data-slot="configured-state">
+          <div className={styles.statusRowMeta}>
+            <div className={styles.statusRowLabel}>구성 상태</div>
           </div>
-          <span style={{ fontSize: 12, color: 'var(--fg-subtle)' }}>
-            {new Date(syncedAt).toLocaleString('ko-KR', {
-              month: 'short',
-              day: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
+          <span className={styles.metricValue}>
+            {status.current ? `${status.current} 사용 중` : '구성 확인 필요'}
           </span>
         </div>
-      )}
 
-      {status.errors.length > 0 && (
-        <div className="stm-status-bar error" style={{ marginTop: 12 }}>
-          <Icon name="alert-triangle" size={14} />
-          {status.errors.join(' · ')}
+        <div className={styles.statusRow}>
+          <div className={styles.statusRowMeta}>
+            <div className={styles.statusRowLabel}>로드된 프로젝트</div>
+          </div>
+          <span className={styles.metricValue}>{status.counts.teams ?? 0}개</span>
         </div>
-      )}
-    </>
+
+        <div className={styles.statusRow}>
+          <div className={styles.statusRowMeta}>
+            <div className={styles.statusRowLabel}>로드된 문서</div>
+          </div>
+          <span className={styles.metricValue}>{status.counts.documents ?? 0}개</span>
+        </div>
+
+        {syncedAt && (
+          <div className={styles.statusRow}>
+            <div className={styles.statusRowMeta}>
+              <div className={styles.statusRowLabel}>최근 동기화</div>
+            </div>
+            <span className={styles.timestampValue}>
+              {new Date(syncedAt).toLocaleString('ko-KR', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </span>
+          </div>
+        )}
+
+        {status.errors.length > 0 && (
+          <div
+            className={`${styles.statusPanel} ${styles.errorStatus} ${styles.statusError}`}
+            role="status"
+            aria-live="polite"
+            data-slot="status"
+          >
+            <Icon name="alert-triangle" size={14} />
+            저장소 상태 일부를 확인하지 못했습니다. 다시 시도해 주세요.
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className={styles.actionButton}
+        data-slot="recovery-action"
+        onClick={() => void refetch()}
+      >
+        저장소 상태 다시 확인
+      </button>
+      <p className={styles.srStatus} role="status" aria-live="polite" data-slot="status">
+        저장소 관리 권한과 구성 상태가 서버 응답으로 확인됐습니다.
+      </p>
+    </div>
   );
 }

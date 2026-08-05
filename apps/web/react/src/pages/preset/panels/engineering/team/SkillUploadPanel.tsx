@@ -4,7 +4,7 @@ import { parseSkillFile } from './skill-parsers';
 import type { AgentSkill } from '../types';
 
 interface SkillUploadPanelProps {
-  skills:   AgentSkill[];
+  skills: AgentSkill[];
   onChange: (skills: AgentSkill[]) => void;
 }
 
@@ -33,7 +33,10 @@ export function SkillUploadPanel({ skills, onChange }: SkillUploadPanelProps) {
         className="eng-skill-dropzone"
         data-dragover={dragOver ? 'true' : 'false'}
         onClick={() => inputRef.current?.click()}
-        onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+        onDragOver={e => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
         onDragLeave={() => setDragOver(false)}
         onDrop={e => {
           e.preventDefault();
@@ -44,14 +47,19 @@ export function SkillUploadPanel({ skills, onChange }: SkillUploadPanelProps) {
         <Icon name="attach" size={20} />
         <strong>Skill 파일 업로드</strong>
         <span>.json, .yaml, .ts 지원 — 파일 업로드 후 메타데이터 자동 추출</span>
-        <button type="button" className="eng-btn">파일 선택</button>
+        <button type="button" className="eng-btn">
+          파일 선택
+        </button>
         <input
           ref={inputRef}
           type="file"
           accept={ACCEPT}
           multiple
           hidden
-          onChange={e => { void ingestFiles(e.target.files); e.target.value = ''; }}
+          onChange={e => {
+            void ingestFiles(e.target.files);
+            e.target.value = '';
+          }}
         />
       </div>
 
@@ -59,7 +67,11 @@ export function SkillUploadPanel({ skills, onChange }: SkillUploadPanelProps) {
         <div className="eng-skill-list">
           <div className="eng-skill-list-label">업로드된 Skill ({skills.length})</div>
           {skills.map(skill => (
-            <div key={skill.id} className="eng-skill-row" data-error={skill.error ? 'true' : 'false'}>
+            <div
+              key={skill.id}
+              className="eng-skill-row"
+              data-error={skill.error ? 'true' : 'false'}
+            >
               <Icon name="file" size={16} />
               <div className="eng-skill-row-meta">
                 <strong>{skill.fileName}</strong>
@@ -73,7 +85,9 @@ export function SkillUploadPanel({ skills, onChange }: SkillUploadPanelProps) {
               <button
                 type="button"
                 className={`eng-toggle ${skill.enabled ? 'eng-toggle--on' : ''}`}
-                onClick={() => onChange(skills.map(s => s.id === skill.id ? { ...s, enabled: !s.enabled } : s))}
+                onClick={() =>
+                  onChange(skills.map(s => (s.id === skill.id ? { ...s, enabled: !s.enabled } : s)))
+                }
               >
                 {skill.enabled ? '활성' : '비활성'}
               </button>

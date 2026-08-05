@@ -14,14 +14,14 @@ import { connectWorkspaceRoot, resolveAbsolutePath, useLocalFsStore } from './lo
 import styles from '@/pages/workspace/workspace.module.css';
 
 interface PathFrame {
-  name:     string;
-  handle:   FileSystemDirectoryHandle;
-  relPath:  string; // accumulated relative path up to (and including) this frame
+  name: string;
+  handle: FileSystemDirectoryHandle;
+  relPath: string; // accumulated relative path up to (and including) this frame
 }
 
 interface LocalFileFinderModalProps {
-  open:     boolean;
-  onClose:  () => void;
+  open: boolean;
+  onClose: () => void;
   onAttach: (files: { relPath?: string; path?: string; name: string; content?: string }[]) => void;
 }
 
@@ -36,30 +36,40 @@ interface ExternalAttachmentDraft {
 function iconFor(entry: LocalFsEntry): string {
   if (entry.kind === 'directory') return '📁';
   const map: Record<string, string> = {
-    ts: '🟦', tsx: '🟦', js: '🟨', jsx: '🟨', json: '🟫',
-    md: '📄', mdx: '📄', yaml: '⚙️', yml: '⚙️', css: '🎨',
+    ts: '🟦',
+    tsx: '🟦',
+    js: '🟨',
+    jsx: '🟨',
+    json: '🟫',
+    md: '📄',
+    mdx: '📄',
+    yaml: '⚙️',
+    yml: '⚙️',
+    css: '🎨',
   };
   return map[entry.ext ?? ''] ?? '📄';
 }
 
 export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinderModalProps) {
-  const rootHandle     = useLocalFsStore(s => s.rootHandle);
-  const rootLabel      = useLocalFsStore(s => s.rootLabel);
+  const rootHandle = useLocalFsStore(s => s.rootHandle);
+  const rootLabel = useLocalFsStore(s => s.rootLabel);
   const rootPrefixPath = useLocalFsStore(s => s.rootPrefixPath);
-  const favoriteDirs   = useLocalFsStore(s => s.favoriteDirs);
+  const favoriteDirs = useLocalFsStore(s => s.favoriteDirs);
   const setRootPrefixPath = useLocalFsStore(s => s.setRootPrefixPath);
-  const toggleFavorite    = useLocalFsStore(s => s.toggleFavorite);
+  const toggleFavorite = useLocalFsStore(s => s.toggleFavorite);
 
-  const [pathStack, setPathStack]   = useState<PathFrame[]>([]);
-  const [entries, setEntries]       = useState<LocalFsEntry[]>([]);
-  const [loading, setLoading]       = useState(false);
+  const [pathStack, setPathStack] = useState<PathFrame[]>([]);
+  const [entries, setEntries] = useState<LocalFsEntry[]>([]);
+  const [loading, setLoading] = useState(false);
   const [connecting, setConnecting] = useState(false);
-  const [selected, setSelected]     = useState<Map<string, LocalFsEntry>>(new Map());
-  const [externalSelected, setExternalSelected] = useState<Map<string, ExternalAttachmentDraft>>(new Map());
+  const [selected, setSelected] = useState<Map<string, LocalFsEntry>>(new Map());
+  const [externalSelected, setExternalSelected] = useState<Map<string, ExternalAttachmentDraft>>(
+    new Map(),
+  );
   const [previewEntry, setPreviewEntry] = useState<LocalFsEntry | null>(null);
-  const [previewText, setPreviewText]   = useState<string | null>(null);
+  const [previewText, setPreviewText] = useState<string | null>(null);
   const [editingPrefix, setEditingPrefix] = useState(false);
-  const [prefixDraft, setPrefixDraft]     = useState(rootPrefixPath);
+  const [prefixDraft, setPrefixDraft] = useState(rootPrefixPath);
 
   const currentFrame = pathStack[pathStack.length - 1];
 
@@ -80,7 +90,7 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
       setPathStack([root]);
       void loadDir(rootHandle, '');
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, rootHandle]);
 
   useEffect(() => {
@@ -108,7 +118,11 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
   }
 
   function openDirectory(entry: LocalFsEntry) {
-    const frame: PathFrame = { name: entry.name, handle: entry.handle as FileSystemDirectoryHandle, relPath: entry.relPath };
+    const frame: PathFrame = {
+      name: entry.name,
+      handle: entry.handle as FileSystemDirectoryHandle,
+      relPath: entry.relPath,
+    };
     setPathStack(prev => [...prev, frame]);
     void loadDir(frame.handle, frame.relPath);
   }
@@ -149,8 +163,9 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
 
   const selectedList = useMemo(() => [...selected.values()], [selected]);
   const externalSelectedList = useMemo(() => [...externalSelected.values()], [externalSelected]);
-  const totalSize = selectedList.reduce((sum, e) => sum + (e.size ?? 0), 0)
-    + externalSelectedList.reduce((sum, e) => sum + (e.size ?? 0), 0);
+  const totalSize =
+    selectedList.reduce((sum, e) => sum + (e.size ?? 0), 0) +
+    externalSelectedList.reduce((sum, e) => sum + (e.size ?? 0), 0);
 
   function savePrefix() {
     setRootPrefixPath(prefixDraft.trim());
@@ -171,7 +186,13 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
     <div className={styles.drawerBackdrop} onClick={onClose}>
       <aside
         className={styles.drawer}
-        style={{ width: 'clamp(560px, 56vw, 880px)', display: 'flex', flexDirection: 'column', padding: 0, overflow: 'hidden' }}
+        style={{
+          width: 'clamp(560px, 56vw, 880px)',
+          display: 'flex',
+          flexDirection: 'column',
+          padding: 0,
+          overflow: 'hidden',
+        }}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -179,22 +200,34 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
           <span className={styles.finderHeaderTitle}>로컬 파일 추가</span>
           <div style={{ flex: 1 }} />
           {window.showOpenFilePicker && (
-            <button type="button" className={styles.finderPrefixEditBtn} onClick={() => void pickExternalFiles()}>
+            <button
+              type="button"
+              className={styles.finderPrefixEditBtn}
+              onClick={() => void pickExternalFiles()}
+            >
               외부 파일 선택
             </button>
           )}
-          <button type="button" className={styles.finderCloseBtn} onClick={onClose}>✕</button>
+          <button type="button" className={styles.finderCloseBtn} onClick={onClose}>
+            ✕
+          </button>
         </div>
 
         {!isLocalFsSupported() ? (
           <div className={styles.finderEmptyState}>
             이 브라우저는 로컬 폴더 접근(File System Access API)을 지원하지 않습니다.
-            <br />Chrome 또는 Edge 최신 버전에서 이용해 주세요.
+            <br />
+            Chrome 또는 Edge 최신 버전에서 이용해 주세요.
           </div>
         ) : !rootHandle ? (
           <div className={styles.finderEmptyState}>
             워크스페이스로 사용할 로컬 폴더를 연결하면 하위 디렉터리를 탐색할 수 있습니다.
-            <button type="button" className={styles.finderConnectBtn} disabled={connecting} onClick={handleConnect}>
+            <button
+              type="button"
+              className={styles.finderConnectBtn}
+              disabled={connecting}
+              onClick={handleConnect}
+            >
               {connecting ? '연결 중…' : '워크스페이스 폴더 연결'}
             </button>
           </div>
@@ -215,7 +248,9 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
                 <button
                   type="button"
                   className={styles.finderFavBtn}
-                  onClick={() => toggleFavorite({ name: currentFrame.name, relPath: currentFrame.relPath })}
+                  onClick={() =>
+                    toggleFavorite({ name: currentFrame.name, relPath: currentFrame.relPath })
+                  }
                   title="즐겨찾기 토글"
                 >
                   {favoriteDirs.some(f => f.relPath === currentFrame.relPath) ? '★' : '☆'}
@@ -232,10 +267,14 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
                     value={prefixDraft}
                     placeholder="/Users/me/projects/workspace-root"
                     onChange={e => setPrefixDraft(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') savePrefix(); }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') savePrefix();
+                    }}
                     autoFocus
                   />
-                  <button type="button" className={styles.finderPrefixSaveBtn} onClick={savePrefix}>저장</button>
+                  <button type="button" className={styles.finderPrefixSaveBtn} onClick={savePrefix}>
+                    저장
+                  </button>
                 </>
               ) : (
                 <>
@@ -244,7 +283,14 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
                       ? `전체 경로 접두사: ${rootPrefixPath}`
                       : '전체 경로 접두사가 설정되지 않았습니다 (브라우저는 OS 절대 경로를 알 수 없어요)'}
                   </span>
-                  <button type="button" className={styles.finderPrefixEditBtn} onClick={() => { setPrefixDraft(rootPrefixPath); setEditingPrefix(true); }}>
+                  <button
+                    type="button"
+                    className={styles.finderPrefixEditBtn}
+                    onClick={() => {
+                      setPrefixDraft(rootPrefixPath);
+                      setEditingPrefix(true);
+                    }}
+                  >
                     {rootPrefixPath ? '변경' : '입력'}
                   </button>
                 </>
@@ -255,8 +301,16 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
             <div className={styles.finderBody}>
               <div className={styles.finderSidebar}>
                 <div className={styles.finderSidebarLabel}>즐겨찾기</div>
-                {favoriteDirs.length === 0 && <div className={styles.finderSidebarEmpty}>☆ 아이콘으로 폴더를 즐겨찾기에 추가하세요</div>}
-                <button type="button" className={styles.finderSidebarItem} onClick={() => void pickExternalFiles()}>
+                {favoriteDirs.length === 0 && (
+                  <div className={styles.finderSidebarEmpty}>
+                    ☆ 아이콘으로 폴더를 즐겨찾기에 추가하세요
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className={styles.finderSidebarItem}
+                  onClick={() => void pickExternalFiles()}
+                >
                   📎 워크스페이스 밖 파일
                 </button>
                 {favoriteDirs.map(fav => (
@@ -264,7 +318,14 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
                     key={fav.relPath}
                     type="button"
                     className={styles.finderSidebarItem}
-                    onClick={() => openDirectory({ name: fav.name, relPath: fav.relPath, kind: 'directory', handle: rootHandle } as LocalFsEntry)}
+                    onClick={() =>
+                      openDirectory({
+                        name: fav.name,
+                        relPath: fav.relPath,
+                        kind: 'directory',
+                        handle: rootHandle,
+                      } as LocalFsEntry)
+                    }
                   >
                     📁 {fav.name}
                   </button>
@@ -288,14 +349,19 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
                       key={entry.relPath}
                       className={styles.finderRow}
                       data-selected={selected.has(entry.relPath) ? 'true' : 'false'}
-                      onClick={() => entry.kind === 'directory' ? openDirectory(entry) : void selectFile(entry)}
+                      onClick={() =>
+                        entry.kind === 'directory' ? openDirectory(entry) : void selectFile(entry)
+                      }
                     >
                       <span className={styles.finderColCheck}>
                         {entry.kind === 'file' && (
                           <input
                             type="checkbox"
                             checked={selected.has(entry.relPath)}
-                            onChange={e => { e.stopPropagation(); void selectFile(entry); }}
+                            onChange={e => {
+                              e.stopPropagation();
+                              void selectFile(entry);
+                            }}
                             onClick={e => e.stopPropagation()}
                           />
                         )}
@@ -303,8 +369,12 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
                       <span className={styles.finderColName}>
                         {iconFor(entry)} {entry.name}
                       </span>
-                      <span className={styles.finderColMeta}>{formatModified(entry.lastModified)}</span>
-                      <span className={styles.finderColMeta}>{entry.kind === 'file' ? formatBytes(entry.size) : '--'}</span>
+                      <span className={styles.finderColMeta}>
+                        {formatModified(entry.lastModified)}
+                      </span>
+                      <span className={styles.finderColMeta}>
+                        {entry.kind === 'file' ? formatBytes(entry.size) : '--'}
+                      </span>
                     </div>
                   ))
                 )}
@@ -327,7 +397,8 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
                         onClick={() => {
                           const next = new Map(externalSelected);
                           for (const [key, value] of next) {
-                            if (value.name === file.name && value.size === file.size) next.delete(key);
+                            if (value.name === file.name && value.size === file.size)
+                              next.delete(key);
                           }
                           setExternalSelected(next);
                         }}
@@ -354,7 +425,9 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
                 {previewText != null ? (
                   <pre className={styles.finderPreviewCode}>{previewText}</pre>
                 ) : (
-                  <div className={styles.finderPreviewUnsupported}>미리보기를 지원하지 않는 파일 형식입니다.</div>
+                  <div className={styles.finderPreviewUnsupported}>
+                    미리보기를 지원하지 않는 파일 형식입니다.
+                  </div>
                 )}
               </div>
             )}
@@ -364,14 +437,31 @@ export function LocalFileFinderModal({ open, onClose, onAttach }: LocalFileFinde
         {/* Footer */}
         <div className={styles.finderFooter}>
           <span className={styles.finderFooterSummary}>
-            선택한 파일 {selectedList.length + externalSelectedList.length}개 ({formatBytes(totalSize)})
+            선택한 파일 {selectedList.length + externalSelectedList.length}개 (
+            {formatBytes(totalSize)})
           </span>
           <div style={{ flex: 1 }} />
           {(selectedList.length > 0 || externalSelectedList.length > 0) && (
-            <button type="button" className={styles.finderClearBtn} onClick={() => { setSelected(new Map()); setExternalSelected(new Map()); }}>모두 해제</button>
+            <button
+              type="button"
+              className={styles.finderClearBtn}
+              onClick={() => {
+                setSelected(new Map());
+                setExternalSelected(new Map());
+              }}
+            >
+              모두 해제
+            </button>
           )}
-          <button type="button" className={styles.finderCancelBtn} onClick={onClose}>취소</button>
-          <button type="button" className={styles.finderAttachBtn} disabled={selectedList.length + externalSelectedList.length === 0} onClick={confirmAttach}>
+          <button type="button" className={styles.finderCancelBtn} onClick={onClose}>
+            취소
+          </button>
+          <button
+            type="button"
+            className={styles.finderAttachBtn}
+            disabled={selectedList.length + externalSelectedList.length === 0}
+            onClick={confirmAttach}
+          >
             선택한 파일 첨부
           </button>
         </div>

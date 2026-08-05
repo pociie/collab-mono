@@ -138,7 +138,10 @@ export function runTraceToChatEvent(trace: RunTraceEventDto): ChatTraceEventDto 
   if (trace.type === 'tool_call' || trace.type === 'tool_result') {
     return {
       type: 'tool',
-      toolName: stringField(trace.detail, ['toolName', 'name', 'tool']) ?? RUN_TRACE_LABEL[trace.type] ?? trace.type,
+      toolName:
+        stringField(trace.detail, ['toolName', 'name', 'tool']) ??
+        RUN_TRACE_LABEL[trace.type] ??
+        trace.type,
       status: traceStatus(trace),
       summary: stringField(trace.detail, ['summary', 'result', 'reason']) ?? trace.summary,
       detail: trace.detail,
@@ -221,8 +224,9 @@ export function runtimeSectionsForRequest(input: {
   runTraceEvents: Record<string, RunTraceEventDto[]>;
 }): Record<string, RuntimeActivitySection[]> {
   const result: Record<string, RuntimeActivitySection[]> = {};
-  const sortedOrchestrators = Object.values(input.orchestratorRuns)
-    .sort((a, b) => a.createdAt - b.createdAt);
+  const sortedOrchestrators = Object.values(input.orchestratorRuns).sort(
+    (a, b) => a.createdAt - b.createdAt,
+  );
 
   for (const orchestrator of sortedOrchestrators) {
     const sections = result[orchestrator.requestRefId] ?? [];

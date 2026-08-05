@@ -6,7 +6,12 @@ export const SettingsSection = ({ label }: { label: string }) => (
   <div className="sp-section">{label}</div>
 );
 
-interface SettingsRowProps { label: string; value?: string | number; children: ReactNode; inline?: boolean; }
+interface SettingsRowProps {
+  label: string;
+  value?: string | number;
+  children: ReactNode;
+  inline?: boolean;
+}
 export const SettingsRow = ({ label, value, children, inline = false }: SettingsRowProps) => (
   <div className={inline ? 'sp-row sp-row--inline' : 'sp-row'}>
     <div className="sp-label">
@@ -17,32 +22,45 @@ export const SettingsRow = ({ label, value, children, inline = false }: Settings
   </div>
 );
 
-interface SelectOption { value: string; label: string; }
+interface SelectOption {
+  value: string;
+  label: string;
+}
 interface SettingsSelectProps {
-  label:    string;
-  value:    string;
-  options:  SelectOption[];
+  label: string;
+  value: string;
+  options: SelectOption[];
   onChange: (v: string) => void;
 }
 export const SettingsSelect = ({ label, value, options, onChange }: SettingsSelectProps) => (
   <SettingsRow label={label}>
     <select className="sp-field" value={value} onChange={e => onChange(e.target.value)}>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
     </select>
   </SettingsRow>
 );
 
-interface RadioOption { value: string; label: string; }
+interface RadioOption {
+  value: string;
+  label: string;
+}
 interface SettingsRadioProps {
-  label:    string;
-  value:    string;
-  options:  (string | RadioOption)[];
+  label: string;
+  value: string;
+  options: (string | RadioOption)[];
   onChange: (v: string) => void;
 }
 export const SettingsRadio = ({ label, value, options, onChange }: SettingsRadioProps) => {
-  const opts     = options.map(o => typeof o === 'string' ? { value: o, label: o } : o);
-  const n        = opts.length;
-  const idx      = Math.max(0, opts.findIndex(o => o.value === value));
+  const opts = options.map(o => (typeof o === 'string' ? { value: o, label: o } : o));
+  const n = opts.length;
+  const idx = Math.max(
+    0,
+    opts.findIndex(o => o.value === value),
+  );
   const trackRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const valueRef = useRef(value);
@@ -82,7 +100,10 @@ export const SettingsRadio = ({ label, value, options, onChange }: SettingsRadio
       >
         <div
           className="sp-segment-thumb"
-          style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`, width: `calc((100% - 4px) / ${n})` }}
+          style={{
+            left: `calc(2px + ${idx} * (100% - 4px) / ${n})`,
+            width: `calc((100% - 4px) / ${n})`,
+          }}
         />
         {opts.map(o => (
           <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>
@@ -96,16 +117,21 @@ export const SettingsRadio = ({ label, value, options, onChange }: SettingsRadio
 
 export const CheckMark = ({ light }: { light: boolean }) => (
   <svg viewBox="0 0 14 14" aria-hidden="true">
-    <path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2"
-          strokeLinecap="round" strokeLinejoin="round"
-          stroke={light ? 'rgba(0,0,0,.78)' : '#fff'} />
+    <path
+      d="M3 7.2 5.8 10 11 4.2"
+      fill="none"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      stroke={light ? 'rgba(0,0,0,.78)' : '#fff'}
+    />
   </svg>
 );
 
 interface SettingsColorProps {
-  label:    string;
-  value:    string;
-  options:  string[];
+  label: string;
+  value: string;
+  options: string[];
   onChange: (v: string) => void;
 }
 export const SettingsColor = ({ label, value, options, onChange }: SettingsColorProps) => {

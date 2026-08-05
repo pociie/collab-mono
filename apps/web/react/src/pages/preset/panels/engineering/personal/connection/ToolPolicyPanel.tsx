@@ -3,18 +3,24 @@ import type { ModelProviderId } from '../model-provider-config';
 import type { WorkflowAIToolPolicy } from '@collab/app-admin';
 
 type ToolProfile = NonNullable<WorkflowAIToolPolicy['executionProfile']>;
-type SelectableToolPolicyKey =
-  | 'fileRead'
-  | 'shellCommand'
-  | 'workspaceEdit';
+type SelectableToolPolicyKey = 'fileRead' | 'shellCommand' | 'workspaceEdit';
 
 const PROFILE_OPTIONS: Array<{
   value: ToolProfile;
   label: string;
   description: string;
-  policy: Required<Pick<WorkflowAIToolPolicy,
-    'executionProfile' | 'webSearch' | 'browserFetch' | 'fileRead' | 'shellCommand' | 'workspaceEdit' | 'providerNativeTools'
-  >>;
+  policy: Required<
+    Pick<
+      WorkflowAIToolPolicy,
+      | 'executionProfile'
+      | 'webSearch'
+      | 'browserFetch'
+      | 'fileRead'
+      | 'shellCommand'
+      | 'workspaceEdit'
+      | 'providerNativeTools'
+    >
+  >;
 }> = [
   {
     value: 'guided',
@@ -72,8 +78,8 @@ const TOOL_POLICY_ROWS: Array<{
     description: '채팅에 첨부된 워크스페이스 파일을 AI 컨텍스트로 읽습니다.',
     options: [
       { value: 'workspaceOnly', label: '워크스페이스만' },
-      { value: 'allowedRoots',  label: '허용된 루트' },
-      { value: 'disabled',      label: '사용 안 함' },
+      { value: 'allowedRoots', label: '허용된 루트' },
+      { value: 'disabled', label: '사용 안 함' },
     ],
   },
   {
@@ -82,8 +88,8 @@ const TOOL_POLICY_ROWS: Array<{
     description: '로컬 CLI/SDK가 제공하는 터미널 도구 사용 범위를 정합니다.',
     options: [
       { value: 'disabled', label: '사용 안 함' },
-      { value: 'readOnly',  label: '읽기 전용' },
-      { value: 'allowed',   label: '허용' },
+      { value: 'readOnly', label: '읽기 전용' },
+      { value: 'allowed', label: '허용' },
     ],
   },
   {
@@ -92,8 +98,8 @@ const TOOL_POLICY_ROWS: Array<{
     description: '파일 수정이 필요한 경우 직접 수정할지 제안만 할지 정합니다.',
     options: [
       { value: 'proposalOnly', label: '제안만' },
-      { value: 'allowed',      label: '허용' },
-      { value: 'disabled',     label: '사용 안 함' },
+      { value: 'allowed', label: '허용' },
+      { value: 'disabled', label: '사용 안 함' },
     ],
   },
 ];
@@ -110,7 +116,9 @@ const DEFAULT_TOOL_POLICY: Required<WorkflowAIToolPolicy> = {
   blockedPatterns: [],
 };
 
-function normalizedPolicy(policy: WorkflowAIToolPolicy | undefined): Required<WorkflowAIToolPolicy> {
+function normalizedPolicy(
+  policy: WorkflowAIToolPolicy | undefined,
+): Required<WorkflowAIToolPolicy> {
   return {
     ...DEFAULT_TOOL_POLICY,
     ...policy,
@@ -152,7 +160,10 @@ export function ToolPolicyPanel({ providerId }: { providerId: ModelProviderId })
     <section className="eng-tool-policy">
       <div className="eng-tool-policy__header">
         <strong>도구 실행 모드</strong>
-        <span>웹 검색과 브라우저 조회는 항상 허용됩니다. 이곳에서는 로컬 파일/명령/수정 권한만 조정합니다.</span>
+        <span>
+          웹 검색과 브라우저 조회는 항상 허용됩니다. 이곳에서는 로컬 파일/명령/수정 권한만
+          조정합니다.
+        </span>
       </div>
 
       <div className="eng-tool-policy__profiles">
@@ -182,7 +193,9 @@ export function ToolPolicyPanel({ providerId }: { providerId: ModelProviderId })
               onChange={event => updatePolicy(row.key, event.target.value)}
             >
               {row.options.map(option => (
-                <option key={option.value} value={option.value}>{option.label}</option>
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
               ))}
             </select>
           </label>

@@ -1,4 +1,8 @@
-import type { WorkflowAIChatInput, WorkflowAIClient, WorkflowAIClientInput } from '../workflow-ai-client';
+import type {
+  WorkflowAIChatInput,
+  WorkflowAIClient,
+  WorkflowAIClientInput,
+} from '../workflow-ai-client';
 
 export class OllamaWorkflowAIClient implements WorkflowAIClient {
   constructor(
@@ -21,7 +25,7 @@ export class OllamaWorkflowAIClient implements WorkflowAIClient {
         model,
         messages: [
           { role: 'system', content: systemWithSchema },
-          { role: 'user',   content: input.user },
+          { role: 'user', content: input.user },
         ],
         stream: false,
         format: 'json',
@@ -33,7 +37,7 @@ export class OllamaWorkflowAIClient implements WorkflowAIClient {
       throw new Error(`Ollama API error ${res.status}: ${text}`);
     }
 
-    const data = await res.json() as {
+    const data = (await res.json()) as {
       choices: Array<{ message: { content: string } }>;
     };
     const content = data.choices[0]?.message?.content;
@@ -62,7 +66,7 @@ export class OllamaWorkflowAIClient implements WorkflowAIClient {
       throw new Error(`Ollama API error ${res.status}: ${text}`);
     }
 
-    const data = await res.json() as { choices: Array<{ message: { content: string } }> };
+    const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
     const content = data.choices[0]?.message?.content;
     if (!content) throw new Error('Ollama: 응답 content가 없습니다.');
     return content;

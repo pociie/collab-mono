@@ -95,6 +95,10 @@ interface ProjectWorkspaceStore {
   /** Optimistic patch for plugin settings (used by updatePluginSettingsWorkflow). */
   patchSlotPluginMap(map: Record<string, string[]>): void;
 
+  /** Drops all identity- and workspace-scoped client state before it can be
+   * rehydrated for a newly authenticated principal. */
+  resetWorkspace(): void;
+
   /** Optimistic: select a different project within the current team. */
   selectProject(projectId: string): boolean;
 
@@ -118,10 +122,14 @@ const INITIAL: Omit<
   | 'updateAssignedWorkAreas'
   | 'setSyncStatus'
   | 'patchSlotPluginMap'
+  | 'resetWorkspace'
 > = {
   revision: 'unloaded',
   source: null,
   syncStatus: 'idle',
+  lastAttemptedAt: undefined,
+  lastSucceededAt: undefined,
+  syncError: undefined,
   diagnostics: [],
 
   usersById: {},
@@ -185,8 +193,12 @@ export const useProjectWorkspaceStore = create<ProjectWorkspaceStore>()((set, ge
     const projectChanged = settings.activeProjectId !== current.activeProjectId;
     const userChanged = settings.userId !== current.currentUserId;
 
-    if (!teamChanged && !projectChanged && !userChanged &&
-        JSON.stringify(settings.assignedWorkAreaIds) === JSON.stringify(current.assignedWorkAreaIds)) {
+    if (
+      !teamChanged &&
+      !projectChanged &&
+      !userChanged &&
+      JSON.stringify(settings.assignedWorkAreaIds) === JSON.stringify(current.assignedWorkAreaIds)
+    ) {
       return;
     }
 
@@ -196,9 +208,10 @@ export const useProjectWorkspaceStore = create<ProjectWorkspaceStore>()((set, ge
       // changed to a different one. On cold start projectsById is empty, so trust the
       // server-returned activeProjectId directly — hydrateFromSnapshot will re-validate later.
       const hasProjects = Object.keys(s.projectsById).length > 0;
-      const resolvedProjectId = (teamChanged && hasProjects)
-        ? firstValidProject(resolvedTeamId, s.projectsById)
-        : settings.activeProjectId;
+      const resolvedProjectId =
+        teamChanged && hasProjects
+          ? firstValidProject(resolvedTeamId, s.projectsById)
+          : settings.activeProjectId;
 
       return {
         currentUserId: settings.userId,
@@ -237,17 +250,30 @@ export const useProjectWorkspaceStore = create<ProjectWorkspaceStore>()((set, ge
   updateAssignedWorkAreas(ids) {
     const { projectsById, activeProjectId } = get();
     const project = projectsById[activeProjectId];
-    const filtered = project
-      ? ids.filter(id => project.activeWorkAreaIds.includes(id))
-      : ids;
+    const filtered = project ? ids.filter(id => project.activeWorkAreaIds.includes(id)) : ids;
     set({ assignedWorkAreaIds: filtered });
   },
 
   setSyncStatus: (status, error) =>
     set({ syncStatus: status, syncError: error, lastAttemptedAt: new Date().toISOString() }),
 
-  patchSlotPluginMap: (map) => set({ slotPluginMap: map }),
+  patchSlotPluginMap: map => set({ slotPluginMap: map }),
+
+  resetWorkspace: () => {
+    set(INITIAL);
+    useWorkspaceDocumentUiStore.getState().resetDocumentSelection();
+    useWorkspaceMissionUiStore.getState().resetMissionSelection();
+  },
 }));
+
+/**
+ * Used by session transitions that happen outside the normal workspace shell
+ * (for example invitation redemption). Keeping it here prevents the startup
+ * boundary from needing to know the store's internal normalized shape.
+ */
+export function resetProjectWorkspaceState(): void {
+  useProjectWorkspaceStore.getState().resetWorkspace();
+}
 
 // ── Derived selectors ─────────────────────────────────────────────────────────
 

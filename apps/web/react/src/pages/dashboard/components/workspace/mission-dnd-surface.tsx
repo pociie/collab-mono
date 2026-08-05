@@ -34,6 +34,7 @@ import {
   unassignMissionWorkflow,
 } from '@/application/workflows/mission-commands';
 import { MissionDndContext, type MissionLaneId } from './mission-dnd-context';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 
 // ── DragPreview ───────────────────────────────────────────────────────────────
 
@@ -42,25 +43,30 @@ function GoalDragPreview({ goalId }: { goalId: string }) {
   let title = '';
   for (const mission of Object.values(missionsById)) {
     const goal = mission.goals.find(g => g.id === goalId);
-    if (goal) { title = goal.title; break; }
+    if (goal) {
+      title = goal.title;
+      break;
+    }
   }
   return (
-    <div style={{
-      padding: '8px 12px',
-      background: 'var(--bg-elev-1)',
-      border: '1.5px solid var(--primary)',
-      borderRadius: 8,
-      boxShadow: 'var(--shadow-lg)',
-      fontSize: 13,
-      fontWeight: 500,
-      color: 'var(--fg)',
-      opacity: 0.92,
-      minWidth: 160,
-      maxWidth: 260,
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-    }}>
+    <div
+      style={{
+        padding: '8px 12px',
+        background: 'var(--bg-elev-1)',
+        border: '1.5px solid var(--primary)',
+        borderRadius: 8,
+        boxShadow: 'var(--shadow-lg)',
+        fontSize: 13,
+        fontWeight: 500,
+        color: 'var(--fg)',
+        opacity: 0.92,
+        minWidth: 160,
+        maxWidth: 260,
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      }}
+    >
       {title}
     </div>
   );
@@ -77,17 +83,17 @@ interface MissionDndSurfaceProps {
  * Nested inside LayoutBoard's DndContext without conflict.
  */
 export function MissionDndSurface({ children }: MissionDndSurfaceProps) {
-  const [draggingGoalId,   setDraggingGoalId]   = useState<string | null>(null);
+  const [draggingGoalId, setDraggingGoalId] = useState<string | null>(null);
   const [draggingFromLane, setDraggingFromLane] = useState<MissionLaneId | null>(null);
-  const [overLaneId,       setOverLaneId]       = useState<MissionLaneId | null>(null);
+  const [overLaneId, setOverLaneId] = useState<MissionLaneId | null>(null);
 
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
-  const missionsById  = useProjectWorkspaceStore(s => s.missionsById);
-  const executor      = useMutationExecutor();
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
+  const missionsById = useProjectWorkspaceStore(s => s.missionsById);
+  const executor = useMutationExecutor();
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
   const findMissionForGoal = useCallback(
     (goalId: string) => {
@@ -100,6 +106,7 @@ export function MissionDndSurface({ children }: MissionDndSurfaceProps) {
   );
 
   function handleDragStart({ active }: DragStartEvent) {
+    if (!authority.canWrite) return;
     const data = active.data.current as { lane?: MissionLaneId } | undefined;
     setDraggingGoalId(active.id as string);
     setDraggingFromLane(data?.lane ?? null);
@@ -111,15 +118,15 @@ export function MissionDndSurface({ children }: MissionDndSurfaceProps) {
   }
 
   function handleDragEnd({ active, over }: DragEndEvent) {
-    const goalId   = active.id as string;
+    const goalId = active.id as string;
     const fromLane = (active.data.current as { lane?: MissionLaneId } | undefined)?.lane;
-    const toLane   = over?.id as MissionLaneId | undefined;
+    const toLane = over?.id as MissionLaneId | undefined;
 
     setDraggingGoalId(null);
     setDraggingFromLane(null);
     setOverLaneId(null);
 
-    if (!fromLane || !toLane || fromLane === toLane) return;
+    if (!authority.canWrite || !fromLane || !toLane || fromLane === toLane) return;
     if (toLane === 'others') return;
 
     const mission = findMissionForGoal(goalId);
@@ -140,8 +147,8 @@ export function MissionDndSurface({ children }: MissionDndSurfaceProps) {
   }
 
   const state = useMemo(
-    () => ({ draggingGoalId, draggingFromLane, overLaneId }),
-    [draggingGoalId, draggingFromLane, overLaneId],
+    () => ({ canWrite: authority.canWrite, draggingGoalId, draggingFromLane, overLaneId }),
+    [authority.canWrite, draggingGoalId, draggingFromLane, overLaneId],
   );
 
   return (

@@ -7,7 +7,10 @@ import { usePresetSlots } from './preset-slots';
 import { PRESET_SETTINGS_SECTIONS } from './sections';
 import { PresetToolRuntimeProvider } from './runtime/PresetToolRuntimeProvider';
 import { usePresetStore } from './store/preset-store';
-import { useTeamAgentSettings, usePersonalAgentSettings } from '@/application/queries/use-agent-settings';
+import {
+  useTeamAgentSettings,
+  usePersonalAgentSettings,
+} from '@/application/queries/use-agent-settings';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import styles from './preset.module.css';
 
@@ -51,11 +54,11 @@ export function PresetSettingsBoard({ prefs, onPrefChange, titleId }: PresetSett
   const SettingsSection = PRESET_SETTINGS_SECTIONS[navigationMode];
   const slots = usePresetSlots({ prefs, onPrefChange, titleId });
 
-  const activeTeamId  = useProjectWorkspaceStore(s => s.activeTeamId);
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
   const hydrateFromServer = usePresetStore(s => s.hydrateFromServer);
 
-  const { data: teamSettings }     = useTeamAgentSettings(activeTeamId ?? undefined);
+  const { data: teamSettings } = useTeamAgentSettings(activeTeamId ?? undefined);
   const { data: personalSettings } = usePersonalAgentSettings(currentUserId ?? undefined);
 
   useEffect(() => {

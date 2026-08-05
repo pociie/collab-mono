@@ -11,11 +11,7 @@ import type { MutationRuntime } from './mutation-runtime.js';
 // ── Effect interfaces ─────────────────────────────────────────────────────────
 
 export interface MutationEffect<Input, Output> {
-  run(context: {
-    input: Input;
-    output: Output;
-    runtime: MutationRuntime;
-  }): Promise<void>;
+  run(context: { input: Input; output: Output; runtime: MutationRuntime }): Promise<void>;
 }
 
 export interface OptimisticMutation<Input, Checkpoint> {
@@ -24,11 +20,7 @@ export interface OptimisticMutation<Input, Checkpoint> {
 }
 
 export interface MutationFailureEffect<Input> {
-  run(context: {
-    input: Input;
-    error: unknown;
-    runtime: MutationRuntime;
-  }): Promise<void>;
+  run(context: { input: Input; error: unknown; runtime: MutationRuntime }): Promise<void>;
 }
 
 // ── Core contract ─────────────────────────────────────────────────────────────

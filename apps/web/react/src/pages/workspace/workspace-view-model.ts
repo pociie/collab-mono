@@ -1,8 +1,4 @@
-export type WorkspaceExecutionStatus =
-  | 'planned'
-  | 'executing'
-  | 'decision_pending'
-  | 'completed';
+export type WorkspaceExecutionStatus = 'planned' | 'executing' | 'decision_pending' | 'completed';
 
 export interface MissionSummary {
   id: string;

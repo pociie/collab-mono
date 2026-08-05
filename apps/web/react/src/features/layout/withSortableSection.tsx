@@ -21,12 +21,11 @@ interface SectionOptions {
  * 제공해야 합니다.
  */
 export function withSortableSection(sectionId: string, options: SectionOptions = {}) {
-  return function <P extends object>(
-    Component: ComponentType<P>,
-  ): ComponentType<P> {
+  return function <P extends object>(Component: ComponentType<P>): ComponentType<P> {
     function WithSortableSection(props: P) {
-      const { setNodeRef, attributes, listeners, transform, transition, isDragging } =
-        useSortable({ id: sectionId });
+      const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+        id: sectionId,
+      });
 
       const [hovered, setHovered] = useState(false);
 

@@ -38,11 +38,21 @@ interface SortablePanelProps {
 }
 
 const SortablePanel = ({
-  id, size, direction, children, definition, onResizeStart, isLast, isDropTarget,
-  collapsed, onToggleCollapse,
+  id,
+  size,
+  direction,
+  children,
+  definition,
+  onResizeStart,
+  isLast,
+  isDropTarget,
+  collapsed,
+  onToggleCollapse,
 }: SortablePanelProps) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id, disabled: definition.movable === false });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    disabled: definition.movable === false,
+  });
 
   const panelStyle: CSSProperties = {
     flex: collapsed ? '0 0 42px' : size,
@@ -58,18 +68,15 @@ const SortablePanel = ({
 
   const cls = [
     PANEL_CSS.panel,
-    isDragging   ? PANEL_CSS.panelDragging   : '',
+    isDragging ? PANEL_CSS.panelDragging : '',
     isDropTarget ? PANEL_CSS.panelDropTarget : '',
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <>
-      <div
-        ref={setNodeRef}
-        style={panelStyle}
-        className={cls}
-        data-panel-id={id}
-      >
+      <div ref={setNodeRef} style={panelStyle} className={cls} data-panel-id={id}>
         {definition.movable !== false && (
           <div className={PANEL_CSS.dragHandle} {...attributes} {...listeners} />
         )}
@@ -81,16 +88,10 @@ const SortablePanel = ({
             aria-label={collapsed ? `${id} 패널 펼치기` : `${id} 패널 접기`}
             title={collapsed ? '패널 펼치기' : '패널 접기'}
           >
-            {direction === 'horizontal'
-              ? (collapsed ? '>' : '<')
-              : (collapsed ? 'v' : '^')}
+            {direction === 'horizontal' ? (collapsed ? '>' : '<') : collapsed ? 'v' : '^'}
           </button>
         )}
-        {!collapsed && (
-          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-            {children}
-          </div>
-        )}
+        {!collapsed && <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>{children}</div>}
       </div>
 
       {!isLast && onResizeStart && (
@@ -116,7 +117,10 @@ const ResizeHandle = ({
       className={`${PANEL_CSS.resizeHandle}${active ? ` ${PANEL_CSS.resizeActive}` : ''}`}
       onPointerDown={e => {
         setActive(true);
-        const up = () => { setActive(false); window.removeEventListener('pointerup', up); };
+        const up = () => {
+          setActive(false);
+          window.removeEventListener('pointerup', up);
+        };
         window.addEventListener('pointerup', up);
         onPointerDown(e);
       }}
@@ -150,7 +154,11 @@ export const PanelLayout = ({
   storageKey,
 }: PanelLayoutProps) => {
   const { direction, panels: defs } = layoutDef;
-  const { panels, containerRef, startResize, reorder } = usePanelLayout(defs, direction, storageKey);
+  const { panels, containerRef, startResize, reorder } = usePanelLayout(
+    defs,
+    direction,
+    storageKey,
+  );
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
@@ -168,19 +176,16 @@ export const PanelLayout = ({
 
   // 내부 drag 상태 (externalDrag가 없을 때만 사용)
   const [internalDraggingId, setInternalDraggingId] = useState<string | null>(null);
-  const [internalOverId,     setInternalOverId]     = useState<string | null>(null);
+  const [internalOverId, setInternalOverId] = useState<string | null>(null);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const draggingId = externalDrag ? externalDrag.draggingId : internalDraggingId;
-  const overId     = externalDrag ? externalDrag.overId     : internalOverId;
+  const overId = externalDrag ? externalDrag.overId : internalOverId;
 
   const sortedIds = panels.map(p => p.id);
-  const strategy  = direction === 'horizontal'
-    ? horizontalListSortingStrategy
-    : verticalListSortingStrategy;
+  const strategy =
+    direction === 'horizontal' ? horizontalListSortingStrategy : verticalListSortingStrategy;
 
   const setContainerRef = (el: HTMLDivElement | null) => {
     (containerRef as React.MutableRefObject<HTMLElement | null>).current = el;
@@ -188,14 +193,14 @@ export const PanelLayout = ({
 
   // 패널 목록 + drop-target 계산
   const panelRows = panels.map((panel, idx) => {
-    const content      = panelContents.find(c => c.id === panel.id);
-    const definition   = defs.find(def => def.id === panel.id) ?? defs[idx];
-    const nextPanel    = panels[idx + 1];
-    const nextDef      = nextPanel ? defs.find(def => def.id === nextPanel.id) : undefined;
-    const collapsed    =
-      definition.collapsible === true && collapsedIds.has(panel.id);
+    const content = panelContents.find(c => c.id === panel.id);
+    const definition = defs.find(def => def.id === panel.id) ?? defs[idx];
+    const nextPanel = panels[idx + 1];
+    const nextDef = nextPanel ? defs.find(def => def.id === nextPanel.id) : undefined;
+    const collapsed = definition.collapsible === true && collapsedIds.has(panel.id);
     const isDropTarget = draggingId !== null && overId === panel.id && overId !== draggingId;
-    const canResize = !collapsed &&
+    const canResize =
+      !collapsed &&
       definition.resizable !== false &&
       nextDef?.resizable !== false &&
       !collapsedIds.has(nextPanel?.id ?? '');
@@ -210,10 +215,7 @@ export const PanelLayout = ({
         }
         if (storageKey) {
           try {
-            localStorage.setItem(
-              `panel-layout:${storageKey}:collapsed`,
-              JSON.stringify([...next]),
-            );
+            localStorage.setItem(`panel-layout:${storageKey}:collapsed`, JSON.stringify([...next]));
           } catch {
             // Storage may be unavailable in private or restricted browser contexts.
           }
@@ -244,7 +246,9 @@ export const PanelLayout = ({
     PANEL_CSS.root,
     direction === 'horizontal' ? PANEL_CSS.rootH : PANEL_CSS.rootV,
     draggingId !== null ? PANEL_CSS.rootDragging : '',
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const inner = (
     <>
@@ -268,7 +272,7 @@ export const PanelLayout = ({
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragStart={({ active }: DragStartEvent) => setInternalDraggingId(active.id as string)}
-        onDragOver={({ over }: DragOverEvent)     => setInternalOverId((over?.id as string) ?? null)}
+        onDragOver={({ over }: DragOverEvent) => setInternalOverId((over?.id as string) ?? null)}
         onDragEnd={({ active, over }: DragEndEvent) => {
           setInternalDraggingId(null);
           setInternalOverId(null);
@@ -278,15 +282,17 @@ export const PanelLayout = ({
         {inner}
         <DragOverlay dropAnimation={{ duration: 180, easing: 'ease' }}>
           {draggingContent ? (
-            <div style={{
-              opacity: 0.82,
-              border: '1.5px solid var(--primary)',
-              borderRadius: 10,
-              boxShadow: 'var(--shadow-lg)',
-              overflow: 'hidden',
-              transform: 'scale(0.97)',
-              background: 'var(--bg-elev-1)',
-            }}>
+            <div
+              style={{
+                opacity: 0.82,
+                border: '1.5px solid var(--primary)',
+                borderRadius: 10,
+                boxShadow: 'var(--shadow-lg)',
+                overflow: 'hidden',
+                transform: 'scale(0.97)',
+                background: 'var(--bg-elev-1)',
+              }}
+            >
               {draggingContent}
             </div>
           ) : null}

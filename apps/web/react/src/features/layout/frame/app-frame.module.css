@@ -1,0 +1,26 @@
+.root {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .root button,
+  .root a[href],
+  .root input:not([type='checkbox']):not([type='radio']),
+  .root select,
+  .root textarea,
+  .root [role='button'] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root *,
+  .root *::before,
+  .root *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

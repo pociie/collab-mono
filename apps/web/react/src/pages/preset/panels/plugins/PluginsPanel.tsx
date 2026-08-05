@@ -6,6 +6,7 @@ import { useMutationExecutor } from '@/application/mutations/use-mutation-execut
 import { updatePluginSettingsWorkflow } from '@/application/workflows/update-plugin-settings';
 import type { PluginDescriptor } from './types';
 import { PLUGIN_CATALOG } from './types';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 
 type PluginFilter = 'all' | 'active' | 'viewer' | 'editor';
 
@@ -20,9 +21,10 @@ interface PluginRowProps {
   plugin: PluginDescriptor;
   isActive: boolean;
   onToggle: () => void;
+  canWrite: boolean;
 }
 
-function PluginRow({ plugin, isActive, onToggle }: PluginRowProps) {
+function PluginRow({ plugin, isActive, onToggle, canWrite }: PluginRowProps) {
   const available = plugin.status === 'available';
   const { Logo } = plugin;
 
@@ -58,14 +60,14 @@ function PluginRow({ plugin, isActive, onToggle }: PluginRowProps) {
             data-active={isActive ? 'true' : 'false'}
             aria-pressed={isActive}
             onClick={onToggle}
+            disabled={!canWrite}
+            title={canWrite ? undefined : '옵저버는 플러그인 설정을 변경할 수 없습니다.'}
           >
             {isActive && <Icon name="check" size={13} strokeWidth={2} />}
             {isActive ? '사용 중' : '사용'}
           </button>
         ) : (
-          <span className="stm-plugin-action stm-plugin-action--soon">
-            준비 중
-          </span>
+          <span className="stm-plugin-action stm-plugin-action--soon">준비 중</span>
         )}
       </div>
     </article>
@@ -75,6 +77,8 @@ function PluginRow({ plugin, isActive, onToggle }: PluginRowProps) {
 export function PluginsPanel() {
   const slotPluginMap = useProjectWorkspaceStore(s => s.slotPluginMap);
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
   const executor = useMutationExecutor();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<PluginFilter>('all');
@@ -90,9 +94,7 @@ export function PluginsPanel() {
 
     return PLUGIN_CATALOG.filter(plugin => {
       const matchesFilter =
-        filter === 'all' ||
-        (filter === 'active' && isActive(plugin)) ||
-        plugin.category === filter;
+        filter === 'all' || (filter === 'active' && isActive(plugin)) || plugin.category === filter;
       if (!matchesFilter) return false;
       if (!normalizedQuery) return true;
 
@@ -105,10 +107,11 @@ export function PluginsPanel() {
         ...plugin.keywords,
       ].some(value => value.toLowerCase().includes(normalizedQuery));
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slotPluginMap, filter, query]);
 
   function handleToggle(plugin: PluginDescriptor) {
+    if (!authority.canWrite) return;
     const activate = !isActive(plugin);
     for (const slotId of plugin.slots) {
       void executor.run(updatePluginSettingsWorkflow, {
@@ -132,11 +135,7 @@ export function PluginsPanel() {
           aria-label="플러그인 검색"
         />
         {query && (
-          <button
-            type="button"
-            aria-label="검색어 지우기"
-            onClick={() => setQuery('')}
-          >
+          <button type="button" aria-label="검색어 지우기" onClick={() => setQuery('')}>
             <Icon name="x" size={13} />
           </button>
         )}
@@ -160,9 +159,7 @@ export function PluginsPanel() {
       <div className="stm-plugin-results">
         <div className="stm-plugin-results__header">
           <div>
-            <strong>
-              {filter === 'active' ? '활성 플러그인' : '플러그인 카탈로그'}
-            </strong>
+            <strong>{filter === 'active' ? '활성 플러그인' : '플러그인 카탈로그'}</strong>
             <span>{visiblePlugins.length}개</span>
           </div>
           <small>현재 팀에 개별 적용됩니다</small>
@@ -176,6 +173,7 @@ export function PluginsPanel() {
                 plugin={plugin}
                 isActive={isActive(plugin)}
                 onToggle={() => handleToggle(plugin)}
+                canWrite={authority.canWrite}
               />
             ))}
           </div>

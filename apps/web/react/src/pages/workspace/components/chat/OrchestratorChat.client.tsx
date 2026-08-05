@@ -34,7 +34,10 @@ import {
   runtimeSectionsForRequest,
   type RuntimeActivitySection,
 } from '@/lib/chat-client/runtime-activity';
-import { useTeamAgentSettings, usePersonalAgentSettings } from '@/application/queries/use-agent-settings';
+import {
+  useTeamAgentSettings,
+  usePersonalAgentSettings,
+} from '@/application/queries/use-agent-settings';
 import { LocalFileFinderModal } from './LocalFileFinderModal';
 import { MentionFileFinder } from './MentionFileFinder';
 import { useMentionSearch } from './use-mention-search';
@@ -43,12 +46,12 @@ import { connectWorkspaceRoot, resolveAbsolutePath, useLocalFsStore } from './lo
 import styles from '@/pages/workspace/workspace.module.css';
 
 const STATUS_LABEL: Record<string, string> = {
-  idle:                   '연결 안 됨',
-  connecting:             '연결 중…',
-  connected:              '연결됨',
+  idle: '연결 안 됨',
+  connecting: '연결 중…',
+  connected: '연결됨',
   processor_unconfigured: 'Processor 미구성',
-  error:                  '오류',
-  closed:                 '연결 끊김',
+  error: '오류',
+  closed: '연결 끊김',
 };
 
 function approvalDecisionSummary(approval: ApprovalRequestDto): string | undefined {
@@ -58,27 +61,31 @@ function approvalDecisionSummary(approval: ApprovalRequestDto): string | undefin
     ? `consensus ${approval.detail.consensus.decision} ${Math.round(approval.detail.consensus.agreementScore * 100)}%`
     : undefined;
   const runtimeHooks = decisions.filter(decision => decision.kind === 'runtime_policy_hook').length;
-  const capabilityCount = decisions.filter(decision => decision.kind !== 'context' && decision.kind !== 'consensus').length;
-  return [
-    consensus,
-    runtimeHooks ? `${runtimeHooks} hooks` : undefined,
-    capabilityCount ? `${capabilityCount} capabilities` : undefined,
-  ].filter(Boolean).join(' · ') || undefined;
+  const capabilityCount = decisions.filter(
+    decision => decision.kind !== 'context' && decision.kind !== 'consensus',
+  ).length;
+  return (
+    [
+      consensus,
+      runtimeHooks ? `${runtimeHooks} hooks` : undefined,
+      capabilityCount ? `${capabilityCount} capabilities` : undefined,
+    ]
+      .filter(Boolean)
+      .join(' · ') || undefined
+  );
 }
 
 type WorkedRuntimeSection = RuntimeActivitySection;
 
 const AGENT_META: Record<string, { color: string; mark: string }> = {
-  spec:   { color: '#6366f1', mark: 'SP' },
+  spec: { color: '#6366f1', mark: 'SP' },
   design: { color: '#B5489E', mark: 'DS' },
-  code:   { color: '#10b981', mark: 'CD' },
+  code: { color: '#10b981', mark: 'CD' },
   review: { color: '#f59e0b', mark: 'RV' },
-  qa:     { color: '#3BB371', mark: 'QA' },
+  qa: { color: '#3BB371', mark: 'QA' },
 };
 
-const OLLAMA_LIBRARY_MODELS = [
-  'gemma4:31b-cloud',
-] as const;
+const OLLAMA_LIBRARY_MODELS = ['gemma4:31b-cloud'] as const;
 
 const EMPTY_MODEL_AUTH: ModelAuthEntry[] = [];
 
@@ -165,7 +172,9 @@ function isAssistantError(content: string): boolean {
 // 파일 작성/수정 의도로 보이는 입력인지 추정한다. 백엔드 isWorkspaceEditRequest와
 // 동일한 휴리스틱으로, 워크스페이스 경로가 없을 때 안내를 띄우기 위한 용도다.
 function looksLikeWorkspaceEdit(text: string): boolean {
-  return /(?:파일|코드|문서|예제|README|readme|소프트웨어|프로젝트|워크스페이스).*(?:작성|생성|만들|구현|개발|추가|저장)|(?:작성|생성|만들|구현|개발|추가|저장).*(?:파일|코드|문서|예제|README|readme|소프트웨어|프로젝트|워크스페이스)/i.test(text);
+  return /(?:파일|코드|문서|예제|README|readme|소프트웨어|프로젝트|워크스페이스).*(?:작성|생성|만들|구현|개발|추가|저장)|(?:작성|생성|만들|구현|개발|추가|저장).*(?:파일|코드|문서|예제|README|readme|소프트웨어|프로젝트|워크스페이스)/i.test(
+    text,
+  );
 }
 
 function compactText(text: string, max = 72): string {
@@ -178,17 +187,13 @@ function compactText(text: string, max = 72): string {
 
 function ChatRefTag({ msg, tone = 'result' }: { msg: ChatMsg; tone?: 'request' | 'result' }) {
   if (!msg.requestRef && !msg.taskRef) return null;
-  const label = tone === 'request'
-    ? msg.requestRef?.label
-    : msg.taskRef?.label ?? '응답 대상';
+  const label = tone === 'request' ? msg.requestRef?.label : (msg.taskRef?.label ?? '응답 대상');
   // UserBubble(tone='request')에서 excerpt는 msg.content와 동일하므로 표시하지 않음
   const excerpt = tone === 'request' ? undefined : msg.requestRef?.excerpt;
   const status = msg.taskRef?.status;
   return (
     <div className={`${styles.chatRefTag} ${tone === 'request' ? styles.chatRefTagRequest : ''}`}>
-      <span className={styles.chatRefTagId}>
-        {tone === 'request' ? '요청' : '응답 대상'}
-      </span>
+      <span className={styles.chatRefTagId}>{tone === 'request' ? '요청' : '응답 대상'}</span>
       {label && <span className={styles.chatRefTagLabel}>{label}</span>}
       {status && <span className={styles.chatRefTagStatus}>{status}</span>}
       {excerpt && <span className={styles.chatRefTagExcerpt}>{excerpt}</span>}
@@ -206,11 +211,7 @@ function RequestRefTag({
   const [open, setOpen] = useState(false);
   return (
     <div className={styles.chatRequestRefWrap}>
-      <button
-        type="button"
-        className={styles.chatRefTagBtn}
-        onClick={() => setOpen(o => !o)}
-      >
+      <button type="button" className={styles.chatRefTagBtn} onClick={() => setOpen(o => !o)}>
         <span className={styles.chatRefTagId}>요청</span>
         <span className={styles.chatRefTagLabel}>{requestRef.label}</span>
         <span className={styles.chatRefTagExcerpt}>{requestRef.excerpt}</span>
@@ -294,7 +295,10 @@ function RunStatusStrip({
             type="button"
             className={styles.haltButton}
             style={{ marginLeft: 4 }}
-            onClick={e => { e.stopPropagation(); onHalt(); }}
+            onClick={e => {
+              e.stopPropagation();
+              onHalt();
+            }}
           >
             중단
           </button>
@@ -309,7 +313,9 @@ function RunStatusStrip({
                 <span className={styles.runTaskKicker}>권한 확인</span>
                 <strong>{approval.title}</strong>
                 <span>{approval.summary}</span>
-                {approvalDecisionSummary(approval) && <span>{approvalDecisionSummary(approval)}</span>}
+                {approvalDecisionSummary(approval) && (
+                  <span>{approvalDecisionSummary(approval)}</span>
+                )}
               </div>
               <span className={styles.runTaskMeta}>{approval.files?.length ?? 0} files</span>
             </div>
@@ -323,8 +329,12 @@ function RunStatusStrip({
                 <span>{coordination.summary}</span>
                 <span>
                   {coordination.recommendedAction}
-                  {coordination.proposals.length ? ` · ${coordination.proposals.length} proposals` : ''}
-                  {coordination.responses.length ? ` · ${coordination.responses.length} responses` : ''}
+                  {coordination.proposals.length
+                    ? ` · ${coordination.proposals.length} proposals`
+                    : ''}
+                  {coordination.responses.length
+                    ? ` · ${coordination.responses.length} responses`
+                    : ''}
                 </span>
               </div>
               <span className={styles.runTaskMeta}>{coordination.kind}</span>
@@ -342,7 +352,9 @@ function RunStatusStrip({
                   <span className={styles.runTaskKicker}>Orchestrator</span>
                   <strong>{run.userInstruction}</strong>
                   {relatedSubAgents.length > 0 && (
-                    <span>{relatedSubAgents.map(sub => `${sub.label} · ${sub.status}`).join(' / ')}</span>
+                    <span>
+                      {relatedSubAgents.map(sub => `${sub.label} · ${sub.status}`).join(' / ')}
+                    </span>
                   )}
                   {traces.map((trace, index) => (
                     <span key={`${run.id}-trace-${index}`} className={styles.runTaskTrace}>
@@ -350,7 +362,11 @@ function RunStatusStrip({
                     </span>
                   ))}
                 </div>
-                <button type="button" className={styles.activePlanTagAction} onClick={() => onCancelRun(run.id)}>
+                <button
+                  type="button"
+                  className={styles.activePlanTagAction}
+                  onClick={() => onCancelRun(run.id)}
+                >
                   중단
                 </button>
               </div>
@@ -358,7 +374,12 @@ function RunStatusStrip({
           })}
 
           {activeSubAgents
-            .filter(run => !activeOrchestrators.some(orchestrator => orchestrator.subAgentRunIds.includes(run.id)))
+            .filter(
+              run =>
+                !activeOrchestrators.some(orchestrator =>
+                  orchestrator.subAgentRunIds.includes(run.id),
+                ),
+            )
             .map(run => (
               <div key={run.id} className={styles.runTaskCard}>
                 <div className={styles.runTaskMain}>
@@ -371,7 +392,11 @@ function RunStatusStrip({
                     </span>
                   ))}
                 </div>
-                <button type="button" className={styles.activePlanTagAction} onClick={() => onCancelRun(run.id)}>
+                <button
+                  type="button"
+                  className={styles.activePlanTagAction}
+                  onClick={() => onCancelRun(run.id)}
+                >
                   중단
                 </button>
               </div>
@@ -405,14 +430,24 @@ function ApprovalQueue({
               {approval.files?.length ? ` · ${approval.files.length}개 파일` : ''}
             </span>
             {approvalDecisionSummary(approval) && (
-              <span className={styles.approvalCardSummary}>{approvalDecisionSummary(approval)}</span>
+              <span className={styles.approvalCardSummary}>
+                {approvalDecisionSummary(approval)}
+              </span>
             )}
           </div>
           <div className={styles.approvalCardActions}>
-            <button type="button" className={styles.approvalRejectBtn} onClick={() => onResolveApproval(approval.id, false)}>
+            <button
+              type="button"
+              className={styles.approvalRejectBtn}
+              onClick={() => onResolveApproval(approval.id, false)}
+            >
               거부
             </button>
-            <button type="button" className={styles.approvalApproveBtn} onClick={() => onResolveApproval(approval.id, true)}>
+            <button
+              type="button"
+              className={styles.approvalApproveBtn}
+              onClick={() => onResolveApproval(approval.id, true)}
+            >
               승인
             </button>
           </div>
@@ -451,7 +486,9 @@ function ReasoningTimelineItem({
   label?: string;
 }) {
   return (
-    <div className={`${styles.chatTraceReasoningItem} ${active ? styles.chatTraceReasoningItemActive : ''}`}>
+    <div
+      className={`${styles.chatTraceReasoningItem} ${active ? styles.chatTraceReasoningItemActive : ''}`}
+    >
       <div className={styles.chatTraceReasoningHeader}>
         <span>{label}</span>
       </div>
@@ -476,24 +513,35 @@ function AssistantBubble({
 }) {
   const meta = msg.agentId ? AGENT_META[msg.agentId] : null;
   const color = meta?.color ?? 'var(--primary)';
-  const mark  = meta?.mark  ?? 'AI';
+  const mark = meta?.mark ?? 'AI';
   const time = formatChatTime(msg.timestamp);
   const hasError = isAssistantError(msg.content);
   const [traceOpen, setTraceOpen] = useState(false);
-  const hasRuntimeTrace = runtimeSections.some(section => (
-    section.reasoning || section.events.length > 0 || section.active
-  ));
-  const hasTrace = Boolean(msg.reasoningSummary || msg.traceEvents?.length || hasRuntimeTrace || msg.streamState === 'running');
+  const hasRuntimeTrace = runtimeSections.some(
+    section => section.reasoning || section.events.length > 0 || section.active,
+  );
+  const hasTrace = Boolean(
+    msg.reasoningSummary ||
+    msg.traceEvents?.length ||
+    hasRuntimeTrace ||
+    msg.streamState === 'running',
+  );
   const duration = formatDuration(msg.startedAt, msg.completedAt);
   const hasTraceEvents = (msg.traceEvents?.length ?? 0) > 0;
-  const isReasoning = msg.streamState === 'running' && Boolean(msg.reasoningSummary) && !hasTraceEvents;
+  const isReasoning =
+    msg.streamState === 'running' && Boolean(msg.reasoningSummary) && !hasTraceEvents;
   const tracePanelRef = useRef<HTMLDivElement>(null);
   const traceUserToggledRef = useRef(false);
 
   // 스트리밍 중인 최신 응답 하나만 자동 오픈한다. 병렬 응답이 서로
   // 높이를 바꾸며 사용자가 보고 있는 메시지를 밀어내지 않도록 한다.
   useEffect(() => {
-    if (autoOpenTrace && msg.streamState === 'running' && hasTrace && !traceUserToggledRef.current) {
+    if (
+      autoOpenTrace &&
+      msg.streamState === 'running' &&
+      hasTrace &&
+      !traceUserToggledRef.current
+    ) {
       setTraceOpen(true);
     }
   }, [autoOpenTrace, msg.streamState, hasTrace]);
@@ -513,11 +561,14 @@ function AssistantBubble({
       >
         {mark}
       </div>
-      <div className={`${styles.chatBubble} ${styles.chatBubbleAssistant} ${hasError ? styles.chatBubbleAssistantError : ''}`}>
-        {msg.requestRef
-          ? <RequestRefTag requestRef={msg.requestRef} requestContent={requestContent} />
-          : <ChatRefTag msg={msg} />
-        }
+      <div
+        className={`${styles.chatBubble} ${styles.chatBubbleAssistant} ${hasError ? styles.chatBubbleAssistantError : ''}`}
+      >
+        {msg.requestRef ? (
+          <RequestRefTag requestRef={msg.requestRef} requestContent={requestContent} />
+        ) : (
+          <ChatRefTag msg={msg} />
+        )}
         {msg.agentId && (
           <span className={styles.chatAgentTag} style={{ color }}>
             {msg.agentId.charAt(0).toUpperCase() + msg.agentId.slice(1)} Agent
@@ -535,7 +586,9 @@ function AssistantBubble({
             >
               <span>{duration}</span>
               {msg.streamState === 'running' && (
-                <span className={`${styles.chatTraceLive} ${isReasoning ? styles.chatTraceLiveReasoning : ''}`}>
+                <span
+                  className={`${styles.chatTraceLive} ${isReasoning ? styles.chatTraceLiveReasoning : ''}`}
+                >
                   {isReasoning ? '추론 중' : 'streaming'}
                 </span>
               )}
@@ -551,10 +604,7 @@ function AssistantBubble({
                   />
                 )}
                 {(msg.traceEvents ?? []).map((event, index) => (
-                  <RuntimeTraceItem
-                    key={`${msg.id}-trace-${index}`}
-                    event={event}
-                  />
+                  <RuntimeTraceItem key={`${msg.id}-trace-${index}`} event={event} />
                 ))}
                 {runtimeSections.map(section => (
                   <div key={section.id} className={styles.chatTraceRuntimeSection}>
@@ -571,10 +621,7 @@ function AssistantBubble({
                       />
                     )}
                     {section.events.map((event, index) => (
-                      <RuntimeTraceItem
-                        key={`${section.id}-event-${index}`}
-                        event={event}
-                      />
+                      <RuntimeTraceItem key={`${section.id}-event-${index}`} event={event} />
                     ))}
                   </div>
                 ))}
@@ -602,7 +649,7 @@ function renderMsg(
   latestRunningAssistantId?: string,
 ) {
   if (msg.role === 'system') return <SystemPill key={msg.id} msg={msg} />;
-  if (msg.role === 'user')   return <UserBubble key={msg.id} msg={msg} />;
+  if (msg.role === 'user') return <UserBubble key={msg.id} msg={msg} />;
   const userMsg = msg.requestRef
     ? allMessages.find(m => m.role === 'user' && m.requestRef?.id === msg.requestRef!.id)
     : undefined;
@@ -611,7 +658,7 @@ function renderMsg(
       key={msg.id}
       msg={msg}
       requestContent={userMsg?.content}
-      runtimeSections={msg.requestRef ? runtimeSectionsByRequest[msg.requestRef.id] ?? [] : []}
+      runtimeSections={msg.requestRef ? (runtimeSectionsByRequest[msg.requestRef.id] ?? []) : []}
       autoOpenTrace={msg.id === latestRunningAssistantId}
     />
   );
@@ -619,21 +666,21 @@ function renderMsg(
 
 export function OrchestratorChat() {
   const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
-  const activeTeamId  = useProjectWorkspaceStore(s => s.activeTeamId);
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
-  const selectedMission = useProjectWorkspaceStore(s => (
-    selectedMissionId ? s.missionsById[selectedMissionId] : undefined
-  ));
-  const chatDraft    = useWorkspaceSessionStore(s => s.chatDraft);
+  const selectedMission = useProjectWorkspaceStore(s =>
+    selectedMissionId ? s.missionsById[selectedMissionId] : undefined,
+  );
+  const chatDraft = useWorkspaceSessionStore(s => s.chatDraft);
   const setChatDraft = useWorkspaceSessionStore(s => s.setChatDraft);
 
-  const { data: teamAgentSettings }     = useTeamAgentSettings(activeTeamId || undefined);
+  const { data: teamAgentSettings } = useTeamAgentSettings(activeTeamId || undefined);
   const { data: personalAgentSettings } = usePersonalAgentSettings(currentUserId || undefined);
-  const modelAuth       = personalAgentSettings?.modelAuth ?? EMPTY_MODEL_AUTH;
+  const modelAuth = personalAgentSettings?.modelAuth ?? EMPTY_MODEL_AUTH;
   const modelProviders = useMemo(() => {
     const configured = teamAgentSettings?.modelProviders ?? [];
     const providers = configured.length > 0 ? configured : defaultModelProviders();
-    return providers.map(provider => (
+    return providers.map(provider =>
       provider.kind === 'ollama'
         ? {
             ...provider,
@@ -647,25 +694,33 @@ export function OrchestratorChat() {
               ]),
             ],
           }
-        : provider
-    ));
+        : provider,
+    );
   }, [teamAgentSettings?.modelProviders, modelAuth]);
-  const authenticatedModelProviders = useMemo(() => (
-    modelProviders.filter(provider => {
-      const auth = modelAuth.find(entry => entry.providerId === provider.id);
-      return Boolean(
-        auth?.authenticated ||
-        auth?.apiKey ||
-        (provider.kind === 'ollama' && auth?.connectionMethod === 'localHttp' && (auth.baseUrl || provider.baseUrl)),
-      );
-    })
-  ), [modelProviders, modelAuth]);
+  const authenticatedModelProviders = useMemo(
+    () =>
+      modelProviders.filter(provider => {
+        const auth = modelAuth.find(entry => entry.providerId === provider.id);
+        return Boolean(
+          auth?.authenticated ||
+          auth?.apiKey ||
+          (provider.kind === 'ollama' &&
+            auth?.connectionMethod === 'localHttp' &&
+            (auth.baseUrl || provider.baseUrl)),
+        );
+      }),
+    [modelProviders, modelAuth],
+  );
 
-  const [modelSelection, setModelSelection] = useState<AiModelSelection>({ reasoningEffort: 'medium' });
+  const [modelSelection, setModelSelection] = useState<AiModelSelection>({
+    reasoningEffort: 'medium',
+  });
 
   // Default to the first authenticated provider once Preset settings load.
   useEffect(() => {
-    const currentProvider = authenticatedModelProviders.find(provider => provider.id === modelSelection.providerId);
+    const currentProvider = authenticatedModelProviders.find(
+      provider => provider.id === modelSelection.providerId,
+    );
     if (currentProvider) return;
 
     const firstProvider = authenticatedModelProviders[0];
@@ -685,16 +740,19 @@ export function OrchestratorChat() {
     }
   }, [authenticatedModelProviders, modelAuth, modelSelection.providerId]);
 
-  const workflowSteps     = useWorkflowStore(s => s.workflowSteps);
+  const workflowSteps = useWorkflowStore(s => s.workflowSteps);
   const pendingAdjustment = useWorkflowStore(s => s.pendingAdjustment);
   const proposeAdjustment = useWorkflowStore(s => s.proposeAdjustment);
   const confirmAdjustment = useWorkflowStore(s => s.confirmAdjustment);
-  const rejectAdjustment  = useWorkflowStore(s => s.rejectAdjustment);
+  const rejectAdjustment = useWorkflowStore(s => s.rejectAdjustment);
 
   const [localMessages, setLocalMessages] = useState<ChatMsg[]>([]);
 
   const addLocalMessage = useCallback((msg: Omit<ChatMsg, 'id' | 'timestamp'>) => {
-    setLocalMessages(prev => [...prev, { ...msg, id: `local-${Date.now()}`, timestamp: new Date() }]);
+    setLocalMessages(prev => [
+      ...prev,
+      { ...msg, id: `local-${Date.now()}`, timestamp: new Date() },
+    ]);
   }, []);
 
   const handleConfirmAdjustment = useCallback(() => {
@@ -707,13 +765,16 @@ export function OrchestratorChat() {
     addLocalMessage({ role: 'system', content: '워크플로 수정이 거부되었습니다.' });
   }, [rejectAdjustment, addLocalMessage]);
 
-  const onModificationProposed = useCallback((mod: WorkflowModification | null) => {
-    if (mod) {
-      proposeAdjustment(mod);
-    } else {
-      addLocalMessage({ role: 'system', content: '워크플로 수정 내용을 파악하지 못했습니다.' });
-    }
-  }, [proposeAdjustment, addLocalMessage]);
+  const onModificationProposed = useCallback(
+    (mod: WorkflowModification | null) => {
+      if (mod) {
+        proposeAdjustment(mod);
+      } else {
+        addLocalMessage({ role: 'system', content: '워크플로 수정 내용을 파악하지 못했습니다.' });
+      }
+    },
+    [proposeAdjustment, addLocalMessage],
+  );
 
   const {
     status,
@@ -735,64 +796,71 @@ export function OrchestratorChat() {
     submitCoordinationResponse,
     cancelRun,
     searchSession,
-  } =
-    useChatSession(selectedMissionId, '/chat', {
-      onWorkflowModificationProposed: onModificationProposed,
-    });
+  } = useChatSession(selectedMissionId, '/chat', {
+    onWorkflowModificationProposed: onModificationProposed,
+  });
 
-  const visibleMessages = useMemo<ChatMsg[]>(() => (
-    [...(messages as ChatMsg[]), ...localMessages]
-      .map((msg, order) => ({ msg, order }))
-      .sort((a, b) => {
-        const diff = timeOf(a.msg) - timeOf(b.msg);
-        return diff === 0 ? a.order - b.order : diff;
-      })
-      .map(entry => ({
-        ...entry.msg,
-        pending: entry.msg.role === 'user'
-          && Boolean(entry.msg.requestRef?.id && pendingRequests[entry.msg.requestRef.id]),
-      }))
-  ), [messages, localMessages, pendingRequests]);
+  const visibleMessages = useMemo<ChatMsg[]>(
+    () =>
+      [...(messages as ChatMsg[]), ...localMessages]
+        .map((msg, order) => ({ msg, order }))
+        .sort((a, b) => {
+          const diff = timeOf(a.msg) - timeOf(b.msg);
+          return diff === 0 ? a.order - b.order : diff;
+        })
+        .map(entry => ({
+          ...entry.msg,
+          pending:
+            entry.msg.role === 'user' &&
+            Boolean(entry.msg.requestRef?.id && pendingRequests[entry.msg.requestRef.id]),
+        })),
+    [messages, localMessages, pendingRequests],
+  );
 
   const runtimeSectionsByRequest = useMemo<Record<string, WorkedRuntimeSection[]>>(() => {
     return runtimeSectionsForRequest({ orchestratorRuns, subAgentRuns, runTraceEvents });
   }, [orchestratorRuns, subAgentRuns, runTraceEvents]);
-  const presetScopedRenderableComponents = useMemo(() => (
-    Object.fromEntries(Object.entries(renderableComponents).map(([id, component]) => [
-      id,
-      {
-        ...component,
-        settingsScope: {
-          source: 'web-preset' as const,
-          scopeId: currentUserId ?? activeTeamId ?? undefined,
-          providerId: modelSelection.providerId,
-          model: modelSelection.model,
-          reasoningEffort: modelSelection.reasoningEffort,
-        },
-      },
-    ]))
-  ), [
-    activeTeamId,
-    currentUserId,
-    modelSelection.model,
-    modelSelection.providerId,
-    modelSelection.reasoningEffort,
-    renderableComponents,
-  ]);
+  const presetScopedRenderableComponents = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(renderableComponents).map(([id, component]) => [
+          id,
+          {
+            ...component,
+            settingsScope: {
+              source: 'web-preset' as const,
+              scopeId: currentUserId ?? activeTeamId ?? undefined,
+              providerId: modelSelection.providerId,
+              model: modelSelection.model,
+              reasoningEffort: modelSelection.reasoningEffort,
+            },
+          },
+        ]),
+      ),
+    [
+      activeTeamId,
+      currentUserId,
+      modelSelection.model,
+      modelSelection.providerId,
+      modelSelection.reasoningEffort,
+      renderableComponents,
+    ],
+  );
 
-  const [focused,      setFocused]        = useState(false);
-  const [atBottom,     setAtBottom]       = useState(true);
-  const [unreadCount,  setUnreadCount]    = useState(0);
-  const latestRunningAssistantId = useMemo(() => (
-    [...visibleMessages]
-      .reverse()
-      .find(msg => msg.role === 'assistant' && msg.streamState === 'running')
-      ?.id
-  ), [visibleMessages]);
+  const [focused, setFocused] = useState(false);
+  const [atBottom, setAtBottom] = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const latestRunningAssistantId = useMemo(
+    () =>
+      [...visibleMessages]
+        .reverse()
+        .find(msg => msg.role === 'assistant' && msg.streamState === 'running')?.id,
+    [visibleMessages],
+  );
 
   const [attachments, setAttachments] = useState<ChatAttachmentDto[]>([]);
   const [contextRefs, setContextRefs] = useState<ChatContextMention[]>([]);
-  const [finderOpen,  setFinderOpen]  = useState(false);
+  const [finderOpen, setFinderOpen] = useState(false);
 
   const addRecent = useLocalFsStore(s => s.addRecent);
   const rootPrefixPath = useLocalFsStore(s => s.rootPrefixPath);
@@ -834,12 +902,7 @@ export function OrchestratorChat() {
           content: msg.content,
           sourceId,
           summary: responseSummary,
-          searchText: [
-            sourceId,
-            requestSummary,
-            responseSummary,
-            time,
-          ].filter(Boolean).join(' '),
+          searchText: [sourceId, requestSummary, responseSummary, time].filter(Boolean).join(' '),
         };
       });
 
@@ -847,54 +910,72 @@ export function OrchestratorChat() {
       .filter(run => run.status === 'completed' && run.output?.content)
       .sort((a, b) => (b.completedAt ?? b.createdAt) - (a.completedAt ?? a.createdAt))
       .slice(0, 6)
-      .map((run): ChatContextMention => ({
-        id: run.id,
-        label: `작업: ${run.label}`,
-        excerpt: compactText(run.output?.summary ?? run.purpose, 84),
-        content: [
-          `Sub-agent instruction:\n${run.instruction}`,
-          '',
-          `Sub-agent output:\n${run.output?.content ?? ''}`,
-        ].join('\n'),
-        sourceId: run.id,
-        summary: compactText(run.output?.content ?? run.output?.summary ?? run.purpose, 96),
-        searchText: [
-          run.id,
-          run.label,
-          run.purpose,
-          run.output?.summary,
-          compactText(run.instruction, 80),
-        ].filter(Boolean).join(' '),
-        contextRef: {
-          kind: 'sub_agent_run',
-          runId: run.id,
-          label: run.label,
-          excerpt: run.output?.summary,
-        },
-      }));
+      .map(
+        (run): ChatContextMention => ({
+          id: run.id,
+          label: `작업: ${run.label}`,
+          excerpt: compactText(run.output?.summary ?? run.purpose, 84),
+          content: [
+            `Sub-agent instruction:\n${run.instruction}`,
+            '',
+            `Sub-agent output:\n${run.output?.content ?? ''}`,
+          ].join('\n'),
+          sourceId: run.id,
+          summary: compactText(run.output?.content ?? run.output?.summary ?? run.purpose, 96),
+          searchText: [
+            run.id,
+            run.label,
+            run.purpose,
+            run.output?.summary,
+            compactText(run.instruction, 80),
+          ]
+            .filter(Boolean)
+            .join(' '),
+          contextRef: {
+            kind: 'sub_agent_run',
+            runId: run.id,
+            label: run.label,
+            excerpt: run.output?.summary,
+          },
+        }),
+      );
 
     return [...subAgentContexts, ...messageContexts];
   }, [visibleMessages, subAgentRuns]);
 
   // 서버 세션 저장소(FTS) 검색 결과 → 멘션 컨텍스트. run hit는 durable recall이 가능한
   // run ref로, message hit는 chat_message ref로 매핑한다.
-  const sessionSearchMentions = useMemo<ChatContextMention[]>(() => (
-    sessionSearchHits.map((hit): ChatContextMention => {
-      const contextRef: ChatContextRefDto = hit.kind === 'run_output'
-        ? { kind: 'sub_agent_run', runId: hit.runId ?? hit.refId, label: hit.source || '이전 작업', excerpt: hit.excerpt }
-        : { kind: 'chat_message', id: hit.refId, label: hit.source || '이전 대화', excerpt: hit.excerpt, content: hit.excerpt };
-      return {
-        id: `session-${hit.kind}-${hit.refId}`,
-        label: hit.source || (hit.kind === 'run_output' ? '이전 작업' : '이전 대화'),
-        excerpt: hit.excerpt,
-        content: hit.excerpt,
-        sourceId: hit.runId ?? hit.refId,
-        summary: hit.excerpt,
-        searchText: hit.excerpt,
-        contextRef,
-      };
-    })
-  ), [sessionSearchHits]);
+  const sessionSearchMentions = useMemo<ChatContextMention[]>(
+    () =>
+      sessionSearchHits.map((hit): ChatContextMention => {
+        const contextRef: ChatContextRefDto =
+          hit.kind === 'run_output'
+            ? {
+                kind: 'sub_agent_run',
+                runId: hit.runId ?? hit.refId,
+                label: hit.source || '이전 작업',
+                excerpt: hit.excerpt,
+              }
+            : {
+                kind: 'chat_message',
+                id: hit.refId,
+                label: hit.source || '이전 대화',
+                excerpt: hit.excerpt,
+                content: hit.excerpt,
+              };
+        return {
+          id: `session-${hit.kind}-${hit.refId}`,
+          label: hit.source || (hit.kind === 'run_output' ? '이전 작업' : '이전 대화'),
+          excerpt: hit.excerpt,
+          content: hit.excerpt,
+          sourceId: hit.runId ?? hit.refId,
+          summary: hit.excerpt,
+          searchText: hit.excerpt,
+          contextRef,
+        };
+      }),
+    [sessionSearchHits],
+  );
 
   // @ 입력 중 query를 디바운스해 서버 세션 저장소에 FTS 검색을 요청한다.
   // 미연결 상태에서는 send()가 에러 이벤트를 내므로 connected일 때만 호출한다.
@@ -906,7 +987,11 @@ export function OrchestratorChat() {
     return () => window.clearTimeout(handle);
   }, [mentionQuery, rootPrefixPath, searchSession, status]);
 
-  const { groups: mentionGroups, flatItems: mentionItems } = useMentionSearch(mentionQuery, chatContextMentions, sessionSearchMentions);
+  const { groups: mentionGroups, flatItems: mentionItems } = useMentionSearch(
+    mentionQuery,
+    chatContextMentions,
+    sessionSearchMentions,
+  );
 
   function detectMention(value: string, caret: number) {
     const before = value.slice(0, caret);
@@ -921,83 +1006,82 @@ export function OrchestratorChat() {
     }
   }
 
-  const handleMentionSelect = useCallback((item: MentionItem) => {
-    if (item.kind === 'connect-prompt') {
-      void connectWorkspaceRoot();
-      return; // keep the popover open — results refresh once the store updates
-    }
-    if (!mentionRange) return;
-    const before = chatDraft.slice(0, mentionRange.start);
-    const after  = chatDraft.slice(mentionRange.end);
-    const mentionText = `@${item.label} `;
-    const nextDraft = `${before}${mentionText}${after}`;
-    const nextCaret = before.length + mentionText.length;
-    setChatDraft(nextDraft);
+  const handleMentionSelect = useCallback(
+    (item: MentionItem) => {
+      if (item.kind === 'connect-prompt') {
+        void connectWorkspaceRoot();
+        return; // keep the popover open — results refresh once the store updates
+      }
+      if (!mentionRange) return;
+      const before = chatDraft.slice(0, mentionRange.start);
+      const after = chatDraft.slice(mentionRange.end);
+      const mentionText = `@${item.label} `;
+      const nextDraft = `${before}${mentionText}${after}`;
+      const nextCaret = before.length + mentionText.length;
+      setChatDraft(nextDraft);
 
-    // chat-context, mission-doc 등 context를 가진 멘션은 동일 경로로 첨부한다.
-    if (item.context) {
-      setContextRefs(prev => (
-        prev.some(ref => ref.id === item.context!.id)
-          ? prev
-          : [...prev, item.context!]
-      ));
+      // chat-context, mission-doc 등 context를 가진 멘션은 동일 경로로 첨부한다.
+      if (item.context) {
+        setContextRefs(prev =>
+          prev.some(ref => ref.id === item.context!.id) ? prev : [...prev, item.context!],
+        );
+        setMentionQuery(null);
+        setMentionRange(null);
+        requestAnimationFrame(() => {
+          textareaRef.current?.focus();
+          textareaRef.current?.setSelectionRange(nextCaret, nextCaret);
+        });
+        return;
+      }
+
+      if (item.kind === 'workspace-directory' && item.relPath) {
+        // 사용자가 @로 명시한 디렉터리는 파일 작성/수정 대상 후보다. 백엔드가
+        // 워크스페이스 루트를 알 수 있도록 rootPrefix 기반 절대 경로로 저장한다.
+        const absolutePath = resolveAbsolutePath(item.relPath);
+        const directoryContext: ChatContextMention = {
+          id: `dir-${item.relPath}`,
+          label: item.label,
+          excerpt: `워크스페이스 디렉터리: /${item.relPath}`,
+          content: `/${item.relPath}`,
+          contextRef: {
+            kind: 'workspace_directory',
+            path: absolutePath,
+            name: item.label,
+            role: 'target',
+          },
+        };
+        setContextRefs(prev =>
+          prev.some(ref => ref.id === directoryContext.id) ? prev : [...prev, directoryContext],
+        );
+        setMentionQuery(null);
+        setMentionRange(null);
+        requestAnimationFrame(() => {
+          textareaRef.current?.focus();
+          textareaRef.current?.setSelectionRange(nextCaret, nextCaret);
+        });
+        return;
+      }
+
+      if (item.kind !== 'mission-doc' && item.relPath) {
+        const path = resolveAbsolutePath(item.relPath);
+        addAttachments([{ path, name: item.label }]);
+        addRecent({ name: item.label, relPath: item.relPath });
+      }
+
       setMentionQuery(null);
       setMentionRange(null);
       requestAnimationFrame(() => {
         textareaRef.current?.focus();
         textareaRef.current?.setSelectionRange(nextCaret, nextCaret);
       });
-      return;
-    }
+    },
+    [chatDraft, mentionRange, setChatDraft, addAttachments, addRecent],
+  );
 
-    if (item.kind === 'workspace-directory' && item.relPath) {
-      // 사용자가 @로 명시한 디렉터리는 파일 작성/수정 대상 후보다. 백엔드가
-      // 워크스페이스 루트를 알 수 있도록 rootPrefix 기반 절대 경로로 저장한다.
-      const absolutePath = resolveAbsolutePath(item.relPath);
-      const directoryContext: ChatContextMention = {
-        id: `dir-${item.relPath}`,
-        label: item.label,
-        excerpt: `워크스페이스 디렉터리: /${item.relPath}`,
-        content: `/${item.relPath}`,
-        contextRef: {
-          kind: 'workspace_directory',
-          path: absolutePath,
-          name: item.label,
-          role: 'target',
-        },
-      };
-      setContextRefs(prev => (
-        prev.some(ref => ref.id === directoryContext.id)
-          ? prev
-          : [...prev, directoryContext]
-      ));
-      setMentionQuery(null);
-      setMentionRange(null);
-      requestAnimationFrame(() => {
-        textareaRef.current?.focus();
-        textareaRef.current?.setSelectionRange(nextCaret, nextCaret);
-      });
-      return;
-    }
-
-    if (item.kind !== 'mission-doc' && item.relPath) {
-      const path = resolveAbsolutePath(item.relPath);
-      addAttachments([{ path, name: item.label }]);
-      addRecent({ name: item.label, relPath: item.relPath });
-    }
-
-    setMentionQuery(null);
-    setMentionRange(null);
-    requestAnimationFrame(() => {
-      textareaRef.current?.focus();
-      textareaRef.current?.setSelectionRange(nextCaret, nextCaret);
-    });
-  }, [chatDraft, mentionRange, setChatDraft, addAttachments, addRecent]);
-
-  const scrollRef        = useRef<HTMLDivElement>(null);
-  const textareaRef      = useRef<HTMLTextAreaElement>(null);
-  const prevMsgCount     = useRef(visibleMessages.length);
-  const composingRef     = useRef(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const prevMsgCount = useRef(visibleMessages.length);
+  const composingRef = useRef(false);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -1024,7 +1108,7 @@ export function OrchestratorChat() {
     const el = scrollRef.current;
     if (!el) return;
     const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
-    const now  = dist < 40;
+    const now = dist < 40;
     setAtBottom(now);
     if (now) setUnreadCount(0);
   }
@@ -1042,17 +1126,21 @@ export function OrchestratorChat() {
       status !== 'connected' ||
       authenticatedModelProviders.length === 0 ||
       !modelSelection.providerId
-    ) return;
+    )
+      return;
 
     const intent = classifyIntent(text);
 
-    if ((intent.kind === 'workflow_modify' || intent.kind === 'step_adjust') && workflowSteps.length > 0) {
+    if (
+      (intent.kind === 'workflow_modify' || intent.kind === 'step_adjust') &&
+      workflowSteps.length > 0
+    ) {
       const stepContext: StepContextDto[] = workflowSteps.map((s, i) => ({
-        goalId:    s.goalId,
+        goalId: s.goalId,
         goalTitle: s.goalTitle,
-        agentId:   s.agentId,
+        agentId: s.agentId,
         agentRole: s.agentRole,
-        index:     i,
+        index: i,
       }));
       sendParseModification(text, stepContext);
     } else {
@@ -1062,31 +1150,35 @@ export function OrchestratorChat() {
         .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }));
       const requestRef = createRequestRef(text);
       const selectedContextRefs: ChatContextRefDto[] = contextRefs.map(ref => {
-        return ref.contextRef ?? {
-          kind: 'chat_message',
-          id: ref.id,
-          label: ref.label,
-          excerpt: ref.excerpt,
-          content: ref.content,
-        };
+        return (
+          ref.contextRef ?? {
+            kind: 'chat_message',
+            id: ref.id,
+            label: ref.label,
+            excerpt: ref.excerpt,
+            content: ref.content,
+          }
+        );
       });
 
       // workspacePath 우선순위:
       // 1) Preset에서 연결한 실제 워크스페이스 루트(rootPrefixPath)
       // 2) @로 명시한 디렉터리(target)의 절대 경로에서 역추론한 루트
       // 둘 다 없으면 백엔드는 일반 모델 응답 경로로 처리한다.
-      const targetDirRef = contextRefs.find(ref => (
-        ref.contextRef?.kind === 'workspace_directory' && ref.contextRef.role === 'target'
-      ));
-      const derivedWorkspacePath = targetDirRef?.contextRef?.kind === 'workspace_directory'
-        ? deriveWorkspaceRoot(targetDirRef.contextRef.path, targetDirRef.id.replace(/^dir-/, ''))
-        : undefined;
+      const targetDirRef = contextRefs.find(
+        ref => ref.contextRef?.kind === 'workspace_directory' && ref.contextRef.role === 'target',
+      );
+      const derivedWorkspacePath =
+        targetDirRef?.contextRef?.kind === 'workspace_directory'
+          ? deriveWorkspaceRoot(targetDirRef.contextRef.path, targetDirRef.id.replace(/^dir-/, ''))
+          : undefined;
       // 반드시 OS 절대 경로여야 한다. 상대 경로를 보내면 백엔드가 채팅 서비스
       // 프로세스 cwd 기준으로 resolve해 엉뚱한 위치에 파일을 쓰게 된다.
       const candidateWorkspacePath = rootPrefixPath.trim() || derivedWorkspacePath;
-      const workspacePath = candidateWorkspacePath && candidateWorkspacePath.startsWith('/')
-        ? candidateWorkspacePath
-        : undefined;
+      const workspacePath =
+        candidateWorkspacePath && candidateWorkspacePath.startsWith('/')
+          ? candidateWorkspacePath
+          : undefined;
 
       addLocalMessage({ role: 'user', content: text, requestRef });
       sendChatPrompt(text, history, {
@@ -1112,18 +1204,20 @@ export function OrchestratorChat() {
     setChatDraft('');
   }
 
-  const canSend = status === 'connected'
-    && authenticatedModelProviders.length > 0
-    && Boolean(modelSelection.providerId)
-    && chatDraft.trim().length > 0;
+  const canSend =
+    status === 'connected' &&
+    authenticatedModelProviders.length > 0 &&
+    Boolean(modelSelection.providerId) &&
+    chatDraft.trim().length > 0;
 
   // 파일 작성 의도인데 워크스페이스 절대 경로를 알 수 없으면(루트 미연결 또는 상대
   // 경로) 실제 파일 쓰기 대신 텍스트 제안만 돌아오므로 사용자에게 안내한다.
-  const targetDirAbsolute = contextRefs.some(ref => (
-    ref.contextRef?.kind === 'workspace_directory' &&
-    ref.contextRef.role === 'target' &&
-    ref.contextRef.path.startsWith('/')
-  ));
+  const targetDirAbsolute = contextRefs.some(
+    ref =>
+      ref.contextRef?.kind === 'workspace_directory' &&
+      ref.contextRef.role === 'target' &&
+      ref.contextRef.path.startsWith('/'),
+  );
   const hasResolvableWorkspacePath = rootPrefixPath.trim().startsWith('/') || targetDirAbsolute;
   const showWorkspacePathHint = looksLikeWorkspaceEdit(chatDraft) && !hasResolvableWorkspacePath;
 
@@ -1131,18 +1225,20 @@ export function OrchestratorChat() {
     status !== 'connected'
       ? `채팅 연결 상태: ${STATUS_LABEL[status] ?? status}`
       : authenticatedModelProviders.length === 0
-      ? 'Preset에서 AI 모델을 인증해 주세요.'
-      : undefined;
+        ? 'Preset에서 AI 모델을 인증해 주세요.'
+        : undefined;
 
   const statusColor =
-    status === 'connected'                                           ? 'var(--success)'  :
-    status === 'error' || status === 'processor_unconfigured'        ? 'var(--danger)'   :
-    status === 'connecting'                                          ? 'var(--warn)'     :
-    'var(--fg-subtle)';
+    status === 'connected'
+      ? 'var(--success)'
+      : status === 'error' || status === 'processor_unconfigured'
+        ? 'var(--danger)'
+        : status === 'connecting'
+          ? 'var(--warn)'
+          : 'var(--fg-subtle)';
 
   return (
     <div className={styles.chatPanel}>
-
       {/* ── Header ── */}
       <div className={styles.chatHeader}>
         <div className={styles.chatAvatar}>AI</div>
@@ -1163,27 +1259,20 @@ export function OrchestratorChat() {
         {/* Top fade gradient */}
         <div className={`${styles.chatFade} ${styles.chatFadeTop}`} />
 
-        <div
-          ref={scrollRef}
-          className={styles.chatScrollMessages}
-          onScroll={handleScroll}
-        >
+        <div ref={scrollRef} className={styles.chatScrollMessages} onScroll={handleScroll}>
           {visibleMessages.length === 0 && !pendingAdjustment ? (
             <div className={styles.chatEmpty}>
               {status === 'processor_unconfigured'
                 ? 'Chat Processor가 구성되지 않았습니다. 서비스 설정을 확인해 주세요.'
                 : status === 'idle' || status === 'connecting'
-                ? 'Mission을 선택하면 Orchestrator와 대화할 수 있습니다.'
-                : '아직 대화 내용이 없습니다. 첫 지시를 입력해 보세요.'}
+                  ? 'Mission을 선택하면 Orchestrator와 대화할 수 있습니다.'
+                  : '아직 대화 내용이 없습니다. 첫 지시를 입력해 보세요.'}
             </div>
           ) : (
             <>
-              {visibleMessages.map(msg => renderMsg(
-                msg,
-                visibleMessages,
-                runtimeSectionsByRequest,
-                latestRunningAssistantId,
-              ))}
+              {visibleMessages.map(msg =>
+                renderMsg(msg, visibleMessages, runtimeSectionsByRequest, latestRunningAssistantId),
+              )}
               {pendingAdjustment && (
                 <WorkflowDiffBubble
                   modification={pendingAdjustment.modification}
@@ -1203,10 +1292,7 @@ export function OrchestratorChat() {
         {/* Scroll-to-bottom FAB */}
         {!atBottom && (
           <button type="button" className={styles.chatScrollFab} onClick={scrollToBottom}>
-            ↓
-            {unreadCount > 0 && (
-              <span className={styles.chatScrollFabBadge}>{unreadCount}</span>
-            )}
+            ↓{unreadCount > 0 && <span className={styles.chatScrollFabBadge}>{unreadCount}</span>}
           </button>
         )}
       </div>
@@ -1233,17 +1319,15 @@ export function OrchestratorChat() {
           />
         </div>
 
-        <ApprovalQueue
-          approvalRequests={approvalRequests}
-          onResolveApproval={resolveApproval}
-        />
+        <ApprovalQueue approvalRequests={approvalRequests} onResolveApproval={resolveApproval} />
 
         {showWorkspacePathHint && (
           <div className={styles.workspacePathHint}>
             <span className={styles.workspacePathHintIcon}>📁</span>
             <span>
-              파일을 직접 작성하려면 워크스페이스 경로가 필요합니다. <strong>@</strong>로 대상 디렉터리를
-              선택하거나 📎로 워크스페이스 루트를 연결하세요. 경로가 없으면 파일 작성 대신 제안 답변만 생성됩니다.
+              파일을 직접 작성하려면 워크스페이스 경로가 필요합니다. <strong>@</strong>로 대상
+              디렉터리를 선택하거나 📎로 워크스페이스 루트를 연결하세요. 경로가 없으면 파일 작성
+              대신 제안 답변만 생성됩니다.
             </span>
           </div>
         )}
@@ -1306,22 +1390,39 @@ export function OrchestratorChat() {
               status === 'connected' && authenticatedModelProviders.length === 0
                 ? 'Preset에서 AI 모델을 인증한 뒤 프롬프트를 입력하세요…'
                 : status === 'connected'
-                ? '계획을 수정하거나 새 미션을 지시하세요… (@ 입력 시 파일 컨텍스트 추가)'
-                : STATUS_LABEL[status] ?? ''
+                  ? '계획을 수정하거나 새 미션을 지시하세요… (@ 입력 시 파일 컨텍스트 추가)'
+                  : (STATUS_LABEL[status] ?? '')
             }
             disabled={status !== 'connected' || authenticatedModelProviders.length === 0}
             rows={1}
-            onCompositionStart={() => { composingRef.current = true; }}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
             onCompositionEnd={e => {
               composingRef.current = false;
-              detectMention(e.currentTarget.value, e.currentTarget.selectionStart ?? e.currentTarget.value.length);
+              detectMention(
+                e.currentTarget.value,
+                e.currentTarget.selectionStart ?? e.currentTarget.value.length,
+              );
             }}
             onKeyDown={e => {
               if (e.nativeEvent.isComposing || composingRef.current) return;
               if (mentionQuery !== null && mentionItems.length > 0) {
-                if (e.key === 'ArrowDown') { e.preventDefault(); setMentionActiveIndex(i => (i + 1) % mentionItems.length); return; }
-                if (e.key === 'ArrowUp')   { e.preventDefault(); setMentionActiveIndex(i => (i - 1 + mentionItems.length) % mentionItems.length); return; }
-                if (e.key === 'Enter')     { e.preventDefault(); handleMentionSelect(mentionItems[mentionActiveIndex]); return; }
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setMentionActiveIndex(i => (i + 1) % mentionItems.length);
+                  return;
+                }
+                if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setMentionActiveIndex(i => (i - 1 + mentionItems.length) % mentionItems.length);
+                  return;
+                }
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleMentionSelect(mentionItems[mentionActiveIndex]);
+                  return;
+                }
               }
               if (e.key === 'Escape' && mentionQuery !== null) {
                 e.preventDefault();
@@ -1357,7 +1458,10 @@ export function OrchestratorChat() {
                   setMentionQuery('');
                   setMentionRange({ start: caret, end: caret + 1 });
                   setMentionActiveIndex(0);
-                  requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(caret + 1, caret + 1); });
+                  requestAnimationFrame(() => {
+                    el?.focus();
+                    el?.setSelectionRange(caret + 1, caret + 1);
+                  });
                 }}
               >
                 @
@@ -1374,11 +1478,7 @@ export function OrchestratorChat() {
             </div>
             <div className={styles.composerToolbarRight}>
               <span className={styles.composerHint}>⇧↵ 줄바꿈</span>
-              <button
-                type="submit"
-                className={styles.chatSendButton}
-                disabled={!canSend}
-              >
+              <button type="submit" className={styles.chatSendButton} disabled={!canSend}>
                 ▶
               </button>
             </div>
@@ -1390,11 +1490,13 @@ export function OrchestratorChat() {
         open={finderOpen}
         onClose={() => setFinderOpen(false)}
         onAttach={files => {
-          addAttachments(files.map(f => ({
-            path: f.path ?? resolveAbsolutePath(f.relPath ?? ''),
-            name: f.name,
-            content: f.content,
-          })));
+          addAttachments(
+            files.map(f => ({
+              path: f.path ?? resolveAbsolutePath(f.relPath ?? ''),
+              name: f.name,
+              content: f.content,
+            })),
+          );
           files.forEach(f => {
             if (f.relPath) addRecent({ name: f.name, relPath: f.relPath });
           });

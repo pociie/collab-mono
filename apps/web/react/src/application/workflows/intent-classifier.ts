@@ -1,8 +1,8 @@
 export type ChatIntentKind =
-  | 'workflow_modify'    // 에이전트 순서/병렬/게이트 변경
-  | 'step_adjust'        // 특정 step 모델/지침 변경
-  | 'agent_instruction'  // 일반 AI 작업 지시
-  | 'status_query';      // 현재 진행 상태 조회
+  | 'workflow_modify' // 에이전트 순서/병렬/게이트 변경
+  | 'step_adjust' // 특정 step 모델/지침 변경
+  | 'agent_instruction' // 일반 AI 작업 지시
+  | 'status_query'; // 현재 진행 상태 조회
 
 export interface ClassifiedIntent {
   kind: ChatIntentKind;
@@ -36,8 +36,11 @@ const STEP_ADJUST_PATTERNS = [
 export function classifyIntent(text: string): ClassifiedIntent {
   const trimmed = text.trim();
 
-  if (STATUS_QUERY_PATTERNS.some(p => p.test(trimmed)))   return { kind: 'status_query',    confidence: 'high' };
-  if (WORKFLOW_MODIFY_PATTERNS.some(p => p.test(trimmed))) return { kind: 'workflow_modify',  confidence: 'high' };
-  if (STEP_ADJUST_PATTERNS.some(p => p.test(trimmed)))    return { kind: 'step_adjust',      confidence: 'high' };
+  if (STATUS_QUERY_PATTERNS.some(p => p.test(trimmed)))
+    return { kind: 'status_query', confidence: 'high' };
+  if (WORKFLOW_MODIFY_PATTERNS.some(p => p.test(trimmed)))
+    return { kind: 'workflow_modify', confidence: 'high' };
+  if (STEP_ADJUST_PATTERNS.some(p => p.test(trimmed)))
+    return { kind: 'step_adjust', confidence: 'high' };
   return { kind: 'agent_instruction', confidence: 'low' };
 }

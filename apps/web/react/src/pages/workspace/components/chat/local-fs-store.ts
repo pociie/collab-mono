@@ -7,11 +7,17 @@ import type { LocalFsEntry } from './local-fs';
 // a path string the chat backend can read from the same machine, we ask the
 // user once for the absolute prefix up to the picked folder and remember it.
 const ROOT_PREFIX_KEY = 'collab:workspace:fsRootPrefix';
-const RECENT_KEY      = 'collab:workspace:fsRecent';
-const FAVORITES_KEY   = 'collab:workspace:fsFavorites';
+const RECENT_KEY = 'collab:workspace:fsRecent';
+const FAVORITES_KEY = 'collab:workspace:fsFavorites';
 
-export interface RecentFileRef { name: string; relPath: string; }
-export interface FavoriteDirRef { name: string; relPath: string; }
+export interface RecentFileRef {
+  name: string;
+  relPath: string;
+}
+export interface FavoriteDirRef {
+  name: string;
+  relPath: string;
+}
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -23,17 +29,21 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 function writeJson(key: string, value: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 interface LocalFsStore {
-  rootHandle:     FileSystemDirectoryHandle | null;
-  rootLabel:      string;
+  rootHandle: FileSystemDirectoryHandle | null;
+  rootLabel: string;
   rootPrefixPath: string;
-  index:          LocalFsEntry[];
-  indexing:       boolean;
-  recentFiles:    RecentFileRef[];
-  favoriteDirs:   FavoriteDirRef[];
+  index: LocalFsEntry[];
+  indexing: boolean;
+  recentFiles: RecentFileRef[];
+  favoriteDirs: FavoriteDirRef[];
 
   setRoot(handle: FileSystemDirectoryHandle, label: string): void;
   setRootPrefixPath(path: string): void;
@@ -44,31 +54,32 @@ interface LocalFsStore {
 }
 
 export const useLocalFsStore = create<LocalFsStore>()((set, get) => ({
-  rootHandle:     null,
-  rootLabel:      '',
-  rootPrefixPath: typeof localStorage !== 'undefined' ? localStorage.getItem(ROOT_PREFIX_KEY) ?? '' : '',
-  index:          [],
-  indexing:       false,
-  recentFiles:    typeof localStorage !== 'undefined' ? readJson(RECENT_KEY, []) : [],
-  favoriteDirs:   typeof localStorage !== 'undefined' ? readJson(FAVORITES_KEY, []) : [],
+  rootHandle: null,
+  rootLabel: '',
+  rootPrefixPath:
+    typeof localStorage !== 'undefined' ? (localStorage.getItem(ROOT_PREFIX_KEY) ?? '') : '',
+  index: [],
+  indexing: false,
+  recentFiles: typeof localStorage !== 'undefined' ? readJson(RECENT_KEY, []) : [],
+  favoriteDirs: typeof localStorage !== 'undefined' ? readJson(FAVORITES_KEY, []) : [],
 
   setRoot: (handle, label) => set({ rootHandle: handle, rootLabel: label, index: [] }),
 
-  setRootPrefixPath: (path) => {
+  setRootPrefixPath: path => {
     set({ rootPrefixPath: path });
     writeJson(ROOT_PREFIX_KEY, path);
   },
 
-  setIndex: (entries) => set({ index: entries }),
-  setIndexing: (value) => set({ indexing: value }),
+  setIndex: entries => set({ index: entries }),
+  setIndexing: value => set({ indexing: value }),
 
-  addRecent: (entry) => {
+  addRecent: entry => {
     const next = [entry, ...get().recentFiles.filter(r => r.relPath !== entry.relPath)].slice(0, 8);
     set({ recentFiles: next });
     writeJson(RECENT_KEY, next);
   },
 
-  toggleFavorite: (entry) => {
+  toggleFavorite: entry => {
     const exists = get().favoriteDirs.some(f => f.relPath === entry.relPath);
     const next = exists
       ? get().favoriteDirs.filter(f => f.relPath !== entry.relPath)

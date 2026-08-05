@@ -37,7 +37,9 @@ export function MutationErrorToast() {
           <strong style={{ display: 'block', fontSize: 13, marginBottom: 4 }}>
             {PHASE_LABEL[failure.phase] ?? '작업 실패'}
           </strong>
-          <span style={{ display: 'block', fontSize: 12, color: 'var(--fg-muted)', lineHeight: 1.45 }}>
+          <span
+            style={{ display: 'block', fontSize: 12, color: 'var(--fg-muted)', lineHeight: 1.45 }}
+          >
             {failure.message}
           </span>
         </div>

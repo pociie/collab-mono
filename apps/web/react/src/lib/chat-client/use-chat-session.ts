@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority.js';
 import { createChatServiceClient } from './chat-service-client';
 import type {
   ChatAttachmentDto,
@@ -60,10 +61,18 @@ export interface ChatSessionActions {
   sendInstruction(content: string): void;
   haltExecution(): void;
   sendParseModification(text: string, stepContext: StepContextDto[]): void;
-  sendChatPrompt(content: string, history: ChatHistoryMessageDto[], options?: ChatPromptOptions): void;
+  sendChatPrompt(
+    content: string,
+    history: ChatHistoryMessageDto[],
+    options?: ChatPromptOptions,
+  ): void;
   resolveApproval(approvalId: string, approved: boolean): void;
   resolveNegotiation(sessionId: string, approved: boolean): void;
-  resolveCoordination(coordinationId: string, approved: boolean, action?: CoordinationRequestDto['recommendedAction']): void;
+  resolveCoordination(
+    coordinationId: string,
+    approved: boolean,
+    action?: CoordinationRequestDto['recommendedAction'],
+  ): void;
   submitCoordinationResponse(coordinationId: string, response: unknown): void;
   cancelRun(runId: string): void;
   settleRoutingRecommendation(id: string, status: 'accepted' | 'dismissed'): void;
@@ -93,6 +102,7 @@ export function useChatSession(
   const queryClient = useQueryClient();
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
   const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
 
@@ -105,11 +115,19 @@ export function useChatSession(
   const [orchestratorRuns, setOrchestratorRuns] = useState<Record<string, OrchestratorRunDto>>({});
   const [subAgentRuns, setSubAgentRuns] = useState<Record<string, SubAgentRunDto>>({});
   const [runTraceEvents, setRunTraceEvents] = useState<Record<string, RunTraceEventDto[]>>({});
-  const [manifestSnapshots, setManifestSnapshots] = useState<Record<string, RuntimeManifestSnapshotDto>>({});
+  const [manifestSnapshots, setManifestSnapshots] = useState<
+    Record<string, RuntimeManifestSnapshotDto>
+  >({});
   const [approvalRequests, setApprovalRequests] = useState<Record<string, ApprovalRequestDto>>({});
-  const [coordinationRequests, setCoordinationRequests] = useState<Record<string, CoordinationRequestDto>>({});
-  const [negotiationSessions, setNegotiationSessions] = useState<Record<string, NegotiationSessionDto>>({});
-  const [renderableComponents, setRenderableComponents] = useState<Record<string, ChatRenderableComponentDescriptorDto>>({});
+  const [coordinationRequests, setCoordinationRequests] = useState<
+    Record<string, CoordinationRequestDto>
+  >({});
+  const [negotiationSessions, setNegotiationSessions] = useState<
+    Record<string, NegotiationSessionDto>
+  >({});
+  const [renderableComponents, setRenderableComponents] = useState<
+    Record<string, ChatRenderableComponentDescriptorDto>
+  >({});
   const [sessionSearchHits, setSessionSearchHits] = useState<SessionSearchHitDto[]>([]);
   const pendingRequestsRef = useRef<Record<string, ChatRequestRefDto>>({});
   const latestSearchQueryId = useRef<string>('');
@@ -133,342 +151,375 @@ export function useChatSession(
     replyTimeoutRefs.current = {};
   }, []);
 
-  const settleRequest = useCallback((requestRef?: ChatRequestRefDto) => {
-    if (!requestRef) return;
-    clearReplyTimeout(requestRef.id);
-    setPendingRequests(prev => {
-      const next = { ...prev };
-      delete next[requestRef.id];
-      return next;
-    });
-  }, [clearReplyTimeout]);
-
-  const handleEvent = useCallback((event: ChatOutboundEvent) => {
-    const ensureAssistantStream = (
-      requestRef: ChatRequestRefDto | undefined,
-      taskRef: ChatTaskRefDto | undefined,
-      startedAt?: number,
-    ) => {
+  const settleRequest = useCallback(
+    (requestRef?: ChatRequestRefDto) => {
       if (!requestRef) return;
-      setMessages(prev => {
-        const streamId = `stream-${requestRef.id}`;
-        if (prev.some(message => message.id === streamId)) return prev;
-        return [
-          ...prev,
-          {
-            id: streamId,
-            role: 'assistant',
-            content: '',
-            requestRef,
-            taskRef,
-            streamState: 'running',
-            startedAt: startedAt ?? Date.now(),
-            traceEvents: [],
-            timestamp: Date.now(),
-          },
-        ];
+      clearReplyTimeout(requestRef.id);
+      setPendingRequests(prev => {
+        const next = { ...prev };
+        delete next[requestRef.id];
+        return next;
       });
-    };
+    },
+    [clearReplyTimeout],
+  );
 
-    switch (event.kind) {
-      case 'instruction_accepted':
-        setCurrentExecutionId(event.executionId);
-        break;
-
-      case 'agent_started':
-        pendingDeltaRef.current = {
-          id: generateId(),
-          agentId: event.agentId,
-          content: '',
-        };
-        break;
-
-      case 'text_delta': {
-        const pending = pendingDeltaRef.current;
-        if (pending && pending.agentId === event.agentId) {
-          pending.content += event.delta;
-        }
-        break;
-      }
-
-      case 'workflow_completed': {
-        const pending = pendingDeltaRef.current;
-        const finalContent = pending?.content ?? event.finalOutput;
-        const agentId = pending?.agentId;
-        pendingDeltaRef.current = null;
-
-        setMessages(prev => [
-          ...prev,
-          {
-            id: generateId(),
-            role: 'assistant',
-            content: finalContent,
-            agentId,
-            timestamp: Date.now(),
-          },
-        ]);
-
-        // Invalidate execution query so Workflow + Output panels refresh
-        if (selectedMissionId) {
-          void queryClient.invalidateQueries({
-            queryKey: ['workspace-execution', activeTeamId, activeProjectId, selectedMissionId],
-          });
-        }
-        break;
-      }
-
-      case 'workflow_modification_proposed':
-        callbacksRef.current.onWorkflowModificationProposed?.(event.modification);
-        break;
-
-      case 'orchestrator_run_started': {
-        const requestRef = pendingRequestsRef.current[event.run.requestRefId] ?? {
-          id: event.run.requestRefId,
-          label: '요청',
-          excerpt: event.run.userInstruction.replace(/\s+/g, ' ').trim().slice(0, 96),
-        };
-        ensureAssistantStream(requestRef, event.run.taskRef, event.run.startedAt ?? event.run.createdAt);
-        setOrchestratorRuns(prev => ({ ...prev, [event.run.id]: event.run }));
-        useChatRuntimeStore.getState().upsertOrchestratorRun(event.run);
-        break;
-      }
-      case 'orchestrator_run_updated':
-        setOrchestratorRuns(prev => ({ ...prev, [event.run.id]: event.run }));
-        useChatRuntimeStore.getState().upsertOrchestratorRun(event.run);
-        break;
-
-      case 'sub_agent_run_started':
-      case 'sub_agent_run_updated':
-        setSubAgentRuns(prev => ({ ...prev, [event.run.id]: event.run }));
-        useChatRuntimeStore.getState().upsertSubAgentRun(event.run);
-        break;
-
-      case 'run_trace_event':
-        setRunTraceEvents(prev => ({
-          ...prev,
-          [event.event.runId]: [...(prev[event.event.runId] ?? []), event.event],
-        }));
-        useChatRuntimeStore.getState().appendRunTrace(event.event);
-        break;
-
-      case 'run_status_snapshot': {
-        const snap = event.snapshot;
-        const orchestrators = [...snap.activeOrchestratorRuns, ...snap.recentCompletedOrchestratorRuns];
-        const subAgents = [...snap.activeSubAgentRuns, ...snap.recentCompletedSubAgentRuns];
-        setOrchestratorRuns(prev => {
-          const next = { ...prev };
-          for (const run of orchestrators) next[run.id] = run;
-          return next;
-        });
-        setSubAgentRuns(prev => {
-          const next = { ...prev };
-          for (const run of subAgents) next[run.id] = run;
-          return next;
-        });
-        setRunTraceEvents(prev => ({ ...prev, ...snap.tracesByRunId }));
-        setManifestSnapshots(prev => ({ ...prev, ...snap.manifestsById }));
-        setNegotiationSessions(prev => {
-          const next = { ...prev };
-          for (const session of snap.activeNegotiationSessions ?? []) next[session.id] = session;
-          for (const session of snap.recentResolvedNegotiationSessions ?? []) next[session.id] = session;
-          return next;
-        });
-        setCoordinationRequests(prev => {
-          const next = { ...prev };
-          for (const coordination of snap.activeCoordinations ?? []) next[coordination.id] = coordination;
-          for (const coordination of snap.recentResolvedCoordinations ?? []) next[coordination.id] = coordination;
-          return next;
-        });
-        if (snap.quality) useChatRuntimeStore.getState().upsertQualitySnapshot(snap.quality);
-        useChatRuntimeStore.getState().hydrateFromSnapshot(snap);
-        break;
-      }
-
-      case 'chat_component_ready':
-      case 'chat_component_updated':
-        setRenderableComponents(prev => ({ ...prev, [event.component.id]: event.component }));
-        break;
-
-      case 'chat_component_removed':
-        setRenderableComponents(prev => {
-          const next = { ...prev };
-          delete next[event.component.id];
-          return next;
-        });
-        break;
-
-      case 'runtime_manifest_snapshot':
-        setManifestSnapshots(prev => ({ ...prev, [event.manifest.id]: event.manifest }));
-        useChatRuntimeStore.getState().upsertManifestSnapshot(event.manifest);
-        break;
-
-      case 'session_search_results':
-        // 최신 query의 결과만 반영(stale 응답 무시).
-        if (event.queryId === latestSearchQueryId.current) setSessionSearchHits(event.hits);
-        break;
-
-      case 'approval_requested':
-      case 'approval_updated':
-        setApprovalRequests(prev => ({ ...prev, [event.approval.id]: event.approval }));
-        useChatRuntimeStore.getState().upsertApprovalRequest(event.approval);
-        if (event.kind === 'approval_requested') clearReplyTimeout(event.approval.requestRefId);
-        break;
-
-      case 'coordination_requested':
-      case 'coordination_updated':
-      case 'coordination_resolved':
-        setCoordinationRequests(prev => ({ ...prev, [event.coordination.id]: event.coordination }));
-        useChatRuntimeStore.getState().upsertCoordinationRequest(event.coordination);
-        if (event.kind === 'coordination_requested') clearReplyTimeout(event.coordination.requestRefId);
-        break;
-
-      case 'negotiation_session_started':
-      case 'negotiation_session_updated':
-        setNegotiationSessions(prev => ({ ...prev, [event.session.id]: event.session }));
-        useChatRuntimeStore.getState().upsertNegotiationSession(event.session);
-        break;
-
-      case 'chat_reply':
-        settleRequest(event.requestRef);
+  const handleEvent = useCallback(
+    (event: ChatOutboundEvent) => {
+      const ensureAssistantStream = (
+        requestRef: ChatRequestRefDto | undefined,
+        taskRef: ChatTaskRefDto | undefined,
+        startedAt?: number,
+      ) => {
+        if (!requestRef) return;
         setMessages(prev => {
-          const streamId = `stream-${event.requestRef?.id}`;
-          let found = false;
-          const next = prev.map(message => {
-            if (message.id !== streamId) return message;
-            found = true;
-            return {
-              ...message,
-              content: event.content,
-              requestRef: event.requestRef,
-              taskRef: event.taskRef,
-              streamState: 'completed' as const,
-              completedAt: event.completedAt ?? Date.now(),
-            };
-          });
-          if (found) return next;
+          const streamId = `stream-${requestRef.id}`;
+          if (prev.some(message => message.id === streamId)) return prev;
           return [
             ...prev,
             {
-              id: generateId(),
+              id: streamId,
               role: 'assistant',
-              content: event.content,
-              requestRef: event.requestRef,
-              taskRef: event.taskRef,
-              streamState: 'completed',
-              completedAt: event.completedAt ?? Date.now(),
-              timestamp: Date.now(),
-            },
-          ];
-        });
-        break;
-
-      case 'chat_reply_started': {
-        if (!event.requestRef) break;
-        ensureAssistantStream(event.requestRef, event.taskRef, event.startedAt);
-        break;
-      }
-
-      case 'chat_reply_delta': {
-        if (!event.requestRef) break;
-        const streamId = `stream-${event.requestRef.id}`;
-        setMessages(prev => prev.map(message => (
-          message.id === streamId
-            ? {
-                ...message,
-              content: `${message.content}${event.delta}`,
-              requestRef: event.requestRef,
-              taskRef: event.taskRef,
+              content: '',
+              requestRef,
+              taskRef,
               streamState: 'running',
-            }
-            : message
-        )));
-        break;
-      }
-
-      case 'chat_reasoning_delta': {
-        if (!event.requestRef) break;
-        const streamId = `stream-${event.requestRef.id}`;
-        setMessages(prev => prev.map(message => (
-          message.id === streamId
-            ? {
-                ...message,
-                reasoningSummary: `${message.reasoningSummary ?? ''}${event.delta}`,
-                requestRef: event.requestRef,
-                taskRef: event.taskRef,
-                streamState: 'running',
-              }
-            : message
-        )));
-        break;
-      }
-
-      case 'chat_trace_event': {
-        if (!event.requestRef) break;
-        const streamId = `stream-${event.requestRef.id}`;
-        setMessages(prev => prev.map(message => (
-          message.id === streamId
-            ? {
-                ...message,
-                traceEvents: [...(message.traceEvents ?? []), event.event],
-                requestRef: event.requestRef,
-                taskRef: event.taskRef,
-                streamState: 'running',
-              }
-            : message
-        )));
-        break;
-      }
-
-      case 'chat_reply_error':
-        settleRequest(event.requestRef);
-        setMessages(prev => {
-          const streamId = `stream-${event.requestRef?.id}`;
-          let found = false;
-          const next = prev.map(message => {
-            if (message.id !== streamId) return message;
-            found = true;
-            return {
-              ...message,
-              content: friendlyChatError(event.message),
-              requestRef: event.requestRef,
-              taskRef: event.taskRef,
-              streamState: 'failed' as const,
-              completedAt: Date.now(),
+              startedAt: startedAt ?? Date.now(),
+              traceEvents: [],
               timestamp: Date.now(),
-            };
+            },
+          ];
+        });
+      };
+
+      switch (event.kind) {
+        case 'instruction_accepted':
+          setCurrentExecutionId(event.executionId);
+          break;
+
+        case 'agent_started':
+          pendingDeltaRef.current = {
+            id: generateId(),
+            agentId: event.agentId,
+            content: '',
+          };
+          break;
+
+        case 'text_delta': {
+          const pending = pendingDeltaRef.current;
+          if (pending && pending.agentId === event.agentId) {
+            pending.content += event.delta;
+          }
+          break;
+        }
+
+        case 'workflow_completed': {
+          const pending = pendingDeltaRef.current;
+          const finalContent = pending?.content ?? event.finalOutput;
+          const agentId = pending?.agentId;
+          pendingDeltaRef.current = null;
+
+          setMessages(prev => [
+            ...prev,
+            {
+              id: generateId(),
+              role: 'assistant',
+              content: finalContent,
+              agentId,
+              timestamp: Date.now(),
+            },
+          ]);
+
+          // Invalidate execution query so Workflow + Output panels refresh
+          if (selectedMissionId) {
+            void queryClient.invalidateQueries({
+              queryKey: ['workspace-execution', activeTeamId, activeProjectId, selectedMissionId],
+            });
+          }
+          break;
+        }
+
+        case 'workflow_modification_proposed':
+          callbacksRef.current.onWorkflowModificationProposed?.(event.modification);
+          break;
+
+        case 'orchestrator_run_started': {
+          const requestRef = pendingRequestsRef.current[event.run.requestRefId] ?? {
+            id: event.run.requestRefId,
+            label: '요청',
+            excerpt: event.run.userInstruction.replace(/\s+/g, ' ').trim().slice(0, 96),
+          };
+          ensureAssistantStream(
+            requestRef,
+            event.run.taskRef,
+            event.run.startedAt ?? event.run.createdAt,
+          );
+          setOrchestratorRuns(prev => ({ ...prev, [event.run.id]: event.run }));
+          useChatRuntimeStore.getState().upsertOrchestratorRun(event.run);
+          break;
+        }
+        case 'orchestrator_run_updated':
+          setOrchestratorRuns(prev => ({ ...prev, [event.run.id]: event.run }));
+          useChatRuntimeStore.getState().upsertOrchestratorRun(event.run);
+          break;
+
+        case 'sub_agent_run_started':
+        case 'sub_agent_run_updated':
+          setSubAgentRuns(prev => ({ ...prev, [event.run.id]: event.run }));
+          useChatRuntimeStore.getState().upsertSubAgentRun(event.run);
+          break;
+
+        case 'run_trace_event':
+          setRunTraceEvents(prev => ({
+            ...prev,
+            [event.event.runId]: [...(prev[event.event.runId] ?? []), event.event],
+          }));
+          useChatRuntimeStore.getState().appendRunTrace(event.event);
+          break;
+
+        case 'run_status_snapshot': {
+          const snap = event.snapshot;
+          const orchestrators = [
+            ...snap.activeOrchestratorRuns,
+            ...snap.recentCompletedOrchestratorRuns,
+          ];
+          const subAgents = [...snap.activeSubAgentRuns, ...snap.recentCompletedSubAgentRuns];
+          setOrchestratorRuns(prev => {
+            const next = { ...prev };
+            for (const run of orchestrators) next[run.id] = run;
+            return next;
           });
-          if (found) return next;
-          return [
+          setSubAgentRuns(prev => {
+            const next = { ...prev };
+            for (const run of subAgents) next[run.id] = run;
+            return next;
+          });
+          setRunTraceEvents(prev => ({ ...prev, ...snap.tracesByRunId }));
+          setManifestSnapshots(prev => ({ ...prev, ...snap.manifestsById }));
+          setNegotiationSessions(prev => {
+            const next = { ...prev };
+            for (const session of snap.activeNegotiationSessions ?? []) next[session.id] = session;
+            for (const session of snap.recentResolvedNegotiationSessions ?? [])
+              next[session.id] = session;
+            return next;
+          });
+          setCoordinationRequests(prev => {
+            const next = { ...prev };
+            for (const coordination of snap.activeCoordinations ?? [])
+              next[coordination.id] = coordination;
+            for (const coordination of snap.recentResolvedCoordinations ?? [])
+              next[coordination.id] = coordination;
+            return next;
+          });
+          if (snap.quality) useChatRuntimeStore.getState().upsertQualitySnapshot(snap.quality);
+          useChatRuntimeStore.getState().hydrateFromSnapshot(snap);
+          break;
+        }
+
+        case 'chat_component_ready':
+        case 'chat_component_updated':
+          setRenderableComponents(prev => ({ ...prev, [event.component.id]: event.component }));
+          break;
+
+        case 'chat_component_removed':
+          setRenderableComponents(prev => {
+            const next = { ...prev };
+            delete next[event.component.id];
+            return next;
+          });
+          break;
+
+        case 'runtime_manifest_snapshot':
+          setManifestSnapshots(prev => ({ ...prev, [event.manifest.id]: event.manifest }));
+          useChatRuntimeStore.getState().upsertManifestSnapshot(event.manifest);
+          break;
+
+        case 'session_search_results':
+          // 최신 query의 결과만 반영(stale 응답 무시).
+          if (event.queryId === latestSearchQueryId.current) setSessionSearchHits(event.hits);
+          break;
+
+        case 'approval_requested':
+        case 'approval_updated':
+          setApprovalRequests(prev => ({ ...prev, [event.approval.id]: event.approval }));
+          useChatRuntimeStore.getState().upsertApprovalRequest(event.approval);
+          if (event.kind === 'approval_requested') clearReplyTimeout(event.approval.requestRefId);
+          break;
+
+        case 'coordination_requested':
+        case 'coordination_updated':
+        case 'coordination_resolved':
+          setCoordinationRequests(prev => ({
+            ...prev,
+            [event.coordination.id]: event.coordination,
+          }));
+          useChatRuntimeStore.getState().upsertCoordinationRequest(event.coordination);
+          if (event.kind === 'coordination_requested')
+            clearReplyTimeout(event.coordination.requestRefId);
+          break;
+
+        case 'negotiation_session_started':
+        case 'negotiation_session_updated':
+          setNegotiationSessions(prev => ({ ...prev, [event.session.id]: event.session }));
+          useChatRuntimeStore.getState().upsertNegotiationSession(event.session);
+          break;
+
+        case 'chat_reply':
+          settleRequest(event.requestRef);
+          setMessages(prev => {
+            const streamId = `stream-${event.requestRef?.id}`;
+            let found = false;
+            const next = prev.map(message => {
+              if (message.id !== streamId) return message;
+              found = true;
+              return {
+                ...message,
+                content: event.content,
+                requestRef: event.requestRef,
+                taskRef: event.taskRef,
+                streamState: 'completed' as const,
+                completedAt: event.completedAt ?? Date.now(),
+              };
+            });
+            if (found) return next;
+            return [
+              ...prev,
+              {
+                id: generateId(),
+                role: 'assistant',
+                content: event.content,
+                requestRef: event.requestRef,
+                taskRef: event.taskRef,
+                streamState: 'completed',
+                completedAt: event.completedAt ?? Date.now(),
+                timestamp: Date.now(),
+              },
+            ];
+          });
+          break;
+
+        case 'chat_reply_started': {
+          if (!event.requestRef) break;
+          ensureAssistantStream(event.requestRef, event.taskRef, event.startedAt);
+          break;
+        }
+
+        case 'chat_reply_delta': {
+          if (!event.requestRef) break;
+          const streamId = `stream-${event.requestRef.id}`;
+          setMessages(prev =>
+            prev.map(message =>
+              message.id === streamId
+                ? {
+                    ...message,
+                    content: `${message.content}${event.delta}`,
+                    requestRef: event.requestRef,
+                    taskRef: event.taskRef,
+                    streamState: 'running',
+                  }
+                : message,
+            ),
+          );
+          break;
+        }
+
+        case 'chat_reasoning_delta': {
+          if (!event.requestRef) break;
+          const streamId = `stream-${event.requestRef.id}`;
+          setMessages(prev =>
+            prev.map(message =>
+              message.id === streamId
+                ? {
+                    ...message,
+                    reasoningSummary: `${message.reasoningSummary ?? ''}${event.delta}`,
+                    requestRef: event.requestRef,
+                    taskRef: event.taskRef,
+                    streamState: 'running',
+                  }
+                : message,
+            ),
+          );
+          break;
+        }
+
+        case 'chat_trace_event': {
+          if (!event.requestRef) break;
+          const streamId = `stream-${event.requestRef.id}`;
+          setMessages(prev =>
+            prev.map(message =>
+              message.id === streamId
+                ? {
+                    ...message,
+                    traceEvents: [...(message.traceEvents ?? []), event.event],
+                    requestRef: event.requestRef,
+                    taskRef: event.taskRef,
+                    streamState: 'running',
+                  }
+                : message,
+            ),
+          );
+          break;
+        }
+
+        case 'chat_reply_error':
+          settleRequest(event.requestRef);
+          setMessages(prev => {
+            const streamId = `stream-${event.requestRef?.id}`;
+            let found = false;
+            const next = prev.map(message => {
+              if (message.id !== streamId) return message;
+              found = true;
+              return {
+                ...message,
+                content: friendlyChatError(event.message),
+                requestRef: event.requestRef,
+                taskRef: event.taskRef,
+                streamState: 'failed' as const,
+                completedAt: Date.now(),
+                timestamp: Date.now(),
+              };
+            });
+            if (found) return next;
+            return [
+              ...prev,
+              {
+                id: generateId(),
+                role: 'assistant',
+                content: friendlyChatError(event.message),
+                requestRef: event.requestRef,
+                taskRef: event.taskRef,
+                streamState: 'failed',
+                completedAt: Date.now(),
+                timestamp: Date.now(),
+              },
+            ];
+          });
+          break;
+
+        case 'error':
+          clearReplyTimeout();
+          setPendingRequests({});
+          setMessages(prev => [
             ...prev,
             {
               id: generateId(),
               role: 'assistant',
               content: friendlyChatError(event.message),
-              requestRef: event.requestRef,
-              taskRef: event.taskRef,
-              streamState: 'failed',
-              completedAt: Date.now(),
               timestamp: Date.now(),
             },
-          ];
-        });
-        break;
-
-      case 'error':
-        clearReplyTimeout();
-        setPendingRequests({});
-        setMessages(prev => [
-          ...prev,
-          {
-            id: generateId(),
-            role: 'assistant',
-            content: friendlyChatError(event.message),
-            timestamp: Date.now(),
-          },
-        ]);
-        break;
-    }
-  }, [queryClient, activeTeamId, activeProjectId, selectedMissionId, clearReplyTimeout, settleRequest]);
+          ]);
+          break;
+      }
+    },
+    [
+      queryClient,
+      activeTeamId,
+      activeProjectId,
+      selectedMissionId,
+      clearReplyTimeout,
+      settleRequest,
+    ],
+  );
 
   useEffect(() => {
     pendingRequestsRef.current = pendingRequests;
@@ -486,7 +537,7 @@ export function useChatSession(
       if (s === 'connected') client.send({ kind: 'request_run_status' });
     });
 
-    if (channelId && currentUserId) {
+    if (channelId && currentUserId && authority.canWrite) {
       client.connect(channelId, currentUserId);
     }
 
@@ -496,84 +547,94 @@ export function useChatSession(
       clearReplyTimeout();
       client.disconnect();
     };
-  }, [channelId, currentUserId, handleEvent, clearReplyTimeout]);
+  }, [authority.canWrite, channelId, currentUserId, handleEvent, clearReplyTimeout]);
 
-  const sendInstruction = useCallback((content: string) => {
-    if (!channelId || !currentUserId || !currentExecutionId) return;
+  const sendInstruction = useCallback(
+    (content: string) => {
+      if (!authority.canWrite || !channelId || !currentUserId || !currentExecutionId) return;
 
-    setMessages(prev => [
-      ...prev,
-      { id: generateId(), role: 'user', content, timestamp: Date.now() },
-    ]);
+      setMessages(prev => [
+        ...prev,
+        { id: generateId(), role: 'user', content, timestamp: Date.now() },
+      ]);
 
-    clientRef.current.send({
-      kind: 'send_instruction',
-      channelId,
-      content,
-      authorId: currentUserId,
-      exchangeId: generateId(),
-      executionId: currentExecutionId,
-    });
-  }, [channelId, currentUserId, currentExecutionId]);
+      clientRef.current.send({
+        kind: 'send_instruction',
+        channelId,
+        content,
+        authorId: currentUserId,
+        exchangeId: generateId(),
+        executionId: currentExecutionId,
+      });
+    },
+    [authority.canWrite, channelId, currentUserId, currentExecutionId],
+  );
 
   const haltExecution = useCallback(() => {
-    if (!channelId || !currentExecutionId) return;
+    if (!authority.canWrite || !channelId || !currentExecutionId) return;
     clientRef.current.send({
       kind: 'halt_execution',
       channelId,
       executionId: currentExecutionId,
     });
-  }, [channelId, currentExecutionId]);
+  }, [authority.canWrite, channelId, currentExecutionId]);
 
-  const sendParseModification = useCallback((text: string, stepContext: StepContextDto[]) => {
-    if (!activeTeamId || !currentUserId) return;
-    clientRef.current.send({
-      kind: 'parse_workflow_modification',
-      teamId: activeTeamId,
-      userId: currentUserId,
-      text,
-      stepContext,
-    });
-  }, [activeTeamId, currentUserId]);
+  const sendParseModification = useCallback(
+    (text: string, stepContext: StepContextDto[]) => {
+      if (!authority.canWrite || !activeTeamId || !currentUserId) return;
+      clientRef.current.send({
+        kind: 'parse_workflow_modification',
+        teamId: activeTeamId,
+        userId: currentUserId,
+        text,
+        stepContext,
+      });
+    },
+    [activeTeamId, authority.canWrite, currentUserId],
+  );
 
-  const sendChatPrompt = useCallback((content: string, history: ChatHistoryMessageDto[], options?: ChatPromptOptions) => {
-    if (!activeTeamId || !currentUserId) return;
-    const requestRef = options?.requestRef ?? {
-      id: generateId(),
-      label: '요청',
-      excerpt: content.replace(/\s+/g, ' ').trim().slice(0, 48),
-    };
-    setPendingRequests(prev => ({ ...prev, [requestRef.id]: requestRef }));
-    replyTimeoutRefs.current[requestRef.id] = window.setTimeout(() => {
-      settleRequest(requestRef);
-      setMessages(prev => [
-        ...prev,
-        {
-          id: generateId(),
-          role: 'assistant',
-          content: '요청 처리 시간이 초과되었습니다 (10분). 모델이 응답을 완료하지 못했어요. 같은 요청을 다시 보내거나 모델 CLI 실행 상태를 확인해 주세요.',
-          requestRef,
-          taskRef: options?.taskRef,
-          timestamp: Date.now(),
-        },
-      ]);
-    }, 600_000); // 10분
-    clientRef.current.send({
-      kind: 'send_chat_prompt',
-      teamId: activeTeamId,
-      userId: currentUserId,
-      content,
-      history,
-      providerId: options?.providerId,
-      model: options?.model,
-      reasoningEffort: options?.reasoningEffort,
-      attachments: options?.attachments,
-      contextRefs: options?.contextRefs,
-      workspacePath: options?.workspacePath,
-      requestRef,
-      taskRef: options?.taskRef,
-    });
-  }, [activeTeamId, currentUserId, settleRequest]);
+  const sendChatPrompt = useCallback(
+    (content: string, history: ChatHistoryMessageDto[], options?: ChatPromptOptions) => {
+      if (!authority.canWrite || !activeTeamId || !currentUserId) return;
+      const requestRef = options?.requestRef ?? {
+        id: generateId(),
+        label: '요청',
+        excerpt: content.replace(/\s+/g, ' ').trim().slice(0, 48),
+      };
+      setPendingRequests(prev => ({ ...prev, [requestRef.id]: requestRef }));
+      replyTimeoutRefs.current[requestRef.id] = window.setTimeout(() => {
+        settleRequest(requestRef);
+        setMessages(prev => [
+          ...prev,
+          {
+            id: generateId(),
+            role: 'assistant',
+            content:
+              '요청 처리 시간이 초과되었습니다 (10분). 모델이 응답을 완료하지 못했어요. 같은 요청을 다시 보내거나 모델 CLI 실행 상태를 확인해 주세요.',
+            requestRef,
+            taskRef: options?.taskRef,
+            timestamp: Date.now(),
+          },
+        ]);
+      }, 600_000); // 10분
+      clientRef.current.send({
+        kind: 'send_chat_prompt',
+        teamId: activeTeamId,
+        userId: currentUserId,
+        content,
+        history,
+        providerId: options?.providerId,
+        model: options?.model,
+        reasoningEffort: options?.reasoningEffort,
+        attachments: options?.attachments,
+        contextRefs: options?.contextRefs,
+        workspacePath: options?.workspacePath,
+        requestRef,
+        taskRef: options?.taskRef,
+      });
+    },
+    [activeTeamId, authority.canWrite, currentUserId, settleRequest],
+  );
 
   const searchSession = useCallback((query: string, workspacePath?: string) => {
     const queryId = generateId();
@@ -585,59 +646,82 @@ export function useChatSession(
     clientRef.current.send({ kind: 'search_session', queryId, query, workspacePath });
   }, []);
 
-  const resolveApproval = useCallback((approvalId: string, approved: boolean) => {
-    clientRef.current.send({
-      kind: 'resolve_approval',
-      approvalId,
-      approved,
-    });
-  }, []);
+  const resolveApproval = useCallback(
+    (approvalId: string, approved: boolean) => {
+      if (!authority.canWrite) return;
+      clientRef.current.send({
+        kind: 'resolve_approval',
+        approvalId,
+        approved,
+      });
+    },
+    [authority.canWrite],
+  );
 
-  const resolveNegotiation = useCallback((sessionId: string, approved: boolean) => {
-    clientRef.current.send({
-      kind: 'resolve_negotiation',
-      sessionId,
-      approved,
-    });
-  }, []);
+  const resolveNegotiation = useCallback(
+    (sessionId: string, approved: boolean) => {
+      if (!authority.canWrite) return;
+      clientRef.current.send({
+        kind: 'resolve_negotiation',
+        sessionId,
+        approved,
+      });
+    },
+    [authority.canWrite],
+  );
 
-  const resolveCoordination = useCallback((
-    coordinationId: string,
-    approved: boolean,
-    action?: CoordinationRequestDto['recommendedAction'],
-  ) => {
-    clientRef.current.send({
-      kind: 'resolve_coordination',
-      coordinationId,
-      approved,
-      action,
-    });
-  }, []);
+  const resolveCoordination = useCallback(
+    (
+      coordinationId: string,
+      approved: boolean,
+      action?: CoordinationRequestDto['recommendedAction'],
+    ) => {
+      if (!authority.canWrite) return;
+      clientRef.current.send({
+        kind: 'resolve_coordination',
+        coordinationId,
+        approved,
+        action,
+      });
+    },
+    [authority.canWrite],
+  );
 
-  const submitCoordinationResponse = useCallback((coordinationId: string, response: unknown) => {
-    if (!currentUserId) return;
-    clientRef.current.send({
-      kind: 'submit_coordination_response',
-      sessionId: coordinationId,
-      responderId: currentUserId,
-      response,
-    });
-  }, [currentUserId]);
+  const submitCoordinationResponse = useCallback(
+    (coordinationId: string, response: unknown) => {
+      if (!authority.canWrite || !currentUserId) return;
+      clientRef.current.send({
+        kind: 'submit_coordination_response',
+        sessionId: coordinationId,
+        responderId: currentUserId,
+        response,
+      });
+    },
+    [authority.canWrite, currentUserId],
+  );
 
-  const cancelRun = useCallback((runId: string) => {
-    clientRef.current.send({
-      kind: 'cancel_run',
-      runId,
-    });
-  }, []);
+  const cancelRun = useCallback(
+    (runId: string) => {
+      if (!authority.canWrite) return;
+      clientRef.current.send({
+        kind: 'cancel_run',
+        runId,
+      });
+    },
+    [authority.canWrite],
+  );
 
-  const settleRoutingRecommendation = useCallback((id: string, status: 'accepted' | 'dismissed') => {
-    clientRef.current.send({
-      kind: 'settle_routing_recommendation',
-      id,
-      status,
-    });
-  }, []);
+  const settleRoutingRecommendation = useCallback(
+    (id: string, status: 'accepted' | 'dismissed') => {
+      if (!authority.canWrite) return;
+      clientRef.current.send({
+        kind: 'settle_routing_recommendation',
+        id,
+        status,
+      });
+    },
+    [authority.canWrite],
+  );
 
   useEffect(() => {
     useChatRuntimeStore.getState().setRuntimeActions({

@@ -11,19 +11,21 @@ import { SubmitWorkspaceModal } from '@/pages/workspace/components/submission/Su
 import styles from '@/pages/workspace/workspace.module.css';
 
 export function WorkspaceBoard() {
-  const docDrawerOpen   = useWorkspaceSessionStore(s => s.docDrawerOpen);
+  const docDrawerOpen = useWorkspaceSessionStore(s => s.docDrawerOpen);
   const submitModalOpen = useWorkspaceSessionStore(s => s.submitModalOpen);
-  const openDocDrawer   = useWorkspaceSessionStore(s => s.openDocDrawer);
-  const selectedMissionId              = useWorkspaceMissionUiStore(s => s.selectedMissionId);
-  const missionFromEditor              = useWorkspaceMissionUiStore(s => s.missionFromEditor);
-  const setMissionFromEditor           = useWorkspaceMissionUiStore(s => s.setMissionFromEditor);
-  const launchOrchestratorOnEnter      = useWorkspaceMissionUiStore(s => s.launchOrchestratorOnEnter);
-  const setLaunchOrchestratorOnEnter   = useWorkspaceMissionUiStore(s => s.setLaunchOrchestratorOnEnter);
-  const resetWorkflow                  = useWorkflowStore(s => s.reset);
-  const generationStatus               = useWorkflowStore(s => s.generationStatus);
-  const generationError                = useWorkflowStore(s => s.generationError);
-  const setWorkflowRunning             = useWorkspaceSessionStore(s => s.setWorkflowRunning);
-  const setWorkflowError               = useWorkspaceSessionStore(s => s.setWorkflowError);
+  const openDocDrawer = useWorkspaceSessionStore(s => s.openDocDrawer);
+  const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
+  const missionFromEditor = useWorkspaceMissionUiStore(s => s.missionFromEditor);
+  const setMissionFromEditor = useWorkspaceMissionUiStore(s => s.setMissionFromEditor);
+  const launchOrchestratorOnEnter = useWorkspaceMissionUiStore(s => s.launchOrchestratorOnEnter);
+  const setLaunchOrchestratorOnEnter = useWorkspaceMissionUiStore(
+    s => s.setLaunchOrchestratorOnEnter,
+  );
+  const resetWorkflow = useWorkflowStore(s => s.reset);
+  const generationStatus = useWorkflowStore(s => s.generationStatus);
+  const generationError = useWorkflowStore(s => s.generationError);
+  const setWorkflowRunning = useWorkspaceSessionStore(s => s.setWorkflowRunning);
+  const setWorkflowError = useWorkspaceSessionStore(s => s.setWorkflowError);
 
   // Auto-open the doc drawer when arriving from the mission editor
   useEffect(() => {

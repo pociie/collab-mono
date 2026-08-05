@@ -1,16 +1,20 @@
-import type { WorkflowDefinition, WorkflowStep, AgentKind } from '@collab/feature-conversation/read-model';
+import type {
+  WorkflowDefinition,
+  WorkflowStep,
+  AgentKind,
+} from '@collab/feature-conversation/read-model';
 import type { MergedWorkflowStep } from '@collab/app-admin';
 import type { WorkAreaRole } from '@collab/feature-agent-runtime/read-model';
 
 const WORK_AREA_TO_AGENT_KIND: Record<WorkAreaRole, AgentKind> = {
-  plan:   'spec',
+  plan: 'spec',
   design: 'design',
-  front:  'code',
-  back:   'code',
-  data:   'qa',
+  front: 'code',
+  back: 'code',
+  data: 'qa',
   devops: 'qa',
   review: 'qa',
-  doc:    'doc',
+  doc: 'doc',
 };
 
 export function toWorkflowDefinition(
@@ -28,19 +32,19 @@ export function toWorkflowDefinition(
       .map(s => s.goalId);
 
     return {
-      id:              step.goalId,
+      id: step.goalId,
       agentKind,
-      instructions:    step.systemPrompt,
-      tools:           [],
+      instructions: step.systemPrompt,
+      tools: [],
       requiredApproval: step.requiresApproval,
-      dependsOn:       precedingIds,
+      dependsOn: precedingIds,
     };
   });
 
   return {
-    id:          missionId,
-    title:       missionTitle,
+    id: missionId,
+    title: missionTitle,
     description: `${missionTitle} 미션 워크플로`,
-    steps:       workflowSteps,
+    steps: workflowSteps,
   };
 }

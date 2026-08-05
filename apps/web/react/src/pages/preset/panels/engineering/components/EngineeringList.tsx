@@ -147,9 +147,7 @@ export function EngineeringListRow({
         )}
       </div>
 
-      {expanded && children && (
-        <div className="eng-list-entry__detail">{children}</div>
-      )}
+      {expanded && children && <div className="eng-list-entry__detail">{children}</div>}
     </div>
   );
 }

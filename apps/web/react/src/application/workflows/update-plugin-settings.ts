@@ -23,11 +23,10 @@ export interface UpdatePluginSettingsInput {
   activate: boolean;
 }
 
-function buildViewerEndpoint(teamId: string, userId: string, docId?: string): string {
+function buildViewerEndpoint(teamId: string, docId?: string): string {
   const teamParam = encodeURIComponent(teamId);
-  const userParam = userId ? `&userId=${encodeURIComponent(userId)}` : '';
   const docParam = docId ? `&docId=${encodeURIComponent(docId)}` : '';
-  return `/workspace.rsc?view=viewer&teamId=${teamParam}${userParam}${docParam}`;
+  return `/workspace.rsc?view=viewer&teamId=${teamParam}${docParam}`;
 }
 
 function buildReportEndpoint(teamId: string, userId: string): string {
@@ -60,7 +59,7 @@ export const updatePluginSettingsWorkflow = defineMutation<
     },
   },
 
-  async execute({ userId, slotId, pluginId, activate }) {
+  async execute({ userId: _compatibilityActorId, slotId, pluginId, activate }) {
     const currentMap = getWorkspaceSlotPluginMap();
     const currentIds = currentMap[slotId] ?? [];
     const nextIds = activate
@@ -71,7 +70,7 @@ export const updatePluginSettingsWorkflow = defineMutation<
     await httpVoid('/team/personal-settings', {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ userId, slotPluginMap: newMap }),
+      body: JSON.stringify({ slotPluginMap: newMap }),
       cache: 'no-store',
       errorMessage: '플러그인 설정을 저장하지 못했습니다.',
     });
@@ -84,15 +83,11 @@ export const updatePluginSettingsWorkflow = defineMutation<
         const { activeDocumentId } = useWorkspaceDocumentUiStore.getState();
 
         // workspace.rsc 슬롯 무효화 (document-viewer 등)
-        runtime.invalidateRscGeneration(
-          buildViewerEndpoint(teamId, userId, activeDocumentId),
-        );
+        runtime.invalidateRscGeneration(buildViewerEndpoint(teamId, activeDocumentId));
 
         // report-viewer 플러그인은 report.rsc도 함께 무효화
         if (input.pluginId === 'report-viewer') {
-          runtime.invalidateRscGeneration(
-            buildReportEndpoint(teamId, userId),
-          );
+          runtime.invalidateRscGeneration(buildReportEndpoint(teamId, userId));
         }
       },
     },

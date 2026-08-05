@@ -4,15 +4,14 @@ import { CliTab } from './ConnectionTabs';
 import { ToolPolicyPanel } from './ToolPolicyPanel';
 
 export function OllamaConnectionDetail() {
-  const {
-    providers, loginCli, submitCliCode, disconnect, selectModel, syncOllamaModels,
-  } = useModelConnectionStore();
+  const { providers, loginCli, submitCliCode, disconnect, selectModel, syncOllamaModels } =
+    useModelConnectionStore();
   const conn = providers['ollama']!;
   const config = MODEL_PROVIDER_CONFIG_BY_ID.ollama;
   const models = conn.availableModels.length > 0 ? conn.availableModels : config.models;
 
   const connectedHere = conn.status === 'connected' && conn.connMethod === 'signin';
-  const isPending     = conn.status === 'detecting';
+  const isPending = conn.status === 'detecting';
 
   return (
     <div className="eng-detail-form">
@@ -36,14 +35,20 @@ export function OllamaConnectionDetail() {
             value={conn.selectedModel}
             onChange={e => selectModel('ollama', e.target.value)}
           >
-            {models.map(m => <option key={m}>{m}</option>)}
+            {models.map(m => (
+              <option key={m}>{m}</option>
+            ))}
           </select>
         </label>
       )}
 
       {connectedHere && (
         <div className="eng-detail-actions">
-          <button type="button" className="eng-btn eng-btn--ghost" onClick={() => void syncOllamaModels()}>
+          <button
+            type="button"
+            className="eng-btn eng-btn--ghost"
+            onClick={() => void syncOllamaModels()}
+          >
             설치된 Cloud 모델 동기화
           </button>
         </div>
@@ -53,7 +58,11 @@ export function OllamaConnectionDetail() {
 
       {connectedHere && (
         <div className="eng-detail-actions">
-          <button type="button" className="eng-btn eng-btn--danger" onClick={() => disconnect('ollama')}>
+          <button
+            type="button"
+            className="eng-btn eng-btn--danger"
+            onClick={() => disconnect('ollama')}
+          >
             연결 해제
           </button>
         </div>

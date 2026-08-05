@@ -14,10 +14,10 @@ interface RevisionResponse {
 }
 
 async function fetchRevision(teamId: string): Promise<RevisionResponse> {
-  return httpJson<RevisionResponse>(
-    `/workspace/revision?teamId=${encodeURIComponent(teamId)}`,
-    { cache: 'no-store', errorMessage: '워크스페이스 변경 이력을 확인하지 못했습니다.' },
-  );
+  return httpJson<RevisionResponse>(`/workspace/revision?teamId=${encodeURIComponent(teamId)}`, {
+    cache: 'no-store',
+    errorMessage: '워크스페이스 변경 이력을 확인하지 못했습니다.',
+  });
 }
 
 export function useRevisionPoller(): void {
@@ -49,10 +49,8 @@ export function useRevisionPoller(): void {
     const activeDocId = useWorkspaceDocumentUiStore.getState().activeDocumentId;
     const docParam = activeDocId ? `&docId=${encodeURIComponent(activeDocId)}` : '';
     invalidateRscGeneration(
-      `/workspace.rsc?view=viewer&teamId=${encodeURIComponent(teamId)}&userId=${encodeURIComponent(userId)}${docParam}`,
+      `/workspace.rsc?view=viewer&teamId=${encodeURIComponent(teamId)}${docParam}`,
     );
-    invalidateRscGeneration(
-      `/workspace.rsc?view=deadline&teamId=${encodeURIComponent(teamId)}`,
-    );
+    invalidateRscGeneration(`/workspace.rsc?view=deadline&teamId=${encodeURIComponent(teamId)}`);
   }, [data, storeRevision, teamId, projectId, userId, queryClient]);
 }

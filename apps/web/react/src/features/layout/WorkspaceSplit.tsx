@@ -33,19 +33,20 @@ export const WorkspaceSplit = ({ variant, children }: WorkspaceSplitProps) => {
     content: children[p.id] ?? <DefaultPanelContent slotId={p.id} />,
   }));
 
-  return (
-    <PanelLayout
-      layoutDef={def.layout}
-      panels={panelContents}
-    />
-  );
+  return <PanelLayout layoutDef={def.layout} panels={panelContents} />;
 };
 
 const DefaultPanelContent = ({ slotId }: { slotId: string }) => (
-  <div style={{
-    flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-    color: 'var(--fg-subtle)', fontSize: 12,
-  }}>
+  <div
+    style={{
+      flex: 1,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: 'var(--fg-subtle)',
+      fontSize: 12,
+    }}
+  >
     {slotId} 슬롯
   </div>
 );

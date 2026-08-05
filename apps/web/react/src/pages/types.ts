@@ -8,6 +8,6 @@
 import type { DisplayPrefs } from '@collab/app-display-system/read-model';
 
 export interface PageProps {
-  prefs:    DisplayPrefs;
-  setPref:  <K extends keyof DisplayPrefs>(key: K, value: DisplayPrefs[K]) => void;
+  prefs: DisplayPrefs;
+  setPref: <K extends keyof DisplayPrefs>(key: K, value: DisplayPrefs[K]) => void;
 }

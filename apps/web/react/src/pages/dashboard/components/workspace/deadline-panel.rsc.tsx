@@ -4,9 +4,7 @@ import { DashboardPanel } from '@/pages/dashboard/dashboard-slots';
 function DeadlineRscInner({ teamId }: { teamId: string }) {
   return (
     <DashboardPanel label="마감 임박" variant="section">
-      <RemoteSlot
-        endpoint={`/workspace.rsc?view=deadline&teamId=${encodeURIComponent(teamId)}`}
-      />
+      <RemoteSlot endpoint={`/workspace.rsc?view=deadline&teamId=${encodeURIComponent(teamId)}`} />
     </DashboardPanel>
   );
 }
