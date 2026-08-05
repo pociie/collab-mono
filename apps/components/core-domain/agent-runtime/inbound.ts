@@ -13,16 +13,19 @@ export type * from './application/ports/inbound/compute-quality-heatmap.js';
 export type * from './application/ports/inbound/configure-harness-metrics.js';
 export type * from './application/ports/inbound/declare-workflow.js';
 export type * from './application/ports/inbound/define-agent.js';
+export type * from './application/ports/inbound/derive-runtime-execution-profile.js';
 export type * from './application/ports/inbound/evaluate-context-sufficiency.js';
 export type * from './application/ports/inbound/evaluate-a2a-reviewer-lifecycle.js';
 export type * from './application/ports/inbound/evaluate-execution-confidence.js';
 export type * from './application/ports/inbound/evaluate-handoff-evidence-gate.js';
+export type * from './application/ports/inbound/evaluate-runtime-mode-transition.js';
 export type * from './application/ports/inbound/execute-workflow.js';
 export type * from './application/ports/inbound/generate-agent-reply.js';
 export type * from './application/ports/inbound/generate-structured-output.js';
 export type * from './application/ports/inbound/generate-workflow-plan.js';
 export type * from './application/ports/inbound/inspect-context.js';
 export type * from './application/ports/inbound/merge-dynamic-workflow-consensus.js';
+export type * from './application/ports/inbound/normalize-runtime-workstream-capability.js';
 export type * from './application/ports/inbound/plan-dynamic-workflow.js';
 export type * from './application/ports/inbound/prepare-companion-agent-turn.js';
 export type * from './application/ports/inbound/prepare-dynamic-workflow-execution.js';
@@ -31,9 +34,7 @@ export type * from './application/ports/inbound/open-runtime-route-session.js';
 export type * from './application/ports/inbound/close-runtime-route-session.js';
 // A4 exposes only the opaque session identity; compatibility views and edge
 // taxonomy stay inside the composition-owned implementation.
-export type {
-  RuntimeRouteSession,
-} from './domain/execution-configuration/runtime-route-session.js';
+export type { RuntimeRouteSession } from './domain/execution-configuration/runtime-route-session.js';
 export type * from './application/ports/inbound/propose-improvement.js';
 export type * from './application/ports/inbound/record-execution-trace.js';
 export type * from './application/ports/inbound/record-workflow-observation.js';
