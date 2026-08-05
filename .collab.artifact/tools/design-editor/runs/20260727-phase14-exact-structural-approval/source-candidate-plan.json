@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "design-editor/source-candidate-plan/v1",
+  "id": "phase14-source-candidate-plan",
+  "appId": "agent-runtime-observer",
+  "runId": "20260727-phase14-exact-structural-approval",
+  "generatedAt": "2026-07-27T12:00:00.000Z",
+  "sourceApplyAllowed": false,
+  "acceptedPreviewPatchIds": [],
+  "writeScopes": [
+    "apps/tools/agent-runtime-observer/src/components/analysis/runtime-correlation/runtimeCorrelationSourceDefault.ts"
+  ],
+  "operations": [
+    {
+      "candidateId": "phase14-recipe-candidate",
+      "nodeId": "runtime-static-correlation",
+      "targetSelector": "[data-component='runtime-static-correlation']",
+      "operationKind": "component-recipe",
+      "property": "agent-runtime-observer/runtime-correlation/bubble/v1",
+      "value": "sha256:08f802bb17d12bf530ad2608e5bc3e20ea68eb09b8c4402faa4b6c660124a6e2",
+      "targetFile": "apps/tools/agent-runtime-observer/src/components/analysis/runtime-correlation/runtimeCorrelationSourceDefault.ts",
+      "sourceAdapter": "agent-runtime-observer/runtime-correlation-default-recipe/v1",
+      "layoutContextSummary": "zone=correlation · layoutRevision=7 · mapping=v1",
+      "componentRecipeApprovalPin": {
+        "schemaVersion": "design-editor/component-recipe-approval-pin/v1",
+        "candidateId": "phase14-recipe-candidate",
+        "candidateIdentityHash": "sha256:08f802bb17d12bf530ad2608e5bc3e20ea68eb09b8c4402faa4b6c660124a6e2",
+        "writeScopeHash": "sha256:f5038196bd52c6922678d81a539559e1c6fe514121c60e699114596c2cf41589",
+        "recipeHash": "sha256:07956dfe4ad966f324acaa9fc97b513499a3612775cfe98df3c195111ae69654",
+        "manifestHash": "sha256:095a5e6597fbbc4701aec823ddc8fd70be725b4091592912d6eac7061346e537",
+        "sourceMappingRevision": "runtime-correlation-source-mapping/v1"
+      },
+      "componentRecipeSourceMapping": {
+        "schemaVersion": "design-editor/component-recipe-source-mapping/v1",
+        "mapperId": "runtime-correlation-source-mapper",
+        "sourceMappingRevision": "runtime-correlation-source-mapping/v1",
+        "operationHash": "sha256:dd921525b85daa39e2b4dc9528dd15829700b6c20d14f47dc16d448b7f534d62",
+        "sourceAdapter": "agent-runtime-observer/runtime-correlation-default-recipe/v1",
+        "targetFile": "apps/tools/agent-runtime-observer/src/components/analysis/runtime-correlation/runtimeCorrelationSourceDefault.ts",
+        "writeScopes": [
+          "apps/tools/agent-runtime-observer/src/components/analysis/runtime-correlation/runtimeCorrelationSourceDefault.ts"
+        ],
+        "operation": {
+          "kind": "set-registered-component-recipe-default",
+          "adapterId": "agent-runtime-observer/runtime-correlation-default-recipe/v1",
+          "targetFile": "apps/tools/agent-runtime-observer/src/components/analysis/runtime-correlation/runtimeCorrelationSourceDefault.ts",
+          "recipeId": "agent-runtime-observer/runtime-correlation/bubble/v1",
+          "compiledProps": {
+            "magnitude": "architectureDebtSignal"
+          }
+        }
+      },
+      "guardrailLevel": "structural-review",
+      "guardrailChecks": [
+        "source-approval-required",
+        "structural-change-reviewed",
+        "coordinator-approval-required"
+      ],
+      "sourceRisk": "high",
+      "status": "approval-required",
+      "planAction": "propose-source-operation",
+      "approvalRequired": true,
+      "sourceApplyAllowed": false,
+      "reason": "Registered mapping is pinned but requires exact source and merge approval."
+    }
+  ],
+  "summary": {
+    "candidateCount": 1,
+    "operationCount": 1,
+    "approvalRequired": 1,
+    "blocked": 0,
+    "writeScopeCount": 1,
+    "acceptedPreviewCount": 0
+  },
+  "notes": ["Phase 14 exact component-recipe plan schema fixture."]
+}

@@ -68,21 +68,117 @@
           "sourceOperations": {
             "type": "array",
             "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["variable", "value", "targetFile"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": { "const": "css-variable" },
+                    "variable": { "type": "string", "minLength": 1 },
+                    "value": { "type": "string" },
+                    "targetFile": { "type": "string", "minLength": 1 },
+                    "tokenPath": { "type": "string" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "adapterId",
+                    "targetFile",
+                    "recipeId",
+                    "compiledProps",
+                    "operationHash"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": { "const": "set-registered-component-recipe-default" },
+                    "adapterId": { "type": "string", "minLength": 1 },
+                    "targetFile": { "type": "string", "minLength": 1 },
+                    "recipeId": { "type": "string", "minLength": 1 },
+                    "compiledProps": {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "anyOf": [
+                          { "type": "string" },
+                          { "type": "number" },
+                          { "type": "boolean" }
+                        ]
+                      }
+                    },
+                    "operationHash": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sourceCandidateMergeProvenance": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
               "type": "object",
-              "required": ["variable", "value", "targetFile"],
+              "required": [
+                "operationKind",
+                "adapterId",
+                "targetFile",
+                "operationHash",
+                "sourceCandidateWorkPacketId",
+                "sourceCandidateWorkPacketIntegrityHash",
+                "sourceCandidateMergeProposalId",
+                "sourceCandidateMergeApprovalId"
+              ],
               "additionalProperties": false,
               "properties": {
-                "variable": { "type": "string" },
-                "value": { "type": "string" },
-                "targetFile": { "type": "string" },
-                "tokenPath": { "type": "string" }
+                "operationKind": { "const": "set-registered-component-recipe-default" },
+                "adapterId": { "type": "string", "minLength": 1 },
+                "targetFile": { "type": "string", "minLength": 1 },
+                "operationHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+                "sourceCandidateWorkPacketId": { "type": "string", "minLength": 1 },
+                "sourceCandidateWorkPacketIntegrityHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "sourceCandidateMergeProposalId": { "type": "string", "minLength": 1 },
+                "sourceCandidateMergeApprovalId": { "type": "string", "minLength": 1 }
               }
             }
           },
           "validationGates": { "type": "array", "items": { "type": "string" } },
           "dynamicDataPolicy": { "type": "string" },
           "notes": { "type": "array", "items": { "type": "string" } }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "sourceOperations": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "kind": { "const": "set-registered-component-recipe-default" }
+                    },
+                    "required": ["kind"]
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": ["sourceCandidateMergeProvenance"],
+              "properties": {
+                "sourceCandidateMergeProvenance": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "assertions": {

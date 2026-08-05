@@ -44,9 +44,11 @@
           "writeScopes",
           "sourceAdapter",
           "requiredApprovalModes",
+          "sourceApplyAllowed",
           "sourceOperations",
           "validationGates",
           "dynamicDataPolicy",
+          "integrityHash",
           "notes"
         ],
         "additionalProperties": false,
@@ -77,18 +79,57 @@
             "type": "array",
             "items": { "enum": ["apply", "revert"] }
           },
+          "sourceApplyAllowed": { "const": false },
           "sourceOperations": {
             "type": "array",
             "items": {
-              "type": "object",
-              "required": ["variable", "value", "targetFile"],
-              "additionalProperties": false,
-              "properties": {
-                "variable": { "type": "string", "minLength": 1 },
-                "value": { "type": "string" },
-                "targetFile": { "type": "string", "minLength": 1 },
-                "tokenPath": { "type": "string" }
-              }
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["variable", "value", "targetFile"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": { "const": "css-variable" },
+                    "variable": { "type": "string", "minLength": 1 },
+                    "value": { "type": "string" },
+                    "targetFile": { "type": "string", "minLength": 1 },
+                    "tokenPath": { "type": "string" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "adapterId",
+                    "targetFile",
+                    "recipeId",
+                    "compiledProps",
+                    "operationHash"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": { "const": "set-registered-component-recipe-default" },
+                    "adapterId": { "type": "string", "minLength": 1 },
+                    "targetFile": { "type": "string", "minLength": 1 },
+                    "recipeId": { "type": "string", "minLength": 1 },
+                    "compiledProps": {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "anyOf": [
+                          { "type": "string" },
+                          { "type": "number" },
+                          { "type": "boolean" }
+                        ]
+                      }
+                    },
+                    "operationHash": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    }
+                  }
+                }
+              ]
             }
           },
           "validationGates": {
@@ -96,6 +137,10 @@
             "items": { "type": "string" }
           },
           "dynamicDataPolicy": { "const": "preserve-runtime-values" },
+          "integrityHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
           "notes": {
             "type": "array",
             "items": { "type": "string" }
