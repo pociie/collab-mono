@@ -1135,6 +1135,12 @@ Binding and lifetime addendum:
   cancellation, and budget owners. A consumer must not hand-author reevaluation or
   cancellation booleans as `true`; integration tests must prove the owner calls and
   ordering before the dormant authorizer can be activated.
+- Execute P2-B as three separately reviewed checkpoints. P2-B0 hardens the dormant
+  authorizer so it accepts only opaque fresh-derivation and active-reservation owner
+  proofs. P2-B1 then activates ordinary attachment, attempt cleanup, central terminal
+  delivery, and explicit approval/handoff retain ownership. P2-B2 finally activates
+  reservation-before-terminal and one-shot successor continuation transfer. Each
+  checkpoint requires its own independent PASS before the next begins.
 
 Output:
 
