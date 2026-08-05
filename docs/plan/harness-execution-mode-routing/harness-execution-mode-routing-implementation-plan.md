@@ -1152,6 +1152,15 @@ Binding and lifetime addendum:
   from composition. P2-B1 may start, but B2 and all authorizer/consume activation remain
   stopped until an owner-issued old/sub-agent/successor run cancellation challenge is
   independently accepted.
+- P2-B1 completed with two independent `PASS-LIFETIME-HOOKS` decisions. Ordinary
+  attachment now starts only after the exact persisted orchestrator exists; the existing
+  cancellation-session owner releases or cancels the opaque attempt capability; approval
+  and handoff waits retain explicitly; and the central save-first terminal seam closes the
+  logical binding. Bounded allocation ownership mirrors registry candidate-creation order
+  so reverse attachment completion cannot evict a different live binding, while transient
+  registry failure preserves retry and reservation ownership. P2-B2 may enter a separate
+  preflight, but reserve, consume, transition authorizer composition, successor transfer,
+  and run-set cancellation proof issuance remain stopped until that preflight passes.
 
 Output:
 

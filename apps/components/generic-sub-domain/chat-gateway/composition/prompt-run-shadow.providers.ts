@@ -49,6 +49,7 @@ import {
   PromptRunShadowModeContinuationReadiness,
   PromptRunShadowModeReadiness,
 } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
+import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
 import {
   GATE_ENFORCEMENT_POSTURE_MAPPER,
@@ -208,6 +209,14 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
         cancel: kernel.cancel.bind(kernel),
         expire: kernel.expire.bind(kernel),
       }),
+  },
+  {
+    provide: PromptRunShadowModeBindingLifetimeOwner,
+    inject: [PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY],
+    useFactory: (
+      registry: PromptRunShadowModeBindingRegistry,
+    ): PromptRunShadowModeBindingLifetimeOwner =>
+      new PromptRunShadowModeBindingLifetimeOwner(registry),
   },
   {
     provide: PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,

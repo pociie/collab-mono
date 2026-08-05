@@ -90,7 +90,7 @@ export class PromptRunOpeningReadiness {
       workspacePath,
     });
     try {
-      this.context.shadowModeObserver.observe({
+      const seedReceipt = this.context.shadowModeObserver.observe({
         requestRefId,
         ...(request.taskRef === undefined ? {} : { taskRefId: request.taskRef.id }),
         content: request.content,
@@ -103,6 +103,13 @@ export class PromptRunOpeningReadiness {
           workspaceLookupPerformed: true,
         },
       });
+      if (seedReceipt !== undefined) {
+        this.context.shadowModeOpeningSeedStager.stageOpeningSeed({
+          requestRefId: requestRef.id,
+          ...(request.taskRef === undefined ? {} : { taskRefId: request.taskRef.id }),
+          seedReceipt,
+        });
+      }
     } catch {
       // A replaceable shadow observer must never change the effective opening path.
     }

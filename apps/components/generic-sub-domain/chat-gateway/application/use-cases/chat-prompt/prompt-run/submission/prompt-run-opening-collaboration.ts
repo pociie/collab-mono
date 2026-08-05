@@ -8,6 +8,7 @@ import {
   PromptRunOpeningReadiness,
 } from '../readiness/prompt-run-opening-readiness.js';
 import type { PromptRunShadowModeObserver } from '../readiness/prompt-run-opening-readiness-collaborators.js';
+import type { PromptRunShadowModeOpeningSeedStager } from '../readiness/prompt-run-opening-readiness-collaborators.js';
 
 export interface PromptRunOpeningCollaborationInput {
   readonly workspaceRootResolver: WorkspaceRootResolver;
@@ -15,6 +16,7 @@ export interface PromptRunOpeningCollaborationInput {
   readonly routeInstructionRequest: RouteInstructionRequest;
   readonly continuableRequests: ContinuablePromptRequests;
   readonly shadowModeObserver: PromptRunShadowModeObserver;
+  readonly shadowModeOpeningSeedStager?: PromptRunShadowModeOpeningSeedStager;
 }
 
 export interface PromptRunOpeningCollaborationFactoryInput {
@@ -22,6 +24,7 @@ export interface PromptRunOpeningCollaborationFactoryInput {
   readonly workspaceWriteAccessResolver: WorkspaceWriteAccessResolver;
   readonly routeInstructionRequest: RouteInstructionRequest;
   readonly shadowModeObserver: PromptRunShadowModeObserver;
+  readonly shadowModeOpeningSeedStager?: PromptRunShadowModeOpeningSeedStager;
 }
 
 export class PromptRunOpeningCollaboration {
@@ -35,6 +38,9 @@ export class PromptRunOpeningCollaboration {
         routeInstructionRequest: input.routeInstructionRequest,
         continuableRequests: input.continuableRequests,
         shadowModeObserver: input.shadowModeObserver,
+        ...(input.shadowModeOpeningSeedStager === undefined
+          ? {}
+          : { shadowModeOpeningSeedStager: input.shadowModeOpeningSeedStager }),
       }),
     );
   }
@@ -60,6 +66,9 @@ export class PromptRunOpeningCollaborationFactory {
       routeInstructionRequest: this.input.routeInstructionRequest,
       continuableRequests,
       shadowModeObserver: this.input.shadowModeObserver,
+      ...(this.input.shadowModeOpeningSeedStager === undefined
+        ? {}
+        : { shadowModeOpeningSeedStager: this.input.shadowModeOpeningSeedStager }),
     });
   }
 }

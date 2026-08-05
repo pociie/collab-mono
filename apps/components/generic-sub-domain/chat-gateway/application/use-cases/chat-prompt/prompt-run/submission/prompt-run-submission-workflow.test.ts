@@ -350,6 +350,12 @@ describe('PromptRunSubmissionWorkflow', () => {
     const session = runtimeRouteSessionFixture();
     const failureResponse = { publish: vi.fn() };
     const workspaceWriteAccess = workspaceWriteAccessEvidence();
+    const candidate = Object.freeze({});
+    const shadowBindingLifetime = {
+      createCandidate: vi.fn(() => ({ status: 'completed', value: candidate })),
+      attach: vi.fn(),
+      discard: vi.fn(),
+    };
     const collaborators = {
       tracePublisher: {
         traceEvent: vi.fn(() => {
@@ -357,6 +363,7 @@ describe('PromptRunSubmissionWorkflow', () => {
         }),
       },
       closeRuntimeRouteSession: session.closeRuntimeRouteSession,
+      shadowBindingLifetime,
       openingReadiness: { prepare: vi.fn(async () => openingSnapshot(workspaceWriteAccess)) },
       routeCollaborationReadiness: {
         readiness: vi.fn(async () =>
@@ -381,6 +388,42 @@ describe('PromptRunSubmissionWorkflow', () => {
     expect(session.closeRuntimeRouteSession.close).toHaveBeenCalledWith(
       session.runtimeRouteSession,
     );
+    expect(shadowBindingLifetime.attach).not.toHaveBeenCalled();
+    expect(shadowBindingLifetime.discard).toHaveBeenCalledWith(candidate);
+  });
+
+  it('discards a live candidate when route collaboration readiness rejects without changing the rejection', async () => {
+    const readinessFailure = new Error('route collaboration failed');
+    const candidate = Object.freeze({});
+    const shadowBindingLifetime = {
+      createCandidate: vi.fn(() => ({ status: 'completed', value: candidate })),
+      attach: vi.fn(),
+      discard: vi.fn(),
+    };
+    const collaborators = {
+      tracePublisher: tracePublisher(),
+      shadowBindingLifetime,
+      openingReadiness: {
+        prepare: vi.fn(async () => openingSnapshot(workspaceWriteAccessEvidence())),
+      },
+      routeCollaborationReadiness: {
+        readiness: vi.fn(async () => {
+          throw readinessFailure;
+        }),
+      },
+      routeExecutionPreparation: vi.fn(),
+      preparedRouteExecution: { start: vi.fn() },
+      failureResponse: { publish: vi.fn() },
+      qualitySnapshot: vi.fn(() => undefined),
+    } as unknown as PromptRunSubmissionWorkflowCollaborators;
+
+    await expect(
+      PromptRunSubmissionWorkflow.compose(collaborators).send(client(), request()),
+    ).rejects.toBe(readinessFailure);
+
+    expect(shadowBindingLifetime.discard).toHaveBeenCalledWith(candidate);
+    expect(shadowBindingLifetime.attach).not.toHaveBeenCalled();
+    expect(collaborators.failureResponse.publish).not.toHaveBeenCalled();
   });
 
   it('stops before route execution when route collaboration is unavailable', async () => {
@@ -390,8 +433,15 @@ describe('PromptRunSubmissionWorkflow', () => {
     };
     const routeTracePublisher = tracePublisher();
     const workspaceWriteAccess = workspaceWriteAccessEvidence();
+    const candidate = Object.freeze({});
+    const shadowBindingLifetime = {
+      createCandidate: vi.fn(() => ({ status: 'completed', value: candidate })),
+      attach: vi.fn(),
+      discard: vi.fn(),
+    };
     const collaborators = {
       tracePublisher: routeTracePublisher,
+      shadowBindingLifetime,
       openingReadiness: {
         prepare: vi.fn(async () => openingSnapshot(workspaceWriteAccess)),
       },
@@ -458,6 +508,9 @@ describe('PromptRunSubmissionWorkflow', () => {
     expect(routeExecutionPreparation).not.toHaveBeenCalled();
     expect(preparedRouteExecution.start).not.toHaveBeenCalled();
     expect(collaborators.failureResponse.publish).not.toHaveBeenCalled();
+    expect(shadowBindingLifetime.attach).not.toHaveBeenCalled();
+    expect(shadowBindingLifetime.discard).toHaveBeenCalledOnce();
+    expect(shadowBindingLifetime.discard).toHaveBeenCalledWith(candidate);
   });
 
   it('publishes route workflow trace from the final structured route when collaboration is available', async () => {
@@ -597,6 +650,57 @@ describe('PromptRunSubmissionWorkflow', () => {
     );
   });
 
+  it('discards an unattached candidate when route preparation fails and preserves failure publication', async () => {
+    const session = runtimeRouteSessionFixture();
+    const preparationFailure = new Error('route preparation failed');
+    const candidate = Object.freeze({});
+    const shadowBindingLifetime = {
+      createCandidate: vi.fn(() => ({ status: 'completed', value: candidate })),
+      attach: vi.fn(),
+      discard: vi.fn(),
+    };
+    const failureResponse = { publish: vi.fn() };
+    const collaborators = {
+      tracePublisher: tracePublisher(),
+      closeRuntimeRouteSession: session.closeRuntimeRouteSession,
+      cancellationSessions: new InMemoryPromptRunCancellationSessionRegistry(
+        session.closeRuntimeRouteSession,
+      ),
+      shadowBindingLifetime,
+      openingReadiness: {
+        prepare: vi.fn(async () => openingSnapshot(workspaceWriteAccessEvidence())),
+      },
+      routeCollaborationReadiness: {
+        readiness: vi.fn(async () =>
+          PromptRunRouteCollaborationAvailability.from(
+            sessionBearingRouteCollaboration(session.runtimeRouteSession),
+          ),
+        ),
+      },
+      routeExecutionPreparation: vi.fn(() => ({
+        prepare: vi.fn(async () => {
+          throw preparationFailure;
+        }),
+      })),
+      preparedRouteExecution: { start: vi.fn() },
+      failureResponse,
+      qualitySnapshot: vi.fn(() => undefined),
+    } as unknown as PromptRunSubmissionWorkflowCollaborators;
+
+    await PromptRunSubmissionWorkflow.compose(collaborators).send(client(), request());
+
+    expect(failureResponse.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: preparationFailure,
+        orchestratorRun: undefined,
+      }),
+    );
+    expect(shadowBindingLifetime.attach).not.toHaveBeenCalled();
+    expect(shadowBindingLifetime.discard).toHaveBeenCalledWith(candidate);
+    expect(collaborators.preparedRouteExecution.start).not.toHaveBeenCalled();
+    expect(session.closeRuntimeRouteSession.close).toHaveBeenCalledOnce();
+  });
+
   it('cancels a never-resolving stream, replies, closes once, and settles the submission', async () => {
     const run = orchestratorRun();
     const session = runtimeRouteSessionFixture();
@@ -698,4 +802,185 @@ describe('PromptRunSubmissionWorkflow', () => {
     expect(emitRunTrace).not.toHaveBeenCalled();
     expect(collaborators.failureResponse.publish).not.toHaveBeenCalled();
   });
+
+  it('attaches the staged shadow candidate only after persisted run preparation and transfers attempt cleanup', async () => {
+    const session = runtimeRouteSessionFixture();
+    const preparedRouteExecution = { start: vi.fn(async () => undefined) };
+    const context = terminalCollaborators({
+      runtimeRouteSession: session.runtimeRouteSession,
+      promptRoute: {} as never,
+      routeExecutionHandoff: {} as never,
+      closeRuntimeRouteSession: session.closeRuntimeRouteSession,
+      preparedRouteExecution,
+    });
+    const candidate = Object.freeze({});
+    const attemptCancellation = {
+      cancelAttempt: vi.fn(),
+      releaseAttempt: vi.fn(),
+    };
+    const shadowBindingLifetime = {
+      createCandidate: vi.fn(() => ({ status: 'completed', value: candidate })),
+      attach: vi.fn(() => ({
+        status: 'completed',
+        value: { attemptCancellation },
+      })),
+      discard: vi.fn(() => ({ status: 'unavailable', reason: 'candidate_missing' })),
+    };
+    const register = vi.spyOn(context.collaborators.cancellationSessions, 'register');
+
+    await PromptRunSubmissionWorkflow.compose({
+      ...context.collaborators,
+      shadowBindingLifetime: shadowBindingLifetime as never,
+    }).send(client(), request());
+
+    expect(shadowBindingLifetime.createCandidate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestRefId: 'req-1',
+        taskRefId: 'task-1',
+        claimedPrincipal: {
+          connectionId: 'socket-1',
+          claimedTeamId: 'team-1',
+          claimedUserId: 'user-1',
+        },
+        expiresAt: expect.any(Number),
+      }),
+    );
+    expect(shadowBindingLifetime.attach).toHaveBeenCalledWith({
+      candidate,
+      persistedOrchestratorRunId: 'orch-1',
+    });
+    const prepare = context.routeExecutionPreparation.mock.results[0]?.value.prepare;
+    expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(
+      shadowBindingLifetime.attach.mock.invocationCallOrder[0]!,
+    );
+    expect(register).toHaveBeenCalledWith({
+      orchestratorRunId: 'orch-1',
+      runtimeRouteSession: session.runtimeRouteSession,
+      attemptCancellation,
+    });
+    expect(register.mock.invocationCallOrder[0]).toBeLessThan(
+      preparedRouteExecution.start.mock.invocationCallOrder[0]!,
+    );
+    expect(attemptCancellation.releaseAttempt).toHaveBeenCalledOnce();
+    expect(attemptCancellation.cancelAttempt).not.toHaveBeenCalled();
+    expect(shadowBindingLifetime.discard).toHaveBeenCalledWith(candidate);
+    expect(context.collaborators.failureResponse.publish).not.toHaveBeenCalled();
+  });
+
+  it('cancels an attached attempt when cancellation registration fails without replacing that failure', async () => {
+    const session = runtimeRouteSessionFixture();
+    const failureResponse = { publish: vi.fn() };
+    const candidate = Object.freeze({});
+    const attemptCancellation = {
+      cancelAttempt: vi.fn(() => {
+        throw new Error('private cleanup failed');
+      }),
+      releaseAttempt: vi.fn(),
+    };
+    const registrationFailure = new Error('registration failed');
+    const shadowBindingLifetime = {
+      createCandidate: vi.fn(() => ({ status: 'completed', value: candidate })),
+      attach: vi.fn(() => ({
+        status: 'completed',
+        value: { attemptCancellation },
+      })),
+      discard: vi.fn(),
+    };
+    const collaborators = {
+      tracePublisher: tracePublisher(),
+      closeRuntimeRouteSession: session.closeRuntimeRouteSession,
+      cancellationSessions: {
+        register: vi.fn(() => {
+          throw registrationFailure;
+        }),
+        settle: vi.fn(),
+        cancel: vi.fn(),
+      },
+      shadowBindingLifetime,
+      openingReadiness: {
+        prepare: vi.fn(async () => openingSnapshot(workspaceWriteAccessEvidence())),
+      },
+      routeCollaborationReadiness: {
+        readiness: vi.fn(async () =>
+          PromptRunRouteCollaborationAvailability.from(
+            sessionBearingRouteCollaboration(session.runtimeRouteSession),
+          ),
+        ),
+      },
+      routeExecutionPreparation: vi.fn(() => ({
+        prepare: vi.fn(async () => ({
+          orchestratorRun: orchestratorRun(),
+          promptRoute: {} as never,
+          routeExecutionHandoff: {} as never,
+        })),
+      })),
+      preparedRouteExecution: { start: vi.fn() },
+      failureResponse,
+      qualitySnapshot: vi.fn(() => undefined),
+    } as unknown as PromptRunSubmissionWorkflowCollaborators;
+
+    await PromptRunSubmissionWorkflow.compose(collaborators).send(client(), request());
+
+    expect(attemptCancellation.cancelAttempt).toHaveBeenCalledOnce();
+    expect(failureResponse.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: registrationFailure,
+        orchestratorRun: expect.objectContaining({ id: 'orch-1' }),
+      }),
+    );
+    expect(collaborators.preparedRouteExecution.start).not.toHaveBeenCalled();
+    expect(shadowBindingLifetime.discard).toHaveBeenCalledOnce();
+    expect(shadowBindingLifetime.discard).toHaveBeenCalledWith(candidate);
+    expect(session.closeRuntimeRouteSession.close).toHaveBeenCalledOnce();
+  });
+
+  it.each(['no_seed', 'create', 'attach', 'discard'] as const)(
+    'contains a private shadow %s failure and preserves successful execution',
+    async failingOperation => {
+      const session = runtimeRouteSessionFixture();
+      const preparedRouteExecution = { start: vi.fn(async () => undefined) };
+      const context = terminalCollaborators({
+        runtimeRouteSession: session.runtimeRouteSession,
+        promptRoute: {} as never,
+        routeExecutionHandoff: {} as never,
+        closeRuntimeRouteSession: session.closeRuntimeRouteSession,
+        preparedRouteExecution,
+      });
+      const candidate = Object.freeze({});
+      const shadowBindingLifetime = {
+        createCandidate: vi.fn(() => {
+          if (failingOperation === 'create') throw new Error('private create failed');
+          if (failingOperation === 'no_seed') {
+            return { status: 'unavailable', reason: 'opening_seed_missing' };
+          }
+          return { status: 'completed', value: candidate };
+        }),
+        attach: vi.fn(() => {
+          if (failingOperation === 'attach') throw new Error('private attach failed');
+          return { status: 'unavailable', reason: 'candidate_missing' };
+        }),
+        discard: vi.fn(() => {
+          if (failingOperation === 'discard') throw new Error('private discard failed');
+          return { status: 'completed', value: undefined };
+        }),
+      };
+
+      await expect(
+        PromptRunSubmissionWorkflow.compose({
+          ...context.collaborators,
+          shadowBindingLifetime: shadowBindingLifetime as never,
+        }).send(client(), request()),
+      ).resolves.toBeUndefined();
+
+      expect(preparedRouteExecution.start).toHaveBeenCalledOnce();
+      expect(context.collaborators.failureResponse.publish).not.toHaveBeenCalled();
+      expect(session.closeRuntimeRouteSession.close).toHaveBeenCalledOnce();
+      if (failingOperation === 'create' || failingOperation === 'no_seed') {
+        expect(shadowBindingLifetime.attach).not.toHaveBeenCalled();
+        expect(shadowBindingLifetime.discard).not.toHaveBeenCalled();
+      } else {
+        expect(shadowBindingLifetime.discard).toHaveBeenCalledWith(candidate);
+      }
+    },
+  );
 });

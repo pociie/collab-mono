@@ -108,6 +108,7 @@ import {
 } from './chat-gateway.tokens.js';
 import type { PromptRunCancellationSessionRegistry } from '../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
 import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
+import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 
 export const createPromptRunSubmissionWorkflows = (
   approvals: ApprovalRegistryService,
@@ -141,17 +142,20 @@ export const createPromptRunSubmissionWorkflows = (
   closeRuntimeRouteSession: CloseRuntimeRouteSession,
   cancellationSessions: PromptRunCancellationSessionRegistry,
   shadowModeObserver: PromptRunShadowModeObserver,
+  shadowBindingLifetime: PromptRunShadowModeBindingLifetimeOwner,
 ): PromptRunSubmissionWorkflows =>
   new PromptRunSubmissionWorkflows(
     PromptRunSubmissionCollaborations.from({
       tracePublisher: clientPublisher,
       closeRuntimeRouteSession,
       cancellationSessions,
+      shadowBindingLifetime,
       opening: promptRunOpeningCollaboration({
         workspaceRootResolver,
         workspaceWriteAccessResolver,
         routeInstructionRequest,
         shadowModeObserver,
+        shadowModeOpeningSeedStager: shadowBindingLifetime,
       }),
       route: promptRunRouteCollaboration({
         agentRuntimeProfileReader,
@@ -257,6 +261,7 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       CLOSE_RUNTIME_ROUTE_SESSION,
       PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
       PROMPT_RUN_SHADOW_MODE_OBSERVER,
+      PromptRunShadowModeBindingLifetimeOwner,
     ],
     useFactory: createPromptRunSubmissionWorkflows,
   },

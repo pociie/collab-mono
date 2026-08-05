@@ -24,6 +24,7 @@ import {
   type PromptRouteExecutionCollaborationInput,
 } from './prompt-route-execution-collaboration.js';
 import { PromptRunQualityView, type PromptRunQualityViewInput } from './prompt-run-quality-view.js';
+import type { PromptRunShadowModeBindingLifetimeOwner } from '../lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 
 export {
   PromptRunFailureCollaboration,
@@ -54,6 +55,7 @@ export interface PromptRunSubmissionCollaborationInput {
   readonly tracePublisher: TraceEventPublisher;
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
+  readonly shadowBindingLifetime?: PromptRunShadowModeBindingLifetimeOwner;
   readonly opening: PromptRunOpeningCollaborationFactoryInput;
   readonly route: PromptRouteCollaborationDependencies;
   readonly routeExecution: PromptRouteExecutionCollaborationInput;
@@ -66,6 +68,7 @@ export interface PromptRunSubmissionCollaborationGroups {
   readonly tracePublisher: TraceEventPublisher;
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
+  readonly shadowBindingLifetime?: PromptRunShadowModeBindingLifetimeOwner;
   readonly opening: PromptRunOpeningCollaborationFactory;
   readonly route: PromptRouteCollaboration;
   readonly routeExecution: PromptRouteExecutionCollaboration;
@@ -88,6 +91,9 @@ export class PromptRunSubmissionCollaborations {
       tracePublisher: input.tracePublisher,
       closeRuntimeRouteSession: input.closeRuntimeRouteSession,
       cancellationSessions: input.cancellationSessions,
+      ...(input.shadowBindingLifetime === undefined
+        ? {}
+        : { shadowBindingLifetime: input.shadowBindingLifetime }),
       opening: PromptRunOpeningCollaborationFactory.from(input.opening),
       route: PromptRouteCollaboration.from(input.route),
       routeExecution: PromptRouteExecutionCollaboration.from(input.routeExecution),
@@ -104,6 +110,9 @@ export class PromptRunSubmissionCollaborations {
       tracePublisher: this.groups.tracePublisher,
       closeRuntimeRouteSession: this.groups.closeRuntimeRouteSession,
       cancellationSessions: this.groups.cancellationSessions,
+      ...(this.groups.shadowBindingLifetime === undefined
+        ? {}
+        : { shadowBindingLifetime: this.groups.shadowBindingLifetime }),
       openingReadiness: this.groups.opening.forRequests(continuableRequests),
       routeCollaborationReadiness: this.groups.route,
       routeExecutionPreparation: client => this.groups.routeExecution.forClient(client),

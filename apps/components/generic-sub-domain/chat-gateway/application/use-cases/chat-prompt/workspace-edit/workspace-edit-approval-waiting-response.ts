@@ -84,6 +84,14 @@ export class WorkspaceEditApprovalWaitingResponse {
       requestRef: input.requestRef,
       taskRef: input.taskRef,
     });
+    try {
+      this.context.runs.retainShadowModeBinding?.({
+        orchestratorRunId: input.approvalRequest.orchestratorRun.id,
+        reason: 'approval',
+      });
+    } catch {
+      // A private shadow binding must never suppress the effective approval workflow.
+    }
     const subAgentRun = this.context.runs.updateSubAgentRun(
       this.context.client,
       input.subAgentRun,

@@ -15,14 +15,52 @@ import { ModelReplyResponse } from '../application/use-cases/chat-prompt/model-r
 import { PromptRunPreExecutionInterruptionResponse } from '../application/use-cases/chat-prompt/pre-execution/prompt-run-pre-execution-interruption-response.js';
 import { InMemoryPromptRunCancellationSessionRegistry } from '../adapters/outbound/memory/in-memory-prompt-run-cancellation-session-registry.js';
 import { createChatGatewayRuntimeExecutionPreparationUseCases } from './runtime-collaboration.providers.js';
+import {
+  InMemoryPromptRunShadowModeBindingRegistry,
+  InMemoryPromptRunShadowModeBindingSeedAuthority,
+} from '../adapters/outbound/memory/in-memory-prompt-run-shadow-mode-binding-registry.js';
+import type { PromptRunShadowModeBindingSeed } from '../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
+import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import { RunRegistryService } from '../application/use-cases/chat-prompt/run/run-registry.service.js';
 
 type RuntimeComposition = ReturnType<typeof createChatGatewayRuntimeExecutionPreparationUseCases>;
 
 const requestRef: PromptRunRequestRef = {
-  id: 'request-terminal-lifetime',
+  id: 'req-terminal-lifetime',
   label: 'Request',
   excerpt: 'prove terminal lifetime',
 };
+
+function bindingSeed(): PromptRunShadowModeBindingSeed {
+  return {
+    schemaVersion: 1,
+    mode: 'single_task',
+    policyVersion: 'mode-routing-v1',
+    workstreams: ['implementation'],
+    capabilityRequests: [],
+    capabilityDecision: {
+      decision: 'allow',
+      allowedCapabilityIds: [],
+      degradedCapabilityIds: [],
+      deniedCapabilityIds: [],
+      requiredActions: [],
+      zeroGrant: true,
+    },
+    workspaceStatus: 'unavailable',
+    budget: {
+      contextTokenBudget: 1,
+      costBudget: 1,
+      workerBudget: 1,
+      retryBudget: 0,
+      loopBudget: 0,
+      parallelismBudget: 1,
+    },
+    evidenceRefs: ['purpose:single_task'],
+    zeroGrant: true,
+    hardSafety: 'preserved',
+    finalEdgeEnforcement: 'required',
+  };
+}
 
 const orchestratorRun: OrchestratorRun = {
   id: 'orchestrator-terminal-lifetime',
@@ -258,6 +296,88 @@ function normalRouteExecutionHandoff(runtimeRouteSession: RuntimeRouteSession) {
 }
 
 describe('composition-owned prompt-run terminal lifetime', () => {
+  it('connects an issued seed through actual attachment, attempt settlement, and terminal close', async () => {
+    const runtimeComposition = createChatGatewayRuntimeExecutionPreparationUseCases();
+    const issuedSession = runtimeComposition.openRuntimeRouteSession.open();
+    const closeRuntimeRouteSession = {
+      close: vi.fn((session: RuntimeRouteSession) =>
+        runtimeComposition.closeRuntimeRouteSession.close(session),
+      ),
+    };
+    const execution = preparedRouteExecution({
+      answerModel: vi.fn(async () => undefined),
+    });
+    const context = submissionCollaborators({
+      runtimeRouteSession: issuedSession,
+      closeRuntimeRouteSession,
+      preparedRouteExecution: execution,
+      promptRoute: promptRoute('model_reply'),
+      routeExecutionHandoff: normalRouteExecutionHandoff(issuedSession),
+      traceEvent: vi.fn(),
+    });
+    const seedAuthority = new InMemoryPromptRunShadowModeBindingSeedAuthority();
+    const bindingRegistry = new InMemoryPromptRunShadowModeBindingRegistry({
+      now: () => 100,
+      seedClaimant: seedAuthority,
+    });
+    const lifetimeOwner = new PromptRunShadowModeBindingLifetimeOwner(
+      bindingRegistry,
+      256,
+      () => 100,
+    );
+    const attach = vi.spyOn(bindingRegistry, 'attach');
+    const terminal = vi.spyOn(bindingRegistry, 'terminal');
+    const register = vi.spyOn(context.cancellationSessions, 'register');
+    expect(
+      lifetimeOwner.stageOpeningSeed({
+        requestRefId: requestRef.id,
+        taskRefId: submissionRequest().taskRef.id,
+        seedReceipt: seedAuthority.issue(bindingSeed()),
+      }).status,
+    ).toBe('completed');
+
+    await PromptRunSubmissionWorkflow.compose({
+      ...context.collaborators,
+      shadowBindingLifetime: lifetimeOwner,
+    }).send(client(), submissionRequest());
+
+    expect(attach).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orchestratorRunId: orchestratorRun.id,
+      }),
+    );
+    expect(register).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orchestratorRunId: orchestratorRun.id,
+        runtimeRouteSession: issuedSession,
+        attemptCancellation: expect.any(Object),
+      }),
+    );
+    expect(context.cancellationSessions.activeRecordCount()).toBe(0);
+    expect(closeRuntimeRouteSession.close).toHaveBeenCalledOnce();
+    const runs = new RunRegistryService(
+      {
+        getOrchestratorRun: vi.fn(() => orchestratorRun),
+        saveOrchestratorRun: vi.fn(),
+        tracesFor: vi.fn(() => []),
+        latestTrace: vi.fn(),
+      } as never,
+      { orchestratorRunUpdated: vi.fn() } as never,
+      { updateRunStatus: vi.fn(), appendAssistantMessage: vi.fn() } as never,
+      { recordOrchestratorObservation: vi.fn() } as never,
+      lifetimeOwner,
+    );
+    runs.updateOrchestratorRun(client(), orchestratorRun, {
+      status: 'completed',
+      completedAt: 200,
+    });
+    expect(terminal).toHaveBeenCalledOnce();
+    expect(lifetimeOwner.terminal({ orchestratorRunId: orchestratorRun.id })).toEqual({
+      status: 'completed',
+      value: { disposition: 'already_absent' },
+    });
+  });
+
   it.each([
     ['model', 'model_reply', 'answerModel'],
     ['status', 'status_report', 'answerStatus'],

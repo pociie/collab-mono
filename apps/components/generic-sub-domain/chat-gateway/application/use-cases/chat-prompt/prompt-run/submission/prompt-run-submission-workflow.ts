@@ -16,10 +16,13 @@ import type {
 } from '../route/prompt-run-route-collaboration-readiness.js';
 import type { CloseRuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type { PromptRunCancellationSessionRegistry } from '../../../../ports/outbound/run/prompt-run-cancellation-session-registry.js';
+import type { PromptRunShadowModeAttemptCancellation } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
+import type { PromptRunShadowModeBindingLifetimeOwner } from '../lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 export interface PromptRunSubmissionWorkflowCollaborators {
   readonly tracePublisher: TraceEventPublisher;
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
+  readonly shadowBindingLifetime?: PromptRunShadowModeBindingLifetimeOwner;
   readonly openingReadiness: {
     prepare(request: SubmitPromptRequest): Promise<PromptRunOpeningSnapshot>;
   };
@@ -53,73 +56,134 @@ export class PromptRunSubmissionWorkflow {
     const opening = await this.collaborators.openingReadiness.prepare(request);
     const { workspacePath, workspaceWriteAccess, requestRef } = opening;
     const routedPrompt = opening.routedPrompt;
-    const routeCollaborationAvailability =
-      await this.collaborators.routeCollaborationReadiness.readiness({
-        client,
-        request,
-        workspaceWriteAccess,
-        requestRef,
-        routedPrompt,
-        routeWorkflowExpectation: opening.routeWorkflowExpectation,
-        qualitySnapshot: this.collaborators.qualitySnapshot(),
+    let candidateResult;
+    try {
+      candidateResult = this.collaborators.shadowBindingLifetime?.createCandidate({
+        requestRefId: requestRef.id,
+        ...(request.taskRef === undefined ? {} : { taskRefId: request.taskRef.id }),
+        claimedPrincipal: {
+          connectionId: client.id,
+          claimedTeamId: request.teamId,
+          claimedUserId: request.userId,
+        },
+        expiresAt: Date.now() + 300_000,
       });
-    const routeCollaboration = routeCollaborationAvailability.routeCollaboration();
-    // Capture ownership before trace publication or any later throwable work.
-    const runtimeRouteSession = routeCollaboration?.runtimeRouteSession;
-    let orchestratorRun: OrchestratorRun | undefined;
-    let cancellationSessionRegistered = false;
+    } catch {
+      // The private shadow candidate must never change the effective route outcome.
+    }
+    let bindingCandidate;
+    switch (candidateResult?.status) {
+      case 'completed':
+        bindingCandidate = candidateResult.value;
+        break;
+    }
 
     try {
-      publishRouteWorkflowExpectationTrace(
-        this.collaborators.tracePublisher,
-        client,
-        opening,
-        request.taskRef,
-        routeCollaboration,
-      );
-      if (!routeCollaboration) return;
-
-      const preparedRouteExecution = await this.collaborators
-        .routeExecutionPreparation(client)
-        .prepare({
+      const routeCollaborationAvailability =
+        await this.collaborators.routeCollaborationReadiness.readiness({
           client,
           request,
-          workspacePath,
+          workspaceWriteAccess,
           requestRef,
-          routeCollaboration,
+          routedPrompt,
+          routeWorkflowExpectation: opening.routeWorkflowExpectation,
+          qualitySnapshot: this.collaborators.qualitySnapshot(),
         });
-      orchestratorRun = preparedRouteExecution.orchestratorRun;
-      const cancellationSession = this.collaborators.cancellationSessions.register({
-        orchestratorRunId: orchestratorRun.id,
-        runtimeRouteSession: routeCollaboration.runtimeRouteSession,
-      });
-      cancellationSessionRegistered = true;
+      const routeCollaboration = routeCollaborationAvailability.routeCollaboration();
+      // Capture ownership before trace publication or any later throwable work.
+      const runtimeRouteSession = routeCollaboration?.runtimeRouteSession;
+      let orchestratorRun: OrchestratorRun | undefined;
+      let cancellationSessionRegistered = false;
+      let attachedAttemptCancellation: PromptRunShadowModeAttemptCancellation | undefined;
 
-      await this.collaborators.preparedRouteExecution.start({
-        client,
-        requestRef,
-        taskRef: request.taskRef,
-        promptRoute: preparedRouteExecution.promptRoute,
-        routeExecutionHandoff: preparedRouteExecution.routeExecutionHandoff,
-        cancellationSignal: cancellationSession.cancellationSignal,
-      });
-    } catch (err) {
-      this.collaborators.failureResponse.publish({
-        client,
-        error: err,
-        requestRef,
-        taskRef: request.taskRef,
-        orchestratorRun,
-      });
-    } finally {
-      if (runtimeRouteSession) {
-        if (cancellationSessionRegistered && orchestratorRun) {
-          this.collaborators.cancellationSessions.settle({
-            orchestratorRunId: orchestratorRun.id,
-            runtimeRouteSession,
+      try {
+        publishRouteWorkflowExpectationTrace(
+          this.collaborators.tracePublisher,
+          client,
+          opening,
+          request.taskRef,
+          routeCollaboration,
+        );
+        if (!routeCollaboration) return;
+
+        const preparedRouteExecution = await this.collaborators
+          .routeExecutionPreparation(client)
+          .prepare({
+            client,
+            request,
+            workspacePath,
+            requestRef,
+            routeCollaboration,
           });
-        } else {
-          this.collaborators.closeRuntimeRouteSession.close(runtimeRouteSession);
+        orchestratorRun = preparedRouteExecution.orchestratorRun;
+        if (bindingCandidate !== undefined) {
+          try {
+            const attached = this.collaborators.shadowBindingLifetime?.attach({
+              candidate: bindingCandidate,
+              persistedOrchestratorRunId: orchestratorRun.id,
+            });
+            switch (attached?.status) {
+              case 'completed':
+                attachedAttemptCancellation = attached.value.attemptCancellation;
+                break;
+            }
+          } catch {
+            // A private attachment failure leaves the existing execution unchanged.
+          }
+        }
+        let cancellationSession;
+        try {
+          cancellationSession = this.collaborators.cancellationSessions.register({
+            orchestratorRunId: orchestratorRun.id,
+            runtimeRouteSession: routeCollaboration.runtimeRouteSession,
+            ...(attachedAttemptCancellation === undefined
+              ? {}
+              : { attemptCancellation: attachedAttemptCancellation }),
+          });
+        } catch (error) {
+          try {
+            attachedAttemptCancellation?.cancelAttempt();
+          } catch {
+            // Preserve the established registration failure.
+          }
+          throw error;
+        }
+        cancellationSessionRegistered = true;
+
+        await this.collaborators.preparedRouteExecution.start({
+          client,
+          requestRef,
+          taskRef: request.taskRef,
+          promptRoute: preparedRouteExecution.promptRoute,
+          routeExecutionHandoff: preparedRouteExecution.routeExecutionHandoff,
+          cancellationSignal: cancellationSession.cancellationSignal,
+        });
+      } catch (err) {
+        this.collaborators.failureResponse.publish({
+          client,
+          error: err,
+          requestRef,
+          taskRef: request.taskRef,
+          orchestratorRun,
+        });
+      } finally {
+        if (runtimeRouteSession) {
+          if (cancellationSessionRegistered && orchestratorRun) {
+            this.collaborators.cancellationSessions.settle({
+              orchestratorRunId: orchestratorRun.id,
+              runtimeRouteSession,
+            });
+          } else {
+            this.collaborators.closeRuntimeRouteSession.close(runtimeRouteSession);
+          }
+        }
+      }
+    } finally {
+      if (bindingCandidate !== undefined) {
+        try {
+          this.collaborators.shadowBindingLifetime?.discard(bindingCandidate);
+        } catch {
+          // Submission-local private cleanup cannot replace the effective outcome.
         }
       }
     }

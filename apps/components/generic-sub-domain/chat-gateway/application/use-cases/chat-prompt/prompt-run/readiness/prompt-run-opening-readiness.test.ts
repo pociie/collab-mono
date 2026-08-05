@@ -118,9 +118,16 @@ describe('PromptRunOpeningReadiness', () => {
         };
       }),
     };
+    const seedReceipt = Object.freeze({}) as never;
     const shadowModeObserver = {
       observe: vi.fn(() => {
         callOrder.push('shadow-observe');
+        return seedReceipt;
+      }),
+    };
+    const shadowModeOpeningSeedStager = {
+      stageOpeningSeed: vi.fn(() => {
+        callOrder.push('shadow-stage');
       }),
     };
 
@@ -140,6 +147,7 @@ describe('PromptRunOpeningReadiness', () => {
       },
       now: () => 1234,
       shadowModeObserver,
+      shadowModeOpeningSeedStager,
     }).prepare({
       teamId: 'team-1',
       userId: 'user-1',
@@ -165,6 +173,7 @@ describe('PromptRunOpeningReadiness', () => {
       'workspace-write-access',
       'deterministic-route',
       'shadow-observe',
+      'shadow-stage',
     ]);
     expect(routeInstructionRequest.conduct).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -217,6 +226,11 @@ describe('PromptRunOpeningReadiness', () => {
         }),
       }),
     );
+    expect(shadowModeOpeningSeedStager.stageOpeningSeed).toHaveBeenCalledWith({
+      requestRefId: 'req-fixed',
+      taskRefId: 'task-1',
+      seedReceipt,
+    });
     expect(continuableRequests.requestRefById(readiness.requestRef.id)).toEqual(
       readiness.requestRef,
     );
@@ -347,7 +361,10 @@ describe('PromptRunOpeningReadiness', () => {
   });
 
   it('keeps enabled, disabled, and throwing shadow observers identical at the legacy boundary', async () => {
-    async function open(observer?: { observe(input: unknown): void }) {
+    async function open(
+      observer?: { observe(input: unknown): unknown },
+      seedStager?: { stageOpeningSeed(input: unknown): void },
+    ) {
       const callOrder: string[] = [];
       const continuableRequests = new ContinuablePromptRequests();
       const originalRemember = continuableRequests.remember.bind(continuableRequests);
@@ -393,6 +410,7 @@ describe('PromptRunOpeningReadiness', () => {
         },
         now: () => 1234,
         ...(observer === undefined ? {} : { shadowModeObserver: observer }),
+        ...(seedStager === undefined ? {} : { shadowModeOpeningSeedStager: seedStager }),
       }).prepare({
         teamId: 'team-1',
         userId: 'user-1',
@@ -409,8 +427,16 @@ describe('PromptRunOpeningReadiness', () => {
         throw new Error('shadow unavailable');
       },
     });
+    const stagingFailure = await open(
+      { observe: () => Object.freeze({}) },
+      {
+        stageOpeningSeed: () => {
+          throw new Error('shadow stage unavailable');
+        },
+      },
+    );
 
-    for (const result of [disabled, enabled, throwing]) {
+    for (const result of [disabled, enabled, throwing, stagingFailure]) {
       expect(result.callOrder).toEqual([
         'workspace-root',
         'request-ref',

@@ -5,10 +5,12 @@ import type {
   PromptRunCancellationSessionRegistration,
   PromptRunCancellationSessionRegistry,
 } from '../../../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
+import type { PromptRunShadowModeAttemptCancellation } from '../../../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 
 interface ActivePromptRunCancellationSession {
   readonly runtimeRouteSession: PromptRunCancellationSessionHandle;
   readonly abortController: AbortController;
+  readonly attemptCancellation?: PromptRunShadowModeAttemptCancellation;
   state: 'active' | 'settling' | 'settled';
 }
 
@@ -20,6 +22,7 @@ export class InMemoryPromptRunCancellationSessionRegistry implements PromptRunCa
   register(input: {
     readonly orchestratorRunId: string;
     readonly runtimeRouteSession: PromptRunCancellationSessionHandle;
+    readonly attemptCancellation?: PromptRunShadowModeAttemptCancellation;
   }): PromptRunCancellationSessionRegistration {
     if (this.records.has(input.orchestratorRunId)) {
       throw new Error(`Prompt run ${input.orchestratorRunId} already has an active execution.`);
@@ -28,6 +31,7 @@ export class InMemoryPromptRunCancellationSessionRegistry implements PromptRunCa
     this.records.set(input.orchestratorRunId, {
       runtimeRouteSession: input.runtimeRouteSession,
       abortController,
+      attemptCancellation: input.attemptCancellation,
       state: 'active',
     });
     return Object.freeze({ cancellationSignal: abortController.signal });
@@ -38,12 +42,12 @@ export class InMemoryPromptRunCancellationSessionRegistry implements PromptRunCa
     readonly runtimeRouteSession: PromptRunCancellationSessionHandle;
   }): void {
     const record = this.claim(input.orchestratorRunId, input.runtimeRouteSession);
-    if (record) this.settleClaimed(record);
+    if (record) this.settleClaimed(record, 'release');
   }
 
   cancel(orchestratorRunId: string): void {
     const record = this.claim(orchestratorRunId);
-    if (record) this.settleClaimed(record);
+    if (record) this.settleClaimed(record, 'cancel');
   }
 
   /** Composition-private validation aid; this adapter is not a package export. */
@@ -68,15 +72,34 @@ export class InMemoryPromptRunCancellationSessionRegistry implements PromptRunCa
     return record;
   }
 
-  private settleClaimed(record: ActivePromptRunCancellationSession): void {
+  private settleClaimed(
+    record: ActivePromptRunCancellationSession,
+    attemptDisposition: 'release' | 'cancel',
+  ): void {
     try {
-      record.abortController.abort();
+      try {
+        record.abortController.abort();
+      } finally {
+        this.closeRuntimeRouteSession.close(record.runtimeRouteSession as RuntimeRouteSession);
+      }
     } finally {
       try {
-        this.closeRuntimeRouteSession.close(record.runtimeRouteSession as RuntimeRouteSession);
-      } finally {
         record.state = 'settled';
+      } finally {
+        this.disposeAttemptCancellation(record.attemptCancellation, attemptDisposition);
       }
+    }
+  }
+
+  private disposeAttemptCancellation(
+    attemptCancellation: PromptRunShadowModeAttemptCancellation | undefined,
+    disposition: 'release' | 'cancel',
+  ): void {
+    try {
+      if (disposition === 'release') attemptCancellation?.releaseAttempt();
+      else attemptCancellation?.cancelAttempt();
+    } catch {
+      // The private capability must not alter the established Runtime close contract.
     }
   }
 }

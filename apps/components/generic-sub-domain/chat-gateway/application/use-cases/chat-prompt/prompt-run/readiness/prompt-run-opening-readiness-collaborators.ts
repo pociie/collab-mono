@@ -24,6 +24,14 @@ export interface PromptRunShadowModeObserver {
   ): PromptRunShadowModeBindingSeedReceipt | undefined;
 }
 
+export interface PromptRunShadowModeOpeningSeedStager {
+  stageOpeningSeed(input: {
+    readonly requestRefId: string;
+    readonly taskRefId?: string;
+    readonly seedReceipt: PromptRunShadowModeBindingSeedReceipt;
+  }): unknown;
+}
+
 export interface PromptRunOpeningReadinessContext {
   readonly workspaceRootResolver: WorkspaceRootResolver;
   readonly workspaceWriteAccessResolver: WorkspaceWriteAccessResolver;
@@ -33,6 +41,7 @@ export interface PromptRunOpeningReadinessContext {
   readonly now: PromptRunOpeningTimestampProvider;
   readonly workflowContextProvider: PromptRunWorkflowContextProvider;
   readonly shadowModeObserver: PromptRunShadowModeObserver;
+  readonly shadowModeOpeningSeedStager: PromptRunShadowModeOpeningSeedStager;
 }
 
 export interface PromptRunOpeningReadinessContextInput {
@@ -44,6 +53,7 @@ export interface PromptRunOpeningReadinessContextInput {
   readonly now?: PromptRunOpeningTimestampProvider;
   readonly workflowContextProvider?: PromptRunWorkflowContextProvider;
   readonly shadowModeObserver?: PromptRunShadowModeObserver;
+  readonly shadowModeOpeningSeedStager?: PromptRunShadowModeOpeningSeedStager;
 }
 
 const systemPromptRunRequestId = (): string => gatewayReferenceId('req');
@@ -59,4 +69,6 @@ export const createPromptRunOpeningReadinessContext = (
   now: input.now ?? Date.now,
   workflowContextProvider: input.workflowContextProvider ?? emptyPromptRunWorkflowContextProvider,
   shadowModeObserver: input.shadowModeObserver ?? Object.freeze({ observe: () => undefined }),
+  shadowModeOpeningSeedStager:
+    input.shadowModeOpeningSeedStager ?? Object.freeze({ stageOpeningSeed: () => undefined }),
 });
