@@ -3,16 +3,16 @@ import { InMemoryPromptRunShadowModeObservationRecorder } from '../adapters/outb
 import {
   InMemoryPromptRunShadowModeBindingRegistry,
   InMemoryPromptRunShadowModeBindingSeedAuthority,
+  InMemoryPromptRunShadowModeFreshDerivationAuthority,
 } from '../adapters/outbound/memory/in-memory-prompt-run-shadow-mode-binding-registry.js';
+import { InMemoryPromptRunShadowModePreparedSuccessorAuthority } from '../adapters/outbound/memory/in-memory-prompt-run-shadow-mode-prepared-successor-authority.js';
 import {
   DECIDE_CONVERSATION_PURPOSE,
   type DecideConversationPurpose,
 } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
 import {
   DERIVE_RUNTIME_EXECUTION_PROFILE,
-  EVALUATE_RUNTIME_MODE_TRANSITION,
   type DeriveRuntimeExecutionProfile,
-  type EvaluateRuntimeModeTransition,
 } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import {
   PROMPT_RUN_SHADOW_CAPABILITY_READER,
@@ -26,6 +26,10 @@ import type {
   PromptRunShadowModeBindingRegistry,
   PromptRunShadowModeBindingSeedClaimant,
   PromptRunShadowModeBindingSeedIssuer,
+  PromptRunShadowModeFreshDerivationClaimant,
+  PromptRunShadowModeFreshDerivationIssuer,
+  PromptRunShadowModePreparedSuccessorClaimant,
+  PromptRunShadowModeReservationChallengeIssuer,
   PromptRunShadowModeTransitionReceiptIssuer,
 } from '../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import {
@@ -41,8 +45,10 @@ import {
   PROMPT_RUN_TRUSTED_SHADOW_MODE_READER,
   type PromptRunTrustedShadowModeReader,
 } from '../application/ports/outbound/run/prompt-run-trusted-shadow-mode-reader.js';
-import { PromptRunShadowModeReadiness } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
-import { PromptRunShadowModeTransitionAuthorizer } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-transition-authorizer.js';
+import {
+  PromptRunShadowModeContinuationReadiness,
+  PromptRunShadowModeReadiness,
+} from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
 import {
   GATE_ENFORCEMENT_POSTURE_MAPPER,
@@ -54,7 +60,13 @@ import {
   PROMPT_RUN_SHADOW_MODE_BINDING_SEED_AUTHORITY,
   PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_AUTHORITY,
+  PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_CLAIMANT,
+  PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_AUTHORITY,
+  PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
+  PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
   PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
 } from './chat-gateway.tokens.js';
 
@@ -147,6 +159,40 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
       new InMemoryPromptRunShadowModeBindingRegistry({ now: Date.now, seedClaimant }),
   },
   {
+    provide: PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_AUTHORITY,
+    useFactory: (): InMemoryPromptRunShadowModePreparedSuccessorAuthority =>
+      new InMemoryPromptRunShadowModePreparedSuccessorAuthority(),
+  },
+  {
+    provide: PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_CLAIMANT,
+    inject: [PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_AUTHORITY],
+    useFactory: (
+      authority: InMemoryPromptRunShadowModePreparedSuccessorAuthority,
+    ): PromptRunShadowModePreparedSuccessorClaimant =>
+      Object.freeze({ claim: authority.claim.bind(authority) }),
+  },
+  {
+    provide: PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_AUTHORITY,
+    useFactory: (): InMemoryPromptRunShadowModeFreshDerivationAuthority =>
+      new InMemoryPromptRunShadowModeFreshDerivationAuthority(),
+  },
+  {
+    provide: PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_ISSUER,
+    inject: [PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_AUTHORITY],
+    useFactory: (
+      authority: InMemoryPromptRunShadowModeFreshDerivationAuthority,
+    ): PromptRunShadowModeFreshDerivationIssuer =>
+      Object.freeze({ issue: authority.issue.bind(authority) }),
+  },
+  {
+    provide: PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_CLAIMANT,
+    inject: [PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_AUTHORITY],
+    useFactory: (
+      authority: InMemoryPromptRunShadowModeFreshDerivationAuthority,
+    ): PromptRunShadowModeFreshDerivationClaimant =>
+      Object.freeze({ claim: authority.claim.bind(authority) }),
+  },
+  {
     provide: PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,
     inject: [PROMPT_RUN_SHADOW_MODE_BINDING_KERNEL],
     useFactory: (
@@ -164,26 +210,20 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
       }),
   },
   {
+    provide: PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
+    inject: [PROMPT_RUN_SHADOW_MODE_BINDING_KERNEL],
+    useFactory: (
+      kernel: InMemoryPromptRunShadowModeBindingRegistry,
+    ): PromptRunShadowModeReservationChallengeIssuer =>
+      Object.freeze({ challenge: kernel.challenge.bind(kernel) }),
+  },
+  {
     provide: PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
     inject: [PROMPT_RUN_SHADOW_MODE_BINDING_KERNEL],
     useFactory: (
       kernel: InMemoryPromptRunShadowModeBindingRegistry,
     ): PromptRunShadowModeTransitionReceiptIssuer =>
       Object.freeze({ issue: kernel.issue.bind(kernel) }),
-  },
-  {
-    provide: PromptRunShadowModeTransitionAuthorizer,
-    inject: [
-      EVALUATE_RUNTIME_MODE_TRANSITION,
-      PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT,
-      PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
-    ],
-    useFactory: (
-      evaluator: EvaluateRuntimeModeTransition,
-      seedClaimant: PromptRunShadowModeBindingSeedClaimant,
-      receiptIssuer: PromptRunShadowModeTransitionReceiptIssuer,
-    ): PromptRunShadowModeTransitionAuthorizer =>
-      new PromptRunShadowModeTransitionAuthorizer(evaluator, seedClaimant, receiptIssuer),
   },
   {
     provide: PromptRunShadowModeReadiness,
@@ -216,6 +256,39 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
         postureReader,
         recorder,
         seedIssuer,
+      }),
+  },
+  {
+    provide: PromptRunShadowModeContinuationReadiness,
+    inject: [
+      DECIDE_CONVERSATION_PURPOSE,
+      DERIVE_RUNTIME_EXECUTION_PROFILE,
+      PROMPT_RUN_TRUSTED_SHADOW_MODE_READER,
+      PROMPT_RUN_SHADOW_WORKSTREAM_READER,
+      PROMPT_RUN_SHADOW_CAPABILITY_READER,
+      PROMPT_RUN_SHADOW_POSTURE_READER,
+      PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_CLAIMANT,
+      PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_ISSUER,
+    ],
+    useFactory: (
+      decideConversationPurpose: DecideConversationPurpose,
+      deriveRuntimeExecutionProfile: DeriveRuntimeExecutionProfile,
+      trustedModeReader: PromptRunTrustedShadowModeReader,
+      workstreamReader: PromptRunShadowWorkstreamReader,
+      capabilityReader: PromptRunShadowCapabilityReader,
+      postureReader: PromptRunShadowPostureReader,
+      preparedSuccessorClaimant: PromptRunShadowModePreparedSuccessorClaimant,
+      freshDerivationIssuer: PromptRunShadowModeFreshDerivationIssuer,
+    ): PromptRunShadowModeContinuationReadiness =>
+      new PromptRunShadowModeContinuationReadiness({
+        decideConversationPurpose,
+        deriveRuntimeExecutionProfile,
+        trustedModeReader,
+        workstreamReader,
+        capabilityReader,
+        postureReader,
+        preparedSuccessorClaimant,
+        freshDerivationIssuer,
       }),
   },
   {

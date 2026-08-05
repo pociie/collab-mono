@@ -1136,11 +1136,22 @@ Binding and lifetime addendum:
   cancellation booleans as `true`; integration tests must prove the owner calls and
   ordering before the dormant authorizer can be activated.
 - Execute P2-B as three separately reviewed checkpoints. P2-B0 hardens the dormant
-  authorizer so it accepts only opaque fresh-derivation and active-reservation owner
-  proofs. P2-B1 then activates ordinary attachment, attempt cleanup, central terminal
-  delivery, and explicit approval/handoff retain ownership. P2-B2 finally activates
-  reservation-before-terminal and one-shot successor continuation transfer. Each
-  checkpoint requires its own independent PASS before the next begins.
+  authorizer so it accepts only opaque fresh-derivation, active-reservation, and exact
+  run-set cancellation proofs. Fresh derivation must first claim a one-shot proof issued
+  only from the actual `prepareContinuation(...).ready` branch and retain a distinct
+  generation because continuation requests may reuse the same request ref. P2-B1 then
+  activates ordinary attachment, attempt cleanup, central terminal delivery, and explicit
+  approval/handoff retain ownership. P2-B2 finally creates the successor-run cancellation
+  owner, composes the authorizer, and activates reservation-before-terminal plus one-shot
+  successor continuation transfer. Each checkpoint requires its own independent PASS
+  before the next begins.
+- P2-B0 completed with independent `PASS-DORMANT-OWNER-FACTS`. Its transition receipt
+  seals exact continuation correlation and successor orchestrator identity; ordinary and
+  continuation readiness share one derivation owner; malformed Runtime reason/check
+  output fails closed. The production transition authorizer remains deliberately absent
+  from composition. P2-B1 may start, but B2 and all authorizer/consume activation remain
+  stopped until an owner-issued old/sub-agent/successor run cancellation challenge is
+  independently accepted.
 
 Output:
 

@@ -1,16 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DECIDE_CONVERSATION_PURPOSE } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
-import {
-  DERIVE_RUNTIME_EXECUTION_PROFILE,
-  EVALUATE_RUNTIME_MODE_TRANSITION,
-} from '../application/ports/inbound/chat-runtime-use-case-ports.js';
+import { DERIVE_RUNTIME_EXECUTION_PROFILE } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import { PROMPT_RUN_SHADOW_CAPABILITY_READER } from '../application/ports/outbound/run/prompt-run-shadow-capability-reader.js';
 import { PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER } from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
 import { PROMPT_RUN_SHADOW_POSTURE_READER } from '../application/ports/outbound/run/prompt-run-shadow-posture-reader.js';
 import { PROMPT_RUN_SHADOW_WORKSTREAM_READER } from '../application/ports/outbound/run/prompt-run-shadow-workstream-reader.js';
 import { PROMPT_RUN_TRUSTED_SHADOW_MODE_READER } from '../application/ports/outbound/run/prompt-run-trusted-shadow-mode-reader.js';
-import { PromptRunShadowModeReadiness } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
-import { PromptRunShadowModeTransitionAuthorizer } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-transition-authorizer.js';
+import {
+  PromptRunShadowModeContinuationReadiness,
+  PromptRunShadowModeReadiness,
+} from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 import {
   InMemoryPromptRunShadowModeBindingRegistry,
   InMemoryPromptRunShadowModeBindingSeedAuthority,
@@ -23,6 +22,11 @@ import {
   PROMPT_RUN_SHADOW_MODE_BINDING_SEED_AUTHORITY,
   PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_AUTHORITY,
+  PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_CLAIMANT,
+  PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_ISSUER,
+  PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_AUTHORITY,
+  PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_CLAIMANT,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
   PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
 } from './chat-gateway.tokens.js';
@@ -80,12 +84,8 @@ describe('Prompt run shadow providers', () => {
     expect(providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT)).toMatchObject({
       inject: [PROMPT_RUN_SHADOW_MODE_BINDING_SEED_AUTHORITY],
     });
-    expect(providerFor(PromptRunShadowModeTransitionAuthorizer)).toMatchObject({
-      inject: [
-        EVALUATE_RUNTIME_MODE_TRANSITION,
-        PROMPT_RUN_SHADOW_MODE_BINDING_SEED_CLAIMANT,
-        PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
-      ],
+    expect(providerFor(PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_CLAIMANT)).toMatchObject({
+      inject: [PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_AUTHORITY],
     });
     expect(
       PROMPT_RUN_SHADOW_PROVIDERS.filter(
@@ -117,7 +117,23 @@ describe('Prompt run shadow providers', () => {
           typeof provider === 'object' &&
           'inject' in provider &&
           Array.isArray(provider.inject) &&
-          provider.inject.includes(PromptRunShadowModeTransitionAuthorizer),
+          provider.inject.includes(PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER),
+      ),
+    ).toBe(false);
+    expect(providerFor(PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_ISSUER)).toMatchObject({
+      inject: [PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_AUTHORITY],
+    });
+    expect(providerFor(PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_CLAIMANT)).toMatchObject({
+      inject: [PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_AUTHORITY],
+    });
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.some(
+        provider =>
+          typeof provider === 'object' &&
+          'inject' in provider &&
+          Array.isArray(provider.inject) &&
+          provider.inject.includes(PromptRunShadowModeContinuationReadiness) &&
+          provider.provide !== PromptRunShadowModeContinuationReadiness,
       ),
     ).toBe(false);
   });

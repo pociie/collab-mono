@@ -18,6 +18,11 @@ import type {
   PromptRunShadowModeBindingSeed,
   PromptRunShadowModeBindingSeedIssuer,
   PromptRunShadowModeBindingSeedReceipt,
+  PromptRunShadowModeFreshDerivationIssuer,
+  PromptRunShadowModeFreshDerivationReceipt,
+  PromptRunShadowModePreparedSuccessorClaimant,
+  PromptRunShadowModePreparedSuccessorReceipt,
+  PromptRunShadowModeTransitionReason,
 } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import {
   PromptRunShadowMismatchClassifier,
@@ -50,6 +55,27 @@ export interface PromptRunShadowModeReadinessDependencies {
   readonly seedIssuer: PromptRunShadowModeBindingSeedIssuer;
 }
 
+interface PromptRunShadowModeDerivationDependencies {
+  readonly decideConversationPurpose: DecideConversationPurpose;
+  readonly deriveRuntimeExecutionProfile: DeriveRuntimeExecutionProfile;
+  readonly trustedModeReader: PromptRunTrustedShadowModeReader;
+  readonly workstreamReader: PromptRunShadowWorkstreamReader;
+  readonly capabilityReader: PromptRunShadowCapabilityReader;
+  readonly postureReader: PromptRunShadowPostureReader;
+}
+
+interface PromptRunShadowModeDerivationInput {
+  readonly requestRefId: string;
+  readonly taskRefId?: string;
+  readonly content: string;
+  readonly candidateWorkspacePath?: string;
+}
+
+export interface PromptRunShadowModeContinuationReadinessDependencies extends PromptRunShadowModeDerivationDependencies {
+  readonly preparedSuccessorClaimant: PromptRunShadowModePreparedSuccessorClaimant;
+  readonly freshDerivationIssuer: PromptRunShadowModeFreshDerivationIssuer;
+}
+
 export class PromptRunShadowModeReadiness {
   private readonly selector = new PromptRunShadowModeSelector();
   private readonly workspace = new PromptRunShadowWorkspaceProjection();
@@ -61,41 +87,20 @@ export class PromptRunShadowModeReadiness {
     input: PromptRunShadowModeReadinessInput,
   ): PromptRunShadowModeBindingSeedReceipt | undefined {
     try {
-      const privateCorrelation = Object.freeze({ requestRefId: input.requestRefId });
-      const purpose = this.dependencies.decideConversationPurpose.conduct({
-        content: input.content,
-        ...privateCorrelation,
-        ...(input.taskRefId === undefined ? {} : { taskRefId: input.taskRefId }),
-      });
-      const trusted = this.dependencies.trustedModeReader.read(privateCorrelation);
-      const selection = this.selector.select({
+      const derivation = deriveShadowMode(this.dependencies, input, this.selector, this.workspace);
+      const {
+        privateCorrelation,
         purpose,
-        trusted,
-      });
-      const workstreamEvidence = this.dependencies.workstreamReader.read(privateCorrelation);
-      const workstreams = validatedWorkstreams(workstreamEvidence);
-      const capabilityRequests = copiedCapabilityRequests(
-        this.dependencies.capabilityReader.read(privateCorrelation),
-      );
-      const workspace = this.workspace.project({
+        selection,
+        workstreamEvidence,
         capabilityRequests,
-        candidateWorkspacePath: input.candidateWorkspacePath,
-      });
-      const enforcementPosture = this.dependencies.postureReader.read({
-        requestRefId: input.requestRefId,
-        ...(input.candidateWorkspacePath === undefined
-          ? {}
-          : { candidateWorkspacePath: input.candidateWorkspacePath }),
-      });
-      const shadow = this.dependencies.deriveRuntimeExecutionProfile.conduct({
-        mode: selection.mode,
-        workstreams,
-        capabilityRequests,
-        workspace: workspace.state,
+        workspace,
         enforcementPosture,
-      });
-      const policyVersion = validatedPolicyVersion(shadow.execution.policyVersion);
-      const ownerSafety = validatedOwnerSafety(shadow);
+        shadow,
+        policyVersion,
+        ownerSafety,
+        evidenceRefs,
+      } = derivation;
       const mismatchCategories = this.mismatches.classify({
         selectionRejected: selection.trustedRejected,
         shadow: {
@@ -143,12 +148,7 @@ export class PromptRunShadowModeReadiness {
             capabilityDecision: shadow.capabilityDecision,
             workspaceStatus: shadowWorkspaceStatus(shadow.workspace.status),
             budget: shadow.execution.budget,
-            evidenceRefs: [
-              ...purpose.evidence,
-              ...workstreamEvidence.flatMap(item => item.evidenceRefs),
-              ...capabilityRequests.flatMap(item => item.evidenceRefs),
-              ...(trusted !== undefined && !selection.trustedRejected ? trusted.evidenceRefs : []),
-            ],
+            evidenceRefs,
             ...ownerSafety,
           }),
         );
@@ -192,6 +192,141 @@ export class PromptRunShadowModeReadiness {
       // Shadow evidence must never change the effective legacy prompt path.
     }
   }
+}
+
+/** Dormant B0 producer. B2 may call it only after prepareContinuation returns ready. */
+export class PromptRunShadowModeContinuationReadiness {
+  private readonly selector = new PromptRunShadowModeSelector();
+  private readonly workspace = new PromptRunShadowWorkspaceProjection();
+
+  constructor(
+    private readonly dependencies: PromptRunShadowModeContinuationReadinessDependencies,
+  ) {}
+
+  deriveForContinuation(
+    prepared: PromptRunShadowModePreparedSuccessorReceipt,
+  ): PromptRunShadowModeFreshDerivationReceipt | undefined {
+    try {
+      return this.dependencies.preparedSuccessorClaimant.claim(prepared, material => {
+        const derivation = deriveShadowMode(
+          this.dependencies,
+          {
+            requestRefId: material.request.requestRefId,
+            ...(material.request.taskRefId === undefined
+              ? {}
+              : { taskRefId: material.request.taskRefId }),
+            content: material.request.content,
+            ...(material.request.candidateWorkspacePath === undefined
+              ? {}
+              : { candidateWorkspacePath: material.request.candidateWorkspacePath }),
+          },
+          this.selector,
+          this.workspace,
+        );
+        const { selection, workspace, shadow, policyVersion, ownerSafety, evidenceRefs } =
+          derivation;
+        if (selection.mode === 'deep_loop') return undefined;
+        const successorSeed = bindingSeed({
+          mode: shadow.execution.mode,
+          policyVersion,
+          workstreams: shadow.workstreams,
+          capabilityRequests: shadow.execution.capabilityRequests,
+          capabilityDecision: shadow.capabilityDecision,
+          workspaceStatus: shadowWorkspaceStatus(shadow.workspace.status),
+          budget: shadow.execution.budget,
+          evidenceRefs,
+          ...ownerSafety,
+        });
+        return this.dependencies.freshDerivationIssuer.issue({
+          generation: material.generation,
+          successorSeed,
+          workspace: workspace.state,
+          reason: transitionReason(selection.source, derivation.purpose.purpose),
+          correlation: material.correlation,
+          evidenceRefs: successorSeed.evidenceRefs,
+        });
+      });
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+function deriveShadowMode(
+  dependencies: PromptRunShadowModeDerivationDependencies,
+  input: PromptRunShadowModeDerivationInput,
+  selector: PromptRunShadowModeSelector,
+  workspaceProjection: PromptRunShadowWorkspaceProjection,
+) {
+  const privateCorrelation = Object.freeze({ requestRefId: input.requestRefId });
+  const purpose = dependencies.decideConversationPurpose.conduct({
+    content: input.content,
+    ...privateCorrelation,
+    ...(input.taskRefId === undefined ? {} : { taskRefId: input.taskRefId }),
+  });
+  const trusted = dependencies.trustedModeReader.read(privateCorrelation);
+  const selection = selector.select({ purpose, trusted });
+  const workstreamEvidence = dependencies.workstreamReader.read(privateCorrelation);
+  const workstreams = validatedWorkstreams(workstreamEvidence);
+  const capabilityRequests = copiedCapabilityRequests(
+    dependencies.capabilityReader.read(privateCorrelation),
+  );
+  const workspace = workspaceProjection.project({
+    capabilityRequests,
+    candidateWorkspacePath: input.candidateWorkspacePath,
+  });
+  const enforcementPosture = dependencies.postureReader.read({
+    requestRefId: input.requestRefId,
+    ...(input.candidateWorkspacePath === undefined
+      ? {}
+      : { candidateWorkspacePath: input.candidateWorkspacePath }),
+  });
+  const shadow = dependencies.deriveRuntimeExecutionProfile.conduct({
+    mode: selection.mode,
+    workstreams,
+    capabilityRequests,
+    workspace: workspace.state,
+    enforcementPosture,
+  });
+  const policyVersion = validatedPolicyVersion(shadow.execution.policyVersion);
+  const ownerSafety = validatedOwnerSafety(shadow);
+  const evidenceRefs = [
+    ...purpose.evidence,
+    ...workstreamEvidence.flatMap(item => item.evidenceRefs),
+    ...capabilityRequests.flatMap(item => item.evidenceRefs),
+    ...(trusted !== undefined && !selection.trustedRejected ? trusted.evidenceRefs : []),
+  ];
+  return Object.freeze({
+    privateCorrelation,
+    purpose,
+    trusted,
+    selection,
+    workstreamEvidence,
+    workstreams,
+    capabilityRequests,
+    workspace,
+    enforcementPosture,
+    shadow,
+    policyVersion,
+    ownerSafety,
+    evidenceRefs,
+  });
+}
+
+function transitionReason(
+  source:
+    | 'trusted_request'
+    | 'trusted_session_default'
+    | 'conversation_purpose'
+    | 'communication_fallback',
+  purpose: 'communication' | 'task' | 'loop' | 'workflow_control',
+): PromptRunShadowModeTransitionReason {
+  if (source === 'trusted_request' || source === 'trusted_session_default') {
+    return 'trusted_session_request';
+  }
+  if (source === 'communication_fallback') return 'degraded_fallback';
+  if (purpose === 'loop') return 'loop_execution_required';
+  return 'automatic_unprivileged';
 }
 
 function validatedPolicyVersion(value: unknown): string {

@@ -3,12 +3,15 @@ import type {
   PromptRunShadowModeBindingHandle,
   PromptRunShadowModeBindingSeed,
   PromptRunShadowModeBindingSeedReceipt,
+  PromptRunShadowModeFreshDerivationReceipt,
+  PromptRunShadowModePreparedSuccessorGeneration,
   PromptRunShadowModeTransitionReceipt,
 } from '../../../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import type { EvaluatedRuntimeModeTransition } from '@collab/feature-agent-runtime/inbound';
 import {
   InMemoryPromptRunShadowModeBindingRegistry,
   InMemoryPromptRunShadowModeBindingSeedAuthority,
+  InMemoryPromptRunShadowModeFreshDerivationAuthority,
   type InMemoryPromptRunShadowModeBindingRegistryOptions,
 } from './in-memory-prompt-run-shadow-mode-binding-registry.js';
 
@@ -188,13 +191,41 @@ function issueTestTransition(
   successorSeedReceipt: PromptRunShadowModeBindingSeedReceipt,
   decision: EvaluatedRuntimeModeTransition,
 ): PromptRunShadowModeTransitionReceipt {
+  const current = binding as typeof binding & {
+    readonly coordinationId?: string;
+    readonly originalOrchestratorRunId?: string;
+    readonly subAgentRunId?: string;
+  };
+  const coordinationId = current.coordinationId ?? 'coordination-one';
+  const originalOrchestratorRunId = current.originalOrchestratorRunId ?? 'orchestrator-one';
+  const subAgentRunId = current.subAgentRunId ?? 'sub-agent-one';
+  const challenge = registry.challenge({
+    handle: binding.lease.handle,
+    expectedRevision: binding.reserved.revision,
+    reservationId: binding.reserved.reservation!.reservationId,
+    originalRequestRefId: binding.requestRefId,
+    coordinationId,
+    originalOrchestratorRunId,
+    subAgentRunId,
+    claimedPrincipal: principal(),
+  });
   return authorityFor(registry).claim(successorSeedReceipt, successorSeed =>
     registry.issue({
-      handle: binding.lease.handle,
-      expectedRevision: binding.reserved.revision,
-      reservationId: binding.reserved.reservation!.reservationId,
-      decision,
-      successorSeed,
+      challenge,
+      correlation: {
+        originalRequestRefId: binding.requestRefId,
+        successorRequestRefId: 'req-two',
+        successorTaskRefId: 'task-one',
+        claimedPrincipal: principal(),
+        coordinationId,
+        originalOrchestratorRunId,
+        subAgentRunId,
+      },
+      evaluate: () => ({
+        decision,
+        successorSeed,
+        successorOrchestratorRunId: 'orchestrator-two',
+      }),
     }),
   );
 }
@@ -237,6 +268,40 @@ function consumeInput(
 }
 
 describe('InMemoryPromptRunShadowModeBindingRegistry', () => {
+  it('keeps fresh derivation proofs bounded, opaque, one-shot, foreign-safe, and reentry-safe', () => {
+    const authority = new InMemoryPromptRunShadowModeFreshDerivationAuthority(1);
+    const freshMaterial = {
+      generation: Object.freeze({}) as PromptRunShadowModePreparedSuccessorGeneration,
+      successorSeed: seedMaterial('single_task', true),
+      workspace: { status: 'present_untrusted' as const, root: '/private/fresh-root' },
+      reason: 'automatic_unprivileged' as const,
+      correlation: {
+        originalRequestRefId: 'req-one',
+        successorRequestRefId: 'req-two',
+        successorTaskRefId: 'task-one',
+        claimedPrincipal: principal(),
+        coordinationId: 'coordination-one',
+        originalOrchestratorRunId: 'orchestrator-one',
+        subAgentRunId: 'sub-agent-one',
+      },
+      evidenceRefs: ['transition:allow'],
+    };
+    const evicted = authority.issue(freshMaterial);
+    const receipt = authority.issue(freshMaterial);
+    expect(JSON.stringify(receipt)).toBe('{}');
+    expect(() => authority.claim(evicted, material => material)).toThrow('receipt invalid');
+    expect(() =>
+      authority.claim(
+        Object.freeze({}) as PromptRunShadowModeFreshDerivationReceipt,
+        value => value,
+      ),
+    ).toThrow('receipt invalid');
+    expect(() => authority.claim(receipt, () => authority.claim(receipt, value => value))).toThrow(
+      'receipt invalid',
+    );
+    expect(() => authority.claim(receipt, value => value)).toThrow('receipt invalid');
+  });
+
   it('makes seed receipts one-shot, rejects reentrant claims, and restores after a failed acceptor', () => {
     const authority = new InMemoryPromptRunShadowModeBindingSeedAuthority();
     const receipt = authority.issue(seedMaterial());
@@ -487,7 +552,14 @@ describe('InMemoryPromptRunShadowModeBindingRegistry', () => {
     expect(() =>
       issueTestTransition(
         registry,
-        { ...binding, reserved: secondReservation },
+        {
+          ...binding,
+          requestRefId: 'req-two',
+          reserved: secondReservation,
+          coordinationId: 'coordination-two',
+          originalOrchestratorRunId: 'orchestrator-two',
+          subAgentRunId: 'sub-agent-two',
+        },
         nextSeed,
         transitionDecision('single_task', nextSeed),
       ),
@@ -529,6 +601,24 @@ describe('InMemoryPromptRunShadowModeBindingRegistry', () => {
     ]) {
       expect(() => registry.consume(mismatch)).toThrow();
     }
+    expect(() => registry.consume(valid)).not.toThrow();
+  });
+
+  it('seals the exact continuation correlation into a transition receipt until valid consume', () => {
+    const registry = createRegistry({ now: () => 100 });
+    const binding = reservedBinding(registry);
+    const issued = receiptFor(registry, binding);
+    const valid = consumeInput(binding, issued.receipt);
+
+    for (const mismatch of [
+      { ...valid, successorRequestRefId: 'req-three' },
+      { ...valid, successorTaskRefId: 'task-drifted' },
+      { ...valid, claimedPrincipal: { ...principal(), claimedUserId: 'user-drifted' } },
+      { ...valid, coordinationId: 'coordination-drifted' },
+    ]) {
+      expect(() => registry.consume(mismatch)).toThrow();
+    }
+
     expect(() => registry.consume(valid)).not.toThrow();
   });
 
@@ -894,5 +984,151 @@ describe('InMemoryPromptRunShadowModeBindingRegistry', () => {
         reason: 'approval',
       }),
     ).not.toThrow();
+  });
+
+  it('mints only after the same reservation survives cancellation and expiry postchecks', () => {
+    let now = 100;
+    const registry = createRegistry({ now: () => now });
+    const binding = reservedBinding(registry);
+    const successorReceipt = issuedSeed(registry, 'single_task', true);
+    const successorSeed = issuedMaterials.get(successorReceipt)!;
+    const evaluated = transitionDecision('loop', successorReceipt);
+    const challengeInput = {
+      handle: binding.lease.handle,
+      expectedRevision: binding.reserved.revision,
+      reservationId: binding.reserved.reservation!.reservationId,
+      originalRequestRefId: binding.requestRefId,
+      coordinationId: 'coordination-one',
+      originalOrchestratorRunId: 'orchestrator-one',
+      subAgentRunId: 'sub-agent-one',
+      claimedPrincipal: principal(),
+    } as const;
+    const correlation = {
+      originalRequestRefId: binding.requestRefId,
+      successorRequestRefId: 'req-two',
+      successorTaskRefId: 'task-one',
+      claimedPrincipal: principal(),
+      coordinationId: 'coordination-one',
+      originalOrchestratorRunId: 'orchestrator-one',
+      subAgentRunId: 'sub-agent-one',
+    } as const;
+    const cancelledChallenge = registry.challenge(challengeInput);
+    expect(() =>
+      registry.issue({
+        challenge: cancelledChallenge,
+        correlation,
+        evaluate: () => {
+          registry.cancel({
+            handle: binding.lease.handle,
+            expectedRevision: binding.reserved.revision,
+          });
+          return {
+            decision: evaluated,
+            successorSeed,
+            successorOrchestratorRunId: 'orchestrator-two',
+          };
+        },
+      }),
+    ).toThrow('changed during evaluation');
+    expect(() =>
+      registry.issue({
+        challenge: cancelledChallenge,
+        correlation,
+        evaluate: () => ({
+          decision: evaluated,
+          successorSeed,
+          successorOrchestratorRunId: 'orchestrator-two',
+        }),
+      }),
+    ).toThrow('challenge invalid');
+
+    const expiring = reservedBinding(registry, { requestRefId: 'req-expiring', expiresAt: 180 });
+    const expiringChallenge = registry.challenge({
+      ...challengeInput,
+      handle: expiring.lease.handle,
+      expectedRevision: expiring.reserved.revision,
+      reservationId: expiring.reserved.reservation!.reservationId,
+      originalRequestRefId: expiring.requestRefId,
+    });
+    expect(() =>
+      registry.issue({
+        challenge: expiringChallenge,
+        correlation: { ...correlation, originalRequestRefId: expiring.requestRefId },
+        evaluate: () => {
+          now = 180;
+          return {
+            decision: evaluated,
+            successorSeed,
+            successorOrchestratorRunId: 'orchestrator-two',
+          };
+        },
+      }),
+    ).toThrow('changed during evaluation');
+  });
+
+  it('rejects reentrant and asynchronous reservation evaluations', () => {
+    const registry = createRegistry({ now: () => 100 });
+    const binding = reservedBinding(registry);
+    const successorReceipt = issuedSeed(registry, 'single_task', true);
+    const successorSeed = issuedMaterials.get(successorReceipt)!;
+    const evaluated = transitionDecision('loop', successorReceipt);
+    const challengeInput = {
+      handle: binding.lease.handle,
+      expectedRevision: binding.reserved.revision,
+      reservationId: binding.reserved.reservation!.reservationId,
+      originalRequestRefId: binding.requestRefId,
+      coordinationId: 'coordination-one',
+      originalOrchestratorRunId: 'orchestrator-one',
+      subAgentRunId: 'sub-agent-one',
+      claimedPrincipal: principal(),
+    } as const;
+    const correlation = {
+      originalRequestRefId: binding.requestRefId,
+      successorRequestRefId: 'req-two',
+      successorTaskRefId: 'task-one',
+      claimedPrincipal: principal(),
+      coordinationId: 'coordination-one',
+      originalOrchestratorRunId: 'orchestrator-one',
+      subAgentRunId: 'sub-agent-one',
+    } as const;
+    const outer = registry.challenge(challengeInput);
+    const inner = registry.challenge(challengeInput);
+    expect(
+      registry.issue({
+        challenge: outer,
+        correlation,
+        evaluate: () => {
+          expect(() =>
+            registry.issue({
+              challenge: inner,
+              correlation,
+              evaluate: () => ({
+                decision: evaluated,
+                successorSeed,
+                successorOrchestratorRunId: 'orchestrator-two',
+              }),
+            }),
+          ).toThrow('challenge stale');
+          return {
+            decision: evaluated,
+            successorSeed,
+            successorOrchestratorRunId: 'orchestrator-two',
+          };
+        },
+      }),
+    ).toBeDefined();
+    const asynchronous = registry.challenge(challengeInput);
+    expect(() =>
+      registry.issue({
+        challenge: asynchronous,
+        correlation,
+        evaluate: (() =>
+          Promise.resolve({
+            decision: evaluated,
+            successorSeed,
+            successorOrchestratorRunId: 'orchestrator-two',
+          })) as never,
+      }),
+    ).toThrow('must be synchronous');
   });
 });

@@ -61,6 +61,11 @@ export type PromptRunShadowModeBindingState =
 declare const promptRunShadowModeBindingHandleBrand: unique symbol;
 declare const promptRunShadowModeAttemptCancellationBrand: unique symbol;
 declare const promptRunShadowModeBindingSeedReceiptBrand: unique symbol;
+declare const promptRunShadowModePreparedSuccessorReceiptBrand: unique symbol;
+declare const promptRunShadowModePreparedSuccessorGenerationBrand: unique symbol;
+declare const promptRunShadowModeFreshDerivationReceiptBrand: unique symbol;
+declare const promptRunShadowModeReservationChallengeBrand: unique symbol;
+declare const promptRunShadowModeRunCancellationChallengeBrand: unique symbol;
 declare const promptRunShadowModeTransitionReceiptBrand: unique symbol;
 
 /** Opaque process-local identity. It intentionally has no serializable identifier. */
@@ -79,6 +84,31 @@ export interface PromptRunShadowModeBindingSeedReceipt {
   readonly [promptRunShadowModeBindingSeedReceiptBrand]: true;
 }
 
+/** Opaque identity distinguishing repeated continuations that may reuse request refs. */
+export interface PromptRunShadowModePreparedSuccessorGeneration {
+  readonly [promptRunShadowModePreparedSuccessorGenerationBrand]: true;
+}
+
+/** One-shot proof issued only from an actual ready continuation result. */
+export interface PromptRunShadowModePreparedSuccessorReceipt {
+  readonly [promptRunShadowModePreparedSuccessorReceiptBrand]: true;
+}
+
+/** One-shot proof emitted only after the fresh continuation owner calls complete. */
+export interface PromptRunShadowModeFreshDerivationReceipt {
+  readonly [promptRunShadowModeFreshDerivationReceiptBrand]: true;
+}
+
+/** One-shot, revision-bound proof of a reserved logical binding. */
+export interface PromptRunShadowModeReservationChallenge {
+  readonly [promptRunShadowModeReservationChallengeBrand]: true;
+}
+
+/** One-shot proof that the exact old/sub-agent/successor run set survived cancellation checks. */
+export interface PromptRunShadowModeRunCancellationChallenge {
+  readonly [promptRunShadowModeRunCancellationChallengeBrand]: true;
+}
+
 export interface PromptRunShadowModeBindingSeedIssuer {
   issue(seed: PromptRunShadowModeBindingSeed): PromptRunShadowModeBindingSeedReceipt;
 }
@@ -87,6 +117,94 @@ export interface PromptRunShadowModeBindingSeedClaimant {
   claim<T>(
     receipt: PromptRunShadowModeBindingSeedReceipt,
     accept: (seed: PromptRunShadowModeBindingSeed) => T,
+  ): T;
+}
+
+export type PromptRunShadowModeTransitionReason =
+  | 'trusted_session_request'
+  | 'automatic_unprivileged'
+  | 'loop_execution_required'
+  | 'degraded_fallback';
+
+export type PromptRunShadowModeZeroGrantWorkspace =
+  | { readonly status: 'not_requested' }
+  | { readonly status: 'unavailable' }
+  | { readonly status: 'present_untrusted'; readonly root: string };
+
+export interface PromptRunShadowModeContinuationCorrelation {
+  readonly originalRequestRefId: string;
+  readonly successorRequestRefId: string;
+  readonly successorTaskRefId?: string;
+  readonly claimedPrincipal: PromptRunShadowModeClaimedPrincipal;
+  readonly coordinationId: string;
+  readonly originalOrchestratorRunId: string;
+  readonly subAgentRunId: string;
+}
+
+export interface PromptRunShadowModePreparedSuccessorRequest {
+  readonly requestRefId: string;
+  readonly taskRefId?: string;
+  readonly teamId: string;
+  readonly userId: string;
+  readonly content: string;
+  readonly candidateWorkspacePath?: string;
+}
+
+export interface PromptRunShadowModePreparedSuccessorIssueMaterial {
+  readonly request: PromptRunShadowModePreparedSuccessorRequest;
+  readonly correlation: PromptRunShadowModeContinuationCorrelation;
+}
+
+export interface PromptRunShadowModePreparedSuccessorMaterial extends PromptRunShadowModePreparedSuccessorIssueMaterial {
+  readonly generation: PromptRunShadowModePreparedSuccessorGeneration;
+}
+
+export interface PromptRunShadowModePreparedSuccessorIssuer {
+  issue(
+    material: PromptRunShadowModePreparedSuccessorIssueMaterial,
+  ): PromptRunShadowModePreparedSuccessorReceipt;
+}
+
+export interface PromptRunShadowModePreparedSuccessorClaimant {
+  claim<T>(
+    receipt: PromptRunShadowModePreparedSuccessorReceipt,
+    accept: (material: PromptRunShadowModePreparedSuccessorMaterial) => T,
+  ): T;
+}
+
+export interface PromptRunShadowModeFreshDerivationMaterial {
+  readonly generation: PromptRunShadowModePreparedSuccessorGeneration;
+  readonly successorSeed: PromptRunShadowModeBindingSeed;
+  readonly workspace: PromptRunShadowModeZeroGrantWorkspace;
+  readonly reason: PromptRunShadowModeTransitionReason;
+  readonly correlation: PromptRunShadowModeContinuationCorrelation;
+  readonly evidenceRefs: readonly string[];
+}
+
+export interface PromptRunShadowModeRunCancellationClaimant {
+  evaluate<T>(
+    challenge: PromptRunShadowModeRunCancellationChallenge,
+    expected: {
+      readonly generation: PromptRunShadowModePreparedSuccessorGeneration;
+      readonly correlation: PromptRunShadowModeContinuationCorrelation;
+    },
+    accept: (facts: {
+      readonly cancellationChecked: true;
+      readonly successorOrchestratorRunId: string;
+    }) => T,
+  ): T;
+}
+
+export interface PromptRunShadowModeFreshDerivationIssuer {
+  issue(
+    material: PromptRunShadowModeFreshDerivationMaterial,
+  ): PromptRunShadowModeFreshDerivationReceipt;
+}
+
+export interface PromptRunShadowModeFreshDerivationClaimant {
+  claim<T>(
+    receipt: PromptRunShadowModeFreshDerivationReceipt,
+    accept: (material: PromptRunShadowModeFreshDerivationMaterial) => T,
   ): T;
 }
 
@@ -155,18 +273,38 @@ export interface ConsumePromptRunShadowModeBindingInput extends PromptRunShadowM
   readonly transitionReceipt: PromptRunShadowModeTransitionReceipt;
 }
 
-export interface IssuePromptRunShadowModeTransitionReceiptInput extends PromptRunShadowModeBindingTransitionInput {
+export interface IssuePromptRunShadowModeReservationChallengeInput extends PromptRunShadowModeBindingTransitionInput {
   readonly reservationId: string;
-  /** Direct Runtime-owned transition output; the adapter exact-validates the full result. */
-  readonly decision: unknown;
-  /** Validated material supplied only inside the seed authority's one-shot claim callback. */
-  readonly successorSeed: PromptRunShadowModeBindingSeed;
+  readonly originalRequestRefId: string;
+  readonly coordinationId: string;
+  readonly originalOrchestratorRunId: string;
+  readonly subAgentRunId: string;
+  readonly claimedPrincipal: PromptRunShadowModeClaimedPrincipal;
 }
 
-/** Private minting edge injected only into the dormant Runtime-calling authorizer. */
+export interface PromptRunShadowModeReservationChallengeIssuer {
+  challenge(
+    input: IssuePromptRunShadowModeReservationChallengeInput,
+  ): PromptRunShadowModeReservationChallenge;
+}
+
+export interface EvaluatePromptRunShadowModeReservedTransitionInput {
+  readonly challenge: PromptRunShadowModeReservationChallenge;
+  readonly correlation: PromptRunShadowModeContinuationCorrelation;
+  readonly evaluate: (facts: {
+    readonly priorMode: PromptRunShadowMode;
+    readonly sessionState: 'active';
+  }) => {
+    readonly decision: unknown;
+    readonly successorSeed: PromptRunShadowModeBindingSeed;
+    readonly successorOrchestratorRunId: string;
+  };
+}
+
+/** Private pre/post-checked minting edge injected only into the dormant authorizer. */
 export interface PromptRunShadowModeTransitionReceiptIssuer {
   issue(
-    input: IssuePromptRunShadowModeTransitionReceiptInput,
+    input: EvaluatePromptRunShadowModeReservedTransitionInput,
   ): PromptRunShadowModeTransitionReceipt;
 }
 

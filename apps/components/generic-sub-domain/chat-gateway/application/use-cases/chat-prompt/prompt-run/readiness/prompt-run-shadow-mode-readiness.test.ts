@@ -8,8 +8,15 @@ import type { PromptRunShadowModeObservation } from '../../../../ports/outbound/
 import type {
   PromptRunShadowModeBindingSeed,
   PromptRunShadowModeBindingSeedReceipt,
+  PromptRunShadowModeFreshDerivationMaterial,
+  PromptRunShadowModeFreshDerivationReceipt,
+  PromptRunShadowModePreparedSuccessorGeneration,
+  PromptRunShadowModePreparedSuccessorReceipt,
 } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
-import { PromptRunShadowModeReadiness } from './prompt-run-shadow-mode-readiness.js';
+import {
+  PromptRunShadowModeContinuationReadiness,
+  PromptRunShadowModeReadiness,
+} from './prompt-run-shadow-mode-readiness.js';
 
 type InvalidSafetyMarker =
   | 'zeroGrant'
@@ -30,9 +37,26 @@ function legacy(routeKind = 'model_response') {
   } as const;
 }
 
+function continuationCorrelation(successorTaskRefId?: string) {
+  return {
+    originalRequestRefId: 'req-original',
+    successorRequestRefId: 'req-successor',
+    ...(successorTaskRefId === undefined ? {} : { successorTaskRefId }),
+    claimedPrincipal: {
+      connectionId: 'connection-one',
+      claimedTeamId: 'team-one',
+      claimedUserId: 'user-one',
+    },
+    coordinationId: 'coordination-one',
+    originalOrchestratorRunId: 'orchestrator-one',
+    subAgentRunId: 'sub-agent-one',
+  } as const;
+}
+
 function dependencies(
   input: {
     readonly purpose?: 'communication' | 'task' | 'loop' | 'workflow_control';
+    readonly confidence?: number;
     readonly workstreams?: readonly {
       readonly workstream: 'implementation' | 'frontend_implementation';
       readonly evidenceRefs: readonly string[];
@@ -47,7 +71,7 @@ function dependencies(
     readonly missingMarker?: InvalidSafetyMarker;
     readonly policyVersion?: string;
     readonly trusted?: {
-      readonly mode: 'communication' | 'single_task' | 'loop';
+      readonly mode: 'communication' | 'single_task' | 'loop' | 'deep_loop';
       readonly source: 'trusted_request' | 'trusted_session_default';
       readonly evidenceRefs: readonly string[];
     };
@@ -61,6 +85,10 @@ function dependencies(
   const records: PromptRunShadowModeObservation[] = [];
   const issuedSeeds: PromptRunShadowModeBindingSeed[] = [];
   const seedReceipt = Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt;
+  const freshReceipt = Object.freeze({}) as PromptRunShadowModeFreshDerivationReceipt;
+  const preparedReceipt = Object.freeze({}) as PromptRunShadowModePreparedSuccessorReceipt;
+  const generation = Object.freeze({}) as PromptRunShadowModePreparedSuccessorGeneration;
+  const freshMaterials: PromptRunShadowModeFreshDerivationMaterial[] = [];
   const derive = vi.fn((material: DeriveRuntimeExecutionProfileInput) => {
     if (input.deriveThrows) throw new Error('unavailable');
     return fakeDerivedProfile(
@@ -76,12 +104,15 @@ function dependencies(
     derive,
     issuedSeeds,
     seedReceipt,
+    freshReceipt,
+    preparedReceipt,
+    freshMaterials,
     value: {
       decideConversationPurpose: {
         conduct: vi.fn(command =>
           Object.freeze({
             purpose: input.purpose ?? 'communication',
-            confidence: 0.9,
+            confidence: input.confidence ?? 0.9,
             evidence: Object.freeze(['purpose:test']),
             requestRefId: command.requestRefId,
             taskRefId: command.taskRefId,
@@ -98,6 +129,29 @@ function dependencies(
         issue: vi.fn(seed => {
           issuedSeeds.push(seed);
           return seedReceipt;
+        }),
+      },
+      preparedSuccessorClaimant: {
+        claim: vi.fn((receipt, accept) => {
+          if (receipt !== preparedReceipt) throw new Error('prepared receipt invalid');
+          return accept({
+            generation,
+            request: {
+              requestRefId: 'req-successor',
+              taskRefId: 'task-one',
+              teamId: 'team-one',
+              userId: 'user-one',
+              content: 'follow the plan',
+              candidateWorkspacePath: '/private/fresh-root',
+            },
+            correlation: continuationCorrelation('task-one'),
+          });
+        }),
+      },
+      freshDerivationIssuer: {
+        issue: vi.fn(material => {
+          freshMaterials.push(material);
+          return freshReceipt;
         }),
       },
     },
@@ -186,6 +240,124 @@ function fakeDerivedProfile(
 }
 
 describe('PromptRunShadowModeReadiness', () => {
+  it('derives continuation facts in owner order with factual reason, root, and exact correlation', () => {
+    const harness = dependencies({
+      purpose: 'loop',
+      workstreams: [{ workstream: 'implementation', evidenceRefs: ['task:implementation'] }],
+      capabilities: [
+        {
+          capabilityId: 'workspace.read',
+          requirement: 'required',
+          evidenceRefs: ['task:workspace-read'],
+        },
+      ],
+    });
+    const correlation = {
+      originalRequestRefId: 'req-original',
+      successorRequestRefId: 'req-successor',
+      successorTaskRefId: 'task-one',
+      claimedPrincipal: {
+        connectionId: 'connection-one',
+        claimedTeamId: 'team-one',
+        claimedUserId: 'user-one',
+      },
+      coordinationId: 'coordination-one',
+      originalOrchestratorRunId: 'orchestrator-one',
+      subAgentRunId: 'sub-agent-one',
+    } as const;
+    const readiness = new PromptRunShadowModeContinuationReadiness(harness.value);
+    expect(readiness.deriveForContinuation(harness.preparedReceipt)).toBe(harness.freshReceipt);
+    expect(harness.freshMaterials[0]).toMatchObject({
+      reason: 'loop_execution_required',
+      workspace: { status: 'present_untrusted', root: '/private/fresh-root' },
+      correlation,
+    });
+    const ownerOrder = [
+      harness.value.decideConversationPurpose.conduct,
+      harness.value.trustedModeReader.read,
+      harness.value.workstreamReader.read,
+      harness.value.capabilityReader.read,
+      harness.value.postureReader.read,
+      harness.value.deriveRuntimeExecutionProfile.conduct,
+      harness.value.freshDerivationIssuer.issue,
+    ].map(mock => mock.mock.invocationCallOrder[0]);
+    expect(ownerOrder).toEqual([...ownerOrder].sort((left, right) => left! - right!));
+    expect(
+      readiness.deriveForContinuation(
+        Object.freeze({}) as PromptRunShadowModePreparedSuccessorReceipt,
+      ),
+    ).toBeUndefined();
+    expect(harness.freshMaterials).toHaveLength(1);
+  });
+
+  it.each([
+    {
+      label: 'accepted trusted selection',
+      purpose: 'loop' as const,
+      confidence: 0.9,
+      trusted: {
+        mode: 'communication' as const,
+        source: 'trusted_request' as const,
+        evidenceRefs: ['trusted:request'],
+      },
+      reason: 'trusted_session_request',
+    },
+    {
+      label: 'confident communication',
+      purpose: 'communication' as const,
+      confidence: 0.9,
+      reason: 'automatic_unprivileged',
+    },
+    {
+      label: 'task',
+      purpose: 'task' as const,
+      confidence: 0.9,
+      reason: 'automatic_unprivileged',
+    },
+    {
+      label: 'workflow control fallback',
+      purpose: 'workflow_control' as const,
+      confidence: 0.9,
+      reason: 'degraded_fallback',
+    },
+    {
+      label: 'low-confidence fallback',
+      purpose: 'loop' as const,
+      confidence: 0.2,
+      reason: 'degraded_fallback',
+    },
+    {
+      label: 'rejected deep-loop candidate',
+      purpose: 'communication' as const,
+      confidence: 0.9,
+      trusted: {
+        mode: 'deep_loop' as const,
+        source: 'trusted_session_default' as const,
+        evidenceRefs: ['trusted:session'],
+      },
+      reason: 'automatic_unprivileged',
+    },
+  ])('owns the $label transition reason without an allow catalog', testCase => {
+    const harness = dependencies(testCase);
+    const readiness = new PromptRunShadowModeContinuationReadiness(harness.value);
+    expect(readiness.deriveForContinuation(harness.preparedReceipt)).toBe(harness.freshReceipt);
+    expect(harness.freshMaterials[0]?.reason).toBe(testCase.reason);
+    expect(harness.freshMaterials[0]?.successorSeed.mode).not.toBe('deep_loop');
+  });
+
+  it.each([
+    { label: 'throwing Runtime derivation', options: { deriveThrows: true } },
+    {
+      label: 'malformed Runtime derivation',
+      options: { invalidNested: 'decision-extra' as const },
+    },
+  ])('mints no continuation proof for a $label', testCase => {
+    const harness = dependencies(testCase.options);
+    const readiness = new PromptRunShadowModeContinuationReadiness(harness.value);
+    expect(readiness.deriveForContinuation(harness.preparedReceipt)).toBeUndefined();
+    expect(harness.value.freshDerivationIssuer.issue).not.toHaveBeenCalled();
+  });
+
   it('returns only a deep-frozen value-free dormant binding seed', () => {
     const harness = dependencies({
       purpose: 'task',

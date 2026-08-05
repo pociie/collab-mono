@@ -2,7 +2,8 @@ import type {
   AttachPromptRunShadowModeBindingInput,
   ConsumePromptRunShadowModeBindingInput,
   CreatePromptRunShadowModeBindingCandidateInput,
-  IssuePromptRunShadowModeTransitionReceiptInput,
+  EvaluatePromptRunShadowModeReservedTransitionInput,
+  IssuePromptRunShadowModeReservationChallengeInput,
   PromptRunShadowModeAttemptCancellation,
   PromptRunShadowModeBindingLease,
   PromptRunShadowModeBindingHandle,
@@ -15,6 +16,13 @@ import type {
   PromptRunShadowModeBindingTransitionResult,
   PromptRunShadowModeBindingTransitionInput,
   PromptRunShadowModeClaimedPrincipal,
+  PromptRunShadowModeContinuationCorrelation,
+  PromptRunShadowModeFreshDerivationClaimant,
+  PromptRunShadowModeFreshDerivationIssuer,
+  PromptRunShadowModeFreshDerivationMaterial,
+  PromptRunShadowModeFreshDerivationReceipt,
+  PromptRunShadowModeReservationChallenge,
+  PromptRunShadowModeReservationChallengeIssuer,
   PromptRunShadowModeTransitionReceipt,
   PromptRunShadowModeTransitionReceiptIssuer,
   ReservePromptRunShadowModeBindingInput,
@@ -42,12 +50,21 @@ interface MutableBindingRecord {
     readonly expiresAt: number;
   };
   transitionReceipt?: PromptRunShadowModeTransitionReceipt;
+  activeEvaluation?: object;
+}
+
+interface IssuedReservationChallenge {
+  readonly bindingId: string;
+  readonly revision: number;
+  readonly reservationId: string;
 }
 
 interface IssuedTransitionReceipt {
   readonly bindingId: string;
   readonly revision: number;
   readonly reservationId: string;
+  readonly correlation: PromptRunShadowModeContinuationCorrelation;
+  readonly successorOrchestratorRunId: string;
   readonly decision: CopiedRuntimeTransitionDecision;
   readonly successorSeed: PromptRunShadowModeBindingSeed;
 }
@@ -109,14 +126,61 @@ export class InMemoryPromptRunShadowModeBindingSeedAuthority
   }
 }
 
+/** Composition-owned, bounded one-shot authority for fresh continuation facts. */
+export class InMemoryPromptRunShadowModeFreshDerivationAuthority
+  implements PromptRunShadowModeFreshDerivationIssuer, PromptRunShadowModeFreshDerivationClaimant
+{
+  private readonly materials = new Map<
+    PromptRunShadowModeFreshDerivationReceipt,
+    PromptRunShadowModeFreshDerivationMaterial
+  >();
+
+  constructor(private readonly capacity = 256) {
+    if (!Number.isSafeInteger(capacity) || capacity <= 0 || capacity > 4_096) {
+      throw new Error('shadow fresh derivation capacity invalid');
+    }
+  }
+
+  issue(
+    material: PromptRunShadowModeFreshDerivationMaterial,
+  ): PromptRunShadowModeFreshDerivationReceipt {
+    const copied = copyFreshDerivationMaterial(material);
+    if (this.materials.size >= this.capacity) {
+      const oldest = this.materials.keys().next().value;
+      if (oldest !== undefined) this.materials.delete(oldest);
+    }
+    const receipt = Object.freeze({}) as PromptRunShadowModeFreshDerivationReceipt;
+    this.materials.set(receipt, copied);
+    return receipt;
+  }
+
+  claim<T>(
+    receipt: PromptRunShadowModeFreshDerivationReceipt,
+    accept: (material: PromptRunShadowModeFreshDerivationMaterial) => T,
+  ): T {
+    const material = this.materials.get(receipt);
+    if (material === undefined) throw new Error('shadow fresh derivation receipt invalid');
+    if (typeof accept !== 'function') throw new Error('shadow fresh derivation acceptor invalid');
+    this.materials.delete(receipt);
+    return accept(material);
+  }
+}
+
 export class InMemoryPromptRunShadowModeBindingRegistry
-  implements PromptRunShadowModeBindingRegistry, PromptRunShadowModeTransitionReceiptIssuer
+  implements
+    PromptRunShadowModeBindingRegistry,
+    PromptRunShadowModeReservationChallengeIssuer,
+    PromptRunShadowModeTransitionReceiptIssuer
 {
   private readonly records = new Map<string, MutableBindingRecord>();
   private readonly handles = new WeakMap<PromptRunShadowModeBindingHandle, string>();
   private readonly transitionReceipts = new WeakMap<
     PromptRunShadowModeTransitionReceipt,
     IssuedTransitionReceipt
+  >();
+  private readonly reservationChallenges = new WeakMap<
+    PromptRunShadowModeReservationChallenge,
+    IssuedReservationChallenge
   >();
   private readonly capacity: number;
   private readonly now: () => number;
@@ -272,25 +336,103 @@ export class InMemoryPromptRunShadowModeBindingRegistry
     return resultOf(record);
   }
 
-  issue(
-    input: IssuePromptRunShadowModeTransitionReceiptInput,
-  ): PromptRunShadowModeTransitionReceipt {
+  challenge(
+    input: IssuePromptRunShadowModeReservationChallengeInput,
+  ): PromptRunShadowModeReservationChallenge {
     this.sweep();
     exactObject(input, [
       'handle',
       'expectedRevision',
       'reservationId',
-      'decision',
-      'successorSeed',
+      'originalRequestRefId',
+      'coordinationId',
+      'originalOrchestratorRunId',
+      'subAgentRunId',
+      'claimedPrincipal',
     ]);
     const record = this.transitionRecord(input);
     requireState(record, ['reserved_for_continuation']);
     const reservationId = stableRef(input.reservationId, 'reservation');
-    if (record.reservation?.reservationId !== reservationId) {
+    if (
+      record.reservation?.reservationId !== reservationId ||
+      record.requestRefId !== requestRef(input.originalRequestRefId) ||
+      record.reservation.coordinationId !== stableRef(input.coordinationId, 'coordination') ||
+      record.reservation.orchestratorRunId !==
+        stableRef(input.originalOrchestratorRunId, 'orchestrator run') ||
+      record.reservation.subAgentRunId !== stableRef(input.subAgentRunId, 'sub-agent run') ||
+      !samePrincipal(record.claimedPrincipal, copyPrincipal(input.claimedPrincipal))
+    ) {
       throw new Error('shadow binding reservation mismatch');
     }
-    const decision = copyTransitionDecision(input.decision);
-    const successorSeed = copySeed(input.successorSeed);
+    const challenge = Object.freeze({}) as PromptRunShadowModeReservationChallenge;
+    this.reservationChallenges.set(challenge, {
+      bindingId: record.bindingId,
+      revision: record.revision,
+      reservationId,
+    });
+    return challenge;
+  }
+
+  issue(
+    input: EvaluatePromptRunShadowModeReservedTransitionInput,
+  ): PromptRunShadowModeTransitionReceipt {
+    exactObject(input, ['challenge', 'correlation', 'evaluate']);
+    if (typeof input.evaluate !== 'function') {
+      throw new Error('shadow binding transition evaluator invalid');
+    }
+    const challenged = this.reservationChallenges.get(input.challenge);
+    if (challenged === undefined) throw new Error('shadow binding reservation challenge invalid');
+    this.reservationChallenges.delete(input.challenge);
+    this.sweep();
+    const record = this.records.get(challenged.bindingId);
+    if (
+      record === undefined ||
+      record.state !== 'reserved_for_continuation' ||
+      record.revision !== challenged.revision ||
+      record.reservation?.reservationId !== challenged.reservationId ||
+      record.activeEvaluation !== undefined
+    ) {
+      throw new Error('shadow binding reservation challenge stale');
+    }
+    const correlation = copyContinuationCorrelation(input.correlation);
+    validateContinuationCorrelation(record, correlation);
+    const evaluation = Object.freeze({});
+    record.activeEvaluation = evaluation;
+    let evaluated: {
+      readonly decision: unknown;
+      readonly successorSeed: PromptRunShadowModeBindingSeed;
+      readonly successorOrchestratorRunId: string;
+    };
+    try {
+      evaluated = input.evaluate(
+        Object.freeze({
+          priorMode: record.seed.mode,
+          sessionState: 'active',
+        }),
+      );
+      if (isPromiseLike(evaluated)) {
+        throw new Error('shadow binding transition evaluation must be synchronous');
+      }
+      const now = this.currentTime();
+      if (record.expiresAt <= now) this.finalize(record, 'expired');
+      if (
+        this.records.get(record.bindingId) !== record ||
+        record.state !== 'reserved_for_continuation' ||
+        record.revision !== challenged.revision ||
+        record.reservation?.reservationId !== challenged.reservationId ||
+        record.activeEvaluation !== evaluation
+      ) {
+        throw new Error('shadow binding reservation changed during evaluation');
+      }
+    } finally {
+      if (record.activeEvaluation === evaluation) record.activeEvaluation = undefined;
+    }
+    const decision = copyTransitionDecision(evaluated.decision);
+    const successorSeed = copySeed(evaluated.successorSeed);
+    const successorOrchestratorRunId = stableRef(
+      evaluated.successorOrchestratorRunId,
+      'successor orchestrator run',
+    );
     validateTransitionCoherence(record.seed, successorSeed, decision);
     const receipt = Object.freeze({}) as PromptRunShadowModeTransitionReceipt;
     if (record.transitionReceipt !== undefined) {
@@ -299,7 +441,9 @@ export class InMemoryPromptRunShadowModeBindingRegistry
     this.transitionReceipts.set(receipt, {
       bindingId: record.bindingId,
       revision: record.revision,
-      reservationId,
+      reservationId: challenged.reservationId,
+      correlation,
+      successorOrchestratorRunId,
       decision,
       successorSeed,
     });
@@ -331,18 +475,24 @@ export class InMemoryPromptRunShadowModeBindingRegistry
     );
     const record = this.transitionRecord(input);
     requireState(record, ['reserved_for_continuation']);
-    if (record.requestRefId !== requestRef(input.originalRequestRefId)) {
+    const originalRequestRefId = requestRef(input.originalRequestRefId);
+    if (record.requestRefId !== originalRequestRefId) {
       throw new Error('shadow binding original request mismatch');
     }
     const reservationId = stableRef(input.reservationId, 'reservation');
     if (record.reservation?.reservationId !== reservationId) {
       throw new Error('shadow binding reservation mismatch');
     }
+    const coordinationId = stableRef(input.coordinationId, 'coordination');
+    const originalOrchestratorRunId = stableRef(
+      input.originalOrchestratorRunId,
+      'orchestrator run',
+    );
+    const subAgentRunId = stableRef(input.subAgentRunId, 'sub-agent run');
     if (
-      record.reservation.coordinationId !== stableRef(input.coordinationId, 'coordination') ||
-      record.reservation.orchestratorRunId !==
-        stableRef(input.originalOrchestratorRunId, 'orchestrator run') ||
-      record.reservation.subAgentRunId !== stableRef(input.subAgentRunId, 'sub-agent run')
+      record.reservation.coordinationId !== coordinationId ||
+      record.reservation.orchestratorRunId !== originalOrchestratorRunId ||
+      record.reservation.subAgentRunId !== subAgentRunId
     ) {
       throw new Error('shadow binding reservation correlation mismatch');
     }
@@ -364,13 +514,29 @@ export class InMemoryPromptRunShadowModeBindingRegistry
     ) {
       throw new Error('shadow binding transition receipt invalid');
     }
+    const successorRequestRefId = requestRef(input.successorRequestRefId);
+    if (
+      !sameContinuationCorrelation(receipt.correlation, {
+        originalRequestRefId,
+        successorRequestRefId,
+        ...(successorTaskRefId === undefined ? {} : { successorTaskRefId }),
+        claimedPrincipal: principal,
+        coordinationId,
+        originalOrchestratorRunId,
+        subAgentRunId,
+      })
+    ) {
+      throw new Error('shadow binding transition receipt correlation mismatch');
+    }
     validateTransitionCoherence(record.seed, receipt.successorSeed, receipt.decision);
     const successorExpiresAt = futureTime(input.successorExpiresAt, this.currentTime());
-    const successorRequestRefId = requestRef(input.successorRequestRefId);
     const successorOrchestratorRunId = stableRef(
       input.successorOrchestratorRunId,
       'successor orchestrator run',
     );
+    if (receipt.successorOrchestratorRunId !== successorOrchestratorRunId) {
+      throw new Error('shadow binding successor orchestrator mismatch');
+    }
     this.transitionReceipts.delete(input.transitionReceipt);
     record.transitionReceipt = undefined;
     record.seed = receipt.successorSeed;
@@ -454,6 +620,7 @@ export class InMemoryPromptRunShadowModeBindingRegistry
   ): PromptRunShadowModeBindingTransitionResult {
     record.state = state;
     record.reservation = undefined;
+    record.activeEvaluation = undefined;
     if (record.transitionReceipt !== undefined) {
       this.transitionReceipts.delete(record.transitionReceipt);
       record.transitionReceipt = undefined;
@@ -870,6 +1037,131 @@ function samePrincipal(
   );
 }
 
+function copyFreshDerivationMaterial(
+  input: PromptRunShadowModeFreshDerivationMaterial,
+): PromptRunShadowModeFreshDerivationMaterial {
+  exactObject(input, [
+    'generation',
+    'successorSeed',
+    'workspace',
+    'reason',
+    'correlation',
+    'evidenceRefs',
+  ]);
+  const successorSeed = copySeed(input.successorSeed);
+  const workspace = copyZeroGrantWorkspace(input.workspace);
+  if (workspace.status !== successorSeed.workspaceStatus) {
+    throw new Error('shadow fresh derivation workspace mismatch');
+  }
+  if (!TRANSITION_REASONS.includes(input.reason)) {
+    throw new Error('shadow fresh derivation reason invalid');
+  }
+  const evidenceRefs = copyRefs(input.evidenceRefs);
+  if (evidenceRefs.some(ref => !successorSeed.evidenceRefs.includes(ref))) {
+    throw new Error('shadow fresh derivation evidence mismatch');
+  }
+  return deepFreeze({
+    generation: opaqueGeneration(input.generation),
+    successorSeed,
+    workspace,
+    reason: input.reason,
+    correlation: copyContinuationCorrelation(input.correlation),
+    evidenceRefs,
+  });
+}
+
+function opaqueGeneration<T extends object>(value: T): T {
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    Reflect.ownKeys(value).length !== 0 ||
+    !Object.isFrozen(value)
+  ) {
+    throw new Error('shadow prepared successor generation invalid');
+  }
+  return value;
+}
+
+function copyZeroGrantWorkspace(
+  input: PromptRunShadowModeFreshDerivationMaterial['workspace'],
+): PromptRunShadowModeFreshDerivationMaterial['workspace'] {
+  if (input?.status === 'present_untrusted') {
+    exactObject(input, ['status', 'root']);
+    if (typeof input.root !== 'string' || input.root.trim().length === 0) {
+      throw new Error('shadow fresh derivation workspace invalid');
+    }
+    return Object.freeze({ status: 'present_untrusted', root: input.root });
+  }
+  exactObject(input, ['status']);
+  if (input.status !== 'not_requested' && input.status !== 'unavailable') {
+    throw new Error('shadow fresh derivation workspace invalid');
+  }
+  return Object.freeze({ status: input.status });
+}
+
+function copyContinuationCorrelation(
+  input: PromptRunShadowModeContinuationCorrelation,
+): PromptRunShadowModeContinuationCorrelation {
+  exactObject(
+    input,
+    [
+      'originalRequestRefId',
+      'successorRequestRefId',
+      'claimedPrincipal',
+      'coordinationId',
+      'originalOrchestratorRunId',
+      'subAgentRunId',
+    ],
+    ['successorTaskRefId'],
+  );
+  const successorTaskRefId = optionalRef(input.successorTaskRefId, 'successor task');
+  return Object.freeze({
+    originalRequestRefId: requestRef(input.originalRequestRefId),
+    successorRequestRefId: requestRef(input.successorRequestRefId),
+    ...(successorTaskRefId === undefined ? {} : { successorTaskRefId }),
+    claimedPrincipal: copyPrincipal(input.claimedPrincipal),
+    coordinationId: stableRef(input.coordinationId, 'coordination'),
+    originalOrchestratorRunId: stableRef(input.originalOrchestratorRunId, 'orchestrator run'),
+    subAgentRunId: stableRef(input.subAgentRunId, 'sub-agent run'),
+  });
+}
+
+function validateContinuationCorrelation(
+  record: MutableBindingRecord,
+  correlation: PromptRunShadowModeContinuationCorrelation,
+): void {
+  if (
+    record.requestRefId !== correlation.originalRequestRefId ||
+    record.taskRefId !== correlation.successorTaskRefId ||
+    !samePrincipal(record.claimedPrincipal, correlation.claimedPrincipal) ||
+    record.reservation?.coordinationId !== correlation.coordinationId ||
+    record.reservation.orchestratorRunId !== correlation.originalOrchestratorRunId ||
+    record.reservation.subAgentRunId !== correlation.subAgentRunId
+  ) {
+    throw new Error('shadow binding continuation correlation mismatch');
+  }
+}
+
+function sameContinuationCorrelation(
+  left: PromptRunShadowModeContinuationCorrelation,
+  right: PromptRunShadowModeContinuationCorrelation,
+): boolean {
+  return (
+    left.originalRequestRefId === right.originalRequestRefId &&
+    left.successorRequestRefId === right.successorRequestRefId &&
+    left.successorTaskRefId === right.successorTaskRefId &&
+    samePrincipal(left.claimedPrincipal, right.claimedPrincipal) &&
+    left.coordinationId === right.coordinationId &&
+    left.originalOrchestratorRunId === right.originalOrchestratorRunId &&
+    left.subAgentRunId === right.subAgentRunId
+  );
+}
+
+function isPromiseLike(value: unknown): boolean {
+  if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return false;
+  return typeof (value as { readonly then?: unknown }).then === 'function';
+}
+
 function exactObject(
   value: unknown,
   required: readonly string[],
@@ -1028,6 +1320,12 @@ const STOP_CONDITIONS = [
   'before_external_edge',
 ] as const;
 const WORKSPACE_STATUSES = ['not_requested', 'unavailable', 'present_untrusted'] as const;
+const TRANSITION_REASONS = [
+  'trusted_session_request',
+  'automatic_unprivileged',
+  'loop_execution_required',
+  'degraded_fallback',
+] as const;
 const BUDGET_KEYS = [
   'contextTokenBudget',
   'costBudget',
