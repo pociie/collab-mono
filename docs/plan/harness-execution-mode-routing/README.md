@@ -25,8 +25,8 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM4 P2-B1 complete (PASS-LIFETIME-HOOKS)`
-- Next executable slice: `EM4 P2-B2 reservation and continuation-transfer preflight`
+- Source implementation status: `EM4 P2-B1 complete; P2-B2 synthesis PASS`
+- Next executable slice: `EM4 P2-B2-A dormant reservation owner/seam`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
@@ -38,8 +38,10 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
   of live architecture truth
 - Actual workspace mutation: blocked by the existing Decision B and G3 gates
 - Public Socket/CLI mode field: not selected; requires a separate public-contract decision
-- P2-B2 production activation: stopped until its separate preflight accepts reservation,
-  successor cancellation proof, transition authorization, and one-shot consume ownership
+- P2-B2 activation: B2-A may implement/test a dormant reservation owner and seam only;
+  production reserve wiring is forbidden until B2-B exact reserved-successor candidate
+  suppression passes and both are activated atomically, while consume remains stopped
+  until the B2-C gate
 
 ## Reading Order
 

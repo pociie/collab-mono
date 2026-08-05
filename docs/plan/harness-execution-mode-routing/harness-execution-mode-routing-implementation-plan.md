@@ -1161,6 +1161,17 @@ Binding and lifetime addendum:
   registry failure preserves retry and reservation ownership. P2-B2 may enter a separate
   preflight, but reserve, consume, transition authorizer composition, successor transfer,
   and run-set cancellation proof issuance remain stopped until that preflight passes.
+- P2-B2's three specialist preflights passed, while the first combined synthesis returned
+  for an unsafe reserve-before-suppression activation gap and contract wording drift. The
+  remediated synthesis received independent `PASS-B2-SYNTHESIS`. The selected
+  reservation seam is immediately after complete continuation-command materialization
+  and before settlement begins, so existing traces, patches, replies, and public
+  projections remain unchanged. Implementation is split into B2-A dormant reservation
+  owner/seam, B2-B reserved-successor/cancellation authority plus atomic production
+  reserve-and-suppression wiring, and B2-C immediate authorize-consume transfer. B2-A must
+  not activate a production reserve consumer; authorizer composition and consume remain
+  stopped until B2-B passes, and P2-B2 remains incomplete until cumulative
+  `PASS-CONTINUATION-TRANSFER`.
 
 Output:
 
@@ -1177,6 +1188,21 @@ Stop if:
 - implementation treats submission Promise settlement as logical run termination;
 - a continuation can resolve from request ref or claimed team/user values without exact
   server connection, task, run, coordination, expiry, and Runtime-transition checks;
+- reserve becomes production-active before exact reserved-successor candidate suppression;
+- a reserved successor creates or attaches an ordinary candidate, or two live binding
+  records/attempt epochs coexist;
+- successful reserve/consume does not update the same local owner record, allocation
+  entry, revision, and exact reservation/successor expiry in place;
+- capacity eviction leaves the matching private carrier/mapping usable or changes
+  registry candidate-creation order;
+- reconnect, copied/deserialized command, replay, mismatch, or stale proof can recover or
+  burn rightful authority;
+- Runtime evaluation occurs at reserve time, uses predecessor facts, follows consume, or
+  has an await/publication/trace/event/throwable edge before consume;
+- a local attempt-epoch counter is introduced beside the authoritative registry;
+- P2-B2 requires changes to run registry/store, central terminal, cancellation workflow,
+  package exports, root configuration, boundary maps, or governance allowlists;
+- private material appears in errors or logs;
 - binding lifetime requires a public carrier, broad event bus, or changes to Runtime or
   Conversation source.
 
