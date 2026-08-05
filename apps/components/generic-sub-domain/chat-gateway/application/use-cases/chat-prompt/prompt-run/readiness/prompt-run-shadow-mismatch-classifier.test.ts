@@ -28,7 +28,6 @@ describe('PromptRunShadowMismatchClassifier', () => {
         topology: 'orchestrator_worker',
         modelTier: 'strong',
         selectedAgentRoles: ['design'],
-        autoRouteSelected: true,
         workspaceLookupPerformed: true,
       },
     });
@@ -39,7 +38,6 @@ describe('PromptRunShadowMismatchClassifier', () => {
       'legacy_model_tier_differs_from_shadow_profile',
       'legacy_design_without_explicit_capability',
       'legacy_specialist_claim_without_canonical_workstream',
-      'legacy_auto_route_without_mode_authority',
       'legacy_workspace_resolution_when_not_requested',
       'shadow_selection_rejected',
     ]);
@@ -58,7 +56,6 @@ describe('PromptRunShadowMismatchClassifier', () => {
           topology: 'direct',
           modelTier: 'small',
           selectedAgentRoles: [],
-          autoRouteSelected: false,
           workspaceLookupPerformed: false,
         },
       }),
@@ -78,10 +75,14 @@ describe('PromptRunShadowMismatchClassifier', () => {
           topology: 'direct',
           modelTier: 'small',
           selectedAgentRoles: [],
-          autoRouteSelected: false,
           workspaceLookupPerformed: false,
         },
       }),
     ).toEqual(['aligned']);
+  });
+
+  it('classifies only the actual legacy auto-route selection fact', () => {
+    expect(classifier.legacyAutoRoute(true)).toBe('legacy_auto_route_without_mode_authority');
+    expect(classifier.legacyAutoRoute(false)).toBeUndefined();
   });
 });

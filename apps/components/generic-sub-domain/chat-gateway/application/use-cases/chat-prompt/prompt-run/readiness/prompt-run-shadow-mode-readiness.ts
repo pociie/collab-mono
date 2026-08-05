@@ -118,7 +118,6 @@ export class PromptRunShadowModeReadiness {
         },
         legacy: {
           ...input.legacy,
-          autoRouteSelected: false,
         },
       });
       this.safeRecord({

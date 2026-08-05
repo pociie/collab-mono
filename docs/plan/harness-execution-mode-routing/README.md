@@ -25,10 +25,12 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM5-P0 workspace-absent enforced-path prerequisite implemented`
+- Source implementation status: `EM5-P1 legacy auto-route mismatch-only evidence implemented`
 - EM5 preflight result: `RETURN-REMEDIATE`; effective `communication` is not active yet
-- Next executable slice: trusted legacy auto-route mismatch-only evidence, then D1 exact-byte
-  decision and flag-gated `communication` activation
+- Auto-route prerequisite: independent `PASS-AUTO-ROUTE-EVIDENCE`; legacy declaration
+  selection is private mismatch evidence only and has no mode, route, capability, or authority
+  effect
+- Next executable slice: D1 exact-byte decision, then flag-gated `communication` activation
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode

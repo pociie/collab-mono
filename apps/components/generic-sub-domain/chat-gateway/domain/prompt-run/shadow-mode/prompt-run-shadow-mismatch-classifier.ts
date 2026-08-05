@@ -27,7 +27,6 @@ export class PromptRunShadowMismatchClassifier {
       readonly topology: string;
       readonly modelTier?: string;
       readonly selectedAgentRoles: readonly string[];
-      readonly autoRouteSelected: boolean;
       readonly workspaceLookupPerformed: boolean;
     };
   }): readonly PromptRunShadowMismatchCategory[] {
@@ -55,9 +54,6 @@ export class PromptRunShadowMismatchClassifier {
     if (input.legacy.selectedAgentRoles.length > 0 && workstreams.length === 0) {
       categories.add('legacy_specialist_claim_without_canonical_workstream');
     }
-    if (input.legacy.autoRouteSelected) {
-      categories.add('legacy_auto_route_without_mode_authority');
-    }
     if (input.legacy.workspaceLookupPerformed && input.shadow.workspaceStatus === 'not_requested') {
       categories.add('legacy_workspace_resolution_when_not_requested');
     }
@@ -66,5 +62,9 @@ export class PromptRunShadowMismatchClassifier {
     }
 
     return Object.freeze(categories.size === 0 ? ['aligned'] : [...categories]);
+  }
+
+  legacyAutoRoute(autoRouteSelected: boolean): PromptRunShadowMismatchCategory | undefined {
+    return autoRouteSelected ? 'legacy_auto_route_without_mode_authority' : undefined;
   }
 }

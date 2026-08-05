@@ -9,6 +9,9 @@ import type {
 export const PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER = Symbol(
   'PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER',
 );
+export const PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER = Symbol(
+  'PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER',
+);
 
 export type PromptRunShadowPurpose =
   | 'communication'
@@ -45,4 +48,8 @@ export interface PromptRunShadowModeObservation {
 
 export interface PromptRunShadowModeObservationRecorder {
   record(input: PromptRunShadowModeObservation): void;
+}
+
+export interface PromptRunShadowLegacyAutoRouteObserver {
+  observe(input: { readonly requestRefId: string; readonly autoRouteSelected: boolean }): void;
 }

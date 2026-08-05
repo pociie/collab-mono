@@ -21,6 +21,7 @@ import {
   type PromptRunShadowCapabilityReader,
 } from '../application/ports/outbound/run/prompt-run-shadow-capability-reader.js';
 import {
+  PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
   PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
   type PromptRunShadowModeObservationRecorder,
 } from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
@@ -145,6 +146,10 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
     provide: PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
     useFactory: (): PromptRunShadowModeObservationRecorder =>
       new InMemoryPromptRunShadowModeObservationRecorder(),
+  },
+  {
+    provide: PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+    useExisting: PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
   },
   {
     provide: PROMPT_RUN_SHADOW_MODE_BINDING_SEED_AUTHORITY,

@@ -107,6 +107,10 @@ import {
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
 } from './chat-gateway.tokens.js';
 import type { PromptRunCancellationSessionRegistry } from '../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
+import {
+  PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+  type PromptRunShadowLegacyAutoRouteObserver,
+} from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
 import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
@@ -147,6 +151,7 @@ export const createPromptRunSubmissionWorkflows = (
   shadowBindingLifetime: PromptRunShadowModeBindingLifetimeOwner,
   continuationTransfer: PromptRunShadowModeContinuationTransferCoordinator,
   continuationReadiness: PromptRunShadowModeContinuationReadiness,
+  legacyAutoRouteObserver: PromptRunShadowLegacyAutoRouteObserver,
 ): PromptRunSubmissionWorkflows =>
   new PromptRunSubmissionWorkflows(
     PromptRunSubmissionCollaborations.from({
@@ -185,6 +190,7 @@ export const createPromptRunSubmissionWorkflows = (
         workspaceContextLoader,
         runs,
         runtimeExecutionEnvironment,
+        legacyAutoRouteObserver,
       }),
       runExecution: promptRunExecutionCollaboration({
         approvals,
@@ -270,6 +276,7 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       PromptRunShadowModeBindingLifetimeOwner,
       PromptRunShadowModeContinuationTransferCoordinator,
       PromptRunShadowModeContinuationReadiness,
+      PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
     ],
     useFactory: createPromptRunSubmissionWorkflows,
   },

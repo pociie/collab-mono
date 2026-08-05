@@ -161,4 +161,58 @@ describe('InMemoryPromptRunShadowModeObservationRecorder', () => {
       recorder.record({ ...observation('req-1'), policyVersion: 'secret value' }),
     ).toThrow('shadow observation policy version invalid');
   });
+
+  it('refines only the mismatch set from the actual legacy auto-route fact', () => {
+    const recorder = new InMemoryPromptRunShadowModeObservationRecorder();
+    recorder.record(observation('req-auto-route'));
+
+    recorder.observe({ requestRefId: 'req-auto-route', autoRouteSelected: true });
+    const records = (
+      recorder as unknown as {
+        records: Map<string, PromptRunShadowModeObservation>;
+      }
+    ).records;
+    expect(records.get('req-auto-route')).toEqual({
+      ...observation('req-auto-route'),
+      mismatches: ['legacy_auto_route_without_mode_authority'],
+    });
+
+    recorder.observe({ requestRefId: 'req-auto-route', autoRouteSelected: false });
+    expect(records.get('req-auto-route')).toEqual(observation('req-auto-route'));
+    expect(() =>
+      recorder.observe({
+        requestRefId: 'req-auto-route',
+        autoRouteSelected: true,
+        content: 'forbidden',
+      } as never),
+    ).toThrow('legacy auto-route observation invalid');
+
+    const nonEnumerable = { requestRefId: 'req-auto-route' };
+    Object.defineProperty(nonEnumerable, 'autoRouteSelected', { value: true, enumerable: false });
+    expect(() => recorder.observe(nonEnumerable as never)).toThrow(
+      'legacy auto-route observation invalid',
+    );
+
+    const accessor = { requestRefId: 'req-auto-route' };
+    Object.defineProperty(accessor, 'autoRouteSelected', { get: () => true, enumerable: true });
+    expect(() => recorder.observe(accessor as never)).toThrow(
+      'legacy auto-route observation invalid',
+    );
+
+    expect(() =>
+      recorder.observe({
+        requestRefId: 'req-auto-route',
+        autoRouteSelected: true,
+        [Symbol('forbidden')]: true,
+      } as never),
+    ).toThrow('legacy auto-route observation invalid');
+
+    const customPrototype = Object.assign(Object.create({ inherited: true }), {
+      requestRefId: 'req-auto-route',
+      autoRouteSelected: true,
+    });
+    expect(() => recorder.observe(customPrototype as never)).toThrow(
+      'legacy auto-route observation invalid',
+    );
+  });
 });

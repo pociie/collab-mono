@@ -6,7 +6,10 @@ import {
   EVALUATE_RUNTIME_MODE_TRANSITION,
 } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import { PROMPT_RUN_SHADOW_CAPABILITY_READER } from '../application/ports/outbound/run/prompt-run-shadow-capability-reader.js';
-import { PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER } from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
+import {
+  PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+  PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
+} from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
 import type { PromptRunShadowModeRunCancellationChallenge } from '../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import { PROMPT_RUN_SHADOW_POSTURE_READER } from '../application/ports/outbound/run/prompt-run-shadow-posture-reader.js';
 import { RUN_STORE, type RunStore } from '../application/ports/outbound/run/run-store.js';
@@ -96,6 +99,10 @@ describe('Prompt run shadow providers', () => {
     expect(providerFor(PROMPT_RUN_SHADOW_MODE_OBSERVER)).toMatchObject({
       inject: [PromptRunShadowModeReadiness, PROMPT_RUN_SHADOW_MODE_ENVIRONMENT],
       useFactory: selectPromptRunShadowModeObserver,
+    });
+    expect(providerFor(PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER)).toMatchObject({
+      provide: PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+      useExisting: PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
     });
     expect(providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY)).toMatchObject({
       provide: PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,
@@ -243,6 +250,7 @@ describe('Prompt run shadow providers', () => {
       expect.arrayContaining([
         PromptRunShadowModeContinuationTransferCoordinator,
         PromptRunShadowModeContinuationReadiness,
+        PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
       ]),
     );
     if (
@@ -264,12 +272,16 @@ describe('Prompt run shadow providers', () => {
     const continuationReadiness = Object.create(
       PromptRunShadowModeContinuationReadiness.prototype,
     ) as PromptRunShadowModeContinuationReadiness;
+    const legacyAutoRouteObserver = { observe: vi.fn() };
     const negotiation = negotiationProvider.useFactory({} as never, transfer);
     const submissions = {} as PromptRunSubmissionWorkflows;
     const workflow = workflowProvider.useFactory({} as never, submissions, transfer);
     const submissionDependencies = submissionProvider.inject.map(token => {
       if (token === PromptRunShadowModeContinuationTransferCoordinator) return transfer;
       if (token === PromptRunShadowModeContinuationReadiness) return continuationReadiness;
+      if (token === PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER) {
+        return legacyAutoRouteObserver;
+      }
       return {};
     });
     const submissionWorkflows = submissionProvider.useFactory(...submissionDependencies);
@@ -280,6 +292,9 @@ describe('Prompt run shadow providers', () => {
     expect(Reflect.get(workflow as object, 'continuationTransfers')).toBe(transfer);
     expect(groups.continuationTransfer).toBe(transfer);
     expect(groups.continuationReadiness).toBe(continuationReadiness);
+    expect(Reflect.get(groups.routeExecution as object, 'input').legacyAutoRouteObserver).toBe(
+      legacyAutoRouteObserver,
+    );
   });
 
   it('provides frozen run-cancellation facets over one read-only singleton', () => {
@@ -524,6 +539,14 @@ describe('Prompt run shadow providers', () => {
       expect(observer.observe({} as never)).toBeUndefined();
     }
     expect(observe).not.toHaveBeenCalled();
+  });
+
+  it('aliases legacy auto-route observation to the exact private recorder instance', () => {
+    const provider = providerFor(PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER);
+    expect(provider).toEqual({
+      provide: PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+      useExisting: PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
+    });
   });
 
   it('keeps trusted mode, workstream, and capability evidence empty by default', () => {

@@ -1,10 +1,15 @@
 import type {
+  PromptRunShadowLegacyAutoRouteObserver,
   PromptRunShadowModeObservation,
   PromptRunShadowModeObservationRecorder,
 } from '../../../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
+import { PromptRunShadowMismatchClassifier } from '../../../domain/prompt-run/index.js';
 
-export class InMemoryPromptRunShadowModeObservationRecorder implements PromptRunShadowModeObservationRecorder {
+export class InMemoryPromptRunShadowModeObservationRecorder
+  implements PromptRunShadowModeObservationRecorder, PromptRunShadowLegacyAutoRouteObserver
+{
   private readonly records = new Map<string, PromptRunShadowModeObservation>();
+  private readonly mismatches = new PromptRunShadowMismatchClassifier();
 
   constructor(private readonly capacity = 256) {
     if (!Number.isInteger(capacity) || capacity <= 0) {
@@ -41,6 +46,51 @@ export class InMemoryPromptRunShadowModeObservationRecorder implements PromptRun
     }
     this.records.set(input.requestRefId, record);
   }
+
+  observe(input: { readonly requestRefId: string; readonly autoRouteSelected: boolean }): void {
+    assertLegacyAutoRouteObservation(input);
+    const current = this.records.get(input.requestRefId);
+    if (current === undefined) return;
+    const legacyMismatch = this.mismatches.legacyAutoRoute(input.autoRouteSelected);
+    const retained = current.mismatches.filter(
+      mismatch => mismatch !== 'aligned' && mismatch !== 'legacy_auto_route_without_mode_authority',
+    );
+    const mismatches = legacyMismatch === undefined ? retained : [...retained, legacyMismatch];
+    this.record({
+      ...current,
+      mismatches: mismatches.length === 0 ? ['aligned'] : mismatches,
+    });
+  }
+}
+
+function assertLegacyAutoRouteObservation(input: {
+  readonly requestRefId: string;
+  readonly autoRouteSelected: boolean;
+}): void {
+  if (
+    Object.getPrototypeOf(input) !== Object.prototype ||
+    !hasExactOwnDataKeys(input, ['autoRouteSelected', 'requestRefId']) ||
+    !isServerRequestRef(input.requestRefId) ||
+    typeof input.autoRouteSelected !== 'boolean'
+  ) {
+    throw new Error('legacy auto-route observation invalid');
+  }
+}
+
+function hasExactOwnDataKeys(input: object, expected: readonly string[]): boolean {
+  const descriptors = Object.getOwnPropertyDescriptors(input);
+  const keys = Reflect.ownKeys(input);
+  return (
+    keys.length === expected.length &&
+    keys.every(
+      key =>
+        typeof key === 'string' &&
+        expected.includes(key) &&
+        descriptors[key] !== undefined &&
+        'value' in descriptors[key]! &&
+        descriptors[key]!.enumerable === true,
+    )
+  );
 }
 
 function assertObservation(input: PromptRunShadowModeObservation): void {
