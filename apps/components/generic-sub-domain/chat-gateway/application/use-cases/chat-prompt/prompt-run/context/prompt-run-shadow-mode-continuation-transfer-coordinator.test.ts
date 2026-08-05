@@ -1,16 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
 import type { ContextEvidenceContinuationCommand } from '../../../../../domain/coordination/index.js';
+import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js';
 import type { SubmittedPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
 import type {
   PromptRunShadowModeClaimedPrincipal,
   PromptRunShadowModeContinuationCorrelation,
+  PromptRunShadowModeFreshDerivationReceipt,
+  PromptRunShadowModePreparedSuccessorGeneration,
   PromptRunShadowModePreparedSuccessorReceipt,
+  PromptRunShadowModeReservationChallenge,
+  PromptRunShadowModeRunCancellationChallenge,
+  PromptRunShadowModeRunCancellationChallengeIssuer,
+  PromptRunShadowModeTransitionReceipt,
 } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import type {
   PromptRunShadowModeReservedContinuationClaim,
   PromptRunShadowModeReservedContinuationClaimFacts,
   PromptRunShadowModeReservedContinuationClaimResult,
 } from '../lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import type { PromptRunShadowModeTransitionAuthorizer } from '../readiness/prompt-run-shadow-mode-transition-authorizer.js';
 import {
   PromptRunShadowModeContinuationTransferCoordinator,
   type PromptRunShadowModeReservedSubmissionCarrier,
@@ -29,6 +38,15 @@ interface LifetimeClaimInput<T> {
   readonly accept: (facts: PromptRunShadowModeReservedContinuationClaimFacts) => T;
 }
 
+interface LifetimeConsumeInput {
+  readonly claim: PromptRunShadowModeReservedContinuationClaim;
+  readonly correlation: PromptRunShadowModeContinuationCorrelation;
+  readonly successorOrchestratorRunId: string;
+  readonly authorize: (
+    challenge: PromptRunShadowModeReservationChallenge,
+  ) => PromptRunShadowModeTransitionReceipt;
+}
+
 class FakeLifetimeOwner {
   calls = 0;
   reserveCalls: Array<{
@@ -36,6 +54,12 @@ class FakeLifetimeOwner {
     readonly connectionId: string;
   }> = [];
   mode: 'ordinary' | 'denied' | 'claimed' = 'claimed';
+  consumeCalls: unknown[] = [];
+  abandonCalls: unknown[] = [];
+  attemptCancellation = Object.freeze({
+    cancelAttempt: () => undefined,
+    releaseAttempt: () => undefined,
+  });
 
   constructor(public expiresAt = 1_100) {}
 
@@ -71,6 +95,20 @@ class FakeLifetimeOwner {
       value: input.accept(facts),
     });
   }
+
+  consumeReservedContinuation(input: LifetimeConsumeInput): unknown {
+    this.consumeCalls.push(input);
+    input.authorize(Object.freeze({}) as PromptRunShadowModeReservationChallenge);
+    return Object.freeze({
+      status: 'completed' as const,
+      value: Object.freeze({ attemptCancellation: this.attemptCancellation }),
+    });
+  }
+
+  abandonReservedContinuation(input: unknown): unknown {
+    this.abandonCalls.push(input);
+    return Object.freeze({ status: 'completed' as const, value: undefined });
+  }
 }
 
 class FakePreparedOwner {
@@ -102,6 +140,20 @@ class FakePreparedOwner {
       correlation,
     });
   }
+}
+
+function transferDependencies(): readonly [
+  PromptRunShadowModeRunCancellationChallengeIssuer,
+  PromptRunShadowModeTransitionAuthorizer,
+] {
+  const cancellation = Object.freeze({}) as PromptRunShadowModeRunCancellationChallenge;
+  const receipt = Object.freeze({}) as PromptRunShadowModeTransitionReceipt;
+  return [
+    Object.freeze({ issue: () => cancellation }),
+    Object.freeze({
+      authorize: () => receipt,
+    }) as unknown as PromptRunShadowModeTransitionAuthorizer,
+  ];
 }
 
 function command(requestRefId = 'req-one'): ContextEvidenceContinuationCommand {
@@ -152,6 +204,30 @@ function request(requestRefId = 'req-one'): SubmittedPromptRequest {
   };
 }
 
+function transferMaterial() {
+  const correlation = Object.freeze({
+    originalRequestRefId: 'req-original',
+    successorRequestRefId: 'req-successor',
+    successorTaskRefId: 'task-one',
+    claimedPrincipal: principal,
+    coordinationId: 'coordination-one',
+    originalOrchestratorRunId: 'orchestrator-original',
+    subAgentRunId: 'sub-agent-one',
+  }) satisfies PromptRunShadowModeContinuationCorrelation;
+  const facts = Object.freeze({
+    reservationClaim: Object.freeze({}) as PromptRunShadowModeReservedContinuationClaim,
+    preparedReceipt: Object.freeze({}) as PromptRunShadowModePreparedSuccessorReceipt,
+    correlation,
+    expiresAt: 1_100,
+  });
+  const freshDerivation = Object.freeze({
+    receipt: Object.freeze({}) as PromptRunShadowModeFreshDerivationReceipt,
+    generation: Object.freeze({}) as PromptRunShadowModePreparedSuccessorGeneration,
+  });
+  const persistedSuccessor = { id: 'orchestrator-successor' } as OrchestratorRun;
+  return { facts, freshDerivation, persistedSuccessor };
+}
+
 function reservedCarrier(
   result: ReturnType<PromptRunShadowModeContinuationTransferCoordinator['prepareReady']>,
 ): PromptRunShadowModeReservedSubmissionCarrier {
@@ -160,11 +236,133 @@ function reservedCarrier(
 }
 
 describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
+  it('orders exact cancellation issue before synchronous authorization and lifetime consume', () => {
+    const order: string[] = [];
+    const lifetime = new FakeLifetimeOwner();
+    const material = transferMaterial();
+    const cancellation = Object.freeze({}) as PromptRunShadowModeRunCancellationChallenge;
+    const reservation = Object.freeze({}) as PromptRunShadowModeReservationChallenge;
+    const transition = Object.freeze({}) as PromptRunShadowModeTransitionReceipt;
+    const issue = vi.fn(input => {
+      order.push('cancellation');
+      expect(input).toEqual({
+        generation: material.freshDerivation.generation,
+        correlation: material.facts.correlation,
+        persistedSuccessor: material.persistedSuccessor,
+      });
+      expect(input.generation).toBe(material.freshDerivation.generation);
+      expect(input.correlation).toBe(material.facts.correlation);
+      expect(input.persistedSuccessor).toBe(material.persistedSuccessor);
+      return cancellation;
+    });
+    lifetime.consumeReservedContinuation = vi.fn((input: LifetimeConsumeInput) => {
+      order.push('consume');
+      expect(input.claim).toBe(material.facts.reservationClaim);
+      expect(input.correlation).toBe(material.facts.correlation);
+      expect(input.successorOrchestratorRunId).toBe(material.persistedSuccessor.id);
+      expect(input.authorize(reservation)).toBe(transition);
+      return Object.freeze({
+        status: 'completed' as const,
+        value: Object.freeze({ attemptCancellation: lifetime.attemptCancellation }),
+      });
+    });
+    const authorize = vi.fn(input => {
+      order.push('authorize');
+      expect(input).toEqual({
+        derivation: material.freshDerivation.receipt,
+        reservation,
+        cancellation,
+      });
+      expect(input.derivation).toBe(material.freshDerivation.receipt);
+      expect(input.reservation).toBe(reservation);
+      expect(input.cancellation).toBe(cancellation);
+      return transition;
+    });
+    const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
+      lifetime,
+      new FakePreparedOwner(),
+      Object.freeze({ issue }),
+      Object.freeze({ authorize }) as unknown as PromptRunShadowModeTransitionAuthorizer,
+    );
+
+    expect(coordinator.transferAfterPersistence(material)).toBe(lifetime.attemptCancellation);
+    expect(order).toEqual(['cancellation', 'consume', 'authorize']);
+    expect(issue).toHaveBeenCalledOnce();
+    expect(authorize).toHaveBeenCalledOnce();
+    expect(lifetime.consumeReservedContinuation).toHaveBeenCalledOnce();
+    expect(lifetime.abandonCalls).toEqual([]);
+  });
+
+  it('contains every private transfer failure and abandons exact custody without authority', () => {
+    const lifetime = new FakeLifetimeOwner();
+    const material = transferMaterial();
+    const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
+      lifetime,
+      new FakePreparedOwner(),
+      Object.freeze({
+        issue: () => {
+          throw new Error('private cancellation failure');
+        },
+      }),
+      Object.freeze({ authorize: vi.fn() }) as unknown as PromptRunShadowModeTransitionAuthorizer,
+    );
+
+    expect(coordinator.transferAfterPersistence(material)).toBeUndefined();
+    expect(lifetime.consumeCalls).toEqual([]);
+    expect(lifetime.abandonCalls).toEqual([{ claim: material.facts.reservationClaim }]);
+
+    const throwingLifetime = new FakeLifetimeOwner();
+    throwingLifetime.abandonReservedContinuation = vi.fn(() => {
+      throw new Error('private cleanup failure');
+    });
+    const [, authorizer] = transferDependencies();
+    const cleanupCoordinator = new PromptRunShadowModeContinuationTransferCoordinator(
+      throwingLifetime,
+      new FakePreparedOwner(),
+      Object.freeze({ issue: () => Object.freeze({}) as never }),
+      authorizer,
+    );
+    expect(() => cleanupCoordinator.abandonReservedContinuation(material.facts)).not.toThrow();
+  });
+
+  it('keeps proof-to-consume and abandon methods synchronous and source-negative', () => {
+    const source = readFileSync(
+      new URL('./prompt-run-shadow-mode-continuation-transfer-coordinator.ts', import.meta.url),
+      'utf8',
+    );
+    const transfer = source.slice(
+      source.indexOf('  transferAfterPersistence('),
+      source.indexOf(
+        '  abandonReservedContinuation(',
+        source.indexOf('  transferAfterPersistence('),
+      ),
+    );
+    const abandon = source.slice(
+      source.indexOf('  abandonReservedContinuation('),
+      source.indexOf(
+        '  private prepareClaimValue(',
+        source.indexOf('  abandonReservedContinuation('),
+      ),
+    );
+    for (const method of [transfer, abandon]) {
+      expect(method).not.toMatch(
+        /\basync\b|\bawait\b|\.then\b|\bPromise\b|queueMicrotask|setTimeout/,
+      );
+    }
+    expect(transfer).toContain('this.runCancellationChallengeIssuer.issue');
+    expect(transfer).toContain('this.lifetimeOwner.consumeReservedContinuation');
+    expect(transfer).toContain('this.transitionAuthorizer.authorize');
+    expect(transfer.indexOf('runCancellationChallengeIssuer.issue')).toBeLessThan(
+      transfer.indexOf('lifetimeOwner.consumeReservedContinuation'),
+    );
+  });
+
   it('delegates negotiation reservation through the same coordinator owner', () => {
     const lifetime = new FakeLifetimeOwner();
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       new FakePreparedOwner(),
+      ...transferDependencies(),
     );
     const exactCommand = command();
 
@@ -185,6 +383,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       256,
       60,
       () => 1_000,
@@ -208,6 +407,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       256,
       60,
       () => 1_000,
@@ -266,6 +466,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       256,
       60,
       () => 1_000,
@@ -322,6 +523,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       256,
       60,
       () => 1_000,
@@ -360,6 +562,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       256,
       60,
       () => 1_000,
@@ -433,6 +636,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       1,
       10,
       () => now,
@@ -479,6 +683,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       1,
       60,
       () => 1_000,
@@ -545,6 +750,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       1,
       60,
       () => now,
@@ -574,6 +780,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       1,
       60,
       () => 1_000,
@@ -637,6 +844,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       1,
       60,
       () => 1_000,
@@ -674,6 +882,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       1,
       60,
       () => 1_000,
@@ -709,6 +918,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       1,
       60,
       () => 1_000,
@@ -751,6 +961,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       256,
       60,
       () => 1_000,
@@ -788,6 +999,7 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetime,
       prepared,
+      ...transferDependencies(),
       256,
       60,
       () => 1_000,
@@ -824,17 +1036,44 @@ describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
   it('validates bounded construction settings', () => {
     const lifetime = new FakeLifetimeOwner();
     const prepared = new FakePreparedOwner();
+    const dependencies = transferDependencies();
     expect(
-      () => new PromptRunShadowModeContinuationTransferCoordinator(lifetime, prepared, 0),
+      () =>
+        new PromptRunShadowModeContinuationTransferCoordinator(
+          lifetime,
+          prepared,
+          ...dependencies,
+          0,
+        ),
     ).toThrow('capacity invalid');
     expect(
-      () => new PromptRunShadowModeContinuationTransferCoordinator(lifetime, prepared, 4_097),
+      () =>
+        new PromptRunShadowModeContinuationTransferCoordinator(
+          lifetime,
+          prepared,
+          ...dependencies,
+          4_097,
+        ),
     ).toThrow('capacity invalid');
     expect(
-      () => new PromptRunShadowModeContinuationTransferCoordinator(lifetime, prepared, 1, 0),
+      () =>
+        new PromptRunShadowModeContinuationTransferCoordinator(
+          lifetime,
+          prepared,
+          ...dependencies,
+          1,
+          0,
+        ),
     ).toThrow('ttl invalid');
     expect(
-      () => new PromptRunShadowModeContinuationTransferCoordinator(lifetime, prepared, 1, 60_001),
+      () =>
+        new PromptRunShadowModeContinuationTransferCoordinator(
+          lifetime,
+          prepared,
+          ...dependencies,
+          1,
+          60_001,
+        ),
     ).toThrow('ttl invalid');
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { ContextEvidenceContinuationCommand } from '../domain/coordination/index.js';
 import type {
   OrchestratorRun,
   PromptRunRequestRef,
@@ -18,10 +19,20 @@ import { createChatGatewayRuntimeExecutionPreparationUseCases } from './runtime-
 import {
   InMemoryPromptRunShadowModeBindingRegistry,
   InMemoryPromptRunShadowModeBindingSeedAuthority,
+  InMemoryPromptRunShadowModeFreshDerivationAuthority,
 } from '../adapters/outbound/memory/in-memory-prompt-run-shadow-mode-binding-registry.js';
 import type { PromptRunShadowModeBindingSeed } from '../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 import { RunRegistryService } from '../application/use-cases/chat-prompt/run/run-registry.service.js';
+import { InMemoryPromptRunShadowModePreparedSuccessorAuthority } from '../adapters/outbound/memory/in-memory-prompt-run-shadow-mode-prepared-successor-authority.js';
+import { PromptRunShadowModePreparedSuccessorOwner } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-prepared-successor.js';
+import {
+  PromptRunShadowModeContinuationTransferCoordinator,
+  type PromptRunShadowModeReservedSubmissionCarrier,
+} from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
+import { PromptRunShadowModeRunCancellationAuthority } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-run-cancellation-authority.js';
+import { PromptRunShadowModeTransitionAuthorizer } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-transition-authorizer.js';
+import type { PromptRunShadowModeFreshContinuationDerivation } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 
 type RuntimeComposition = ReturnType<typeof createChatGatewayRuntimeExecutionPreparationUseCases>;
 
@@ -293,6 +304,375 @@ function normalRouteExecutionHandoff(runtimeRouteSession: RuntimeRouteSession) {
     statusReport: handoff,
     workspaceEditApproval: handoff,
   };
+}
+
+type ReservedTransferFailure = 'none' | 'pre_consume' | 'registration';
+
+function continuationCommand(input: {
+  readonly predecessor: OrchestratorRun;
+  readonly subAgent: SubAgentRun;
+}): ContextEvidenceContinuationCommand {
+  return {
+    kind: 'resume_with_context_evidence',
+    status: 'ready',
+    requestRefId: requestRef.id,
+    orchestratorRunId: input.predecessor.id,
+    subAgentRunId: input.subAgent.id,
+    coordinationId: 'coordination-terminal-lifetime',
+    evidenceKind: 'coordination_response',
+    loadedContext: [
+      {
+        kind: 'coordination_response',
+        label: 'Reviewed continuation',
+        excerpt: 'Continue with the reviewed scope.',
+        sourceRef: 'coordination-terminal-lifetime',
+      },
+    ],
+  };
+}
+
+function reservedSubmissionRequest() {
+  return {
+    ...submissionRequest(),
+    requestRef,
+  };
+}
+
+function reservedTransferHarness(
+  input: {
+    readonly failure?: ReservedTransferFailure;
+    readonly holdStart?: boolean;
+  } = {},
+) {
+  const failure = input.failure ?? 'none';
+  const now = 100;
+  const order: string[] = [];
+  const request = reservedSubmissionRequest();
+  const connection = client();
+  const predecessor: OrchestratorRun = {
+    id: 'orchestrator-terminal-predecessor',
+    requestRefId: requestRef.id,
+    taskRef: request.taskRef,
+    userInstruction: 'Original instruction',
+    status: 'running',
+    contextRefs: [],
+    subAgentRunIds: ['subagent-terminal-predecessor'],
+    createdAt: 1,
+  };
+  const oldSubAgent: SubAgentRun = {
+    id: 'subagent-terminal-predecessor',
+    orchestratorRunId: predecessor.id,
+    label: 'Original model reply',
+    purpose: 'answer',
+    instruction: 'Original instruction',
+    status: 'running',
+    contextRefs: [],
+    createdAt: 2,
+  };
+  const persistedSuccessor: OrchestratorRun = {
+    id: 'orchestrator-terminal-successor',
+    requestRefId: requestRef.id,
+    taskRef: request.taskRef,
+    userInstruction: request.content,
+    status: 'running',
+    contextRefs: [],
+    subAgentRunIds: [],
+    createdAt: 3,
+  };
+  const runObjects = new Map<string, OrchestratorRun | SubAgentRun>([
+    [predecessor.id, predecessor],
+    [oldSubAgent.id, oldSubAgent],
+    [persistedSuccessor.id, persistedSuccessor],
+  ]);
+  const getOrchestratorRun = vi.fn((id: string) => {
+    const value = runObjects.get(id);
+    return value !== undefined && 'subAgentRunIds' in value ? value : undefined;
+  });
+  const getSubAgentRun = vi.fn((id: string) => {
+    const value = runObjects.get(id);
+    return value !== undefined && 'orchestratorRunId' in value ? value : undefined;
+  });
+  const isCancelled = vi.fn(
+    (run: OrchestratorRun | SubAgentRun | undefined) =>
+      failure === 'pre_consume' && run === predecessor,
+  );
+  const cancellationAuthority = new PromptRunShadowModeRunCancellationAuthority(
+    { getOrchestratorRun, getSubAgentRun, isCancelled },
+    256,
+    30_000,
+    () => now,
+  );
+  const cancellationIssue = vi
+    .spyOn(cancellationAuthority, 'issue')
+    .mockImplementation(inputValue => {
+      order.push('issue');
+      return PromptRunShadowModeRunCancellationAuthority.prototype.issue.call(
+        cancellationAuthority,
+        inputValue,
+      );
+    });
+
+  const seedAuthority = new InMemoryPromptRunShadowModeBindingSeedAuthority();
+  const bindingRegistry = new InMemoryPromptRunShadowModeBindingRegistry({
+    now: () => now,
+    seedClaimant: seedAuthority,
+  });
+  const reservationChallenge = vi
+    .spyOn(bindingRegistry, 'challenge')
+    .mockImplementation(inputValue => {
+      order.push('reservation challenge');
+      return InMemoryPromptRunShadowModeBindingRegistry.prototype.challenge.call(
+        bindingRegistry,
+        inputValue,
+      );
+    });
+  const registryConsume = vi.spyOn(bindingRegistry, 'consume').mockImplementation(inputValue => {
+    order.push('registry consume');
+    return InMemoryPromptRunShadowModeBindingRegistry.prototype.consume.call(
+      bindingRegistry,
+      inputValue,
+    );
+  });
+  const registryCancel = vi.spyOn(bindingRegistry, 'cancel');
+  const registryAttemptCancel = vi.spyOn(
+    bindingRegistry as unknown as {
+      cancelAttempt(bindingId: string, epoch: number, orchestratorRunId: string): void;
+    },
+    'cancelAttempt',
+  );
+  const registryAttach = vi.spyOn(bindingRegistry, 'attach');
+  const lifetimeOwner = new PromptRunShadowModeBindingLifetimeOwner(
+    bindingRegistry,
+    256,
+    () => now,
+    bindingRegistry,
+  );
+  const stageOpeningSeed = vi.spyOn(lifetimeOwner, 'stageOpeningSeed');
+  const createCandidate = vi.spyOn(lifetimeOwner, 'createCandidate');
+  const attach = vi.spyOn(lifetimeOwner, 'attach');
+  const discard = vi.spyOn(lifetimeOwner, 'discard');
+  expect(
+    lifetimeOwner.stageOpeningSeed({
+      requestRefId: requestRef.id,
+      taskRefId: request.taskRef.id,
+      seedReceipt: seedAuthority.issue(bindingSeed()),
+    }).status,
+  ).toBe('completed');
+  const candidate = lifetimeOwner.createCandidate({
+    requestRefId: requestRef.id,
+    taskRefId: request.taskRef.id,
+    claimedPrincipal: {
+      connectionId: connection.id,
+      claimedTeamId: request.teamId,
+      claimedUserId: request.userId,
+    },
+    expiresAt: 1_000,
+  });
+  if (candidate.status !== 'completed') throw new Error('expected real candidate');
+  const attached = lifetimeOwner.attach({
+    candidate: candidate.value,
+    persistedOrchestratorRunId: predecessor.id,
+  });
+  if (attached.status !== 'completed') throw new Error('expected real attachment');
+  const predecessorAttempt = attached.value.attemptCancellation;
+  const bindingHandle = registryAttach.mock.calls[0]?.[0].handle;
+
+  const preparedAuthority = new InMemoryPromptRunShadowModePreparedSuccessorAuthority();
+  const preparedOwner = new PromptRunShadowModePreparedSuccessorOwner(preparedAuthority);
+  const freshAuthority = new InMemoryPromptRunShadowModeFreshDerivationAuthority();
+  const runtimeTransition = {
+    conduct: vi.fn(runtimeInput => ({
+      priorMode: runtimeInput.priorMode,
+      requestedMode: runtimeInput.requestedMode,
+      effectiveMode: runtimeInput.requestedMode,
+      decision: 'allow' as const,
+      reason: runtimeInput.reason,
+      policyVersion: runtimeInput.policyVersion,
+      sessionState: runtimeInput.sessionState,
+      capabilityDecision: runtimeInput.capabilityDecision,
+      budget: runtimeInput.budget,
+      checks: runtimeInput.checks,
+      evidenceRefs: runtimeInput.evidenceRefs,
+      zeroGrant: true as const,
+      hardSafety: 'preserved' as const,
+      finalEdgeEnforcement: 'required' as const,
+    })),
+  };
+  const transitionAuthorizer = new PromptRunShadowModeTransitionAuthorizer(
+    runtimeTransition,
+    freshAuthority,
+    cancellationAuthority,
+    bindingRegistry,
+  );
+  const authorize = vi.spyOn(transitionAuthorizer, 'authorize').mockImplementation(inputValue => {
+    order.push('authorize');
+    return PromptRunShadowModeTransitionAuthorizer.prototype.authorize.call(
+      transitionAuthorizer,
+      inputValue,
+    );
+  });
+  const continuationTransfer = new PromptRunShadowModeContinuationTransferCoordinator(
+    lifetimeOwner,
+    preparedOwner,
+    cancellationAuthority,
+    transitionAuthorizer,
+    256,
+    60_000,
+    () => now,
+  );
+  const command = continuationCommand({ predecessor, subAgent: oldSubAgent });
+  expect(continuationTransfer.reserve({ command, connectionId: connection.id })).toEqual({
+    status: 'completed',
+    value: undefined,
+  });
+  const ready = continuationTransfer.prepareReady({
+    command,
+    request,
+    connectionId: connection.id,
+  });
+  if (ready.lane !== 'reserved') throw new Error('expected real reserved carrier');
+
+  stageOpeningSeed.mockClear();
+  createCandidate.mockClear();
+  attach.mockClear();
+  discard.mockClear();
+  registryCancel.mockClear();
+  order.length = 0;
+
+  let freshDerivation: PromptRunShadowModeFreshContinuationDerivation | undefined;
+  const continuationReadiness = {
+    deriveForContinuation: vi.fn((preparedReceipt, expectedCorrelation) =>
+      preparedAuthority.claim(preparedReceipt, material => {
+        expect(material.correlation).toEqual(expectedCorrelation);
+        const receipt = freshAuthority.issue({
+          generation: material.generation,
+          successorSeed: bindingSeed(),
+          workspace: { status: 'unavailable' },
+          reason: 'automatic_unprivileged',
+          correlation: material.correlation,
+          evidenceRefs: ['purpose:single_task'],
+        });
+        freshDerivation = Object.freeze({ receipt, generation: material.generation });
+        return freshDerivation;
+      }),
+    ),
+  };
+
+  const runtimeComposition = createChatGatewayRuntimeExecutionPreparationUseCases();
+  const runtimeRouteSession = runtimeComposition.openRuntimeRouteSession.open();
+  const closeRuntimeRouteSession = {
+    close: vi.fn((session: RuntimeRouteSession) =>
+      runtimeComposition.closeRuntimeRouteSession.close(session),
+    ),
+  };
+  const cancellationSessions = new InMemoryPromptRunCancellationSessionRegistry(
+    closeRuntimeRouteSession,
+  );
+  const realRegister = cancellationSessions.register.bind(cancellationSessions);
+  const register = vi.spyOn(cancellationSessions, 'register').mockImplementation(inputValue => {
+    order.push('cancellation register');
+    if (failure === 'registration') throw new Error('registration failed');
+    return realRegister(inputValue);
+  });
+  const startCompletion = deferredCompletion();
+  const start = vi.fn(async () => {
+    order.push('start');
+    if (input.holdStart) await startCompletion.promise;
+  });
+  const failureResponse = { publish: vi.fn() };
+  const routeExecutionPreparation = vi.fn(() => ({
+    prepare: vi.fn(async () => ({
+      orchestratorRun: persistedSuccessor,
+      promptRoute: promptRoute('model_reply'),
+      routeExecutionHandoff: normalRouteExecutionHandoff(runtimeRouteSession),
+    })),
+  }));
+  const opening = {
+    workspacePath: '/workspace/project',
+    workspaceWriteAccess: {
+      hasWriteAccess: false,
+      workspacePath: '/workspace/project',
+      source: 'unavailable' as const,
+      evidenceRefs: [],
+    },
+    requestRef,
+    routedPrompt: routedPrompt(),
+    routeWorkflowExpectation,
+  };
+  const ordinaryOpening = { prepare: vi.fn(async () => opening) };
+  const reservedOpening = { prepare: vi.fn(async () => opening) };
+  const collaborators = {
+    tracePublisher: { traceEvent: vi.fn() },
+    closeRuntimeRouteSession,
+    cancellationSessions,
+    shadowBindingLifetime: lifetimeOwner,
+    continuationTransfer,
+    continuationReadiness,
+    openingReadiness: ordinaryOpening,
+    reservedOpeningReadiness: reservedOpening,
+    routeCollaborationReadiness: {
+      readiness: vi.fn(async () =>
+        PromptRunRouteCollaborationAvailability.from({
+          runtimeRouteSession,
+          routedPrompt: routedPrompt(),
+          routeWorkflowExpectation,
+        }),
+      ),
+    },
+    routeExecutionPreparation,
+    preparedRouteExecution: { start },
+    failureResponse,
+    qualitySnapshot: vi.fn(() => undefined),
+  } satisfies PromptRunSubmissionWorkflowCollaborators;
+
+  return {
+    request,
+    connection,
+    predecessor,
+    oldSubAgent,
+    persistedSuccessor,
+    predecessorAttempt,
+    carrier: ready.carrier as PromptRunShadowModeReservedSubmissionCarrier,
+    order,
+    cancellationAuthority,
+    cancellationIssue,
+    getOrchestratorRun,
+    getSubAgentRun,
+    isCancelled,
+    bindingRegistry,
+    lifetimeOwner,
+    reservationChallenge,
+    registryConsume,
+    registryCancel,
+    registryAttemptCancel,
+    bindingHandle,
+    stageOpeningSeed,
+    createCandidate,
+    attach,
+    discard,
+    authorize,
+    continuationReadiness,
+    freshDerivation: () => freshDerivation,
+    runtimeRouteSession,
+    closeRuntimeRouteSession,
+    cancellationSessions,
+    register,
+    start,
+    startCompletion,
+    failureResponse,
+    routeExecutionPreparation,
+    ordinaryOpening,
+    reservedOpening,
+    workflow: PromptRunSubmissionWorkflow.compose(collaborators),
+  };
+}
+
+function expectNoOrdinaryBindingEdges(context: ReturnType<typeof reservedTransferHarness>): void {
+  expect(context.ordinaryOpening.prepare).not.toHaveBeenCalled();
+  expect(context.stageOpeningSeed).not.toHaveBeenCalled();
+  expect(context.createCandidate).not.toHaveBeenCalled();
+  expect(context.attach).not.toHaveBeenCalled();
+  expect(context.discard).not.toHaveBeenCalled();
 }
 
 describe('composition-owned prompt-run terminal lifetime', () => {
@@ -596,5 +976,164 @@ describe('composition-owned prompt-run terminal lifetime', () => {
     expect(projectedText).not.toContain('cancellationSignal');
     expect(context.collaborators.failureResponse.publish).not.toHaveBeenCalled();
     expect(() => bindFullExecution(composition, issuedSession)).toThrow();
+  });
+});
+
+describe('composition-owned reserved continuation transfer lifetime', () => {
+  it('moves one real allocation from the exact predecessor to the persisted successor before execution', async () => {
+    const context = reservedTransferHarness({ holdStart: true });
+
+    const sending = context.workflow.sendReservedContinuation(
+      context.connection,
+      context.request,
+      context.carrier,
+    );
+    await vi.waitFor(() => expect(context.start).toHaveBeenCalledOnce());
+
+    expect(context.order).toEqual([
+      'issue',
+      'reservation challenge',
+      'authorize',
+      'registry consume',
+      'cancellation register',
+      'start',
+    ]);
+    const issued = context.cancellationIssue.mock.calls[0]?.[0];
+    expect(issued?.persistedSuccessor).toBe(context.persistedSuccessor);
+    expect(issued?.generation).toBe(context.freshDerivation()?.generation);
+    expect(issued?.correlation.originalOrchestratorRunId).toBe(context.predecessor.id);
+    expect(issued?.correlation.subAgentRunId).toBe(context.oldSubAgent.id);
+    expect(
+      context.getOrchestratorRun.mock.calls.some(
+        ([id], index) =>
+          id === context.predecessor.id &&
+          context.getOrchestratorRun.mock.results[index]?.value === context.predecessor,
+      ),
+    ).toBe(true);
+    expect(
+      context.getSubAgentRun.mock.calls.some(
+        ([id], index) =>
+          id === context.oldSubAgent.id &&
+          context.getSubAgentRun.mock.results[index]?.value === context.oldSubAgent,
+      ),
+    ).toBe(true);
+    expect(
+      context.getOrchestratorRun.mock.calls.some(
+        ([id], index) =>
+          id === context.persistedSuccessor.id &&
+          context.getOrchestratorRun.mock.results[index]?.value === context.persistedSuccessor,
+      ),
+    ).toBe(true);
+    expect(context.isCancelled.mock.calls.some(([run]) => run === context.predecessor)).toBe(true);
+    expect(context.isCancelled.mock.calls.some(([run]) => run === context.oldSubAgent)).toBe(true);
+    expect(context.isCancelled.mock.calls.some(([run]) => run === context.persistedSuccessor)).toBe(
+      true,
+    );
+
+    const reservationInput = context.reservationChallenge.mock.calls[0]?.[0];
+    const consumeInput = context.registryConsume.mock.calls[0]?.[0];
+    expect(consumeInput?.handle).toBe(context.bindingHandle);
+    expect(consumeInput?.handle).toBe(reservationInput?.handle);
+    expect(consumeInput?.originalOrchestratorRunId).toBe(context.predecessor.id);
+    expect(consumeInput?.subAgentRunId).toBe(context.oldSubAgent.id);
+    expect(consumeInput?.successorOrchestratorRunId).toBe(context.persistedSuccessor.id);
+    expect(context.cancellationSessions.activeRecordCount()).toBe(1);
+    expect(context.register.mock.calls[0]?.[0].attemptCancellation).toBeDefined();
+    expect(context.lifetimeOwner.terminal({ orchestratorRunId: context.predecessor.id })).toEqual({
+      status: 'completed',
+      value: { disposition: 'already_absent' },
+    });
+
+    context.predecessorAttempt.cancelAttempt();
+    expect(context.registryAttemptCancel).toHaveBeenCalledOnce();
+    expect(context.registryAttemptCancel.mock.calls[0]?.[2]).toBe(context.predecessor.id);
+    expect(context.registryCancel).not.toHaveBeenCalled();
+    context.cancellationSessions.cancel(context.persistedSuccessor.id);
+    expect(context.registryAttemptCancel).toHaveBeenCalledTimes(2);
+    expect(context.registryAttemptCancel.mock.calls[1]?.[2]).toBe(context.persistedSuccessor.id);
+    expect(context.registryCancel).not.toHaveBeenCalled();
+    expect(context.cancellationSessions.activeRecordCount()).toBe(0);
+    expect(
+      context.lifetimeOwner.terminal({ orchestratorRunId: context.persistedSuccessor.id }),
+    ).toEqual({ status: 'completed', value: { disposition: 'already_absent' } });
+    expect(context.closeRuntimeRouteSession.close).toHaveBeenCalledOnce();
+
+    context.startCompletion.resolve();
+    await expect(sending).resolves.toBeUndefined();
+    expect(context.failureResponse.publish).not.toHaveBeenCalled();
+    expectNoOrdinaryBindingEdges(context);
+  });
+
+  it('keeps the effective reserved execution path when exact cancellation state rejects before consume', async () => {
+    const context = reservedTransferHarness({ failure: 'pre_consume' });
+
+    await expect(
+      context.workflow.sendReservedContinuation(
+        context.connection,
+        context.request,
+        context.carrier,
+      ),
+    ).resolves.toBeUndefined();
+
+    expect(context.order).toEqual(['issue', 'cancellation register', 'start']);
+    expect(context.cancellationIssue).toHaveBeenCalledOnce();
+    expect(context.reservationChallenge).not.toHaveBeenCalled();
+    expect(context.authorize).not.toHaveBeenCalled();
+    expect(context.registryConsume).not.toHaveBeenCalled();
+    expect(context.register).toHaveBeenCalledOnce();
+    expect(context.register.mock.calls[0]?.[0]).not.toHaveProperty('attemptCancellation');
+    expect(context.start).toHaveBeenCalledOnce();
+    expect(context.failureResponse.publish).not.toHaveBeenCalled();
+    expect(context.closeRuntimeRouteSession.close).toHaveBeenCalledOnce();
+    expect(context.cancellationSessions.activeRecordCount()).toBe(0);
+    expect(context.registryCancel).toHaveBeenCalledOnce();
+    expect(context.lifetimeOwner.terminal({ orchestratorRunId: context.predecessor.id })).toEqual({
+      status: 'completed',
+      value: { disposition: 'already_absent' },
+    });
+    expectNoOrdinaryBindingEdges(context);
+  });
+
+  it('cancels the transferred successor exactly once when registration fails without reviving its predecessor', async () => {
+    const context = reservedTransferHarness({ failure: 'registration' });
+
+    await expect(
+      context.workflow.sendReservedContinuation(
+        context.connection,
+        context.request,
+        context.carrier,
+      ),
+    ).resolves.toBeUndefined();
+
+    expect(context.order).toEqual([
+      'issue',
+      'reservation challenge',
+      'authorize',
+      'registry consume',
+      'cancellation register',
+    ]);
+    expect(context.registryConsume).toHaveBeenCalledOnce();
+    expect(context.register).toHaveBeenCalledOnce();
+    expect(context.start).not.toHaveBeenCalled();
+    expect(context.failureResponse.publish).toHaveBeenCalledOnce();
+    expect(context.cancellationSessions.activeRecordCount()).toBe(0);
+    const consumeInput = context.registryConsume.mock.calls[0]?.[0];
+    expect(consumeInput?.handle).toBe(context.bindingHandle);
+    expect(context.registryAttemptCancel).toHaveBeenCalledOnce();
+    expect(context.registryAttemptCancel.mock.calls[0]?.[2]).toBe(context.persistedSuccessor.id);
+    expect(context.registryCancel).not.toHaveBeenCalled();
+    expect(context.lifetimeOwner.terminal({ orchestratorRunId: context.predecessor.id })).toEqual({
+      status: 'completed',
+      value: { disposition: 'already_absent' },
+    });
+    expect(
+      context.lifetimeOwner.terminal({ orchestratorRunId: context.persistedSuccessor.id }),
+    ).toEqual({ status: 'completed', value: { disposition: 'already_absent' } });
+    context.predecessorAttempt.cancelAttempt();
+    expect(context.registryAttemptCancel).toHaveBeenCalledTimes(2);
+    expect(context.registryAttemptCancel.mock.calls[1]?.[2]).toBe(context.predecessor.id);
+    expect(context.registryCancel).not.toHaveBeenCalled();
+    expect(context.closeRuntimeRouteSession.close).toHaveBeenCalledOnce();
+    expectNoOrdinaryBindingEdges(context);
   });
 });

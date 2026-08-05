@@ -36,8 +36,8 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
   - `validation_loop`
 - Governance fit: `XL`
 - Current plan status: `active`
-- Current implementation status: `not_started`
-- Current executable slice: `EM0 baseline and owner-contract evidence only`
+- Current implementation status: `EM4 complete (PASS-CONTINUATION-TRANSFER)`
+- Current executable slice: `EM5 workspace-independent communication-mode preflight and activation`
 - Default public contract impact: `none`
 - Eventual public contract impact: separate decision required before explicit Socket/CLI
   `executionMode` input or breaking read-model changes
@@ -1170,8 +1170,8 @@ Binding and lifetime addendum:
   owner/seam, B2-B reserved-successor/cancellation authority plus atomic production
   reserve-and-suppression wiring, and B2-C immediate authorize-consume transfer. B2-A must
   not activate a production reserve consumer; authorizer composition and consume remain
-  stopped until B2-B passes, and P2-B2 remains incomplete until cumulative
-  `PASS-CONTINUATION-TRANSFER`.
+  stopped until B2-B passes. The later B2-C slice and cumulative review have now completed with
+  `PASS-IMMEDIATE-CONSUME` and `PASS-CONTINUATION-TRANSFER`.
 - P2-B2-A completed with independent `PASS-DORMANT-RESERVATION-SEAM`. The lifetime owner
   now preserves canonical request/task/copied-principal facts, snapshots complete-command
   correlation before its one-shot registry call, and replaces local revision/expiry only
@@ -1186,15 +1186,15 @@ Binding and lifetime addendum:
   B2-B2 dormant exact three-run cancellation authority, and B2-B3 atomic production
   activation of reservation with opening-seed/candidate suppression. Those three gates
   have since passed in order. Production cancellation issuance, transition authorization,
-  consume, and attempt transfer remain stopped until B2-C.
+  consume, and attempt transfer were activated only in the later accepted B2-C section.
 - P2-B2-B1 completed with independent `PASS-DORMANT-RESERVED-CARRIER-FOUNDATION` after
   the first implementation review returned an unbounded full-request snapshot. The
   lifetime owner now exposes an exact one-shot reservation claim; the prepared owner
   accepts only the already materialized ready request; fresh readiness returns the exact
   private receipt/generation pair; and the transfer coordinator bounds live carrier count,
   TTL, snapshot nodes/depth/text/serialization size, sparse arrays, and denial-only replay.
-  That checkpoint had no production coordinator consumer; B2-B3 has since activated only
-  reservation and suppression. B2-C authorize-consume transfer remains stopped.
+  That checkpoint had no production coordinator consumer; B2-B3 later activated reservation and
+  suppression, and the accepted B2-C slice now activates authorize-consume transfer.
 - P2-B2-B2 completed with independent `PASS-DORMANT-EXACT-CANCELLATION-AUTHORITY` after
   the first review returned asymmetric mandatory test evidence. The private authority now
   owns bounded, one-shot, weak-witness cancellation challenges; exact-validates and freezes
@@ -1203,9 +1203,8 @@ Binding and lifetime addendum:
   before and after synchronous evaluation. Remediation added the full relationship-drift,
   missing/replacement, nested-input, optional-task-absence, cross-challenge, side-effect,
   and active-guard cleanup matrix. Production composition exposes only unconsumed frozen
-  issuer/claimant facets. B2-B3 has since activated atomic reservation plus opening-seed/
-  candidate suppression, while transition authorization, binding consume, and attempt
-  transfer remain stopped until B2-C.
+  issuer/claimant facets. B2-B3 later activated atomic reservation plus opening-seed/candidate
+  suppression, and B2-C now consumes those facets only inside its synchronous critical section.
 - P2-B2-B3 completed with independent `PASS-RESERVED-SUCCESSOR-AUTHORITY`. One
   `PromptRunShadowModeContinuationTransferCoordinator` singleton is now shared by
   negotiation reservation, actual-ready selection, and reserved submission claim. The
@@ -1213,10 +1212,20 @@ Binding and lifetime addendum:
   the first async boundary; reserved opening omits the ordinary seed stager; and all
   authorized or suppression-only reserved outcomes structurally skip candidate create,
   attach, and discard. Fresh receipt/generation derivation occurs after opening and before
-  route collaboration but remains submission-local. B2-C immediate cancellation proof,
-  transition authorization, binding consume, and attempt transfer may now begin as one
-  separately reviewed synchronous critical section; no part of that authority is active
-  yet.
+  route collaboration but remains submission-local. This checkpoint authorized, but did not
+  itself activate, the later B2-C synchronous critical section.
+- P2-B2-C completed with independent `PASS-IMMEDIATE-CONSUME` after its first review returned for
+  missing real-path integration evidence. The remediated terminal-lifetime integration composes
+  the real binding registry, exact cancellation authority, transition authorizer, lifetime owner,
+  coordinator, submission workflow, and cancellation-session registry. Authorization is followed
+  immediately by consume, the same binding/allocation moves to the successor, the predecessor
+  attempt becomes stale, and pre/post-consume failures do not revive ordinary or predecessor
+  authority.
+- Cumulative P2-B completed with independent `PASS-CONTINUATION-TRANSFER`. Current focused counts
+  are P2-A 4 files / 93 tests, B0 5 / 107, B1 12 / 80, B2 14 / 298, B2-C 7 / 216, and parity 5 /
+  57; the full Gateway gate is 284 files / 1,140 tests. The cumulative audit found no private proof
+  leakage or changes to Agent Runtime, Conversation, React, public/package/root surfaces, or the
+  boundary map. EM4 is complete and EM5 may begin with communication-mode preflight.
 
 Output:
 

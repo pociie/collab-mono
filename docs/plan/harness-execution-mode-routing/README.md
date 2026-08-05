@@ -25,8 +25,8 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM4 P2-B2-B3 complete (PASS-RESERVED-SUCCESSOR-AUTHORITY)`
-- Next executable slice: `EM4 P2-B2-C immediate authorize-consume and attempt transfer`
+- Source implementation status: `EM4 complete (PASS-CONTINUATION-TRANSFER)`
+- Next executable slice: `EM5 workspace-independent communication-mode preflight and activation`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
@@ -38,9 +38,9 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
   of live architecture truth
 - Actual workspace mutation: blocked by the existing Decision B and G3 gates
 - Public Socket/CLI mode field: not selected; requires a separate public-contract decision
-- P2-B2 activation: B2-A reservation and B2-B exact reserved-successor suppression are now
-  production-wired through one coordinator singleton; binding consume, cancellation proof use,
-  transition authorization, and attempt transfer remain stopped until the B2-C gate
+- P2-B2 activation: B2-A reservation, B2-B exact reserved-successor suppression, and B2-C
+  cancellation-proof authorize/consume and attempt transfer are production-wired through one
+  coordinator singleton and accepted cumulatively
 - P2-B2-A result: canonical correlation, one-shot reservation ownership, immutable
   command-correlation snapshot, and the pre-settlement optional seam are implemented and
   independently accepted; that checkpoint kept reservation composition dormant until the
@@ -56,15 +56,23 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 - P2-B2-B2 result: `PASS-DORMANT-EXACT-CANCELLATION-AUTHORITY`; a bounded one-shot
   authority now proves the exact old orchestrator, required sub-agent, and persisted
   successor identities/relationships/cancellation state before and after synchronous
-  evaluation. Its issuer/claimant facets still have no production consumer after B2-B3;
-  transition authorizer, consume, and attempt transfer remain stopped.
+  evaluation. Its issuer/claimant facets remained dormant through B2-B3 and are now consumed only
+  by the accepted B2-C synchronous critical section.
 - P2-B2-B3 result: `PASS-RESERVED-SUCCESSOR-AUTHORITY`; one coordinator singleton now
   reserves the exact continuation command, binds the exact ready request, and selects a
   reserved submission lane before its first async boundary. Every reserved or
   suppression-only outcome skips opening-seed staging and candidate create/attach/discard,
-  while ordinary behavior and effective execution remain unchanged. B2-C is now authorized;
-  cancellation issue/evaluate, transition authorization, binding consume, and attempt
-  transfer remain stopped until that separately reviewed critical section.
+  while ordinary behavior and effective execution remain unchanged. This checkpoint authorized
+  the later B2-C critical section without activating it early.
+- P2-B2-C result: `PASS-IMMEDIATE-CONSUME`; after the exact persisted successor exists, the
+  coordinator synchronously issues cancellation proof, authorizes the Runtime transition,
+  immediately consumes the reservation, moves the same binding/allocation to the successor, and
+  registers the successor attempt. The first independent review required a real-path integration
+  test; the remediated success/pre-consume/post-consume scenarios then passed.
+- P2-B cumulative result: `PASS-CONTINUATION-TRANSFER`; P2-A 4/93, B0 5/107, B1 12/80,
+  B2 14/298, B2-C 7/216, parity 5/57, and the full Gateway 284/1,140 validation matrix passed.
+  Agent Runtime, Conversation, React, public contracts, package exports, root configuration, and
+  boundary maps remain unchanged.
 
 ## Reading Order
 

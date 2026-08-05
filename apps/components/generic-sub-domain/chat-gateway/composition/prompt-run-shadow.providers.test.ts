@@ -1,7 +1,10 @@
 import type { Provider } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { DECIDE_CONVERSATION_PURPOSE } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
-import { DERIVE_RUNTIME_EXECUTION_PROFILE } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
+import {
+  DERIVE_RUNTIME_EXECUTION_PROFILE,
+  EVALUATE_RUNTIME_MODE_TRANSITION,
+} from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import { PROMPT_RUN_SHADOW_CAPABILITY_READER } from '../application/ports/outbound/run/prompt-run-shadow-capability-reader.js';
 import { PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER } from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
 import type { PromptRunShadowModeRunCancellationChallenge } from '../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
@@ -136,14 +139,14 @@ describe('Prompt run shadow providers', () => {
     expect(publicRegistry).not.toHaveProperty('issue');
     expect(Object.isFrozen(publicRegistry)).toBe(true);
     expect(
-      PROMPT_RUN_SHADOW_PROVIDERS.some(
+      PROMPT_RUN_SHADOW_PROVIDERS.filter(
         provider =>
           typeof provider === 'object' &&
           'inject' in provider &&
           Array.isArray(provider.inject) &&
           provider.inject.includes(PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER),
-      ),
-    ).toBe(false);
+      ).map(provider => ('provide' in provider ? provider.provide : undefined)),
+    ).toEqual([PromptRunShadowModeTransitionAuthorizer]);
     expect(providerFor(PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_ISSUER)).toMatchObject({
       inject: [PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_AUTHORITY],
     });
@@ -159,7 +162,12 @@ describe('Prompt run shadow providers', () => {
       inject: [PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_AUTHORITY],
     });
     expect(transferProvider).toMatchObject({
-      inject: [PromptRunShadowModeBindingLifetimeOwner, PromptRunShadowModePreparedSuccessorOwner],
+      inject: [
+        PromptRunShadowModeBindingLifetimeOwner,
+        PromptRunShadowModePreparedSuccessorOwner,
+        PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
+        PromptRunShadowModeTransitionAuthorizer,
+      ],
     });
     expect(
       PROMPT_RUN_SHADOW_PROVIDERS.filter(
@@ -188,11 +196,24 @@ describe('Prompt run shadow providers', () => {
     const lifetimeOwner = {
       reserveForContinuation: vi.fn(),
       claimReservedContinuation: vi.fn(),
+      consumeReservedContinuation: vi.fn(),
+      abandonReservedContinuation: vi.fn(),
     } as unknown as PromptRunShadowModeBindingLifetimeOwner;
-    const transfer = transferProvider.useFactory(lifetimeOwner, preparedOwner);
+    const cancellationIssuer = Object.freeze({ issue: vi.fn() });
+    const authorizer = Object.create(
+      PromptRunShadowModeTransitionAuthorizer.prototype,
+    ) as PromptRunShadowModeTransitionAuthorizer;
+    const transfer = transferProvider.useFactory(
+      lifetimeOwner,
+      preparedOwner,
+      cancellationIssuer,
+      authorizer,
+    );
     expect(transfer).toBeInstanceOf(PromptRunShadowModeContinuationTransferCoordinator);
     expect(Reflect.get(transfer, 'lifetimeOwner')).toBe(lifetimeOwner);
     expect(Reflect.get(transfer, 'preparedOwner')).toBe(preparedOwner);
+    expect(Reflect.get(transfer, 'runCancellationChallengeIssuer')).toBe(cancellationIssuer);
+    expect(Reflect.get(transfer, 'transitionAuthorizer')).toBe(authorizer);
   });
 
   it('atomically injects the same transfer singleton into every B2-B3 consumer factory', () => {
@@ -354,7 +375,7 @@ describe('Prompt run shadow providers', () => {
     expect(boundReceivers).toEqual([fakeSingleton, fakeSingleton]);
   });
 
-  it('keeps run-cancellation issue/evaluate and transition consumption production-dormant', () => {
+  it('atomically activates only the B2-C proof-to-consume provider graph', () => {
     const productionProviders = [
       ...PROMPT_RUN_SHADOW_PROVIDERS,
       ...COORDINATION_PROVIDERS,
@@ -374,32 +395,103 @@ describe('Prompt run shadow providers', () => {
       PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
     ]);
 
-    for (const dormantFacet of [
-      PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
-      PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
-      PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
-      PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
-    ]) {
-      expect(
-        productionProviders.some(
-          provider =>
-            typeof provider === 'object' &&
-            'provide' in provider &&
-            provider.provide !== dormantFacet &&
-            'inject' in provider &&
-            Array.isArray(provider.inject) &&
-            provider.inject.includes(dormantFacet),
-        ),
-      ).toBe(false);
+    const authorizerProvider = providerFor(PromptRunShadowModeTransitionAuthorizer);
+    const lifetimeProvider = providerFor(PromptRunShadowModeBindingLifetimeOwner);
+    const transferProvider = providerFor(PromptRunShadowModeContinuationTransferCoordinator);
+    if (
+      !('useFactory' in authorizerProvider) ||
+      typeof authorizerProvider.useFactory !== 'function' ||
+      !('useFactory' in lifetimeProvider) ||
+      typeof lifetimeProvider.useFactory !== 'function'
+    ) {
+      throw new Error('B2-C provider factory missing');
     }
+    const evaluator = Object.freeze({ conduct: vi.fn() });
+    const freshClaimant = Object.freeze({ claim: vi.fn() });
+    const cancellationClaimant = Object.freeze({ evaluate: vi.fn() });
+    const receiptIssuer = Object.freeze({ issue: vi.fn() });
+    const authorizer = authorizerProvider.useFactory(
+      evaluator,
+      freshClaimant,
+      cancellationClaimant,
+      receiptIssuer,
+    ) as PromptRunShadowModeTransitionAuthorizer;
+    expect(authorizer).toBeInstanceOf(PromptRunShadowModeTransitionAuthorizer);
+    expect(Reflect.get(authorizer, 'evaluator')).toBe(evaluator);
+    expect(Reflect.get(authorizer, 'derivationClaimant')).toBe(freshClaimant);
+    expect(Reflect.get(authorizer, 'cancellationClaimant')).toBe(cancellationClaimant);
+    expect(Reflect.get(authorizer, 'receiptIssuer')).toBe(receiptIssuer);
+    const registry = Object.freeze({});
+    const reservationIssuer = Object.freeze({ challenge: vi.fn() });
+    const lifetime = lifetimeProvider.useFactory(
+      registry,
+      reservationIssuer,
+    ) as PromptRunShadowModeBindingLifetimeOwner;
+    expect(Reflect.get(lifetime, 'registry')).toBe(registry);
+    expect(Reflect.get(lifetime, 'reservationChallenges')).toBe(reservationIssuer);
+    expect(authorizerProvider).toMatchObject({
+      inject: [
+        EVALUATE_RUNTIME_MODE_TRANSITION,
+        PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_CLAIMANT,
+        PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
+        PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
+      ],
+    });
+    expect(lifetimeProvider).toMatchObject({
+      inject: [
+        PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,
+        PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
+      ],
+    });
+    expect(transferProvider).toMatchObject({
+      inject: [
+        PromptRunShadowModeBindingLifetimeOwner,
+        PromptRunShadowModePreparedSuccessorOwner,
+        PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
+        PromptRunShadowModeTransitionAuthorizer,
+      ],
+    });
     expect(
-      PROMPT_RUN_SHADOW_PROVIDERS.some(
+      PROMPT_RUN_SHADOW_PROVIDERS.filter(
         provider =>
           typeof provider === 'object' &&
           'provide' in provider &&
           provider.provide === PromptRunShadowModeTransitionAuthorizer,
       ),
-    ).toBe(false);
+    ).toHaveLength(1);
+    expect(
+      PROMPT_RUN_SHADOW_PROVIDERS.filter(
+        provider =>
+          typeof provider === 'object' &&
+          'provide' in provider &&
+          provider.provide === PromptRunShadowModeContinuationTransferCoordinator,
+      ),
+    ).toHaveLength(1);
+
+    const consumersOf = (token: unknown) =>
+      productionProviders
+        .filter(
+          provider =>
+            typeof provider === 'object' &&
+            'provide' in provider &&
+            provider.provide !== token &&
+            'inject' in provider &&
+            Array.isArray(provider.inject) &&
+            provider.inject.includes(token),
+        )
+        .map(provider => ('provide' in provider ? provider.provide : undefined));
+    expect(consumersOf(PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER)).toEqual([
+      PromptRunShadowModeContinuationTransferCoordinator,
+    ]);
+    expect(consumersOf(PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT)).toEqual([
+      PromptRunShadowModeTransitionAuthorizer,
+    ]);
+    expect(consumersOf(PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER)).toEqual([
+      PromptRunShadowModeBindingLifetimeOwner,
+    ]);
+    expect(consumersOf(PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER)).toEqual([
+      PromptRunShadowModeTransitionAuthorizer,
+    ]);
     expect(
       PROMPT_RUN_SHADOW_PROVIDERS.filter(
         provider =>

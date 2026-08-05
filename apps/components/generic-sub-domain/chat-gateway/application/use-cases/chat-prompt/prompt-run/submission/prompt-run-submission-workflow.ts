@@ -35,6 +35,12 @@ interface PromptRunShadowModeSubmissionTransfer {
     readonly connectionId: string;
     readonly accept: (facts: PromptRunShadowModeReservedSubmissionFacts) => T;
   }): PromptRunShadowModeReservedSubmissionClaimResult<T>;
+  transferAfterPersistence(input: {
+    readonly facts: PromptRunShadowModeReservedSubmissionFacts;
+    readonly freshDerivation: PromptRunShadowModeFreshContinuationDerivation;
+    readonly persistedSuccessor: OrchestratorRun;
+  }): PromptRunShadowModeAttemptCancellation | undefined;
+  abandonReservedContinuation(facts: PromptRunShadowModeReservedSubmissionFacts): void;
 }
 
 interface PromptRunShadowModeSubmissionContinuationReadiness {
@@ -78,10 +84,15 @@ interface OrdinaryPromptRunSubmissionLane {
   readonly kind: 'ordinary';
 }
 
+interface ReservedPromptRunSubmissionCustody {
+  state: 'pending' | 'transferred' | 'abandoned';
+}
+
 interface ReservedPromptRunSubmissionLane {
   readonly kind: 'reserved';
   readonly claimedFacts?: PromptRunShadowModeReservedSubmissionFacts;
   readonly freshDerivation?: PromptRunShadowModeFreshContinuationDerivation;
+  readonly custody?: ReservedPromptRunSubmissionCustody;
 }
 
 type PromptRunSubmissionLane = OrdinaryPromptRunSubmissionLane | ReservedPromptRunSubmissionLane;
@@ -111,7 +122,9 @@ export class PromptRunSubmissionWorkflow {
     // Lane selection and the exact carrier claim are deliberately synchronous. Even a denied,
     // malformed, expired, mismatched, or throwing private claim remains on the reserved lane.
     const lane = this.claimReservedLane(client, request, carrier);
-    return this.sendInLane(client, request, lane);
+    return this.sendInLane(client, request, lane).finally(() => {
+      this.abandonReservedLane(lane);
+    });
   }
 
   private claimReservedLane(
@@ -127,7 +140,12 @@ export class PromptRunSubmissionWorkflow {
         accept: facts => facts,
       });
       if (claimed?.status === 'claimed') {
-        return Object.freeze({ kind: 'reserved', claimedFacts: claimed.value });
+        const custody: ReservedPromptRunSubmissionCustody = { state: 'pending' };
+        return Object.freeze({
+          kind: 'reserved',
+          claimedFacts: claimed.value,
+          custody,
+        });
       }
     } catch {
       // Private transfer failure selects suppression-only and cannot restore ordinary binding.
@@ -146,6 +164,13 @@ export class PromptRunSubmissionWorkflow {
         : this.collaborators.reservedOpeningReadiness;
     const opening = await openingReadiness.prepare(request);
     const submissionLane = this.deriveFreshContinuation(initialLane);
+    if (
+      submissionLane.kind === 'reserved' &&
+      submissionLane.claimedFacts !== undefined &&
+      submissionLane.freshDerivation === undefined
+    ) {
+      this.abandonReservedLane(submissionLane);
+    }
     const { workspacePath, workspaceWriteAccess, requestRef } = opening;
     const routedPrompt = opening.routedPrompt;
     let candidateResult;
@@ -224,6 +249,17 @@ export class PromptRunSubmissionWorkflow {
           } catch {
             // A private attachment failure leaves the existing execution unchanged.
           }
+        } else if (
+          submissionLane.kind === 'reserved' &&
+          submissionLane.claimedFacts !== undefined &&
+          submissionLane.freshDerivation !== undefined
+        ) {
+          attachedAttemptCancellation = this.transferReservedLane(
+            submissionLane,
+            submissionLane.claimedFacts,
+            submissionLane.freshDerivation,
+            orchestratorRun,
+          );
         }
         let cancellationSession;
         try {
@@ -297,6 +333,45 @@ export class PromptRunSubmissionWorkflow {
       // Fresh private proof failure leaves effective continuation unbound and suppressed.
     }
     return lane;
+  }
+
+  private transferReservedLane(
+    lane: ReservedPromptRunSubmissionLane,
+    claimedFacts: PromptRunShadowModeReservedSubmissionFacts,
+    freshDerivation: PromptRunShadowModeFreshContinuationDerivation,
+    persistedSuccessor: OrchestratorRun,
+  ): PromptRunShadowModeAttemptCancellation | undefined {
+    try {
+      const attemptCancellation = this.collaborators.continuationTransfer.transferAfterPersistence({
+        facts: claimedFacts,
+        freshDerivation,
+        persistedSuccessor,
+      });
+      if (attemptCancellation !== undefined) {
+        if (lane.custody !== undefined) lane.custody.state = 'transferred';
+        return attemptCancellation;
+      }
+    } catch {
+      // Private transfer failure leaves the exact successor on the existing unbound path.
+    }
+    this.abandonReservedLane(lane);
+    return undefined;
+  }
+
+  private abandonReservedLane(lane: PromptRunSubmissionLane): void {
+    if (
+      lane.kind !== 'reserved' ||
+      lane.claimedFacts === undefined ||
+      lane.custody?.state !== 'pending'
+    ) {
+      return;
+    }
+    lane.custody.state = 'abandoned';
+    try {
+      this.collaborators.continuationTransfer.abandonReservedContinuation(lane.claimedFacts);
+    } catch {
+      // Best-effort private cleanup must never replace the effective submission outcome.
+    }
   }
 }
 

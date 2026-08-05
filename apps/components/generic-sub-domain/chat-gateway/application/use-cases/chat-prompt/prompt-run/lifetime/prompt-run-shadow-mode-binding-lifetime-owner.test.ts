@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import type { ContextEvidenceContinuationCommand } from '../../../../../domain/coordination/index.js';
 import {
   InMemoryPromptRunShadowModeBindingRegistry,
@@ -10,8 +11,15 @@ import type {
   PromptRunShadowModeBindingRegistry,
   PromptRunShadowModeBindingSeed,
   PromptRunShadowModeBindingSeedReceipt,
+  PromptRunShadowModeContinuationCorrelation,
+  PromptRunShadowModeReservationChallenge,
+  PromptRunShadowModeReservationChallengeIssuer,
+  PromptRunShadowModeTransitionReceipt,
 } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
-import { PromptRunShadowModeBindingLifetimeOwner } from './prompt-run-shadow-mode-binding-lifetime-owner.js';
+import {
+  PromptRunShadowModeBindingLifetimeOwner,
+  type PromptRunShadowModeReservedContinuationClaimFacts,
+} from './prompt-run-shadow-mode-binding-lifetime-owner.js';
 
 const principal = {
   connectionId: 'connection-one',
@@ -183,6 +191,110 @@ function reservedOwner(input: { readonly now?: () => number } = {}) {
     'completed',
   );
   return { command, owner, registry: reserved.registry };
+}
+
+function continuationCorrelation(
+  overrides: Partial<PromptRunShadowModeContinuationCorrelation> = {},
+): PromptRunShadowModeContinuationCorrelation {
+  return {
+    originalRequestRefId: 'req-one',
+    successorRequestRefId: 'req-successor',
+    successorTaskRefId: 'task-one',
+    claimedPrincipal: principal,
+    coordinationId: 'coordination-one',
+    originalOrchestratorRunId: 'orchestrator-one',
+    subAgentRunId: 'sub-agent-one',
+    ...overrides,
+  };
+}
+
+function consumedResult(attemptCancellation: PromptRunShadowModeAttemptCancellation, revision = 3) {
+  return Object.freeze({ state: 'attached' as const, revision, attemptCancellation });
+}
+
+function opaqueAttemptCancellation(): PromptRunShadowModeAttemptCancellation {
+  const capability = {} as PromptRunShadowModeAttemptCancellation;
+  Object.defineProperties(capability, {
+    cancelAttempt: { value: vi.fn(), enumerable: false },
+    releaseAttempt: { value: vi.fn(), enumerable: false },
+  });
+  return Object.freeze(capability);
+}
+
+function transferableOwner(
+  input: {
+    readonly consume?: PromptRunShadowModeBindingRegistry['consume'];
+    readonly cancel?: PromptRunShadowModeBindingRegistry['cancel'];
+    readonly challenge?: PromptRunShadowModeReservationChallengeIssuer['challenge'];
+    readonly now?: () => number;
+  } = {},
+) {
+  const order: string[] = [];
+  const challenge = Object.freeze({}) as PromptRunShadowModeReservationChallenge;
+  const receipt = Object.freeze({}) as PromptRunShadowModeTransitionReceipt;
+  const successorCancellation = opaqueAttemptCancellation();
+  const reserved = fakeRegistry({
+    reserve: vi.fn(() => ({
+      state: 'reserved_for_continuation',
+      revision: 2,
+      reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+    })),
+    consume:
+      input.consume ??
+      vi.fn(() => {
+        order.push('consume');
+        return consumedResult(successorCancellation);
+      }),
+    cancel:
+      input.cancel ??
+      vi.fn(transition => ({
+        state: 'cancelled',
+        revision: transition.expectedRevision + 1,
+      })),
+  });
+  const challenges: PromptRunShadowModeReservationChallengeIssuer = {
+    challenge:
+      input.challenge ??
+      vi.fn(() => {
+        order.push('challenge');
+        return challenge;
+      }),
+  };
+  const owner = new PromptRunShadowModeBindingLifetimeOwner(
+    reserved.registry,
+    256,
+    input.now ?? (() => 100),
+    challenges,
+  );
+  expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+    'completed',
+  );
+  const attached = owner.attach({
+    candidate: create(owner),
+    persistedOrchestratorRunId: 'orchestrator-one',
+  });
+  if (attached.status !== 'completed') throw new Error('expected attached binding');
+  const command = continuationCommand();
+  expect(owner.reserveForContinuation({ command, connectionId: 'connection-one' }).status).toBe(
+    'completed',
+  );
+  const claimed = owner.claimReservedContinuation({
+    command,
+    connectionId: 'connection-one',
+    accept: facts => facts,
+  });
+  if (claimed.status !== 'reserved_claimed') throw new Error('expected reserved claim');
+  return {
+    owner,
+    registry: reserved.registry,
+    challenges,
+    order,
+    challenge,
+    receipt,
+    facts: claimed.value as PromptRunShadowModeReservedContinuationClaimFacts,
+    predecessorCancellation: attached.value.attemptCancellation,
+    successorCancellation,
+  };
 }
 
 describe('PromptRunShadowModeBindingLifetimeOwner', () => {
@@ -1532,20 +1644,314 @@ describe('PromptRunShadowModeBindingLifetimeOwner', () => {
     },
   );
 
-  it('keeps dormant reserve explicit while consume and transition authority remain absent', () => {
-    const { registry } = fakeRegistry();
-    const owner = new PromptRunShadowModeBindingLifetimeOwner(registry, 256, () => 100);
-    expect('reserveForContinuation' in owner).toBe(true);
-    expect('consume' in owner).toBe(false);
-    expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
-      'completed',
+  it('keeps exact opaque claim custody and moves the same record and allocation synchronously', () => {
+    const context = transferableOwner();
+    expect(Object.isFrozen(context.facts.claim)).toBe(true);
+    expect(Reflect.ownKeys(context.facts.claim)).toEqual([]);
+    const attachedBefore = (
+      Reflect.get(context.owner, 'attachedByOrchestrator') as Map<string, object>
+    ).get('orchestrator-one');
+    const allocationBefore = (
+      Reflect.get(context.owner, 'allocationsByHandle') as Map<object, object>
+    )
+      .values()
+      .next().value;
+    const authorize = vi.fn((challenge: PromptRunShadowModeReservationChallenge) => {
+      context.order.push('authorize');
+      expect(challenge).toBe(context.challenge);
+      return context.receipt;
+    });
+
+    const consumed = context.owner.consumeReservedContinuation({
+      claim: context.facts.claim,
+      correlation: continuationCorrelation(),
+      successorOrchestratorRunId: 'orchestrator-successor',
+      authorize,
+    });
+
+    expect(context.order).toEqual(['challenge', 'authorize', 'consume']);
+    expect(context.challenges.challenge).toHaveBeenCalledWith({
+      handle: expect.any(Object),
+      expectedRevision: 2,
+      reservationId: 'reservation-one',
+      originalRequestRefId: 'req-one',
+      coordinationId: 'coordination-one',
+      originalOrchestratorRunId: 'orchestrator-one',
+      subAgentRunId: 'sub-agent-one',
+      claimedPrincipal: principal,
+    });
+    expect(context.registry.consume).toHaveBeenCalledWith({
+      handle: expect.any(Object),
+      expectedRevision: 2,
+      originalRequestRefId: 'req-one',
+      reservationId: 'reservation-one',
+      coordinationId: 'coordination-one',
+      originalOrchestratorRunId: 'orchestrator-one',
+      subAgentRunId: 'sub-agent-one',
+      successorRequestRefId: 'req-successor',
+      successorTaskRefId: 'task-one',
+      successorOrchestratorRunId: 'orchestrator-successor',
+      successorExpiresAt: 300_100,
+      claimedPrincipal: principal,
+      transitionReceipt: context.receipt,
+    });
+    expect(consumed.status).toBe('completed');
+    const attachedByOrchestrator = Reflect.get(context.owner, 'attachedByOrchestrator') as Map<
+      string,
+      object
+    >;
+    expect(attachedByOrchestrator.has('orchestrator-one')).toBe(false);
+    expect(attachedByOrchestrator.get('orchestrator-successor')).toBe(attachedBefore);
+    expect(
+      (Reflect.get(context.owner, 'allocationsByHandle') as Map<object, object>).values().next()
+        .value,
+    ).toBe(allocationBefore);
+    expect(allocationBefore).toMatchObject({ orchestratorRunId: 'orchestrator-successor' });
+    expect(attachedBefore).toMatchObject({
+      revision: 3,
+      expiresAt: 300_100,
+      reservationAttempted: false,
+      continuationClaimAttempted: false,
+      correlation: {
+        requestRefId: 'req-successor',
+        taskRefId: 'task-one',
+        claimedPrincipal: principal,
+      },
+    });
+    context.predecessorCancellation.cancelAttempt();
+    expect(allocationBefore).toMatchObject({ final: false });
+    expect(attachedByOrchestrator.get('orchestrator-successor')).toBe(attachedBefore);
+    if (consumed.status !== 'completed') throw new Error('expected consumed attempt');
+    consumed.value.attemptCancellation.cancelAttempt();
+    expect(context.successorCancellation.cancelAttempt).toHaveBeenCalledOnce();
+    expect(allocationBefore).toMatchObject({ final: true });
+    expect(attachedByOrchestrator.has('orchestrator-successor')).toBe(false);
+    expect(context.owner.terminal({ orchestratorRunId: 'orchestrator-one' })).toEqual({
+      status: 'completed',
+      value: { disposition: 'already_absent' },
+    });
+  });
+
+  it('does not let a foreign claim or mismatched owner facts burn the rightful custody', () => {
+    const context = transferableOwner();
+    const foreign = Object.freeze({}) as typeof context.facts.claim;
+    expect(
+      context.owner.consumeReservedContinuation({
+        claim: foreign,
+        correlation: continuationCorrelation(),
+        successorOrchestratorRunId: 'orchestrator-successor',
+        authorize: () => context.receipt,
+      }),
+    ).toEqual({ status: 'unavailable', reason: 'binding_missing' });
+    expect(
+      context.owner.consumeReservedContinuation({
+        claim: context.facts.claim,
+        correlation: continuationCorrelation({ successorTaskRefId: undefined }),
+        successorOrchestratorRunId: 'orchestrator-successor',
+        authorize: () => context.receipt,
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'invalid_input' });
+    expect(
+      context.owner.consumeReservedContinuation({
+        claim: context.facts.claim,
+        correlation: continuationCorrelation({ coordinationId: 'coordination-foreign' }),
+        successorOrchestratorRunId: 'orchestrator-successor',
+        authorize: () => context.receipt,
+      }),
+    ).toMatchObject({ status: 'contained', failure: 'correlation_mismatch' });
+
+    expect(
+      context.owner.consumeReservedContinuation({
+        claim: context.facts.claim,
+        correlation: continuationCorrelation(),
+        successorOrchestratorRunId: 'orchestrator-successor',
+        authorize: () => context.receipt,
+      }).status,
+    ).toBe('completed');
+    expect(context.registry.consume).toHaveBeenCalledOnce();
+  });
+
+  it('abandons exact custody once and contains a transient cleanup failure for terminal retry', () => {
+    let rejects = true;
+    const cancel = vi.fn(input => {
+      if (rejects) throw new Error('transient cancel failure');
+      return { state: 'cancelled' as const, revision: input.expectedRevision + 1 };
+    });
+    const context = transferableOwner({ cancel });
+
+    expect(context.owner.abandonReservedContinuation({ claim: context.facts.claim })).toEqual({
+      status: 'completed',
+      value: undefined,
+    });
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(context.owner.abandonReservedContinuation({ claim: context.facts.claim })).toEqual({
+      status: 'unavailable',
+      reason: 'binding_missing',
+    });
+    rejects = false;
+    expect(context.owner.terminal({ orchestratorRunId: 'orchestrator-one' })).toEqual({
+      status: 'completed',
+      value: { disposition: 'closed' },
+    });
+    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(context.registry.terminal).not.toHaveBeenCalled();
+  });
+
+  it.each(['successor_conflict', 'expired'] as const)(
+    'burns the exact claim and abandons before challenge on %s',
+    failure => {
+      let now = 100;
+      const context = transferableOwner({ now: () => now });
+      if (failure === 'successor_conflict') {
+        (Reflect.get(context.owner, 'attachedByOrchestrator') as Map<string, object>).set(
+          'orchestrator-successor',
+          Object.freeze({}),
+        );
+      } else {
+        now = 300_100;
+      }
+
+      expect(
+        context.owner.consumeReservedContinuation({
+          claim: context.facts.claim,
+          correlation: continuationCorrelation(),
+          successorOrchestratorRunId: 'orchestrator-successor',
+          authorize: () => context.receipt,
+        }),
+      ).toMatchObject({ status: 'contained', failure: 'orchestrator_conflict' });
+      expect(context.challenges.challenge).not.toHaveBeenCalled();
+      expect(context.registry.consume).not.toHaveBeenCalled();
+      expect(context.registry.cancel).toHaveBeenCalledWith({
+        handle: expect.any(Object),
+        expectedRevision: 2,
+      });
+      expect(
+        context.owner.consumeReservedContinuation({
+          claim: context.facts.claim,
+          correlation: continuationCorrelation(),
+          successorOrchestratorRunId: 'orchestrator-successor',
+          authorize: () => context.receipt,
+        }),
+      ).toEqual({ status: 'unavailable', reason: 'binding_missing' });
+    },
+  );
+
+  it.each(['challenge', 'authorize', 'thenable', 'consume'] as const)(
+    'burns and best-effort abandons the predecessor when %s fails before consume success',
+    failure => {
+      const consume = vi.fn(() => {
+        if (failure === 'consume') throw new Error('consume failed');
+        return consumedResult(opaqueAttemptCancellation());
+      });
+      const context = transferableOwner({
+        consume,
+        challenge:
+          failure === 'challenge'
+            ? vi.fn(() => {
+                throw new Error('challenge failed');
+              })
+            : undefined,
+      });
+      const result = context.owner.consumeReservedContinuation({
+        claim: context.facts.claim,
+        correlation: continuationCorrelation(),
+        successorOrchestratorRunId: 'orchestrator-successor',
+        authorize: () => {
+          if (failure === 'authorize') throw new Error('authorization failed');
+          if (failure === 'thenable') return Promise.resolve(context.receipt) as never;
+          return context.receipt;
+        },
+      });
+
+      expect(result).toMatchObject({ status: 'contained' });
+      expect(context.registry.cancel).toHaveBeenCalledWith({
+        handle: expect.any(Object),
+        expectedRevision: 2,
+      });
+      expect(
+        context.owner.consumeReservedContinuation({
+          claim: context.facts.claim,
+          correlation: continuationCorrelation(),
+          successorOrchestratorRunId: 'orchestrator-successor',
+          authorize: () => context.receipt,
+        }),
+      ).toEqual({ status: 'unavailable', reason: 'binding_missing' });
+      expect(consume).toHaveBeenCalledTimes(failure === 'consume' ? 1 : 0);
+    },
+  );
+
+  it('rejects synchronous consume re-entry before registry consume and abandons once', () => {
+    const context = transferableOwner();
+    const input = {
+      claim: context.facts.claim,
+      correlation: continuationCorrelation(),
+      successorOrchestratorRunId: 'orchestrator-successor',
+      authorize: (_challenge: PromptRunShadowModeReservationChallenge) => {
+        expect(context.owner.consumeReservedContinuation(input)).toEqual({
+          status: 'unavailable',
+          reason: 'binding_missing',
+        });
+        return context.receipt;
+      },
+    };
+
+    expect(context.owner.consumeReservedContinuation(input)).toMatchObject({
+      status: 'contained',
+    });
+    expect(context.registry.consume).not.toHaveBeenCalled();
+    expect(context.registry.cancel).toHaveBeenCalledOnce();
+  });
+
+  it('never revives the predecessor when a malformed post-consume result needs compensation', () => {
+    let cancelRejects = true;
+    const cancel = vi.fn(input => {
+      if (cancelRejects) throw new Error('cleanup failed');
+      return { state: 'cancelled' as const, revision: input.expectedRevision + 1 };
+    });
+    const context = transferableOwner({
+      consume: vi.fn(() => ({ state: 'attached', revision: 3 })),
+      cancel,
+    });
+    expect(
+      context.owner.consumeReservedContinuation({
+        claim: context.facts.claim,
+        correlation: continuationCorrelation(),
+        successorOrchestratorRunId: 'orchestrator-successor',
+        authorize: () => context.receipt,
+      }),
+    ).toMatchObject({ status: 'contained' });
+    const attached = Reflect.get(context.owner, 'attachedByOrchestrator') as Map<string, object>;
+    expect(attached.has('orchestrator-one')).toBe(false);
+    expect(attached.has('orchestrator-successor')).toBe(true);
+    expect(cancel).toHaveBeenCalledWith({ handle: expect.any(Object), expectedRevision: 3 });
+    cancelRejects = false;
+    expect(context.owner.terminal({ orchestratorRunId: 'orchestrator-successor' })).toMatchObject({
+      status: 'completed',
+      value: { disposition: 'closed' },
+    });
+    expect(attached.has('orchestrator-successor')).toBe(false);
+  });
+
+  it('keeps the consume critical section structurally synchronous and authorization-adjacent', () => {
+    const source = readFileSync(
+      new URL('./prompt-run-shadow-mode-binding-lifetime-owner.ts', import.meta.url),
+      'utf8',
     );
-    const candidate = create(owner);
-    expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
-      'completed',
+    const start = source.indexOf('  consumeReservedContinuation(');
+    const end = source.indexOf('\n  terminal(', start);
+    const method = source.slice(start, end);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    expect(method).not.toMatch(/\basync\b|\bawait\b|\.then\s*\(/);
+    expect(method).toMatch(
+      /const receipt = authorize\(challenge\);[\s\S]*?const consumed = this\.registry\.consume\(/,
     );
-    expect(owner.terminal({ orchestratorRunId: 'orchestrator-one' }).status).toBe('completed');
-    expect(registry.reserve).not.toHaveBeenCalled();
-    expect(registry.consume).not.toHaveBeenCalled();
+    const between = method.slice(
+      method.indexOf('const receipt = authorize(challenge);'),
+      method.indexOf('const consumed = this.registry.consume('),
+    );
+    expect(between).not.toMatch(
+      /publish|trace|emit|persist|register|start|setTimeout|queueMicrotask/,
+    );
   });
 });

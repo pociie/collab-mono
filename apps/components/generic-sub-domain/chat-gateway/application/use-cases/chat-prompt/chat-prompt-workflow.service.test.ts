@@ -260,6 +260,8 @@ describe('ChatPromptWorkflowService', () => {
     });
     const lifetimeOwner = {
       reserveForContinuation: vi.fn(),
+      consumeReservedContinuation: vi.fn(),
+      abandonReservedContinuation: vi.fn(),
       claimReservedContinuation: vi.fn(
         (input: {
           readonly accept: (facts: {
@@ -310,6 +312,8 @@ describe('ChatPromptWorkflowService', () => {
     const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
       lifetimeOwner as never,
       preparedOwner as never,
+      { issue: vi.fn() } as never,
+      { authorize: vi.fn() } as never,
     );
     const ordinarySend = vi.fn(async () => undefined);
     const reservedSend = vi.fn(

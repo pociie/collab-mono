@@ -4,6 +4,10 @@ import type {
   PromptRunShadowModeBindingRegistry,
   PromptRunShadowModeBindingSeedReceipt,
   PromptRunShadowModeClaimedPrincipal,
+  PromptRunShadowModeContinuationCorrelation,
+  PromptRunShadowModeReservationChallenge,
+  PromptRunShadowModeReservationChallengeIssuer,
+  PromptRunShadowModeTransitionReceipt,
 } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import type { ContextEvidenceContinuationCommand } from '../../../../../domain/coordination/index.js';
 
@@ -86,10 +90,11 @@ interface ContinuationCommandSnapshot extends ContinuationCommandCorrelation {
 
 interface AttachedBinding {
   readonly handle: PromptRunShadowModeBindingLease['handle'];
-  readonly correlation: CanonicalBindingCorrelation;
+  correlation: CanonicalBindingCorrelation;
   expiresAt: number;
   revision: number;
   busy: boolean;
+  abandonmentPending: boolean;
   reservationAttempted: boolean;
   continuationClaimAttempted: boolean;
   continuationClaimInProgress: boolean;
@@ -102,6 +107,11 @@ interface BindingAllocation {
   final: boolean;
 }
 
+interface ReservedContinuationClaimCustody {
+  readonly attached: AttachedBinding;
+  readonly reservation: AttachedContinuationReservation;
+}
+
 type LifetimeOperation =
   | 'stage'
   | 'create_candidate'
@@ -109,6 +119,8 @@ type LifetimeOperation =
   | 'attach'
   | 'retain'
   | 'reserve_continuation'
+  | 'abandon_continuation'
+  | 'consume_continuation'
   | 'terminal';
 
 type LifetimeFailure =
@@ -181,6 +193,19 @@ interface ClaimReservedContinuationInput<T> {
   readonly accept: (facts: PromptRunShadowModeReservedContinuationClaimFacts) => T;
 }
 
+export interface AbandonPromptRunShadowModeReservedContinuationInput {
+  readonly claim: PromptRunShadowModeReservedContinuationClaim;
+}
+
+export interface ConsumePromptRunShadowModeReservedContinuationInput {
+  readonly claim: PromptRunShadowModeReservedContinuationClaim;
+  readonly correlation: PromptRunShadowModeContinuationCorrelation;
+  readonly successorOrchestratorRunId: string;
+  readonly authorize: (
+    challenge: PromptRunShadowModeReservationChallenge,
+  ) => PromptRunShadowModeTransitionReceipt;
+}
+
 interface AttachedLifetime {
   readonly attemptCancellation: PromptRunShadowModeAttemptCancellation;
 }
@@ -194,8 +219,8 @@ const CONTINUATION_RESERVATION_TTL_MS = 300_000;
 /**
  * Application-private singleton owner for the ordinary opening/attachment lifetime.
  *
- * Composition is expected to create one instance. The owner intentionally exposes no
- * consume, transition-authorizer, or cancellation-claimant operation.
+ * Composition is expected to create one instance. Transition authorization stays outside this
+ * owner; only its synchronous callback and the resulting opaque receipt cross this boundary.
  */
 export class PromptRunShadowModeBindingLifetimeOwner {
   private readonly stagedOpeningSeeds = new Map<string, StagedOpeningSeed>();
@@ -205,6 +230,14 @@ export class PromptRunShadowModeBindingLifetimeOwner {
     LocalCandidate
   >();
   private readonly attachedByOrchestrator = new Map<string, AttachedBinding>();
+  private readonly reservedContinuationClaims = new WeakMap<
+    PromptRunShadowModeReservedContinuationClaim,
+    ReservedContinuationClaimCustody
+  >();
+  private readonly activeContinuationClaims =
+    new WeakSet<PromptRunShadowModeReservedContinuationClaim>();
+  private readonly reenteredContinuationClaims =
+    new WeakSet<PromptRunShadowModeReservedContinuationClaim>();
   /** Mirrors registry allocation order, including bounded final tombstones. */
   private readonly allocationsByHandle = new Map<
     PromptRunShadowModeBindingLease['handle'],
@@ -215,6 +248,7 @@ export class PromptRunShadowModeBindingLifetimeOwner {
     private readonly registry: PromptRunShadowModeBindingRegistry,
     private readonly lifetimeCapacity = 256,
     private readonly now: () => number = Date.now,
+    private readonly reservationChallenges?: PromptRunShadowModeReservationChallengeIssuer,
   ) {
     if (
       !Number.isSafeInteger(lifetimeCapacity) ||
@@ -364,6 +398,7 @@ export class PromptRunShadowModeBindingLifetimeOwner {
         expiresAt: local.expiresAt,
         revision: attached.revision,
         busy: false,
+        abandonmentPending: false,
         reservationAttempted: false,
         continuationClaimAttempted: false,
         continuationClaimInProgress: false,
@@ -585,12 +620,189 @@ export class PromptRunShadowModeBindingLifetimeOwner {
       if (reservation.expiresAt <= now || attached.expiresAt <= now) {
         throw new Error('shadow binding continuation reservation expired');
       }
+      this.reservedContinuationClaims.set(claim, { attached, reservation });
       return reservedContinuationClaimed(value);
     } catch {
       return reservedContinuationDenied();
     } finally {
       attached.continuationClaimInProgress = false;
       attached.busy = false;
+    }
+  }
+
+  abandonReservedContinuation(
+    input: AbandonPromptRunShadowModeReservedContinuationInput,
+  ): LifetimeResult<undefined> {
+    let claim: PromptRunShadowModeReservedContinuationClaim;
+    try {
+      exactObject(input, ['claim']);
+      claim = opaqueClaim(input.claim);
+    } catch {
+      return contained('abandon_continuation', 'invalid_input');
+    }
+    const custody = this.reservedContinuationClaims.get(claim);
+    if (custody === undefined) {
+      if (this.activeContinuationClaims.has(claim)) {
+        this.reenteredContinuationClaims.add(claim);
+      }
+      return unavailable('binding_missing');
+    }
+    this.reservedContinuationClaims.delete(claim);
+    this.abandonCustody(custody);
+    return completed(undefined);
+  }
+
+  consumeReservedContinuation(
+    input: ConsumePromptRunShadowModeReservedContinuationInput,
+  ): LifetimeResult<AttachedLifetime> {
+    let claim: PromptRunShadowModeReservedContinuationClaim;
+    let correlation: PromptRunShadowModeContinuationCorrelation;
+    let successorOrchestratorRunId: string;
+    let authorize: ConsumePromptRunShadowModeReservedContinuationInput['authorize'];
+    try {
+      exactObject(input, ['claim', 'correlation', 'successorOrchestratorRunId', 'authorize']);
+      claim = opaqueClaim(input.claim);
+      correlation = copyContinuationCorrelation(input.correlation);
+      successorOrchestratorRunId = stableRef(
+        input.successorOrchestratorRunId,
+        'successor orchestrator run',
+      );
+      if (typeof input.authorize !== 'function') {
+        throw new Error('shadow binding continuation authorizer invalid');
+      }
+      authorize = input.authorize;
+    } catch {
+      return contained('consume_continuation', 'invalid_input');
+    }
+
+    const custody = this.reservedContinuationClaims.get(claim);
+    if (custody === undefined) {
+      if (this.activeContinuationClaims.has(claim)) {
+        this.reenteredContinuationClaims.add(claim);
+      }
+      return unavailable('binding_missing');
+    }
+    const { attached, reservation } = custody;
+    const predecessorOrchestratorRunId = reservation.orchestratorRunId;
+    let successorExpiresAt: number;
+    try {
+      this.validateConsumeOwnerFacts(
+        attached,
+        reservation,
+        correlation,
+        predecessorOrchestratorRunId,
+      );
+    } catch {
+      return contained('consume_continuation', 'correlation_mismatch');
+    }
+    if (attached.busy) return contained('consume_continuation', 'binding_busy');
+    try {
+      if (
+        attached.abandonmentPending ||
+        predecessorOrchestratorRunId === successorOrchestratorRunId ||
+        this.attachedByOrchestrator.has(successorOrchestratorRunId)
+      ) {
+        throw new Error('shadow binding successor conflict');
+      }
+      const now = this.now();
+      safeExpiry(now);
+      if (reservation.expiresAt <= now || attached.expiresAt <= now) {
+        throw new Error('shadow binding continuation reservation expired');
+      }
+      successorExpiresAt = now + CONTINUATION_RESERVATION_TTL_MS;
+      safeExpiry(successorExpiresAt);
+      if (successorExpiresAt <= now) {
+        throw new Error('shadow binding successor expiry invalid');
+      }
+    } catch {
+      this.reservedContinuationClaims.delete(claim);
+      this.abandonCustody(custody);
+      return contained('consume_continuation', 'orchestrator_conflict');
+    }
+
+    this.reservedContinuationClaims.delete(claim);
+    attached.busy = true;
+    this.activeContinuationClaims.add(claim);
+    const priorRevision = attached.revision;
+    let consumeReturned = false;
+    let movedToSuccessor = false;
+    try {
+      const challengeIssuer = this.reservationChallenges;
+      if (challengeIssuer === undefined) {
+        throw new Error('shadow binding reservation challenge issuer unavailable');
+      }
+      const challenge = challengeIssuer.challenge({
+        handle: attached.handle,
+        expectedRevision: priorRevision,
+        reservationId: reservation.reservationId,
+        originalRequestRefId: reservation.requestRefId,
+        coordinationId: reservation.coordinationId,
+        originalOrchestratorRunId: reservation.orchestratorRunId,
+        subAgentRunId: reservation.subAgentRunId,
+        claimedPrincipal: attached.correlation.claimedPrincipal,
+      });
+      const receipt = authorize(challenge);
+      if (isPromiseLike(receipt) || this.reenteredContinuationClaims.has(claim)) {
+        throw new Error('shadow binding continuation authorization invalid');
+      }
+      const consumed = this.registry.consume({
+        handle: attached.handle,
+        expectedRevision: priorRevision,
+        originalRequestRefId: reservation.requestRefId,
+        reservationId: reservation.reservationId,
+        coordinationId: reservation.coordinationId,
+        originalOrchestratorRunId: reservation.orchestratorRunId,
+        subAgentRunId: reservation.subAgentRunId,
+        successorRequestRefId: correlation.successorRequestRefId,
+        ...(correlation.successorTaskRefId === undefined
+          ? {}
+          : { successorTaskRefId: correlation.successorTaskRefId }),
+        successorOrchestratorRunId,
+        successorExpiresAt,
+        claimedPrincipal: attached.correlation.claimedPrincipal,
+        transitionReceipt: receipt,
+      });
+      consumeReturned = true;
+      const attemptCancellation = strictConsumedResult(consumed, priorRevision);
+      this.moveToSuccessor(
+        attached,
+        predecessorOrchestratorRunId,
+        successorOrchestratorRunId,
+        correlation,
+        successorExpiresAt,
+        priorRevision + 1,
+      );
+      movedToSuccessor = true;
+      attached.busy = false;
+      return completed(
+        Object.freeze({
+          attemptCancellation: this.ownedAttemptCancellation(
+            successorOrchestratorRunId,
+            attached,
+            attemptCancellation,
+          ),
+        }),
+      );
+    } catch {
+      if (consumeReturned) {
+        if (!movedToSuccessor) {
+          this.moveToSuccessor(
+            attached,
+            predecessorOrchestratorRunId,
+            successorOrchestratorRunId,
+            correlation,
+            successorExpiresAt,
+            priorRevision + 1,
+          );
+        }
+        this.finalizeAfterConsumedFailure(attached, successorOrchestratorRunId, priorRevision + 1);
+      } else {
+        this.abandonCustody(custody);
+      }
+      return contained('consume_continuation', 'registry_rejected');
+    } finally {
+      this.activeContinuationClaims.delete(claim);
+      this.reenteredContinuationClaims.delete(claim);
     }
   }
 
@@ -610,10 +822,15 @@ export class PromptRunShadowModeBindingLifetimeOwner {
     if (attached.busy) return contained('terminal', 'binding_busy');
     attached.busy = true;
     try {
-      const terminal = this.registry.terminal({
-        handle: attached.handle,
-        expectedRevision: attached.revision,
-      });
+      const terminal = attached.abandonmentPending
+        ? this.registry.cancel({
+            handle: attached.handle,
+            expectedRevision: attached.revision,
+          })
+        : this.registry.terminal({
+            handle: attached.handle,
+            expectedRevision: attached.revision,
+          });
       attached.revision = terminal.revision;
       attached.busy = false;
       if (terminal.state === 'reserved_for_continuation') {
@@ -625,6 +842,109 @@ export class PromptRunShadowModeBindingLifetimeOwner {
     } catch {
       attached.busy = false;
       return contained('terminal', 'registry_rejected');
+    }
+  }
+
+  private validateConsumeOwnerFacts(
+    attached: AttachedBinding,
+    reservation: AttachedContinuationReservation,
+    correlation: PromptRunShadowModeContinuationCorrelation,
+    predecessorOrchestratorRunId: string,
+  ): void {
+    if (
+      attached.reservation !== reservation ||
+      this.attachedByOrchestrator.get(predecessorOrchestratorRunId) !== attached ||
+      !matchesCommandSnapshot(reservation.command, reservation.commandSnapshot) ||
+      correlation.originalRequestRefId !== reservation.requestRefId ||
+      correlation.originalOrchestratorRunId !== reservation.orchestratorRunId ||
+      correlation.coordinationId !== reservation.coordinationId ||
+      correlation.subAgentRunId !== reservation.subAgentRunId ||
+      !samePrincipal(correlation.claimedPrincipal, attached.correlation.claimedPrincipal) ||
+      correlation.successorTaskRefId !== attached.correlation.taskRefId ||
+      Object.prototype.hasOwnProperty.call(correlation, 'successorTaskRefId') !==
+        Object.prototype.hasOwnProperty.call(attached.correlation, 'taskRefId')
+    ) {
+      throw new Error('shadow binding continuation consume facts invalid');
+    }
+  }
+
+  private moveToSuccessor(
+    attached: AttachedBinding,
+    predecessorOrchestratorRunId: string,
+    successorOrchestratorRunId: string,
+    correlation: PromptRunShadowModeContinuationCorrelation,
+    successorExpiresAt: number,
+    revision: number,
+  ): void {
+    if (this.attachedByOrchestrator.get(predecessorOrchestratorRunId) === attached) {
+      this.attachedByOrchestrator.delete(predecessorOrchestratorRunId);
+    }
+    attached.correlation = Object.freeze({
+      requestRefId: correlation.successorRequestRefId,
+      ...(correlation.successorTaskRefId === undefined
+        ? {}
+        : { taskRefId: correlation.successorTaskRefId }),
+      claimedPrincipal: attached.correlation.claimedPrincipal,
+    });
+    attached.expiresAt = successorExpiresAt;
+    attached.revision = revision;
+    attached.reservation = undefined;
+    attached.reservationAttempted = false;
+    attached.continuationClaimAttempted = false;
+    attached.continuationClaimInProgress = false;
+    attached.continuationClaimReentered = false;
+    attached.abandonmentPending = false;
+    this.attachedByOrchestrator.set(successorOrchestratorRunId, attached);
+    const allocation = this.allocationsByHandle.get(attached.handle);
+    if (allocation !== undefined) allocation.orchestratorRunId = successorOrchestratorRunId;
+  }
+
+  private abandonCustody(custody: ReservedContinuationClaimCustody): void {
+    const { attached, reservation } = custody;
+    const orchestratorRunId = reservation.orchestratorRunId;
+    if (
+      attached.reservation !== reservation ||
+      this.attachedByOrchestrator.get(orchestratorRunId) !== attached
+    ) {
+      return;
+    }
+    attached.busy = true;
+    try {
+      const cancelled = this.registry.cancel({
+        handle: attached.handle,
+        expectedRevision: attached.revision,
+      });
+      strictFinalResult(cancelled, attached.revision, 'cancelled');
+      this.attachedByOrchestrator.delete(orchestratorRunId);
+      this.markAllocationFinal(attached.handle);
+    } catch {
+      attached.abandonmentPending = true;
+    } finally {
+      attached.busy = false;
+    }
+  }
+
+  private finalizeAfterConsumedFailure(
+    attached: AttachedBinding,
+    successorOrchestratorRunId: string,
+    expectedRevision: number,
+  ): void {
+    attached.revision = expectedRevision;
+    attached.busy = true;
+    try {
+      const cancelled = this.registry.cancel({
+        handle: attached.handle,
+        expectedRevision,
+      });
+      strictFinalResult(cancelled, expectedRevision, 'cancelled');
+      if (this.attachedByOrchestrator.get(successorOrchestratorRunId) === attached) {
+        this.attachedByOrchestrator.delete(successorOrchestratorRunId);
+      }
+      this.markAllocationFinal(attached.handle);
+    } catch {
+      attached.abandonmentPending = true;
+    } finally {
+      attached.busy = false;
     }
   }
 
@@ -646,8 +966,8 @@ export class PromptRunShadowModeBindingLifetimeOwner {
             settled = true;
             if (this.attachedByOrchestrator.get(orchestratorRunId) === attached) {
               this.attachedByOrchestrator.delete(orchestratorRunId);
+              this.markAllocationFinal(attached.handle);
             }
-            this.markAllocationFinal(attached.handle);
           } catch {
             // Private cleanup is deliberately contained from the effective cancellation path.
           } finally {
@@ -792,6 +1112,56 @@ function copyPrincipal(
     connectionId: stableRef(input.connectionId, 'connection'),
     claimedTeamId: stableRef(input.claimedTeamId, 'claimed team'),
     claimedUserId: stableRef(input.claimedUserId, 'claimed user'),
+  });
+}
+
+function samePrincipal(
+  left: PromptRunShadowModeClaimedPrincipal,
+  right: PromptRunShadowModeClaimedPrincipal,
+): boolean {
+  return (
+    left.connectionId === right.connectionId &&
+    left.claimedTeamId === right.claimedTeamId &&
+    left.claimedUserId === right.claimedUserId
+  );
+}
+
+function opaqueClaim(value: unknown): PromptRunShadowModeReservedContinuationClaim {
+  if (value === null || typeof value !== 'object' || !Object.isFrozen(value)) {
+    throw new Error('shadow binding continuation claim invalid');
+  }
+  return value as PromptRunShadowModeReservedContinuationClaim;
+}
+
+function copyContinuationCorrelation(
+  input: PromptRunShadowModeContinuationCorrelation,
+): PromptRunShadowModeContinuationCorrelation {
+  exactObject(
+    input,
+    [
+      'originalRequestRefId',
+      'successorRequestRefId',
+      'claimedPrincipal',
+      'coordinationId',
+      'originalOrchestratorRunId',
+      'subAgentRunId',
+    ],
+    ['successorTaskRefId'],
+  );
+  const hasSuccessorTaskRefId = Object.prototype.hasOwnProperty.call(input, 'successorTaskRefId');
+  if (hasSuccessorTaskRefId && input.successorTaskRefId === undefined) {
+    throw new Error('shadow binding continuation task presence invalid');
+  }
+  return Object.freeze({
+    originalRequestRefId: requestRef(input.originalRequestRefId),
+    successorRequestRefId: requestRef(input.successorRequestRefId),
+    ...(input.successorTaskRefId === undefined
+      ? {}
+      : { successorTaskRefId: optionalTaskRef(input.successorTaskRefId) }),
+    claimedPrincipal: copyPrincipal(input.claimedPrincipal),
+    coordinationId: stableRef(input.coordinationId, 'coordination'),
+    originalOrchestratorRunId: stableRef(input.originalOrchestratorRunId, 'orchestrator run'),
+    subAgentRunId: stableRef(input.subAgentRunId, 'sub-agent run'),
   });
 }
 
@@ -985,6 +1355,80 @@ function strictReservationResult(
     reservationId,
     expiresAt: reservation.expiresAt,
   });
+}
+
+function strictConsumedResult(
+  value: unknown,
+  priorRevision: number,
+): PromptRunShadowModeAttemptCancellation {
+  if (value === null || typeof value !== 'object' || !Object.isFrozen(value)) {
+    throw new Error('shadow binding consume result invalid');
+  }
+  const keys = Reflect.ownKeys(value);
+  if (
+    keys.length !== 3 ||
+    !keys.includes('state') ||
+    !keys.includes('revision') ||
+    !keys.includes('attemptCancellation')
+  ) {
+    throw new Error('shadow binding consume result invalid');
+  }
+  const state = Object.getOwnPropertyDescriptor(value, 'state');
+  const revision = Object.getOwnPropertyDescriptor(value, 'revision');
+  const cancellation = Object.getOwnPropertyDescriptor(value, 'attemptCancellation');
+  if (
+    state === undefined ||
+    !('value' in state) ||
+    state.value !== 'attached' ||
+    state.enumerable !== true ||
+    revision === undefined ||
+    !('value' in revision) ||
+    revision.value !== priorRevision + 1 ||
+    !Number.isSafeInteger(revision.value) ||
+    revision.enumerable !== true ||
+    cancellation === undefined ||
+    !('value' in cancellation) ||
+    cancellation.value === null ||
+    typeof cancellation.value !== 'object' ||
+    !Object.isFrozen(cancellation.value)
+  ) {
+    throw new Error('shadow binding consume result invalid');
+  }
+  const capabilityKeys = Reflect.ownKeys(cancellation.value);
+  const cancelAttempt = Object.getOwnPropertyDescriptor(cancellation.value, 'cancelAttempt');
+  const releaseAttempt = Object.getOwnPropertyDescriptor(cancellation.value, 'releaseAttempt');
+  if (
+    capabilityKeys.length !== 2 ||
+    !capabilityKeys.includes('cancelAttempt') ||
+    !capabilityKeys.includes('releaseAttempt') ||
+    cancelAttempt === undefined ||
+    !('value' in cancelAttempt) ||
+    typeof cancelAttempt.value !== 'function' ||
+    cancelAttempt.enumerable !== false ||
+    releaseAttempt === undefined ||
+    !('value' in releaseAttempt) ||
+    typeof releaseAttempt.value !== 'function' ||
+    releaseAttempt.enumerable !== false
+  ) {
+    throw new Error('shadow binding consume attempt capability invalid');
+  }
+  return cancellation.value as PromptRunShadowModeAttemptCancellation;
+}
+
+function strictFinalResult(
+  value: unknown,
+  priorRevision: number,
+  expectedState: 'cancelled',
+): void {
+  exactObject(value, ['state', 'revision']);
+  const result = value as { readonly state: unknown; readonly revision: unknown };
+  if (
+    result.state !== expectedState ||
+    !Number.isSafeInteger(result.revision) ||
+    result.revision !== priorRevision + 1
+  ) {
+    throw new Error('shadow binding finalization result invalid');
+  }
 }
 
 function exactObject(

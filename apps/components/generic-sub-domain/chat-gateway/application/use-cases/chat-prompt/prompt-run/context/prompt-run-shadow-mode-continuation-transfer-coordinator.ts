@@ -1,15 +1,22 @@
 import type { ContextEvidenceContinuationCommand } from '../../../../../domain/coordination/index.js';
+import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js';
 import type { SubmittedPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
 import type {
+  PromptRunShadowModeAttemptCancellation,
   PromptRunShadowModeClaimedPrincipal,
   PromptRunShadowModeContinuationCorrelation,
+  PromptRunShadowModeReservationChallenge,
+  PromptRunShadowModeRunCancellationChallengeIssuer,
   PromptRunShadowModePreparedSuccessorReceipt,
+  PromptRunShadowModeTransitionReceipt,
 } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import type {
   PromptRunShadowModeReservedContinuationClaim,
   PromptRunShadowModeReservedContinuationClaimFacts,
   PromptRunShadowModeReservedContinuationClaimResult,
 } from '../lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import type { PromptRunShadowModeFreshContinuationDerivation } from '../readiness/prompt-run-shadow-mode-readiness.js';
+import type { PromptRunShadowModeTransitionAuthorizer } from '../readiness/prompt-run-shadow-mode-transition-authorizer.js';
 import type { PromptRunShadowModePreparedSuccessorProof } from './prompt-run-shadow-mode-prepared-successor.js';
 
 declare const promptRunShadowModeReservedSubmissionCarrierBrand: unique symbol;
@@ -47,6 +54,17 @@ interface ReservedContinuationClaimRole {
     readonly connectionId: string;
     readonly accept: (facts: PromptRunShadowModeReservedContinuationClaimFacts) => T;
   }): PromptRunShadowModeReservedContinuationClaimResult<T>;
+  consumeReservedContinuation(input: {
+    readonly claim: PromptRunShadowModeReservedContinuationClaim;
+    readonly correlation: PromptRunShadowModeContinuationCorrelation;
+    readonly successorOrchestratorRunId: string;
+    readonly authorize: (
+      reservation: PromptRunShadowModeReservationChallenge,
+    ) => PromptRunShadowModeTransitionReceipt;
+  }): unknown;
+  abandonReservedContinuation(input: {
+    readonly claim: PromptRunShadowModeReservedContinuationClaim;
+  }): unknown;
 }
 
 interface PreparedSuccessorReadyRole {
@@ -68,6 +86,12 @@ interface ClaimForSubmissionInput<T> {
   readonly request: SubmittedPromptRequest;
   readonly connectionId: string;
   readonly accept: (facts: PromptRunShadowModeReservedSubmissionFacts) => T;
+}
+
+interface TransferAfterPersistenceInput {
+  readonly facts: PromptRunShadowModeReservedSubmissionFacts;
+  readonly freshDerivation: PromptRunShadowModeFreshContinuationDerivation;
+  readonly persistedSuccessor: OrchestratorRun;
 }
 
 interface ValidPreparedProof {
@@ -104,8 +128,8 @@ const ordinaryReady = Object.freeze({ lane: 'ordinary' as const });
 const deniedClaim = Object.freeze({ status: 'denied' as const });
 
 /**
- * Application-private bridge from an exact continuation-ready object to its reserved
- * submission lane. This owner grants no transition or execution authority.
+ * Application-private bridge from an exact continuation-ready object through synchronous
+ * proof authorization and binding transfer. It never grants execution authority itself.
  */
 export class PromptRunShadowModeContinuationTransferCoordinator {
   private readonly liveCarriers = new Map<
@@ -119,6 +143,8 @@ export class PromptRunShadowModeContinuationTransferCoordinator {
   constructor(
     private readonly lifetimeOwner: ReservedContinuationClaimRole,
     private readonly preparedOwner: PreparedSuccessorReadyRole,
+    private readonly runCancellationChallengeIssuer: PromptRunShadowModeRunCancellationChallengeIssuer,
+    private readonly transitionAuthorizer: PromptRunShadowModeTransitionAuthorizer,
     private readonly capacity = DEFAULT_CARRIER_CAPACITY,
     private readonly carrierTtlMs = DEFAULT_CARRIER_TTL_MS,
     private readonly now: () => number = Date.now,
@@ -137,6 +163,18 @@ export class PromptRunShadowModeContinuationTransferCoordinator {
     }
     if (typeof preparedOwner?.issueFromReady !== 'function') {
       throw new Error('shadow continuation transfer prepared owner invalid');
+    }
+    if (typeof lifetimeOwner?.consumeReservedContinuation !== 'function') {
+      throw new Error('shadow continuation transfer lifetime consume invalid');
+    }
+    if (typeof lifetimeOwner?.abandonReservedContinuation !== 'function') {
+      throw new Error('shadow continuation transfer lifetime abandon invalid');
+    }
+    if (typeof runCancellationChallengeIssuer?.issue !== 'function') {
+      throw new Error('shadow continuation transfer cancellation issuer invalid');
+    }
+    if (typeof transitionAuthorizer?.authorize !== 'function') {
+      throw new Error('shadow continuation transfer authorizer invalid');
     }
   }
 
@@ -280,6 +318,55 @@ export class PromptRunShadowModeContinuationTransferCoordinator {
     }
   }
 
+  transferAfterPersistence(
+    input: TransferAfterPersistenceInput,
+  ): PromptRunShadowModeAttemptCancellation | undefined {
+    let claimedFacts: PromptRunShadowModeReservedSubmissionFacts;
+    let freshDerivation: PromptRunShadowModeFreshContinuationDerivation;
+    let persistedSuccessor: OrchestratorRun;
+    try {
+      exactObject(input, ['facts', 'freshDerivation', 'persistedSuccessor']);
+      claimedFacts = claimedSubmissionFacts(input.facts);
+      freshDerivation = freshContinuationDerivation(input.freshDerivation);
+      persistedSuccessor = objectIdentity(input.persistedSuccessor, 'persisted successor');
+      const cancellation = this.runCancellationChallengeIssuer.issue({
+        generation: freshDerivation.generation,
+        correlation: claimedFacts.correlation,
+        persistedSuccessor,
+      });
+      const consumed = this.lifetimeOwner.consumeReservedContinuation({
+        claim: claimedFacts.reservationClaim,
+        correlation: claimedFacts.correlation,
+        successorOrchestratorRunId: persistedSuccessor.id,
+        authorize: reservation =>
+          this.transitionAuthorizer.authorize({
+            derivation: freshDerivation.receipt,
+            reservation,
+            cancellation,
+          }),
+      });
+      const attemptCancellation = completedAttemptCancellation(consumed);
+      if (attemptCancellation !== undefined) return attemptCancellation;
+    } catch {
+      // Every private proof/authorization/consume failure leaves the successor unbound.
+    }
+    this.abandonReservedContinuation(
+      directClaimedFacts(input) as PromptRunShadowModeReservedSubmissionFacts,
+    );
+    return undefined;
+  }
+
+  abandonReservedContinuation(facts: PromptRunShadowModeReservedSubmissionFacts): void {
+    try {
+      const claimedFacts = claimedSubmissionFacts(facts);
+      this.lifetimeOwner.abandonReservedContinuation({
+        claim: claimedFacts.reservationClaim,
+      });
+    } catch {
+      // Bounded private cleanup cannot alter the effective continuation path.
+    }
+  }
+
   private prepareClaimValue(
     command: ContextEvidenceContinuationCommand,
     request: SubmittedPromptRequest,
@@ -397,6 +484,67 @@ function validatePreparedProof(
   } catch {
     return undefined;
   }
+}
+
+function claimedSubmissionFacts(value: unknown): PromptRunShadowModeReservedSubmissionFacts {
+  exactObject(value, ['reservationClaim', 'preparedReceipt', 'correlation', 'expiresAt']);
+  opaqueIdentity(value.reservationClaim, 'reservation claim');
+  opaqueIdentity(value.preparedReceipt, 'prepared receipt');
+  exactContinuationCorrelation(value.correlation);
+  safeExpiry(value.expiresAt as number);
+  return value as unknown as PromptRunShadowModeReservedSubmissionFacts;
+}
+
+function freshContinuationDerivation(
+  value: unknown,
+): PromptRunShadowModeFreshContinuationDerivation {
+  exactObject(value, ['receipt', 'generation']);
+  opaqueIdentity(value.receipt, 'fresh derivation receipt');
+  opaqueIdentity(value.generation, 'prepared successor generation');
+  return value as unknown as PromptRunShadowModeFreshContinuationDerivation;
+}
+
+function exactContinuationCorrelation(value: unknown): void {
+  exactObject(
+    value,
+    [
+      'originalRequestRefId',
+      'successorRequestRefId',
+      'claimedPrincipal',
+      'coordinationId',
+      'originalOrchestratorRunId',
+      'subAgentRunId',
+    ],
+    ['successorTaskRefId'],
+  );
+  exactObject(value.claimedPrincipal, ['connectionId', 'claimedTeamId', 'claimedUserId']);
+  stablePrivateRef(value.originalRequestRefId);
+  stablePrivateRef(value.successorRequestRefId);
+  if (value.successorTaskRefId !== undefined) stablePrivateRef(value.successorTaskRefId);
+  stablePrivateRef(value.claimedPrincipal.connectionId);
+  stablePrivateRef(value.claimedPrincipal.claimedTeamId);
+  stablePrivateRef(value.claimedPrincipal.claimedUserId);
+  stablePrivateRef(value.coordinationId);
+  stablePrivateRef(value.originalOrchestratorRunId);
+  stablePrivateRef(value.subAgentRunId);
+}
+
+function completedAttemptCancellation(
+  value: unknown,
+): PromptRunShadowModeAttemptCancellation | undefined {
+  if (!isObject(value) || directDataProperty(value, 'status') !== 'completed') return undefined;
+  const completedValue = directDataProperty(value, 'value');
+  const attemptCancellation = directDataProperty(completedValue, 'attemptCancellation');
+  if (!isObject(attemptCancellation)) return undefined;
+  const cancelAttempt = Reflect.get(attemptCancellation, 'cancelAttempt');
+  const releaseAttempt = Reflect.get(attemptCancellation, 'releaseAttempt');
+  return typeof cancelAttempt === 'function' && typeof releaseAttempt === 'function'
+    ? (attemptCancellation as unknown as PromptRunShadowModeAttemptCancellation)
+    : undefined;
+}
+
+function directClaimedFacts(input: unknown): unknown {
+  return directDataProperty(input, 'facts');
 }
 
 function validPreparedClaimValue(value: unknown): value is PreparedClaimValue {
@@ -565,11 +713,10 @@ function objectIdentity<T extends object>(value: T, label: string): T {
   return value;
 }
 
-function opaqueIdentity<T extends object>(value: T, label: string): T {
+function opaqueIdentity(value: unknown, label: string): void {
   if (!isObject(value) || !Object.isFrozen(value) || Reflect.ownKeys(value).length !== 0) {
     throw new Error(`shadow continuation transfer ${label} invalid`);
   }
-  return value;
 }
 
 function stableRef(value: string, label: string): string {
@@ -577,6 +724,12 @@ function stableRef(value: string, label: string): string {
     throw new Error(`shadow continuation transfer ${label} invalid`);
   }
   return value;
+}
+
+function stablePrivateRef(value: unknown): void {
+  if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9:._-]{0,159}$/i.test(value)) {
+    throw new Error('shadow continuation correlation invalid');
+  }
 }
 
 function safeNow(value: number): number {

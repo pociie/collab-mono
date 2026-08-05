@@ -12,7 +12,9 @@ import {
 } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
 import {
   DERIVE_RUNTIME_EXECUTION_PROFILE,
+  EVALUATE_RUNTIME_MODE_TRANSITION,
   type DeriveRuntimeExecutionProfile,
+  type EvaluateRuntimeModeTransition,
 } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import {
   PROMPT_RUN_SHADOW_CAPABILITY_READER,
@@ -53,6 +55,7 @@ import {
   PromptRunShadowModeContinuationReadiness,
   PromptRunShadowModeReadiness,
 } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
+import { PromptRunShadowModeTransitionAuthorizer } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-transition-authorizer.js';
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
 import { PromptRunShadowModePreparedSuccessorOwner } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-prepared-successor.js';
@@ -253,11 +256,20 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
   },
   {
     provide: PromptRunShadowModeBindingLifetimeOwner,
-    inject: [PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY],
+    inject: [
+      PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,
+      PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,
+    ],
     useFactory: (
       registry: PromptRunShadowModeBindingRegistry,
+      reservationChallengeIssuer: PromptRunShadowModeReservationChallengeIssuer,
     ): PromptRunShadowModeBindingLifetimeOwner =>
-      new PromptRunShadowModeBindingLifetimeOwner(registry),
+      new PromptRunShadowModeBindingLifetimeOwner(
+        registry,
+        undefined,
+        undefined,
+        reservationChallengeIssuer,
+      ),
   },
   {
     provide: PromptRunShadowModePreparedSuccessorOwner,
@@ -272,13 +284,46 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
     },
   },
   {
+    provide: PromptRunShadowModeTransitionAuthorizer,
+    inject: [
+      EVALUATE_RUNTIME_MODE_TRANSITION,
+      PROMPT_RUN_SHADOW_MODE_FRESH_DERIVATION_CLAIMANT,
+      PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CLAIMANT,
+      PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
+    ],
+    useFactory: (
+      evaluator: EvaluateRuntimeModeTransition,
+      freshDerivationClaimant: PromptRunShadowModeFreshDerivationClaimant,
+      runCancellationClaimant: PromptRunShadowModeRunCancellationClaimant,
+      transitionReceiptIssuer: PromptRunShadowModeTransitionReceiptIssuer,
+    ): PromptRunShadowModeTransitionAuthorizer =>
+      new PromptRunShadowModeTransitionAuthorizer(
+        evaluator,
+        freshDerivationClaimant,
+        runCancellationClaimant,
+        transitionReceiptIssuer,
+      ),
+  },
+  {
     provide: PromptRunShadowModeContinuationTransferCoordinator,
-    inject: [PromptRunShadowModeBindingLifetimeOwner, PromptRunShadowModePreparedSuccessorOwner],
+    inject: [
+      PromptRunShadowModeBindingLifetimeOwner,
+      PromptRunShadowModePreparedSuccessorOwner,
+      PROMPT_RUN_SHADOW_MODE_RUN_CANCELLATION_CHALLENGE_ISSUER,
+      PromptRunShadowModeTransitionAuthorizer,
+    ],
     useFactory: (
       lifetimeOwner: PromptRunShadowModeBindingLifetimeOwner,
       preparedOwner: PromptRunShadowModePreparedSuccessorOwner,
+      runCancellationChallengeIssuer: PromptRunShadowModeRunCancellationChallengeIssuer,
+      transitionAuthorizer: PromptRunShadowModeTransitionAuthorizer,
     ): PromptRunShadowModeContinuationTransferCoordinator =>
-      new PromptRunShadowModeContinuationTransferCoordinator(lifetimeOwner, preparedOwner),
+      new PromptRunShadowModeContinuationTransferCoordinator(
+        lifetimeOwner,
+        preparedOwner,
+        runCancellationChallengeIssuer,
+        transitionAuthorizer,
+      ),
   },
   {
     provide: PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,

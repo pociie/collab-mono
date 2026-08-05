@@ -16,8 +16,8 @@ export interface AuthorizePromptRunShadowModeTransitionInput {
 }
 
 /**
- * Dormant B0 boundary. Its caller can provide only three opaque process-local proofs;
- * no production lifecycle consumer is composed until B2 owns prepared-successor proof.
+ * Private B2-C boundary. Its singleton caller can provide only three opaque process-local
+ * proofs inside the synchronous authorization-to-consume critical section.
  */
 export class PromptRunShadowModeTransitionAuthorizer {
   constructor(
