@@ -14,6 +14,7 @@ import {
 } from '../application/use-cases/negotiation/workflow/coordination-workflow.service.js';
 import { NegotiationRegistryService } from '../application/use-cases/negotiation/registry/negotiation-registry.service.js';
 import { NegotiationResolutionWorkflowService } from '../application/use-cases/negotiation/resolution/negotiation-resolution-workflow.service.js';
+import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
 import {
   RESOLVE_COORDINATION,
   RESOLVE_NEGOTIATION,
@@ -24,9 +25,11 @@ export const COORDINATION_PROVIDERS: Provider[] = [
   NegotiationRegistryService,
   {
     provide: NegotiationResolutionWorkflowService,
-    inject: [CHAT_PROMPT_CLIENT_PUBLISHER],
-    useFactory: (clientPublisher: ChatPromptClientPublisher) =>
-      new NegotiationResolutionWorkflowService(clientPublisher),
+    inject: [CHAT_PROMPT_CLIENT_PUBLISHER, PromptRunShadowModeContinuationTransferCoordinator],
+    useFactory: (
+      clientPublisher: ChatPromptClientPublisher,
+      continuationTransfer: PromptRunShadowModeContinuationTransferCoordinator,
+    ) => new NegotiationResolutionWorkflowService(clientPublisher, undefined, continuationTransfer),
   },
   {
     provide: CoordinationWorkflowService,
@@ -45,14 +48,15 @@ export const COORDINATION_PROVIDERS: Provider[] = [
       runStatus: CoordinationStatusReader,
       chatPrompts: CoordinationContinuationRequests,
       clientPublisher: ChatPromptClientPublisher,
-    ) => new CoordinationWorkflowService(
-      negotiations,
-      negotiationResolution,
-      runs,
-      runStatus,
-      chatPrompts,
-      clientPublisher,
-    ),
+    ) =>
+      new CoordinationWorkflowService(
+        negotiations,
+        negotiationResolution,
+        runs,
+        runStatus,
+        chatPrompts,
+        clientPublisher,
+      ),
   },
   {
     provide: RESOLVE_NEGOTIATION,

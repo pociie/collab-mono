@@ -28,6 +28,7 @@ import type {
   PromptRunShadowModeBindingSeedIssuer,
   PromptRunShadowModeFreshDerivationClaimant,
   PromptRunShadowModeFreshDerivationIssuer,
+  PromptRunShadowModePreparedSuccessorIssuer,
   PromptRunShadowModePreparedSuccessorClaimant,
   PromptRunShadowModeReservationChallengeIssuer,
   PromptRunShadowModeRunCancellationChallengeIssuer,
@@ -53,6 +54,8 @@ import {
   PromptRunShadowModeReadiness,
 } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
+import { PromptRunShadowModePreparedSuccessorOwner } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-prepared-successor.js';
 import {
   PromptRunShadowModeRunCancellationAuthority,
   type PromptRunShadowModeCancellationRuns,
@@ -255,6 +258,27 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
       registry: PromptRunShadowModeBindingRegistry,
     ): PromptRunShadowModeBindingLifetimeOwner =>
       new PromptRunShadowModeBindingLifetimeOwner(registry),
+  },
+  {
+    provide: PromptRunShadowModePreparedSuccessorOwner,
+    inject: [PROMPT_RUN_SHADOW_MODE_PREPARED_SUCCESSOR_AUTHORITY],
+    useFactory: (
+      authority: InMemoryPromptRunShadowModePreparedSuccessorAuthority,
+    ): PromptRunShadowModePreparedSuccessorOwner => {
+      const issuer: PromptRunShadowModePreparedSuccessorIssuer = Object.freeze({
+        issue: authority.issue.bind(authority),
+      });
+      return new PromptRunShadowModePreparedSuccessorOwner(issuer);
+    },
+  },
+  {
+    provide: PromptRunShadowModeContinuationTransferCoordinator,
+    inject: [PromptRunShadowModeBindingLifetimeOwner, PromptRunShadowModePreparedSuccessorOwner],
+    useFactory: (
+      lifetimeOwner: PromptRunShadowModeBindingLifetimeOwner,
+      preparedOwner: PromptRunShadowModePreparedSuccessorOwner,
+    ): PromptRunShadowModeContinuationTransferCoordinator =>
+      new PromptRunShadowModeContinuationTransferCoordinator(lifetimeOwner, preparedOwner),
   },
   {
     provide: PROMPT_RUN_SHADOW_MODE_RESERVATION_CHALLENGE_ISSUER,

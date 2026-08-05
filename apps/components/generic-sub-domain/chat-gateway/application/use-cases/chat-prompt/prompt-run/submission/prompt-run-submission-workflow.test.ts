@@ -2,7 +2,10 @@ import type { PromptRunRequestRef } from '../../../../../domain/prompt-run/index
 import { describe, expect, it, vi } from 'vitest';
 import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js';
 import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
-import type { SubmitPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
+import type {
+  SubmittedPromptRequest,
+  SubmitPromptRequest,
+} from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
 import {
   PromptRunSubmissionWorkflow,
   type PromptRunSubmissionWorkflowCollaborators,
@@ -15,6 +18,10 @@ import { InMemoryPromptRunCancellationSessionRegistry } from '../../../../../ada
 import { consumeUnifiedRuntimeTextStream } from '../../runtime-text/unified-runtime-text-stream.js';
 import { RunCancellationWorkflowService } from '../../run/run-cancellation-workflow.service.js';
 import type { AgentRuntimeDriverEvent } from '@collab/feature-agent-runtime/runtime-orchestration';
+import type {
+  PromptRunShadowModeReservedSubmissionCarrier,
+  PromptRunShadowModeReservedSubmissionFacts,
+} from '../context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
 
 type Client = {
   readonly id: string;
@@ -47,6 +54,13 @@ function requestRef(): PromptRunRequestRef {
     id: 'req-1',
     label: 'Request',
     excerpt: 'docs 문서를 작성해줘.',
+  };
+}
+
+function submittedRequest(): SubmittedPromptRequest {
+  return {
+    ...request(),
+    requestRef: requestRef(),
   };
 }
 
@@ -302,6 +316,131 @@ function terminalCollaborators(input: {
     qualitySnapshot: vi.fn(() => undefined),
   } as unknown as PromptRunSubmissionWorkflowCollaborators;
   return { collaborators, routeExecutionPreparation };
+}
+
+function reservedLaneContext(input?: {
+  readonly claim?: 'claimed' | 'denied' | 'throw';
+  readonly fresh?: 'ready' | 'missing' | 'throw';
+  readonly openingFailure?: Error;
+}) {
+  const order: string[] = [];
+  const session = runtimeRouteSessionFixture();
+  const request = submittedRequest();
+  const carrier = Object.freeze({}) as PromptRunShadowModeReservedSubmissionCarrier;
+  const preparedReceipt = Object.freeze({});
+  const correlation = Object.freeze({
+    originalRequestRefId: request.requestRef.id,
+    successorRequestRefId: request.requestRef.id,
+    successorTaskRefId: request.taskRef?.id,
+    claimedPrincipal: Object.freeze({
+      connectionId: 'socket-1',
+      claimedTeamId: request.teamId,
+      claimedUserId: request.userId,
+    }),
+    coordinationId: 'coordination-1',
+    originalOrchestratorRunId: 'orch-old',
+    subAgentRunId: 'sub-1',
+  });
+  const facts = Object.freeze({
+    reservationClaim: Object.freeze({}),
+    preparedReceipt,
+    correlation,
+    expiresAt: 10_000,
+  }) as PromptRunShadowModeReservedSubmissionFacts;
+  const freshDerivation = Object.freeze({
+    receipt: Object.freeze({}),
+    generation: Object.freeze({}),
+  });
+  const claimForSubmission = vi.fn(
+    (claimInput: {
+      readonly carrier: PromptRunShadowModeReservedSubmissionCarrier;
+      readonly request: SubmittedPromptRequest;
+      readonly connectionId: string;
+      readonly accept: (value: PromptRunShadowModeReservedSubmissionFacts) => unknown;
+    }) => {
+      order.push('claim');
+      if (input?.claim === 'throw') throw new Error('private claim failed');
+      if (input?.claim === 'denied') return Object.freeze({ status: 'denied' as const });
+      return Object.freeze({
+        status: 'claimed' as const,
+        value: claimInput.accept(facts),
+      });
+    },
+  );
+  const deriveForContinuation = vi.fn(() => {
+    order.push('fresh');
+    if (input?.fresh === 'throw') throw new Error('private fresh derivation failed');
+    return input?.fresh === 'missing' ? undefined : freshDerivation;
+  });
+  const shadowBindingLifetime = {
+    stageOpeningSeed: vi.fn(),
+    createCandidate: vi.fn(),
+    attach: vi.fn(),
+    discard: vi.fn(),
+  };
+  const openingReadiness = {
+    prepare: vi.fn(async () => {
+      order.push('ordinary-opening');
+      return openingSnapshot(workspaceWriteAccessEvidence());
+    }),
+  };
+  const reservedOpeningReadiness = {
+    prepare: vi.fn(async () => {
+      order.push('reserved-opening');
+      if (input?.openingFailure !== undefined) throw input.openingFailure;
+      return openingSnapshot(workspaceWriteAccessEvidence());
+    }),
+  };
+  const routeCollaborationReadiness = {
+    readiness: vi.fn(async () => {
+      order.push('route');
+      return PromptRunRouteCollaborationAvailability.from(
+        sessionBearingRouteCollaboration(session.runtimeRouteSession),
+      );
+    }),
+  };
+  const preparedRouteExecution = { start: vi.fn(async () => undefined) };
+  const collaborators = {
+    tracePublisher: tracePublisher(),
+    closeRuntimeRouteSession: session.closeRuntimeRouteSession,
+    cancellationSessions: new InMemoryPromptRunCancellationSessionRegistry(
+      session.closeRuntimeRouteSession,
+    ),
+    shadowBindingLifetime,
+    continuationTransfer: { claimForSubmission },
+    continuationReadiness: { deriveForContinuation },
+    openingReadiness,
+    reservedOpeningReadiness,
+    routeCollaborationReadiness,
+    routeExecutionPreparation: vi.fn(() => ({
+      prepare: vi.fn(async () => ({
+        orchestratorRun: orchestratorRun(),
+        promptRoute: {} as never,
+        routeExecutionHandoff: {} as never,
+      })),
+    })),
+    preparedRouteExecution,
+    failureResponse: { publish: vi.fn() },
+    qualitySnapshot: vi.fn(() => undefined),
+  } as unknown as PromptRunSubmissionWorkflowCollaborators;
+
+  return {
+    carrier,
+    collaborators,
+    correlation,
+    deriveForContinuation,
+    facts,
+    freshDerivation,
+    order,
+    preparedReceipt,
+    request,
+    shadowBindingLifetime,
+    claimForSubmission,
+    openingReadiness,
+    reservedOpeningReadiness,
+    routeCollaborationReadiness,
+    preparedRouteExecution,
+  };
 }
 
 describe('PromptRunSubmissionWorkflow', () => {
@@ -983,4 +1122,88 @@ describe('PromptRunSubmissionWorkflow', () => {
       }
     },
   );
+
+  it('claims the exact reserved lane synchronously, derives fresh facts in order, and skips every ordinary binding edge', async () => {
+    const context = reservedLaneContext();
+    const connection = client();
+    const workflow = PromptRunSubmissionWorkflow.compose(context.collaborators);
+
+    const sending = workflow.sendReservedContinuation(connection, context.request, context.carrier);
+
+    expect(context.claimForSubmission).toHaveBeenCalledWith({
+      carrier: context.carrier,
+      request: context.request,
+      connectionId: connection.id,
+      accept: expect.any(Function),
+    });
+    const claimInput = context.claimForSubmission.mock.calls[0]?.[0];
+    expect(claimInput?.carrier).toBe(context.carrier);
+    expect(claimInput?.request).toBe(context.request);
+    expect(context.order).toEqual(['claim', 'reserved-opening']);
+
+    await sending;
+
+    expect(context.order).toEqual(['claim', 'reserved-opening', 'fresh', 'route']);
+    expect(context.openingReadiness.prepare).not.toHaveBeenCalled();
+    expect(context.reservedOpeningReadiness.prepare).toHaveBeenCalledWith(context.request);
+    expect(context.deriveForContinuation).toHaveBeenCalledWith(
+      context.preparedReceipt,
+      context.correlation,
+    );
+    expect(context.deriveForContinuation.mock.calls[0]?.[0]).toBe(context.preparedReceipt);
+    expect(context.deriveForContinuation.mock.calls[0]?.[1]).toBe(context.correlation);
+    expect(context.shadowBindingLifetime.stageOpeningSeed).not.toHaveBeenCalled();
+    expect(context.shadowBindingLifetime.createCandidate).not.toHaveBeenCalled();
+    expect(context.shadowBindingLifetime.attach).not.toHaveBeenCalled();
+    expect(context.shadowBindingLifetime.discard).not.toHaveBeenCalled();
+    expect(context.preparedRouteExecution.start).toHaveBeenCalledOnce();
+    expect(context.collaborators.failureResponse.publish).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['denied mismatch or expiry', 'denied', 'ready', false],
+    ['throwing transfer owner', 'throw', 'ready', false],
+    ['missing fresh derivation', 'claimed', 'missing', true],
+    ['throwing fresh derivation', 'claimed', 'throw', true],
+  ] as const)(
+    'keeps the %s reserved lane suppressed while preserving effective execution',
+    async (_case, claim, fresh, expectsFreshAttempt) => {
+      const context = reservedLaneContext({ claim, fresh });
+
+      await expect(
+        PromptRunSubmissionWorkflow.compose(context.collaborators).sendReservedContinuation(
+          client(),
+          context.request,
+          context.carrier,
+        ),
+      ).resolves.toBeUndefined();
+
+      expect(context.deriveForContinuation).toHaveBeenCalledTimes(expectsFreshAttempt ? 1 : 0);
+      expect(context.routeCollaborationReadiness.readiness).toHaveBeenCalledOnce();
+      expect(context.preparedRouteExecution.start).toHaveBeenCalledOnce();
+      expect(context.shadowBindingLifetime.stageOpeningSeed).not.toHaveBeenCalled();
+      expect(context.shadowBindingLifetime.createCandidate).not.toHaveBeenCalled();
+      expect(context.shadowBindingLifetime.attach).not.toHaveBeenCalled();
+      expect(context.shadowBindingLifetime.discard).not.toHaveBeenCalled();
+      expect(context.collaborators.failureResponse.publish).not.toHaveBeenCalled();
+    },
+  );
+
+  it('preserves a reserved opening rejection after the synchronous claim without touching ordinary binding', async () => {
+    const openingFailure = new Error('reserved opening failed');
+    const context = reservedLaneContext({ openingFailure });
+
+    const sending = PromptRunSubmissionWorkflow.compose(
+      context.collaborators,
+    ).sendReservedContinuation(client(), context.request, context.carrier);
+
+    expect(context.order).toEqual(['claim', 'reserved-opening']);
+    await expect(sending).rejects.toBe(openingFailure);
+    expect(context.deriveForContinuation).not.toHaveBeenCalled();
+    expect(context.routeCollaborationReadiness.readiness).not.toHaveBeenCalled();
+    expect(context.shadowBindingLifetime.stageOpeningSeed).not.toHaveBeenCalled();
+    expect(context.shadowBindingLifetime.createCandidate).not.toHaveBeenCalled();
+    expect(context.shadowBindingLifetime.attach).not.toHaveBeenCalled();
+    expect(context.shadowBindingLifetime.discard).not.toHaveBeenCalled();
+  });
 });

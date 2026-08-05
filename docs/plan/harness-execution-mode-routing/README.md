@@ -25,8 +25,8 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM4 P2-B2-B2 complete (PASS-DORMANT-EXACT-CANCELLATION-AUTHORITY)`
-- Next executable slice: `EM4 P2-B2-B3 atomic reserve plus opening-seed/candidate suppression`
+- Source implementation status: `EM4 P2-B2-B3 complete (PASS-RESERVED-SUCCESSOR-AUTHORITY)`
+- Next executable slice: `EM4 P2-B2-C immediate authorize-consume and attempt transfer`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
@@ -38,26 +38,33 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
   of live architecture truth
 - Actual workspace mutation: blocked by the existing Decision B and G3 gates
 - Public Socket/CLI mode field: not selected; requires a separate public-contract decision
-- P2-B2 activation: B2-A may implement/test a dormant reservation owner and seam only;
-  production reserve wiring is forbidden until B2-B exact reserved-successor candidate
-  suppression passes and both are activated atomically, while consume remains stopped
-  until the B2-C gate
+- P2-B2 activation: B2-A reservation and B2-B exact reserved-successor suppression are now
+  production-wired through one coordinator singleton; binding consume, cancellation proof use,
+  transition authorization, and attempt transfer remain stopped until the B2-C gate
 - P2-B2-A result: canonical correlation, one-shot reservation ownership, immutable
   command-correlation snapshot, and the pre-settlement optional seam are implemented and
-  independently accepted; production composition still supplies no reservation consumer
+  independently accepted; that checkpoint kept reservation composition dormant until the
+  later B2-B3 atomic activation
 - P2-B2-B preflight result: `PASS-B2B-PREFLIGHT-SYNTHESIS`; implement B2-B1 dormant
   exact-carrier foundation, then B2-B2 dormant cancellation authority, then B2-B3 atomic
   reserve plus opening-seed/candidate suppression.
 - P2-B2-B1 result: `PASS-DORMANT-RESERVED-CARRIER-FOUNDATION`; exact command/request
   claims, bounded carrier/tombstone ownership, actual-ready prepared proof, and private
-  receipt/generation continuity are implemented but have no production consumer. B2-B2
-  is now authorized; production reservation, cancellation issuance, authorizer, consume,
-  and attempt transfer remain stopped.
+  receipt/generation continuity were accepted as dormant foundations and are now consumed
+  only by the B2-B3 reservation/suppression path. Cancellation issuance, authorizer,
+  consume, and attempt transfer remain stopped.
 - P2-B2-B2 result: `PASS-DORMANT-EXACT-CANCELLATION-AUTHORITY`; a bounded one-shot
   authority now proves the exact old orchestrator, required sub-agent, and persisted
   successor identities/relationships/cancellation state before and after synchronous
-  evaluation. Its issuer/claimant facets have no production consumer. B2-B3 is now
-  authorized; transition authorizer, consume, and attempt transfer remain stopped.
+  evaluation. Its issuer/claimant facets still have no production consumer after B2-B3;
+  transition authorizer, consume, and attempt transfer remain stopped.
+- P2-B2-B3 result: `PASS-RESERVED-SUCCESSOR-AUTHORITY`; one coordinator singleton now
+  reserves the exact continuation command, binds the exact ready request, and selects a
+  reserved submission lane before its first async boundary. Every reserved or
+  suppression-only outcome skips opening-seed staging and candidate create/attach/discard,
+  while ordinary behavior and effective execution remain unchanged. B2-C is now authorized;
+  cancellation issue/evaluate, transition authorization, binding consume, and attempt
+  transfer remain stopped until that separately reviewed critical section.
 
 ## Reading Order
 

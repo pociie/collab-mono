@@ -38,6 +38,10 @@ export type PromptRunShadowModeReservedSubmissionClaimResult<T> =
   | { readonly status: 'denied' };
 
 interface ReservedContinuationClaimRole {
+  reserveForContinuation(input: {
+    readonly command: ContextEvidenceContinuationCommand;
+    readonly connectionId: string;
+  }): unknown;
   claimReservedContinuation<T>(input: {
     readonly command: ContextEvidenceContinuationCommand;
     readonly connectionId: string;
@@ -134,6 +138,14 @@ export class PromptRunShadowModeContinuationTransferCoordinator {
     if (typeof preparedOwner?.issueFromReady !== 'function') {
       throw new Error('shadow continuation transfer prepared owner invalid');
     }
+  }
+
+  /** Negotiation-facing facet on the same singleton that later owns ready/submission transfer. */
+  reserve(input: {
+    readonly command: ContextEvidenceContinuationCommand;
+    readonly connectionId: string;
+  }): unknown {
+    return this.lifetimeOwner.reserveForContinuation(input);
   }
 
   prepareReady(input: PrepareReadyInput): PromptRunShadowModeContinuationTransferReady {

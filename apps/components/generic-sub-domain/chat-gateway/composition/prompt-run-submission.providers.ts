@@ -109,6 +109,8 @@ import {
 import type { PromptRunCancellationSessionRegistry } from '../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
 import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
+import { PromptRunShadowModeContinuationReadiness } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 
 export const createPromptRunSubmissionWorkflows = (
   approvals: ApprovalRegistryService,
@@ -143,6 +145,8 @@ export const createPromptRunSubmissionWorkflows = (
   cancellationSessions: PromptRunCancellationSessionRegistry,
   shadowModeObserver: PromptRunShadowModeObserver,
   shadowBindingLifetime: PromptRunShadowModeBindingLifetimeOwner,
+  continuationTransfer: PromptRunShadowModeContinuationTransferCoordinator,
+  continuationReadiness: PromptRunShadowModeContinuationReadiness,
 ): PromptRunSubmissionWorkflows =>
   new PromptRunSubmissionWorkflows(
     PromptRunSubmissionCollaborations.from({
@@ -150,6 +154,8 @@ export const createPromptRunSubmissionWorkflows = (
       closeRuntimeRouteSession,
       cancellationSessions,
       shadowBindingLifetime,
+      continuationTransfer,
+      continuationReadiness,
       opening: promptRunOpeningCollaboration({
         workspaceRootResolver,
         workspaceWriteAccessResolver,
@@ -262,6 +268,8 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
       PROMPT_RUN_SHADOW_MODE_OBSERVER,
       PromptRunShadowModeBindingLifetimeOwner,
+      PromptRunShadowModeContinuationTransferCoordinator,
+      PromptRunShadowModeContinuationReadiness,
     ],
     useFactory: createPromptRunSubmissionWorkflows,
   },

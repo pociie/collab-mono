@@ -56,6 +56,8 @@ export interface PromptRunSubmissionCollaborationInput {
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
   readonly shadowBindingLifetime?: PromptRunShadowModeBindingLifetimeOwner;
+  readonly continuationTransfer: PromptRunSubmissionWorkflowCollaborators['continuationTransfer'];
+  readonly continuationReadiness: PromptRunSubmissionWorkflowCollaborators['continuationReadiness'];
   readonly opening: PromptRunOpeningCollaborationFactoryInput;
   readonly route: PromptRouteCollaborationDependencies;
   readonly routeExecution: PromptRouteExecutionCollaborationInput;
@@ -69,6 +71,8 @@ export interface PromptRunSubmissionCollaborationGroups {
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
   readonly shadowBindingLifetime?: PromptRunShadowModeBindingLifetimeOwner;
+  readonly continuationTransfer: PromptRunSubmissionWorkflowCollaborators['continuationTransfer'];
+  readonly continuationReadiness: PromptRunSubmissionWorkflowCollaborators['continuationReadiness'];
   readonly opening: PromptRunOpeningCollaborationFactory;
   readonly route: PromptRouteCollaboration;
   readonly routeExecution: PromptRouteExecutionCollaboration;
@@ -94,6 +98,8 @@ export class PromptRunSubmissionCollaborations {
       ...(input.shadowBindingLifetime === undefined
         ? {}
         : { shadowBindingLifetime: input.shadowBindingLifetime }),
+      continuationTransfer: input.continuationTransfer,
+      continuationReadiness: input.continuationReadiness,
       opening: PromptRunOpeningCollaborationFactory.from(input.opening),
       route: PromptRouteCollaboration.from(input.route),
       routeExecution: PromptRouteExecutionCollaboration.from(input.routeExecution),
@@ -113,7 +119,10 @@ export class PromptRunSubmissionCollaborations {
       ...(this.groups.shadowBindingLifetime === undefined
         ? {}
         : { shadowBindingLifetime: this.groups.shadowBindingLifetime }),
-      openingReadiness: this.groups.opening.forRequests(continuableRequests),
+      continuationTransfer: this.groups.continuationTransfer,
+      continuationReadiness: this.groups.continuationReadiness,
+      openingReadiness: this.groups.opening.ordinaryForRequests(continuableRequests),
+      reservedOpeningReadiness: this.groups.opening.reservedForRequests(continuableRequests),
       routeCollaborationReadiness: this.groups.route,
       routeExecutionPreparation: client => this.groups.routeExecution.forClient(client),
       preparedRouteExecution: this.groups.runExecution,

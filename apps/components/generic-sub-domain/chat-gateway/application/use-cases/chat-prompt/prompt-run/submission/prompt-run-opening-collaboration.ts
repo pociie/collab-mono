@@ -60,15 +60,32 @@ export class PromptRunOpeningCollaborationFactory {
   }
 
   forRequests(continuableRequests: ContinuablePromptRequests): PromptRunOpeningCollaboration {
+    return this.ordinaryForRequests(continuableRequests);
+  }
+
+  ordinaryForRequests(
+    continuableRequests: ContinuablePromptRequests,
+  ): PromptRunOpeningCollaboration {
+    return this.forRequestsWith(continuableRequests, this.input.shadowModeOpeningSeedStager);
+  }
+
+  reservedForRequests(
+    continuableRequests: ContinuablePromptRequests,
+  ): PromptRunOpeningCollaboration {
+    return this.forRequestsWith(continuableRequests);
+  }
+
+  private forRequestsWith(
+    continuableRequests: ContinuablePromptRequests,
+    shadowModeOpeningSeedStager?: PromptRunShadowModeOpeningSeedStager,
+  ): PromptRunOpeningCollaboration {
     return PromptRunOpeningCollaboration.from({
       workspaceRootResolver: this.input.workspaceRootResolver,
       workspaceWriteAccessResolver: this.input.workspaceWriteAccessResolver,
       routeInstructionRequest: this.input.routeInstructionRequest,
       continuableRequests,
       shadowModeObserver: this.input.shadowModeObserver,
-      ...(this.input.shadowModeOpeningSeedStager === undefined
-        ? {}
-        : { shadowModeOpeningSeedStager: this.input.shadowModeOpeningSeedStager }),
+      ...(shadowModeOpeningSeedStager === undefined ? {} : { shadowModeOpeningSeedStager }),
     });
   }
 }

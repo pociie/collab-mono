@@ -1,6 +1,9 @@
 import type { ChatPromptClientConnectionPort } from '../../../../ports/client/chat-client-port.js';
 import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js';
-import type { SubmitPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
+import type {
+  SubmittedPromptRequest,
+  SubmitPromptRequest,
+} from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
 import type { TraceEventPublisher } from '../../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
 import type {
   PromptRunRouteExecutionPreparationInput,
@@ -18,12 +21,40 @@ import type { CloseRuntimeRouteSession } from '../../../../ports/inbound/chat-ru
 import type { PromptRunCancellationSessionRegistry } from '../../../../ports/outbound/run/prompt-run-cancellation-session-registry.js';
 import type { PromptRunShadowModeAttemptCancellation } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import type { PromptRunShadowModeBindingLifetimeOwner } from '../lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import type {
+  PromptRunShadowModeReservedSubmissionCarrier,
+  PromptRunShadowModeReservedSubmissionClaimResult,
+  PromptRunShadowModeReservedSubmissionFacts,
+} from '../context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
+import type { PromptRunShadowModeFreshContinuationDerivation } from '../readiness/prompt-run-shadow-mode-readiness.js';
+
+interface PromptRunShadowModeSubmissionTransfer {
+  claimForSubmission<T>(input: {
+    readonly carrier: PromptRunShadowModeReservedSubmissionCarrier;
+    readonly request: SubmittedPromptRequest;
+    readonly connectionId: string;
+    readonly accept: (facts: PromptRunShadowModeReservedSubmissionFacts) => T;
+  }): PromptRunShadowModeReservedSubmissionClaimResult<T>;
+}
+
+interface PromptRunShadowModeSubmissionContinuationReadiness {
+  deriveForContinuation(
+    prepared: PromptRunShadowModeReservedSubmissionFacts['preparedReceipt'],
+    expectedCorrelation: PromptRunShadowModeReservedSubmissionFacts['correlation'],
+  ): PromptRunShadowModeFreshContinuationDerivation | undefined;
+}
+
 export interface PromptRunSubmissionWorkflowCollaborators {
   readonly tracePublisher: TraceEventPublisher;
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
   readonly shadowBindingLifetime?: PromptRunShadowModeBindingLifetimeOwner;
+  readonly continuationTransfer: PromptRunShadowModeSubmissionTransfer;
+  readonly continuationReadiness: PromptRunShadowModeSubmissionContinuationReadiness;
   readonly openingReadiness: {
+    prepare(request: SubmitPromptRequest): Promise<PromptRunOpeningSnapshot>;
+  };
+  readonly reservedOpeningReadiness: {
     prepare(request: SubmitPromptRequest): Promise<PromptRunOpeningSnapshot>;
   };
   readonly routeCollaborationReadiness: {
@@ -43,6 +74,22 @@ export interface PromptRunSubmissionWorkflowCollaborators {
   readonly qualitySnapshot: () => PromptRouteCollaborationInput['qualitySnapshot'];
 }
 
+interface OrdinaryPromptRunSubmissionLane {
+  readonly kind: 'ordinary';
+}
+
+interface ReservedPromptRunSubmissionLane {
+  readonly kind: 'reserved';
+  readonly claimedFacts?: PromptRunShadowModeReservedSubmissionFacts;
+  readonly freshDerivation?: PromptRunShadowModeFreshContinuationDerivation;
+}
+
+type PromptRunSubmissionLane = OrdinaryPromptRunSubmissionLane | ReservedPromptRunSubmissionLane;
+
+const ORDINARY_SUBMISSION_LANE: OrdinaryPromptRunSubmissionLane = Object.freeze({
+  kind: 'ordinary',
+});
+
 export class PromptRunSubmissionWorkflow {
   private constructor(private readonly collaborators: PromptRunSubmissionWorkflowCollaborators) {}
 
@@ -53,23 +100,70 @@ export class PromptRunSubmissionWorkflow {
   }
 
   async send(client: ChatPromptClientConnectionPort, request: SubmitPromptRequest): Promise<void> {
-    const opening = await this.collaborators.openingReadiness.prepare(request);
+    await this.sendInLane(client, request, ORDINARY_SUBMISSION_LANE);
+  }
+
+  sendReservedContinuation(
+    client: ChatPromptClientConnectionPort,
+    request: SubmittedPromptRequest,
+    carrier: PromptRunShadowModeReservedSubmissionCarrier,
+  ): Promise<void> {
+    // Lane selection and the exact carrier claim are deliberately synchronous. Even a denied,
+    // malformed, expired, mismatched, or throwing private claim remains on the reserved lane.
+    const lane = this.claimReservedLane(client, request, carrier);
+    return this.sendInLane(client, request, lane);
+  }
+
+  private claimReservedLane(
+    client: ChatPromptClientConnectionPort,
+    request: SubmittedPromptRequest,
+    carrier: PromptRunShadowModeReservedSubmissionCarrier,
+  ): ReservedPromptRunSubmissionLane {
+    try {
+      const claimed = this.collaborators.continuationTransfer.claimForSubmission({
+        carrier,
+        request,
+        connectionId: client.id,
+        accept: facts => facts,
+      });
+      if (claimed?.status === 'claimed') {
+        return Object.freeze({ kind: 'reserved', claimedFacts: claimed.value });
+      }
+    } catch {
+      // Private transfer failure selects suppression-only and cannot restore ordinary binding.
+    }
+    return Object.freeze({ kind: 'reserved' });
+  }
+
+  private async sendInLane(
+    client: ChatPromptClientConnectionPort,
+    request: SubmitPromptRequest,
+    initialLane: PromptRunSubmissionLane,
+  ): Promise<void> {
+    const openingReadiness =
+      initialLane.kind === 'ordinary'
+        ? this.collaborators.openingReadiness
+        : this.collaborators.reservedOpeningReadiness;
+    const opening = await openingReadiness.prepare(request);
+    const submissionLane = this.deriveFreshContinuation(initialLane);
     const { workspacePath, workspaceWriteAccess, requestRef } = opening;
     const routedPrompt = opening.routedPrompt;
     let candidateResult;
-    try {
-      candidateResult = this.collaborators.shadowBindingLifetime?.createCandidate({
-        requestRefId: requestRef.id,
-        ...(request.taskRef === undefined ? {} : { taskRefId: request.taskRef.id }),
-        claimedPrincipal: {
-          connectionId: client.id,
-          claimedTeamId: request.teamId,
-          claimedUserId: request.userId,
-        },
-        expiresAt: Date.now() + 300_000,
-      });
-    } catch {
-      // The private shadow candidate must never change the effective route outcome.
+    if (submissionLane.kind === 'ordinary') {
+      try {
+        candidateResult = this.collaborators.shadowBindingLifetime?.createCandidate({
+          requestRefId: requestRef.id,
+          ...(request.taskRef === undefined ? {} : { taskRefId: request.taskRef.id }),
+          claimedPrincipal: {
+            connectionId: client.id,
+            claimedTeamId: request.teamId,
+            claimedUserId: request.userId,
+          },
+          expiresAt: Date.now() + 300_000,
+        });
+      } catch {
+        // The private shadow candidate must never change the effective route outcome.
+      }
     }
     let bindingCandidate;
     switch (candidateResult?.status) {
@@ -116,7 +210,7 @@ export class PromptRunSubmissionWorkflow {
             routeCollaboration,
           });
         orchestratorRun = preparedRouteExecution.orchestratorRun;
-        if (bindingCandidate !== undefined) {
+        if (submissionLane.kind === 'ordinary' && bindingCandidate !== undefined) {
           try {
             const attached = this.collaborators.shadowBindingLifetime?.attach({
               candidate: bindingCandidate,
@@ -179,7 +273,7 @@ export class PromptRunSubmissionWorkflow {
         }
       }
     } finally {
-      if (bindingCandidate !== undefined) {
+      if (submissionLane.kind === 'ordinary' && bindingCandidate !== undefined) {
         try {
           this.collaborators.shadowBindingLifetime?.discard(bindingCandidate);
         } catch {
@@ -187,6 +281,22 @@ export class PromptRunSubmissionWorkflow {
         }
       }
     }
+  }
+
+  private deriveFreshContinuation(lane: PromptRunSubmissionLane): PromptRunSubmissionLane {
+    if (lane.kind === 'ordinary' || lane.claimedFacts === undefined) return lane;
+    try {
+      const freshDerivation = this.collaborators.continuationReadiness.deriveForContinuation(
+        lane.claimedFacts.preparedReceipt,
+        lane.claimedFacts.correlation,
+      );
+      if (freshDerivation !== undefined) {
+        return Object.freeze({ ...lane, freshDerivation });
+      }
+    } catch {
+      // Fresh private proof failure leaves effective continuation unbound and suppressed.
+    }
+    return lane;
   }
 }
 

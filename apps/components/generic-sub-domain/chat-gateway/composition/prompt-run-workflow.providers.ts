@@ -19,6 +19,7 @@ import { SUBMIT_PROMPT } from '../application/ports/inbound/prompt-submission-us
 import { SETTLE_ROUTING_RECOMMENDATION } from '../application/ports/inbound/routing-recommendation-use-case-ports.js';
 import { ApprovalRegistryService } from '../application/use-cases/approvals/registry/approval-registry.service.js';
 import { ChatPromptWorkflowService } from '../application/use-cases/chat-prompt/chat-prompt-workflow.service.js';
+import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
 import { PromptRunSubmissionWorkflows } from '../application/use-cases/chat-prompt/prompt-run/submission/prompt-run-submission-workflows.service.js';
 import { RoutingRecommendationWorkflowService } from '../application/use-cases/chat-prompt/routing/routing-recommendation-workflow.service.js';
 import { RunCancellationWorkflowService } from '../application/use-cases/chat-prompt/run/run-cancellation-workflow.service.js';
@@ -45,11 +46,16 @@ export const PROMPT_RUN_WORKFLOW_PROVIDERS: Provider[] = [
   },
   {
     provide: ChatPromptWorkflowService,
-    inject: [CHAT_PROMPT_CLIENT_PUBLISHER, PromptRunSubmissionWorkflows],
+    inject: [
+      CHAT_PROMPT_CLIENT_PUBLISHER,
+      PromptRunSubmissionWorkflows,
+      PromptRunShadowModeContinuationTransferCoordinator,
+    ],
     useFactory: (
       clientPublisher: ChatPromptClientPublisher,
       submissions: PromptRunSubmissionWorkflows,
-    ) => new ChatPromptWorkflowService(clientPublisher, submissions),
+      continuationTransfer: PromptRunShadowModeContinuationTransferCoordinator,
+    ) => new ChatPromptWorkflowService(clientPublisher, submissions, continuationTransfer),
   },
   {
     provide: SUBMIT_PROMPT,

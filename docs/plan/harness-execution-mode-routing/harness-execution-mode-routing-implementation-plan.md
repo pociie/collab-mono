@@ -1184,18 +1184,17 @@ Binding and lifetime addendum:
   private fresh result was corrected to retain the exact opaque receipt/generation pair.
   B2-B now proceeds through three independent gates: B2-B1 dormant exact carrier,
   B2-B2 dormant exact three-run cancellation authority, and B2-B3 atomic production
-  activation of reservation with opening-seed/candidate suppression. Only B2-B1 is
-  authorized now. Production cancellation issuance, transition authorization, consume,
-  and attempt transfer remain stopped through B2-B.
+  activation of reservation with opening-seed/candidate suppression. Those three gates
+  have since passed in order. Production cancellation issuance, transition authorization,
+  consume, and attempt transfer remain stopped until B2-C.
 - P2-B2-B1 completed with independent `PASS-DORMANT-RESERVED-CARRIER-FOUNDATION` after
   the first implementation review returned an unbounded full-request snapshot. The
   lifetime owner now exposes an exact one-shot reservation claim; the prepared owner
   accepts only the already materialized ready request; fresh readiness returns the exact
   private receipt/generation pair; and the transfer coordinator bounds live carrier count,
   TTL, snapshot nodes/depth/text/serialization size, sparse arrays, and denial-only replay.
-  No production provider consumes the coordinator. B2-B2 dormant cancellation authority
-  may begin, while B2-B3 production reserve/suppression activation and B2-C
-  authorize-consume transfer remain stopped.
+  That checkpoint had no production coordinator consumer; B2-B3 has since activated only
+  reservation and suppression. B2-C authorize-consume transfer remains stopped.
 - P2-B2-B2 completed with independent `PASS-DORMANT-EXACT-CANCELLATION-AUTHORITY` after
   the first review returned asymmetric mandatory test evidence. The private authority now
   owns bounded, one-shot, weak-witness cancellation challenges; exact-validates and freezes
@@ -1204,9 +1203,20 @@ Binding and lifetime addendum:
   before and after synchronous evaluation. Remediation added the full relationship-drift,
   missing/replacement, nested-input, optional-task-absence, cross-challenge, side-effect,
   and active-guard cleanup matrix. Production composition exposes only unconsumed frozen
-  issuer/claimant facets. B2-B3 atomic reservation plus opening-seed/candidate suppression
-  activation may begin, while transition authorization, binding consume, and attempt
+  issuer/claimant facets. B2-B3 has since activated atomic reservation plus opening-seed/
+  candidate suppression, while transition authorization, binding consume, and attempt
   transfer remain stopped until B2-C.
+- P2-B2-B3 completed with independent `PASS-RESERVED-SUCCESSOR-AUTHORITY`. One
+  `PromptRunShadowModeContinuationTransferCoordinator` singleton is now shared by
+  negotiation reservation, actual-ready selection, and reserved submission claim. The
+  exact ready request crosses those private seams once; reserved claiming occurs before
+  the first async boundary; reserved opening omits the ordinary seed stager; and all
+  authorized or suppression-only reserved outcomes structurally skip candidate create,
+  attach, and discard. Fresh receipt/generation derivation occurs after opening and before
+  route collaboration but remains submission-local. B2-C immediate cancellation proof,
+  transition authorization, binding consume, and attempt transfer may now begin as one
+  separately reviewed synchronous critical section; no part of that authority is active
+  yet.
 
 Output:
 

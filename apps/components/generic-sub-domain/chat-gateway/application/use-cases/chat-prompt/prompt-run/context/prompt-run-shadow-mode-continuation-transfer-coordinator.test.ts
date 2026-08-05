@@ -31,9 +31,21 @@ interface LifetimeClaimInput<T> {
 
 class FakeLifetimeOwner {
   calls = 0;
+  reserveCalls: Array<{
+    readonly command: ContextEvidenceContinuationCommand;
+    readonly connectionId: string;
+  }> = [];
   mode: 'ordinary' | 'denied' | 'claimed' = 'claimed';
 
   constructor(public expiresAt = 1_100) {}
+
+  reserveForContinuation(input: {
+    readonly command: ContextEvidenceContinuationCommand;
+    readonly connectionId: string;
+  }): unknown {
+    this.reserveCalls.push(input);
+    return Object.freeze({ status: 'completed' as const, value: undefined });
+  }
 
   claimReservedContinuation<T>(
     input: LifetimeClaimInput<T>,
@@ -148,6 +160,24 @@ function reservedCarrier(
 }
 
 describe('PromptRunShadowModeContinuationTransferCoordinator', () => {
+  it('delegates negotiation reservation through the same coordinator owner', () => {
+    const lifetime = new FakeLifetimeOwner();
+    const coordinator = new PromptRunShadowModeContinuationTransferCoordinator(
+      lifetime,
+      new FakePreparedOwner(),
+    );
+    const exactCommand = command();
+
+    expect(coordinator.reserve({ command: exactCommand, connectionId: 'connection-one' })).toEqual({
+      status: 'completed',
+      value: undefined,
+    });
+    expect(lifetime.reserveCalls).toEqual([
+      { command: exactCommand, connectionId: 'connection-one' },
+    ]);
+    expect(lifetime.reserveCalls[0]?.command).toBe(exactCommand);
+  });
+
   it('preserves the ordinary lane when no reservation exists', () => {
     const lifetime = new FakeLifetimeOwner();
     lifetime.mode = 'ordinary';

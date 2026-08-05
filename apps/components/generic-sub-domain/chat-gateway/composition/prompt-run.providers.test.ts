@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PromptRunSubmissionWorkflows } from '../application/use-cases/chat-prompt/prompt-run/submission/prompt-run-submission-workflows.service.js';
+import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
+import { PromptRunShadowModeContinuationReadiness } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 import {
   WORKSPACE_WRITE_ACCESS_RESOLVER,
   type WorkspaceWriteAccessResolver,
@@ -53,6 +55,12 @@ describe('prompt run providers', () => {
       dependency,
       dependency,
       dependency,
+      dependency,
+      dependency,
+      dependency,
+      dependency,
+      dependency,
+      dependency,
     );
 
     expect(workflows).toBeInstanceOf(PromptRunSubmissionWorkflows);
@@ -78,6 +86,16 @@ describe('prompt run providers', () => {
       PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
     );
     expect('inject' in provider! ? provider.inject : []).toContain(PROMPT_RUN_SHADOW_MODE_OBSERVER);
+    expect('inject' in provider! ? provider.inject : []).toContain(
+      PromptRunShadowModeContinuationTransferCoordinator,
+    );
+    expect('inject' in provider! ? provider.inject : []).toContain(
+      PromptRunShadowModeContinuationReadiness,
+    );
+    expect('inject' in provider! ? provider.inject.slice(-2) : []).toEqual([
+      PromptRunShadowModeContinuationTransferCoordinator,
+      PromptRunShadowModeContinuationReadiness,
+    ]);
   });
 
   it('shares one composition-private cancellation session registry with submit and cancel', () => {
