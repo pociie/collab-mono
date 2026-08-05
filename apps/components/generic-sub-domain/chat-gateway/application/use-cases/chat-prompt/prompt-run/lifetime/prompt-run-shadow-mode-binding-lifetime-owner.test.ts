@@ -161,6 +161,30 @@ function fakeRegistry(overrides: Partial<PromptRunShadowModeBindingRegistry> = {
   return { registry, cancellation };
 }
 
+function reservedOwner(input: { readonly now?: () => number } = {}) {
+  const command = continuationCommand();
+  const now = input.now ?? (() => 100);
+  const reserved = fakeRegistry({
+    reserve: vi.fn(() => ({
+      state: 'reserved_for_continuation',
+      revision: 2,
+      reservation: { reservationId: 'reservation-one', expiresAt: 300_100 },
+    })),
+  });
+  const owner = new PromptRunShadowModeBindingLifetimeOwner(reserved.registry, 256, now);
+  expect(stage(owner, Object.freeze({}) as PromptRunShadowModeBindingSeedReceipt).status).toBe(
+    'completed',
+  );
+  const candidate = create(owner);
+  expect(owner.attach({ candidate, persistedOrchestratorRunId: 'orchestrator-one' }).status).toBe(
+    'completed',
+  );
+  expect(owner.reserveForContinuation({ command, connectionId: 'connection-one' }).status).toBe(
+    'completed',
+  );
+  return { command, owner, registry: reserved.registry };
+}
+
 describe('PromptRunShadowModeBindingLifetimeOwner', () => {
   it('bounds staged seeds and claims them once by exact request and optional task', () => {
     const { authority, owner } = realOwner(1);
@@ -602,6 +626,218 @@ describe('PromptRunShadowModeBindingLifetimeOwner', () => {
     ).toBe('completed');
     const input = vi.mocked(reserved.registry.reserve).mock.calls[0]?.[0];
     expect(input).not.toHaveProperty('taskRefId');
+  });
+
+  it('claims the exact live reservation once with only frozen canonical facts', () => {
+    const { command, owner } = reservedOwner();
+    let received: unknown;
+
+    expect(
+      owner.claimReservedContinuation({
+        command,
+        connectionId: 'connection-one',
+        accept: facts => {
+          received = facts;
+          expect(Object.isFrozen(facts)).toBe(true);
+          expect(Object.isFrozen(facts.claim)).toBe(true);
+          expect(Object.isFrozen(facts.claimedPrincipal)).toBe(true);
+          expect(JSON.stringify(facts.claim)).toBe('{}');
+          expect(Reflect.ownKeys(facts)).toEqual([
+            'claim',
+            'claimedPrincipal',
+            'requestRefId',
+            'taskRefId',
+            'expiresAt',
+          ]);
+          expect(facts).toEqual({
+            claim: expect.any(Object),
+            claimedPrincipal: principal,
+            requestRefId: 'req-one',
+            taskRefId: 'task-one',
+            expiresAt: 300_100,
+          });
+          return 'carrier-ready';
+        },
+      }),
+    ).toEqual({
+      status: 'reserved_claimed',
+      disposition: 'suppress_ordinary_candidate',
+      value: 'carrier-ready',
+    });
+    expect(received).not.toHaveProperty('handle');
+    expect(received).not.toHaveProperty('revision');
+    expect(received).not.toHaveProperty('reservationId');
+    expect(received).not.toHaveProperty('seed');
+    expect(
+      owner.claimReservedContinuation({
+        command,
+        connectionId: 'connection-one',
+        accept: () => 'replay',
+      }),
+    ).toEqual({
+      status: 'reserved_denied',
+      disposition: 'suppress_ordinary_candidate',
+    });
+  });
+
+  it('classifies no reservation as ordinary and an equal foreign clone as denied without burning the exact command', () => {
+    const ordinary = new PromptRunShadowModeBindingLifetimeOwner(
+      fakeRegistry().registry,
+      256,
+      () => 100,
+    );
+    expect(
+      ordinary.claimReservedContinuation({
+        command: continuationCommand(),
+        connectionId: 'connection-one',
+        accept: () => 'unused',
+      }),
+    ).toEqual({ status: 'ordinary_unreserved' });
+
+    const { command, owner } = reservedOwner();
+    const clone = {
+      ...command,
+      loadedContext: command.loadedContext.map(context => ({ ...context })),
+    };
+    const cloneAcceptor = vi.fn();
+    expect(
+      owner.claimReservedContinuation({
+        command: clone,
+        connectionId: 'connection-one',
+        accept: cloneAcceptor,
+      }),
+    ).toEqual({
+      status: 'reserved_denied',
+      disposition: 'suppress_ordinary_candidate',
+    });
+    expect(cloneAcceptor).not.toHaveBeenCalled();
+    expect(
+      owner.claimReservedContinuation({
+        command,
+        connectionId: 'connection-one',
+        accept: () => 'exact',
+      }),
+    ).toEqual({
+      status: 'reserved_claimed',
+      disposition: 'suppress_ordinary_candidate',
+      value: 'exact',
+    });
+  });
+
+  it.each(['connection', 'mutation', 'busy'] as const)(
+    'burns an exact command when %s validation fails',
+    failure => {
+      const { command, owner } = reservedOwner();
+      const attached = (
+        Reflect.get(owner, 'attachedByOrchestrator') as Map<string, { busy: boolean }>
+      ).get('orchestrator-one');
+      if (failure === 'mutation') {
+        (command.loadedContext[0] as { excerpt: string }).excerpt = 'mutated after reserve';
+      }
+      if (failure === 'busy' && attached !== undefined) attached.busy = true;
+
+      const accept = vi.fn();
+      expect(
+        owner.claimReservedContinuation({
+          command,
+          connectionId: failure === 'connection' ? 'connection-reconnected' : 'connection-one',
+          accept,
+        }),
+      ).toEqual({
+        status: 'reserved_denied',
+        disposition: 'suppress_ordinary_candidate',
+      });
+      expect(accept).not.toHaveBeenCalled();
+
+      if (failure === 'mutation') {
+        (command.loadedContext[0] as { excerpt: string }).excerpt =
+          'Continue with the reviewed scope.';
+      }
+      if (failure === 'busy' && attached !== undefined) attached.busy = false;
+      expect(
+        owner.claimReservedContinuation({
+          command,
+          connectionId: 'connection-one',
+          accept: () => 'retry',
+        }),
+      ).toEqual({
+        status: 'reserved_denied',
+        disposition: 'suppress_ordinary_candidate',
+      });
+    },
+  );
+
+  it('contains callback throw, thenable return, and re-entry as burned reserved denial', () => {
+    const thrown = reservedOwner();
+    expect(
+      thrown.owner.claimReservedContinuation({
+        command: thrown.command,
+        connectionId: 'connection-one',
+        accept: () => {
+          throw new Error('private callback failed');
+        },
+      }),
+    ).toEqual({
+      status: 'reserved_denied',
+      disposition: 'suppress_ordinary_candidate',
+    });
+
+    const thenable = reservedOwner();
+    expect(
+      thenable.owner.claimReservedContinuation({
+        command: thenable.command,
+        connectionId: 'connection-one',
+        accept: () => Promise.resolve('async forbidden'),
+      }),
+    ).toEqual({
+      status: 'reserved_denied',
+      disposition: 'suppress_ordinary_candidate',
+    });
+
+    const reentrant = reservedOwner();
+    let nested: unknown;
+    expect(
+      reentrant.owner.claimReservedContinuation({
+        command: reentrant.command,
+        connectionId: 'connection-one',
+        accept: () => {
+          nested = reentrant.owner.claimReservedContinuation({
+            command: reentrant.command,
+            connectionId: 'connection-one',
+            accept: () => 'nested',
+          });
+          return 'outer';
+        },
+      }),
+    ).toEqual({
+      status: 'reserved_denied',
+      disposition: 'suppress_ordinary_candidate',
+    });
+    expect(nested).toEqual({
+      status: 'reserved_denied',
+      disposition: 'suppress_ordinary_candidate',
+    });
+  });
+
+  it('denies and removes an exact reservation that expires before claim', () => {
+    let now = 100;
+    const reserved = reservedOwner({ now: () => now });
+    now = 300_101;
+
+    expect(
+      reserved.owner.claimReservedContinuation({
+        command: reserved.command,
+        connectionId: 'connection-one',
+        accept: () => 'expired',
+      }),
+    ).toEqual({
+      status: 'reserved_denied',
+      disposition: 'suppress_ordinary_candidate',
+    });
+    expect(reserved.owner.terminal({ orchestratorRunId: 'orchestrator-one' })).toEqual({
+      status: 'completed',
+      value: { disposition: 'already_absent' },
+    });
   });
 
   it('uses the retained revision and installs the reservation revision before terminal', () => {

@@ -1187,6 +1187,15 @@ Binding and lifetime addendum:
   activation of reservation with opening-seed/candidate suppression. Only B2-B1 is
   authorized now. Production cancellation issuance, transition authorization, consume,
   and attempt transfer remain stopped through B2-B.
+- P2-B2-B1 completed with independent `PASS-DORMANT-RESERVED-CARRIER-FOUNDATION` after
+  the first implementation review returned an unbounded full-request snapshot. The
+  lifetime owner now exposes an exact one-shot reservation claim; the prepared owner
+  accepts only the already materialized ready request; fresh readiness returns the exact
+  private receipt/generation pair; and the transfer coordinator bounds live carrier count,
+  TTL, snapshot nodes/depth/text/serialization size, sparse arrays, and denial-only replay.
+  No production provider consumes the coordinator. B2-B2 dormant cancellation authority
+  may begin, while B2-B3 production reserve/suppression activation and B2-C
+  authorize-consume transfer remain stopped.
 
 Output:
 

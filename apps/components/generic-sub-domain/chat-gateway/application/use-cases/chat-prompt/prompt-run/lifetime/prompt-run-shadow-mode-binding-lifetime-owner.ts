@@ -8,11 +8,37 @@ import type {
 import type { ContextEvidenceContinuationCommand } from '../../../../../domain/coordination/index.js';
 
 declare const promptRunShadowModeLifetimeCandidateBrand: unique symbol;
+declare const promptRunShadowModeReservedContinuationClaimBrand: unique symbol;
 
 /** Process-local only. It is deliberately neither serializable nor a public DTO. */
 interface PromptRunShadowModeLifetimeCandidate {
   readonly [promptRunShadowModeLifetimeCandidateBrand]: true;
 }
+
+/** Opaque process-local identity. It is never a reservation handle or execution authority. */
+export interface PromptRunShadowModeReservedContinuationClaim {
+  readonly [promptRunShadowModeReservedContinuationClaimBrand]: true;
+}
+
+export interface PromptRunShadowModeReservedContinuationClaimFacts {
+  readonly claim: PromptRunShadowModeReservedContinuationClaim;
+  readonly claimedPrincipal: PromptRunShadowModeClaimedPrincipal;
+  readonly requestRefId: string;
+  readonly taskRefId?: string;
+  readonly expiresAt: number;
+}
+
+export type PromptRunShadowModeReservedContinuationClaimResult<T> =
+  | { readonly status: 'ordinary_unreserved' }
+  | {
+      readonly status: 'reserved_denied';
+      readonly disposition: 'suppress_ordinary_candidate';
+    }
+  | {
+      readonly status: 'reserved_claimed';
+      readonly disposition: 'suppress_ordinary_candidate';
+      readonly value: T;
+    };
 
 interface StagedOpeningSeed {
   readonly seedReceipt: PromptRunShadowModeBindingSeedReceipt;
@@ -33,6 +59,7 @@ interface LocalCandidate {
 
 interface AttachedContinuationReservation {
   readonly command: ContextEvidenceContinuationCommand;
+  readonly commandSnapshot: ContinuationCommandSnapshot;
   readonly reservationId: string;
   readonly requestRefId: string;
   readonly orchestratorRunId: string;
@@ -48,6 +75,15 @@ interface ContinuationCommandCorrelation {
   readonly subAgentRunId: string;
 }
 
+interface ContinuationCommandSnapshot extends ContinuationCommandCorrelation {
+  readonly loadedContext: readonly {
+    readonly kind: 'coordination_response';
+    readonly label: string;
+    readonly excerpt: string;
+    readonly sourceRef: string;
+  }[];
+}
+
 interface AttachedBinding {
   readonly handle: PromptRunShadowModeBindingLease['handle'];
   readonly correlation: CanonicalBindingCorrelation;
@@ -55,6 +91,9 @@ interface AttachedBinding {
   revision: number;
   busy: boolean;
   reservationAttempted: boolean;
+  continuationClaimAttempted: boolean;
+  continuationClaimInProgress: boolean;
+  continuationClaimReentered: boolean;
   reservation?: AttachedContinuationReservation;
 }
 
@@ -134,6 +173,12 @@ interface TerminalAttachedInput {
 interface ReserveContinuationInput {
   readonly command: ContextEvidenceContinuationCommand;
   readonly connectionId: string;
+}
+
+interface ClaimReservedContinuationInput<T> {
+  readonly command: ContextEvidenceContinuationCommand;
+  readonly connectionId: string;
+  readonly accept: (facts: PromptRunShadowModeReservedContinuationClaimFacts) => T;
 }
 
 interface AttachedLifetime {
@@ -320,6 +365,9 @@ export class PromptRunShadowModeBindingLifetimeOwner {
         revision: attached.revision,
         busy: false,
         reservationAttempted: false,
+        continuationClaimAttempted: false,
+        continuationClaimInProgress: false,
+        continuationClaimReentered: false,
       };
       this.localCandidates.delete(input.candidate);
       this.attachedByOrchestrator.set(orchestratorRunId, owned);
@@ -383,6 +431,7 @@ export class PromptRunShadowModeBindingLifetimeOwner {
       return contained('reserve_continuation', 'invalid_input');
     }
 
+    const commandSnapshot = snapshotContinuationCommand(command);
     const commandCorrelation = snapshotContinuationCorrelation(command);
     const attached = this.attachedByOrchestrator.get(commandCorrelation.orchestratorRunId);
     if (attached === undefined) return unavailable('binding_missing');
@@ -436,6 +485,7 @@ export class PromptRunShadowModeBindingLifetimeOwner {
       attached.expiresAt = reservation.expiresAt;
       attached.reservation = Object.freeze({
         command,
+        commandSnapshot,
         reservationId: reservation.reservationId,
         ...commandCorrelation,
         expiresAt: reservation.expiresAt,
@@ -445,6 +495,102 @@ export class PromptRunShadowModeBindingLifetimeOwner {
     } catch {
       attached.busy = false;
       return contained('reserve_continuation', 'reservation_result_invalid');
+    }
+  }
+
+  /**
+   * Claims only the exact live command retained by reserveForContinuation().
+   *
+   * Value correlation is used solely to classify an equal foreign command as a reserved
+   * suppression lane. It can never recover or mint the opaque claim.
+   */
+  claimReservedContinuation<T>(
+    input: ClaimReservedContinuationInput<T>,
+  ): PromptRunShadowModeReservedContinuationClaimResult<T> {
+    const commandValue = directDataProperty(input, 'command');
+    const exact = this.findExactReservation(commandValue);
+    if (exact === undefined) {
+      return this.classifyForeignReservation(commandValue);
+    }
+
+    const [orchestratorRunId, attached, reservation] = exact;
+    if (attached.continuationClaimAttempted) {
+      if (attached.continuationClaimInProgress) attached.continuationClaimReentered = true;
+      return reservedContinuationDenied();
+    }
+
+    // Exact-command attempts are deliberately one-shot, including malformed input,
+    // reconnect, mutation, busy, expiry, callback failure, and re-entry.
+    attached.continuationClaimAttempted = true;
+
+    let connectionId: string;
+    let accept: ClaimReservedContinuationInput<T>['accept'];
+    try {
+      exactObject(input, ['command', 'connectionId', 'accept']);
+      const command = continuationCommand(input.command);
+      if (
+        command !== reservation.command ||
+        !matchesCommandSnapshot(command, reservation.commandSnapshot)
+      ) {
+        throw new Error('shadow binding continuation command mismatch');
+      }
+      connectionId = stableRef(input.connectionId, 'connection');
+      if (connectionId !== attached.correlation.claimedPrincipal.connectionId) {
+        throw new Error('shadow binding continuation connection mismatch');
+      }
+      if (typeof input.accept !== 'function') {
+        throw new Error('shadow binding continuation acceptor invalid');
+      }
+      accept = input.accept;
+      if (attached.busy) throw new Error('shadow binding continuation busy');
+      const now = this.now();
+      safeExpiry(now);
+      if (reservation.expiresAt <= now || attached.expiresAt <= now) {
+        if (this.attachedByOrchestrator.get(orchestratorRunId) === attached) {
+          this.attachedByOrchestrator.delete(orchestratorRunId);
+          this.markAllocationFinal(attached.handle);
+        }
+        throw new Error('shadow binding continuation reservation expired');
+      }
+    } catch {
+      return reservedContinuationDenied();
+    }
+
+    const claim = Object.freeze({}) as PromptRunShadowModeReservedContinuationClaim;
+    const facts = Object.freeze({
+      claim,
+      claimedPrincipal: attached.correlation.claimedPrincipal,
+      requestRefId: attached.correlation.requestRefId,
+      ...(attached.correlation.taskRefId === undefined
+        ? {}
+        : { taskRefId: attached.correlation.taskRefId }),
+      expiresAt: reservation.expiresAt,
+    });
+
+    attached.busy = true;
+    attached.continuationClaimInProgress = true;
+    try {
+      const value = accept(facts);
+      if (isPromiseLike(value)) throw new Error('shadow binding continuation acceptor async');
+      if (
+        attached.continuationClaimReentered ||
+        this.attachedByOrchestrator.get(orchestratorRunId) !== attached ||
+        attached.reservation !== reservation ||
+        !matchesCommandSnapshot(reservation.command, reservation.commandSnapshot)
+      ) {
+        throw new Error('shadow binding continuation claim invalidated');
+      }
+      const now = this.now();
+      safeExpiry(now);
+      if (reservation.expiresAt <= now || attached.expiresAt <= now) {
+        throw new Error('shadow binding continuation reservation expired');
+      }
+      return reservedContinuationClaimed(value);
+    } catch {
+      return reservedContinuationDenied();
+    } finally {
+      attached.continuationClaimInProgress = false;
+      attached.busy = false;
     }
   }
 
@@ -545,6 +691,40 @@ export class PromptRunShadowModeBindingLifetimeOwner {
     }
   }
 
+  private findExactReservation(
+    command: unknown,
+  ): readonly [string, AttachedBinding, AttachedContinuationReservation] | undefined {
+    for (const [orchestratorRunId, attached] of this.attachedByOrchestrator) {
+      const reservation = attached.reservation;
+      if (reservation !== undefined && reservation.command === command) {
+        return [orchestratorRunId, attached, reservation] as const;
+      }
+    }
+    return undefined;
+  }
+
+  private classifyForeignReservation(
+    command: unknown,
+  ): PromptRunShadowModeReservedContinuationClaimResult<never> {
+    let snapshot: ContinuationCommandSnapshot;
+    try {
+      snapshot = snapshotContinuationCommand(continuationCommand(command));
+    } catch {
+      this.sweepExpiredAttached();
+      return ordinaryContinuationUnreserved();
+    }
+    this.sweepExpiredAttached();
+    for (const attached of this.attachedByOrchestrator.values()) {
+      if (
+        attached.reservation !== undefined &&
+        matchesCommandSnapshots(snapshot, attached.reservation.commandSnapshot)
+      ) {
+        return reservedContinuationDenied();
+      }
+    }
+    return ordinaryContinuationUnreserved();
+  }
+
   private recordAllocation(handle: PromptRunShadowModeBindingLease['handle']): void {
     while (this.allocationsByHandle.size >= this.lifetimeCapacity) {
       const oldestHandle = this.allocationsByHandle.keys().next().value;
@@ -577,6 +757,27 @@ function contained(operation: LifetimeOperation, failure: LifetimeFailure): Life
 
 function unavailable(reason: LifetimeUnavailable): LifetimeUnavailableResult {
   return Object.freeze({ status: 'unavailable', reason });
+}
+
+function ordinaryContinuationUnreserved(): PromptRunShadowModeReservedContinuationClaimResult<never> {
+  return Object.freeze({ status: 'ordinary_unreserved' });
+}
+
+function reservedContinuationDenied(): PromptRunShadowModeReservedContinuationClaimResult<never> {
+  return Object.freeze({
+    status: 'reserved_denied',
+    disposition: 'suppress_ordinary_candidate',
+  });
+}
+
+function reservedContinuationClaimed<T>(
+  value: T,
+): PromptRunShadowModeReservedContinuationClaimResult<T> {
+  return Object.freeze({
+    status: 'reserved_claimed',
+    disposition: 'suppress_ordinary_candidate' as const,
+    value,
+  });
 }
 
 function openingKey(requestRefId: string, taskRefId: string | undefined): string {
@@ -677,6 +878,74 @@ function snapshotContinuationCorrelation(
     coordinationId: command.coordinationId,
     subAgentRunId: command.subAgentRunId,
   });
+}
+
+function snapshotContinuationCommand(
+  command: ContextEvidenceContinuationCommand,
+): ContinuationCommandSnapshot {
+  return Object.freeze({
+    ...snapshotContinuationCorrelation(command),
+    loadedContext: Object.freeze(
+      command.loadedContext.map(context =>
+        Object.freeze({
+          kind: context.kind,
+          label: context.label,
+          excerpt: context.excerpt,
+          sourceRef: context.sourceRef,
+        }),
+      ),
+    ),
+  });
+}
+
+function matchesCommandSnapshot(
+  command: ContextEvidenceContinuationCommand,
+  snapshot: ContinuationCommandSnapshot,
+): boolean {
+  try {
+    return matchesCommandSnapshots(
+      snapshotContinuationCommand(continuationCommand(command)),
+      snapshot,
+    );
+  } catch {
+    return false;
+  }
+}
+
+function matchesCommandSnapshots(
+  left: ContinuationCommandSnapshot,
+  right: ContinuationCommandSnapshot,
+): boolean {
+  return (
+    left.requestRefId === right.requestRefId &&
+    left.orchestratorRunId === right.orchestratorRunId &&
+    left.coordinationId === right.coordinationId &&
+    left.subAgentRunId === right.subAgentRunId &&
+    left.loadedContext.length === right.loadedContext.length &&
+    left.loadedContext.every((context, index) => {
+      const expected = right.loadedContext[index];
+      return (
+        expected !== undefined &&
+        context.kind === expected.kind &&
+        context.label === expected.label &&
+        context.excerpt === expected.excerpt &&
+        context.sourceRef === expected.sourceRef
+      );
+    })
+  );
+}
+
+function directDataProperty(value: unknown, key: string): unknown {
+  if (value === null || typeof value !== 'object') return undefined;
+  const descriptor = Object.getOwnPropertyDescriptor(value, key);
+  return descriptor !== undefined && 'value' in descriptor ? descriptor.value : undefined;
+}
+
+function isPromiseLike(value: unknown): boolean {
+  if (value === null || (typeof value !== 'object' && typeof value !== 'function')) {
+    return false;
+  }
+  return typeof Reflect.get(value, 'then') === 'function';
 }
 
 function strictReservationResult(

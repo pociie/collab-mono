@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { InMemoryPromptRunShadowModePreparedSuccessorAuthority } from '../../../../../adapters/outbound/memory/in-memory-prompt-run-shadow-mode-prepared-successor-authority.js';
 import type { ContextEvidenceContinuationCommand } from '../../../../../domain/coordination/index.js';
-import type { PromptRunShadowModePreparedSuccessorReceipt } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
-import { ContinuablePromptRequests } from './context-evidence-continuation.js';
+import type { SubmittedPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
+import type {
+  PromptRunShadowModePreparedSuccessorIssueMaterial,
+  PromptRunShadowModePreparedSuccessorReceipt,
+} from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import { PromptRunShadowModePreparedSuccessorOwner } from './prompt-run-shadow-mode-prepared-successor.js';
 
 const command: ContextEvidenceContinuationCommand = {
@@ -29,94 +32,219 @@ const principal = {
   claimedUserId: 'user-one',
 } as const;
 
-describe('PromptRunShadowModePreparedSuccessorOwner', () => {
-  it('mints only from the actual ready continuation and preserves a one-shot generation', () => {
-    const requests = new ContinuablePromptRequests();
-    const authority = new InMemoryPromptRunShadowModePreparedSuccessorAuthority();
-    const owner = new PromptRunShadowModePreparedSuccessorOwner(requests, authority);
+function readyRequest(): SubmittedPromptRequest {
+  return {
+    teamId: 'team-one',
+    userId: 'user-one',
+    content: '[Continuation]\nImplement the plan',
+    workspacePath: '/private/workspace',
+    history: [],
+    requestRef: { id: 'req-one', label: 'Continuation', excerpt: 'Implement the plan' },
+    taskRef: { id: 'task-one', label: 'Task', status: 'running' },
+  };
+}
 
-    expect(owner.prepare(command, principal)).toBeUndefined();
-    requests.remember({
-      requestRef: { id: 'req-one', label: 'Original', excerpt: 'Implement the plan' },
-      request: {
-        teamId: 'team-one',
-        userId: 'user-one',
-        content: 'Implement the plan',
-        workspacePath: '/private/workspace',
-        history: [],
-        taskRef: { id: 'task-one', label: 'Task', status: 'running' },
-      },
-      workspacePath: '/private/workspace',
+describe('PromptRunShadowModePreparedSuccessorOwner', () => {
+  it('issues from the actual ready request and returns a frozen private proof', () => {
+    const authority = new InMemoryPromptRunShadowModePreparedSuccessorAuthority();
+    const owner = new PromptRunShadowModePreparedSuccessorOwner(authority);
+
+    const proof = owner.issueFromReady({
+      command,
+      request: readyRequest(),
+      claimedPrincipal: principal,
     });
 
-    const receipt = owner.prepare(command, principal);
-    expect(receipt).toBeDefined();
-    expect(JSON.stringify(receipt)).toBe('{}');
-    const material = authority.claim(receipt!, value => value);
+    expect(proof).toBeDefined();
+    expect(Object.isFrozen(proof)).toBe(true);
+    expect(Object.isFrozen(proof?.correlation)).toBe(true);
+    expect(Object.isFrozen(proof?.correlation.claimedPrincipal)).toBe(true);
+    expect(JSON.stringify(proof?.receipt)).toBe('{}');
+    const material = authority.claim(proof!.receipt, value => value);
     expect(JSON.stringify(material.generation)).toBe('{}');
-    expect(material.request).toMatchObject({
+    expect(material.request).toEqual({
       requestRefId: 'req-one',
       taskRefId: 'task-one',
       teamId: 'team-one',
       userId: 'user-one',
+      content: '[Continuation]\nImplement the plan',
       candidateWorkspacePath: '/private/workspace',
     });
-    expect(material.request.content).toContain('[Continuation]');
-    expect(material.correlation).toEqual({
-      originalRequestRefId: 'req-one',
-      successorRequestRefId: 'req-one',
-      successorTaskRefId: 'task-one',
+    expect(material.correlation).toEqual(proof?.correlation);
+    expect(() => authority.claim(proof!.receipt, value => value)).toThrow('receipt invalid');
+  });
+
+  it('passes the exact same frozen correlation object to the issuer and the proof', () => {
+    const receipt = Object.freeze({}) as PromptRunShadowModePreparedSuccessorReceipt;
+    const issuer = {
+      issue: vi.fn((_material: PromptRunShadowModePreparedSuccessorIssueMaterial) => receipt),
+    };
+    const owner = new PromptRunShadowModePreparedSuccessorOwner(issuer);
+
+    const proof = owner.issueFromReady({
+      command,
+      request: readyRequest(),
       claimedPrincipal: principal,
-      coordinationId: 'coordination-one',
-      originalOrchestratorRunId: 'orchestrator-one',
-      subAgentRunId: 'sub-agent-one',
     });
-    expect(() => authority.claim(receipt!, value => value)).toThrow('receipt invalid');
+
+    const issued = issuer.issue.mock.calls[0]?.[0];
+    expect(proof?.receipt).toBe(receipt);
+    expect(issued?.correlation).toBe(proof?.correlation);
+    expect(Object.isFrozen(issued?.correlation)).toBe(true);
+    expect(Object.isFrozen(issued?.correlation.claimedPrincipal)).toBe(true);
   });
 
-  it('rejects a claimed principal that does not own the prepared request', () => {
-    const requests = new ContinuablePromptRequests();
+  it('preserves absence of optional task and workspace keys', () => {
     const authority = new InMemoryPromptRunShadowModePreparedSuccessorAuthority();
-    requests.remember({
-      requestRef: { id: 'req-one', label: 'Original', excerpt: 'Implement' },
-      request: {
-        teamId: 'team-one',
-        userId: 'user-one',
-        content: 'Implement',
-        history: [],
-      },
-    });
-    const owner = new PromptRunShadowModePreparedSuccessorOwner(requests, authority);
-    expect(() => owner.prepare(command, { ...principal, claimedUserId: 'user-two' })).toThrow(
-      'request mismatch',
-    );
+    const owner = new PromptRunShadowModePreparedSuccessorOwner(authority);
+    const request: SubmittedPromptRequest = {
+      teamId: 'team-one',
+      userId: 'user-one',
+      content: 'Continue',
+      history: [],
+      requestRef: { id: 'req-one', label: 'Continuation', excerpt: 'Continue' },
+    };
+
+    const proof = owner.issueFromReady({ command, request, claimedPrincipal: principal });
+    const material = authority.claim(proof!.receipt, value => value);
+
+    expect(material.request).not.toHaveProperty('taskRefId');
+    expect(material.request).not.toHaveProperty('candidateWorkspacePath');
+    expect(proof?.correlation).not.toHaveProperty('successorTaskRefId');
   });
 
-  it('keeps prepared proofs bounded, foreign-safe, one-shot, and reentry-safe', () => {
-    const requests = new ContinuablePromptRequests();
-    const authority = new InMemoryPromptRunShadowModePreparedSuccessorAuthority(1);
-    requests.remember({
-      requestRef: { id: 'req-one', label: 'Original', excerpt: 'Implement' },
-      request: {
-        teamId: 'team-one',
-        userId: 'user-one',
-        content: 'Implement',
-        history: [],
+  it.each([
+    {
+      label: 'request reference mismatch',
+      input: () => ({
+        command,
+        request: { ...readyRequest(), requestRef: { id: 'req-two', label: 'Other', excerpt: '' } },
+        claimedPrincipal: principal,
+      }),
+    },
+    {
+      label: 'claimed team mismatch',
+      input: () => ({
+        command,
+        request: { ...readyRequest(), teamId: 'team-two' },
+        claimedPrincipal: principal,
+      }),
+    },
+    {
+      label: 'claimed user mismatch',
+      input: () => ({
+        command,
+        request: { ...readyRequest(), userId: 'user-two' },
+        claimedPrincipal: principal,
+      }),
+    },
+    {
+      label: 'blank workspace',
+      input: () => ({
+        command,
+        request: { ...readyRequest(), workspacePath: ' ' },
+        claimedPrincipal: principal,
+      }),
+    },
+    {
+      label: 'surplus request field',
+      input: () => ({
+        command,
+        request: { ...readyRequest(), routeKind: 'forged' },
+        claimedPrincipal: principal,
+      }),
+    },
+    {
+      label: 'surplus request reference field',
+      input: () => ({
+        command,
+        request: {
+          ...readyRequest(),
+          requestRef: { ...readyRequest().requestRef, workspace: '/forged' },
+        },
+        claimedPrincipal: principal,
+      }),
+    },
+    {
+      label: 'surplus task field',
+      input: () => ({
+        command,
+        request: {
+          ...readyRequest(),
+          taskRef: { id: 'task-one', label: 'Task', status: 'running' as const, mode: 'forged' },
+        },
+        claimedPrincipal: principal,
+      }),
+    },
+    {
+      label: 'surplus command field',
+      input: () => ({
+        command: { ...command, authority: 'forged' },
+        request: readyRequest(),
+        claimedPrincipal: principal,
+      }),
+    },
+    {
+      label: 'surplus principal field',
+      input: () => ({
+        command,
+        request: readyRequest(),
+        claimedPrincipal: { ...principal, role: 'forged' },
+      }),
+    },
+  ])('returns undefined without issuing for a $label', ({ input }) => {
+    const receipt = Object.freeze({}) as PromptRunShadowModePreparedSuccessorReceipt;
+    const issuer = {
+      issue: vi.fn((_material: PromptRunShadowModePreparedSuccessorIssueMaterial) => receipt),
+    };
+    const owner = new PromptRunShadowModePreparedSuccessorOwner(issuer);
+
+    expect(
+      owner.issueFromReady(
+        input() as unknown as Parameters<
+          PromptRunShadowModePreparedSuccessorOwner['issueFromReady']
+        >[0],
+      ),
+    ).toBeUndefined();
+    expect(issuer.issue).not.toHaveBeenCalled();
+  });
+
+  it('returns undefined when the issuer rejects the material', () => {
+    const owner = new PromptRunShadowModePreparedSuccessorOwner({
+      issue: () => {
+        throw new Error('unavailable');
       },
     });
-    const owner = new PromptRunShadowModePreparedSuccessorOwner(requests, authority);
-    const evicted = owner.prepare(command, principal)!;
-    const receipt = owner.prepare(command, principal)!;
-    expect(() => authority.claim(evicted, value => value)).toThrow('receipt invalid');
+
+    expect(
+      owner.issueFromReady({ command, request: readyRequest(), claimedPrincipal: principal }),
+    ).toBeUndefined();
+  });
+
+  it('keeps authority receipts bounded, foreign-safe, one-shot, and reentry-safe', () => {
+    const authority = new InMemoryPromptRunShadowModePreparedSuccessorAuthority(1);
+    const owner = new PromptRunShadowModePreparedSuccessorOwner(authority);
+    const evicted = owner.issueFromReady({
+      command,
+      request: readyRequest(),
+      claimedPrincipal: principal,
+    })!;
+    const current = owner.issueFromReady({
+      command,
+      request: readyRequest(),
+      claimedPrincipal: principal,
+    })!;
+
+    expect(() => authority.claim(evicted.receipt, value => value)).toThrow('receipt invalid');
     expect(() =>
       authority.claim(
         Object.freeze({}) as PromptRunShadowModePreparedSuccessorReceipt,
         value => value,
       ),
     ).toThrow('receipt invalid');
-    expect(() => authority.claim(receipt, () => authority.claim(receipt, value => value))).toThrow(
-      'receipt invalid',
-    );
-    expect(() => authority.claim(receipt, value => value)).toThrow('receipt invalid');
+    expect(() =>
+      authority.claim(current.receipt, () => authority.claim(current.receipt, value => value)),
+    ).toThrow('receipt invalid');
+    expect(() => authority.claim(current.receipt, value => value)).toThrow('receipt invalid');
   });
 });

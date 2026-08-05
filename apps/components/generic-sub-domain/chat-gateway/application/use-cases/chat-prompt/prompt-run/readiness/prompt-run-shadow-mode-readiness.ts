@@ -18,9 +18,11 @@ import type {
   PromptRunShadowModeBindingSeed,
   PromptRunShadowModeBindingSeedIssuer,
   PromptRunShadowModeBindingSeedReceipt,
+  PromptRunShadowModeContinuationCorrelation,
   PromptRunShadowModeFreshDerivationIssuer,
   PromptRunShadowModeFreshDerivationReceipt,
   PromptRunShadowModePreparedSuccessorClaimant,
+  PromptRunShadowModePreparedSuccessorGeneration,
   PromptRunShadowModePreparedSuccessorReceipt,
   PromptRunShadowModeTransitionReason,
 } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
@@ -74,6 +76,11 @@ interface PromptRunShadowModeDerivationInput {
 export interface PromptRunShadowModeContinuationReadinessDependencies extends PromptRunShadowModeDerivationDependencies {
   readonly preparedSuccessorClaimant: PromptRunShadowModePreparedSuccessorClaimant;
   readonly freshDerivationIssuer: PromptRunShadowModeFreshDerivationIssuer;
+}
+
+export interface PromptRunShadowModeFreshContinuationDerivation {
+  readonly receipt: PromptRunShadowModeFreshDerivationReceipt;
+  readonly generation: PromptRunShadowModePreparedSuccessorGeneration;
 }
 
 export class PromptRunShadowModeReadiness {
@@ -205,9 +212,15 @@ export class PromptRunShadowModeContinuationReadiness {
 
   deriveForContinuation(
     prepared: PromptRunShadowModePreparedSuccessorReceipt,
-  ): PromptRunShadowModeFreshDerivationReceipt | undefined {
+    expectedCorrelation: PromptRunShadowModeContinuationCorrelation,
+  ): PromptRunShadowModeFreshContinuationDerivation | undefined {
     try {
+      exactContinuationCorrelation(expectedCorrelation);
       return this.dependencies.preparedSuccessorClaimant.claim(prepared, material => {
+        exactContinuationCorrelation(material.correlation);
+        if (!sameContinuationCorrelation(material.correlation, expectedCorrelation)) {
+          throw new Error('shadow continuation correlation mismatch');
+        }
         const derivation = deriveShadowMode(
           this.dependencies,
           {
@@ -237,7 +250,7 @@ export class PromptRunShadowModeContinuationReadiness {
           evidenceRefs,
           ...ownerSafety,
         });
-        return this.dependencies.freshDerivationIssuer.issue({
+        const receipt = this.dependencies.freshDerivationIssuer.issue({
           generation: material.generation,
           successorSeed,
           workspace: workspace.state,
@@ -245,10 +258,88 @@ export class PromptRunShadowModeContinuationReadiness {
           correlation: material.correlation,
           evidenceRefs: successorSeed.evidenceRefs,
         });
+        return Object.freeze({ receipt, generation: material.generation });
       });
     } catch {
       return undefined;
     }
+  }
+}
+
+function sameContinuationCorrelation(
+  actual: PromptRunShadowModeContinuationCorrelation,
+  expected: PromptRunShadowModeContinuationCorrelation,
+): boolean {
+  return (
+    Object.prototype.hasOwnProperty.call(actual, 'successorTaskRefId') ===
+      Object.prototype.hasOwnProperty.call(expected, 'successorTaskRefId') &&
+    actual.originalRequestRefId === expected.originalRequestRefId &&
+    actual.successorRequestRefId === expected.successorRequestRefId &&
+    actual.successorTaskRefId === expected.successorTaskRefId &&
+    actual.claimedPrincipal.connectionId === expected.claimedPrincipal.connectionId &&
+    actual.claimedPrincipal.claimedTeamId === expected.claimedPrincipal.claimedTeamId &&
+    actual.claimedPrincipal.claimedUserId === expected.claimedPrincipal.claimedUserId &&
+    actual.coordinationId === expected.coordinationId &&
+    actual.originalOrchestratorRunId === expected.originalOrchestratorRunId &&
+    actual.subAgentRunId === expected.subAgentRunId
+  );
+}
+
+function exactContinuationCorrelation(value: PromptRunShadowModeContinuationCorrelation): void {
+  exactPrivateObject(
+    value,
+    [
+      'originalRequestRefId',
+      'successorRequestRefId',
+      'claimedPrincipal',
+      'coordinationId',
+      'originalOrchestratorRunId',
+      'subAgentRunId',
+    ],
+    ['successorTaskRefId'],
+  );
+  exactPrivateObject(value.claimedPrincipal, ['connectionId', 'claimedTeamId', 'claimedUserId']);
+  stablePrivateRef(value.originalRequestRefId);
+  stablePrivateRef(value.successorRequestRefId);
+  if (value.successorTaskRefId !== undefined) stablePrivateRef(value.successorTaskRefId);
+  stablePrivateRef(value.claimedPrincipal.connectionId);
+  stablePrivateRef(value.claimedPrincipal.claimedTeamId);
+  stablePrivateRef(value.claimedPrincipal.claimedUserId);
+  stablePrivateRef(value.coordinationId);
+  stablePrivateRef(value.originalOrchestratorRunId);
+  stablePrivateRef(value.subAgentRunId);
+}
+
+function exactPrivateObject(
+  value: unknown,
+  required: readonly string[],
+  optional: readonly string[] = [],
+): void {
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    Object.getPrototypeOf(value) !== Object.prototype
+  ) {
+    throw new Error('shadow continuation correlation invalid');
+  }
+  const allowed = [...required, ...optional];
+  const keys = Reflect.ownKeys(value);
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  if (
+    required.some(key => !keys.includes(key)) ||
+    keys.some(key => {
+      if (typeof key !== 'string' || !allowed.includes(key)) return true;
+      const descriptor = descriptors[key];
+      return descriptor === undefined || !('value' in descriptor) || descriptor.enumerable !== true;
+    })
+  ) {
+    throw new Error('shadow continuation correlation invalid');
+  }
+}
+
+function stablePrivateRef(value: unknown): void {
+  if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9:._-]{0,159}$/i.test(value)) {
+    throw new Error('shadow continuation correlation invalid');
   }
 }
 
