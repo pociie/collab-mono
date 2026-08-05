@@ -43,10 +43,11 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
 - D1 decision: independent `PASS-D1-INTERNAL-ACTIVATION` over exact decision commit `3405b4e`
 - Communication source preflight: `RETURN-MODEL-AUTHORITY`; Gateway cannot own concrete tier
   selection or claim unenforced budgets
-- D1M amendment: `YES-PENDING-INDEPENDENT-REVIEW` for Agent Runtime-owned exact model selection
-  and budget admission
-- Current executable slice: D1M exact-byte review followed by owner contract implementation;
-  effective `communication` remains inactive
+- D1M amendment: independent `PASS-D1M-MODE-MODEL-AUTHORITY` and `PASS-D1M-SECURITY` over
+  exact decision commit `64d4880`; Agent Runtime owns exact model selection and budget admission
+- Current executable slice: implement and independently validate the D1M Agent Runtime owner
+  contract; effective `communication` remains inactive until the later Gateway activation matrix
+  and `PASS-COMMUNICATION-ACTIVATION`
 - Default public contract impact: `none`
 - Eventual public contract impact: separate decision required before explicit Socket/CLI
   `executionMode` input or breaking read-model changes
@@ -935,15 +936,15 @@ require an explicit architecture/public-surface decision.
 
 ## Decision Gates
 
-| Gate                             | Decision                                                                                   | Requirement                              | Blocks                                   |
-| -------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------- | ---------------------------------------- |
-| D0 Owner contract                | Purpose/mode/capability ownership accepted                                                 | EM0 fan-out and EM1 fan-in PASS          | all source behavior                      |
-| D1 Internal activation           | Shadow evidence proves mode mapping and compatibility                                      | EM4 validation PASS                      | effective mode routing                   |
-| D1M Mode-model authority         | Runtime owns exact tier-to-model selection and enforceable invocation/input budgets        | D1 PASS and activation preflight RETURN  | truthful communication activation        |
-| D2 Workspace-less campaign scope | Request/session scopes can be represented without fake workspace roots                     | owner contract and security review PASS  | development-open no-workspace relaxation |
-| D3 Positive workspace authority  | Existing Decision B corrected packet receives fresh PASS reviews and valid decision record | gate-rebootstrap process                 | actual workspace mutation                |
-| D4 Public explicit mode input    | Socket/CLI/request contract and compatibility are approved                                 | separate public-contract packet          | public inbound `executionMode` field     |
-| D5 Workflow observation output   | Versioned snapshot/delta DTO, privacy, compatibility, and reconnect semantics are approved | public read-model and UI contract review | live mode/pattern/loop workflow UI       |
+| Gate                             | Decision                                                                                    | Requirement                              | Blocks                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- |
+| D0 Owner contract                | Purpose/mode/capability ownership accepted                                                  | EM0 fan-out and EM1 fan-in PASS          | all source behavior                      |
+| D1 Internal activation           | Shadow evidence proves mode mapping and compatibility                                       | EM4 validation PASS                      | effective mode routing                   |
+| D1M Mode-model authority         | `PASS`: Runtime owns exact tier-to-model selection and enforceable invocation/input budgets | D1 PASS and activation preflight RETURN  | owner contract implementation            |
+| D2 Workspace-less campaign scope | Request/session scopes can be represented without fake workspace roots                      | owner contract and security review PASS  | development-open no-workspace relaxation |
+| D3 Positive workspace authority  | Existing Decision B corrected packet receives fresh PASS reviews and valid decision record  | gate-rebootstrap process                 | actual workspace mutation                |
+| D4 Public explicit mode input    | Socket/CLI/request contract and compatibility are approved                                  | separate public-contract packet          | public inbound `executionMode` field     |
+| D5 Workflow observation output   | Versioned snapshot/delta DTO, privacy, compatibility, and reconnect semantics are approved  | public read-model and UI contract review | live mode/pattern/loop workflow UI       |
 
 D0-D2 do not imply D3, D4, or D5. D4 and D5 are separate: a client may observe an approved
 effective mode without being allowed to request one. Structural approval for this roadmap

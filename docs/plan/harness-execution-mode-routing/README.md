@@ -33,10 +33,11 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 - D1 decision: independent `PASS-D1-INTERNAL-ACTIVATION` over exact decision commit `3405b4e`
 - Communication source preflight: `RETURN-MODEL-AUTHORITY`; Gateway has no authority to invent
   concrete `small` model selection or unenforced budget semantics
-- D1M amendment: `YES-PENDING-INDEPENDENT-REVIEW` for an Agent Runtime-owned exact model catalog,
-  one-shot invocation, and conservative input-byte admission contract
-- Next executable slice: D1M exact-byte review, then its owner contract implementation; effective
-  `communication` remains inactive
+- D1M amendment: independent `PASS-D1M-MODE-MODEL-AUTHORITY` and `PASS-D1M-SECURITY` over
+  exact decision commit `64d4880`; Agent Runtime owns exact model selection and budget admission
+- Next executable slice: implement and independently validate the D1M Agent Runtime owner
+  contract; effective `communication` remains inactive until the later Gateway activation matrix
+  and `PASS-COMMUNICATION-ACTIVATION`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
