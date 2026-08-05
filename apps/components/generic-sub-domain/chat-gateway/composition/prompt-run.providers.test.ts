@@ -16,6 +16,7 @@ import { PROMPT_RUN_WORKFLOW_PROVIDERS } from './prompt-run-workflow.providers.j
 import {
   CLOSE_RUNTIME_ROUTE_SESSION,
   PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
+  PROMPT_RUN_SHADOW_MODE_OBSERVER,
 } from './chat-gateway.tokens.js';
 import { RunCancellationWorkflowService } from '../application/use-cases/chat-prompt/run/run-cancellation-workflow.service.js';
 
@@ -76,6 +77,7 @@ describe('prompt run providers', () => {
     expect('inject' in provider! ? provider.inject : []).toContain(
       PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
     );
+    expect('inject' in provider! ? provider.inject : []).toContain(PROMPT_RUN_SHADOW_MODE_OBSERVER);
   });
 
   it('shares one composition-private cancellation session registry with submit and cancel', () => {

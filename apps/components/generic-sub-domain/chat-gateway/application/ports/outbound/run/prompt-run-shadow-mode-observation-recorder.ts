@@ -1,0 +1,48 @@
+import type {
+  PromptRunShadowMismatchCategory,
+  PromptRunShadowMode,
+  PromptRunShadowSelectionSource,
+  PromptRunShadowCapabilityId,
+  PromptRunShadowWorkstream,
+} from '../../../../domain/prompt-run/index.js';
+
+export const PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER = Symbol(
+  'PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER',
+);
+
+export type PromptRunShadowPurpose =
+  | 'communication'
+  | 'task'
+  | 'loop'
+  | 'workflow_control'
+  | 'unavailable';
+
+export type PromptRunShadowConfidenceBand = 'low' | 'medium' | 'high' | 'unavailable';
+
+export type PromptRunShadowWorkspaceStatus = 'not_requested' | 'unavailable' | 'present_untrusted';
+
+export interface PromptRunShadowModeObservation {
+  readonly schemaVersion: 1;
+  readonly policyVersion: string;
+  readonly requestRefId: string;
+  readonly purpose: PromptRunShadowPurpose;
+  readonly confidenceBand: PromptRunShadowConfidenceBand;
+  readonly selectedMode: PromptRunShadowMode;
+  readonly selectionSource: PromptRunShadowSelectionSource;
+  readonly workstreams: readonly PromptRunShadowWorkstream[];
+  readonly capabilityIds: readonly PromptRunShadowCapabilityId[];
+  readonly trustedEvidenceCount: number;
+  readonly workspaceStatus: PromptRunShadowWorkspaceStatus;
+  readonly authorityLookupExpected: boolean;
+  readonly enforcementPosture: 'enforced' | 'development_open';
+  readonly mismatches: readonly PromptRunShadowMismatchCategory[];
+  readonly zeroGrant: true | 'unavailable';
+  readonly hardSafety: 'preserved' | 'unavailable';
+  readonly finalEdgeEnforcement: 'required' | 'unavailable';
+  readonly rollbackOwner: 'chat-gateway-compatibility';
+  readonly rollbackDisposition: 'disable-shadow-observer';
+}
+
+export interface PromptRunShadowModeObservationRecorder {
+  record(input: PromptRunShadowModeObservation): void;
+}

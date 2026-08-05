@@ -1,0 +1,115 @@
+import { describe, expect, it, vi } from 'vitest';
+import { DECIDE_CONVERSATION_PURPOSE } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
+import { DERIVE_RUNTIME_EXECUTION_PROFILE } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
+import { PROMPT_RUN_SHADOW_CAPABILITY_READER } from '../application/ports/outbound/run/prompt-run-shadow-capability-reader.js';
+import { PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER } from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
+import { PROMPT_RUN_SHADOW_POSTURE_READER } from '../application/ports/outbound/run/prompt-run-shadow-posture-reader.js';
+import { PROMPT_RUN_SHADOW_WORKSTREAM_READER } from '../application/ports/outbound/run/prompt-run-shadow-workstream-reader.js';
+import { PROMPT_RUN_TRUSTED_SHADOW_MODE_READER } from '../application/ports/outbound/run/prompt-run-trusted-shadow-mode-reader.js';
+import { PromptRunShadowModeReadiness } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
+import { CONVERSATION_MODULE_PROVIDERS } from './conversation-module.providers.js';
+import { GATE_ENFORCEMENT_POSTURE_MAPPER } from './gate-enforcement.providers.js';
+import { PROMPT_RUN_SHADOW_MODE_OBSERVER } from './chat-gateway.tokens.js';
+import {
+  PROMPT_RUN_SHADOW_MODE_ENVIRONMENT,
+  PROMPT_RUN_SHADOW_PROVIDERS,
+  selectPromptRunShadowModeObserver,
+} from './prompt-run-shadow.providers.js';
+
+function providerFor(token: unknown) {
+  const provider = PROMPT_RUN_SHADOW_PROVIDERS.find(
+    entry => typeof entry === 'object' && 'provide' in entry && entry.provide === token,
+  );
+  if (!provider || typeof provider !== 'object') throw new Error('provider missing');
+  return provider;
+}
+
+describe('Prompt run shadow providers', () => {
+  it('binds Conversation purpose and the complete private readiness graph', () => {
+    expect(
+      CONVERSATION_MODULE_PROVIDERS.some(
+        provider =>
+          typeof provider === 'object' &&
+          'provide' in provider &&
+          provider.provide === DECIDE_CONVERSATION_PURPOSE,
+      ),
+    ).toBe(true);
+    expect(providerFor(PromptRunShadowModeReadiness)).toMatchObject({
+      inject: [
+        DECIDE_CONVERSATION_PURPOSE,
+        DERIVE_RUNTIME_EXECUTION_PROFILE,
+        PROMPT_RUN_TRUSTED_SHADOW_MODE_READER,
+        PROMPT_RUN_SHADOW_WORKSTREAM_READER,
+        PROMPT_RUN_SHADOW_CAPABILITY_READER,
+        PROMPT_RUN_SHADOW_POSTURE_READER,
+        PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
+      ],
+    });
+    expect(providerFor(PROMPT_RUN_SHADOW_MODE_OBSERVER)).toMatchObject({
+      inject: [PromptRunShadowModeReadiness, PROMPT_RUN_SHADOW_MODE_ENVIRONMENT],
+      useFactory: selectPromptRunShadowModeObserver,
+    });
+  });
+
+  it('selects the real observer by default and a frozen no-op for disabled or invalid settings', () => {
+    const observe = vi.fn();
+    const readiness = { observe } as unknown as PromptRunShadowModeReadiness;
+
+    expect(selectPromptRunShadowModeObserver(readiness, {})).toBe(readiness);
+    expect(
+      selectPromptRunShadowModeObserver(readiness, {
+        COLLAB_PROMPT_RUN_SHADOW_MODE: 'enabled',
+      }),
+    ).toBe(readiness);
+
+    for (const setting of ['disabled', 'true', 'ENABLED', 'unexpected']) {
+      const observer = selectPromptRunShadowModeObserver(readiness, {
+        COLLAB_PROMPT_RUN_SHADOW_MODE: setting,
+      });
+      expect(observer).not.toBe(readiness);
+      expect(Object.isFrozen(observer)).toBe(true);
+      observer.observe({} as never);
+    }
+    expect(observe).not.toHaveBeenCalled();
+  });
+
+  it('keeps trusted mode, workstream, and capability evidence empty by default', () => {
+    for (const token of [
+      PROMPT_RUN_TRUSTED_SHADOW_MODE_READER,
+      PROMPT_RUN_SHADOW_WORKSTREAM_READER,
+      PROMPT_RUN_SHADOW_CAPABILITY_READER,
+    ]) {
+      const provider = providerFor(token);
+      if (!('useFactory' in provider) || typeof provider.useFactory !== 'function') {
+        throw new Error('reader factory missing');
+      }
+      const reader = provider.useFactory() as { read(input: unknown): unknown };
+      const value = reader.read({ requestRefId: 'req-1' });
+      expect(value).toEqual(token === PROMPT_RUN_TRUSTED_SHADOW_MODE_READER ? undefined : []);
+    }
+  });
+
+  it('projects only the current gate posture enum without authority material', () => {
+    const provider = providerFor(PROMPT_RUN_SHADOW_POSTURE_READER);
+    if (!('useFactory' in provider) || typeof provider.useFactory !== 'function') {
+      throw new Error('posture factory missing');
+    }
+    const map = vi.fn(() => ({
+      runtimePosture: {
+        mode: 'development_open' as const,
+        activation: { approvedWorkspaceRoots: ['/private/workspace'], actor: 'secret' },
+      },
+    }));
+    const reader = provider.useFactory({ map }) as { read(input: unknown): unknown };
+
+    expect(
+      reader.read({ requestRefId: 'req-1', candidateWorkspacePath: '/private/workspace' }),
+    ).toBe('development_open');
+    expect(map).toHaveBeenCalledWith({
+      ownerModule: 'agent-runtime',
+      requestRefId: 'req-1',
+      workspaceRoot: '/private/workspace',
+    });
+    expect(provider).toMatchObject({ inject: [GATE_ENFORCEMENT_POSTURE_MAPPER] });
+  });
+});

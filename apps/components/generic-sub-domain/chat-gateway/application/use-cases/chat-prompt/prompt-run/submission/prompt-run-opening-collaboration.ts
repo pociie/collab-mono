@@ -7,18 +7,21 @@ import {
   type PromptRunOpeningSnapshot,
   PromptRunOpeningReadiness,
 } from '../readiness/prompt-run-opening-readiness.js';
+import type { PromptRunShadowModeObserver } from '../readiness/prompt-run-opening-readiness-collaborators.js';
 
 export interface PromptRunOpeningCollaborationInput {
   readonly workspaceRootResolver: WorkspaceRootResolver;
   readonly workspaceWriteAccessResolver: WorkspaceWriteAccessResolver;
   readonly routeInstructionRequest: RouteInstructionRequest;
   readonly continuableRequests: ContinuablePromptRequests;
+  readonly shadowModeObserver: PromptRunShadowModeObserver;
 }
 
 export interface PromptRunOpeningCollaborationFactoryInput {
   readonly workspaceRootResolver: WorkspaceRootResolver;
   readonly workspaceWriteAccessResolver: WorkspaceWriteAccessResolver;
   readonly routeInstructionRequest: RouteInstructionRequest;
+  readonly shadowModeObserver: PromptRunShadowModeObserver;
 }
 
 export class PromptRunOpeningCollaboration {
@@ -31,6 +34,7 @@ export class PromptRunOpeningCollaboration {
         workspaceWriteAccessResolver: input.workspaceWriteAccessResolver,
         routeInstructionRequest: input.routeInstructionRequest,
         continuableRequests: input.continuableRequests,
+        shadowModeObserver: input.shadowModeObserver,
       }),
     );
   }
@@ -55,6 +59,7 @@ export class PromptRunOpeningCollaborationFactory {
       workspaceWriteAccessResolver: this.input.workspaceWriteAccessResolver,
       routeInstructionRequest: this.input.routeInstructionRequest,
       continuableRequests,
+      shadowModeObserver: this.input.shadowModeObserver,
     });
   }
 }

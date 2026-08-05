@@ -48,6 +48,7 @@ export class PromptRunOpeningReadiness {
       contextRefs: request.contextRefs,
     });
     const requestRefId = this.context.requestId();
+    const observedAt = this.context.now();
     const workspaceWriteAccess = await this.context.workspaceWriteAccessResolver.resolve(
       Object.freeze({
         requestRefId,
@@ -56,7 +57,7 @@ export class PromptRunOpeningReadiness {
           userId: request.userId,
         }),
         ...(candidateWorkspacePath === undefined ? {} : { candidateRoot: candidateWorkspacePath }),
-        observedAt: this.context.now(),
+        observedAt,
       }),
     );
     const workspacePath = workspaceWriteAccess.workspacePath;
@@ -88,6 +89,23 @@ export class PromptRunOpeningReadiness {
       request,
       workspacePath,
     });
+    try {
+      this.context.shadowModeObserver.observe({
+        requestRefId,
+        ...(request.taskRef === undefined ? {} : { taskRefId: request.taskRef.id }),
+        content: request.content,
+        ...(candidateWorkspacePath === undefined ? {} : { candidateWorkspacePath }),
+        legacy: {
+          routeKind: routeOutput.routeContract.routeKind,
+          topology: routeOutput.routeContract.topology,
+          modelTier: routeOutput.routeContract.modelSelection.tier,
+          selectedAgentRoles: routeOutput.routeContract.selectedAgents.map(agent => agent.role),
+          workspaceLookupPerformed: true,
+        },
+      });
+    } catch {
+      // A replaceable shadow observer must never change the effective opening path.
+    }
     return {
       workspacePath,
       workspaceWriteAccess,

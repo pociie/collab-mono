@@ -51,6 +51,22 @@ capabilities through WebSocket, CLI, RSC, and local NestJS composition.
 This package has no public `exports` map. Treat it as a runtime app entrypoint,
 not as a reusable library contract.
 
+### Private execution-mode shadow
+
+Prompt opening also runs a composition-private, report-only comparison between the
+Conversation-owned purpose decision and the Agent Runtime-owned mode profile. Trusted mode,
+workstream, and capability inputs are empty by default. The shadow projects workspace as
+`not_requested`, `unavailable`, or `present_untrusted` without resolving positive authority,
+and its bounded value-free records have no Socket, CLI, RSC, trace, status, or React
+publisher. Legacy routing, provider/model selection, tools, workspace behavior, and public
+payloads remain the sole effective path.
+
+The composition-private `COLLAB_PROMPT_RUN_SHADOW_MODE` process setting is the one-step
+rollback switch. An absent setting or the exact value `enabled` selects the real private
+observer (the rollout default). The exact value `disabled` selects a frozen no-op observer;
+any other value also fails closed to that no-op. This setting is not a public prompt, CLI,
+Socket, or RSC field and changes no effective route or public payload.
+
 ## Structure Notes
 
 Gateway code may wire concrete adapters, but domain rules should remain in the

@@ -104,8 +104,10 @@ import {
   CLOSE_RUNTIME_ROUTE_SESSION,
   OPEN_RUNTIME_ROUTE_SESSION,
   PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
+  PROMPT_RUN_SHADOW_MODE_OBSERVER,
 } from './chat-gateway.tokens.js';
 import type { PromptRunCancellationSessionRegistry } from '../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
+import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
 
 export const createPromptRunSubmissionWorkflows = (
   approvals: ApprovalRegistryService,
@@ -138,6 +140,7 @@ export const createPromptRunSubmissionWorkflows = (
   openRuntimeRouteSession: OpenRuntimeRouteSession,
   closeRuntimeRouteSession: CloseRuntimeRouteSession,
   cancellationSessions: PromptRunCancellationSessionRegistry,
+  shadowModeObserver: PromptRunShadowModeObserver,
 ): PromptRunSubmissionWorkflows =>
   new PromptRunSubmissionWorkflows(
     PromptRunSubmissionCollaborations.from({
@@ -148,6 +151,7 @@ export const createPromptRunSubmissionWorkflows = (
         workspaceRootResolver,
         workspaceWriteAccessResolver,
         routeInstructionRequest,
+        shadowModeObserver,
       }),
       route: promptRunRouteCollaboration({
         agentRuntimeProfileReader,
@@ -252,6 +256,7 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       OPEN_RUNTIME_ROUTE_SESSION,
       CLOSE_RUNTIME_ROUTE_SESSION,
       PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
+      PROMPT_RUN_SHADOW_MODE_OBSERVER,
     ],
     useFactory: createPromptRunSubmissionWorkflows,
   },

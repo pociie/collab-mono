@@ -118,6 +118,11 @@ describe('PromptRunOpeningReadiness', () => {
         };
       }),
     };
+    const shadowModeObserver = {
+      observe: vi.fn(() => {
+        callOrder.push('shadow-observe');
+      }),
+    };
 
     const readiness = await PromptRunOpeningReadiness.from({
       workspaceRootResolver: {
@@ -134,6 +139,7 @@ describe('PromptRunOpeningReadiness', () => {
         return 'req-fixed';
       },
       now: () => 1234,
+      shadowModeObserver,
     }).prepare({
       teamId: 'team-1',
       userId: 'user-1',
@@ -158,6 +164,7 @@ describe('PromptRunOpeningReadiness', () => {
       'request-ref',
       'workspace-write-access',
       'deterministic-route',
+      'shadow-observe',
     ]);
     expect(routeInstructionRequest.conduct).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -188,6 +195,28 @@ describe('PromptRunOpeningReadiness', () => {
       coordinationRequired: false,
       source: 'gateway_route_handoff_projection',
     });
+    expect(Object.keys(readiness).sort()).toEqual([
+      'requestRef',
+      'routeWorkflowExpectation',
+      'routedPrompt',
+      'workflowContext',
+      'workspacePath',
+      'workspaceWriteAccess',
+    ]);
+    expect(shadowModeObserver.observe).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestRefId: 'req-fixed',
+        taskRefId: 'task-1',
+        content: 'Write docs',
+        candidateWorkspacePath: '/workspace/project',
+        legacy: expect.objectContaining({
+          routeKind: 'model_response',
+          topology: 'direct',
+          modelTier: 'default',
+          workspaceLookupPerformed: true,
+        }),
+      }),
+    );
     expect(continuableRequests.requestRefById(readiness.requestRef.id)).toEqual(
       readiness.requestRef,
     );
@@ -315,5 +344,100 @@ describe('PromptRunOpeningReadiness', () => {
       source: 'gateway_route_handoff_projection',
     });
     expect(readiness.routedPrompt.runtimeRoute()).toBe('model_response');
+  });
+
+  it('keeps enabled, disabled, and throwing shadow observers identical at the legacy boundary', async () => {
+    async function open(observer?: { observe(input: unknown): void }) {
+      const callOrder: string[] = [];
+      const continuableRequests = new ContinuablePromptRequests();
+      const originalRemember = continuableRequests.remember.bind(continuableRequests);
+      vi.spyOn(continuableRequests, 'remember').mockImplementation(input => {
+        callOrder.push('remember');
+        originalRemember(input);
+      });
+      const workspaceWriteAccess = unavailableWorkspaceWriteAccess();
+      const snapshot = await PromptRunOpeningReadiness.from({
+        workspaceRootResolver: {
+          resolve: vi.fn(() => {
+            callOrder.push('workspace-root');
+            return '/workspace/project';
+          }),
+        },
+        workspaceWriteAccessResolver: {
+          resolve: vi.fn(async () => {
+            callOrder.push('workspace-write-access');
+            return workspaceWriteAccess;
+          }),
+        },
+        routeInstructionRequest: {
+          conduct: vi.fn(input => {
+            callOrder.push('deterministic-route');
+            return {
+              intent: {} as RouteInstructionRequestOutput['intent'],
+              signalProfile: {} as RouteInstructionRequestOutput['signalProfile'],
+              continuationSignal: {} as RouteInstructionRequestOutput['continuationSignal'],
+              route: 'model_response' as const,
+              routeContract: { ...routeContract(), requestRefId: input.requestRefId },
+              requestRef: {
+                id: input.requestRefId,
+                label: 'Request',
+                excerpt: input.content,
+              },
+            };
+          }),
+        },
+        continuableRequests,
+        requestId: () => {
+          callOrder.push('request-ref');
+          return 'req-parity';
+        },
+        now: () => 1234,
+        ...(observer === undefined ? {} : { shadowModeObserver: observer }),
+      }).prepare({
+        teamId: 'team-1',
+        userId: 'user-1',
+        content: 'same request',
+        history: [],
+      });
+      return { callOrder, snapshot, continuableRequests };
+    }
+
+    const disabled = await open();
+    const enabled = await open({ observe: () => undefined });
+    const throwing = await open({
+      observe: () => {
+        throw new Error('shadow unavailable');
+      },
+    });
+
+    for (const result of [disabled, enabled, throwing]) {
+      expect(result.callOrder).toEqual([
+        'workspace-root',
+        'request-ref',
+        'workspace-write-access',
+        'deterministic-route',
+        'remember',
+      ]);
+      expect(Object.keys(result.snapshot).sort()).toEqual([
+        'requestRef',
+        'routeWorkflowExpectation',
+        'routedPrompt',
+        'workflowContext',
+        'workspacePath',
+        'workspaceWriteAccess',
+      ]);
+      expect(result.snapshot.requestRef).toEqual(disabled.snapshot.requestRef);
+      expect(result.snapshot.workspacePath).toBe(disabled.snapshot.workspacePath);
+      expect(result.snapshot.workspaceWriteAccess).toEqual(disabled.snapshot.workspaceWriteAccess);
+      expect(result.snapshot.routeWorkflowExpectation).toEqual(
+        disabled.snapshot.routeWorkflowExpectation,
+      );
+      expect(result.snapshot.routedPrompt.routeContext().routingRouteSnapshot()).toEqual(
+        disabled.snapshot.routedPrompt.routeContext().routingRouteSnapshot(),
+      );
+      expect(result.continuableRequests.requestRefById('req-parity')).toEqual(
+        disabled.continuableRequests.requestRefById('req-parity'),
+      );
+    }
   });
 });

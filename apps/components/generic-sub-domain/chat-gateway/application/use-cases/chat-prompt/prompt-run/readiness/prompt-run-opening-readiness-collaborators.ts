@@ -7,6 +7,7 @@ import {
   emptyPromptRunWorkflowContextProvider,
   type PromptRunWorkflowContextProvider,
 } from './prompt-run-workflow-context.js';
+import type { PromptRunShadowModeReadinessInput } from './prompt-run-shadow-mode-readiness.js';
 
 export interface PromptRunRequestIdProvider {
   (): string;
@@ -14,6 +15,10 @@ export interface PromptRunRequestIdProvider {
 
 export interface PromptRunOpeningTimestampProvider {
   (): number;
+}
+
+export interface PromptRunShadowModeObserver {
+  observe(input: PromptRunShadowModeReadinessInput): void;
 }
 
 export interface PromptRunOpeningReadinessContext {
@@ -24,6 +29,7 @@ export interface PromptRunOpeningReadinessContext {
   readonly requestId: PromptRunRequestIdProvider;
   readonly now: PromptRunOpeningTimestampProvider;
   readonly workflowContextProvider: PromptRunWorkflowContextProvider;
+  readonly shadowModeObserver: PromptRunShadowModeObserver;
 }
 
 export interface PromptRunOpeningReadinessContextInput {
@@ -34,6 +40,7 @@ export interface PromptRunOpeningReadinessContextInput {
   readonly requestId?: PromptRunRequestIdProvider;
   readonly now?: PromptRunOpeningTimestampProvider;
   readonly workflowContextProvider?: PromptRunWorkflowContextProvider;
+  readonly shadowModeObserver?: PromptRunShadowModeObserver;
 }
 
 const systemPromptRunRequestId = (): string => gatewayReferenceId('req');
@@ -48,4 +55,5 @@ export const createPromptRunOpeningReadinessContext = (
   requestId: input.requestId ?? systemPromptRunRequestId,
   now: input.now ?? Date.now,
   workflowContextProvider: input.workflowContextProvider ?? emptyPromptRunWorkflowContextProvider,
+  shadowModeObserver: input.shadowModeObserver ?? Object.freeze({ observe: () => undefined }),
 });

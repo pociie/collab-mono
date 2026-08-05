@@ -10,6 +10,7 @@ import {
 import type {
   CloseDiscussion,
   ConfirmExecutionPlan,
+  DecideConversationPurpose,
   HaltExecution,
   OpenChatSession,
   PublishMessage,
@@ -21,7 +22,10 @@ import type {
   AdjustmentResponse,
   WorkflowDefinition,
 } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
-import { ROUTE_INSTRUCTION_REQUEST } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
+import {
+  DECIDE_CONVERSATION_PURPOSE,
+  ROUTE_INSTRUCTION_REQUEST,
+} from '../application/ports/inbound/chat-conversation-use-case-ports.js';
 import { GatewayOrchestratedInstructionProcessorService } from '../adapters/outbound/conversation/gateway-orchestrated-instruction-processor.service.js';
 import {
   PROMPT_RUN_GATE_EVALUATION_RECORDER,
@@ -90,6 +94,11 @@ export const CONVERSATION_MODULE_PROVIDERS: Provider[] = [
   {
     provide: CHAT_STATE_INSTRUCTION_PROCESSOR,
     useClass: GatewayOrchestratedInstructionProcessorService,
+  },
+  {
+    provide: DECIDE_CONVERSATION_PURPOSE,
+    useFactory: (): DecideConversationPurpose =>
+      instructionRoutingUseCases().decideConversationPurpose,
   },
   {
     provide: ROUTE_INSTRUCTION_REQUEST,
