@@ -1,5 +1,80 @@
 export type WorkspaceStorageAdapterKind = 'obsidian' | 'notion';
 
+export type WorkspaceStorageProvisionPhase = 'inspect' | 'write-sentinel' | 'reconcile' | 'reload';
+
+export type WorkspaceStorageProvisionFailureCode =
+  | 'invalid-input'
+  | 'unavailable'
+  | 'conflict'
+  | 'read-only'
+  | 'invalid-schema'
+  | 'cleanup-required'
+  | 'internal';
+
+export type WorkspaceStorageProvisionDiagnosticCode =
+  | 'input-invalid'
+  | 'duplicate-work-area'
+  | 'endpoint-unreachable'
+  | 'authentication-rejected'
+  | 'write-verification-failed'
+  | 'sentinel-cleanup-unproven'
+  | 'resource-not-found'
+  | 'resource-conflict'
+  | 'schema-unknown'
+  | 'schema-invalid'
+  | 'provider-read-only'
+  | 'projection-reload-failed'
+  | 'obsidian-create-if-absent-unproven'
+  | 'provider-result-mismatch'
+  | 'success-evidence-invalid'
+  | 'internal-error';
+
+export type WorkspaceStorageProvisionDisposition = 'matched' | 'created' | 'reconciled';
+
+export interface ProvisionWorkspaceStorageInput {
+  readonly operationId: string;
+  readonly configurationRevision: number;
+  readonly provider: WorkspaceStorageAdapterKind;
+  readonly teamId: string;
+  readonly projectId: string;
+  readonly workAreaIds: readonly string[];
+  readonly expectedResourceRevision?: string;
+  readonly credentialHandleId: string;
+}
+
+export interface WorkspaceStorageProvisionReceipt {
+  readonly version: 1;
+  readonly receiptId: string;
+  readonly operationId: string;
+  readonly configurationRevision: number;
+  readonly provider: WorkspaceStorageAdapterKind;
+  readonly resourceKind: 'notion-database' | 'obsidian-vault';
+  readonly resourceFingerprint: string;
+  readonly schemaRevision: string;
+  readonly projectionRevision: string;
+  readonly disposition: WorkspaceStorageProvisionDisposition;
+}
+
+export type WorkspaceStorageProvisionResult =
+  | {
+      readonly ok: true;
+      readonly receipt: WorkspaceStorageProvisionReceipt;
+      readonly diagnostics: readonly WorkspaceStorageProvisionDiagnosticCode[];
+    }
+  | {
+      readonly ok: false;
+      readonly phase: WorkspaceStorageProvisionPhase;
+      readonly failureCode: WorkspaceStorageProvisionFailureCode;
+      readonly retryable: boolean;
+      readonly reconciliationRequired: boolean;
+      readonly receiptId?: string;
+      readonly diagnostics: readonly WorkspaceStorageProvisionDiagnosticCode[];
+    };
+
+export interface ProvisionWorkspaceStorage {
+  conduct(input: ProvisionWorkspaceStorageInput): Promise<WorkspaceStorageProvisionResult>;
+}
+
 export interface WriteMissionDeployRecordInput {
   missionId: string;
   reportId: string;

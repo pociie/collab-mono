@@ -5,13 +5,25 @@ import type {
   ReadWorkspaceStorageStatus,
   ReloadWorkspaceStorage,
   ReloadWorkspaceStorageResult,
+  ProvisionWorkspaceStorage,
   SwitchWorkspaceStorage,
   TestWorkspaceStorage,
   WorkspaceStorageAdapterKind,
   WorkspaceStorageEndpointStatus,
   WriteMissionDeployRecordInput,
 } from '../../inbound.js';
+import type {
+  WorkspaceStorageProvisionSuccessEvidence,
+  WorkspaceStorageProvisioner,
+  WorkspaceStorageProvisioningOutcome,
+  WorkspaceStorageReceiptDigester,
+} from '../../application/ports/outbound/workspace-storage-provisioning.js';
+import { createProvisionWorkspaceStorageUseCase } from '../../application/use-cases/provision-workspace-storage-use-case.js';
 import { WorkspaceNotionAdapter } from '../../adapters/outbound/notion/workspace-notion.adapter.js';
+import {
+  WorkspaceNotionStorageProvisioner,
+  type WorkspaceNotionStorageProvisionerDependencies,
+} from '../../adapters/outbound/notion/workspace-notion-provisioner.adapter.js';
 import { WorkspaceObsidianAdapter } from '../../adapters/outbound/obsidian/workspace-obsidian.adapter.js';
 import {
   createTestWorkspaceStorageUseCase,
@@ -37,9 +49,14 @@ import {
 export type {
   TestWorkspaceStorageDependencies,
   WorkspaceNotionManifestWriter,
+  WorkspaceNotionStorageProvisionerDependencies,
   WorkspaceNotionStorageTestAdapter,
   WorkspaceObsidianDocumentWriter,
   WorkspaceObsidianStorageTestAdapter,
+  WorkspaceStorageProvisioner,
+  WorkspaceStorageProvisioningOutcome,
+  WorkspaceStorageProvisionSuccessEvidence,
+  WorkspaceStorageReceiptDigester,
   WorkspaceStorageTestSnapshot,
   WorkspaceStorageWriteSnapshot,
   WorkspaceStorageWriteSnapshotDocument,
@@ -47,7 +64,15 @@ export type {
   WorkspaceStorageWriterDependencies,
 };
 
+export function createWorkspaceNotionStorageProvisioner(
+  dependencies: WorkspaceNotionStorageProvisionerDependencies,
+): WorkspaceStorageProvisioner {
+  return new WorkspaceNotionStorageProvisioner(dependencies);
+}
+
 export interface WorkspaceStorageCompositionDependencies extends TestWorkspaceStorageDependencies {
+  readonly provisioner: WorkspaceStorageProvisioner;
+  readonly receiptDigester: WorkspaceStorageReceiptDigester;
   readStatus(): WorkspaceStorageEndpointStatus;
   configureStorage(input: ConfigureWorkspaceStorageInput): Promise<void>;
   reloadStorage(): Promise<void>;
@@ -60,6 +85,7 @@ export interface WorkspaceStorageCompositionDependencies extends TestWorkspaceSt
 
 export interface WorkspaceStorageCompositionDescriptor {
   readonly configureStorage: ConfigureWorkspaceStorage;
+  readonly provisionStorage: ProvisionWorkspaceStorage;
   readonly readStorageStatus: ReadWorkspaceStorageStatus;
   readonly reloadStorage: ReloadWorkspaceStorage;
   readonly switchStorage: SwitchWorkspaceStorage;
@@ -109,6 +135,10 @@ export function createWorkspaceStorageComposition(
 
   return {
     configureStorage,
+    provisionStorage: createProvisionWorkspaceStorageUseCase({
+      provisioner: dependencies.provisioner,
+      receiptDigester: dependencies.receiptDigester,
+    }),
     readStorageStatus,
     reloadStorage,
     switchStorage,

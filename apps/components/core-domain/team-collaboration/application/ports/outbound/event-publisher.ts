@@ -1,6 +1,8 @@
 import type { MemberRole } from '../../../domain/team/team-role.js';
+import type { TeamInvitationEvent } from '../../../domain/invitation/team-invitation.js';
 
 export type TeamDomainEvent =
+  | TeamInvitationEvent
   | {
       kind: 'TeamFounded';
       teamId: string;
