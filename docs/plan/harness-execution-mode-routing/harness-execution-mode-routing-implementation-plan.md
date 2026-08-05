@@ -41,8 +41,12 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
 - Auto-route prerequisite: independent `PASS-AUTO-ROUTE-EVIDENCE`; the actual selected
   declaration fact refines only private mismatch evidence and cannot affect execution
 - D1 decision: independent `PASS-D1-INTERNAL-ACTIVATION` over exact decision commit `3405b4e`
-- Current executable slice: bounded flag-gated `communication` activation followed by
-  independent `PASS-COMMUNICATION-ACTIVATION`
+- Communication source preflight: `RETURN-MODEL-AUTHORITY`; Gateway cannot own concrete tier
+  selection or claim unenforced budgets
+- D1M amendment: `YES-PENDING-INDEPENDENT-REVIEW` for Agent Runtime-owned exact model selection
+  and budget admission
+- Current executable slice: D1M exact-byte review followed by owner contract implementation;
+  effective `communication` remains inactive
 - Default public contract impact: `none`
 - Eventual public contract impact: separate decision required before explicit Socket/CLI
   `executionMode` input or breaking read-model changes
@@ -935,6 +939,7 @@ require an explicit architecture/public-surface decision.
 | -------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------- | ---------------------------------------- |
 | D0 Owner contract                | Purpose/mode/capability ownership accepted                                                 | EM0 fan-out and EM1 fan-in PASS          | all source behavior                      |
 | D1 Internal activation           | Shadow evidence proves mode mapping and compatibility                                      | EM4 validation PASS                      | effective mode routing                   |
+| D1M Mode-model authority         | Runtime owns exact tier-to-model selection and enforceable invocation/input budgets        | D1 PASS and activation preflight RETURN  | truthful communication activation        |
 | D2 Workspace-less campaign scope | Request/session scopes can be represented without fake workspace roots                     | owner contract and security review PASS  | development-open no-workspace relaxation |
 | D3 Positive workspace authority  | Existing Decision B corrected packet receives fresh PASS reviews and valid decision record | gate-rebootstrap process                 | actual workspace mutation                |
 | D4 Public explicit mode input    | Socket/CLI/request contract and compatibility are approved                                 | separate public-contract packet          | public inbound `executionMode` field     |

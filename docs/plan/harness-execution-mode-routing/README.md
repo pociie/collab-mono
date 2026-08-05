@@ -31,8 +31,12 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
   selection is private mismatch evidence only and has no mode, route, capability, or authority
   effect
 - D1 decision: independent `PASS-D1-INTERNAL-ACTIVATION` over exact decision commit `3405b4e`
-- Next executable slice: bounded flag-gated `communication` activation and independent
-  `PASS-COMMUNICATION-ACTIVATION`
+- Communication source preflight: `RETURN-MODEL-AUTHORITY`; Gateway has no authority to invent
+  concrete `small` model selection or unenforced budget semantics
+- D1M amendment: `YES-PENDING-INDEPENDENT-REVIEW` for an Agent Runtime-owned exact model catalog,
+  one-shot invocation, and conservative input-byte admission contract
+- Next executable slice: D1M exact-byte review, then its owner contract implementation; effective
+  `communication` remains inactive
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
