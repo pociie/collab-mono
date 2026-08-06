@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `candidate_awaiting_post_commit_independent_e4_acceptance`
+- Status: `accepted_ready_for_generator_dispatch`
 - Candidate slice: `phase1b-operating-shape-selection-policy`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
@@ -12,15 +12,17 @@
   [Phase 1A Routing Domain Contract Delivery](../delivery/phase-1a-routing-domain-contract-delivery.md)
 - Candidate source base:
   `85edba47156086fb2c2c5079a9267c3366682719`
+- Accepted immutable candidate revision:
+  `0a49b36fe570147afa49344965ed6b631c91d891`
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
 - Evidence tier: `E4`
 
-This document is an exact source-controlled candidate, not dispatch
-authorization. No implementation assignment or write claim may start until an
-independent validator accepts this work order at its immutable committed
-revision and the acceptance is recorded in `.collab/memory` and this readiness
-document.
+This exact source-controlled work order was accepted by an independent E4
+validator at the immutable revision above. Generator dispatch is authorized
+only after the named composition, assignments, and all three exact write
+claims are materialized in `.collab/memory`; no broader authority follows from
+this status.
 
 ## Outcome Contract
 

@@ -2,7 +2,7 @@
 
 ## Decision Identity
 
-- Status: `candidate_pending_post_commit_independent_e4_validation`
+- Status: `accepted`
 - Candidate slice: `phase1b-operating-shape-selection-policy`
 - Candidate work order:
   [Phase 1B Operating-Shape Selection Policy](../work-orders/phase-1b-operating-shape-selection-policy.md)
@@ -12,15 +12,18 @@
   [Phase 1A Routing Domain Contract Delivery](../delivery/phase-1a-routing-domain-contract-delivery.md)
 - Candidate source base:
   `85edba47156086fb2c2c5079a9267c3366682719`
+- Accepted immutable candidate revision:
+  `0a49b36fe570147afa49344965ed6b631c91d891`
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
 - Required evidence tier: `E4`
-- Implementation authorization: `none`
+- Implementation authorization: `phase1b-operating-shape-selection-policy`
 
-This revision records a source-controlled readiness candidate. It does not
-authorize a generator, source claim, implementation edit, staging, or commit.
-An independent validator must inspect the exact committed revision and record
-an accepted E4 decision before this status can become `accepted`.
+This source-controlled decision authorizes only the generator assignment,
+three exact write claims, validation loop, integration, and implementation
+commit described below. It does not authorize any later slice or any public,
+runtime, Gateway, schema, persistence, catalog, provider/model, capability, or
+authority effect.
 
 ## Independent Audit Evidence
 
@@ -57,6 +60,26 @@ Canonical runtime refs:
 - deferred authorization:
   `issue42.phase1b.readiness.decision.authorization`;
 - event: `issue42.phase1b.readiness.event.audit-fan-in`.
+
+The first immutable E4 review of revision `d5219a5` returned `narrowed` through
+Task `task_9554349f7029`, Dispatch `ctx_1c58c3316a29`, and message
+`msg_8930c4e1ba8f` because two work-order commands referenced removed
+governance paths. That verdict granted no implementation authority. The exact
+two-line correction was committed in `0a49b36`, and a fresh independent
+validator accepted that clean immutable revision through Task
+`task_ad0269966ca5`, Dispatch `ctx_f89a490cce21`, and message
+`msg_aa5cace11b6d`.
+
+Canonical acceptance refs:
+
+- validator assignment:
+  `issue42.phase1b.readiness.assignment.independent-e4-revalidator`;
+- narrowed decision:
+  `issue42.phase1b.readiness.decision.e4-narrowed-d5219a5`;
+- corrected candidate checkpoint:
+  `issue42.phase1b.readiness.decision.corrected-candidate-committed-0a49b36`;
+- accepted decision:
+  `issue42.phase1b.readiness.decision.e4-accepted-0a49b36`.
 
 ## Requirement-To-Evidence Decision
 
@@ -105,8 +128,10 @@ construct an effective envelope, or activate routing.
 - correction budget: at most two validator-requested bounded revisions;
 - commit policy: one implementation commit only after accepted validation.
 
-No implementation binding, assignment, or claim is materialized while this
-decision remains pending.
+Implementation bindings, assignments, and claims may now be materialized only
+under the identifiers and ordering above. The three claims must be acquired
+before generator dispatch and released together after accepted integration or
+rollback.
 
 ## Candidate Acceptance Evidence
 
@@ -123,7 +148,7 @@ Positive evidence already available:
   large-plan, many-phase, and dense-contract advisories, contained by this
   compact work order.
 
-Required post-commit evidence before acceptance:
+Accepted post-commit evidence:
 
 1. the work order and this decision resolve from one immutable clean revision;
 2. strict links, targeted formatting, AI-execution, composition, routing
@@ -167,5 +192,7 @@ The validator must narrow or reject readiness if:
   transport imports;
 - the startup/capability race is misrepresented as normal lifecycle success.
 
-Until every acceptance item passes, the current runtime behavior and completed
-Phase 1A contract remain authoritative and Phase 1B stays report-only.
+The current runtime behavior and completed Phase 1A contract remain
+authoritative throughout Phase 1B. This acceptance enables implementation of
+the private policy only; activation and every deferred effect remain
+report-only.

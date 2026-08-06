@@ -18,8 +18,9 @@ mutation, durable evidence persistence, schema migration, manifest activation,
 public activation, provider/model resolution, projection changes, or
 source-control automation. Two independent post-Phase-1A audit lanes converged
 on `phase1b-operating-shape-selection-policy` as the earliest coherent
-successor. It remains a readiness candidate until the exact source-controlled
-work order receives an immutable independent E4 acceptance decision. Every
+successor. The exact source-controlled work order received independent E4
+acceptance at immutable revision `0a49b36fe570147afa49344965ed6b631c91d891`.
+That decision authorizes only the bounded Phase 1B private policy slice; every
 later slice becomes executable only after a new readiness decision accepts its
 bounded scope.
 
@@ -44,7 +45,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1b_readiness_candidate_awaiting_independent_acceptance`
+- Plan status: `phase1b_active_ready`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -65,15 +66,15 @@ The implementation must preserve these invariants:
   forbids copying the full roadmap into assignment context.
 - Review path: `full`
 - Prior readiness review ref: PR `#40`, `#41`, `#43`, and `#44` integration evidence
-- Latest readiness review ref: Phase 1A accepted at immutable revision
-  `d2ae8159f4d498a603603921abcf856861b46c42` through Task
-  `task_13e07d54c8a8`, Dispatch `ctx_ef779461d312`, and message
-  `msg_0e15e91c33c7`.
-- Accepted active slice: none. `phase1a-routing-domain-contract` completed in
-  `307f4d1`. The proposed successor is
-  `phase1b-operating-shape-selection-policy`, but its work order and readiness
-  candidate grant no source-writing authority until a post-commit independent
-  E4 decision accepts the immutable revision.
+- Latest readiness review ref: Phase 1B accepted at immutable revision
+  `0a49b36fe570147afa49344965ed6b631c91d891` through Task
+  `task_ad0269966ca5`, Dispatch `ctx_f89a490cce21`, and message
+  `msg_aa5cace11b6d`. The preceding review narrowed revision `d5219a5` only to
+  replace two stale governance command paths and granted no implementation
+  authority.
+- Accepted active slice: `phase1b-operating-shape-selection-policy`, limited to
+  the exact three private files and the effect boundary in its accepted work
+  order. `phase1a-routing-domain-contract` completed in `307f4d1`.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -91,10 +92,13 @@ The implementation must preserve these invariants:
   read-only and held no integration, commit, activation, or readiness authority.
   The final independent readiness review accepted only Phase 1A. Its generator,
   validator, and integration assignments completed; both write claims were
-  released after accepted fan-in.
+  released after accepted fan-in. Phase 1B used two independent readiness
+  validators: the first narrowed only stale validation commands and the second
+  accepted corrected immutable revision `0a49b36`; neither held source,
+  implementation, integration, commit, activation, or human authority.
 - Current toolchain preflight: repository-compatible Node `22.23.1` and npm
   `10.9.8` are selected and `npm ci` completed. Agent Runtime typecheck and
-  1,090 tests pass; Chat Gateway dependency build, typecheck, and 1,160 tests
+  1,118 tests pass; Chat Gateway dependency build, typecheck, and 1,160 tests
   pass. Root typecheck retains a pre-existing Admin/Board package-output
   baseline failure outside this documentation slice.
 
