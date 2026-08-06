@@ -1,23 +1,13 @@
-import type {
-  PromptRunRequestRef,
-} from '../../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef } from '../../../../../domain/prompt-run/index.js';
 import { describe, expect, it, vi } from 'vitest';
 import type {
   AgentWorkflowRouteContract,
   ContinuationSignal,
 } from '@collab/feature-conversation/read-model';
-import type {
-  PromptRunContextRef,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  SessionPersistence,
-} from '../../../../ports/outbound/session/session-persistence.js';
-import {
-  PromptRouteContext,
-} from '../../prompt-route/index.js';
-import {
-  PromptRunExecutionContextReadiness,
-} from './prompt-run-execution-context-readiness.js';
+import type { PromptRunContextRef } from '../../../../../domain/prompt-run/index.js';
+import type { SessionPersistence } from '../../../../ports/outbound/session/session-persistence.js';
+import { PromptRouteContext } from '../../prompt-route/index.js';
+import { PromptRunExecutionContextReadiness } from './prompt-run-execution-context-readiness.js';
 
 const requestRef: PromptRunRequestRef = {
   id: 'req-1',
@@ -78,15 +68,17 @@ function persistence(): SessionPersistence {
       updateRunStatus: vi.fn(),
       appendTrace: vi.fn(),
       appendManifest: vi.fn(),
-      search: vi.fn(async () => [{
-        kind: 'run_output' as const,
-        refId: 'run-1',
-        sessionId: 'session-1',
-        runId: 'run-1',
-        excerpt: 'Previous output',
-        source: 'run',
-        createdAt: 1000,
-      }]),
+      search: vi.fn(async () => [
+        {
+          kind: 'run_output' as const,
+          refId: 'run-1',
+          sessionId: 'session-1',
+          runId: 'run-1',
+          excerpt: 'Previous output',
+          source: 'run',
+          createdAt: 1000,
+        },
+      ]),
       getRunRecall: vi.fn(),
     },
   };
@@ -145,7 +137,10 @@ describe('PromptRunExecutionContextReadiness', () => {
       kinds: ['run_output', 'trace', 'manifest_context'],
       limit: 6,
     });
-    expect(pendingRequests).toHaveBeenCalledWith({ workspacePath: '/workspace/project' });
+    expect(pendingRequests).toHaveBeenCalledWith({
+      workspacePath: '/workspace/project',
+      sessionId: 'session-1',
+    });
     expect(readDocumentBody).toHaveBeenCalledWith('team-1', 'mission-1');
     expect(summarizeDiff).toHaveBeenCalledWith('/workspace/project', []);
     expect(readiness.persist).toBe(persist);

@@ -194,7 +194,7 @@ Create `patcher-intake.md` with one row per accepted or open finding. Each row m
 | `scenario` | checker scenario |
 | `reviewerLane` | checker reviewer lane that produced or synthesized the finding |
 | `workspacePath` | isolated checker workspace path used by the run |
-| `workspaceDiffSummary` | changed files in the checker workspace, including expected `.collab.artifact/session/session.db` runtime artifact if present |
+| `workspaceDiffSummary` | changed files in the checker workspace, including expected `.collab/memory/session.db` runtime artifact if present |
 | `causeClass` | checker root-cause class |
 | `materiality` | `material_product`, `material_support`, `non_product_environment`, `expected_defer`, `operator_error`, or `fixed_support_gap` |
 | `recommendedDisposition` | checker recommendation |

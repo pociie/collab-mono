@@ -12,3 +12,20 @@ export type {
   RuntimeExecutionRoute,
   RuntimeOutputContract,
 } from './application/ports/outbound/agent-runtime-driver.js';
+export { RuntimeWorkSessionCompatibility } from './domain/runtime-session/runtime-work-session.js';
+export type {
+  RuntimeAgentActivation,
+  RuntimeAgentAuthorityMode,
+  RuntimeAgentResponsibilityClass,
+  RuntimeAgentSourceLayer,
+  RuntimeAssignmentStatus,
+  RuntimeCommitBoundary,
+  RuntimeCoordinatorMode,
+  RuntimeSessionAgentBindingSnapshot,
+  RuntimeSessionAssignmentSnapshot,
+  RuntimeSessionCompositionSnapshot,
+  RuntimeSessionDecisionSnapshot,
+  RuntimeSessionEventSnapshot,
+  RuntimeSessionOwnershipClaimSnapshot,
+  RuntimeSessionState,
+} from './domain/runtime-session/runtime-work-session.js';

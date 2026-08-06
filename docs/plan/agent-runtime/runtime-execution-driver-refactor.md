@@ -652,7 +652,7 @@ native mechanism을 사용한다. Collab은 SDK 내장 도구를 대체하는 �
 |---|---|---|---|
 | `workspace` | `{workspacePath}` | `agent_write` 또는 `read_only` | 실제 프로젝트 소스와 사용자가 승인한 작업 대상 |
 | `artifact` | `{COLLAB_ROOT}/.collab.artifact` | `read_only` | 사용자 등록 agent, skill, MCP, assistant hook 설정 |
-| `session` | `{workspacePath}/.collab.artifact/session` | `runtime_write` | handoff, continuation, reload state 등 runtime 상태 |
+| `session` | `{workspacePath}/.collab/memory` | `runtime_write` | handoff, continuation, reload state 등 runtime 상태 |
 | `temp` | `{workspacePath}/.collab.artifact/tmp` | `ephemeral_write` | 실행 중 임시 산출물 |
 | `approved_root` | tool policy approved root | `read_only` | 추가 컨텍스트 참조 root |
 
@@ -662,7 +662,7 @@ native mechanism을 사용한다. Collab은 SDK 내장 도구를 대체하는 �
 - `session`은 runtime 상태 저장소이므로 agent가 임의 리팩토링 대상으로 취급하면 안 된다.
 - `workspace`만 사용자의 코드 변경 대상이다. 단, `workspaceEdit=allowed`일 때만 `agent_write`가 된다.
 - `.collab.artifact`가 workspace 내부에 있더라도 가장 구체적인 mount가 우선한다. 예를 들어
-  `.collab.artifact/session/handoff.json`은 `workspace`가 아니라 `session` mount로 해석한다.
+  `.collab/memory/handoff.json`은 `workspace`가 아니라 `session` mount로 해석한다.
 
 ### SDK별 투영
 

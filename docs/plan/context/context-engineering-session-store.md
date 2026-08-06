@@ -139,7 +139,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS recall_fts USING fts5(
 - 검색 결과는 LLM 요약이 아니라 **원문 message + 주변 run metadata**를 함께 반환.
 
 DB 파일 위치: 로컬 agent 런타임 데이터 디렉터리. 워크스페이스 단위로 분리.
-예) `<workspaceRoot>/.collab.artifact/session/session.db`
+예) `<workspaceRoot>/.collab/memory/session.db`
 (이미 gateway가 `.collab.artifact/agents/...`를 로컬에서 읽으므로 동일 루트 규약 사용).
 
 ---
@@ -256,8 +256,8 @@ export type SessionRecallPort = SessionLogAppend & SessionRecallQuery;
 - [x] gateway에 워크스페이스별 store 레지스트리 + `runPersistence` 배선 (§5)
       — `createOrchestratorRun`/`createSubAgentRun`/`emitRunTrace`/`updateSubAgentRun`/
       `updateOrchestratorRun`/`createManifestSnapshot`에 append 호출 추가 (기존 Map·emit 불변, 추가 계층)
-- [x] 파일 기반 영속화 + 재시작 후 recall 검증 (`<workspaceRoot>/.collab.artifact/session/session.db`)
-- [x] `.gitignore`에 `.collab.artifact/session/` 추가
+- [x] 파일 기반 영속화 + 재시작 후 recall 검증 (`<workspaceRoot>/.collab/memory/session.db`)
+- [x] `.gitignore`에 `.collab/memory/` 추가
 - [x] **recall 발동 = 채팅 `@` 미션/채팅 컨텍스트 참조 (상의 확정).** 자동 휴리스틱/항상-recall 아님
 - [x] `getRunRecall(runId)` 포트/어댑터 (by-id 복원) + sub-agent `instruction` 저장
 - [x] `hydrateContextRefs`에 store fallback 추가 — @ run 참조가 in-memory Map에 없으면(재시작 등) durable recall
@@ -288,15 +288,15 @@ export type SessionRecallPort = SessionLogAppend & SessionRecallQuery;
 
 확정 (2026-06-21):
 
-- **로컬 DB 파일 위치: `<workspaceRoot>/.collab.artifact/session/session.db`**.
-  워크스페이스 git 동기화 대상에서 제외 (`.gitignore`에 `.collab.artifact/` 또는 `.collab.artifact/session/` 확인·추가).
+- **로컬 DB 파일 위치: `<workspaceRoot>/.collab/memory/session.db`**.
+  워크스페이스 git 동기화 대상에서 제외 (`.gitignore`에 `.collab.artifact/` 또는 `.collab/memory/` 확인·추가).
 - **드라이버: Node 내장 `node:sqlite`** (`DatabaseSync`). 네이티브 빌드 의존성 없음.
 - 멀티 워크스페이스: **workspaceRoot 1개 = session.db 1개** 가정.
 
 gateway 배선 결정 (2026-06-21 상의 확정):
 
 - **저장소 획득: workspaceRoot별 레지스트리 캐시.** gateway 상단에 `getSessionStore(workspaceRoot)`
-  헬퍼를 두고 `workspaceRoot → SessionRecallPort`를 lazy 생성·캐시한다. DB는 `<workspaceRoot>/.collab.artifact/session/session.db`.
+  헬퍼를 두고 `workspaceRoot → SessionRecallPort`를 lazy 생성·캐시한다. DB는 `<workspaceRoot>/.collab/memory/session.db`.
 - **sessionId: workspacePath 파생, 워크스페이스당 1세션.** `ws:<sha1(workspacePath)>`.
   `teamId`/`projectId`는 session 행의 메타 컬럼으로 저장.
 - **workspacePath 부재 시: 기존 구조 재사용.** SQLite는 기존 in-memory Map(run/trace/manifest hot cache)

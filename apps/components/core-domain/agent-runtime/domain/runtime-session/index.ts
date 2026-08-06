@@ -9,3 +9,4 @@ export * from './runtime-agent-manifest-assets.js';
 export * from './runtime-handoff-manifest.js';
 export * from './workflow-ai-interaction.js';
 export * from './runtime-assembly-policy.js';
+export * from './runtime-work-session.js';

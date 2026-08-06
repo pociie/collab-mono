@@ -1,7 +1,5 @@
 import path from 'node:path';
-import type {
-  SubmitPromptRequest,
-} from '../../../application/ports/inbound/prompt-submission-use-case-ports.js';
+import type { SubmitPromptRequest } from '../../../application/ports/inbound/prompt-submission-use-case-ports.js';
 
 export type ChatPromptCliOutputMode = 'pretty' | 'json';
 
@@ -46,6 +44,7 @@ Options:
   --model <id>                 AI model id from workspace model selector.
   --reasoning-effort <level>   low, medium, or high. Defaults to medium.
   --workspace <path>           Absolute or relative workspace root.
+  --work-session <id>         Select a runtime work session in that workspace.
   --file <path>                Add a workspace_file context ref. Repeatable.
   --dir <path>                 Add a workspace_directory context ref. Repeatable.
   --target-dir <path>          Add a target workspace_directory context ref.
@@ -71,6 +70,7 @@ interface ParsedCliOptions {
   model?: string;
   reasoningEffort?: ReasoningEffort;
   workspacePath?: string;
+  workSessionId?: string;
   files: string[];
   directories: string[];
   targetDirectories: string[];
@@ -103,15 +103,21 @@ export function parseChatPromptCliRequest(input: ChatPromptCliParseInput): ChatP
       providerId: options.providerId,
       model: options.model,
       reasoningEffort: options.reasoningEffort ?? 'medium',
-      attachments: options.attachments.length > 0
-        ? options.attachments.map(filePath => fileAttachment(cwd, filePath))
-        : undefined,
+      attachments:
+        options.attachments.length > 0
+          ? options.attachments.map(filePath => fileAttachment(cwd, filePath))
+          : undefined,
       contextRefs: [
         ...options.files.map(filePath => workspaceFileRef(contextBasePath, filePath)),
-        ...options.directories.map(dirPath => workspaceDirectoryRef(contextBasePath, dirPath, 'context')),
-        ...options.targetDirectories.map(dirPath => workspaceDirectoryRef(contextBasePath, dirPath, 'target')),
+        ...options.directories.map(dirPath =>
+          workspaceDirectoryRef(contextBasePath, dirPath, 'context'),
+        ),
+        ...options.targetDirectories.map(dirPath =>
+          workspaceDirectoryRef(contextBasePath, dirPath, 'target'),
+        ),
       ],
       workspacePath,
+      workSessionId: options.workSessionId ?? env['CHAT_WORK_SESSION_ID'],
       requestRef: createCliRequestRef(content),
       history: options.history,
       taskRef: options.task
@@ -193,6 +199,7 @@ function assignOption(options: ParsedCliOptions, flag: string, value: string): v
   else if (flag === '--model') options.model = value;
   else if (flag === '--reasoning-effort') options.reasoningEffort = parseReasoningEffort(value);
   else if (flag === '--workspace') options.workspacePath = value;
+  else if (flag === '--work-session') options.workSessionId = value;
   else if (flag === '--file') options.files.push(value);
   else if (flag === '--dir') options.directories.push(value);
   else if (flag === '--target-dir') options.targetDirectories.push(value);
@@ -233,7 +240,10 @@ function parseReasoningEffort(value: string): ReasoningEffort {
   throw new ChatPromptCliUsageError('--reasoning-effort must be low, medium, or high');
 }
 
-function parseHistory(value: string): { readonly role: 'user' | 'assistant'; readonly content: string } {
+function parseHistory(value: string): {
+  readonly role: 'user' | 'assistant';
+  readonly content: string;
+} {
   const separator = value.indexOf(':');
   if (separator <= 0) {
     throw new ChatPromptCliUsageError('--history must use role:content format');
@@ -259,12 +269,17 @@ function resolveContent(options: ParsedCliOptions, stdinText?: string): string {
   const content = options.stdin ? stdinText : options.content;
   const trimmed = content?.trim();
   if (!trimmed && !options.helpRequested) {
-    throw new ChatPromptCliUsageError('Prompt content is required. Use --content, positional text, or --stdin.');
+    throw new ChatPromptCliUsageError(
+      'Prompt content is required. Use --content, positional text, or --stdin.',
+    );
   }
   return trimmed ?? '';
 }
 
-function workspaceFileRef(cwd: string, filePath: string): NonNullable<SubmitPromptRequest['contextRefs']>[number] {
+function workspaceFileRef(
+  cwd: string,
+  filePath: string,
+): NonNullable<SubmitPromptRequest['contextRefs']>[number] {
   const resolved = path.resolve(cwd, filePath);
   return {
     kind: 'workspace_file',
@@ -287,7 +302,10 @@ function workspaceDirectoryRef(
   };
 }
 
-function fileAttachment(cwd: string, filePath: string): NonNullable<SubmitPromptRequest['attachments']>[number] {
+function fileAttachment(
+  cwd: string,
+  filePath: string,
+): NonNullable<SubmitPromptRequest['attachments']>[number] {
   const resolved = path.resolve(cwd, filePath);
   return {
     path: resolved,

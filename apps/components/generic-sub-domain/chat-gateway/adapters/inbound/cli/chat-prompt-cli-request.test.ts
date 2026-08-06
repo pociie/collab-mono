@@ -1,26 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ChatPromptCliUsageError,
-  parseChatPromptCliRequest,
-} from './chat-prompt-cli-request.js';
+import { ChatPromptCliUsageError, parseChatPromptCliRequest } from './chat-prompt-cli-request.js';
 
 describe('parseChatPromptCliRequest', () => {
   it('maps workspace prompt settings into a SubmitPromptRequest', () => {
     const config = parseChatPromptCliRequest({
       argv: [
-        '--content', '문서를 요약해줘',
-        '--team', 'team-1',
-        '--user', 'user-1',
-        '--provider', 'openai',
-        '--model', 'gpt-test',
-        '--reasoning-effort', 'high',
-        '--workspace', '.',
-        '--file', 'memo.md',
-        '--target-dir', 'resources/plan',
-        '--attach', 'package.json',
-        '--history', 'user:이전 질문',
-        '--history', 'assistant:이전 답변',
-        '--task', 'task-1:계획 검토',
+        '--content',
+        '문서를 요약해줘',
+        '--team',
+        'team-1',
+        '--user',
+        'user-1',
+        '--provider',
+        'openai',
+        '--model',
+        'gpt-test',
+        '--reasoning-effort',
+        'high',
+        '--workspace',
+        '.',
+        '--work-session',
+        'work-session-1',
+        '--file',
+        'memo.md',
+        '--target-dir',
+        'resources/plan',
+        '--attach',
+        'package.json',
+        '--history',
+        'user:이전 질문',
+        '--history',
+        'assistant:이전 답변',
+        '--task',
+        'task-1:계획 검토',
         '--json',
       ],
       cwd: '/repo',
@@ -36,6 +48,7 @@ describe('parseChatPromptCliRequest', () => {
       model: 'gpt-test',
       reasoningEffort: 'high',
       workspacePath: '/repo',
+      workSessionId: 'work-session-1',
       history: [
         { role: 'user', content: '이전 질문' },
         { role: 'assistant', content: '이전 답변' },
@@ -94,10 +107,14 @@ describe('parseChatPromptCliRequest', () => {
   it('resolves npm --prefix invocations from the original INIT_CWD and workspace root', () => {
     const config = parseChatPromptCliRequest({
       argv: [
-        '--content', '계획 문서를 확인해줘',
-        '--workspace', '.',
-        '--file', 'resources/plan/workspace-ui-design.md',
-        '--target-dir', 'docs/plan/harness/harness-develop-loop/patch/work/2026-07-08-workspace-ui-design',
+        '--content',
+        '계획 문서를 확인해줘',
+        '--workspace',
+        '.',
+        '--file',
+        'resources/plan/workspace-ui-design.md',
+        '--target-dir',
+        'docs/plan/harness/harness-develop-loop/patch/work/2026-07-08-workspace-ui-design',
       ],
       cwd: '/repo/apps/components/chat-gateway',
       env: {
@@ -124,13 +141,20 @@ describe('parseChatPromptCliRequest', () => {
   it('maps harness evidence writer options without changing prompt request context refs', () => {
     const config = parseChatPromptCliRequest({
       argv: [
-        '--content', '계획 문서를 분류해줘',
-        '--workspace', '.',
-        '--file', 'resources/plan/workspace-ui-design.md',
-        '--evidence-json', 'tmp/evidence.json',
-        '--patch-run-id', 'run-1',
-        '--scenario', 'workspace_ui_plan',
-        '--plan', 'resources/plan/workspace-ui-design.md',
+        '--content',
+        '계획 문서를 분류해줘',
+        '--workspace',
+        '.',
+        '--file',
+        'resources/plan/workspace-ui-design.md',
+        '--evidence-json',
+        'tmp/evidence.json',
+        '--patch-run-id',
+        'run-1',
+        '--scenario',
+        'workspace_ui_plan',
+        '--plan',
+        'resources/plan/workspace-ui-design.md',
       ],
       cwd: '/repo',
       env: {},
@@ -152,34 +176,49 @@ describe('parseChatPromptCliRequest', () => {
   });
 
   it('requires harness evidence identity when writing evidence JSON', () => {
-    expect(() => parseChatPromptCliRequest({
-      argv: ['--content', 'hello', '--evidence-json', 'tmp/evidence.json'],
-      cwd: '/repo',
-    })).toThrow('--patch-run-id is required when --evidence-json is used.');
+    expect(() =>
+      parseChatPromptCliRequest({
+        argv: ['--content', 'hello', '--evidence-json', 'tmp/evidence.json'],
+        cwd: '/repo',
+      }),
+    ).toThrow('--patch-run-id is required when --evidence-json is used.');
 
-    expect(() => parseChatPromptCliRequest({
-      argv: [
-        '--content', 'hello',
-        '--evidence-json', 'tmp/evidence.json',
-        '--patch-run-id', 'run-1',
-      ],
-      cwd: '/repo',
-    })).toThrow('--scenario is required when --evidence-json is used.');
+    expect(() =>
+      parseChatPromptCliRequest({
+        argv: [
+          '--content',
+          'hello',
+          '--evidence-json',
+          'tmp/evidence.json',
+          '--patch-run-id',
+          'run-1',
+        ],
+        cwd: '/repo',
+      }),
+    ).toThrow('--scenario is required when --evidence-json is used.');
 
-    expect(() => parseChatPromptCliRequest({
-      argv: [
-        '--content', 'hello',
-        '--evidence-json', 'tmp/evidence.json',
-        '--patch-run-id', 'run-1',
-        '--scenario', 'scenario-1',
-      ],
-      cwd: '/repo',
-    })).toThrow('--plan is required when --evidence-json is used.');
+    expect(() =>
+      parseChatPromptCliRequest({
+        argv: [
+          '--content',
+          'hello',
+          '--evidence-json',
+          'tmp/evidence.json',
+          '--patch-run-id',
+          'run-1',
+          '--scenario',
+          'scenario-1',
+        ],
+        cwd: '/repo',
+      }),
+    ).toThrow('--plan is required when --evidence-json is used.');
   });
 
   it('rejects invalid reasoning effort', () => {
-    expect(() => parseChatPromptCliRequest({
-      argv: ['--content', 'hello', '--reasoning-effort', 'max'],
-    })).toThrow(ChatPromptCliUsageError);
+    expect(() =>
+      parseChatPromptCliRequest({
+        argv: ['--content', 'hello', '--reasoning-effort', 'max'],
+      }),
+    ).toThrow(ChatPromptCliUsageError);
   });
 });

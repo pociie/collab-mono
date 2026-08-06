@@ -8,4 +8,11 @@ export type {
   ExecutionSurface,
   RuntimeExecutionRoute,
   RuntimeOutputContract,
+  RuntimeSessionAgentBindingSnapshot,
+  RuntimeSessionAssignmentSnapshot,
+  RuntimeSessionCompositionSnapshot,
+  RuntimeSessionDecisionSnapshot,
+  RuntimeSessionEventSnapshot,
+  RuntimeSessionOwnershipClaimSnapshot,
+  RuntimeSessionState,
 } from '@collab/feature-agent-runtime/runtime-orchestration';

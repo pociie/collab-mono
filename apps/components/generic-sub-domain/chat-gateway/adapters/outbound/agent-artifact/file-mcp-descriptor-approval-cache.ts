@@ -1,11 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import type {
-  McpDescriptorApprovalCache,
-} from '../../../application/ports/outbound/agent-artifact/mcp-descriptor-approval-cache.js';
-import type {
-  McpDescriptorApprovalPin,
-} from '../../../domain/prompt-run/index.js';
+import type { McpDescriptorApprovalCache } from '../../../application/ports/outbound/agent-artifact/mcp-descriptor-approval-cache.js';
+import type { McpDescriptorApprovalPin } from '../../../domain/prompt-run/index.js';
 
 type CacheFile = {
   kind?: string;
@@ -20,7 +16,7 @@ type McpDescriptorApprovalPinIdentity = {
 
 function cachePath(workspacePath: string | undefined): string | undefined {
   if (!workspacePath) return undefined;
-  return resolve(workspacePath, '.collab.artifact', 'session', 'mcp-descriptor-approvals.json');
+  return resolve(workspacePath, '.collab', 'memory', 'mcp-descriptor-approvals.json');
 }
 
 function pinKey(pin: McpDescriptorApprovalPinIdentity): string {
@@ -36,16 +32,23 @@ async function readCache(path: string): Promise<McpDescriptorApprovalPin[]> {
   }
 }
 
+async function readWorkspaceCache(
+  workspacePath: string | undefined,
+): Promise<McpDescriptorApprovalPin[]> {
+  const canonical = cachePath(workspacePath);
+  if (!canonical) return [];
+  return readCache(canonical);
+}
+
 export function createFileMcpDescriptorApprovalCache(): McpDescriptorApprovalCache {
   return {
     async read(input): Promise<readonly McpDescriptorApprovalPin[]> {
-      const path = cachePath(input.workspacePath);
-      return path ? readCache(path) : [];
+      return readWorkspaceCache(input.workspacePath);
     },
     async write(input): Promise<void> {
       const path = cachePath(input.workspacePath);
       if (!path) return;
-      const existing = await readCache(path);
+      const existing = await readWorkspaceCache(input.workspacePath);
       const merged = new Map(existing.map(pin => [pinKey(pin), pin]));
       for (const pin of input.pins) {
         merged.set(pinKey(pin), pin);
@@ -53,11 +56,15 @@ export function createFileMcpDescriptorApprovalCache(): McpDescriptorApprovalCac
       await mkdir(resolve(path, '..'), { recursive: true });
       await writeFile(
         path,
-        `${JSON.stringify({
-          kind: 'collab-mcp-descriptor-approval-cache',
-          version: 1,
-          pins: [...merged.values()].sort((a, b) => pinKey(a).localeCompare(pinKey(b))),
-        }, null, 2)}\n`,
+        `${JSON.stringify(
+          {
+            kind: 'collab-mcp-descriptor-approval-cache',
+            version: 1,
+            pins: [...merged.values()].sort((a, b) => pinKey(a).localeCompare(pinKey(b))),
+          },
+          null,
+          2,
+        )}\n`,
         'utf-8',
       );
     },
