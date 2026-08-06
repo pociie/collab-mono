@@ -26,6 +26,12 @@ The implementation must preserve these invariants:
   measured and explicitly accepted;
 - `.collab/memory` remains the only runtime session root;
 - SQLite remains canonical and file artifacts remain projections;
+- run-local plans, work orders, context capsules, findings, fan-in, validation,
+  readiness, checkpoint, and delivery documents are materialized and managed
+  only through the selected `.collab/memory` work session;
+- reusable plans, loop contracts, catalogs, manifests, and agent profiles
+  remain source-controlled and enter the repository only through an explicit
+  promotion and commit decision;
 - public conversation, runtime, socket, and UI contracts do not change without
   an explicit model-change gate.
 
@@ -46,8 +52,10 @@ The implementation must preserve these invariants:
   - `check_loop_links.py artifacts`: passed, 0 issues and 0 warnings
   - `check_loop_registry.py`: passed, 0 issues and 0 warnings
 - Readiness analyzer ref: `review_plan_readiness.py` report-only result on
-  2026-08-06; full concept coverage, with `many_execution_phases` warning and
-  `dense_ordered_contract` information
+  2026-08-06; full concept coverage, with `large_plan_context` and
+  `many_execution_phases` warnings plus `dense_ordered_contract` information.
+  Phase 0R therefore requires a compact session-scoped active-slice capsule and
+  forbids copying the full roadmap into assignment context.
 - Review path: `full`
 - Prior readiness review ref: PR `#40`, `#41`, `#43`, and `#44` integration evidence
 - Latest readiness review ref: 2026-08-06 workspace audit; result
@@ -57,8 +65,9 @@ The implementation must preserve these invariants:
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
-  persistence owner owns failure-visibility and schema design evidence. No
-  owner may activate routing or migrate the schema in Phase 0R.
+  persistence owner owns failure-visibility, document management, and schema
+  design evidence. No owner may activate routing or migrate the schema in
+  Phase 0R.
 - Blocker or re-review trigger: any public contract, schema, authority, hard
   safety, provider, or orchestration behavior change
 - Current execution-surface preflight: `orca status` reported stale bootstrap;
@@ -90,6 +99,7 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Execution Provenance Governance](../../../artifacts/loop-architecture/core/execution-provenance-governance.md)
 - [Slice Delivery And Observability Governance](../../../artifacts/loop-architecture/core/slice-delivery-observability-governance.md)
 - [Plan Execution Readiness](../../../artifacts/agent-loop/document/plan-execution-readiness/plan-execution-readiness-governance-structure.md)
+- [Source-Controlled Loop Workspace](./ai-execution-mode-evidence-routing-loop/README.md)
 
 ### Runtime evidence
 
@@ -155,6 +165,7 @@ configuration boundaries. Plan generation does not make any phase executable.
 | Contract parity | Static checks compare JSON catalogs but do not prove Agent Runtime/Gateway/runtime-envelope parity. | A report-only parity checker covers catalogs, runtime constants, duplicated Gateway vocabularies, and effective-envelope fields. | Define fixtures and mismatch classifications before activation. |
 | Agent composition | Common responsibility classes and patterns exist, but this plan has no materialized loop-local profiles/bindings for its named owners. | Resolve framework -> project -> loop-local -> user-narrowed bindings with outcome, output, authority, validation, delegation, and commit contracts. | Dispatch stops until every selected binding resolves. |
 | `.collab/memory` | Session facts exist, but the effective envelope, composition graph, evidence acceptance, and delivery transitions are not one complete canonical ledger. | SQLite owns accepted facts; projections are rebuildable; every runtime operation carries explicit session/slice/run/assignment identity. | Freeze the target record and transaction contract before schema work. |
+| Generated document placement | Phase 0R names `artifacts/generated/issue-42/**` paths even though run-local evidence belongs to the selected work session. Current schema v3 also has no general document/revision projection contract. | Store canonical document identity, revisions, ownership, links, acceptance, classification, and projection refs in the session ledger; generate files only under `.collab/memory/sessions/<session-id>/`. | Replace repository-local generated paths with logical document ids, use only supported v3 fact/projection carriers until migration, and add the document registry in the accepted schema phase. |
 
 These findings supersede earlier text that described the merged implementation
 as ready for the next feature phase. Passing document catalog checks proves
@@ -524,7 +535,10 @@ later schema version may add tables equivalent to:
 - `evidence_record` for classified evidence metadata and safe payload refs;
 - `evidence_link` for subject, source, supersession, and correlation edges;
 - `evidence_acceptance` for verifier, acceptance owner, gate, and result;
-- `contract_parity_observation` for legacy/new mismatches and activation state.
+- `contract_parity_observation` for legacy/new mismatches and activation state;
+- `document_record`, `document_revision`, `document_link`, and
+  `document_acceptance` for managed run-local documents and immutable revision
+  history;
 - `composition_snapshot` and `agent_binding` for the resolved, narrowed agent
   graph;
 - `assignment`, `ownership_claim`, and `claim_lease` for bounded work and
@@ -591,6 +605,19 @@ are accepted. If a human-readable evidence projection is later required, add
 `sessions/<session-id>/evidence/` through a versioned schema/projection migration
 with rebuild and rollback tests. Plan files store stable refs rather than live
 metrics or full tool output.
+
+### Managed runtime document contract
+
+The detailed record, lifecycle, projection layout, schema v3 bootstrap, and
+promotion rules are owned by the source-controlled
+[Runtime Document Management Contract](./ai-execution-mode-evidence-routing-loop/contracts/runtime-document-management.md).
+
+The active plan remains at its current path for issue/consumer compatibility.
+Run-local work orders, capsules, findings, fan-in, validation, readiness,
+checkpoint, handoff, metrics, and delivery outputs use logical document ids in
+the selected `.collab/memory` session. Reusable accepted revisions may be
+promoted into the loop workspace only by the named integration owner. No
+projection file or promoted copy becomes a second runtime ledger.
 
 ## Policy Precedence
 
@@ -861,18 +888,27 @@ Work:
 11. Run document validation and a full readiness review. Enable exactly one
    later bounded slice only if all Phase 0R exit criteria pass.
 
-Required report-only outputs:
+Required logical document outputs:
 
-- `artifacts/generated/issue-42/phase-0r/baseline-and-tool-preflight.json`;
-- `artifacts/generated/issue-42/phase-0r/runtime-contract-drift-report.md`;
-- `artifacts/generated/issue-42/phase-0r/engineering-routing-contract.md`;
-- `artifacts/generated/issue-42/phase-0r/routing-acceptance-corpus.json`;
-- `artifacts/generated/issue-42/phase-0r/routing-coverage-report.md`;
-- `artifacts/generated/issue-42/phase-0r/active-slice-context-capsule.md`;
-- `artifacts/generated/issue-42/phase-0r/gateway-dormant-path-decision.md`;
-- `artifacts/generated/issue-42/phase-0r/composition-and-delivery-resolution.md`;
-- `artifacts/generated/issue-42/phase-0r/memory-ledger-design.md`;
-- `artifacts/generated/issue-42/phase-0r/readiness-review.md`.
+| Document id | Role | Schema v3 bootstrap carrier |
+| --- | --- | --- |
+| `issue42.phase0r.baseline-preflight` | baseline and tool-readiness evidence | run/trace facts, metrics, and session events |
+| `issue42.phase0r.runtime-contract-drift` | cross-module finding/fan-in report | assignment output contract, run summary, trace and decision refs |
+| `issue42.phase0r.engineering-routing-contract` | candidate routing contract | run summary plus owner-acceptance decision |
+| `issue42.phase0r.routing-acceptance-corpus` | value-safe routing fixture corpus | versioned session-event payload/source refs until document revisions exist |
+| `issue42.phase0r.routing-coverage` | coverage, mismatch, and residual-risk report | metrics, run summary, and validation event refs |
+| `issue42.phase0r.active-slice-context` | compact context capsule | manifest snapshot and accepted context refs |
+| `issue42.phase0r.gateway-dormant-path` | behavior-preserving disposition | decision record with finding/validation refs |
+| `issue42.phase0r.composition-delivery` | composition and delivery resolution | composition, bindings, assignments, claims, and decision refs |
+| `issue42.phase0r.memory-ledger-design` | schema/projection design | run summary and E4 design-acceptance decision |
+| `issue42.phase0r.readiness` | full readiness review | readiness decision and activation/block event refs |
+
+These ids resolve inside the selected work session. They are not repository
+paths. Under schema v3, record only through supported canonical APIs and expose
+only their existing projections. After the document registry migration, rebuild
+them as managed document revisions under the target `.collab/memory` projection
+layout. If reusable source history is required, promote the accepted revision
+to the source-controlled loop workspace through the promotion contract.
 
 Risk:
 
@@ -883,6 +919,8 @@ Stop if:
 
 - the declared toolchain cannot run focused checks;
 - the selected execution surface cannot produce truthful provenance;
+- one explicit `.collab/memory` work session cannot be created or resumed and
+  its supported v3 fact/projection APIs cannot be verified;
 - one owner cannot be assigned to each contract;
 - public compatibility requires a model change without an E4 gate;
 - a dormant Gateway path is reachable and changing it would alter current
@@ -890,6 +928,8 @@ Stop if:
 - composition bindings, delivery adapters, aggregation, validation, or commit
   authority remain unresolved;
 - schema design cannot make persistence failures visible and recoverable.
+- a required logical document has no supported canonical v3 carrier and would
+  require a manually written or alternate-root file.
 
 Exit criteria:
 
@@ -911,6 +951,9 @@ Exit criteria:
   rebuild/rollback, redaction, failure visibility, and concurrency before any
   migration code;
 - a full readiness review accepts exactly one next slice and its commit policy.
+- every required logical document id resolves to canonical session facts,
+  owner/validation refs, and either a supported projection or an explicit
+  `projection_pending_schema_migration` status.
 
 Validation:
 
@@ -1012,7 +1055,8 @@ npm --prefix apps/components/core-domain/agent-runtime run test
 
 Intent:
 
-- persist envelope, decision, evidence, acceptance, and parity facts safely.
+- persist envelope, decision, evidence, managed-document, acceptance, and parity
+  facts safely and rebuild every run-local projection under `.collab/memory`.
 
 Work:
 
@@ -1022,13 +1066,24 @@ Work:
    read, rollback/rebuild strategy, and explicit schema-version verification.
 3. Add application-owned append/read/accept/supersede/checkpoint ports before
    concrete persistence and identify the authorized producer for every write.
-4. In one transaction, materialize accepted envelope, decisions, evidence
+4. Add managed-document append/revise/link/validate/accept/project/promote ports,
+   immutable document revisions, logical role/status metadata, and one
+   projection owner per document.
+5. In one transaction, materialize accepted envelope, decisions, evidence
    requirements, composition, bindings, assignments, claims, and pre-dispatch
    checkpoint; reject dispatch on partial failure.
-5. Test atomicity, idempotency, immutable correlation/causation, classification,
+6. Rebuild accepted v3 run/trace/manifest/decision/event/metric facts into
+   document records where a logical Phase 0R output exists; preserve original
+   refs and digests and classify anything unmappable as a migration blocker.
+7. Generate session/slice and worker-output projections only through the
+   projection adapter. Add document-index, stale/orphan detection, rebuild, and
+   source-promotion reconciliation without reading projections as facts.
+8. Test atomicity, idempotency, immutable correlation/causation, classification,
    redaction, supersession, concurrent append, projection lag/rebuild,
-   persistence failure visibility, and prior-schema compatibility.
-6. Keep file projections optional, derived, session-scoped, and rebuildable.
+   path confinement/traversal, multi-session and assignment-output isolation,
+   orphan detection, promotion reconciliation, persistence failure visibility,
+   and prior-schema compatibility.
+9. Keep file projections optional, derived, session-scoped, and rebuildable.
 
 Risk:
 
@@ -1040,7 +1095,12 @@ Stop if:
   evidence cannot be proven;
 - a no-op fallback or swallowed write can be observed as successful;
 - producer identity, transaction boundary, correlation, or concurrent writer
-  behavior is ambiguous.
+  behavior is ambiguous;
+- a projection must be edited or imported to recover canonical content;
+- two paths claim the same document revision or an orphan file is treated as
+  accepted evidence;
+- source promotion lacks an accepted runtime revision, digest, owner,
+  validation, target path, or commit reconciliation.
 
 Validation:
 
@@ -1302,6 +1362,15 @@ npm run fitness
 - Do not dispatch a declared role or pattern until its profile, binding,
   output artifact, provenance, validator, delivery adapter, and fan-in/commit
   owner are materialized.
+- Give every run-local output a logical document id and canonical session ref.
+  Do not write generated reports to `docs/**`, `artifacts/generated/**`, `tmp/**`,
+  or another runtime root.
+- Write or rebuild `.collab/memory` documents only through the accepted ledger
+  and projection ports. A manually edited projection is stale, not a decision.
+- Promote only accepted reusable revisions into
+  `docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/` or the
+  owning reusable artifact package; record the source digest and resulting
+  commit in the session ledger.
 - Commit after each accepted implementation slice, not after each worker. A
   documentation-only readiness slice may have one documentation commit. Failed,
   rejected, or superseded contributions remain evidence and do not enter the
@@ -1315,6 +1384,10 @@ Stop and return to plan/readiness review when:
   change;
 - a new domain owner or bounded context is required;
 - document vocabulary and runtime vocabulary diverge without a migration;
+- a generated work document has no selected session/logical document identity,
+  targets an alternate directory, or can become canonical by direct file edit;
+- a source-controlled loop document is created without an accepted promotion
+  decision or duplicates an existing managed document role;
 - a prompt judgement, route intent, topology hint, selected agent, model hint,
   or personal setting is treated as an effective decision;
 - a mixed request is forced into one purpose/mode without bounded dependency
@@ -1373,13 +1446,17 @@ inside a broad aggregate command.
   without explicit approval
 - Commit policy: split domain contract, persistence, gateway shadowing,
   activation, and UI by reviewable meaning; validators have no commit authority
+- Runtime-document policy: never stage `.collab/memory`; stage only an accepted
+  promoted revision in the source-controlled loop workspace or its owning
+  reusable artifact package, with explicit source refs/digest and target paths
 - Commit report policy: after every accepted slice, provide SHA/title, named
   delivery owner, explicit staged paths, validation, public/runtime/schema
   effect, rollback state, residual risk, and the next readiness gate
 - Required checks: affected package checks, loop contract checks, root
   typecheck/fitness when module boundaries cross, and repository CI
-- PR evidence: plan and readiness refs, catalog versions, changed artifacts,
-  shadow/compatibility result, validation, rollback, and residual risk
+- PR evidence: plan/readiness and promoted runtime-document refs/digests,
+  catalog versions, changed tracked artifacts, shadow/compatibility result,
+  validation, rollback, and residual risk
 - Merge policy: PR merge only; no direct push to `main`
 - Post-merge: verify main checks, migration compatibility, and enabled-mode
   observation before expanding activation
@@ -1395,6 +1472,8 @@ inside a broad aggregate command.
 - Agent-loop manifests are configuration candidates; effective decisions live
   in the runtime ledger.
 - JSON/Markdown projections do not become write APIs.
+- The source-controlled loop workspace contains promoted accepted revisions,
+  not transient session state or a second runtime ledger.
 - Static catalog checks remain report-only until lifecycle promotion.
 - Runtime enforcement requires versioned parity fixtures, shadow metrics,
   accepted false-positive bounds, rollback, and an explicit owner decision.
@@ -1425,6 +1504,12 @@ The full loop is complete only when:
 - `.collab/memory` can persist and rebuild canonical envelope and evidence
   facts and projections without alternate roots, silent no-op persistence, or
   direct projection mutation;
+- every run-local managed document has immutable revisions, owner/output
+  contract, classification, evidence/validation/acceptance refs, one projection
+  path, and stale/orphan detection;
+- v3 bootstrap facts migrate to document records without losing refs/digests,
+  and accepted reusable revisions can be promoted to the source-controlled loop
+  workspace with target-path and commit reconciliation;
 - agent composition, assignment ownership, validation independence, fan-in,
   and integration authority are materialized for orchestration;
 - all six common patterns have normalized delivery adapters, provenance,

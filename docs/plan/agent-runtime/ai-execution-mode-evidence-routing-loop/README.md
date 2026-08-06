@@ -1,0 +1,79 @@
+# AI Execution Mode Evidence Routing Loop Workspace
+
+## Purpose
+
+This directory is the source-controlled workspace for loop-local governance
+authored through the active plan and for reusable, accepted documents promoted
+from AI execution-mode and evidence-routing work sessions.
+
+The canonical operating entrypoint remains
+[AI Execution Mode And Evidence Routing Loop Plan](../ai-execution-mode-evidence-routing-loop-plan.md)
+so issue links and existing plan references stay stable. Runtime execution
+state and run-local documents remain under `<workspace>/.collab/memory`.
+
+## Ownership Boundary
+
+Use this directory for loop-local planning contracts explicitly requested by
+the user or accepted by the active plan, and for documents promoted from one or
+more runtime work sessions because they are reusable, reviewable, and needed in
+source control. Examples include accepted work orders, compatibility or model
+decisions, hardened contracts, readiness decisions required by a source change,
+and final delivery summaries.
+
+Do not write raw worker output, transient findings, live metrics, tool output,
+session checkpoints, unaccepted fan-in reports, private reasoning, credentials,
+or replayable authority here. Those remain canonical session evidence in
+`.collab/memory`.
+
+## Managed Structure
+
+Create a subdirectory only when the first accepted document of that role is
+promoted:
+
+```text
+ai-execution-mode-evidence-routing-loop/
+  README.md
+  contracts/       # accepted reusable routing, memory, or compatibility contracts
+  work-orders/     # accepted source-writing slices that need repository history
+  readiness/       # accepted readiness decisions referenced by tracked changes
+  decisions/       # durable model, boundary, activation, or rollback decisions
+  delivery/        # accepted slice and final delivery summaries
+```
+
+Avoid duplicating the canonical operating plan or creating `current`, `next`,
+and `roadmap` documents unless the existing plan can no longer perform those
+roles. Update the existing managed document that already owns the change.
+
+## Promotion Contract
+
+A `.collab/memory` document may be promoted here only when all of the following
+are true:
+
+1. Its session, slice, run, assignment, document, and revision refs are stable.
+2. The document is accepted by the named owner and its validation refs pass.
+3. Sensitive or value-bearing runtime material is removed or replaced by safe
+   refs and digests.
+4. The promotion decision names the target path, source digest, reason,
+   integration-owner binding, and expected commit policy.
+5. The target role does not duplicate an existing managed document.
+6. The integration owner stages only the accepted target paths and records the
+   resulting commit ref back in the runtime ledger.
+
+Promotion copies an accepted revision into source control; it does not delete
+or replace the canonical runtime record. Later changes require a new runtime
+revision and a new promotion decision. Direct loop-local planning documents
+must reference their governing plan and validation; documents derived from a
+runtime session must also reference their source-session evidence.
+
+## Current Index
+
+| Role | Tracked document | Status |
+| --- | --- | --- |
+| operating/current plan | `../ai-execution-mode-evidence-routing-loop-plan.md` | active; Phase 0R only |
+| runtime document management planning contract | `contracts/runtime-document-management.md` | report-only; implementation deferred to the accepted persistence slice |
+| runtime session documents | `.collab/memory/sessions/<session-id>/` | gitignored canonical runtime scope |
+| promoted contracts, work orders, readiness, decisions, delivery | role directories above | create on first accepted promotion |
+
+This index records source-controlled ownership only. Runtime status, assignment
+state, evidence acceptance, and projection freshness are read from the selected
+`.collab/memory` work session.
