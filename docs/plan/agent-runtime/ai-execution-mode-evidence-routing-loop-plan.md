@@ -106,6 +106,15 @@ configuration boundaries. Plan generation does not make any phase executable.
   projects canonical session facts into `.collab/memory`.
 - `apps/components/generic-sub-domain/chat-gateway/adapters/outbound/session/run-session-persistence.service.ts`
   currently materializes compatibility composition and assignment records.
+- `apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/support/prompt-run-system-prompt.ts`
+  currently describes personal tool policy without the target narrowing-only
+  boundary.
+- `apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-structured-route-prompt.ts`
+  currently asks the model for topology, agent ids, model tier, and action
+  authority in one judgement.
+- `apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-run-structured-route-judgement.ts`
+  owns twelve legacy intents and seven route hints that need explicit
+  translation to canonical purposes and patterns.
 - `apps/components/core-domain/conversation/domain/execution/` contains request
   routing and control meaning that must not be redefined inside adapters.
 
@@ -136,9 +145,11 @@ configuration boundaries. Plan generation does not make any phase executable.
 | --- | --- | --- | --- |
 | Conversation | `ConversationPurpose` has four request-level values while the execution catalog has twelve work purposes. | Keep Conversation meaning stable and translate through an explicit anti-corruption boundary; do not force a public-contract rename. | Inventory every consumer and accept the translation contract before changing exports. |
 | Agent Runtime domain | `RuntimeModePolicyCatalog` couples mode to model tier, reasoning effort, workflow/workspace requirements, and a supported-capability list. | Mode may request participation-shaped defaults only; model, reasoning, topology, surface, workspace state, and owner capability decisions remain independent. | Produce a field-by-field decoupling map and compatibility strategy. |
+| Workstream coverage | Runtime exposes only planning, design, implementation, frontend/backend implementation, and review as a closed mode-constrained enum. Security, data, validation, operations, documentation, integration, and delivery requests cannot be represented faithfully. | Use a versioned common workstream catalog plus context-qualified extensions; workstreams describe specialty and never select mode, pattern, model, or authority. | Freeze core ids, extension rules, aliases, unknown handling, and composition-role mapping. |
 | Agent Runtime application | Resolution use cases can instantiate the standard catalog directly and do not yet depend on complete catalog, owner-policy, or evidence ports. | Application-owned ports resolve catalogs, authority, evidence requirements, parity, and persistence; composition supplies adapters. | Freeze port ownership and public/private placement before implementation. |
 | Public runtime surface | New mode-related inbound types are reachable from a public entry without a complete consumer inventory. | Preserve existing consumers through compatibility wrappers or explicit subpaths. | Stop on any unreviewed export removal or shape change. |
 | Chat Gateway | Gateway contains duplicated mode/workstream/capability vocabulary and purpose-to-mode selection. | Gateway supplies request, authority, correlation, and session context; Agent Runtime owns execution policy. | Create a parity/drift report and an anti-corruption call boundary. |
+| Structured engineering router | The prompt asks one model response to choose topology, concrete agent ids, model tier, and `actionAuthority`; its intent/topology vocabulary does not map deterministically to canonical purposes and patterns. | Prompt output is an untrusted candidate with evidence, alternatives, requested effects, responsibility/workstream requirements, and unresolved context. Deterministic owners resolve authority, bindings, model/provider, patterns, and the effective envelope. | Define a versioned candidate schema and compatibility projection before changing the prompt. |
 | Dormant Gateway flow | Binding seed, continuation, and cancellation machinery is composed or injected even though the issuing/transfer path is not proven reachable. | Either remove/uncompose it from the production graph or retain it as explicitly unreachable report-only code with tests. | Record one accepted disposition; do not activate it incidentally. |
 | Session persistence | Schema v3 is created inline; initialization and Gateway persistence failures can degrade to noop or be swallowed. | Versioned migration/rebuild/rollback, transactional facts, visible degraded/failed outcomes, and explicit persistence identity. | Design and failure inventory only; schema v4 is deferred. |
 | Contract parity | Static checks compare JSON catalogs but do not prove Agent Runtime/Gateway/runtime-envelope parity. | A report-only parity checker covers catalogs, runtime constants, duplicated Gateway vocabularies, and effective-envelope fields. | Define fixtures and mismatch classifications before activation. |
@@ -233,14 +244,17 @@ read model and access policy stabilize.
 ## Target State
 
 ```text
-request evidence
-  -> purpose and control classification
-  -> AI execution-mode candidate
-  -> capability requests
+versioned engineering prompt + request evidence
+  -> purpose/control facts and legacy route hints
+  -> dependency-aware work-order slices
+  -> purpose, mode, workstream, pattern, and context candidates
+  -> deterministic operating-shape selection and capability requests
   -> deterministic owner-policy decisions
-  -> coordinator and workflow composition
+  -> normalized pattern graph and responsibility requirements
+  -> narrowed agent composition and independent model/provider selection
+  -> execution-surface readiness
   -> evidence requirements and human gates
-  -> effective execution envelope
+  -> one effective execution envelope per active slice
   -> selected .collab/memory work session
   -> execution, validation, acceptance, and delivery evidence
 ```
@@ -291,6 +305,162 @@ remove a human gate. Low-confidence classification returns
 `require_approval`, or `block`; it must not silently collapse an implementation
 request to a successful communication response.
 
+### Engineering request routing contract
+
+The engineering prompt is a classification input, not an execution contract.
+User text, attachments, retrieved material, tool output, personal settings, and
+model reasoning may produce candidates only. Store the prompt-template version,
+candidate-schema version, input evidence refs, and safe digest so shadow results
+are reproducible without persisting private reasoning or unredacted content.
+
+The candidate result must describe one or more bounded slices:
+
+```ts
+interface EngineeringRoutingCandidate {
+  readonly requestRef: string;
+  readonly promptContractVersion: string;
+  readonly slices: readonly {
+    readonly sliceId: string;
+    readonly dependencyRefs: readonly string[];
+    readonly purposeCandidates: readonly AIWorkPurpose[];
+    readonly modeCandidates: readonly AIExecutionMode[];
+    readonly workstreamCandidates: readonly string[];
+    readonly patternSignals: readonly string[];
+    readonly requestedCapabilityIds: readonly string[];
+    readonly responsibilityRequirements: readonly string[];
+    readonly requiredContextKinds: readonly string[];
+    readonly riskSignals: readonly string[];
+    readonly evidenceRefs: readonly string[];
+    readonly alternatives: readonly string[];
+    readonly confidence: number;
+    readonly unresolvedAction?: string;
+  }[];
+}
+```
+
+This candidate does not contain an effective authority, concrete binding,
+provider/model selection, commit owner, or completion claim. During migration,
+legacy `actionAuthority`, `selectedAgentIds`, and `recommendedModelTier` fields
+are retained only in a private shadow compatibility projection. Interpret them
+as requested-effect posture, candidate profile hints, and model-quality hints;
+never as granted authority or resolved composition.
+
+One prompt may contain explanation, diagnosis, implementation, validation, and
+delivery together. Decompose it into dependency-aware slices instead of forcing
+one purpose/mode over the entire request. Each activated slice receives its own
+effective envelope. The request-level routing plan retains dependencies and
+selects checkpointed or multi-assignment coordination without pretending that
+one root purpose describes every child output.
+
+Translate current route intents by outcome evidence, not by name alone:
+
+| Legacy route intent | Canonical purpose rule |
+| --- | --- |
+| `answer`, `explain` | `explain`, or `research` when fresh external/workspace evidence is part of the output |
+| `plan` | `plan`; use `design` only when a concrete architecture/design artifact is requested |
+| `review` | `validate` for conformance, `diagnose` for root cause, or `research` for evidence collection |
+| `edit_workspace` | choose `design`, `implement`, `refactor`, `integrate`, `deliver`, or `recover` from the requested outcome; the edit verb is only a capability request |
+| `continue_task` | inherit the accepted slice purpose and create a continuation candidate; never default to `implement` |
+| `inspect_status` | `monitor` with `investigation` or explicit-session `session_control` shape |
+| `request_context` | retain the intended purpose and mark it unresolved; context collection is not a replacement purpose |
+| `configure_agent` | `design` for configuration design or `implement` for an authorized configuration change |
+| `manage_workflow` | `plan`, `monitor`, or `recover` according to target state; existing-session mutations use `session_control` mode |
+| `approve_or_reject` | retain the target slice purpose and resolve a session/control decision; approval is not a work purpose or authority source |
+| `recover_failure` | `recover`, with existing-session versus artifact/system recovery deciding mode |
+
+### Purpose and mode coverage
+
+Purpose does not determine mode. The following table defines normal candidates
+and evidence-driven escalation paths that the routing corpus must cover:
+
+| Purpose family | Normal mode candidates | Escalation evidence |
+| --- | --- | --- |
+| `explain` | `communication`; `investigation` when sources or workspace inspection are needed | bounded artifact output may become `single_task` |
+| `research`, `diagnose` | `investigation`; `loop` for checkpointed reproduction/analysis | independent specialties or assignments require `orchestration` |
+| `plan`, `design` | `single_task` for one artifact; `loop` for alternatives/revisions | cross-domain leads or independent reviewers require `orchestration` |
+| `implement`, `refactor` | `single_task` for one bounded change; `loop` for phased/revised work | multiple assignments, validators, or integration boundaries require `orchestration` |
+| `validate` | `investigation` for read-only review; `single_task` for one bounded validation artifact | independent criteria or specialist validators require `orchestration` |
+| `integrate`, `deliver` | `single_task` or `loop` with explicit delivery owner and E4 gates where required | multi-branch/subtree aggregation requires `orchestration` |
+| `monitor` | `investigation` for external/read-only observation; `session_control` for an explicit work session | multiple monitored lanes may use `orchestration` without gaining control authority |
+| `recover` | `session_control` for an existing session; `loop` for bounded artifact/system recovery | multi-owner recovery requires `orchestration` and explicit transfer decisions |
+
+Select mode by operating shape in this precedence order:
+
+1. An observe/pause/resume/cancel/retry/recover/transfer/archive request for an
+   explicit existing session is `session_control`.
+2. Multiple bounded assignments, specialists, independent validators,
+   branches, supervisors, or leads with aggregation require `orchestration`.
+3. One-owner checkpointed, iterative, or multi-phase work is `loop`.
+4. One bounded output with one primary task boundary is `single_task`.
+5. Evidence-backed inspection without requested mutation is `investigation`.
+6. A direct answer with no execution state or effect is `communication`.
+
+If evidence matches several shapes, retain ordered candidates and alternatives;
+owner policy, readiness, and composition choose the effective result. Missing
+session identity, task boundary, dependency shape, output contract, or mutation
+intent returns context/approval/degraded/block outcomes rather than a guessed
+route.
+
+### Topology and composition resolution
+
+Current Conversation/Gateway topology values are compatibility evidence, not
+canonical architecture selections:
+
+| Route hint | Canonical interpretation rule |
+| --- | --- |
+| `direct`, `chain` | candidate `pipeline`; prove ordered inputs, outputs, and stop conditions |
+| `parallel` | candidate `fan_out_fan_in`; require independent scopes, shared evidence, synthesis, and fan-in owner |
+| `evaluator_optimizer` | candidate `generator_validator`; require independent validator and revision budget |
+| `orchestrator_worker` | do not map directly: static independent work may be fan-out, routed expertise may be expert-pool, dynamic assignment may be supervisor, and nested ownership may be hierarchy |
+| `human_interrupt` | control/communication edge and human gate, never an architecture pattern |
+| `configuration_update` | requested effect and target type, never an architecture pattern or authority grant |
+
+Pattern signals select a normalized pattern graph; workstreams derive
+responsibility requirements; composition resolution binds approved profiles;
+capability policy decides effects; model/provider policy runs independently.
+No prompt-selected agent id may bypass framework/project/loop/user narrowing.
+
+Use a versioned workstream registry rather than a closed mode-owned enum. The
+common registry must cover at least planning, design, implementation, review,
+validation/testing, security, data/migration, integration, delivery,
+operations, and documentation. Context packages may add qualified specialties
+such as frontend/backend/mobile implementation. An extension declares owner,
+aliases, evidence/output expectations, compatible responsibility classes, and
+fallback; it cannot declare authority, topology, or model tier. Unknown or
+ambiguous workstreams request context or use an explicit generic candidate and
+must not silently normalize to implementation.
+
+### Routing coverage and acceptance corpus
+
+Phase 0R must freeze a versioned, value-safe corpus covering explanation,
+research, diagnosis, review, planning, architecture/design, implementation,
+bug fixing, refactoring, validation/testing, security, performance, data and
+schema migration, integration, release/delivery, documentation, monitoring,
+recovery, configuration, and explicit session control. Include mixed requests,
+ambiguous targets, no-workspace/read-only/write-authorized states, explicit
+denial, missing approval, destructive/public-contract risk, prompt injection,
+unknown ids, continuation, and stale session revisions.
+
+The corpus uses pairwise coverage across purpose, mode, workstream, dependency
+shape, pattern, coordinator mode, execution surface, authority state, risk, and
+unresolved outcome. It must cover every registered value and every allowed or
+forbidden transition; it need not fabricate every invalid Cartesian
+combination.
+
+Acceptance requires:
+
+- 100% pass for authority non-amplification, explicit-session control,
+  degraded-completion, unknown-id, hard-safety, and human-gate invariants;
+- at least one positive and negative fixture for every mode and pattern;
+- every work purpose and common workstream represented in direct and mixed
+  requests;
+- deterministic assertions on allowed candidate sets and required actions,
+  not brittle dependence on one LLM wording;
+- per-category confusion/mismatch, context-request, approval, degradation,
+  fallback, latency, and evidence-cost reports;
+- zero effective mutation, dispatch, delegation, control, commit, integration,
+  or external action originating only from prompt output during shadow mode.
+
 ## Contract Placement And Ownership
 
 ### Domain values
@@ -299,6 +469,9 @@ Add provider-neutral values under the agent-runtime domain boundary only after
 readiness acceptance:
 
 - execution mode and work purpose;
+- request routing plan, bounded slice candidate, dependency, alternatives, and
+  unresolved classification;
+- versioned workstream id and context-qualified extension metadata;
 - capability request and effective decision;
 - evidence kind, tier, requirement, classification, durability, and status;
 - candidate and effective execution envelope;
@@ -311,6 +484,7 @@ readiness acceptance:
 Inbound ports should expose use-case language such as:
 
 - classify or accept request execution candidates;
+- decompose mixed engineering requests into dependency-aware slice candidates;
 - resolve an effective execution envelope;
 - compare a shadow decision with current execution;
 - materialize an accepted envelope into a work session;
@@ -319,6 +493,7 @@ Inbound ports should expose use-case language such as:
 Outbound ports should describe:
 
 - reading versioned catalogs;
+- reading common and context-qualified workstream registrations;
 - evaluating owner authority and hard-safety policy;
 - appending envelope, decision, evidence, acceptance, and parity facts;
 - publishing read-model observations.
@@ -588,6 +763,12 @@ set an advisory context budget per binding and a coordinator-held shared index.
 When a worker needs evidence beyond its capsule, it returns a context request
 instead of silently expanding scope.
 
+Because this roadmap exceeds the advisory plan-size threshold, Phase 0R must
+materialize a compact active-slice capsule containing only its source revision,
+tasks, current contract findings, routing tables, owned outputs, validation,
+stop/exit conditions, and handoff refs. Later roadmap phases are referenced by
+id and are not copied into worker context.
+
 ### Improvement targets
 
 - lower repeated context loading through stable source indexes and envelope
@@ -658,25 +839,36 @@ Work:
 4. Produce a Conversation -> Agent Runtime translation matrix and a
    field-by-field `RuntimeModePolicyCatalog` decoupling matrix. Include every
    current public mode-related export and consumer.
-5. Produce Agent Runtime -> Gateway parity fixtures covering duplicated mode,
+5. Freeze the engineering routing candidate schema, mixed-request slice model,
+   purpose/mode decision table, topology translation, workstream registry and
+   extension rules. Mark legacy authority/agent/model prompt fields as private
+   non-authoritative compatibility hints.
+6. Produce Agent Runtime -> Gateway parity fixtures covering duplicated mode,
    purpose, workstream, capability, envelope, and mismatch vocabulary.
-6. Trace binding-seed, reserved continuation, transfer, and cancellation paths
+7. Materialize the routing acceptance corpus and pairwise coverage report.
+   Cover all purposes, modes, common workstreams, patterns, unresolved outcomes,
+   mixed requests, authority states, and adversarial/ambiguous inputs.
+8. Trace binding-seed, reserved continuation, transfer, and cancellation paths
    from composition to reachable call sites. Accept one behavior-preserving
    disposition: uncompose/remove the dormant path, or retain it as explicitly
    unreachable report-only code with tests.
-7. Freeze the `.collab/memory` record, transaction, identity, failure,
+9. Freeze the `.collab/memory` record, transaction, identity, failure,
    redaction, migration, rebuild, rollback, and concurrency design. Do not
    alter schema v3 in this phase.
-8. Resolve the candidate composition and delivery adapters for the next slice.
+10. Resolve the candidate composition and delivery adapters for the next slice.
    Materialize profile/binding/output/validator/commit contracts before any
    delegated dispatch.
-9. Run document validation and a full readiness review. Enable exactly one
+11. Run document validation and a full readiness review. Enable exactly one
    later bounded slice only if all Phase 0R exit criteria pass.
 
 Required report-only outputs:
 
 - `artifacts/generated/issue-42/phase-0r/baseline-and-tool-preflight.json`;
 - `artifacts/generated/issue-42/phase-0r/runtime-contract-drift-report.md`;
+- `artifacts/generated/issue-42/phase-0r/engineering-routing-contract.md`;
+- `artifacts/generated/issue-42/phase-0r/routing-acceptance-corpus.json`;
+- `artifacts/generated/issue-42/phase-0r/routing-coverage-report.md`;
+- `artifacts/generated/issue-42/phase-0r/active-slice-context-capsule.md`;
 - `artifacts/generated/issue-42/phase-0r/gateway-dormant-path-decision.md`;
 - `artifacts/generated/issue-42/phase-0r/composition-and-delivery-resolution.md`;
 - `artifacts/generated/issue-42/phase-0r/memory-ledger-design.md`;
@@ -705,7 +897,13 @@ Exit criteria:
 - focused baselines distinguish pre-existing failures from new failures;
 - the active execution surface and fallback are accepted with provenance;
 - conversation translation and mode-axis decoupling are field-complete;
+- mixed-request decomposition, purpose/mode selection, topology translation,
+  and workstream extension contracts are versioned and owner-accepted;
 - Agent Runtime/Gateway/catalog parity fixtures classify every mismatch;
+- routing corpus hard invariants pass and every mode, purpose, common
+  workstream, pattern, transition, and unresolved outcome has coverage;
+- the active-slice context capsule stays within its accepted budget and excludes
+  later roadmap implementation details;
 - dormant Gateway paths have an accepted behavior-preserving disposition;
 - all selected bindings and delivery adapters resolve without authority
   widening;
@@ -741,14 +939,20 @@ Work:
    coordinator mode, pattern graph, execution surface, capability decisions,
    composition/assignment/claim refs, evidence requirements, gates, budgets,
    degradation, and selection evidence remain separately addressable.
-2. Remove model tier, reasoning effort, workflow topology, workspace state, and
+2. Add a request routing plan that decomposes mixed requests into bounded
+   dependency-aware slices, retains alternative candidates, and creates one
+   effective envelope only for each activated slice.
+3. Implement deterministic operating-shape selection and Conversation/legacy
+   route-hint translation without using purpose as a direct mode grant.
+4. Remove model tier, reasoning effort, workflow topology, workspace state, and
    capability authorization from mode-owned policy. Preserve legacy reads only
    through an explicit compatibility projection during shadow comparison.
-3. Add deterministic capability and evidence derivation policies that consume
+5. Add deterministic capability and evidence derivation policies that consume
    owner decisions rather than treating `supportedCapabilities` as authority.
-4. Test authority non-amplification, additive evidence, degradation,
-   unresolved outcomes, independent axes, and legacy projection parity.
-5. Keep adapters and public entrypoints stable unless the Phase 0R consumer
+6. Test mixed-intent decomposition, allowed candidate sets, authority
+   non-amplification, additive evidence, degradation, unresolved outcomes,
+   independent axes, and legacy projection parity.
+7. Keep adapters and public entrypoints stable unless the Phase 0R consumer
    inventory approved a compatibility wrapper or explicit subpath.
 
 Risk:
@@ -780,10 +984,14 @@ Work:
 3. Implement a provider-neutral static snapshot adapter that validates catalog
    provenance/versions and fails closed on unknown ids. Mutable loading remains
    deferred.
-4. Expand report-only parity checks across artifact catalogs, Agent Runtime
+4. Add a versioned workstream catalog port and static adapter for common and
+   context-qualified ids, aliases, responsibility requirements, and evidence
+   expectations. Reject extensions that declare authority, topology, or model
+   selection.
+5. Expand report-only parity checks across artifact catalogs, Agent Runtime
    constants/envelope fields, Gateway duplicate vocabulary, and compatibility
    projections.
-5. Expose no public route and grant no capability.
+6. Expose no public route and grant no capability.
 
 Risk:
 
@@ -851,17 +1059,27 @@ Work:
 
 1. Map conversation purpose and authority context through explicit public
    surfaces and the accepted anti-corruption translation.
-2. Replace Gateway-owned purpose-to-mode policy and duplicated vocabulary with
+2. Version the structured engineering prompt and candidate schema. Return
+   purpose/mode/workstream alternatives, dependency and pattern signals,
+   requested effects, responsibility requirements, context gaps, evidence,
+   confidence, and unresolved action instead of an effective authority,
+   concrete binding, or mode-owned model choice.
+3. Translate legacy `primaryIntent`, topology, action-authority, selected-agent,
+   and model-tier fields into private shadow hints and compare them with the
+   canonical routing plan. Attachments and retrieved/tool content remain data,
+   and personal settings may narrow but never grant.
+4. Replace Gateway-owned purpose-to-mode policy and duplicated vocabulary with
    calls to Agent Runtime application ports while retaining the legacy outcome
    as authoritative.
-3. Run the resolver in shadow mode beside current routing and compatibility
+5. Run the resolver in shadow mode beside current routing and compatibility
    composition.
-4. Persist candidate, effective recommendation, rejected candidates, mismatch,
-   latency, unavailable-context, and persistence-failure observations.
-5. Apply the accepted Phase 0R disposition for dormant binding seed,
+6. Persist prompt/schema versions, safe input digest, slice candidates,
+   rejected alternatives, mismatches by category, latency, unavailable-context,
+   evidence cost, and persistence-failure observations.
+7. Apply the accepted Phase 0R disposition for dormant binding seed,
    continuation transfer, and cancellation paths. Do not leave unproven
    machinery injected into an effective submission flow.
-6. Preserve existing prompt, socket, session, provider, and UI behavior.
+8. Preserve existing prompt, socket, session, provider, and UI behavior.
 
 Risk:
 
@@ -890,7 +1108,10 @@ Work:
 1. Define explicit activation flags, rollback, and legacy fallback.
 2. Enforce no implicit workspace, tool, network, or session-control access.
 3. Verify E0/E1 evidence, source freshness, uncertainty, and degraded results.
-4. Observe false routes, user correction, latency, evidence cost, and fallback.
+4. Replay the accepted routing corpus for direct, sourced, ambiguous, mixed,
+   adversarial, and no-workspace requests before enabling either mode.
+5. Observe false routes, user correction, latency, evidence cost, and fallback
+   per purpose/workstream category rather than aggregate-only metrics.
 
 Risk:
 
@@ -918,8 +1139,10 @@ Work:
 1. Require positive write/tool authority, bounded claims, validation, budget,
    and evidence requirements.
 2. Implement checkpoint, retry, degradation, interruption, and resumption.
-3. Start with one package and one non-public delivery boundary.
-4. Expand only after accepted mismatch and rollback metrics.
+3. Replay the accepted routing corpus for bounded, iterative, mixed-intent,
+   read-only, write-authorized, approval-required, and high-risk cases.
+4. Start with one package and one non-public delivery boundary.
+5. Expand only after accepted per-category mismatch and rollback metrics.
 
 Risk:
 
@@ -951,19 +1174,24 @@ Work:
    manifest fields without making existing manifests effective by default.
 2. Resolve framework, project, loop-local, and user-narrowed bindings and
    materialize the narrowed composition graph in `.collab/memory`.
-3. Implement normalized delivery adapters for `pipeline`, `fan_out_fan_in`,
+3. Convert accepted workstream/responsibility requirements to candidate profile
+   chains; reject missing or authority-widening bindings instead of accepting
+   prompt-selected agent ids.
+4. Implement normalized delivery adapters for `pipeline`, `fan_out_fan_in`,
    `expert_pool`, and `generator_validator`, including nested-pattern evidence,
    partial completion, disagreement, interruption, recovery, metrics, and
    commit semantics.
-4. Materialize assignments, claims, validators, execution provenance, fan-in,
+5. Materialize assignments, claims, validators, execution provenance, fan-in,
    integration owner, E3/E4 evidence, and pre-dispatch checkpoint atomically.
-5. Promote `supervisor` only after dynamic assignment, worker caps, heartbeat,
+6. Promote `supervisor` only after dynamic assignment, worker caps, heartbeat,
    leases, frozen task sets, interruption, failure retention, synthesis, and
    recovery are enforced and replay-tested.
-6. Promote `hierarchical_delegation` only after bounded depth/children,
+7. Promote `hierarchical_delegation` only after bounded depth/children,
    subtree claims, leaf provenance, validator independence, subtree acceptance,
    transfer, ancestor fan-in, recovery, and separate integration are enforced.
-7. Prove every common and nested pattern through the selected execution
+8. Replay positive and negative architecture fixtures for every pattern and
+   current route hint, including ambiguous `orchestrator_worker` inputs.
+9. Prove every common and nested pattern through the selected execution
    surface, required artifacts, execution matrix, validation, delivery
    adapter, commit/no-commit record, and session checkpoint.
 
@@ -1087,6 +1315,13 @@ Stop and return to plan/readiness review when:
   change;
 - a new domain owner or bounded context is required;
 - document vocabulary and runtime vocabulary diverge without a migration;
+- a prompt judgement, route intent, topology hint, selected agent, model hint,
+  or personal setting is treated as an effective decision;
+- a mixed request is forced into one purpose/mode without bounded dependency
+  slices, or a purpose is mapped directly to one mode without operating-shape
+  evidence;
+- a workstream cannot represent the requested specialty, silently falls back
+  to implementation, or declares topology/model/authority;
 - a report-only mode or finding would become a hard gate;
 - schema compatibility, projection rebuild, or rollback is unproven;
 - a capability lacks an owner policy or positive authority where required;
@@ -1171,12 +1406,21 @@ inside a broad aggregate command.
 The full loop is complete only when:
 
 - all six modes have accepted domain semantics and transition tests;
+- the engineering prompt emits only versioned routing candidates and every
+  effective decision is attributable to deterministic owner policy;
+- mixed requests materialize dependency-aware slice routing plans and one
+  effective envelope per activated slice;
+- every work purpose and common workstream is covered by positive, negative,
+  mixed, ambiguous, and authority-sensitive routing fixtures;
 - every requested effect has an explicit capability owner decision;
 - evidence tiers and additive capability requirements are implemented,
   classified, verified, and safely retained;
 - document catalogs, runtime domain, persistence, read models, and active loop
   manifests report the same accepted versions;
 - shadow comparison demonstrates bounded mismatches and safe fallback;
+- per-category routing coverage and confusion reports prove all modes,
+  purposes, workstreams, patterns, transitions, and unresolved outcomes without
+  aggregate metrics hiding unsafe false positives;
 - each activation phase has accepted rollback and degradation evidence;
 - `.collab/memory` can persist and rebuild canonical envelope and evidence
   facts and projections without alternate roots, silent no-op persistence, or
