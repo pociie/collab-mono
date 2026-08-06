@@ -164,7 +164,7 @@ describe('HandoffPackage', () => {
       role: 'risk_reviewer',
       expectedOutput: 'workspace_edit_plan',
       nodeSource: 'registered-agent',
-      allowedTools: ['workspace.read'],
+      allowedTools: ['workspace_read'],
       contextStrategy: 'selected_context',
       initialContext: [{
         kind: 'sub_agent_run',
@@ -186,7 +186,7 @@ describe('HandoffPackage', () => {
         schemaName: 'WORKSPACE_EDIT_PLAN_SCHEMA',
       },
       selectedCapabilities: {
-        tools: ['workspace.read'],
+        tools: ['workspace_read'],
       },
       summary: {
         decisions: expect.arrayContaining([

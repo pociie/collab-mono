@@ -1,19 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  AgentRuntimeUserProfile,
-} from '@collab/feature-agent-runtime/read-model';
-import type {
-  AgentWorkflowRouteContract,
-} from '@collab/feature-conversation/read-model';
-import {
-  PromptRunRuntimeClaimReadiness,
-} from './prompt-run-runtime-claim-readiness.js';
+import type { AgentRuntimeUserProfile } from '@collab/feature-agent-runtime/read-model';
+import type { AgentWorkflowRouteContract } from '@collab/feature-conversation/read-model';
+import { PromptRunRuntimeClaimReadiness } from './prompt-run-runtime-claim-readiness.js';
 import {
   RoutedPromptRequest,
   type RoutedPromptRequestOutput,
 } from '../route/routed-prompt-request.js';
 
-function routeContract(routeKind: AgentWorkflowRouteContract['routeKind']): AgentWorkflowRouteContract {
+function routeContract(
+  routeKind: AgentWorkflowRouteContract['routeKind'],
+): AgentWorkflowRouteContract {
   return {
     id: 'route-1',
     requestRefId: 'req-1',
@@ -126,20 +122,22 @@ describe('PromptRunRuntimeClaimReadiness', () => {
       routedPrompt,
       routeContext: routedPrompt.routeContext(),
       teamSettings: {
-        entries: [{
-          agent: {
-            id: 'writer',
-            name: 'Writer',
-            tier: 'team',
-            scope: ['front'],
+        entries: [
+          {
+            agent: {
+              id: 'writer',
+              name: 'Writer',
+              tier: 'team',
+              scope: ['front'],
+            },
+            policy: {
+              allowModelOverride: true,
+              allowInstructionAppend: true,
+              requiresApproval: false,
+              preferredModel: 'gpt-test',
+            },
           },
-          policy: {
-            allowModelOverride: true,
-            allowInstructionAppend: true,
-            requiresApproval: false,
-            preferredModel: 'gpt-test',
-          },
-        }],
+        ],
         declarations: [flow],
         contextEvidence: {
           workspace_file: [{ kind: 'workspace_file', label: 'Workspace file' }],
@@ -154,6 +152,7 @@ describe('PromptRunRuntimeClaimReadiness', () => {
 
     expect(readiness.runtimeRoute).toBe('workspace_edit_plan');
     expect(readiness.runtimeClaim.agent?.agent.id).toBe('writer');
+    expect(readiness.runtimeClaim.legacyAutoRouteSelected).toBe(true);
     expect(readiness.primaryFlowId).toBe('flow-front');
     expect(readiness.boundFlowIds).toEqual(['orchestrator-dynamic', 'flow-front']);
     expect(readiness.handoffFlow).toBe(flow);

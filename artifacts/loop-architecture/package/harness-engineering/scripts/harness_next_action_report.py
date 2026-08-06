@@ -25,7 +25,15 @@ from check_harness_plan_packets import (
     section_between_headings,
 )
 from harness_evidence_signal_policy import EVIDENCE_SIGNALS_BY_RUNNER
-from harness_priority_gate_policy import allowed_promotion_decisions
+from harness_priority_gate_policy import (
+    SUPPORT_ACTIVATION_ENVIRONMENTS,
+    SUPPORT_ENFORCEMENT_MODES,
+    SupportEnforcementConfigurationError,
+    SupportGateEvaluation,
+    allowed_promotion_decisions,
+    evaluate_support_gate,
+    resolve_support_enforcement,
+)
 
 
 CURRENT_STATE_FILE = "harness-loop-phase-module-current-state.md"
@@ -37,6 +45,11 @@ GUARDRAIL = (
     "one candidate as ready_for_intake or projection_ready. Do not open product code or product tests outside those gates "
     "until one selected option names owner, changed TypeScript artifact, TypeScript handoff "
     "target, execution flow binding, acceptance scenario, runtime/public impact, and validation."
+)
+SUPPORT_SIMULATION_WARNING = (
+    "This is a Harness support-lane simulation only. It does not itself select "
+    "product work or evaluate or authorize runtime filesystem, tool, hook, "
+    "grant, provider, network, or external-action behavior."
 )
 GUIDANCE_COMMAND = (
     "python3 artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py "
@@ -328,6 +341,72 @@ class NextActionReport:
     conditional_candidate_evidence: tuple[tuple[str, str, str, str], ...]
     p2_behavior_target_handoffs: tuple[dict[str, str], ...]
 
+    def support_gate_evaluations(
+        self,
+        enforcement_mode: str,
+        activation_environment: str | None,
+    ) -> tuple[SupportGateEvaluation, ...]:
+        return tuple(
+            evaluate_support_gate(
+                candidate,
+                gate_status,
+                enforcement_mode,
+                activation_environment,
+            )
+            for _, candidate, gate_status, _, _ in self.priority_gate_status
+        )
+
+    def mode_aware_decision_gate_summary(
+        self,
+        enforcement_mode: str,
+        activation_environment: str | None,
+    ) -> dict[str, object]:
+        summary = self.decision_gate_summary()
+        evaluations = self.support_gate_evaluations(
+            enforcement_mode,
+            activation_environment,
+        )
+        feature_allowed = any(
+            "open_module_feature_slice" in evaluation.effective_decisions
+            for evaluation in evaluations
+        )
+        summary["productCodeAllowed"] = feature_allowed
+        summary["reason"] = (
+            "At least one priority gate effectively allows open_module_feature_slice "
+            "in this support enforcement evaluation."
+            if feature_allowed
+            else "No priority gate effectively allows open_module_feature_slice "
+            "in this support enforcement evaluation."
+        )
+        summary["guardrail"] = (
+            "Effective decisions remain bounded by candidate-static promotion lanes "
+            "and every intake safety/owner validator. "
+            + SUPPORT_SIMULATION_WARNING
+        )
+        if feature_allowed:
+            summary["nextDecision"] = {
+                "title": "Effective Support Lane Available",
+                "question": (
+                    "Select one candidate-static promotion lane and validate its full "
+                    "owner, artifact, flow, scenario, impact, safety, and test packet; "
+                    "this support result is not runtime authority."
+                ),
+            }
+        if evaluations:
+            first_gate = dict(summary.get("firstGate", {}))
+            first_evaluation = evaluations[0]
+            first_gate.update({
+                "evidenceState": first_evaluation.evidence_state,
+                "enforcementMode": first_evaluation.enforcement_mode,
+                "activationEnvironment": first_evaluation.activation_environment,
+                "evaluatedPromotionDecisions": list(first_evaluation.evaluated_decisions),
+                "effectivePromotionDecisions": list(first_evaluation.effective_decisions),
+                "wouldBlock": first_evaluation.would_block,
+                "runtimeStatus": first_evaluation.runtime_status,
+            })
+            summary["firstGate"] = first_gate
+        return summary
+
     def p2_behavior_target_readiness(self) -> tuple[dict[str, str], ...]:
         readiness: list[dict[str, str]] = []
         for handoff in self.p2_behavior_target_handoffs:
@@ -450,13 +529,16 @@ class NextActionReport:
             in self.validated_defer_decision_drafts
         )
 
-    def decision_state_fingerprint(self) -> dict[str, object]:
-        summary = self.decision_gate_summary()
+    def decision_state_fingerprint(
+        self,
+        summary: dict[str, object] | None = None,
+    ) -> dict[str, object]:
+        effective_summary = summary if summary is not None else self.decision_gate_summary()
         tracked_state = {
-            "productCodeAllowed": summary.get("productCodeAllowed", False),
-            "firstGate": summary.get("firstGate", {}),
-            "nextDecision": summary.get("nextDecision", {}),
-            "availableDeferDecision": summary.get("availableDeferDecision", {}),
+            "productCodeAllowed": effective_summary.get("productCodeAllowed", False),
+            "firstGate": effective_summary.get("firstGate", {}),
+            "nextDecision": effective_summary.get("nextDecision", {}),
+            "availableDeferDecision": effective_summary.get("availableDeferDecision", {}),
             "currentSafeDeferDecisions": [
                 dict(decision)
                 for decision in self.current_safe_defer_decisions()
@@ -496,19 +578,35 @@ class NextActionReport:
             "state": tracked_state,
         }
 
-    def repeat_stop_recommendation(self) -> dict[str, object]:
-        summary = self.decision_gate_summary()
-        product_code_allowed = bool(summary.get("productCodeAllowed", False))
-        defer_decision = summary.get("availableDeferDecision", {})
-        next_decision = summary.get("nextDecision", {})
+    def repeat_stop_recommendation(
+        self,
+        summary: dict[str, object] | None = None,
+        mode_aware: bool = False,
+    ) -> dict[str, object]:
+        effective_summary = summary if summary is not None else self.decision_gate_summary()
+        product_code_allowed = bool(effective_summary.get("productCodeAllowed", False))
+        defer_decision = effective_summary.get("availableDeferDecision", {})
+        next_decision = effective_summary.get("nextDecision", {})
         loop_result = self.current_loop_result
         selected_work_item_result = self.selected_work_item_result()
 
         if product_code_allowed:
             return {
                 "stopBroadDiscovery": True,
-                "recommendedResult": "opened_module_feature_slice",
-                "reason": "A priority gate allows product code; continue only with the named owner, artifact, flow, scenario, impact, conflict rule, and validation.",
+                "recommendedResult": (
+                    "support_lane_effectively_open_feature_not_selected"
+                    if mode_aware
+                    else "opened_module_feature_slice"
+                ),
+                "reason": (
+                    "Candidate-static support lanes are available, but product work is "
+                    "not selected. An explicit campaign capability or named feature "
+                    "selection remains required before dispatch."
+                    if mode_aware
+                    else "A priority gate allows product code; continue only with the "
+                    "named owner, artifact, flow, scenario, impact, conflict rule, "
+                    "and validation."
+                ),
                 "newEvidenceDeltaRequired": False,
             }
 
@@ -804,31 +902,145 @@ class NextActionReport:
             "guardrail": GUARDRAIL,
         }
 
-    def json(self) -> str:
-        return json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
+    def mode_aware_dict(
+        self,
+        enforcement_mode: str,
+        activation_environment: str | None,
+    ) -> dict[str, object]:
+        evaluations = self.support_gate_evaluations(
+            enforcement_mode,
+            activation_environment,
+        )
+        payload = self.to_dict()
+        payload["enforcementMode"] = enforcement_mode
+        payload["activationEnvironment"] = activation_environment
+        payload["runtimeStatus"] = "runtime_not_evaluated"
+        payload["supportSimulationWarning"] = SUPPORT_SIMULATION_WARNING
+        payload["wouldBlockCandidates"] = [
+            evaluation.candidate
+            for evaluation in evaluations
+            if evaluation.would_block
+        ]
+        mode_summary = self.mode_aware_decision_gate_summary(
+            enforcement_mode,
+            activation_environment,
+        )
+        payload["decisionGateSummary"] = mode_summary
+        payload["decisionStateFingerprint"] = self.decision_state_fingerprint(
+            mode_summary,
+        )
+        payload["repeatStopRecommendation"] = self.repeat_stop_recommendation(
+            mode_summary,
+            mode_aware=True,
+        )
+        payload["priorityGateStatus"] = [
+            {
+                **legacy_row,
+                **evaluation.to_dict(),
+            }
+            for legacy_row, evaluation in zip(
+                payload["priorityGateStatus"],
+                evaluations,
+            )
+        ]
+        return payload
 
-    def markdown(self) -> str:
+    def json(
+        self,
+        enforcement_mode: str | None = None,
+        activation_environment: str | None = None,
+    ) -> str:
+        resolved_mode, resolved_environment, explicit = resolve_support_enforcement(
+            enforcement_mode,
+            activation_environment,
+        )
+        payload = (
+            self.mode_aware_dict(resolved_mode, resolved_environment)
+            if explicit
+            else self.to_dict()
+        )
+        return json.dumps(payload, ensure_ascii=False, indent=2)
+
+    def markdown(
+        self,
+        enforcement_mode: str | None = None,
+        activation_environment: str | None = None,
+    ) -> str:
+        resolved_mode, resolved_environment, explicit = resolve_support_enforcement(
+            enforcement_mode,
+            activation_environment,
+        )
         lines = [
             "# Harness Next Action Report",
             "",
             "This report is derived from harness planning documents and is report-only.",
             "",
-            "## Selected Work Item",
+            (
+                "## Selected Work Item (Evaluated Plan Evidence)"
+                if explicit
+                else "## Selected Work Item"
+            ),
             "",
         ]
+        if explicit:
+            evaluations = self.support_gate_evaluations(
+                resolved_mode,
+                resolved_environment,
+            )
+            lines[4:4] = [
+                "## Support Enforcement Evaluation",
+                "",
+                f"- `enforcementMode`: `{resolved_mode}`",
+                f"- `activationEnvironment`: `{resolved_environment or 'not_specified'}`",
+                "- `runtimeStatus`: `runtime_not_evaluated`",
+                (
+                    "- `wouldBlockCandidates`: "
+                    + (
+                        ", ".join(
+                            f"`{evaluation.candidate}`"
+                            for evaluation in evaluations
+                            if evaluation.would_block
+                        )
+                        or "none"
+                    )
+                ),
+                f"- warning: {SUPPORT_SIMULATION_WARNING}",
+                "",
+            ]
         if self.work_item:
             for key, value in self.work_item.items():
                 lines.append(f"- `{key}`: {value}")
         else:
             lines.append("- no selected work item found")
 
-        summary = self.decision_gate_summary()
-        fingerprint = self.decision_state_fingerprint()
-        repeat_stop = self.repeat_stop_recommendation()
+        summary = (
+            self.mode_aware_decision_gate_summary(
+                resolved_mode,
+                resolved_environment,
+            )
+            if explicit
+            else self.decision_gate_summary()
+        )
+        fingerprint = self.decision_state_fingerprint(summary if explicit else None)
+        repeat_stop = self.repeat_stop_recommendation(
+            summary if explicit else None,
+            mode_aware=explicit,
+        )
         first_gate = summary.get("firstGate", {})
         next_decision = summary.get("nextDecision", {})
         defer_decision = summary.get("availableDeferDecision", {})
-        allowed_moves = first_gate.get("allowedPromotionDecisions", []) if isinstance(first_gate, dict) else []
+        allowed_moves = (
+            first_gate.get(
+                (
+                    "effectivePromotionDecisions"
+                    if explicit
+                    else "allowedPromotionDecisions"
+                ),
+                [],
+            )
+            if isinstance(first_gate, dict)
+            else []
+        )
         allowed_text = ", ".join(str(move) for move in allowed_moves) or "not recorded"
 
         lines.extend([
@@ -919,10 +1131,26 @@ class NextActionReport:
             "",
         ])
         for priority, candidate, gate_status, missing_evidence, next_action in self.priority_gate_status:
-            allowed = ", ".join(allowed_promotion_decisions(gate_status)) or "not recorded"
+            if explicit:
+                evaluation = evaluate_support_gate(
+                    candidate,
+                    gate_status,
+                    resolved_mode,
+                    resolved_environment,
+                )
+                allowed = ", ".join(evaluation.effective_decisions) or "not recorded"
+                evaluation_suffix = (
+                    f"; evaluated: {', '.join(evaluation.evaluated_decisions) or 'not recorded'}; "
+                    f"wouldBlock: {str(evaluation.would_block).lower()}; "
+                    f"runtime: {evaluation.runtime_status}"
+                )
+            else:
+                allowed = ", ".join(allowed_promotion_decisions(gate_status)) or "not recorded"
+                evaluation_suffix = ""
             lines.append(
                 f"- `{priority}` `{candidate}`: {gate_status}; "
-                f"missing: {missing_evidence}; next: {next_action}; allowed: {allowed}",
+                f"missing: {missing_evidence}; next: {next_action}; allowed: {allowed}"
+                f"{evaluation_suffix}",
             )
         if not self.priority_gate_status:
             lines.append("- no priority gate status found")
@@ -1627,9 +1855,26 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="markdown",
         help="Output format. Defaults to markdown.",
     )
+    parser.add_argument(
+        "--enforcement-mode",
+        choices=SUPPORT_ENFORCEMENT_MODES,
+        help="Explicit support-only enforcement mode. Omit to preserve legacy strict output.",
+    )
+    parser.add_argument(
+        "--activation-environment",
+        choices=SUPPORT_ACTIVATION_ENVIRONMENTS,
+        help="Explicit support activation environment; development_open requires local or test.",
+    )
     args = parser.parse_args(argv)
     args.plan_dir = args.plan_dir_option or args.plan_dir or DEFAULT_PLAN_DIR
     delattr(args, "plan_dir_option")
+    try:
+        resolve_support_enforcement(
+            args.enforcement_mode,
+            args.activation_environment,
+        )
+    except SupportEnforcementConfigurationError as error:
+        parser.error(str(error))
     return args
 
 
@@ -1639,7 +1884,11 @@ def main() -> int:
         raise SystemExit(f"plan directory does not exist: {args.plan_dir}")
 
     report = build_next_action_report(args.plan_dir)
-    print(report.json() if args.format == "json" else report.markdown())
+    print(
+        report.json(args.enforcement_mode, args.activation_environment)
+        if args.format == "json"
+        else report.markdown(args.enforcement_mode, args.activation_environment),
+    )
     return 0
 
 

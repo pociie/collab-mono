@@ -32,8 +32,8 @@ export class ChatPromptCliUsageError extends Error {
 }
 
 export const CHAT_PROMPT_CLI_USAGE = `Usage:
-  npm --prefix apps/components/chat-gateway run cli -- --content "질문" [options]
-  echo "질문" | npm --prefix apps/components/chat-gateway run cli -- --stdin [options]
+  npm --prefix apps/components/generic-sub-domain/chat-gateway run cli -- --content "질문" [options]
+  echo "질문" | npm --prefix apps/components/generic-sub-domain/chat-gateway run cli -- --stdin [options]
 
 Options:
   --content <text>             Prompt content. Positional text is also accepted.

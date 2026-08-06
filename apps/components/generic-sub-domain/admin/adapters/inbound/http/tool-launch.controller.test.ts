@@ -5,6 +5,7 @@ import { ToolLaunchController } from './tool-launch.controller.js';
 import type { DesignEditorToolLaunch } from '../../../application/use-cases/tool-launch/design-editor-tool-launch.js';
 import type { PersonalSettingsService } from '../../outbound/personal-settings/personal-settings.service.js';
 import type { DesignEditorSessionRevoker } from '../../outbound/tool-launch/design-editor-session-revoker.js';
+import type { RequestAuthorityHttpResolver } from './security/request-authority-http-resolver.js';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -15,7 +16,23 @@ function controller(consume: ReturnType<typeof vi.fn>) {
     {} as PersonalSettingsService,
     { consume } as unknown as DesignEditorToolLaunch,
     {} as DesignEditorSessionRevoker,
+    browserAuthorities(),
   );
+}
+
+function browserAuthorities(): RequestAuthorityHttpResolver {
+  return {
+    resolve: vi.fn(async () => ({
+      outcome: 'available' as const,
+      authority: {
+        kind: 'browser' as const,
+        sessionId: 'session-1',
+        principalId: 'user-1',
+        memberships: [],
+        systemPermissions: [],
+      },
+    })),
+  } as unknown as RequestAuthorityHttpResolver;
 }
 
 const lease = {
@@ -147,6 +164,7 @@ describe('ToolLaunchController credential rotation', () => {
       personalSettings as unknown as PersonalSettingsService,
       launch as unknown as DesignEditorToolLaunch,
       sessionRevoker as unknown as DesignEditorSessionRevoker,
+      browserAuthorities(),
     );
 
     await expect(
@@ -189,6 +207,7 @@ describe('ToolLaunchController credential rotation', () => {
           throw new Error('revocation unavailable');
         }),
       } as unknown as DesignEditorSessionRevoker,
+      browserAuthorities(),
     );
 
     await expect(

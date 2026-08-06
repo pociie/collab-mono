@@ -1,20 +1,9 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRequestRef,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  } from '../../../../domain/prompt-run/index.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../domain/prompt-run/index.js';
+import type {} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef } from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun } from '../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -23,36 +12,27 @@ import type {
   RuntimeWorkflowKnowledgeEvidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
-  } from '../../../ports/outbound/runtime/index.js';
-import type {
-  PromptRunContextRef,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  SubmitPromptRequest,
-} from '../../../ports/inbound/prompt-submission-use-case-ports.js';
-import type {
-  PromptRunLookup,
-} from '../../../ports/outbound/run/prompt-run-lookup.js';
-import type {
-  PromptRouteControl,
-  PromptRouteExecutionAuthority,
-} from '../prompt-route/index.js';
+} from '../../../ports/outbound/runtime/index.js';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
+import type { SubmitPromptRequest } from '../../../ports/inbound/prompt-submission-use-case-ports.js';
+import type { PromptRunLookup } from '../../../ports/outbound/run/prompt-run-lookup.js';
+import type { PromptRouteControl, PromptRouteExecutionAuthority } from '../prompt-route/index.js';
 import {
   WorkspaceEditApprovalPath,
   type RouteExecutionAuthorityAssessment,
 } from '../../../../domain/prompt-run/index.js';
-import type {
-  WorkspaceEditAccessBoundaryResolutionInput,
-} from './workspace-edit-access-boundary-resolution.js';
+import type { WorkspaceEditAccessBoundaryResolutionInput } from './workspace-edit-access-boundary-resolution.js';
 import type {
   WorkspaceEditPlanningPreparationInput,
   WorkspaceEditPlanningPreparationResult,
 } from './workspace-edit-planning-preparation.js';
-import type {
-  WorkspaceEditApprovalReviewInput,
-} from './workspace-edit-approval-review.js';
+import type { WorkspaceEditApprovalReviewInput } from './workspace-edit-approval-review.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
-type WorkspaceEditPlanningSuccess = Extract<WorkspaceEditPlanningPreparationResult, { readonly ok: true }>;
+type WorkspaceEditPlanningSuccess = Extract<
+  WorkspaceEditPlanningPreparationResult,
+  { readonly ok: true }
+>;
 
 export interface WorkspaceEditApprovalContextInput {
   readonly request: SubmitPromptRequest;
@@ -70,10 +50,15 @@ export interface WorkspaceEditApprovalContextInput {
   readonly continuationState?: SessionContinuationState;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
-  readonly effectiveAttachments?: readonly { readonly path: string; readonly name: string; readonly content?: string }[];
+  readonly effectiveAttachments?: readonly {
+    readonly path: string;
+    readonly name: string;
+    readonly content?: string;
+  }[];
   readonly promptRunLookup: PromptRunLookup;
   readonly routeControl: PromptRouteControl;
   readonly routeExecutionAuthority: PromptRouteExecutionAuthority;
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export class WorkspaceEditApprovalContext {
@@ -90,9 +75,7 @@ export class WorkspaceEditApprovalContext {
     });
   }
 
-  routeExecutionAuthorityFor(
-    workspaceEditRoot: string,
-  ): RouteExecutionAuthorityAssessment {
+  routeExecutionAuthorityFor(workspaceEditRoot: string): RouteExecutionAuthorityAssessment {
     return this.input.routeExecutionAuthority.runtimePolicyFor({
       toolPolicy: this.input.toolPolicy,
       workspacePath: workspaceEditRoot,
@@ -136,6 +119,7 @@ export class WorkspaceEditApprovalContext {
       primaryFlowId: this.input.primaryFlowId,
       routeControl: this.input.routeControl,
       routeExecutionAuthority,
+      runtimeRouteSession: this.input.runtimeRouteSession,
       promptRunLookup: this.input.promptRunLookup,
       runtimeSandbox: this.input.runtimeSandbox,
       toolPolicy: this.input.toolPolicy,
@@ -173,6 +157,7 @@ export class WorkspaceEditApprovalContext {
       prepared: planningPreparation.prepared,
       routeControl: this.input.routeControl,
       routeExecutionAuthority,
+      runtimeRouteSession: this.input.runtimeRouteSession,
     };
   }
 }

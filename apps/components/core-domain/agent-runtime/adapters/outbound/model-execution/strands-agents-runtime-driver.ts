@@ -1,12 +1,6 @@
-import {
-  Agent,
-} from '@strands-agents/sdk';
-import {
-  OpenAIModel,
-} from '@strands-agents/sdk/models/openai';
-import type {
-  AgentStreamEvent,
-} from '@strands-agents/sdk';
+import { Agent } from '@strands-agents/sdk';
+import { OpenAIModel } from '@strands-agents/sdk/models/openai';
+import type { AgentStreamEvent } from '@strands-agents/sdk';
 import type {
   AgentRuntimeDriver,
   AgentRuntimeDriverCapabilities,
@@ -14,18 +8,10 @@ import type {
   AgentRuntimeDriverExecutionInput,
   AgentRuntimeDriverResult,
 } from '../../../application/ports/outbound/agent-runtime-driver.js';
-import {
-  runtimeFilesystemSandboxInstructions,
-} from '../../../application/runtime-filesystem-sandbox.js';
-import {
-  runtimeToolProjectionInstructions,
-} from '../../../application/runtime-tool-projection.js';
-import {
-  runtimeOutputContractOf,
-} from '../../../domain/runtime-session/index.js';
-import type {
-  RuntimeToolProjection,
-} from '../../../application/runtime-tool-projection.js';
+import { runtimeFilesystemSandboxInstructions } from '../../../application/runtime-filesystem-sandbox.js';
+import { runtimeToolProjectionInstructions } from '../../../application/runtime-tool-projection.js';
+import { runtimeOutputContractOf } from '../../../domain/runtime-session/index.js';
+import type { RuntimeToolProjection } from '../../../application/runtime-tool-projection.js';
 import {
   DefaultRuntimeDriverInitialEventProjector,
   DefaultRuntimeDriverResultCollector,
@@ -35,6 +21,12 @@ import {
   type RuntimeDriverResultCollector,
   type RuntimeDriverToolProjector,
 } from '../../../application/runtime-driver-session.js';
+import { nextRuntimeDriverEventOrCancelled } from '../../../application/runtime-driver-event-admission.js';
+import { requireProviderHostReady } from '../../../application/model-execution/provider-host-enforcement.js';
+import {
+  StrictProviderHostMechanismAttestation,
+  type ProviderHostMechanismAttestation,
+} from './provider-host-mechanism-attestation.js';
 
 export interface StrandsAgentsRuntimeDriverOptions {
   readonly providerKind?: 'anthropic' | 'openai' | 'ollama';
@@ -44,6 +36,7 @@ export interface StrandsAgentsRuntimeDriverOptions {
   readonly toolProjector?: RuntimeDriverToolProjector;
   readonly outputProjector?: RuntimeDriverOutputProjector;
   readonly resultCollector?: RuntimeDriverResultCollector;
+  readonly providerHostAttestation?: ProviderHostMechanismAttestation;
 }
 
 const STRANDS_CAPABILITIES: AgentRuntimeDriverCapabilities = {
@@ -64,9 +57,15 @@ function systemPrompt(
     input.manifest.instructions,
     runtimeFilesystemSandboxInstructions(input.runtimeSandbox),
     runtimeToolProjectionInstructions(toolProjection),
-    input.handoffPackage ? `Handoff package:\n${JSON.stringify(input.handoffPackage.summary, null, 2)}` : undefined,
-    input.dynamicWorkflow ? `Dynamic workflow:\n${JSON.stringify(input.dynamicWorkflow.validation, null, 2)}` : undefined,
-  ].filter(Boolean).join('\n\n');
+    input.handoffPackage
+      ? `Handoff package:\n${JSON.stringify(input.handoffPackage.summary, null, 2)}`
+      : undefined,
+    input.dynamicWorkflow
+      ? `Dynamic workflow:\n${JSON.stringify(input.dynamicWorkflow.validation, null, 2)}`
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 function runtimePrompt(input: AgentRuntimeDriverExecutionInput): string {
@@ -94,7 +93,10 @@ function parseJsonObject(raw: string): unknown {
   }
 }
 
-function modelFor(input: AgentRuntimeDriverExecutionInput, options: StrandsAgentsRuntimeDriverOptions) {
+function modelFor(
+  input: AgentRuntimeDriverExecutionInput,
+  options: StrandsAgentsRuntimeDriverOptions,
+) {
   if (options.providerKind === 'openai') {
     return new OpenAIModel({
       modelId: input.selection.model,
@@ -116,7 +118,8 @@ function projectStrandsEvent(event: AgentStreamEvent): AgentRuntimeDriverEvent |
 
   if (typed.type === 'modelStreamUpdateEvent') {
     if (typed.event?.delta?.text) return { type: 'text_delta', text: typed.event.delta.text };
-    if (typed.event?.delta?.thinking) return { type: 'reasoning_delta', text: typed.event.delta.thinking };
+    if (typed.event?.delta?.thinking)
+      return { type: 'reasoning_delta', text: typed.event.delta.thinking };
   }
 
   if (typed.type === 'toolResultEvent') {
@@ -155,15 +158,21 @@ export class StrandsAgentsRuntimeDriver implements AgentRuntimeDriver {
   private readonly toolProjector: RuntimeDriverToolProjector;
   private readonly outputProjector: RuntimeDriverOutputProjector;
   private readonly resultCollector: RuntimeDriverResultCollector;
+  private readonly providerHostAttestation: ProviderHostMechanismAttestation;
 
   constructor(private readonly options: StrandsAgentsRuntimeDriverOptions = {}) {
     this.outputProjector = options.outputProjector ?? new RuntimeDriverOutputProjector();
     this.toolProjector = options.toolProjector ?? new DefaultRuntimeDriverToolProjector();
-    this.initialEventProjector = options.initialEventProjector ?? new DefaultRuntimeDriverInitialEventProjector();
-    this.resultCollector = options.resultCollector ?? new DefaultRuntimeDriverResultCollector(this.outputProjector);
+    this.initialEventProjector =
+      options.initialEventProjector ?? new DefaultRuntimeDriverInitialEventProjector();
+    this.resultCollector =
+      options.resultCollector ?? new DefaultRuntimeDriverResultCollector(this.outputProjector);
+    this.providerHostAttestation =
+      options.providerHostAttestation ?? new StrictProviderHostMechanismAttestation();
   }
 
   async *stream(input: AgentRuntimeDriverExecutionInput): AsyncIterable<AgentRuntimeDriverEvent> {
+    if (input.cancellationSignal?.aborted) return;
     const toolProjection = this.toolProjector.project({
       execution: input,
       surface: this.surface,
@@ -173,18 +182,27 @@ export class StrandsAgentsRuntimeDriver implements AgentRuntimeDriver {
       execution: input,
       surface: this.surface,
       toolProjection,
-    })) yield event;
+    })) {
+      if (input.cancellationSignal?.aborted) return;
+      yield event;
+    }
+    if (input.cancellationSignal?.aborted) return;
     yield {
       type: 'model_started',
       providerId: input.selection.modelProviderId,
       model: input.selection.model,
     };
 
+    requireProviderHostReady(
+      this.providerHostAttestation.attestStrandsAgents(),
+      'strands_agents_sdk',
+    );
     const agent = new Agent({
       id: input.runId,
       name: 'Strands Agent',
       description: 'Collab runtime agent',
       model: modelFor(input, this.options),
+      tools: [],
       systemPrompt: systemPrompt(input, toolProjection),
       printer: false,
       appState: {
@@ -200,17 +218,21 @@ export class StrandsAgentsRuntimeDriver implements AgentRuntimeDriver {
       outputRequirement.requiresStructuredGeneration()
         ? structuredPrompt(input)
         : runtimePrompt(input),
+      { cancelSignal: input.cancellationSignal },
     );
     let accumulated = '';
-    let next = await generator.next();
-    while (!next.done) {
+    let next = await nextRuntimeDriverEventOrCancelled(generator, input.cancellationSignal);
+    while (next && !next.done) {
+      if (input.cancellationSignal?.aborted) return;
       const projected = projectStrandsEvent(next.value);
       if (projected) {
         if (projected.type === 'text_delta') accumulated += projected.text;
         yield projected;
       }
-      next = await generator.next();
+      next = await nextRuntimeDriverEventOrCancelled(generator, input.cancellationSignal);
     }
+
+    if (!next || input.cancellationSignal?.aborted) return;
 
     const text = next.value?.toString() ?? accumulated;
     if (outputRequirement.requiresStructuredGeneration()) {

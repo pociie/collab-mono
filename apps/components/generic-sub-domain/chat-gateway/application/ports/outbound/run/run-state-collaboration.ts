@@ -11,18 +11,10 @@ import type {
   SubAgentRun,
   RuntimeManifestSnapshot,
 } from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunLookup,
-} from './prompt-run-lookup.js';
-import type {
-  PromptRunPresenceLookup,
-} from './prompt-run-presence-lookup.js';
-import type {
-  SessionPersistence,
-} from '../session/session-persistence.js';
-import type {
-  ChatRunClientPort,
-} from '../../client/chat-client-port.js';
+import type { PromptRunLookup } from './prompt-run-lookup.js';
+import type { PromptRunPresenceLookup } from './prompt-run-presence-lookup.js';
+import type { SessionPersistence } from '../session/session-persistence.js';
+import type { ChatRunClientPort } from '../../client/chat-client-port.js';
 import type {
   PromptRunPublicStatusViewSnapshot,
   RunStatusSnapshot,
@@ -64,10 +56,7 @@ export interface SubAgentRunCreator {
 }
 
 export interface RunTraceRecorder {
-  emitRunTrace(
-    client: ChatRunClientPort,
-    event: RunTraceEventDraft,
-  ): RunTraceEvent;
+  emitRunTrace(client: ChatRunClientPort, event: RunTraceEventDraft): RunTraceEvent;
 }
 
 export interface SubAgentRunWriter {
@@ -99,7 +88,7 @@ export interface OrchestratorRunReasoningWriter {
     client: ChatRunClientPort,
     run: OrchestratorRun,
     message: string,
-  ): void;
+  ): OrchestratorRun;
 }
 
 export interface ManifestSnapshotRecorder {
@@ -118,7 +107,10 @@ export interface RunCancellationReader {
 }
 
 export interface RunCancellationDecisionReader {
-  cancellationStep(orchestratorRun: OrchestratorRun, run: SubAgentRun): PromptRunCancellationExecutionStep;
+  cancellationStep(
+    orchestratorRun: OrchestratorRun,
+    run: SubAgentRun,
+  ): PromptRunCancellationExecutionStep;
 }
 
 export interface RunStatusReporter {
@@ -133,7 +125,8 @@ export interface SubAgentReasoningTraceCollaboration
   extends SubAgentRunReasoningWriter, RunTraceRecorder {}
 export interface SubAgentRunTraceCollaboration extends SubAgentRunWriter, RunTraceRecorder {}
 export interface RuntimeStreamCollaboration
-  extends RunCancellationReader,
+  extends
+    RunCancellationReader,
     RunCancellationDecisionReader,
     SubAgentRunReasoningWriter,
     RunTraceRecorder {}
@@ -143,7 +136,8 @@ export interface RunGateSettlementCollaboration
 export interface RuntimeClaimBindingCollaboration
   extends OrchestratorRunWriter, OrchestratorRunReasoningWriter, RunTraceRecorder {}
 export interface PromptRunRouteExecutionRunAccess
-  extends PromptRunPresenceLookup,
+  extends
+    PromptRunPresenceLookup,
     RunOpeningCollaboration,
     RuntimeClaimBindingCollaboration,
     PromptRunLookupReader {}

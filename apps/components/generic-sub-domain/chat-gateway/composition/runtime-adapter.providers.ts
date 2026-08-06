@@ -1,5 +1,7 @@
 import type { Provider } from '@nestjs/common';
-import { runtimeModelAdapters } from '@collab/feature-agent-runtime/composition';
+import type {
+  RuntimeExecutionPreparationUseCases,
+} from '@collab/feature-agent-runtime/composition';
 import { createFileMcpDescriptorApprovalCache } from '../adapters/outbound/agent-artifact/file-mcp-descriptor-approval-cache.js';
 import { createFileRuntimeArtifactReader } from '../adapters/outbound/agent-artifact/file-runtime-artifact-reader.js';
 import { createFileAgentRuntimeProfileReader } from '../adapters/outbound/agent-profile/file-agent-runtime-profile-reader.js';
@@ -36,6 +38,9 @@ import {
   type AgentRuntimeDriverFactoryPort,
   type ModelClientFactory,
 } from '../application/ports/outbound/runtime/runtime-model-client.js';
+import {
+  RUNTIME_EXECUTION_PREPARATION_COMPOSITION,
+} from './chat-gateway.tokens.js';
 
 export const RUNTIME_ADAPTER_PROVIDERS: Provider[] = [
   {
@@ -51,17 +56,17 @@ export const RUNTIME_ADAPTER_PROVIDERS: Provider[] = [
   },
   {
     provide: MODEL_CLIENT_FACTORY,
-    useFactory: (): ModelClientFactory => {
-      const adapters = runtimeModelAdapters();
-      return { create: request => createServerAIClient(adapters, request) };
+    useFactory: (composition: RuntimeExecutionPreparationUseCases): ModelClientFactory => {
+      return { create: request => createServerAIClient(composition.runtimeModelAdapters, request) };
     },
+    inject: [RUNTIME_EXECUTION_PREPARATION_COMPOSITION],
   },
   {
     provide: AGENT_RUNTIME_DRIVER_FACTORY,
-    useFactory: (): AgentRuntimeDriverFactoryPort => {
-      const adapters = runtimeModelAdapters();
-      return { create: request => createServerAgentRuntimeDriver(adapters, request) };
+    useFactory: (composition: RuntimeExecutionPreparationUseCases): AgentRuntimeDriverFactoryPort => {
+      return { create: request => createServerAgentRuntimeDriver(composition.runtimeModelAdapters, request) };
     },
+    inject: [RUNTIME_EXECUTION_PREPARATION_COMPOSITION],
   },
   {
     provide: AGENT_RUNTIME_PROFILE_READER,

@@ -3,12 +3,15 @@
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 import tempfile
 import textwrap
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -933,6 +936,177 @@ class HarnessPromotionEvidenceIntakeTest(unittest.TestCase):
             result = intake.validate_intake(plan_dir, filled)
 
         self.assertTrue(result.ok(), result.markdown())
+
+    def test_development_open_downgrades_only_live_gate_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            plan_dir = write_plan_dir(Path(temp_dir))
+            filled = p1_dynamic_workflow_feature_intake()
+
+            result = intake.validate_intake(
+                plan_dir,
+                filled,
+                "development_open",
+                "test",
+            )
+
+        self.assertTrue(result.ok(), result.markdown())
+        self.assertEqual(len(result.warnings), 1)
+        self.assertIn("Priority Gate Status", result.warnings[0])
+        payload = json.loads(result.json())
+        self.assertEqual(payload["enforcementMode"], "development_open")
+        self.assertEqual(payload["activationEnvironment"], "test")
+        self.assertEqual(payload["evidenceState"], "evidence_gated")
+        self.assertNotIn(
+            "open_module_feature_slice",
+            payload["evaluatedPromotionDecisions"],
+        )
+        self.assertIn(
+            "open_module_feature_slice",
+            payload["effectivePromotionDecisions"],
+        )
+        self.assertTrue(payload["wouldBlock"])
+        self.assertEqual(payload["runtimeStatus"], "runtime_not_evaluated")
+        self.assertIn("support-lane simulation only", payload["supportSimulationWarning"])
+
+    def test_development_open_would_block_is_requested_decision_specific(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            plan_dir = write_plan_dir(Path(temp_dir))
+            already_allowed = (
+                ("open_patch_evidence_task", "patch scenario packet"),
+                ("ask_user_for_decision", "targeted question packet"),
+                ("reject_or_defer", "safe defer packet"),
+            )
+            for promotion_decision, next_packet in already_allowed:
+                with self.subTest(promotion_decision=promotion_decision):
+                    filled = filled_intake()
+                    filled["promotionDecision"] = promotion_decision
+                    filled["nextPacket"] = next_packet
+                    result = intake.validate_intake(
+                        plan_dir,
+                        filled,
+                        "development_open",
+                        "local",
+                    )
+                    self.assertFalse(json.loads(result.json())["wouldBlock"])
+
+    def test_development_open_preserves_candidate_static_negative_cases(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            plan_dir = write_plan_dir(Path(temp_dir))
+            p3_feature = filled_intake()
+            p3_feature["selectedCandidate"] = "downstream_websocket_parity"
+            p3_feature["promotionDecision"] = "open_module_feature_slice"
+            p3_feature["nextPacket"] = "chat-gateway feature slice"
+            p4_patch = filled_intake()
+            p4_patch["selectedCandidate"] = "a2a_runtime_behavior"
+            p4_patch["promotionDecision"] = "open_patch_evidence_task"
+
+            p3_result = intake.validate_intake(
+                plan_dir,
+                p3_feature,
+                "development_open",
+                "local",
+            )
+            p4_result = intake.validate_intake(
+                plan_dir,
+                p4_patch,
+                "development_open",
+                "local",
+            )
+
+        self.assertFalse(p3_result.ok())
+        self.assertTrue(any(
+            "field `promotionDecision` must be one of `open_patch_evidence_task`"
+            in issue
+            for issue in p3_result.issues
+        ))
+        self.assertNotIn(
+            "open_module_feature_slice",
+            json.loads(p3_result.json())["effectivePromotionDecisions"],
+        )
+        self.assertFalse(json.loads(p3_result.json())["wouldBlock"])
+        self.assertFalse(p4_result.ok())
+        self.assertTrue(any(
+            "field `promotionDecision` must be one of `open_module_feature_slice`, "
+            "`open_lifecycle_hardening_proposal`"
+            in issue
+            for issue in p4_result.issues
+        ))
+        self.assertNotIn(
+            "open_patch_evidence_task",
+            json.loads(p4_result.json())["effectivePromotionDecisions"],
+        )
+        self.assertFalse(json.loads(p4_result.json())["wouldBlock"])
+
+    def test_development_open_activation_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            plan_dir = write_plan_dir(Path(temp_dir))
+            for activation_environment in (None, "production"):
+                with self.subTest(activation_environment=activation_environment):
+                    with self.assertRaises(
+                        intake.SupportEnforcementConfigurationError,
+                    ):
+                        intake.validate_intake(
+                            plan_dir,
+                            filled_intake(),
+                            "development_open",
+                            activation_environment,
+                        )
+            with self.assertRaises(intake.SupportEnforcementConfigurationError):
+                intake.validate_intake(
+                    plan_dir,
+                    filled_intake(),
+                    "unknown",
+                    "local",
+                )
+
+    def test_non_open_modes_preserve_effective_decisions_without_would_block(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            plan_dir = write_plan_dir(Path(temp_dir))
+            for mode in ("shadow", "warn", "enforced"):
+                with self.subTest(mode=mode):
+                    result = intake.validate_intake(
+                        plan_dir,
+                        p1_dynamic_workflow_feature_intake(),
+                        mode,
+                    )
+                    payload = json.loads(result.json())
+                    self.assertFalse(payload["wouldBlock"])
+                    self.assertEqual(
+                        payload["evaluatedPromotionDecisions"],
+                        payload["effectivePromotionDecisions"],
+                    )
+
+    def test_enforcement_flags_are_rejected_by_non_validate_subcommands(self) -> None:
+        command_args = (
+            ["schema"],
+            ["template", "runtime_phase_requirement_consumption"],
+            ["guide", "all"],
+            ["validate-runners"],
+            ["validate-listed-drafts"],
+        )
+        for args in command_args:
+            with self.subTest(command=args[0]):
+                stderr = io.StringIO()
+                with (
+                    patch.object(
+                        sys,
+                        "argv",
+                        [
+                            "harness_promotion_evidence_intake.py",
+                            *args,
+                            "--enforcement-mode",
+                            "enforced",
+                        ],
+                    ),
+                    redirect_stderr(stderr),
+                    self.assertRaises(SystemExit) as raised,
+                ):
+                    intake.main()
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn(
+                    "supported only by the `validate` subcommand",
+                    stderr.getvalue(),
+                )
 
     def test_reports_feature_slice_without_three_perspectives_and_synthesis(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

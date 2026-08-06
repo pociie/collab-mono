@@ -1,12 +1,6 @@
-import type {
-  PromptRouteAnswerTargetSource,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRouteExecutionHandoff,
-} from './prompt-run-route-execution-handoff.js';
-import {
-  PromptRouteAnswerTarget,
-} from '../../../../../domain/prompt-run/index.js';
+import type { PromptRouteAnswerTargetSource } from '../../../../../domain/prompt-run/index.js';
+import type { PromptRunRouteExecutionHandoff } from './prompt-run-route-execution-handoff.js';
+import { PromptRouteAnswerTarget } from '../../../../../domain/prompt-run/index.js';
 import {
   createPromptRunRouteAnsweringContext,
   type PromptRunRouteAnsweringContext,
@@ -25,9 +19,7 @@ export class PromptRunRouteAnswering {
   private constructor(private readonly context: PromptRunRouteAnsweringContext) {}
 
   static from(input: PromptRunRouteAnsweringContextInput): PromptRunRouteAnswering {
-    return new PromptRunRouteAnswering(
-      createPromptRunRouteAnsweringContext(input),
-    );
+    return new PromptRunRouteAnswering(createPromptRunRouteAnsweringContext(input));
   }
 
   async answer(input: PromptRunRouteAnsweringInput): Promise<void> {
@@ -46,6 +38,7 @@ export class PromptRunRouteAnswering {
           runNegotiationSession: this.context.runNegotiationSession,
           handoffReloadRequests: this.context.handoffReloadRequests,
           ...input.routeExecutionHandoff.statusReport(),
+          cancellationSignal: input.cancellationSignal,
         });
         return;
       case 'workspace_edit_approval':
@@ -83,11 +76,13 @@ export class PromptRunRouteAnswering {
       runNegotiationSession: this.context.runNegotiationSession,
       handoffReloadRequests: this.context.handoffReloadRequests,
       ...input.routeExecutionHandoff.modelReply(),
+      cancellationSignal: input.cancellationSignal,
     });
   }
 }
 
 export interface PromptRunRouteAnsweringInput {
-    readonly promptRoute: PromptRouteAnswerTargetSource;
-    readonly routeExecutionHandoff: PromptRunRouteExecutionHandoff;
+  readonly promptRoute: PromptRouteAnswerTargetSource;
+  readonly routeExecutionHandoff: PromptRunRouteExecutionHandoff;
+  readonly cancellationSignal?: AbortSignal;
 }

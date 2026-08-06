@@ -30,6 +30,43 @@ entrypoint:
 
 fixedAgents: []
 
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources:
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: evidence-reuse-orchestrator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: evidence-reuse-resolution-coordinated
+      outputContract: loop-resolution-report
+      decisionScopes: [evidence_routing, validation_reuse_routing, escalation]
+      nonAuthority: [runtime_authority, evidence_self_acceptance, commit_creation]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [evidence_conflict, cache_integrity_failure, validation_scope_change]
+    - agentId: source-evidence-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/source-evidence-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: reusable-evidence-independently-validated
+      outputContract: source-evidence-review-report
+      parentAgentId: evidence-reuse-orchestrator
+      decisionScopes: [source_acceptance, receipt_integrity, evidence_reuse_eligibility]
+      nonAuthority: [source_mutation, runtime_authority, commit_creation]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [source_revision_mismatch, evidence_redaction_failure, receipt_conflict]
+  humanGates: [destructive_operation, public_contract_break]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
 phaseInference:
   defaultCommunicationMode: local_phase_execution
   a2a: conditional

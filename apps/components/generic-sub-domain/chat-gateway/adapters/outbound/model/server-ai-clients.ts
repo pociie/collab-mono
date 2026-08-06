@@ -34,10 +34,6 @@ const TEST_RUNTIME_CAPABILITIES: AgentRuntimeDriverCapabilities = {
   streaming: true,
 };
 
-function usesTestRuntime(): boolean {
-  return process.env.CHAT_GATEWAY_TEST_RUNTIME === '1';
-}
-
 function testRuntimeReply(input: {
   readonly content?: string;
   readonly model?: string;
@@ -50,7 +46,7 @@ function testRuntimeReply(input: {
   ].join('\n');
 }
 
-function createTestWorkflowAIClient(): WorkflowAIClient {
+export function createChatGatewayTestWorkflowAIClient(): WorkflowAIClient {
   return {
     async generateStructured<T>(): Promise<T> {
       return {
@@ -88,18 +84,8 @@ function createTestWorkflowAIClient(): WorkflowAIClient {
   };
 }
 
-function createTestAgentRuntimeDriver(input: ServerAgentRuntimeDriverRequest): ServerAgentRuntimeDriverResolution {
-  const providerId = input.preferredProviderId ?? 'test-runtime';
-  const model = input.preferredModel ?? 'test-runtime-model';
-  const selection: AgentExecutionSelection = {
-    surface: 'local_cli',
-    modelProviderId: providerId,
-    model,
-    reasoningEffort: input.preferredReasoningEffort,
-    fallbackSurfaces: [],
-    reason: 'CHAT_GATEWAY_TEST_RUNTIME enabled',
-  };
-  const driver: AgentRuntimeDriver = {
+export function createChatGatewayTestAgentRuntimeDriver(): AgentRuntimeDriver {
+  return {
     surface: 'local_cli',
     capabilities: TEST_RUNTIME_CAPABILITIES,
     async *stream(execution: AgentRuntimeDriverExecutionInput): AsyncIterable<AgentRuntimeDriverEvent> {
@@ -107,7 +93,7 @@ function createTestAgentRuntimeDriver(input: ServerAgentRuntimeDriverRequest): S
         content: execution.instruction,
         model: execution.selection.model,
       });
-      yield { type: 'driver_selected', surface: 'local_cli', reason: selection.reason };
+      yield { type: 'driver_selected', surface: 'local_cli', reason: 'CHAT_GATEWAY_TEST_RUNTIME enabled' };
       yield { type: 'model_started', providerId: execution.selection.modelProviderId, model: execution.selection.model };
       yield { type: 'reasoning_delta', text: '테스트 런타임이 하네스 작업 문맥을 확인했습니다.' };
       yield { type: 'model_trace', label: 'test-runtime', detail: { route: execution.route } };
@@ -136,7 +122,6 @@ function createTestAgentRuntimeDriver(input: ServerAgentRuntimeDriverRequest): S
       };
     },
   };
-  return { driver, selection };
 }
 
 export interface ServerRuntimeModelAdapterFactory {
@@ -146,6 +131,7 @@ export interface ServerRuntimeModelAdapterFactory {
     readonly preferredProviderId?: string;
     readonly preferredModel?: string;
     readonly preferredReasoningEffort?: ServerAIClientRequest['preferredReasoningEffort'];
+    readonly runtimeRouteSession?: ServerAIClientRequest['runtimeRouteSession'];
     readonly cliTimeoutMs: number;
   }): {
     readonly ok: boolean;
@@ -158,6 +144,7 @@ export interface ServerRuntimeModelAdapterFactory {
     readonly preferredProviderId?: string;
     readonly preferredModel?: string;
     readonly preferredReasoningEffort?: ServerAgentRuntimeDriverRequest['preferredReasoningEffort'];
+    readonly runtimeRouteSession?: ServerAgentRuntimeDriverRequest['runtimeRouteSession'];
     readonly preferredSurface?: ServerAgentRuntimeDriverRequest['preferredSurface'];
     readonly requiresNativeHandoff?: boolean;
     readonly requiresNativeMcp?: boolean;
@@ -174,16 +161,13 @@ export function createServerAIClient(
   adapters: ServerRuntimeModelAdapterFactory,
   request: ServerAIClientRequest,
 ): ServerAIClientResolution {
-  if (usesTestRuntime()) {
-    return { client: createTestWorkflowAIClient() };
-  }
-
   const creation = adapters.createWorkflowAIClient({
     providers: request.providers,
     credentials: request.auth,
     preferredProviderId: request.preferredProviderId,
     preferredModel: request.preferredModel,
     preferredReasoningEffort: request.preferredReasoningEffort,
+    runtimeRouteSession: request.runtimeRouteSession,
     cliTimeoutMs: CHAT_CLI_TIMEOUT_MS,
   });
 
@@ -198,16 +182,13 @@ export function createServerAgentRuntimeDriver(
   adapters: ServerRuntimeModelAdapterFactory,
   request: ServerAgentRuntimeDriverRequest,
 ): ServerAgentRuntimeDriverResolution {
-  if (usesTestRuntime()) {
-    return createTestAgentRuntimeDriver(request);
-  }
-
   const creation = adapters.createAgentRuntimeDriver({
     providers: request.providers,
     credentials: request.auth,
     preferredProviderId: request.preferredProviderId,
     preferredModel: request.preferredModel,
     preferredReasoningEffort: request.preferredReasoningEffort,
+    runtimeRouteSession: request.runtimeRouteSession,
     preferredSurface: request.preferredSurface,
     requiresNativeHandoff: request.requiresNativeHandoff,
     requiresNativeMcp: request.requiresNativeMcp,

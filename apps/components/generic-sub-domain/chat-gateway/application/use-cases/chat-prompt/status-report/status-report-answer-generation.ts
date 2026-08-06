@@ -1,14 +1,6 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
   RuntimeFilesystemSandboxPolicy,
@@ -16,9 +8,7 @@ import type {
   WorkflowAIReasoningEffort,
   WorkflowAIToolPolicy,
 } from '../../../ports/outbound/runtime/index.js';
-import type {
-  ExecutionSurface,
-} from '../../../ports/outbound/runtime/agent-runtime-driver.js';
+import type { ExecutionSurface } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
 import {
   PromptRunRouteExecutionProjection,
   PromptRunRuntimeFallbackProjection,
@@ -26,17 +16,14 @@ import {
   PromptRunTextResponseCompletion,
   PromptRunTextStreamOutcome,
 } from '../../../../domain/prompt-run/index.js';
-import type {
-  ManifestPreparationResult,
-} from '../runtime-manifest/runtime-manifest-preparation.js';
-import {
-  StatusReportChatInput,
-} from './status-report-chat-input.js';
+import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
+import { StatusReportChatInput } from './status-report-chat-input.js';
 import {
   createStatusReportAnswerGenerationContext,
   type StatusReportAnswerGenerationContext,
   type StatusReportAnswerGenerationContextInput,
 } from './status-report-answer-generation-collaborators.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export type {
   LegacyModelReplyStreamConsumer,
@@ -63,6 +50,8 @@ export interface StatusReportAnswerGenerationInput {
   readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly continuationState?: SessionContinuationState;
+  readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly cancellationSignal?: AbortSignal;
 }
 
 export class StatusReportAnswerGeneration {
@@ -73,10 +62,14 @@ export class StatusReportAnswerGeneration {
   }
 
   async generate(input: StatusReportAnswerGenerationInput): Promise<void> {
-    this.context.runs.emitRunTrace(this.context.client, PromptRunRouteExecutionProjection.modelStartedTrace({
-      runId: input.subAgentRun.id,
-      route: 'status_query',
-    }));
+    if (input.cancellationSignal?.aborted) return;
+    this.context.runs.emitRunTrace(
+      this.context.client,
+      PromptRunRouteExecutionProjection.modelStartedTrace({
+        runId: input.subAgentRun.id,
+        route: 'status_query',
+      }),
+    );
     const chatInput = StatusReportChatInput.from({
       publicStatusView: this.context.publicStatusView.current(),
       workspacePath: input.workspacePath,
@@ -113,7 +106,10 @@ export class StatusReportAnswerGeneration {
         continuationState: input.continuationState,
         outputSummary: completion.outputSummary,
         completedTraceSummary: completion.traceSummary,
+        runtimeRouteSession: input.runtimeRouteSession,
+        cancellationSignal: input.cancellationSignal,
       });
+      if (input.cancellationSignal?.aborted) return;
       const generationOutcome = PromptRunRuntimeTextGenerationOutcome.from(unified);
       const completedGeneration = generationOutcome.completedGeneration();
       if (completedGeneration) {
@@ -127,15 +123,22 @@ export class StatusReportAnswerGeneration {
       }
       const fallbackGeneration = generationOutcome.fallbackGeneration();
       if (!fallbackGeneration) return;
-      this.context.runs.emitRunTrace(this.context.client, PromptRunRuntimeFallbackProjection.guardrailTrace({
-        runId: input.subAgentRun.id,
-        reason: fallbackGeneration.reason,
-        detail: fallbackGeneration.detail,
-      }));
+      this.context.runs.emitRunTrace(
+        this.context.client,
+        PromptRunRuntimeFallbackProjection.guardrailTrace({
+          runId: input.subAgentRun.id,
+          reason: fallbackGeneration.reason,
+          detail: fallbackGeneration.detail,
+        }),
+      );
     }
 
+    const legacyRequest = {
+      ...chatInput.legacyRequest(),
+      cancellationSignal: input.cancellationSignal,
+    };
     const streamedReply = await this.context.consumeLegacyStream({
-      events: this.context.generateAgentReply.conduct(chatInput.legacyRequest()),
+      events: this.context.generateAgentReply.conduct(legacyRequest),
       client: this.context.client,
       runs: this.context.runs,
       publisher: this.context.clientPublisher,
@@ -143,7 +146,9 @@ export class StatusReportAnswerGeneration {
       subAgentRun: input.subAgentRun,
       requestRef: input.requestRef,
       taskRef: input.taskRef,
+      cancellationSignal: input.cancellationSignal,
     });
+    if (input.cancellationSignal?.aborted) return;
     const streamOutcome = PromptRunTextStreamOutcome.from(streamedReply);
     const completedStream = streamOutcome.completedStream();
     if (!completedStream) return;

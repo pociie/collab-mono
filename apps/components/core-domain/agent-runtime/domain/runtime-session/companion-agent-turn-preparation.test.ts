@@ -75,7 +75,7 @@ describe('CompanionAgentTurnPreparationPlan', () => {
       outputContract: 'implementation_plan' as const,
       allowedContextKinds: ['workspace_file'],
       allowedTools: ['file.read'],
-      deniedCapabilities: ['workspace.write'],
+      deniedCapabilities: ['workspace_write'],
       ttl: 'run' as const,
     };
     const plan = CompanionAgentTurnPreparationPlan.from({
@@ -202,7 +202,7 @@ describe('CompanionAgentTurnPreparationPlan', () => {
           outputContract: 'implementation_plan',
           allowedContextKinds: ['workspace_file'],
           allowedTools: ['file.read'],
-          deniedCapabilities: ['workspace.write'],
+          deniedCapabilities: ['workspace_write'],
           ttl: 'run',
         },
       },
@@ -211,7 +211,7 @@ describe('CompanionAgentTurnPreparationPlan', () => {
 
     expect(turn.chatInput.system).toContain('[Dynamic Agent]');
     expect(turn.chatInput.system).toContain('allowedTools: file.read');
-    expect(turn.chatInput.system).toContain('deniedCapabilities: workspace.write');
+    expect(turn.chatInput.system).toContain('deniedCapabilities: workspace_write');
   });
 
   it('formats dynamic agent instruction as isolated message material', () => {
@@ -223,7 +223,7 @@ describe('CompanionAgentTurnPreparationPlan', () => {
       outputContract: 'implementation_plan' as const,
       allowedContextKinds: ['workspace_file'],
       allowedTools: ['file.read'],
-      deniedCapabilities: ['workspace.write'],
+      deniedCapabilities: ['workspace_write'],
       ttl: 'run' as const,
     };
     const instruction = CompanionDynamicAgentInstruction.from(dynamicAgent);
@@ -234,7 +234,7 @@ describe('CompanionAgentTurnPreparationPlan', () => {
     expect(instruction.text()).toContain('[Dynamic Agent]');
     expect(instruction.text()).toContain('role: planner');
     expect(instruction.text()).toContain('allowedTools: file.read');
-    expect(instruction.text()).toContain('deniedCapabilities: workspace.write');
+    expect(instruction.text()).toContain('deniedCapabilities: workspace_write');
     expect(instruction.text()).not.toContain('mutated');
     expect(emptyInstruction.text()).toBeUndefined();
   });
@@ -274,7 +274,7 @@ describe('CompanionAgentTurnPreparationPlan', () => {
       outputContract: 'risk_review' as const,
       allowedContextKinds: ['workspace_file'],
       allowedTools: ['read_file'],
-      deniedCapabilities: ['workspace.write'],
+      deniedCapabilities: ['workspace_write'],
       ttl: 'run' as const,
     };
     const toolPolicy = {
@@ -300,7 +300,7 @@ describe('CompanionAgentTurnPreparationPlan', () => {
     });
 
     context[0].label = 'Mutated.tsx';
-    dynamicAgent.allowedTools.push('workspace.write');
+    dynamicAgent.allowedTools.push('workspace_write');
     dynamicAgent.deniedCapabilities.push('mutated');
     toolPolicy.approvedRoots.push('/mutated');
     runtimeSandbox.readRoots.push('/mutated');
@@ -312,7 +312,7 @@ describe('CompanionAgentTurnPreparationPlan', () => {
 
     expect(turn.snapshot().chatInput.messages[0].content).toContain('[workspace_file] App.tsx');
     expect(turn.snapshot().chatInput.system).toContain('allowedTools: read_file');
-    expect(turn.snapshot().chatInput.system).toContain('deniedCapabilities: workspace.write');
+    expect(turn.snapshot().chatInput.system).toContain('deniedCapabilities: workspace_write');
     expect(turn.snapshot().chatInput.toolPolicy?.approvedRoots).toEqual(['/workspace']);
     expect(turn.snapshot().chatInput.runtimeSandbox?.readRoots).toEqual(['/workspace']);
   });

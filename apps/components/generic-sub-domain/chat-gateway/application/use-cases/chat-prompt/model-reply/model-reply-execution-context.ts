@@ -1,27 +1,14 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-  } from '../../../../domain/prompt-run/index.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../domain/prompt-run/index.js';
+import type {} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
 import type {
   PromptRunContextRef,
   PromptRunPromptFileAttachment,
   PromptRunPromptHistoryEntry,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-  } from '../../../../domain/prompt-run/index.js';
+} from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -31,31 +18,16 @@ import type {
   SessionContinuationState,
   WorkflowAIReasoningEffort,
   WorkflowAIToolPolicy,
-  } from '../../../ports/outbound/runtime/index.js';
-import type {
-  ExecutionSurface,
-  } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
-import type {
-  ModelReplyRunOpeningInput,
-} from './model-reply-run-opening.js';
-import type {
-  ModelReplyRouteControlNegotiationInput,
-} from './model-reply-route-control-negotiation-opening.js';
-import type {
-  ModelReplyRuntimePreparationInput,
-} from './model-reply-runtime-preparation.js';
-import type {
-  ModelReplyPreExecutionInterruptionInput,
-} from './model-reply-pre-execution-interruption-response.js';
-import type {
-  ModelReplyAnswerGenerationInput,
-} from './model-reply-answer-generation.js';
-import type {
-  ManifestPreparationResult,
-} from '../runtime-manifest/runtime-manifest-preparation.js';
-import type {
-  PromptRunLookup,
-} from '../../../ports/outbound/run/prompt-run-lookup.js';
+} from '../../../ports/outbound/runtime/index.js';
+import type { ExecutionSurface } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
+import type { ModelReplyRunOpeningInput } from './model-reply-run-opening.js';
+import type { ModelReplyRouteControlNegotiationInput } from './model-reply-route-control-negotiation-opening.js';
+import type { ModelReplyRuntimePreparationInput } from './model-reply-runtime-preparation.js';
+import type { ModelReplyPreExecutionInterruptionInput } from './model-reply-pre-execution-interruption-response.js';
+import type { ModelReplyAnswerGenerationInput } from './model-reply-answer-generation.js';
+import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
+import type { PromptRunLookup } from '../../../ports/outbound/run/prompt-run-lookup.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 type ModelReplyPreExecutionInterruption = ModelReplyPreExecutionInterruptionInput['interruption'];
 export interface ModelReplyEffectiveAttachment extends PromptRunPromptFileAttachment {}
@@ -85,6 +57,8 @@ export interface ModelReplyExecutionContextInput {
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
   readonly routeControl: ModelReplyRouteControlNegotiationInput['routeControl'];
+  readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly cancellationSignal?: AbortSignal;
 }
 
 export class ModelReplyExecutionContext {
@@ -134,6 +108,7 @@ export class ModelReplyExecutionContext {
       requestRefId: this.input.requestRef.id,
       primaryFlowId: this.input.primaryFlowId,
       userRequest: this.input.content,
+      runtimeRouteSession: this.input.runtimeRouteSession,
     };
   }
 
@@ -177,6 +152,8 @@ export class ModelReplyExecutionContext {
       agentRuntimeProfile: this.input.agentRuntimeProfile,
       continuationState: this.input.continuationState,
       flowId: this.input.primaryFlowId,
+      runtimeRouteSession: this.input.runtimeRouteSession,
+      cancellationSignal: this.input.cancellationSignal,
     };
   }
 }

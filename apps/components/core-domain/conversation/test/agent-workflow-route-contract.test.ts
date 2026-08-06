@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AgentWorkflowRoute,
   AgentSelection,
+  compileAgentWorkflowRouteDecision,
   compileAgentWorkflowRouteContract,
   DeterministicRouteJudgement,
   RouteContextPlan,
@@ -10,6 +11,10 @@ import {
   RouteGovernanceOutcomeProjection,
 } from '../domain/execution/agent-workflow-route-contract.js';
 import { RouteGovernance } from '../domain/execution/agent-workflow-route-governance.domain-policy.js';
+import {
+  evaluateConversationRouteGovernance,
+  normalizeConversationRouteGovernancePosture,
+} from '../domain/execution/conversation-route-governance-posture.domain-policy.js';
 import type {
   GovernedRouteDecision,
   LlmRouteJudgement,
@@ -336,5 +341,114 @@ describe('Agent workflow route contract objects', () => {
       localTools: 'allowed',
       canExecuteWithoutHumanDecision: true,
     });
+  });
+
+  it('builds independent immutable strict-parity decisions in development-open posture', () => {
+    const compilation = compileAgentWorkflowRouteDecision({
+      intent: intent(),
+      route: 'workspace_edit_plan',
+      requestRef: { id: 'req-posture', label: '요청', excerpt: 'README 수정' },
+      workspacePath: '/workspace',
+      hasWriteAccess: true,
+      contextRefKinds: ['workspace_path'],
+      judgement: judgement({
+        needsHumanDecision: false,
+        selectedAgentIds: [],
+      }),
+    });
+    const evaluation = evaluateConversationRouteGovernance({
+      posture: { mode: 'development_open' },
+      intent: intent(),
+      originalRoute: 'workspace_edit_plan',
+      routeContract: compilation.routeContract,
+      governedDecision: compilation.governedDecision,
+      hasWorkspacePath: true,
+      hasWriteAccess: true,
+    });
+
+    expect(evaluation.posture).toEqual({ mode: 'development_open' });
+    expect(evaluation.evaluatedDecision).toEqual(
+      expect.objectContaining({
+        disposition: 'require_approval',
+        authority: 'write_after_approval',
+      }),
+    );
+    expect(evaluation.effectiveDecision).toEqual(evaluation.evaluatedDecision);
+    expect(evaluation.wouldBlock).toBe(false);
+    expect(evaluation.ruleEvaluations).toContainEqual({
+      ruleId: 'ordinary-workspace-edit-approval',
+      evaluatedDecision: 'require_approval',
+      effectiveDecision: 'require_approval',
+      hardSafety: false,
+      wouldBlock: false,
+      reason: 'development_candidate_observed_strict_approval_preserved',
+    });
+    expect(evaluation.evaluatedDecision).not.toBe(evaluation.effectiveDecision);
+    expect(evaluation.evaluatedDecision.routeContract).not.toBe(
+      evaluation.effectiveDecision.routeContract,
+    );
+    expect(evaluation.evaluatedDecision.routeContract).not.toBe(compilation.routeContract);
+    expect(evaluation.evaluatedDecision.routeContract.controlPlane).not.toBe(
+      evaluation.effectiveDecision.routeContract.controlPlane,
+    );
+    expect(Object.isFrozen(evaluation)).toBe(true);
+    expect(Object.isFrozen(evaluation.ruleEvaluations)).toBe(true);
+    expect(Object.isFrozen(evaluation.evaluatedDecision.routeContract)).toBe(true);
+    expect(Object.isFrozen(evaluation.evaluatedDecision.routeContract.controlPlane.surfaces)).toBe(
+      true,
+    );
+  });
+
+  it('records explicit denial as hard safety even when no authority adjustment was needed', () => {
+    const deniedIntent = intent({
+      kind: 'reply_requested',
+      writePermission: 'denied',
+    });
+    const compilation = compileAgentWorkflowRouteDecision({
+      intent: deniedIntent,
+      route: 'model_response',
+      requestRef: { id: 'req-denied', label: '요청', excerpt: '설명만' },
+      judgement: judgement({
+        primaryIntent: 'explain',
+        workflowTopology: 'direct',
+        actionAuthority: 'read_only',
+        risk: 'low',
+        needsHumanDecision: false,
+        requiredContextKinds: [],
+      }),
+    });
+    const evaluation = evaluateConversationRouteGovernance({
+      posture: { mode: 'development_open' },
+      intent: deniedIntent,
+      originalRoute: 'model_response',
+      routeContract: compilation.routeContract,
+      governedDecision: compilation.governedDecision,
+      hasWorkspacePath: false,
+      hasWriteAccess: false,
+    });
+
+    expect(compilation.governedDecision.policyAdjustments).toEqual([]);
+    expect(evaluation.effectiveDecision).toEqual(evaluation.evaluatedDecision);
+    expect(evaluation.ruleEvaluations).toContainEqual({
+      ruleId: 'write-denied-cannot-upgrade',
+      evaluatedDecision: 'allow',
+      effectiveDecision: 'allow',
+      hardSafety: true,
+      wouldBlock: false,
+      reason: 'explicit_user_write_denial_preserved',
+    });
+  });
+
+  it('defaults omitted posture to enforced and rejects malformed posture', () => {
+    expect(normalizeConversationRouteGovernancePosture()).toEqual({ mode: 'enforced' });
+    expect(() => normalizeConversationRouteGovernancePosture({ mode: 'open' } as never)).toThrow(
+      'conversation_route_governance_posture_invalid',
+    );
+    expect(() =>
+      normalizeConversationRouteGovernancePosture({
+        mode: 'development_open',
+        environment: 'test',
+      } as never),
+    ).toThrow('conversation_route_governance_posture_invalid');
   });
 });

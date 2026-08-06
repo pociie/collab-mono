@@ -14,6 +14,9 @@ import {
   type RuntimeToolProjection,
 } from '../../../../application/runtime-tool-projection.js';
 import type { MCPServerConfig } from './types.js';
+import {
+  requireEmptyProviderHostMcpNames,
+} from '../../../../application/model-execution/provider-host-enforcement.js';
 
 export const resolveMcpServers = async (
   mcpNames: AgentMcp[],
@@ -25,6 +28,7 @@ export const resolveMcpServers = async (
   failed: string[];
   close: () => Promise<void>;
 }> => {
+  requireEmptyProviderHostMcpNames('openai_mcp', mcpNames);
   const active: (MCPServerStdio | MCPServerStreamableHttp)[] = [];
   const failed: string[] = [];
 

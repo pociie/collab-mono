@@ -68,7 +68,7 @@ function inferAgentCapabilities(input: {
     .toLowerCase();
   const capabilities = new Set<string>();
   if (/(front|ui|ux|react|web|code|docs|document|workspace|backend|runtime|engineer)/.test(text)) {
-    capabilities.add('workspace.read');
+    capabilities.add('workspace_read');
     capabilities.add('workspace.edit.proposal');
   }
   if (/(review|qa|quality|security|audit|검토|품질|보안)/.test(text)) {

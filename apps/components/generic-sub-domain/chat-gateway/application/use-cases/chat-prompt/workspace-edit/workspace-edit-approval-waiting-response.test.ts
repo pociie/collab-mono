@@ -1,20 +1,9 @@
-import type {
-  PromptRunRequestRef,
-} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef } from '../../../../domain/prompt-run/index.js';
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  RuntimeManifestSnapshot,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  WorkspaceEditPlan,
-} from '../../../../domain/prompt-run/index.js';
-import {
-  WorkspaceEditApprovalWaitingResponse,
-} from './workspace-edit-approval-waiting-response.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
+import type { RuntimeManifestSnapshot } from '../../../../domain/prompt-run/index.js';
+import type { WorkspaceEditPlan } from '../../../../domain/prompt-run/index.js';
+import { WorkspaceEditApprovalWaitingResponse } from './workspace-edit-approval-waiting-response.js';
 
 const requestRef: PromptRunRequestRef = {
   id: 'req-1',
@@ -45,28 +34,32 @@ const subAgentRun: SubAgentRun = {
 
 const plan: WorkspaceEditPlan = {
   summary: 'README 수정',
-  files: [{
-    path: 'README.md',
-    action: 'update',
-    content: '# Updated',
-  }],
+  files: [
+    {
+      path: 'README.md',
+      action: 'update',
+      content: '# Updated',
+    },
+  ],
 };
 
 const manifest: RuntimeManifestSnapshot = {
   id: 'manifest-1',
   runId: 'sub-1',
   skills: [],
-  mcps: [{
-    name: 'filesystem',
-    capabilitySnapshot: {
-      tools: ['write_file'],
-      resources: [],
-      prompts: [],
-      descriptorHash: 'hash-1',
-      source: 'local',
-      version: '1.0.0',
+  mcps: [
+    {
+      name: 'filesystem',
+      capabilitySnapshot: {
+        tools: ['write_file'],
+        resources: [],
+        prompts: [],
+        descriptorHash: 'hash-1',
+        source: 'local',
+        version: '1.0.0',
+      },
     },
-  }],
+  ],
   initScripts: [],
   assembly: {
     planId: 'assembly-1',
@@ -94,6 +87,7 @@ describe('WorkspaceEditApprovalWaitingResponse', () => {
       requestWorkspaceApproval: vi.fn(pending => pending.approval),
     };
     const runs = {
+      retainShadowModeBinding: vi.fn(),
       updateSubAgentRun: vi.fn(() => waitingSubAgent),
       emitRunTrace: vi.fn(),
     };
@@ -164,50 +158,138 @@ describe('WorkspaceEditApprovalWaitingResponse', () => {
     });
 
     expect(result).toBe(waitingSubAgent);
-    expect(runs.updateSubAgentRun).toHaveBeenCalledWith(client, subAgentRun, expect.objectContaining({
-      status: 'waiting_approval',
-      output: expect.objectContaining({
-        data: expect.objectContaining({
-          approvalId: 'approval-1',
-          negotiationSessionId: 'nego-1',
-          plan,
+    expect(runs.retainShadowModeBinding).toHaveBeenCalledWith({
+      orchestratorRunId: 'orch-1',
+      reason: 'approval',
+    });
+    expect(runs.retainShadowModeBinding.mock.invocationCallOrder[0]).toBeLessThan(
+      runs.updateSubAgentRun.mock.invocationCallOrder[0]!,
+    );
+    expect(runs.updateSubAgentRun).toHaveBeenCalledWith(
+      client,
+      subAgentRun,
+      expect.objectContaining({
+        status: 'waiting_approval',
+        output: expect.objectContaining({
+          data: expect.objectContaining({
+            approvalId: 'approval-1',
+            negotiationSessionId: 'nego-1',
+            plan,
+          }),
         }),
       }),
-    }));
-    expect(approvals.requestWorkspaceApproval).toHaveBeenCalledWith(expect.objectContaining({
-      socketId: 'socket-1',
-      workspacePath: '/workspace',
-      teamId: 'team-1',
-      userId: 'user-1',
-      approval: expect.objectContaining({
+    );
+    expect(approvals.requestWorkspaceApproval).toHaveBeenCalledWith(
+      expect.objectContaining({
+        socketId: 'socket-1',
+        workspacePath: '/workspace',
+        teamId: 'team-1',
+        userId: 'user-1',
+        approval: expect.objectContaining({
+          id: 'approval-1',
+          requestedAt: 1234,
+          status: 'pending',
+          files: [expect.objectContaining({ path: 'README.md', action: 'update' })],
+        }),
+        mcpDescriptorApprovalPins: [
+          expect.objectContaining({
+            agentId: 'writer',
+            serverName: 'filesystem',
+            descriptorHash: 'hash-1',
+            approvalId: 'approval-1',
+            approvedAt: 1234,
+          }),
+        ],
+        requestRef,
+      }),
+    );
+    expect(clientPublisher.approvalRequested).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({
         id: 'approval-1',
-        requestedAt: 1234,
-        status: 'pending',
-        files: [expect.objectContaining({ path: 'README.md', action: 'update' })],
       }),
-      mcpDescriptorApprovalPins: [expect.objectContaining({
+    );
+    expect(clientPublisher.traceEvent).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({
+        event: expect.objectContaining({
+          type: 'step',
+          label: '권한 확인 대기',
+        }),
+        requestRef,
+      }),
+    );
+    expect(runs.emitRunTrace).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({
+        runId: 'sub-1',
+        type: 'tool_call',
+        status: 'running',
+      }),
+    );
+  });
+
+  it('contains a shadow binding retention failure and still publishes the approval wait', () => {
+    const client = { id: 'socket-1', emit: vi.fn() };
+    const runs = {
+      retainShadowModeBinding: vi.fn(() => {
+        throw new Error('private retention failed');
+      }),
+      updateSubAgentRun: vi.fn(() => subAgentRun),
+      emitRunTrace: vi.fn(),
+    };
+    const approvals = { requestWorkspaceApproval: vi.fn() };
+    const clientPublisher = { approvalRequested: vi.fn(), traceEvent: vi.fn() };
+
+    const response = WorkspaceEditApprovalWaitingResponse.from({
+      client,
+      approvals: approvals as never,
+      runs,
+      clientPublisher,
+      approvalId: () => 'approval-1',
+      now: () => 1234,
+    });
+
+    expect(() =>
+      response.publish({
+        subAgentRun,
+        requestRef,
+        workspacePath: '/workspace',
         agentId: 'writer',
-        serverName: 'filesystem',
-        descriptorHash: 'hash-1',
-        approvalId: 'approval-1',
-        approvedAt: 1234,
-      })],
-      requestRef,
-    }));
-    expect(clientPublisher.approvalRequested).toHaveBeenCalledWith(client, expect.objectContaining({
-      id: 'approval-1',
-    }));
-    expect(clientPublisher.traceEvent).toHaveBeenCalledWith(client, expect.objectContaining({
-      event: expect.objectContaining({
-        type: 'step',
-        label: '권한 확인 대기',
+        negotiationSessionId: 'nego-1',
+        gate: { shouldStop: false, shouldRequestContext: false, summary: '승인 필요' },
+        approvalRequest: {
+          orchestratorRun,
+          subAgentRun,
+          requestRef,
+          plan,
+          manifest,
+          handoffPackageIds: [],
+          contextRefCount: 0,
+          toolPolicy: {
+            executionProfile: 'guided',
+            webSearch: 'disabled',
+            browserFetch: 'disabled',
+            fileRead: 'workspaceOnly',
+            shellCommand: 'disabled',
+            workspaceEdit: 'proposalOnly',
+            providerNativeTools: 'disabled',
+          },
+          routeExecutionAuthority: {
+            authority: 'approval_before_write',
+            requiresWorkspaceApproval: true,
+            requiresHumanDecision: true,
+            expectedArtifacts: [],
+            requiredCapabilities: ['agent.writer'],
+            missingContextKinds: [],
+            coordinationSurfaceIds: ['permission'],
+            reasons: ['route requires write approval'],
+          },
+          gateSummary: '승인 필요',
+        },
       }),
-      requestRef,
-    }));
-    expect(runs.emitRunTrace).toHaveBeenCalledWith(client, expect.objectContaining({
-      runId: 'sub-1',
-      type: 'tool_call',
-      status: 'running',
-    }));
+    ).not.toThrow();
+    expect(runs.updateSubAgentRun).toHaveBeenCalledOnce();
+    expect(approvals.requestWorkspaceApproval).toHaveBeenCalledOnce();
   });
 });

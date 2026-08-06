@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { Agent as OpenAIAgent } from '@openai/agents';
+import { Agent as StrandsAgent } from '@strands-agents/sdk';
+import { describe, expect, it, vi } from 'vitest';
 import {
   InMemoryAgentDefinitionRepository,
 } from '../adapters/outbound/in-memory/in-memory-agent-definition-repository.js';
@@ -37,6 +39,19 @@ import {
   WorkflowDeclarationDraft,
   type HandoffSpec,
 } from '../domain/workflow-declaration/index.js';
+import {
+  createBaseAgent,
+  withHandoffs,
+  withWorkScope,
+} from '../adapters/outbound/framework/openai-agents/agent-factory.js';
+import {
+  createStrandsAgent,
+  withStrandsWorkScope,
+} from '../adapters/outbound/framework/strands/agent-factory.js';
+import {
+  providerHostReady,
+  providerHostRejected,
+} from '../application/model-execution/provider-host-enforcement.js';
 
 describe('workflow declaration application runners', () => {
   it('promotes partial workflow declaration input through a domain draft', () => {
@@ -346,6 +361,267 @@ describe('workflow declaration application runners', () => {
     const declaration = declarationRepo.findById('workflow-adjust');
     expect(declaration?.spec.trigger).toBe('upstream_complete');
     expect(declaration?.policy.maxCoordination).toBe(1);
+  });
+});
+
+describe('legacy framework agent factory provider-host closure', () => {
+  const driftAttestation = {
+    attestCli: async () => providerHostReady('claude_cli'),
+    attestOpenAIAgents: () => providerHostRejected(
+      'openai_agents_sdk',
+      'provider_host_version_unknown',
+    ),
+    attestStrandsAgents: () => providerHostRejected(
+      'strands_agents_sdk',
+      'provider_host_version_unknown',
+    ),
+  };
+
+  it('constructs OpenAI agents only with explicit empty registrations', () => {
+    const configurations: Record<string, unknown>[] = [];
+    const factory = vi.fn((config: Record<string, unknown>) => {
+      configurations.push(config);
+      return new OpenAIAgent(config as never);
+    });
+
+    const agent = createBaseAgent(
+      agentDefinition('openai-empty'),
+      'gpt-test',
+      [],
+      factory as never,
+    );
+
+    expect(factory).toHaveBeenCalledOnce();
+    expect(configurations[0]).toMatchObject({
+      tools: [],
+      mcpServers: [],
+    });
+    expect(agent.tools).toEqual([]);
+    expect(agent.mcpServers).toEqual([]);
+
+    const scoped = withWorkScope(agent, {
+      workAreaId: 'area',
+      guidance: 'Stay within area.',
+    });
+    const handedOff = withHandoffs(scoped, []);
+    expect(scoped.tools).toEqual([]);
+    expect(scoped.mcpServers).toEqual([]);
+    expect(handedOff.tools).toEqual([]);
+    expect(handedOff.mcpServers).toEqual([]);
+  });
+
+  it('rejects nonempty or uninspectable OpenAI registration before construction or clone', () => {
+    const factory = vi.fn(() => {
+      throw new Error('must not construct');
+    });
+    expect(() => createBaseAgent(
+      agentDefinition('openai-blocked'),
+      'gpt-test',
+      [{} as never],
+      factory,
+    )).toThrowError(expect.objectContaining({
+      message: 'provider host enforcement blocked',
+      reason: 'provider_host_allowlist_nonempty',
+      wouldBlock: true,
+    }));
+    expect(factory).not.toHaveBeenCalled();
+
+    expect(() => createBaseAgent(
+      agentDefinition('openai-drift'),
+      'gpt-test',
+      [],
+      factory as never,
+      driftAttestation,
+    )).toThrowError(expect.objectContaining({
+      message: 'provider host enforcement blocked',
+      reason: 'provider_host_version_unknown',
+      wouldBlock: true,
+    }));
+    expect(factory).not.toHaveBeenCalled();
+
+    const malformedNames = new Proxy([], {
+      getOwnPropertyDescriptor() {
+        throw new Error('synthetic registration value');
+      },
+    });
+    expect(() => createBaseAgent(
+      agentDefinition('openai-malformed'),
+      'gpt-test',
+      malformedNames,
+      factory as never,
+    )).toThrowError(expect.objectContaining({
+      message: 'provider host enforcement blocked',
+      reason: 'provider_host_registration_unverifiable',
+    }));
+    expect(factory).not.toHaveBeenCalled();
+
+    const base = createBaseAgent(agentDefinition('openai-clone'), 'gpt-test', []);
+    base.tools.push({} as never);
+    const clone = vi.spyOn(base, 'clone');
+    expect(() => withWorkScope(base, {
+      workAreaId: 'area',
+      guidance: 'scope',
+    })).toThrowError(expect.objectContaining({
+      message: 'provider host enforcement blocked',
+      reason: 'provider_host_allowlist_nonempty',
+    }));
+    expect(clone).not.toHaveBeenCalled();
+
+    const cloneSource = createBaseAgent(
+      agentDefinition('openai-clone-result'),
+      'gpt-test',
+      [],
+    );
+    const unsafeClone = createBaseAgent(
+      agentDefinition('openai-unsafe-result'),
+      'gpt-test',
+      [],
+    );
+    unsafeClone.mcpServers.push({} as never);
+    vi.spyOn(cloneSource, 'clone').mockReturnValue(unsafeClone);
+    expect(() => withHandoffs(cloneSource, []))
+      .toThrowError(expect.objectContaining({
+        message: 'provider host enforcement blocked',
+        reason: 'provider_host_allowlist_nonempty',
+      }));
+
+    const accessorBase = createBaseAgent(
+      agentDefinition('openai-accessor'),
+      'gpt-test',
+      [],
+    );
+    Object.defineProperty(accessorBase, 'mcpServers', {
+      configurable: true,
+      get() {
+        throw new Error('synthetic registration value');
+      },
+    });
+    expect(() => withHandoffs(accessorBase, []))
+      .toThrowError(expect.objectContaining({
+        message: 'provider host enforcement blocked',
+        reason: 'provider_host_registration_unverifiable',
+      }));
+  });
+
+  it('constructs and reconstructs Strands agents only with explicit empty tools', () => {
+    const configurations: Record<string, unknown>[] = [];
+    const factory = vi.fn((config: Record<string, unknown>) => {
+      configurations.push(config);
+      return new StrandsAgent({
+        ...config,
+        model: 'gpt-test',
+        printer: false,
+      });
+    });
+
+    const agent = createStrandsAgent(
+      agentDefinition('strands-empty'),
+      {} as never,
+      [],
+      factory as never,
+    );
+    const scoped = withStrandsWorkScope(
+      agent,
+      { workAreaId: 'area', guidance: 'Stay within area.' },
+      factory as never,
+    );
+
+    expect(factory).toHaveBeenCalledTimes(2);
+    expect(configurations).toEqual([
+      expect.objectContaining({ tools: [] }),
+      expect.objectContaining({
+        tools: [],
+        systemPrompt: expect.stringContaining('Stay within area.'),
+      }),
+    ]);
+    expect((agent as unknown as { _mcpClients: unknown[] })._mcpClients).toEqual([]);
+    expect((scoped as unknown as { _mcpClients: unknown[] })._mcpClients).toEqual([]);
+  });
+
+  it('rejects nonempty or uninspectable Strands registration before construction', () => {
+    const factory = vi.fn(() => {
+      throw new Error('must not construct');
+    });
+    expect(() => createStrandsAgent(
+      agentDefinition('strands-blocked'),
+      {} as never,
+      [{} as never],
+      factory as never,
+    )).toThrowError(expect.objectContaining({
+      message: 'provider host enforcement blocked',
+      reason: 'provider_host_allowlist_nonempty',
+      wouldBlock: true,
+    }));
+    expect(factory).not.toHaveBeenCalled();
+
+    expect(() => createStrandsAgent(
+      agentDefinition('strands-drift'),
+      {} as never,
+      [],
+      factory as never,
+      driftAttestation,
+    )).toThrowError(expect.objectContaining({
+      message: 'provider host enforcement blocked',
+      reason: 'provider_host_version_unknown',
+      wouldBlock: true,
+    }));
+    expect(factory).not.toHaveBeenCalled();
+
+    const base = createStrandsAgent(
+      agentDefinition('strands-accessor'),
+      {} as never,
+      [],
+      ((config: Record<string, unknown>) => new StrandsAgent({
+        ...config,
+        model: 'gpt-test',
+        printer: false,
+      })) as never,
+    );
+    Object.defineProperty(base, '_mcpClients', {
+      configurable: true,
+      get() {
+        throw new Error('synthetic registration value');
+      },
+    });
+    const reconstruction = vi.fn();
+    expect(() => withStrandsWorkScope(
+      base,
+      { workAreaId: 'area', guidance: 'scope' },
+      reconstruction as never,
+    )).toThrowError(expect.objectContaining({
+      message: 'provider host enforcement blocked',
+      reason: 'provider_host_registration_unverifiable',
+    }));
+    expect(reconstruction).not.toHaveBeenCalled();
+
+    const reconstructionSource = createStrandsAgent(
+      agentDefinition('strands-reconstruction'),
+      {} as never,
+      [],
+      ((config: Record<string, unknown>) => new StrandsAgent({
+        ...config,
+        model: 'gpt-test',
+        printer: false,
+      })) as never,
+    );
+    const unsafeReconstruction = vi.fn((config: Record<string, unknown>) => {
+      const reconstructed = new StrandsAgent({
+        ...config,
+        model: 'gpt-test',
+        printer: false,
+      });
+      (reconstructed as unknown as { _mcpClients: unknown[] })
+        ._mcpClients.push({});
+      return reconstructed;
+    });
+    expect(() => withStrandsWorkScope(
+      reconstructionSource,
+      { workAreaId: 'area', guidance: 'scope' },
+      unsafeReconstruction as never,
+    )).toThrowError(expect.objectContaining({
+      message: 'provider host enforcement blocked',
+      reason: 'provider_host_allowlist_nonempty',
+    }));
   });
 });
 

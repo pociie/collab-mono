@@ -12,6 +12,9 @@ import { resolveExecutableModel } from '../../../application/model-execution/mod
 import { CliWorkflowAIClient, type CliModelTool } from './cli-workflow-ai-client.js';
 import { NodeCliCommandRunner, type CliCommandRunner } from './cli-command-runner.js';
 import { OpenAIAgentsWorkflowAIClient } from './openai-agents-workflow-ai-client.js';
+import type {
+  RuntimeRouteSession,
+} from '../../../domain/execution-configuration/runtime-route-session.js';
 
 export interface CreateWorkflowAIClientInput {
   readonly providers: readonly ModelExecutionProvider[];
@@ -22,6 +25,8 @@ export interface CreateWorkflowAIClientInput {
   readonly runner?: CliCommandRunner;
   readonly cliTimeoutMs?: number;
   readonly cliMaxBufferBytes?: number;
+  /** Private A4 carrier.  It is never part of WorkflowAI* request payloads. */
+  readonly runtimeRouteSession?: RuntimeRouteSession;
 }
 
 export type WorkflowAIClientCreation =
@@ -74,6 +79,19 @@ export function createWorkflowAIClientForModel(
 ): WorkflowAIClientCreation {
   const resolution = resolveExecutableModel(input);
   if (!resolution.ok) return unsupportedResolution(resolution);
+  if (
+    resolution.config.providerKind === 'openai' &&
+    (
+      resolution.config.connection.method === 'cli' ||
+      resolution.config.connection.method === 'cloudSignin'
+    )
+  ) {
+    return {
+      ok: false,
+      reason: 'provider_host_mechanism_unavailable',
+      message: 'provider host enforcement blocked',
+    };
+  }
 
   const runner = input.runner ?? new NodeCliCommandRunner({
     timeoutMs: input.cliTimeoutMs,

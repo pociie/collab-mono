@@ -4,9 +4,7 @@ import type {
   RunTraceEvent,
   SubAgentRun,
 } from '../../../../../domain/prompt-run/index.js';
-import {
-  PromptRunTransitionRecording,
-} from './prompt-run-transition-recording.js';
+import { PromptRunTransitionRecording } from './prompt-run-transition-recording.js';
 
 const client = { emit() {} };
 
@@ -40,6 +38,7 @@ function orchestrator(overrides: Partial<OrchestratorRun> = {}): OrchestratorRun
 function recording(input?: {
   readonly orchestratorRun?: OrchestratorRun;
   readonly traces?: RunTraceEvent[];
+  readonly terminalNotifier?: { notify: ReturnType<typeof vi.fn> };
 }) {
   const store = {
     saveSubAgentRun: vi.fn(),
@@ -47,7 +46,7 @@ function recording(input?: {
     getOrchestratorRun: vi.fn(() => input?.orchestratorRun),
     tracesFor: vi.fn(() => input?.traces ?? []),
     latestTrace: vi.fn((_runId: string, type: RunTraceEvent['type']) =>
-      (input?.traces ?? []).find(trace => trace.type === type)
+      (input?.traces ?? []).find(trace => trace.type === type),
     ),
   };
   const publisher = {
@@ -74,6 +73,7 @@ function recording(input?: {
       publisher: publisher as never,
       persistence: persistence as never,
       qualityObserver: qualityObserver as never,
+      terminalNotifier: input?.terminalNotifier,
     }),
   };
 }
@@ -104,12 +104,14 @@ describe('PromptRunTransitionRecording', () => {
     expect(next).toMatchObject({ id: 'sub-1', status: 'completed' });
     expect(setup.store.saveSubAgentRun).toHaveBeenCalledWith(next);
     expect(setup.persistence.updateRunStatus).toHaveBeenCalledWith('sub-1', 'completed');
-    expect(setup.qualityObserver.recordSubAgentObservation).toHaveBeenCalledWith(expect.objectContaining({
-      run: next,
-      status: 'completed',
-      traces: [trace],
-      latestConfidenceTrace: trace,
-    }));
+    expect(setup.qualityObserver.recordSubAgentObservation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        run: next,
+        status: 'completed',
+        traces: [trace],
+        latestConfidenceTrace: trace,
+      }),
+    );
     expect(setup.publisher.subAgentRunUpdated).toHaveBeenCalledWith(client, next);
   });
 
@@ -127,5 +129,122 @@ describe('PromptRunTransitionRecording', () => {
     expect(setup.store.saveOrchestratorRun).toHaveBeenCalledWith(next);
     expect(setup.persistence.updateRunStatus).toHaveBeenCalledWith('orch-1', 'completed');
     expect(setup.publisher.orchestratorRunUpdated).toHaveBeenCalledWith(client, next);
+  });
+
+  it.each(['completed', 'failed', 'cancelled'] as const)(
+    'notifies the private lifetime owner after a %s orchestrator transition chain',
+    status => {
+      const terminalNotifier = { notify: vi.fn() };
+      const setup = recording({ terminalNotifier });
+
+      const next = setup.service.updateOrchestrator(client, orchestrator(), {
+        status,
+        completedAt: 20,
+      });
+
+      expect(terminalNotifier.notify).toHaveBeenCalledWith({
+        orchestratorRunId: next.id,
+        status,
+      });
+      expect(setup.store.saveOrchestratorRun.mock.invocationCallOrder[0]).toBeLessThan(
+        terminalNotifier.notify.mock.invocationCallOrder[0]!,
+      );
+      expect(setup.publisher.orchestratorRunUpdated.mock.invocationCallOrder[0]).toBeLessThan(
+        terminalNotifier.notify.mock.invocationCallOrder[0]!,
+      );
+    },
+  );
+
+  it('does not notify for a nonterminal orchestrator transition', () => {
+    const terminalNotifier = { notify: vi.fn() };
+    const setup = recording({ terminalNotifier });
+
+    setup.service.updateOrchestrator(client, orchestrator({ status: 'queued' }), {
+      status: 'running',
+      startedAt: 10,
+    });
+
+    expect(terminalNotifier.notify).not.toHaveBeenCalled();
+  });
+
+  it('does not notify when the orchestrator save fails', () => {
+    const saveFailure = new Error('save failed');
+    const terminalNotifier = { notify: vi.fn() };
+    const setup = recording({ terminalNotifier });
+    setup.store.saveOrchestratorRun.mockImplementationOnce(() => {
+      throw saveFailure;
+    });
+
+    expect(() =>
+      setup.service.updateOrchestrator(client, orchestrator(), {
+        status: 'completed',
+      }),
+    ).toThrow(saveFailure);
+    expect(terminalNotifier.notify).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['status persistence', 'updateRunStatus'],
+    ['assistant persistence', 'appendAssistantMessage'],
+    ['quality observation', 'recordOrchestratorObservation'],
+    ['publication', 'orchestratorRunUpdated'],
+  ] as const)('notifies after a successful save when %s throws', (_label, portMethod) => {
+    const chainFailure = new Error(`${portMethod} failed`);
+    const terminalNotifier = { notify: vi.fn() };
+    const setup = recording({ terminalNotifier });
+    const owner =
+      portMethod === 'recordOrchestratorObservation'
+        ? setup.qualityObserver
+        : portMethod === 'orchestratorRunUpdated'
+          ? setup.publisher
+          : setup.persistence;
+    owner[portMethod].mockImplementationOnce(() => {
+      throw chainFailure;
+    });
+
+    expect(() =>
+      setup.service.updateOrchestrator(client, orchestrator(), {
+        status: 'failed',
+      }),
+    ).toThrow(chainFailure);
+    expect(terminalNotifier.notify).toHaveBeenCalledWith({
+      orchestratorRunId: 'orch-1',
+      status: 'failed',
+    });
+  });
+
+  it('swallows notifier failure and preserves the successful return', () => {
+    const terminalNotifier = {
+      notify: vi.fn(() => {
+        throw new Error('private notifier failed');
+      }),
+    };
+    const setup = recording({ terminalNotifier });
+
+    const next = setup.service.updateOrchestrator(client, orchestrator(), {
+      status: 'completed',
+    });
+
+    expect(next).toMatchObject({ id: 'orch-1', status: 'completed' });
+  });
+
+  it('preserves the existing chain failure when the notifier also throws', () => {
+    const chainFailure = new Error('publisher failed');
+    const terminalNotifier = {
+      notify: vi.fn(() => {
+        throw new Error('private notifier failed');
+      }),
+    };
+    const setup = recording({ terminalNotifier });
+    setup.publisher.orchestratorRunUpdated.mockImplementationOnce(() => {
+      throw chainFailure;
+    });
+
+    expect(() =>
+      setup.service.updateOrchestrator(client, orchestrator(), {
+        status: 'cancelled',
+      }),
+    ).toThrow(chainFailure);
+    expect(terminalNotifier.notify).toHaveBeenCalledOnce();
   });
 });

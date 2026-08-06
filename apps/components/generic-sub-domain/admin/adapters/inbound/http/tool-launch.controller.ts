@@ -22,13 +22,18 @@ import { PersonalSettingsService } from '../../outbound/personal-settings/person
 import { DesignEditorToolLaunch } from '../../../application/use-cases/tool-launch/design-editor-tool-launch.js';
 import type { DesignEditorToolLaunchLease } from '../../../application/ports/outbound/tool-launch-lease-repository.js';
 import { DESIGN_EDITOR_TOOL_LAUNCH } from '../../../composition/tool-launch/tool-launch.providers.js';
-import { authenticatedUserId, type CookieHeaderRequest } from './auth-session.js';
 import { DesignEditorSessionRevoker } from '../../outbound/tool-launch/design-editor-session-revoker.js';
 import { modelConnectionRef } from '../../../domain/model-connection/model-connection.js';
 import { verifyProductionToolRedemption } from './tool-redemption-auth.js';
+import {
+  requireBrowserAuthority,
+  resolveAuthorityOrThrow,
+} from './security/authorization-http.js';
+import type { SecurityHttpRequest } from './security/http-types.js';
+import { RequestAuthorityHttpResolver } from './security/request-authority-http-resolver.js';
 
-interface LaunchRequest extends CookieHeaderRequest {
-  headers: CookieHeaderRequest['headers'] & {
+interface LaunchRequest extends Omit<SecurityHttpRequest, 'headers'> {
+  headers: SecurityHttpRequest['headers'] & {
     origin?: string;
     host?: string;
     'x-forwarded-host'?: string;
@@ -62,6 +67,8 @@ export class ToolLaunchController {
     private readonly launch: DesignEditorToolLaunch,
     @Inject(DesignEditorSessionRevoker)
     private readonly sessionRevoker: DesignEditorSessionRevoker,
+    @Inject(RequestAuthorityHttpResolver)
+    private readonly authorities: RequestAuthorityHttpResolver,
   ) {}
 
   @Put('model-credentials/openai')
@@ -69,7 +76,7 @@ export class ToolLaunchController {
     @Req() request: LaunchRequest,
     @Body() body: { apiKey?: string; selectedModel?: string; criticModel?: string },
   ) {
-    const userId = requireAuthenticatedUser(request);
+    const userId = await requireAuthenticatedUser(this.authorities, request);
     if (!body.apiKey?.trim() || !body.selectedModel?.trim()) {
       throw new HttpException('apiKey and selectedModel are required', HttpStatus.BAD_REQUEST);
     }
@@ -99,7 +106,7 @@ export class ToolLaunchController {
     @Req() request: LaunchRequest,
     @Body() body: { connectionRef?: string },
   ) {
-    const userId = requireAuthenticatedUser(request);
+    const userId = await requireAuthenticatedUser(this.authorities, request);
     if (!body.connectionRef?.trim()) {
       throw new HttpException('connectionRef is required', HttpStatus.BAD_REQUEST);
     }
@@ -118,7 +125,7 @@ export class ToolLaunchController {
     @Body() body: IssueLaunchBody,
     @Res({ passthrough: true }) response: HeaderResponse,
   ): Promise<ToolLaunchProvisioningGrant> {
-    const userId = requireAuthenticatedUser(request);
+    const userId = await requireAuthenticatedUser(this.authorities, request);
     if (
       body.toolId !== 'design-editor' ||
       !body.scope?.appId?.trim() ||
@@ -200,11 +207,11 @@ export class ToolLaunchController {
   }
 }
 
-function requireAuthenticatedUser(request: LaunchRequest): string {
-  const userId = authenticatedUserId(request);
-  if (!userId)
-    throw new HttpException('Authenticated session is required', HttpStatus.UNAUTHORIZED);
-  return userId;
+async function requireAuthenticatedUser(
+  authorities: RequestAuthorityHttpResolver,
+  request: LaunchRequest,
+): Promise<string> {
+  return requireBrowserAuthority(await resolveAuthorityOrThrow(authorities, request)).principalId;
 }
 
 function requestOrigin(request: LaunchRequest): string {

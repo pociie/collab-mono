@@ -2,14 +2,13 @@
 
 ## Purpose
 
-This plan governs a later implementation that turns the report-only AI
+This plan governs the staged implementation that turns the report-only AI
 execution-mode, capability, and evidence contracts into a versioned runtime
-selection and observation capability.
-
-It deliberately does not authorize runtime implementation in the document
-slice that created this plan. Runtime behavior, public APIs, persistence schema,
-and user interfaces remain unchanged until this plan completes execution
-readiness and one bounded active slice is accepted.
+selection and observation capability. The current accepted slice is limited to
+catalog parity, pure zero-grant policy, and private in-memory gateway shadow
+observation. It does not authorize effective mode routing, binding seeds,
+continuation transfer, cancellation changes, filesystem writes, durable
+evidence persistence, or public activation.
 
 The implementation must preserve these invariants:
 
@@ -26,7 +25,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `draft_pending_readiness`
+- Plan status: `active_report_only_slice`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -46,13 +45,23 @@ The implementation must preserve these invariants:
 - Review path: `full`
 - Revision cycle: `0`
 - Prior readiness review ref: none
-- Latest readiness review ref: pending
-- Accepted active slice: none
+- Latest readiness review ref: integration review on 2026-08-06
+- Accepted active slice: PR `#40`, `#41`, and `#43` integration limited to
+  Phase 0/1 contract parity, the static parity subset of Phase 2, and the
+  in-memory report-only subset of Phase 4; mutable catalog loading, Phase 3
+  persistence, and all Phase 5+ activation remain deferred
 - Warning owners and containment: coordinator must derive one bounded active
   slice from the roadmap; runtime owner must keep all new policy report-only
   until parity acceptance
 - Blocker or re-review trigger: any public contract, schema, authority, hard
   safety, provider, or orchestration behavior change
+- Integration orchestration evidence: Orca run `run_d13fab98be9f` completed two
+  read-only fan-out audits for catalog/runtime authority and persistence
+  boundaries. The coordinator accepted their findings, removed effective
+  cancellation/continuation coupling, and deferred the unsafe schema v4 slice.
+  Worker completion messages required manual task settlement because their
+  injected Dispatch capability was rejected; both workers were fenced and
+  stopped after fan-in.
 
 The full review path is required because the roadmap crosses domain,
 application, persistence, gateway composition, observation, and agent-loop
@@ -89,17 +98,26 @@ configuration boundaries. Plan generation does not make any phase executable.
 - `apps/components/core-domain/conversation/domain/execution/` contains request
   routing and control meaning that must not be redefined inside adapters.
 
-### Confirmed gaps
+### Confirmed gaps and current slice state
 
-- no runtime `AIExecutionMode` or effective execution-envelope domain exists;
-- no capability decision is evaluated through the new catalog;
-- no evidence tier or evidence-record acceptance model is materialized;
+- Agent Runtime now represents the six canonical execution modes, zero-grant
+  capability decisions, bounded budgets, and catalog-constrained transitions;
+- runtime constants are checked against the versioned artifact catalogs, but a
+  mutable runtime catalog loader is intentionally not activated;
+- schema v3 remains unchanged; the proposed Phase 3 evidence ledger was
+  rejected from this slice because migration, authorized persistence identity,
+  immutable correlation, failure visibility, and concurrency guarantees are
+  not yet complete;
+- evidence-record persistence, acceptance, supersession use cases, and public
+  read models remain unimplemented;
 - loop manifests do not yet have a runtime-effective `executionPolicy`;
 - provider/execution-surface choice and high-level execution mode are not yet
   represented as separate runtime facts;
 - existing compatibility composition is not evidence of full agent-loop
   composition resolution;
-- no document/runtime parity projection or mismatch metric exists.
+- Gateway shadow observations remain private, in-memory, and report-only; they
+  issue no binding seed, cannot select a reserved continuation lane, pass no
+  cancellation signal, and have no accepted activation threshold.
 
 ## Module Roles
 

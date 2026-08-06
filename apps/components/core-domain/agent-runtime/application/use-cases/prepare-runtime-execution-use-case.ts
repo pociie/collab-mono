@@ -68,6 +68,7 @@ export interface RuntimePreparationTraceProjector {
 
 export interface RuntimeExecutionPreparationResultAssemblyInput {
   readonly request: RuntimeExecutionPreparationInput;
+  readonly runtimeAccess: RuntimeExecutionPreparation['runtimeAccess'];
   readonly assembly: RuntimeAssemblyPreparation;
   readonly manifest: RuntimeExecutionPreparation['manifest'];
   readonly guardrails: RuntimeGuardrailPreparation;
@@ -487,6 +488,16 @@ export interface RuntimePreparationLifecyclePreparer {
   }): RuntimePreparation;
 }
 
+export interface RuntimeAccessPreparer {
+  preflight(
+    request: RuntimeExecutionPreparationInput,
+  ): RuntimeExecutionPreparation['runtimeAccess'];
+  settle(input: {
+    readonly runtimeAccess: RuntimeExecutionPreparation['runtimeAccess'];
+    readonly guardrails: RuntimeGuardrailPreparation;
+  }): RuntimeExecutionPreparation['runtimeAccess'];
+}
+
 export interface PrepareRuntimeExecutionDependencies {
   readonly contextInspector: InspectContext;
   readonly confidenceEvaluator: EvaluateExecutionConfidence;
@@ -502,6 +513,7 @@ export interface PrepareRuntimeExecutionDependencies {
   readonly confidencePreparer: RuntimeConfidencePreparer;
   readonly dynamicWorkflowPreparer: RuntimeDynamicWorkflowPreparer;
   readonly runtimePreparationPreparer: RuntimePreparationLifecyclePreparer;
+  readonly runtimeAccessPreparer: RuntimeAccessPreparer;
 }
 
 export class DefaultRuntimeContextAssemblyPreparer implements RuntimeContextAssemblyPreparer {
@@ -956,8 +968,13 @@ export class RuntimeExecutionPreparationRunner {
   }
 
   prepare(input: RuntimeExecutionPreparationInput): RuntimeExecutionPreparation {
+    const runtimeAccessPreflight = this.dependencies.runtimeAccessPreparer.preflight(input);
     const assembly = this.dependencies.assemblyPreparer.prepare(input);
     const guardrailPreparation = this.dependencies.guardrailPreparer.prepare({ assembly });
+    const runtimeAccess = this.dependencies.runtimeAccessPreparer.settle({
+      runtimeAccess: runtimeAccessPreflight,
+      guardrails: guardrailPreparation,
+    });
     const manifest = this.dependencies.manifestPreparer.prepare({ request: input, assembly });
     const inspection = this.dependencies.inspectionPreparer.prepare({ request: input, assembly, manifest });
     const confidencePreparation = this.dependencies.confidencePreparer.prepare({
@@ -983,6 +1000,7 @@ export class RuntimeExecutionPreparationRunner {
 
     return this.resultAssembler.assemble({
       request: input,
+      runtimeAccess,
       assembly,
       manifest,
       guardrails: guardrailPreparation,
@@ -1012,6 +1030,7 @@ implements RuntimeExecutionPreparationResultAssembler {
 export class RuntimeExecutionPreparationResultMaterial {
   private constructor(private readonly input: {
     readonly request: RuntimeExecutionPreparationInput;
+    readonly runtimeAccess: RuntimeExecutionPreparation['runtimeAccess'];
     readonly assembly: RuntimeAssemblyPreparation;
     readonly manifest: RuntimeExecutionPreparation['manifest'];
     readonly guardrails: RuntimeGuardrailPreparation;
@@ -1023,6 +1042,7 @@ export class RuntimeExecutionPreparationResultMaterial {
 
   static from(input: {
     readonly request: RuntimeExecutionPreparationInput;
+    readonly runtimeAccess: RuntimeExecutionPreparation['runtimeAccess'];
     readonly assembly: RuntimeAssemblyPreparation;
     readonly manifest: RuntimeExecutionPreparation['manifest'];
     readonly guardrails: RuntimeGuardrailPreparation;
@@ -1058,6 +1078,7 @@ export class RuntimeExecutionPreparationResultMaterial {
       phaseRequirements: this.input.request.phaseRequirements,
       a2aReviewerLifecycle: this.input.request.a2aReviewerLifecycle,
       a2aReviewerWorkerSynthesis: this.input.request.a2aReviewerWorkerSynthesis,
+      runtimeAccess: this.input.runtimeAccess,
       traceProjection: { items: [] },
     };
   }

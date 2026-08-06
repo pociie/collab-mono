@@ -1,16 +1,18 @@
-import type {
-  TeamModelSettings,
-} from '../../../../../domain/prompt-run/index.js';
+import type { TeamModelSettings } from '../../../../../domain/prompt-run/index.js';
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  AgentRuntimeUserProfile,
-} from '@collab/feature-agent-runtime/read-model';
-import type {
-  RuntimeArtifactBundle,
-} from '../../../../../domain/prompt-run/index.js';
-import {
-  PromptRunRuntimeMaterialReadiness,
-} from './prompt-run-runtime-material-readiness.js';
+import type { AgentRuntimeUserProfile } from '@collab/feature-agent-runtime/read-model';
+import type { RuntimeArtifactBundle } from '../../../../../domain/prompt-run/index.js';
+import { PromptRunRuntimeMaterialReadiness } from './prompt-run-runtime-material-readiness.js';
+import type { WorkspaceWriteAccessEvidence } from '../../../../ports/outbound/workspace/workspace-write-access-resolver.js';
+
+function workspaceWriteAccessEvidence(): WorkspaceWriteAccessEvidence {
+  return Object.freeze({
+    hasWriteAccess: false,
+    workspacePath: '/workspace/project',
+    source: 'unavailable',
+    evidenceRefs: Object.freeze([]),
+  });
+}
 
 const profile: AgentRuntimeUserProfile = {
   kind: 'collab-agent-runtime-profile',
@@ -28,36 +30,42 @@ const profile: AgentRuntimeUserProfile = {
 
 const teamSettings: TeamModelSettings = {
   modelProviders: [{ id: 'openai', kind: 'openai', models: ['gpt-test'] }],
-  modelAuth: [{
-    providerId: 'openai',
-    authenticated: true,
-    toolPolicy: { workspaceEdit: 'proposalOnly', webSearch: 'allowed' },
-  }],
-  entries: [{
-    agent: {
-      id: 'writer',
-      name: 'Writer',
-      tier: 'team',
-      scope: ['front'],
-      skills: ['react'],
-      mcpRefs: [{
-        name: 'fs',
-        serverName: 'fs',
-        capabilitySnapshot: {
-          tools: ['read_file'],
-          resources: [],
-          prompts: [],
-          descriptorHash: 'hash-1',
-        },
-      }],
+  modelAuth: [
+    {
+      providerId: 'openai',
+      authenticated: true,
+      toolPolicy: { workspaceEdit: 'proposalOnly', webSearch: 'allowed' },
     },
-    policy: {
-      allowModelOverride: true,
-      allowInstructionAppend: true,
-      requiresApproval: false,
-      preferredModel: 'gpt-test',
+  ],
+  entries: [
+    {
+      agent: {
+        id: 'writer',
+        name: 'Writer',
+        tier: 'team',
+        scope: ['front'],
+        skills: ['react'],
+        mcpRefs: [
+          {
+            name: 'fs',
+            serverName: 'fs',
+            capabilitySnapshot: {
+              tools: ['read_file'],
+              resources: [],
+              prompts: [],
+              descriptorHash: 'hash-1',
+            },
+          },
+        ],
+      },
+      policy: {
+        allowModelOverride: true,
+        allowInstructionAppend: true,
+        requiresApproval: false,
+        preferredModel: 'gpt-test',
+      },
     },
-  }],
+  ],
   declarations: [],
 };
 
@@ -65,24 +73,29 @@ const artifactBundle: RuntimeArtifactBundle = {
   source: 'compiled-artifact',
   scope: 'personal',
   entries: teamSettings.entries,
-  skillPackages: [{
-    name: 'loop-operation',
-    packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
-    descriptorPath: 'resources/artifacts/loop-architecture/skill/loop-operation/SKILL.md',
-  }],
-  mcpServers: [{
-    name: 'fs',
-    capabilitySnapshot: {
-      tools: ['read_file'],
-      resources: [],
-      prompts: [],
-      descriptorHash: 'hash-1',
+  skillPackages: [
+    {
+      name: 'loop-operation',
+      packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+      descriptorPath: 'resources/artifacts/loop-architecture/skill/loop-operation/SKILL.md',
     },
-  }],
+  ],
+  mcpServers: [
+    {
+      name: 'fs',
+      capabilitySnapshot: {
+        tools: ['read_file'],
+        resources: [],
+        prompts: [],
+        descriptorHash: 'hash-1',
+      },
+    },
+  ],
 };
 
 describe('PromptRunRuntimeMaterialReadiness', () => {
   it('prepares runtime profile, approved artifacts, routing knowledge, and routing context', async () => {
+    const workspaceWriteAccess = workspaceWriteAccessEvidence();
     const readiness = await PromptRunRuntimeMaterialReadiness.from({
       agentRuntimeProfileReader: {
         read: vi.fn(async () => profile),
@@ -94,12 +107,14 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
         read: vi.fn(async () => artifactBundle),
       },
       mcpDescriptorApprovalCache: {
-        read: vi.fn(async () => [{
-          agentId: 'writer',
-          serverName: 'fs',
-          descriptorHash: 'hash-1',
-          approvedAt: 123,
-        }]),
+        read: vi.fn(async () => [
+          {
+            agentId: 'writer',
+            serverName: 'fs',
+            descriptorHash: 'hash-1',
+            approvedAt: 123,
+          },
+        ]),
         write: vi.fn(),
       },
       routingKnowledgeRetriever: {
@@ -108,16 +123,18 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
           mode: 'hybrid' as const,
           query: 'Write docs',
           documentCount: 1,
-          documents: [{
-            id: 'doc-1',
-            kind: 'policy',
-            sourcePath: 'routing.md',
-            title: 'Permission gate',
-            tags: ['permission-gate'],
-            policyHints: ['workspace_write_should_surface_permission_gate'],
-            score: 0.8,
-            excerpt: 'Use approval gate for writes.',
-          }],
+          documents: [
+            {
+              id: 'doc-1',
+              kind: 'policy',
+              sourcePath: 'routing.md',
+              title: 'Permission gate',
+              tags: ['permission-gate'],
+              policyHints: ['workspace_write_should_surface_permission_gate'],
+              score: 0.8,
+              excerpt: 'Use approval gate for writes.',
+            },
+          ],
           policyHints: ['workspace_write_should_surface_permission_gate'],
           similarScenarios: [],
           knownFailures: [],
@@ -127,7 +144,7 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
       userId: 'user-1',
       teamId: 'team-1',
       content: 'Write docs',
-      workspacePath: '/workspace/project',
+      workspaceWriteAccess,
       contextRefs: [{ kind: 'workspace_file', path: 'docs/a.md', name: 'a.md' }],
       taskRef: { id: 'task-1', label: 'Task' },
       qualitySnapshot: {
@@ -136,33 +153,46 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
         pendingHandoffReloadRequestCount: 0,
         blockingHandoffReloadRequestCount: 0,
         handoffReloadRequests: [],
-        profiles: [{
-          declarationId: 'flow-1',
-          observationCount: 1,
-          urgentSignals: [{
-            metricId: 'risk',
-            status: 'warning',
-            currentValue: 0.7,
-            threshold: '0.5',
-            trend: 'up',
-          }],
-          pendingProposals: [],
-          routeSummaries: [],
-          routeRecommendations: [],
-        }],
+        profiles: [
+          {
+            declarationId: 'flow-1',
+            observationCount: 1,
+            urgentSignals: [
+              {
+                metricId: 'risk',
+                status: 'warning',
+                currentValue: 0.7,
+                threshold: '0.5',
+                trend: 'up',
+              },
+            ],
+            pendingProposals: [],
+            routeSummaries: [],
+            routeRecommendations: [],
+          },
+        ],
       },
     });
 
+    expect(readiness.workspaceWriteAccess).toBe(workspaceWriteAccess);
+    expect(readiness.routingContext.workspace).toEqual({
+      path: '/workspace/project',
+      hasWriteAccess: false,
+    });
     expect(readiness.agentRuntimeProfile).toBe(profile);
     expect(readiness.teamSettings.entries[0]?.agent.id).toBe('writer');
-    expect(readiness.approvedArtifactBundle?.entries[0]?.agent.mcpRefs?.[0]?.capabilitySnapshot).toMatchObject({
+    expect(
+      readiness.approvedArtifactBundle?.entries[0]?.agent.mcpRefs?.[0]?.capabilitySnapshot,
+    ).toMatchObject({
       approvedDescriptorHash: 'hash-1',
     });
-    expect(readiness.runtimeKnowledgeEvidence).toEqual([expect.objectContaining({
-      id: 'doc-1',
-      source: 'lightrag',
-      riskSignals: ['permission_gate'],
-    })]);
+    expect(readiness.runtimeKnowledgeEvidence).toEqual([
+      expect.objectContaining({
+        id: 'doc-1',
+        source: 'lightrag',
+        riskSignals: ['permission_gate'],
+      }),
+    ]);
     expect(readiness.routingContext.request.contextRefKinds).toEqual(['workspace_file']);
     expect(readiness.routingContext.availableAgents[0]?.agentId).toBe('writer');
     expect(readiness.routingContext.availableTools.map(tool => tool.id)).toContain('web.search');
@@ -185,6 +215,7 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
   });
 
   it('coordinates injected artifact and routing material readiness collaborators', async () => {
+    const workspaceWriteAccess = workspaceWriteAccessEvidence();
     const approvedTeamSettings: TeamModelSettings = {
       ...teamSettings,
       entries: [],
@@ -198,6 +229,7 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
     };
     const routingMaterialReadiness = {
       prepare: vi.fn(async () => ({
+        workspaceWriteAccess,
         routingKnowledge: { query: 'Write docs' },
         runtimeKnowledgeEvidence: [{ id: 'evidence-1' }],
         routingContext: { request: { content: 'Write docs' } },
@@ -221,7 +253,7 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
       userId: 'user-1',
       teamId: 'team-1',
       content: 'Write docs',
-      workspacePath: '/workspace/project',
+      workspaceWriteAccess,
       contextRefs: [{ kind: 'workspace_file', path: 'docs/a.md', name: 'a.md' }],
       taskRef: { id: 'task-1', label: 'Task' },
     });
@@ -232,12 +264,14 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
       teamId: 'team-1',
       teamSettings,
     });
-    expect(routingMaterialReadiness.prepare).toHaveBeenCalledWith(expect.objectContaining({
-      content: 'Write docs',
-      workspacePath: '/workspace/project',
-      teamSettings: approvedTeamSettings,
-      approvedArtifactBundle: artifactBundle,
-    }));
+    expect(routingMaterialReadiness.prepare).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: 'Write docs',
+        workspaceWriteAccess,
+        teamSettings: approvedTeamSettings,
+        approvedArtifactBundle: artifactBundle,
+      }),
+    );
     expect(readiness).toMatchObject({
       agentRuntimeProfile: profile,
       approvedArtifactBundle: artifactBundle,
@@ -250,5 +284,6 @@ describe('PromptRunRuntimeMaterialReadiness', () => {
       routingKnowledge: { query: 'Write docs' },
       runtimeKnowledgeEvidence: [{ id: 'evidence-1' }],
     });
+    expect(readiness.workspaceWriteAccess).toBe(workspaceWriteAccess);
   });
 });

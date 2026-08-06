@@ -7,6 +7,7 @@ import type {
   PromptRunContextRef,
   PromptRunPromptAttachment,
 } from '../../../../../domain/prompt-run/index.js';
+import type { WorkspaceWriteAccessEvidence } from '../../../../ports/outbound/workspace/workspace-write-access-resolver.js';
 import type {
   PromptRunRoutingKnowledgeSearchContext,
   PromptRunRuntimeWorkflowKnowledgeEvidence,
@@ -28,6 +29,7 @@ export type {
 } from './prompt-run-runtime-material-readiness-collaborators.js';
 
 export interface PromptRunRuntimeMaterialReadinessSnapshot {
+  readonly workspaceWriteAccess: WorkspaceWriteAccessEvidence;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly runtimeArtifact: PromptRunRuntimeArtifactSettlement<
     TeamModelSettings['entries'][number],
@@ -63,7 +65,7 @@ export interface PromptRunRuntimeMaterialReadinessInput {
   readonly content: string;
   readonly attachments?: readonly PromptRunPromptAttachment[];
   readonly contextRefs?: readonly PromptRunContextRef[];
-  readonly workspacePath?: string;
+  readonly workspaceWriteAccess: WorkspaceWriteAccessEvidence;
   readonly taskRef?: PromptRunTaskRef;
   readonly qualitySnapshot?: RunQualityProjectedSnapshot;
 }
@@ -87,7 +89,7 @@ export class PromptRunRuntimeMaterialReadiness {
       this.input.teamModelSettingsReader.read(input.teamId, input.userId),
     ]);
     const artifactReadiness = await this.input.runtimeArtifactReadiness.prepare({
-      workspacePath: input.workspacePath,
+      workspacePath: input.workspaceWriteAccess.workspacePath,
       userId: input.userId,
       teamId: input.teamId,
       teamSettings: rawTeamSettings,
@@ -97,7 +99,7 @@ export class PromptRunRuntimeMaterialReadiness {
       content: input.content,
       attachments: input.attachments,
       contextRefs: input.contextRefs,
-      workspacePath: input.workspacePath,
+      workspaceWriteAccess: input.workspaceWriteAccess,
       taskRef: input.taskRef,
       teamSettings,
       approvedArtifactBundle,
@@ -106,6 +108,7 @@ export class PromptRunRuntimeMaterialReadiness {
     const { routingKnowledge, runtimeKnowledgeEvidence, routingContext, routingContextSummary } =
       routingReadiness;
     return {
+      workspaceWriteAccess: input.workspaceWriteAccess,
       agentRuntimeProfile,
       runtimeArtifact,
       approvedArtifactBundle,

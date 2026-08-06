@@ -8,6 +8,11 @@ import type {
   EvaluateContextSufficiencyInput,
   DynamicWorkflowConsensusMergeDecision,
   DynamicWorkflowExpectedOutput,
+  DeriveRuntimeExecutionProfile,
+  DeriveRuntimeExecutionProfileInput,
+  DerivedRuntimeExecutionProfile,
+  EvaluateRuntimeModeTransition,
+  EvaluateRuntimeModeTransitionInput,
   GenerateAgentReply,
   GenerateStructuredOutput,
   MaterializedDynamicWorkflowPlan,
@@ -15,6 +20,7 @@ import type {
   NegotiationResolutionAction,
   NegotiationSession,
   NegotiationSessionKind,
+  NormalizeRuntimeWorkstreamCapability,
   PrepareDynamicWorkflowExecution,
   PrepareCompanionAgentTurn,
   ProjectAgentConsensusOutputs,
@@ -22,6 +28,13 @@ import type {
   PrepareRuntimeExecution,
   RuntimeExecutionPreparation,
   RuntimeExecutionPreparationInput,
+  OpenRuntimeRouteSession,
+  CloseRuntimeRouteSession,
+  RuntimeRouteSession,
+  RuntimeCapabilityId,
+  RuntimeCapabilityRequest,
+  RuntimeWorkstreamCapability,
+  HarnessExecutionMode,
   RunNegotiationSession,
   ValidateAgentConsensus,
 } from '@collab/feature-agent-runtime/inbound';
@@ -30,6 +43,11 @@ export const PREPARE_COMPANION_AGENT_TURN = Symbol('PREPARE_COMPANION_AGENT_TURN
 export const PREPARE_DYNAMIC_WORKFLOW_EXECUTION = Symbol('PREPARE_DYNAMIC_WORKFLOW_EXECUTION');
 export const MERGE_DYNAMIC_WORKFLOW_CONSENSUS = Symbol('MERGE_DYNAMIC_WORKFLOW_CONSENSUS');
 export const RUN_NEGOTIATION_SESSION = Symbol('RUN_NEGOTIATION_SESSION');
+export const DERIVE_RUNTIME_EXECUTION_PROFILE = Symbol('DERIVE_RUNTIME_EXECUTION_PROFILE');
+export const EVALUATE_RUNTIME_MODE_TRANSITION = Symbol('EVALUATE_RUNTIME_MODE_TRANSITION');
+export const NORMALIZE_RUNTIME_WORKSTREAM_CAPABILITY = Symbol(
+  'NORMALIZE_RUNTIME_WORKSTREAM_CAPABILITY',
+);
 
 export type {
   ContextRequestIntent,
@@ -41,6 +59,11 @@ export type {
   EvaluateContextSufficiencyInput,
   DynamicWorkflowConsensusMergeDecision,
   DynamicWorkflowExpectedOutput,
+  DeriveRuntimeExecutionProfile,
+  DeriveRuntimeExecutionProfileInput,
+  DerivedRuntimeExecutionProfile,
+  EvaluateRuntimeModeTransition,
+  EvaluateRuntimeModeTransitionInput,
   GenerateAgentReply,
   GenerateStructuredOutput,
   MaterializedDynamicWorkflowPlan,
@@ -48,6 +71,7 @@ export type {
   NegotiationResolutionAction,
   NegotiationSession,
   NegotiationSessionKind,
+  NormalizeRuntimeWorkstreamCapability,
   PrepareCompanionAgentTurn,
   ProjectAgentConsensusOutputs,
   RecordWorkflowObservation,
@@ -55,6 +79,13 @@ export type {
   PrepareRuntimeExecution,
   RuntimeExecutionPreparation,
   RuntimeExecutionPreparationInput,
+  OpenRuntimeRouteSession,
+  CloseRuntimeRouteSession,
+  RuntimeRouteSession,
+  RuntimeCapabilityId,
+  RuntimeCapabilityRequest,
+  RuntimeWorkstreamCapability,
+  HarnessExecutionMode,
   RunNegotiationSession,
   ValidateAgentConsensus,
 };

@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { ChatPromptCliUsageError, parseChatPromptCliRequest } from './chat-prompt-cli-request.js';
+import {
+  CHAT_PROMPT_CLI_USAGE,
+  ChatPromptCliUsageError,
+  parseChatPromptCliRequest,
+} from './chat-prompt-cli-request.js';
 
 describe('parseChatPromptCliRequest', () => {
+  it('documents the current package path in CLI help', () => {
+    expect(CHAT_PROMPT_CLI_USAGE).toContain(
+      'npm --prefix apps/components/generic-sub-domain/chat-gateway run cli',
+    );
+    expect(CHAT_PROMPT_CLI_USAGE).not.toContain(
+      'npm --prefix apps/components/chat-gateway run cli',
+    );
+  });
+
   it('maps workspace prompt settings into a SubmitPromptRequest', () => {
     const config = parseChatPromptCliRequest({
       argv: [
@@ -220,5 +233,14 @@ describe('parseChatPromptCliRequest', () => {
         argv: ['--content', 'hello', '--reasoning-effort', 'max'],
       }),
     ).toThrow(ChatPromptCliUsageError);
+  });
+
+  it('keeps public execution-mode selection outside the CLI contract', () => {
+    expect(() =>
+      parseChatPromptCliRequest({
+        argv: ['--content', 'hello', '--execution-mode', 'orchestration'],
+      }),
+    ).toThrow('Unknown option: --execution-mode');
+    expect(CHAT_PROMPT_CLI_USAGE).not.toContain('--execution-mode');
   });
 });

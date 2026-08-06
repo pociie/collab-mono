@@ -1,12 +1,8 @@
-import type {
-  ContinuablePromptRequests,
-} from '../context/context-evidence-continuation.js';
-import type {
-  TraceEventPublisher,
-} from '../../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
-import type {
-  PromptRunSubmissionWorkflowCollaborators,
-} from './prompt-run-submission-workflow.js';
+import type { ContinuablePromptRequests } from '../context/context-evidence-continuation.js';
+import type { TraceEventPublisher } from '../../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
+import type { PromptRunSubmissionWorkflowCollaborators } from './prompt-run-submission-workflow.js';
+import type { CloseRuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { PromptRunCancellationSessionRegistry } from '../../../../ports/outbound/run/prompt-run-cancellation-session-registry.js';
 import {
   PromptRunFailureCollaboration,
   type PromptRunFailureCollaborationInput,
@@ -27,10 +23,8 @@ import {
   PromptRouteExecutionCollaboration,
   type PromptRouteExecutionCollaborationInput,
 } from './prompt-route-execution-collaboration.js';
-import {
-  PromptRunQualityView,
-  type PromptRunQualityViewInput,
-} from './prompt-run-quality-view.js';
+import { PromptRunQualityView, type PromptRunQualityViewInput } from './prompt-run-quality-view.js';
+import type { PromptRunShadowModeBindingLifetimeOwner } from '../lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 
 export {
   PromptRunFailureCollaboration,
@@ -46,14 +40,8 @@ export {
   type PromptRunOpeningCollaborationFactoryInput,
   type PromptRunOpeningCollaborationInput,
 } from './prompt-run-opening-collaboration.js';
-export {
-  PromptRunPresence,
-  type PromptRunPresenceInput,
-} from './prompt-run-presence.js';
-export {
-  PromptRunQualityView,
-  type PromptRunQualityViewInput,
-} from './prompt-run-quality-view.js';
+export { PromptRunPresence, type PromptRunPresenceInput } from './prompt-run-presence.js';
+export { PromptRunQualityView, type PromptRunQualityViewInput } from './prompt-run-quality-view.js';
 export {
   PromptRouteCollaboration,
   type PromptRouteCollaborationDependencies,
@@ -65,6 +53,11 @@ export {
 
 export interface PromptRunSubmissionCollaborationInput {
   readonly tracePublisher: TraceEventPublisher;
+  readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
+  readonly cancellationSessions: PromptRunCancellationSessionRegistry;
+  readonly shadowBindingLifetime?: PromptRunShadowModeBindingLifetimeOwner;
+  readonly continuationTransfer: PromptRunSubmissionWorkflowCollaborators['continuationTransfer'];
+  readonly continuationReadiness: PromptRunSubmissionWorkflowCollaborators['continuationReadiness'];
   readonly opening: PromptRunOpeningCollaborationFactoryInput;
   readonly route: PromptRouteCollaborationDependencies;
   readonly routeExecution: PromptRouteExecutionCollaborationInput;
@@ -75,6 +68,11 @@ export interface PromptRunSubmissionCollaborationInput {
 
 export interface PromptRunSubmissionCollaborationGroups {
   readonly tracePublisher: TraceEventPublisher;
+  readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
+  readonly cancellationSessions: PromptRunCancellationSessionRegistry;
+  readonly shadowBindingLifetime?: PromptRunShadowModeBindingLifetimeOwner;
+  readonly continuationTransfer: PromptRunSubmissionWorkflowCollaborators['continuationTransfer'];
+  readonly continuationReadiness: PromptRunSubmissionWorkflowCollaborators['continuationReadiness'];
   readonly opening: PromptRunOpeningCollaborationFactory;
   readonly route: PromptRouteCollaboration;
   readonly routeExecution: PromptRouteExecutionCollaboration;
@@ -86,13 +84,22 @@ export interface PromptRunSubmissionCollaborationGroups {
 export class PromptRunSubmissionCollaborations {
   private constructor(private readonly groups: PromptRunSubmissionCollaborationGroups) {}
 
-  static compose(groups: PromptRunSubmissionCollaborationGroups): PromptRunSubmissionCollaborations {
+  static compose(
+    groups: PromptRunSubmissionCollaborationGroups,
+  ): PromptRunSubmissionCollaborations {
     return new PromptRunSubmissionCollaborations(groups);
   }
 
   static from(input: PromptRunSubmissionCollaborationInput): PromptRunSubmissionCollaborations {
     return PromptRunSubmissionCollaborations.compose({
       tracePublisher: input.tracePublisher,
+      closeRuntimeRouteSession: input.closeRuntimeRouteSession,
+      cancellationSessions: input.cancellationSessions,
+      ...(input.shadowBindingLifetime === undefined
+        ? {}
+        : { shadowBindingLifetime: input.shadowBindingLifetime }),
+      continuationTransfer: input.continuationTransfer,
+      continuationReadiness: input.continuationReadiness,
       opening: PromptRunOpeningCollaborationFactory.from(input.opening),
       route: PromptRouteCollaboration.from(input.route),
       routeExecution: PromptRouteExecutionCollaboration.from(input.routeExecution),
@@ -102,10 +109,20 @@ export class PromptRunSubmissionCollaborations {
     });
   }
 
-  collaborators(continuableRequests: ContinuablePromptRequests): PromptRunSubmissionWorkflowCollaborators {
+  collaborators(
+    continuableRequests: ContinuablePromptRequests,
+  ): PromptRunSubmissionWorkflowCollaborators {
     return {
       tracePublisher: this.groups.tracePublisher,
-      openingReadiness: this.groups.opening.forRequests(continuableRequests),
+      closeRuntimeRouteSession: this.groups.closeRuntimeRouteSession,
+      cancellationSessions: this.groups.cancellationSessions,
+      ...(this.groups.shadowBindingLifetime === undefined
+        ? {}
+        : { shadowBindingLifetime: this.groups.shadowBindingLifetime }),
+      continuationTransfer: this.groups.continuationTransfer,
+      continuationReadiness: this.groups.continuationReadiness,
+      openingReadiness: this.groups.opening.ordinaryForRequests(continuableRequests),
+      reservedOpeningReadiness: this.groups.opening.reservedForRequests(continuableRequests),
       routeCollaborationReadiness: this.groups.route,
       routeExecutionPreparation: client => this.groups.routeExecution.forClient(client),
       preparedRouteExecution: this.groups.runExecution,
