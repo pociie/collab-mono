@@ -114,6 +114,7 @@ interface SelectedPrivateMaterial {
   readonly apiKey: string;
   readonly baseUrl?: string;
   readonly organization?: string;
+  readonly transcript: PromptRunCommunicationTranscript;
 }
 
 interface SafeOpenAIConnectionMaterial {
@@ -150,6 +151,7 @@ export interface PromptRunCommunicationSelectedModelMaterial {
   readonly preferredProviderId: string;
   readonly preferredModel: OwnerReadyDecision['modelId'];
   readonly preferredReasoningEffort: 'low';
+  readonly transcript: PromptRunCommunicationTranscript;
   readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
@@ -196,20 +198,20 @@ export class PromptRunCommunicationModelPreparation {
     runtimeRouteSession: RuntimeRouteSession,
     consume: (material: PromptRunCommunicationSelectedModelMaterial) => unknown,
   ): boolean {
-    if (
-      typeof selectionReceipt !== 'object' ||
-      selectionReceipt === null ||
-      typeof runtimeRouteSession !== 'object' ||
-      runtimeRouteSession === null ||
-      !Object.isFrozen(runtimeRouteSession) ||
-      typeof consume !== 'function'
-    ) {
-      return false;
-    }
-    const selected = this.pendingSelections.get(selectionReceipt);
-    if (!selected) return false;
-    this.pendingSelections.delete(selectionReceipt);
     try {
+      if (
+        typeof selectionReceipt !== 'object' ||
+        selectionReceipt === null ||
+        typeof runtimeRouteSession !== 'object' ||
+        runtimeRouteSession === null ||
+        !Object.isFrozen(runtimeRouteSession) ||
+        typeof consume !== 'function'
+      ) {
+        return false;
+      }
+      const selected = this.pendingSelections.get(selectionReceipt);
+      if (!selected) return false;
+      this.pendingSelections.delete(selectionReceipt);
       consume(selectedModelMaterialFrom(selected, runtimeRouteSession));
       return true;
     } catch {
@@ -233,8 +235,8 @@ export class PromptRunCommunicationModelPreparation {
       if (!providers) return unavailable('provider_material_invalid');
       const auth = authFrom(material.modelAuth);
       if (!auth) return unavailable('auth_material_invalid');
-      const inputUtf8Bytes = transcriptUtf8BytesFrom(material.transcript);
-      if (inputUtf8Bytes === undefined) return unavailable('transcript_material_invalid');
+      const transcriptMaterial = transcriptMaterialFrom(material.transcript);
+      if (!transcriptMaterial) return unavailable('transcript_material_invalid');
 
       const mapping = providerMappingFrom(providers, auth);
       let ownerResult: RuntimeModeModelPreparationResult;
@@ -244,7 +246,7 @@ export class PromptRunCommunicationModelPreparation {
             schemaVersion: 1,
             profile: material.profile as OwnerInput['profile'],
             providerRoster: mapping.roster,
-            inputUtf8Bytes,
+            inputUtf8Bytes: transcriptMaterial.inputUtf8Bytes,
           }),
         );
       } catch {
@@ -267,7 +269,8 @@ export class PromptRunCommunicationModelPreparation {
         !selected.provider.modelIds.includes(decision.modelId) ||
         !selected.connectionAvailable ||
         !selected.apiKey ||
-        decision.providerKind !== 'openai'
+        decision.providerKind !== 'openai' ||
+        transcriptMaterial.inputUtf8Bytes > decision.limits.maximumInputUtf8Bytes
       ) {
         return unavailable('owner_result_invalid');
       }
@@ -282,6 +285,7 @@ export class PromptRunCommunicationModelPreparation {
           apiKey: selected.apiKey,
           ...(selected.baseUrl === undefined ? {} : { baseUrl: selected.baseUrl }),
           ...(selected.organization === undefined ? {} : { organization: selected.organization }),
+          transcript: transcriptMaterial.transcript,
         }),
       );
       return PreparedPromptRunCommunicationModel.create(decision, selectionReceipt);
@@ -636,11 +640,17 @@ function selectedModelMaterialFrom(
     preferredProviderId: selected.configuredId,
     preferredModel: selected.modelId,
     preferredReasoningEffort: 'low' as const,
+    transcript: selected.transcript,
     runtimeRouteSession,
   });
 }
 
-function transcriptUtf8BytesFrom(value: unknown): number | undefined {
+function transcriptMaterialFrom(value: unknown):
+  | Readonly<{
+      readonly transcript: PromptRunCommunicationTranscript;
+      readonly inputUtf8Bytes: number;
+    }>
+  | undefined {
   const transcript = strictRecordSnapshot(value, ['messages'], ['system']);
   if (!transcript) return undefined;
   let total = 0;
@@ -652,6 +662,7 @@ function transcriptUtf8BytesFrom(value: unknown): number | undefined {
   }
   const messages = strictArraySnapshot(transcript.messages, MAXIMUM_MESSAGE_COUNT);
   if (!messages) return undefined;
+  const canonicalMessages: PromptRunCommunicationTranscriptMessage[] = [];
   for (let messageIndex = 0; messageIndex < messages.length; messageIndex += 1) {
     const message = strictRecordSnapshot(messages[messageIndex], MESSAGE_KEYS);
     if (
@@ -662,8 +673,19 @@ function transcriptUtf8BytesFrom(value: unknown): number | undefined {
       return undefined;
     }
     total += utf8ByteLength(message.content);
+    canonicalMessages.push(
+      Object.freeze({
+        role: message.role,
+        content: message.content,
+      }),
+    );
   }
-  return Number.isSafeInteger(total) ? total : undefined;
+  if (!Number.isSafeInteger(total)) return undefined;
+  const canonicalTranscript = Object.freeze({
+    ...(hasOwn(transcript, 'system') ? { system: transcript.system as string | undefined } : {}),
+    messages: Object.freeze(canonicalMessages),
+  });
+  return Object.freeze({ transcript: canonicalTranscript, inputUtf8Bytes: total });
 }
 
 function ownerReadyDecisionFrom(value: unknown): OwnerReadyDecision | undefined {

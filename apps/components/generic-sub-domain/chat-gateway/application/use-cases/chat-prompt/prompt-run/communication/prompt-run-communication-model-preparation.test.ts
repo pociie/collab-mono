@@ -470,6 +470,58 @@ describe('PromptRunCommunicationModelPreparation', () => {
     expectUnavailable(result, 'owner_preparation_unavailable');
     expect(conduct).toHaveBeenCalledOnce();
     expect(conduct.mock.calls[0]?.[0].inputUtf8Bytes).toBe(8_001);
+
+    const lyingOwner = {
+      conduct: vi.fn((ownerInput: RuntimeModeModelPreparationInput) =>
+        LOCAL_OWNER.conduct({ ...ownerInput, inputUtf8Bytes: 8_000 }),
+      ),
+    };
+    expectUnavailable(
+      collaboration(lyingOwner).prepare(
+        input({ transcript: { messages: [{ role: 'user', content: 'a'.repeat(8_001) }] } }),
+      ),
+      'owner_result_invalid',
+    );
+    expect(lyingOwner.conduct).toHaveBeenCalledOnce();
+  });
+
+  it('binds the exact admitted transcript snapshot at the 8000-byte boundary', () => {
+    const sourceMessage = { role: 'user' as const, content: 'a'.repeat(7_996) };
+    const sourceTranscript = {
+      system: '😀',
+      messages: [sourceMessage],
+    };
+    const { owner, conduct } = observedOwner();
+    const preparation = collaboration(owner);
+    const prepared = preparation.prepare(input({ transcript: sourceTranscript }));
+    expect(prepared.status).toBe('ready');
+    if (prepared.status !== 'ready') throw new Error('expected ready preparation');
+
+    sourceTranscript.system = 'changed after admission';
+    sourceMessage.content = 'changed after admission';
+    sourceTranscript.messages.push({ role: 'user', content: 'late message' });
+    let selected: PromptRunCommunicationSelectedModelMaterial | undefined;
+    expect(
+      preparation.claimSelectedModelMaterialForRuntimeRouteSession(
+        prepared.selectionReceipt,
+        Object.freeze({}) as RuntimeRouteSession,
+        material => {
+          selected = material;
+        },
+      ),
+    ).toBe(true);
+
+    expect(conduct.mock.calls[0]?.[0].inputUtf8Bytes).toBe(8_000);
+    expect(selected?.transcript).toEqual({
+      system: '😀',
+      messages: [{ role: 'user', content: 'a'.repeat(7_996) }],
+    });
+    expect(selected?.transcript).not.toBe(sourceTranscript);
+    expect(selected?.transcript.messages).not.toBe(sourceTranscript.messages);
+    expect(selected?.transcript.messages[0]).not.toBe(sourceMessage);
+    expect(Object.isFrozen(selected?.transcript)).toBe(true);
+    expect(Object.isFrozen(selected?.transcript.messages)).toBe(true);
+    expect(Object.isFrozen(selected?.transcript.messages[0])).toBe(true);
   });
 
   it('never invokes provider, model, auth, or message iterators before indexed snapshots', () => {
@@ -561,6 +613,43 @@ describe('PromptRunCommunicationModelPreparation', () => {
       expectUnavailable(collaboration({ conduct }).prepare(invalid));
       expect(conduct).not.toHaveBeenCalled();
     }
+  });
+
+  it('rejects transcript and message accessors and throwing transcript proxies', () => {
+    const transcriptMessagesGetter = vi.fn(() => []);
+    const transcriptAccessor = {} as PromptRunCommunicationModelPreparationInput['transcript'];
+    Object.defineProperty(transcriptAccessor, 'messages', {
+      get: transcriptMessagesGetter,
+      enumerable: true,
+    });
+
+    const messageContentGetter = vi.fn(() => 'private');
+    const messageAccessor = { role: 'user' } as { role: 'user'; content: string };
+    Object.defineProperty(messageAccessor, 'content', {
+      get: messageContentGetter,
+      enumerable: true,
+    });
+
+    const transcriptProxy = new Proxy(
+      { messages: [] },
+      {
+        ownKeys() {
+          throw new Error('hostile transcript proxy');
+        },
+      },
+    );
+
+    for (const transcript of [
+      transcriptAccessor,
+      { messages: [messageAccessor] },
+      transcriptProxy,
+    ]) {
+      const conduct = vi.fn();
+      expectUnavailable(collaboration({ conduct }).prepare(input({ transcript })));
+      expect(conduct).not.toHaveBeenCalled();
+    }
+    expect(transcriptMessagesGetter).not.toHaveBeenCalled();
+    expect(messageContentGetter).not.toHaveBeenCalled();
   });
 
   it('fail-contains throwing proxies without calling the owner', () => {
@@ -850,6 +939,8 @@ describe('PromptRunCommunicationModelPreparation', () => {
     const secretId = 'private-configured-provider';
     const secretUrl = 'https://private.example/v1';
     const secretKey = 'sk-private-api-key';
+    const secretSystem = 'private-transcript-system';
+    const secretMessage = 'private-transcript-message';
     const prepared = readyResult(
       input({
         modelProviders: [provider(secretId, 'openai', ['codex-mini-latest'], secretUrl)],
@@ -864,6 +955,10 @@ describe('PromptRunCommunicationModelPreparation', () => {
             checkedAt: 'private-time',
           }),
         ],
+        transcript: {
+          system: secretSystem,
+          messages: [{ role: 'user', content: secretMessage }],
+        },
       }),
     );
 
@@ -878,7 +973,15 @@ describe('PromptRunCommunicationModelPreparation', () => {
       JSON.stringify({ ...prepared }),
       String(prepared),
     ];
-    for (const secret of [secretId, secretUrl, secretKey, 'private-org', 'private-time']) {
+    for (const secret of [
+      secretId,
+      secretUrl,
+      secretKey,
+      'private-org',
+      'private-time',
+      secretSystem,
+      secretMessage,
+    ]) {
       for (const projection of projections) expect(projection).not.toContain(secret);
     }
     for (const projection of projections) {
@@ -948,6 +1051,13 @@ describe('PromptRunCommunicationModelPreparation', () => {
       preferredProviderId: providerId,
       preferredModel: 'codex-mini-latest',
       preferredReasoningEffort: 'low',
+      transcript: {
+        system: 'system',
+        messages: [
+          { role: 'user', content: 'hello' },
+          { role: 'assistant', content: 'hi' },
+        ],
+      },
       runtimeRouteSession: session,
     });
     if (!selected) throw new Error('expected selected material');
@@ -972,6 +1082,10 @@ describe('PromptRunCommunicationModelPreparation', () => {
       selected.providers[0].models,
       selected.auth,
       selected.auth[0],
+      selected.transcript,
+      selected.transcript.messages,
+      selected.transcript.messages[0],
+      selected.transcript.messages[1],
       selected.runtimeRouteSession,
     ]) {
       expect(Object.isFrozen(value)).toBe(true);
@@ -990,6 +1104,14 @@ describe('PromptRunCommunicationModelPreparation', () => {
     const session = Object.freeze({}) as RuntimeRouteSession;
     const consume = vi.fn();
     const copiedReceipt = Object.freeze({ ...prepared.selectionReceipt });
+    const hostileSession = new Proxy(
+      {},
+      {
+        isExtensible() {
+          throw new Error('private-session-proxy');
+        },
+      },
+    ) as RuntimeRouteSession;
 
     expect(
       second.claimSelectedModelMaterialForRuntimeRouteSession(
@@ -1009,6 +1131,13 @@ describe('PromptRunCommunicationModelPreparation', () => {
       first.claimSelectedModelMaterialForRuntimeRouteSession(
         null as unknown as typeof prepared.selectionReceipt,
         session,
+        consume,
+      ),
+    ).toBe(false);
+    expect(
+      first.claimSelectedModelMaterialForRuntimeRouteSession(
+        prepared.selectionReceipt,
+        hostileSession,
         consume,
       ),
     ).toBe(false);
