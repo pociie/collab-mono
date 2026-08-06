@@ -22,7 +22,14 @@ successor. The exact source-controlled work order received independent E4
 acceptance at immutable revision `0a49b36fe570147afa49344965ed6b631c91d891`,
 and the bounded private policy completed in revision
 `62c65de8b0d02523d17e2c41e9394516ffd5d149`. Every later slice becomes
-executable only after a new readiness decision accepts its bounded scope.
+executable only after a new readiness decision accepts its bounded scope. The
+post-Phase-1B audit lanes disagreed between purpose/workstream derivation and
+pattern-graph selection. A separately bound read-only adjudicator selected
+`phase1c-purpose-workstream-derivation-policy` first because semantic candidates
+precede owner-policy and normalized pattern-graph decisions and because Agent
+Runtime already owns that classification boundary. The exact Phase 1C work
+order is source-controlled as an E4 candidate only; no implementation authority
+exists at this revision.
 
 The implementation must preserve these invariants:
 
@@ -45,7 +52,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1b_completed_successor_readiness_required`
+- Plan status: `phase1c_candidate_awaiting_independent_e4`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -72,9 +79,16 @@ The implementation must preserve these invariants:
   `msg_aa5cace11b6d`. The preceding review narrowed revision `d5219a5` only to
   replace two stale governance command paths and granted no implementation
   authority.
+- Successor audit ref: read-only Tasks `task_8588b6d2448a` and
+  `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
+  `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
+  `msg_92ddf3f4329c` selected purpose/workstream derivation before pattern-graph
+  selection. This is candidate-order evidence, not E4 readiness acceptance.
 - Accepted active slice: none. `phase1a-routing-domain-contract` completed in
   `307f4d1`, and `phase1b-operating-shape-selection-policy` completed in
-  `62c65de`. No successor source-writing scope is authorized.
+  `62c65de`. Phase 1C has a source-controlled candidate work order but no
+  accepted immutable revision, live claim, generator assignment, or successor
+  source-writing implementation authority.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -132,6 +146,8 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Phase 1B Operating-Shape Selection Policy Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1b-operating-shape-selection-policy.md)
 - [Phase 1B Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-1b-readiness.md)
 - [Phase 1B Operating-Shape Selection Policy Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1b-operating-shape-selection-policy-delivery.md)
+- [Phase 1C Purpose And Workstream Derivation Policy Candidate](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1c-purpose-workstream-derivation-policy.md)
+- [Phase 1C Readiness Candidate](./ai-execution-mode-evidence-routing-loop/readiness/phase-1c-readiness.md)
 
 ### Runtime evidence
 
@@ -671,12 +687,18 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Current work purpose: `deliver` the completed Phase 1B checkpoint and audit
-  the remaining roadmap; no successor source-writing assignment has readiness.
+- Current work purpose: `plan` the bounded Phase 1C candidate and obtain fresh
+  independent E4 evidence; no successor source-writing implementation
+  assignment has readiness.
 - Completed high-level mode: `orchestration`. Phase 1B used a two-lane
   `fan_out_fan_in` readiness audit followed by an outer `pipeline` with a nested
   `generator_validator`. One bounded correction round closed an adversarial
   array-property channel before independent acceptance and integration.
+- Current candidate-preparation mode: `orchestration`. The post-Phase-1B
+  `fan_out_fan_in` added one read-only dependency-order adjudicator after its
+  initial lanes diverged. The resulting source-controlled candidate must now be
+  reviewed by a fresh independent E4 validator before any implementation
+  composition or claim exists.
 - High-level mode for later bounded migrations: `loop`.
 - Escalation mode: `orchestration` only for cross-module slices with distinct
   outputs and stable ownership claims.
@@ -691,9 +713,12 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 Phase 0R used a `pipeline` with coordinator-executed read-only review. Phase 1A
 used an outer `pipeline` with a nested `generator_validator`. Phase 1B used two
 non-writing readiness lanes and coordinator fan-in, then an accepted outer
-`pipeline` with a nested `generator_validator`. The workflow must not label
-later work as expert-pool, supervisor, or hierarchical execution unless a new
-readiness decision and provenance prove that those roles actually ran.
+`pipeline` with a nested `generator_validator`. Phase 1C candidate preparation
+uses read-only fan-out/fan-in plus an independent ordering adjudicator; its
+proposed implementation remains an outer `pipeline` with a nested
+`generator_validator`. The workflow must not label later work as expert-pool,
+supervisor, or hierarchical execution unless a new readiness decision and
+provenance prove that those roles actually ran.
 
 ### Pattern selection
 
@@ -1381,9 +1406,11 @@ npm run fitness
 
 ## Slice Rules
 
-- No source-writing slice is enabled at this revision. Phase 1A and Phase 1B
-  are complete; later phase headings remain roadmap candidates, not dispatch
-  authorization.
+- No source-writing implementation slice is enabled at this revision. Phase 1A
+  and Phase 1B are complete. Phase 1C is a committed-document candidate awaiting
+  fresh independent E4 acceptance; its proposed bindings, assignments, and
+  claims are not runtime authority. Later phase headings remain roadmap
+  candidates, not dispatch authorization.
 - One slice owns one contract or one compatibility edge.
 - Separate pure domain policy, schema migration, adapter wiring, public
   contracts, and UI into independently reviewable commits.

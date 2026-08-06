@@ -70,7 +70,7 @@ runtime session must also reference their source-session evidence.
 
 | Role                                                            | Tracked document                                                 | Status                                                                             |
 | --------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`             | active; Phase 1B complete and successor readiness required                         |
+| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`             | active; Phase 1C candidate awaits fresh independent E4 acceptance                  |
 | runtime document management planning contract                   | `contracts/runtime-document-management.md`                       | report-only; implementation deferred to the accepted persistence slice             |
 | memory ledger v4 design contract                                | `contracts/memory-ledger-v4-design.md`                           | design v2 accepted by independent E4; implementation and migration remain disabled |
 | Agent Runtime/Gateway parity fixtures                           | `contracts/runtime-gateway-parity-fixtures-v1.json`              | classified Phase 0R drift baseline; activation blockers remain explicit            |
@@ -84,6 +84,8 @@ runtime session must also reference their source-session evidence.
 | completed Phase 1B work order                                   | `work-orders/phase-1b-operating-shape-selection-policy.md`       | completed in `62c65de`; assignments complete and claims released                   |
 | accepted Phase 1B readiness decision                            | `readiness/phase-1b-readiness.md`                                | immutable E4 accepted; all deferred effects remain disabled                        |
 | accepted Phase 1B delivery                                      | `delivery/phase-1b-operating-shape-selection-policy-delivery.md` | three-file private policy delivery and validation checkpoint                       |
+| candidate Phase 1C work order                                   | `work-orders/phase-1c-purpose-workstream-derivation-policy.md`   | source-controlled candidate only; implementation and claims disabled               |
+| candidate Phase 1C readiness decision                           | `readiness/phase-1c-readiness.md`                                | awaiting fresh immutable E4 review; grants no implementation authority             |
 | runtime session documents                                       | `.collab/memory/sessions/<session-id>/`                          | gitignored canonical runtime scope                                                 |
 | promoted contracts, work orders, readiness, decisions, delivery | role directories above                                           | create on first accepted promotion                                                 |
 
