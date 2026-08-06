@@ -44,7 +44,10 @@ dependency. Their reports are candidate-order evidence only: Orca rejected
 both lifecycle completion messages with `dispatch_capability_invalid`, and the
 runtime ledger retains that degradation explicitly. A source-controlled Phase
 1D work-order/readiness candidate may be reviewed, but no Phase 1D source
-implementation is authorized before fresh immutable E4 acceptance.
+implementation is authorized before fresh immutable E4 acceptance. The first
+immutable candidate `aae4870` was independently narrowed, not accepted; its
+selected slice and source boundary remain stable while the documentation
+freezes the missing semantic and readiness-v2 fields for a new review.
 
 The implementation must preserve these invariants:
 
@@ -70,7 +73,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1d_readiness_candidate_e4_required`
+- Plan status: `phase1d_corrected_readiness_candidate_e4_required`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -119,6 +122,13 @@ The implementation must preserve these invariants:
   therefore prove neither normal lifecycle success nor readiness. Canonical
   fan-in decision:
   `issue42.post1c.readiness.decision.candidate-fan-in-request-slice-decomposition-v1`.
+- Narrowed Phase 1D E4 ref: immutable revision
+  `aae48704974d1855a043ab83b5b684f218c843ed`; Task `task_24ba443af910`,
+  Dispatch `ctx_06b742d3452c`, heartbeat `msg_d51a94b8c5f1`, and verdict
+  `msg_42ff1d2b0bff` returned `NARROWED`. Canonical decision:
+  `issue42.phase1d.readiness.decision.e4-narrowed-aae4870`. It grants no
+  implementation, readiness-promotion, integration, commit, activation,
+  capability, or human authority.
 - Successor audit ref: read-only Tasks `task_8588b6d2448a` and
   `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
@@ -748,9 +758,10 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Current work purpose: independently validate the source-controlled Phase 1D
-  request-slice decomposition readiness candidate. No Phase 1D source-writing
-  assignment, claim, or activation has readiness.
+- Current work purpose: correct only the bounded documentation findings from
+  the narrowed Phase 1D E4 verdict, commit a new immutable candidate, and run a
+  fresh independent review. No Phase 1D source-writing assignment, claim, or
+  activation has readiness.
 - Completed high-level mode: `orchestration`. Phase 1B used a two-lane
   `fan_out_fan_in` readiness audit followed by an outer `pipeline` with a nested
   `generator_validator`. One bounded correction round closed an adversarial
