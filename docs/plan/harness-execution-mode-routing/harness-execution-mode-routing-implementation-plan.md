@@ -48,9 +48,12 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
 - D1M owner implementation: independent `PASS-D1M-OWNER-IMPLEMENTATION` and
   `PASS-D1M-OWNER-SECURITY`; exact catalog selection, one-attempt admission, descriptor-safe input,
   and finite `provider:slot:1..32` routing references are implemented in Agent Runtime
-- Current executable slice: independently bound and implement the Gateway-private provider-slot
-  mapping and direct communication lane; effective `communication` remains inactive until the full
-  activation matrix and `PASS-COMMUNICATION-ACTIVATION`
+- Gateway communication activation preflight: three independent `PASS-READY` results over provider
+  mapping, pre-opening lifecycle placement, and the final acceptance matrix
+- Activation decomposition: EM5-G1 dormant model preparation, EM5-G2 dormant direct execution,
+  then EM5-G3 atomic private-flag activation
+- Current executable slice: EM5-G1 only; effective `communication` remains inactive until EM5-G3,
+  the live no-workspace matrix, and `PASS-COMMUNICATION-ACTIVATION`
 - Default public contract impact: `none`
 - Eventual public contract impact: separate decision required before explicit Socket/CLI
   `executionMode` input or breaking read-model changes

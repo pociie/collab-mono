@@ -38,9 +38,12 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 - D1M owner implementation: independent `PASS-D1M-OWNER-IMPLEMENTATION` and
   `PASS-D1M-OWNER-SECURITY`; exact model selection, bounded one-attempt admission, and finite
   value-free provider routing slots are available through Agent Runtime composition
-- Next executable slice: independently bound and implement the Gateway-private provider-slot
-  mapping and direct communication lane; effective `communication` remains inactive until the full
-  activation matrix and `PASS-COMMUNICATION-ACTIVATION`
+- Gateway communication activation preflight: three independent `PASS-READY` results over provider
+  mapping, pre-opening lifecycle placement, and the final acceptance matrix
+- Activation decomposition: EM5-G1 dormant model preparation, EM5-G2 dormant direct execution,
+  then EM5-G3 atomic private-flag activation
+- Next executable slice: EM5-G1 only; effective `communication` remains inactive until EM5-G3,
+  the live no-workspace matrix, and `PASS-COMMUNICATION-ACTIVATION`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode
