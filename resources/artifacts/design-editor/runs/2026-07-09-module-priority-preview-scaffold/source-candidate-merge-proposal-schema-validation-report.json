@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "schema-validation-report/v1",
+  "id": "source-candidate-merge-proposal-schema-validation-2026-07-09-module-priority-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "generatedAt": "2026-07-19T11:29:48.481Z",
+  "summary": {
+    "artifactCount": 1,
+    "schemaCount": 1,
+    "passedCount": 1,
+    "failedCount": 0,
+    "errorCount": 0
+  },
+  "validations": [
+    {
+      "id": "source-candidate-merge-proposal",
+      "artifact": ".collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidate-merge-proposal.json",
+      "schema": "docs/plan/design/editor-model/source-candidate-merge-proposal.schema.json",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    }
+  ],
+  "assertions": {
+    "allArtifactsParsed": true,
+    "allMappedArtifactsValidated": true,
+    "allSchemasParsed": true,
+    "allValidationsPassed": true,
+    "proposalDoesNotWriteSource": true,
+    "sourceApplyBlockedAtDocumentLevel": true
+  },
+  "notes": [
+    "Source candidate merge proposal is a non-mutating planning artifact.",
+    "The validation asserts only ready packets are proposed for merge.",
+    "The validation asserts blocked packets remain excluded from executable source work."
+  ]
+}

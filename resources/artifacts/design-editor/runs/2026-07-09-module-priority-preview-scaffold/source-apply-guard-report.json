@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "source-apply-guard-report/v1",
+  "id": "source-apply-guard-report-initial-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+  "sourcePatchPlanId": "source-plan-initial-preview-scaffold",
+  "approvalStatus": "pending",
+  "status": "pass",
+  "generatedAt": "2026-07-09T12:07:55.891Z",
+  "expectedGuardMessage": "Writing source files requires source-apply-approval.json status to be approved.",
+  "attempts": [
+    {
+      "mode": "apply",
+      "command": "node apps/web/agent-runtime-observer/scripts/apply-source-patch-plan.mjs 2026-07-09-module-priority-preview-scaffold --apply --confirm-source-apply",
+      "expectedToFail": true,
+      "exitCode": 1,
+      "blocked": true,
+      "matchedApprovalGuard": true,
+      "outputSnippet": "file:///Users/judangs/project/personal/front/collab-mono/apps/web/agent-runtime-observer/scripts/apply-source-patch-plan.mjs:22 throw new Error(message); ^ Error: Writing source files requires source-apply-approval.json status to be approved. at assert (file:/"
+    },
+    {
+      "mode": "revert",
+      "command": "node apps/web/agent-runtime-observer/scripts/apply-source-patch-plan.mjs 2026-07-09-module-priority-preview-scaffold --revert --apply --confirm-source-revert",
+      "expectedToFail": true,
+      "exitCode": 1,
+      "blocked": true,
+      "matchedApprovalGuard": true,
+      "outputSnippet": "file:///Users/judangs/project/personal/front/collab-mono/apps/web/agent-runtime-observer/scripts/apply-source-patch-plan.mjs:22 throw new Error(message); ^ Error: Writing source files requires source-apply-approval.json status to be approved. at assert (file:/"
+    }
+  ],
+  "notes": [
+    "Pending coordinator approval must block destructive source apply and revert before any source file is modified.",
+    "This report intentionally invokes destructive command shapes and expects them to fail while source-apply-approval.json is pending."
+  ]
+}

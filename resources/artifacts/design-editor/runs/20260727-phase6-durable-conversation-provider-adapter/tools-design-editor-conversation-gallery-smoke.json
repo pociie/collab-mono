@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "tools-design-editor-conversation-gallery-smoke/v1",
+  "id": "tools-design-editor-conversation-gallery-smoke",
+  "runId": "20260727-phase6-durable-conversation-provider-adapter",
+  "url": "http://127.0.0.1:5280/?galleryFixture=1",
+  "status": "pass",
+  "generatedAt": "2026-07-27T09:16:12.249Z",
+  "result": {
+    "nativeModal": true,
+    "initialFocusOnTitle": true,
+    "fixtureCardCount": 2,
+    "fixtureIsNotProduction": true,
+    "sourceApprovalButtonAbsent": true,
+    "boundedFollowUpActionFound": true,
+    "displaySystemTokensResolved": true,
+    "dialogWithinContract": true,
+    "desktopColumnCount": 4,
+    "detailUsesContain": true,
+    "keyboardRovingSelection": true,
+    "shortlistVisible": true,
+    "closeRestoresDialogState": true,
+    "mobileFullscreen": true,
+    "mobileOneColumn": true,
+    "mobileStickyFooter": true,
+    "reactRenderWarningCount": 0,
+    "screenshotPath": "resources/artifacts/design-editor/runs/20260727-phase6-durable-conversation-provider-adapter/tools-design-editor-conversation-gallery-smoke.png",
+    "mobileScreenshotPath": "resources/artifacts/design-editor/runs/20260727-phase6-durable-conversation-provider-adapter/tools-design-editor-conversation-gallery-mobile-smoke.png"
+  },
+  "notes": [
+    "UI fixtures are explicitly isolated from production concept counts and actions.",
+    "This smoke does not claim that an image provider generated production concepts."
+  ]
+}

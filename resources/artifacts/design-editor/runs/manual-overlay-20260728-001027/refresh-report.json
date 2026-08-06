@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "design-editor-refresh-report/v1",
+  "id": "design-editor-refresh-manual-overlay-20260728-001027",
+  "runId": "manual-overlay-20260728-001027",
+  "generatedAt": "2026-07-27T15:10:38.238Z",
+  "startedAt": "2026-07-27T15:10:38.173Z",
+  "status": "fail",
+  "mode": {
+    "smoke": "skipped",
+    "smokeUrl": null,
+    "visualAudit": "read-existing"
+  },
+  "summary": {
+    "stepCount": 1,
+    "expectedStepCount": 30,
+    "passedCount": 0,
+    "failedCount": 1,
+    "durationMs": 65
+  },
+  "steps": [
+    {
+      "scriptName": "design-editor:export-editable-model",
+      "args": [],
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 64
+    }
+  ],
+  "notes": [
+    "This refresh command is artifact-only; browser smoke now belongs to apps/tools/design-editor and should be run with smoke:shell, smoke:preview-host, and smoke:mcp-write-flow.",
+    "If --with-smoke <url> is provided, the URL is recorded as external smoke context but no observer-embedded overlay smoke is executed.",
+    "Use --run-visual-audit when a fresh visual audit should be executed instead of reading existing visual audit artifacts.",
+    "Destructive source apply/revert remains governed by source-apply-approval.json and explicit confirmation flags in the lower-level apply scripts."
+  ]
+}

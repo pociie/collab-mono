@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "design-editor/source-candidate-merge-approval/v1",
+  "id": "phase14-merge-approval",
+  "runId": "20260727-phase14-exact-structural-approval",
+  "generatedAt": "2026-07-27T12:00:00.000Z",
+  "sourceCandidateMergeProposalId": "phase14-merge-proposal",
+  "sourceCandidateWorkPacketsId": "phase14-work-packets",
+  "sourceApplyWorkPacketsId": "phase14-source-apply-work-packets",
+  "sourceApprovalId": "phase14-source-approval",
+  "decisionId": "approve-merge",
+  "status": "approved",
+  "approvedMergePacketIds": ["phase14-work-runtime-correlation"],
+  "approvedPacketIntegrity": [
+    {
+      "sourceCandidateWorkPacketId": "phase14-work-runtime-correlation",
+      "integrityHash": "sha256:0d7baa45ccfd35b0e8d4c282c2a46f74fcfa55123bb9b31ceb0e7fc339beea68"
+    }
+  ],
+  "excludedPacketIds": [],
+  "reviewer": "phase14-validation-coordinator",
+  "requiresExplicitApply": true,
+  "writesSource": false,
+  "writesSourceApplyWorkPackets": false,
+  "assertions": {
+    "referencesMergeProposal": true,
+    "referencesSourceApplyWorkPackets": true,
+    "approvalDoesNotWriteSource": true,
+    "approvalDoesNotMutateSourceApplyWorkPackets": true,
+    "blockedPacketsExcluded": true,
+    "onlyReadyPacketsApproved": true,
+    "explicitApplyRequired": true,
+    "dynamicDataPreserved": true
+  },
+  "notes": ["Fixture approval; no source apply command is authorized by this evidence."]
+}
