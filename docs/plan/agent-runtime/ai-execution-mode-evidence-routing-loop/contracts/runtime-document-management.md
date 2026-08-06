@@ -11,12 +11,12 @@
 
 ## Document Boundaries
 
-| Document class | Canonical location | Owner and lifecycle |
-| --- | --- | --- |
-| active operating plan and reusable boundary/modeling rules | `docs/plan/agent-runtime/` | source-controlled managed documents; update only the document role that owns the change |
-| accepted reusable loop contracts, catalogs, manifests, and agent profiles | `artifacts/loop-architecture/`, `artifacts/agent-loop/`, `artifacts/agents/` | promoted through lifecycle hardening and normal source validation |
-| source-controlled outputs accepted from this loop | this loop workspace | explicit promotion from a runtime document revision by the integration owner |
-| work order, context capsule, finding packet, fan-in, validation, readiness, checkpoint, handoff, metric, and delivery output for one run | `.collab/memory/sessions/<session-id>/` | canonical ledger record plus generated/referenced projection; never committed directly |
+| Document class                                                                                                                           | Canonical location                                                           | Owner and lifecycle                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| active operating plan and reusable boundary/modeling rules                                                                               | `docs/plan/agent-runtime/`                                                   | source-controlled managed documents; update only the document role that owns the change |
+| accepted reusable loop contracts, catalogs, manifests, and agent profiles                                                                | `artifacts/loop-architecture/`, `artifacts/agent-loop/`, `artifacts/agents/` | promoted through lifecycle hardening and normal source validation                       |
+| source-controlled outputs accepted from this loop                                                                                        | this loop workspace                                                          | explicit promotion from a runtime document revision by the integration owner            |
+| work order, context capsule, finding packet, fan-in, validation, readiness, checkpoint, handoff, metric, and delivery output for one run | `.collab/memory/sessions/<session-id>/`                                      | canonical ledger record plus generated/referenced projection; never committed directly  |
 
 The active plan stays at its current path for issue and consumer compatibility.
 Do not copy the whole plan into `.collab/memory`; a work session stores its
