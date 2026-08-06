@@ -28,6 +28,9 @@ import type {
   PrepareRuntimeExecution,
   RuntimeExecutionPreparation,
   RuntimeExecutionPreparationInput,
+  PrepareRuntimeModeModelExecution,
+  PrepareRuntimeModeModelExecutionInput,
+  PreparedRuntimeModeModelExecution,
   OpenRuntimeRouteSession,
   CloseRuntimeRouteSession,
   RuntimeRouteSession,
@@ -44,6 +47,7 @@ export const PREPARE_DYNAMIC_WORKFLOW_EXECUTION = Symbol('PREPARE_DYNAMIC_WORKFL
 export const MERGE_DYNAMIC_WORKFLOW_CONSENSUS = Symbol('MERGE_DYNAMIC_WORKFLOW_CONSENSUS');
 export const RUN_NEGOTIATION_SESSION = Symbol('RUN_NEGOTIATION_SESSION');
 export const DERIVE_RUNTIME_EXECUTION_PROFILE = Symbol('DERIVE_RUNTIME_EXECUTION_PROFILE');
+export const PREPARE_RUNTIME_MODE_MODEL_EXECUTION = Symbol('PREPARE_RUNTIME_MODE_MODEL_EXECUTION');
 export const EVALUATE_RUNTIME_MODE_TRANSITION = Symbol('EVALUATE_RUNTIME_MODE_TRANSITION');
 export const NORMALIZE_RUNTIME_WORKSTREAM_CAPABILITY = Symbol(
   'NORMALIZE_RUNTIME_WORKSTREAM_CAPABILITY',
@@ -79,6 +83,9 @@ export type {
   PrepareRuntimeExecution,
   RuntimeExecutionPreparation,
   RuntimeExecutionPreparationInput,
+  PrepareRuntimeModeModelExecution,
+  PrepareRuntimeModeModelExecutionInput,
+  PreparedRuntimeModeModelExecution,
   OpenRuntimeRouteSession,
   CloseRuntimeRouteSession,
   RuntimeRouteSession,
@@ -89,3 +96,11 @@ export type {
   RunNegotiationSession,
   ValidateAgentConsensus,
 };
+
+export type RuntimeModeModelPreparationInput = PrepareRuntimeModeModelExecutionInput;
+export type RuntimeModeModelPreparationResult = PreparedRuntimeModeModelExecution;
+export type RuntimeModeModelPreparationReady = Extract<
+  RuntimeModeModelPreparationResult,
+  { readonly status: 'ready' }
+>;
+export type RuntimeModeModelProviderId = RuntimeModeModelPreparationReady['providerId'];
