@@ -27,6 +27,8 @@ import type {
   PromptRunShadowModeReservedSubmissionFacts,
 } from '../context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
 import type { PromptRunShadowModeFreshContinuationDerivation } from '../readiness/prompt-run-shadow-mode-readiness.js';
+import type { ContinuablePromptRequests } from '../context/context-evidence-continuation.js';
+import type { PromptRunCommunicationActivation } from '../communication/prompt-run-communication-activation.js';
 
 interface PromptRunShadowModeSubmissionTransfer {
   claimForSubmission<T>(input: {
@@ -51,6 +53,9 @@ interface PromptRunShadowModeSubmissionContinuationReadiness {
 }
 
 export interface PromptRunSubmissionWorkflowCollaborators {
+  readonly communicationModeEnabled: boolean;
+  readonly communicationActivation: PromptRunCommunicationActivation;
+  readonly continuableRequests: ContinuablePromptRequests;
   readonly tracePublisher: TraceEventPublisher;
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
@@ -158,6 +163,18 @@ export class PromptRunSubmissionWorkflow {
     request: SubmitPromptRequest,
     initialLane: PromptRunSubmissionLane,
   ): Promise<void> {
+    if (initialLane.kind === 'ordinary' && this.collaborators.communicationModeEnabled === true) {
+      const commitment = this.collaborators.communicationActivation.commit({ request });
+      if (commitment !== undefined) {
+        await this.collaborators.communicationActivation.executeCommitted({
+          client,
+          commitment,
+          continuableRequests: this.collaborators.continuableRequests,
+        });
+        return;
+      }
+    }
+
     const openingReadiness =
       initialLane.kind === 'ordinary'
         ? this.collaborators.openingReadiness

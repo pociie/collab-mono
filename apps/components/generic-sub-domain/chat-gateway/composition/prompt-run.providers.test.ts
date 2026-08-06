@@ -13,12 +13,21 @@ import {
 } from '../application/ports/outbound/workspace/workspace-write-authority-source.js';
 import { UnavailableWorkspaceWriteAuthoritySourceService } from '../adapters/outbound/workspace-write-authority/unavailable-workspace-write-authority-source.service.js';
 import { createPromptRunSubmissionWorkflows } from './prompt-run.providers.js';
-import { PROMPT_RUN_SUBMISSION_PROVIDERS } from './prompt-run-submission.providers.js';
+import {
+  PROMPT_RUN_COMMUNICATION_MODE_ENVIRONMENT,
+  PROMPT_RUN_SUBMISSION_PROVIDERS,
+} from './prompt-run-submission.providers.js';
+import {
+  DERIVE_RUNTIME_EXECUTION_PROFILE,
+  PREPARE_RUNTIME_MODE_MODEL_EXECUTION,
+} from '../application/ports/inbound/chat-runtime-use-case-ports.js';
+import { DECIDE_CONVERSATION_PURPOSE } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
 import { WORKSPACE_PROVIDERS } from './workspace.providers.js';
 import { PROMPT_RUN_WORKFLOW_PROVIDERS } from './prompt-run-workflow.providers.js';
 import {
   CLOSE_RUNTIME_ROUTE_SESSION,
   PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
+  PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
 } from './chat-gateway.tokens.js';
 import { RunCancellationWorkflowService } from '../application/use-cases/chat-prompt/run/run-cancellation-workflow.service.js';
@@ -62,6 +71,12 @@ describe('prompt run providers', () => {
       dependency,
       dependency,
       dependency,
+      dependency,
+      dependency,
+      dependency,
+      dependency,
+      dependency,
+      {},
     );
 
     expect(workflows).toBeInstanceOf(PromptRunSubmissionWorkflows);
@@ -96,10 +111,12 @@ describe('prompt run providers', () => {
     expect('inject' in provider! ? provider.inject : []).toContain(
       PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
     );
-    expect('inject' in provider! ? provider.inject.slice(-3) : []).toEqual([
-      PromptRunShadowModeContinuationTransferCoordinator,
-      PromptRunShadowModeContinuationReadiness,
-      PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+    expect('inject' in provider! ? provider.inject.slice(-5) : []).toEqual([
+      DECIDE_CONVERSATION_PURPOSE,
+      DERIVE_RUNTIME_EXECUTION_PROFILE,
+      PREPARE_RUNTIME_MODE_MODEL_EXECUTION,
+      PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER,
+      PROMPT_RUN_COMMUNICATION_MODE_ENVIRONMENT,
     ]);
   });
 

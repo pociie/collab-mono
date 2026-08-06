@@ -25,6 +25,7 @@ import {
 } from './prompt-route-execution-collaboration.js';
 import { PromptRunQualityView, type PromptRunQualityViewInput } from './prompt-run-quality-view.js';
 import type { PromptRunShadowModeBindingLifetimeOwner } from '../lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import type { PromptRunCommunicationActivation } from '../communication/prompt-run-communication-activation.js';
 
 export {
   PromptRunFailureCollaboration,
@@ -52,6 +53,8 @@ export {
 } from './prompt-route-execution-collaboration.js';
 
 export interface PromptRunSubmissionCollaborationInput {
+  readonly communicationModeEnabled: boolean;
+  readonly communicationActivation: PromptRunCommunicationActivation;
   readonly tracePublisher: TraceEventPublisher;
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
@@ -67,6 +70,8 @@ export interface PromptRunSubmissionCollaborationInput {
 }
 
 export interface PromptRunSubmissionCollaborationGroups {
+  readonly communicationModeEnabled: boolean;
+  readonly communicationActivation: PromptRunCommunicationActivation;
   readonly tracePublisher: TraceEventPublisher;
   readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly cancellationSessions: PromptRunCancellationSessionRegistry;
@@ -92,6 +97,8 @@ export class PromptRunSubmissionCollaborations {
 
   static from(input: PromptRunSubmissionCollaborationInput): PromptRunSubmissionCollaborations {
     return PromptRunSubmissionCollaborations.compose({
+      communicationModeEnabled: input.communicationModeEnabled,
+      communicationActivation: input.communicationActivation,
       tracePublisher: input.tracePublisher,
       closeRuntimeRouteSession: input.closeRuntimeRouteSession,
       cancellationSessions: input.cancellationSessions,
@@ -113,6 +120,9 @@ export class PromptRunSubmissionCollaborations {
     continuableRequests: ContinuablePromptRequests,
   ): PromptRunSubmissionWorkflowCollaborators {
     return {
+      communicationModeEnabled: this.groups.communicationModeEnabled,
+      communicationActivation: this.groups.communicationActivation,
+      continuableRequests,
       tracePublisher: this.groups.tracePublisher,
       closeRuntimeRouteSession: this.groups.closeRuntimeRouteSession,
       cancellationSessions: this.groups.cancellationSessions,

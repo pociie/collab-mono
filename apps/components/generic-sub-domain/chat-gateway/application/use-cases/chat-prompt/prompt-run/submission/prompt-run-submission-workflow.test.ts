@@ -23,6 +23,7 @@ import type {
   PromptRunShadowModeReservedSubmissionCarrier,
   PromptRunShadowModeReservedSubmissionFacts,
 } from '../context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
+import { ContinuablePromptRequests } from '../context/context-evidence-continuation.js';
 
 type Client = {
   readonly id: string;
@@ -510,6 +511,155 @@ function reservedLaneContext(input?: {
 }
 
 describe('PromptRunSubmissionWorkflow', () => {
+  function communicationActivationContext(input: {
+    readonly enabled: boolean;
+    readonly commitment?: object;
+    readonly executionFailure?: Error;
+    readonly executionCompletion?: ReturnType<typeof deferredCompletion>;
+  }) {
+    const order: string[] = [];
+    const commitment = input.commitment;
+    const communicationActivation = {
+      commit: vi.fn(() => {
+        order.push('commit');
+        return commitment;
+      }),
+      executeCommitted: vi.fn(async () => {
+        order.push('execute');
+        if (input.executionFailure !== undefined) throw input.executionFailure;
+        await input.executionCompletion?.promise;
+      }),
+    };
+    const openingReadiness = {
+      prepare: vi.fn(async () => {
+        order.push('opening');
+        return openingSnapshot(workspaceWriteAccessEvidence());
+      }),
+    };
+    const routeCollaborationReadiness = {
+      readiness: vi.fn(async () => {
+        order.push('route');
+        return PromptRunRouteCollaborationAvailability.from(undefined);
+      }),
+    };
+    const routeExecutionPreparation = vi.fn();
+    const preparedRouteExecution = { start: vi.fn() };
+    const collaborators = {
+      communicationModeEnabled: input.enabled,
+      communicationActivation,
+      continuableRequests: new ContinuablePromptRequests(),
+      tracePublisher: tracePublisher(),
+      openingReadiness,
+      routeCollaborationReadiness,
+      routeExecutionPreparation,
+      preparedRouteExecution,
+      failureResponse: { publish: vi.fn() },
+      qualitySnapshot: vi.fn(() => undefined),
+    } as unknown as PromptRunSubmissionWorkflowCollaborators;
+    return {
+      collaborators,
+      communicationActivation,
+      openingReadiness,
+      order,
+      preparedRouteExecution,
+      routeCollaborationReadiness,
+      routeExecutionPreparation,
+    };
+  }
+
+  it('keeps the exact legacy lane and makes zero activation calls when the flag is false, including invalid values normalized to false', async () => {
+    const context = communicationActivationContext({
+      enabled: false,
+      commitment: Object.freeze({ kind: 'communication' }),
+    });
+
+    await PromptRunSubmissionWorkflow.compose(context.collaborators).send(client(), request());
+
+    expect(context.communicationActivation.commit).not.toHaveBeenCalled();
+    expect(context.communicationActivation.executeCommitted).not.toHaveBeenCalled();
+    expect(context.order).toEqual(['opening', 'route']);
+    expect(context.openingReadiness.prepare).toHaveBeenCalledOnce();
+    expect(context.openingReadiness.prepare).toHaveBeenCalledWith(request());
+    expect(context.routeCollaborationReadiness.readiness).toHaveBeenCalledOnce();
+    expect(context.routeExecutionPreparation).not.toHaveBeenCalled();
+    expect(context.preparedRouteExecution.start).not.toHaveBeenCalled();
+  });
+
+  it('uses the unchanged legacy lane after an enabled synchronous commitment mismatch', async () => {
+    const context = communicationActivationContext({ enabled: true });
+
+    await PromptRunSubmissionWorkflow.compose(context.collaborators).send(client(), request());
+
+    expect(context.communicationActivation.commit).toHaveBeenCalledOnce();
+    expect(context.communicationActivation.commit).toHaveBeenCalledWith({ request: request() });
+    expect(context.communicationActivation.executeCommitted).not.toHaveBeenCalled();
+    expect(context.order).toEqual(['commit', 'opening', 'route']);
+    expect(context.openingReadiness.prepare).toHaveBeenCalledOnce();
+    expect(context.routeCollaborationReadiness.readiness).toHaveBeenCalledOnce();
+  });
+
+  it('executes an enabled ordinary commitment without touching opening, route, or prepared legacy collaborators', async () => {
+    const commitment = Object.freeze({ kind: 'communication' });
+    const context = communicationActivationContext({ enabled: true, commitment });
+    const connection = client();
+
+    await PromptRunSubmissionWorkflow.compose(context.collaborators).send(connection, request());
+
+    expect(context.order).toEqual(['commit', 'execute']);
+    expect(context.communicationActivation.executeCommitted).toHaveBeenCalledOnce();
+    expect(context.communicationActivation.executeCommitted).toHaveBeenCalledWith({
+      client: connection,
+      commitment,
+      continuableRequests: context.collaborators.continuableRequests,
+    });
+    expect(context.openingReadiness.prepare).not.toHaveBeenCalled();
+    expect(context.routeCollaborationReadiness.readiness).not.toHaveBeenCalled();
+    expect(context.routeExecutionPreparation).not.toHaveBeenCalled();
+    expect(context.preparedRouteExecution.start).not.toHaveBeenCalled();
+  });
+
+  it('does not replay any legacy collaborator when committed execution throws', async () => {
+    const executionFailure = new Error('committed execution failed');
+    const context = communicationActivationContext({
+      enabled: true,
+      commitment: Object.freeze({ kind: 'communication' }),
+      executionFailure,
+    });
+
+    await expect(
+      PromptRunSubmissionWorkflow.compose(context.collaborators).send(client(), request()),
+    ).rejects.toBe(executionFailure);
+
+    expect(context.communicationActivation.executeCommitted).toHaveBeenCalledOnce();
+    expect(context.openingReadiness.prepare).not.toHaveBeenCalled();
+    expect(context.routeCollaborationReadiness.readiness).not.toHaveBeenCalled();
+    expect(context.routeExecutionPreparation).not.toHaveBeenCalled();
+    expect(context.preparedRouteExecution.start).not.toHaveBeenCalled();
+  });
+
+  it('commits and enters direct execution synchronously before the first await boundary', async () => {
+    const completion = deferredCompletion();
+    const commitment = Object.freeze({ kind: 'communication' });
+    const context = communicationActivationContext({
+      enabled: true,
+      commitment,
+      executionCompletion: completion,
+    });
+
+    const sending = PromptRunSubmissionWorkflow.compose(context.collaborators).send(
+      client(),
+      request(),
+    );
+
+    expect(context.order).toEqual(['commit', 'execute']);
+    expect(context.communicationActivation.commit).toHaveBeenCalledOnce();
+    expect(context.communicationActivation.executeCommitted).toHaveBeenCalledOnce();
+    expect(context.openingReadiness.prepare).not.toHaveBeenCalled();
+
+    completion.resolve();
+    await sending;
+  });
+
   it.each([
     ['model', 'model_reply', 'answerModel'],
     ['status', 'status_report', 'answerStatus'],
@@ -1192,7 +1342,16 @@ describe('PromptRunSubmissionWorkflow', () => {
   it('claims the exact reserved lane, transfers the exact persisted successor synchronously, and skips every ordinary binding edge', async () => {
     const context = reservedLaneContext();
     const connection = client();
-    const workflow = PromptRunSubmissionWorkflow.compose(context.collaborators);
+    const communicationActivation = {
+      commit: vi.fn(() => Object.freeze({ kind: 'communication' })),
+      executeCommitted: vi.fn(async () => undefined),
+    };
+    const workflow = PromptRunSubmissionWorkflow.compose({
+      ...context.collaborators,
+      communicationModeEnabled: true,
+      communicationActivation,
+      continuableRequests: new ContinuablePromptRequests(),
+    });
 
     const sending = workflow.sendReservedContinuation(connection, context.request, context.carrier);
 
@@ -1222,6 +1381,8 @@ describe('PromptRunSubmissionWorkflow', () => {
     ]);
     expect(context.openingReadiness.prepare).not.toHaveBeenCalled();
     expect(context.reservedOpeningReadiness.prepare).toHaveBeenCalledWith(context.request);
+    expect(communicationActivation.commit).not.toHaveBeenCalled();
+    expect(communicationActivation.executeCommitted).not.toHaveBeenCalled();
     expect(context.deriveForContinuation).toHaveBeenCalledWith(
       context.preparedReceipt,
       context.correlation,

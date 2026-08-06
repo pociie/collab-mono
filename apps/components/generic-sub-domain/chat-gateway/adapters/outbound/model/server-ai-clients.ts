@@ -3,18 +3,14 @@ import type {
   AgentRuntimeDriver,
   AgentRuntimeOutput,
 } from '../../../application/ports/outbound/runtime/agent-runtime-driver.js';
-import type {
-  AgentRuntimeDriverEvent,
-} from '@collab/feature-agent-runtime/runtime-orchestration';
+import type { AgentRuntimeDriverEvent } from '@collab/feature-agent-runtime/runtime-orchestration';
 import type {
   ServerAgentRuntimeDriverRequest,
   ServerAgentRuntimeDriverResolution,
   ServerAIClientRequest,
   ServerAIClientResolution,
 } from '../../../application/ports/outbound/runtime/runtime-model-client.js';
-import type {
-  WorkflowAIClient,
-} from '../../../application/ports/outbound/runtime/runtime-read-model.js';
+import type { WorkflowAIClient } from '../../../application/ports/outbound/runtime/runtime-read-model.js';
 import type {
   AgentRuntimeDriverCapabilities,
   AgentRuntimeDriverExecutionInput,
@@ -34,10 +30,7 @@ const TEST_RUNTIME_CAPABILITIES: AgentRuntimeDriverCapabilities = {
   streaming: true,
 };
 
-function testRuntimeReply(input: {
-  readonly content?: string;
-  readonly model?: string;
-}): string {
+function testRuntimeReply(input: { readonly content?: string; readonly model?: string }): string {
   return [
     '작업 상태 보고',
     `model=${input.model ?? 'test-runtime-model'}`,
@@ -70,14 +63,6 @@ export function createChatGatewayTestWorkflowAIClient(): WorkflowAIClient {
         type: 'reasoning_summary_delta' as const,
         text: '테스트 런타임이 하네스 프롬프트를 분석했습니다.',
       };
-      yield {
-        type: 'trace_event' as const,
-        event: {
-          type: 'step',
-          label: 'test-runtime',
-          content: `model=${input.model ?? 'test-runtime-model'}`,
-        },
-      };
       yield { type: 'text_delta' as const, text };
       yield { type: 'completed' as const, text };
     },
@@ -88,13 +73,23 @@ export function createChatGatewayTestAgentRuntimeDriver(): AgentRuntimeDriver {
   return {
     surface: 'local_cli',
     capabilities: TEST_RUNTIME_CAPABILITIES,
-    async *stream(execution: AgentRuntimeDriverExecutionInput): AsyncIterable<AgentRuntimeDriverEvent> {
+    async *stream(
+      execution: AgentRuntimeDriverExecutionInput,
+    ): AsyncIterable<AgentRuntimeDriverEvent> {
       const text = testRuntimeReply({
         content: execution.instruction,
         model: execution.selection.model,
       });
-      yield { type: 'driver_selected', surface: 'local_cli', reason: 'CHAT_GATEWAY_TEST_RUNTIME enabled' };
-      yield { type: 'model_started', providerId: execution.selection.modelProviderId, model: execution.selection.model };
+      yield {
+        type: 'driver_selected',
+        surface: 'local_cli',
+        reason: 'CHAT_GATEWAY_TEST_RUNTIME enabled',
+      };
+      yield {
+        type: 'model_started',
+        providerId: execution.selection.modelProviderId,
+        model: execution.selection.model,
+      };
       yield { type: 'reasoning_delta', text: '테스트 런타임이 하네스 작업 문맥을 확인했습니다.' };
       yield { type: 'model_trace', label: 'test-runtime', detail: { route: execution.route } };
       yield { type: 'text_delta', text };
@@ -110,10 +105,15 @@ export function createChatGatewayTestAgentRuntimeDriver(): AgentRuntimeDriver {
     async run(execution: AgentRuntimeDriverExecutionInput): Promise<AgentRuntimeDriverResult> {
       const events: AgentRuntimeDriverEvent[] = [];
       for await (const event of this.stream(execution)) events.push(event);
-      const outputEvent = events.find((event): event is Extract<AgentRuntimeDriverEvent, { type: 'output_created' }> => (
-        event.type === 'output_created'
-      ));
-      const fallbackOutput: AgentRuntimeOutput = { kind: 'text', content: '', summary: '작업 상태 보고' };
+      const outputEvent = events.find(
+        (event): event is Extract<AgentRuntimeDriverEvent, { type: 'output_created' }> =>
+          event.type === 'output_created',
+      );
+      const fallbackOutput: AgentRuntimeOutput = {
+        kind: 'text',
+        content: '',
+        summary: '작업 상태 보고',
+      };
       return {
         runId: execution.runId,
         surface: 'local_cli',

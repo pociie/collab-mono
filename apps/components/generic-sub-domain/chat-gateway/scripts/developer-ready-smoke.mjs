@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,9 @@ const HEALTH_TIMEOUT_MS = 20_000;
 const PROCESS_TIMEOUT_MS = 20_000;
 const SOCKET_TIMEOUT_MS = 20_000;
 const DETERMINISTIC_PROMPT = 'developer-ready deterministic prompt';
-const WORKSPACELESS_PROMPT = 'developer-ready workspace-independent communication prompt';
+const WORKSPACELESS_PROMPT = '승인 여부가 필요한지 설명해줘';
+const WORKSPACELESS_SOCKET_PROMPT = '정책 승인 여부가 필요한지 설명해줘';
+const COMMUNICATION_MODEL = 'codex-mini-latest';
 const SOCKET_REQUEST_REF_ID = 'developer-ready-socket-request';
 const WORKSPACELESS_SOCKET_REQUEST_REF_ID = 'developer-ready-workspaceless-socket-request';
 
@@ -39,11 +41,10 @@ try {
   collabRoot = await mkdtemp(path.join(tmpdir(), 'collab-chat-gateway-smoke-'));
   teamServer = createTeamSettingsStub();
   const teamPort = await listenOnEphemeralLoopback(teamServer);
-  const gatewayPort = await allocateEphemeralLoopbackPort();
+  const legacyGatewayPort = await allocateEphemeralLoopbackPort();
   const deterministicEnv = {
     ...process.env,
     NODE_ENV: 'test',
-    CHAT_PORT: String(gatewayPort),
     TEAM_SERVICE_URL: `http://${LOOPBACK_HOST}:${teamPort}`,
     COLLAB_ROOT: collabRoot,
     INIT_CWD: collabRoot,
@@ -52,16 +53,20 @@ try {
     COLLAB_AGENT_EXECUTION_SURFACE: 'local_cli',
     CHAT_GATEWAY_TEST_RUNTIME: '1',
   };
+  const legacyEnv = {
+    ...deterministicEnv,
+    CHAT_PORT: String(legacyGatewayPort),
+  };
 
   gateway = spawn(process.execPath, [builtServer], {
     cwd: collabRoot,
-    env: deterministicEnv,
+    env: legacyEnv,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  collectOutput(gateway, childOutput, 'gateway');
+  collectOutput(gateway, childOutput, 'legacy-gateway');
 
-  const health = await waitForHealth(gatewayPort, gateway);
-  assert.deepEqual(health, { ok: true, service: 'chat-gateway' });
+  const legacyHealth = await waitForHealth(legacyGatewayPort, gateway);
+  assert.deepEqual(legacyHealth, { ok: true, service: 'chat-gateway' });
 
   const cli = await runProcess(
     process.execPath,
@@ -83,7 +88,7 @@ try {
     ],
     {
       cwd: collabRoot,
-      env: deterministicEnv,
+      env: legacyEnv,
     },
   );
   assert.equal(cli.code, 0, `CLI failed:\n${cli.stderr}\n${cli.stdout}`);
@@ -95,6 +100,42 @@ try {
     new RegExp(`prompt=${escapeRegExp(DETERMINISTIC_PROMPT)}`),
   );
   assertRequestRefContinuity(cliEvents);
+  assertLegacyExecutionEvents(cliEvents);
+
+  const socketResult = await runSocketPrompt({
+    port: legacyGatewayPort,
+    workspacePath: collabRoot,
+    requestRefId: SOCKET_REQUEST_REF_ID,
+    content: 'developer-ready socket prompt',
+  });
+  socket = socketResult.socket;
+  assert.equal(socketResult.orchestratorRequestRefId, SOCKET_REQUEST_REF_ID);
+  assert.equal(socketResult.reply.requestRef?.id, SOCKET_REQUEST_REF_ID);
+  assert.match(String(socketResult.reply.content), /model=test-runtime-model/);
+  assert.match(String(socketResult.reply.content), /prompt=developer-ready socket prompt/);
+  assertLegacyExecutionEvents(socketResult.events);
+
+  await closeWebSocket(socket);
+  socket = undefined;
+  await terminateChild(gateway);
+  gateway = undefined;
+
+  const activationRootBefore = await directoryByteSnapshot(collabRoot);
+  const activatedGatewayPort = await allocateEphemeralLoopbackPort();
+  const activationEnv = {
+    ...deterministicEnv,
+    CHAT_PORT: String(activatedGatewayPort),
+    COLLAB_PROMPT_RUN_COMMUNICATION_MODE: 'enabled',
+  };
+  gateway = spawn(process.execPath, [builtServer], {
+    cwd: collabRoot,
+    env: activationEnv,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  collectOutput(gateway, childOutput, 'communication-gateway');
+
+  const activatedHealth = await waitForHealth(activatedGatewayPort, gateway);
+  assert.deepEqual(activatedHealth, { ok: true, service: 'chat-gateway' });
 
   const workspacelessCli = await runProcess(
     process.execPath,
@@ -114,7 +155,7 @@ try {
     ],
     {
       cwd: collabRoot,
-      env: deterministicEnv,
+      env: activationEnv,
     },
   );
   assert.equal(
@@ -124,31 +165,19 @@ try {
   );
   const workspacelessCliEvents = jsonLines(workspacelessCli.stdout);
   const workspacelessCliReply = eventPayload(workspacelessCliEvents, 'chat_reply');
-  assert.match(String(workspacelessCliReply.content), /model=test-runtime-model/);
+  assert.match(String(workspacelessCliReply.content), new RegExp(`model=${COMMUNICATION_MODEL}`));
+  assert.doesNotMatch(String(workspacelessCliReply.content), /model=test-runtime-model/);
   assert.match(
     String(workspacelessCliReply.content),
     new RegExp(`prompt=${escapeRegExp(WORKSPACELESS_PROMPT)}`),
   );
   assertRequestRefContinuity(workspacelessCliEvents);
+  assertDirectCommunicationEvents(workspacelessCliEvents);
 
-  const socketResult = await runSocketPrompt({
-    port: gatewayPort,
-    workspacePath: collabRoot,
-    requestRefId: SOCKET_REQUEST_REF_ID,
-    content: 'developer-ready socket prompt',
-  });
-  socket = socketResult.socket;
-  assert.equal(socketResult.orchestratorRequestRefId, SOCKET_REQUEST_REF_ID);
-  assert.equal(socketResult.reply.requestRef?.id, SOCKET_REQUEST_REF_ID);
-  assert.match(String(socketResult.reply.content), /model=test-runtime-model/);
-  assert.match(String(socketResult.reply.content), /prompt=developer-ready socket prompt/);
-
-  await closeWebSocket(socket);
-  socket = undefined;
   const workspacelessSocketResult = await runSocketPrompt({
-    port: gatewayPort,
+    port: activatedGatewayPort,
     requestRefId: WORKSPACELESS_SOCKET_REQUEST_REF_ID,
-    content: 'developer-ready workspace-independent socket prompt',
+    content: WORKSPACELESS_SOCKET_PROMPT,
   });
   socket = workspacelessSocketResult.socket;
   assert.equal(
@@ -156,17 +185,30 @@ try {
     WORKSPACELESS_SOCKET_REQUEST_REF_ID,
   );
   assert.equal(workspacelessSocketResult.reply.requestRef?.id, WORKSPACELESS_SOCKET_REQUEST_REF_ID);
-  assert.match(String(workspacelessSocketResult.reply.content), /model=test-runtime-model/);
   assert.match(
     String(workspacelessSocketResult.reply.content),
-    /prompt=developer-ready workspace-independent socket prompt/,
+    new RegExp(`model=${COMMUNICATION_MODEL}`),
   );
+  assert.doesNotMatch(String(workspacelessSocketResult.reply.content), /model=test-runtime-model/);
+  assert.match(
+    String(workspacelessSocketResult.reply.content),
+    new RegExp(`prompt=${escapeRegExp(WORKSPACELESS_SOCKET_PROMPT)}`),
+  );
+  assertDirectCommunicationEvents(workspacelessSocketResult.events);
+
+  await closeWebSocket(socket);
+  socket = undefined;
+  await terminateChild(gateway);
+  gateway = undefined;
+  const activationRootAfter = await directoryByteSnapshot(collabRoot);
+  assert.deepEqual(activationRootAfter, activationRootBefore);
 
   result = {
     status: 'passed',
     loopbackHost: LOOPBACK_HOST,
     ports: {
-      gateway: gatewayPort,
+      legacyGateway: legacyGatewayPort,
+      activatedGateway: activatedGatewayPort,
       teamSettings: teamPort,
     },
     assertions: {
@@ -180,6 +222,9 @@ try {
       socketRequestRefContinuity: true,
       workspacelessSocketTerminalReply: true,
       workspacelessSocketRequestRefContinuity: true,
+      workspacelessCommunicationCatalogModel: true,
+      workspacelessCommunicationDirectTopology: true,
+      temporaryRootByteStability: true,
     },
   };
 } catch (error) {
@@ -230,7 +275,7 @@ function createTeamSettingsStub() {
             {
               id: 'test-runtime',
               kind: 'openai',
-              models: ['test-runtime-model'],
+              models: ['test-runtime-model', COMMUNICATION_MODEL],
             },
           ],
           entries: [],
@@ -240,7 +285,18 @@ function createTeamSettingsStub() {
       return;
     }
     if (requestUrl.pathname === '/team/personal-agent-settings') {
-      response.end(JSON.stringify({ modelAuth: [] }));
+      response.end(
+        JSON.stringify({
+          modelAuth: [
+            {
+              providerId: 'test-runtime',
+              connectionMethod: 'apiKey',
+              authenticated: true,
+              apiKey: 'developer-ready-test-api-key',
+            },
+          ],
+        }),
+      );
       return;
     }
     response.statusCode = 404;
@@ -342,12 +398,61 @@ function assertRequestRefContinuity(events) {
   }
 }
 
+function eventsNamed(events, eventName) {
+  return events.filter(candidate => candidate.event === eventName);
+}
+
+function assertSingleOrchestratorRun(events) {
+  const terminalReply = eventPayload(events, 'chat_reply');
+  const requestRefId = terminalReply.requestRef?.id;
+  const orchestratorStarts = eventsNamed(events, 'orchestrator_run_started');
+  assert.equal(orchestratorStarts.length, 1);
+  assert.equal(orchestratorStarts[0]?.payload?.run?.requestRefId, requestRefId);
+
+  const orchestratorRuns = events
+    .filter(candidate => candidate.event.startsWith('orchestrator_run_'))
+    .map(candidate => candidate.payload?.run)
+    .filter(Boolean);
+  assert.ok(orchestratorRuns.length > 0);
+  assert.equal(new Set(orchestratorRuns.map(run => run.id)).size, 1);
+  for (const run of orchestratorRuns) {
+    assert.equal(run.requestRefId, requestRefId);
+  }
+}
+
+function assertSingleSuccessfulTerminal(events) {
+  assert.equal(eventsNamed(events, 'chat_reply').length, 1);
+  assert.equal(eventsNamed(events, 'chat_reply_error').length, 0);
+}
+
+function assertLegacyExecutionEvents(events) {
+  assertRequestRefContinuity(events);
+  assertSingleOrchestratorRun(events);
+  assertSingleSuccessfulTerminal(events);
+  assert.ok(eventsNamed(events, 'sub_agent_run_started').length > 0);
+}
+
+function assertDirectCommunicationEvents(events) {
+  assertRequestRefContinuity(events);
+  assertSingleOrchestratorRun(events);
+  assertSingleSuccessfulTerminal(events);
+  assert.equal(eventsNamed(events, 'chat_reply_started').length, 1);
+  assert.equal(eventsNamed(events, 'chat_reasoning_delta').length, 1);
+  assert.equal(eventsNamed(events, 'chat_reply_delta').length, 1);
+  assert.equal(eventsNamed(events, 'sub_agent_run_started').length, 0);
+  assert.equal(eventsNamed(events, 'sub_agent_run_updated').length, 0);
+  for (const event of events) {
+    assert.doesNotMatch(event.event, /approval|coordination|workspace/i);
+  }
+}
+
 async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
   const socket = new WebSocket(
     `ws://${LOOPBACK_HOST}:${port}/socket.io/?EIO=4&transport=websocket`,
   );
   let namespaceConnected = false;
   let orchestratorRequestRefId;
+  const events = [];
 
   return await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
@@ -401,6 +506,7 @@ async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
         }
         if (!message.startsWith('42/chat,')) return;
         const [eventName, payload] = JSON.parse(message.slice('42/chat,'.length));
+        events.push({ event: eventName, payload });
         if (eventName === 'chat_reply_error') {
           fail(new Error(`Socket prompt failed: ${JSON.stringify(payload)}`));
           return;
@@ -415,6 +521,7 @@ async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
             socket,
             reply: payload,
             orchestratorRequestRefId,
+            events,
           });
         }
       } catch (error) {
@@ -422,6 +529,38 @@ async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
       }
     });
   });
+}
+
+async function directoryByteSnapshot(root) {
+  const snapshot = [];
+
+  async function visit(directory, relativeRoot) {
+    const entries = await readdir(directory, { withFileTypes: true });
+    entries.sort((left, right) => {
+      if (left.name < right.name) return -1;
+      if (left.name > right.name) return 1;
+      return 0;
+    });
+
+    for (const entry of entries) {
+      const relativePath = relativeRoot ? `${relativeRoot}/${entry.name}` : entry.name;
+      const absolutePath = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        snapshot.push({ kind: 'directory', path: relativePath });
+        await visit(absolutePath, relativePath);
+        continue;
+      }
+      if (entry.isFile()) {
+        const bytes = await readFile(absolutePath);
+        snapshot.push({ kind: 'file', path: relativePath, bytes: bytes.toString('base64') });
+        continue;
+      }
+      snapshot.push({ kind: 'other', path: relativePath });
+    }
+  }
+
+  await visit(root, '');
+  return snapshot;
 }
 
 async function terminateChild(child) {

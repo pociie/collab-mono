@@ -12,11 +12,15 @@ import {
   type WorkspaceContextLoader,
 } from '../application/ports/outbound/context/workspace-context-loader.js';
 import {
+  DECIDE_CONVERSATION_PURPOSE,
   ROUTE_INSTRUCTION_REQUEST,
+  type DecideConversationPurpose,
   type RouteInstructionRequest,
 } from '../application/ports/inbound/chat-conversation-use-case-ports.js';
 import {
+  DERIVE_RUNTIME_EXECUTION_PROFILE,
   MERGE_DYNAMIC_WORKFLOW_CONSENSUS,
+  PREPARE_RUNTIME_MODE_MODEL_EXECUTION,
   PREPARE_COMPANION_AGENT_TURN,
   PREPARE_DYNAMIC_WORKFLOW_EXECUTION,
   PREPARE_RUNTIME_EXECUTION,
@@ -28,6 +32,8 @@ import {
   type RunNegotiationSession,
   type OpenRuntimeRouteSession,
   type CloseRuntimeRouteSession,
+  type DeriveRuntimeExecutionProfile,
+  type PrepareRuntimeModeModelExecution,
 } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import {
   RUNTIME_MODEL_INTERACTIONS,
@@ -89,11 +95,11 @@ import {
 } from '../application/ports/outbound/workspace/workspace-write-access-resolver.js';
 import { ApprovalRegistryService } from '../application/use-cases/approvals/registry/approval-registry.service.js';
 import {
+  PromptRunFailureCollaboration,
   PromptRunSubmissionCollaborations,
   type PromptRouteCollaborationDependencies,
   type PromptRouteExecutionCollaborationInput,
   type PromptRunExecutionCollaborationInput,
-  type PromptRunFailureCollaborationInput,
   type PromptRunOpeningCollaborationFactoryInput,
   type PromptRunQualityViewInput,
 } from '../application/use-cases/chat-prompt/prompt-run/submission/prompt-run-submission-collaborators.js';
@@ -104,6 +110,7 @@ import {
   CLOSE_RUNTIME_ROUTE_SESSION,
   OPEN_RUNTIME_ROUTE_SESSION,
   PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
+  PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
 } from './chat-gateway.tokens.js';
 import type { PromptRunCancellationSessionRegistry } from '../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
@@ -115,6 +122,18 @@ import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
 import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
 import { PromptRunShadowModeContinuationReadiness } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
+import type { PromptRunShadowModeBindingSeedIssuer } from '../application/ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
+import { PromptRunCommunicationModelPreparation } from '../application/use-cases/chat-prompt/prompt-run/communication/prompt-run-communication-model-preparation.js';
+import { PromptRunCommunicationDirectExecution } from '../application/use-cases/chat-prompt/prompt-run/communication/prompt-run-communication-direct-execution.js';
+import { PromptRunCommunicationActivation } from '../application/use-cases/chat-prompt/prompt-run/communication/prompt-run-communication-activation.js';
+import { PromptRunStartedResponse } from '../application/use-cases/chat-prompt/prompt-run/response/prompt-run-started-response.js';
+import { PromptRunFinalAnswerResponseCompletion } from '../application/use-cases/chat-prompt/prompt-run/response/prompt-run-final-answer-response-completion.js';
+
+export const PROMPT_RUN_COMMUNICATION_MODE_SETTING = 'COLLAB_PROMPT_RUN_COMMUNICATION_MODE';
+export const PROMPT_RUN_COMMUNICATION_MODE_ENVIRONMENT = Symbol(
+  'PROMPT_RUN_COMMUNICATION_MODE_ENVIRONMENT',
+);
+export type PromptRunCommunicationModeEnvironment = Readonly<Record<string, string | undefined>>;
 
 export const createPromptRunSubmissionWorkflows = (
   approvals: ApprovalRegistryService,
@@ -152,68 +171,120 @@ export const createPromptRunSubmissionWorkflows = (
   continuationTransfer: PromptRunShadowModeContinuationTransferCoordinator,
   continuationReadiness: PromptRunShadowModeContinuationReadiness,
   legacyAutoRouteObserver: PromptRunShadowLegacyAutoRouteObserver,
+  decideConversationPurpose: DecideConversationPurpose,
+  deriveRuntimeExecutionProfile: DeriveRuntimeExecutionProfile,
+  prepareRuntimeModeModelExecution: PrepareRuntimeModeModelExecution,
+  seedIssuer: PromptRunShadowModeBindingSeedIssuer,
+  communicationEnvironment: PromptRunCommunicationModeEnvironment,
 ): PromptRunSubmissionWorkflows =>
   new PromptRunSubmissionWorkflows(
-    PromptRunSubmissionCollaborations.from({
-      tracePublisher: clientPublisher,
-      closeRuntimeRouteSession,
-      cancellationSessions,
-      shadowBindingLifetime,
-      continuationTransfer,
-      continuationReadiness,
-      opening: promptRunOpeningCollaboration({
-        workspaceRootResolver,
-        workspaceWriteAccessResolver,
-        routeInstructionRequest,
-        shadowModeObserver,
-        shadowModeOpeningSeedStager: shadowBindingLifetime,
-      }),
-      route: promptRunRouteCollaboration({
-        agentRuntimeProfileReader,
+    (() => {
+      const failure = PromptRunFailureCollaboration.from({ runs, clientPublisher });
+      const modelPreparation = PromptRunCommunicationModelPreparation.from(
+        prepareRuntimeModeModelExecution,
+      );
+      const communicationActivation = PromptRunCommunicationActivation.from({
+        decideConversationPurpose,
+        deriveRuntimeExecutionProfile,
+        seedIssuer,
+        bindingLifetime: shadowBindingLifetime,
         teamModelSettingsReader,
-        runtimeArtifactReader,
-        mcpDescriptorApprovalCache,
-        routingKnowledgeRetriever,
-        modelClientFactory,
-        contextReviewerFactory,
-        runtimeModelInteractions,
-        clientPublisher,
-        routeInstructionRequest,
+        modelPreparation,
         openRuntimeRouteSession,
         closeRuntimeRouteSession,
-      }),
-      routeExecution: promptRunRouteExecutionCollaboration({
-        sessionPersistenceResolver,
-        handoffReloadRequests,
-        documentReader,
-        workspaceEditApplier,
-        workspaceContextLoader,
         runs,
-        runtimeExecutionEnvironment,
-        legacyAutoRouteObserver,
-      }),
-      runExecution: promptRunExecutionCollaboration({
-        approvals,
-        negotiations,
-        runs,
-        clientPublisher,
-        agentRuntimeDriverFactory,
-        handoffReloadRequests,
-        prepareRuntimeExecution,
-        prepareCompanionAgentTurn,
-        prepareDynamicWorkflowExecution,
-        mergeDynamicWorkflowConsensus,
-        runNegotiationSession,
-      }),
-      failure: promptRunFailureCollaboration({
-        runs,
-        clientPublisher,
-      }),
-      quality: promptRunQualityView({
-        approvals,
-        runs,
-      }),
-    }),
+        failureResponse: failure,
+        directExecutionFor: client => {
+          const finalResponse = PromptRunFinalAnswerResponseCompletion.from({
+            client,
+            runs,
+            clientPublisher,
+          });
+          return PromptRunCommunicationDirectExecution.compose({
+            modelPreparation,
+            modelClientFactory,
+            cancellationSessions,
+            closeRuntimeRouteSession,
+            runs,
+            streamPublisher: clientPublisher,
+            startedResponse: PromptRunStartedResponse.from({ clientPublisher }),
+            failureResponse: failure,
+            finalResponse: {
+              complete(input) {
+                return input.commit(() => {
+                  finalResponse.complete({
+                    orchestratorRun: input.orchestratorRun,
+                    requestRef: input.requestRef,
+                    ...(input.taskRef === undefined ? {} : { taskRef: input.taskRef }),
+                    reply: input.reply,
+                  });
+                });
+              },
+            },
+          });
+        },
+      });
+      return PromptRunSubmissionCollaborations.from({
+        communicationModeEnabled:
+          communicationEnvironment[PROMPT_RUN_COMMUNICATION_MODE_SETTING] === 'enabled',
+        communicationActivation,
+        tracePublisher: clientPublisher,
+        closeRuntimeRouteSession,
+        cancellationSessions,
+        shadowBindingLifetime,
+        continuationTransfer,
+        continuationReadiness,
+        opening: promptRunOpeningCollaboration({
+          workspaceRootResolver,
+          workspaceWriteAccessResolver,
+          routeInstructionRequest,
+          shadowModeObserver,
+          shadowModeOpeningSeedStager: shadowBindingLifetime,
+        }),
+        route: promptRunRouteCollaboration({
+          agentRuntimeProfileReader,
+          teamModelSettingsReader,
+          runtimeArtifactReader,
+          mcpDescriptorApprovalCache,
+          routingKnowledgeRetriever,
+          modelClientFactory,
+          contextReviewerFactory,
+          runtimeModelInteractions,
+          clientPublisher,
+          routeInstructionRequest,
+          openRuntimeRouteSession,
+          closeRuntimeRouteSession,
+        }),
+        routeExecution: promptRunRouteExecutionCollaboration({
+          sessionPersistenceResolver,
+          handoffReloadRequests,
+          documentReader,
+          workspaceEditApplier,
+          workspaceContextLoader,
+          runs,
+          runtimeExecutionEnvironment,
+          legacyAutoRouteObserver,
+        }),
+        runExecution: promptRunExecutionCollaboration({
+          approvals,
+          negotiations,
+          runs,
+          clientPublisher,
+          agentRuntimeDriverFactory,
+          handoffReloadRequests,
+          prepareRuntimeExecution,
+          prepareCompanionAgentTurn,
+          prepareDynamicWorkflowExecution,
+          mergeDynamicWorkflowConsensus,
+          runNegotiationSession,
+        }),
+        failure: { runs, clientPublisher },
+        quality: promptRunQualityView({
+          approvals,
+          runs,
+        }),
+      });
+    })(),
   );
 
 const promptRunOpeningCollaboration = (
@@ -232,13 +303,13 @@ const promptRunExecutionCollaboration = (
   input: PromptRunExecutionCollaborationInput,
 ): PromptRunExecutionCollaborationInput => input;
 
-const promptRunFailureCollaboration = (
-  input: PromptRunFailureCollaborationInput,
-): PromptRunFailureCollaborationInput => input;
-
 const promptRunQualityView = (input: PromptRunQualityViewInput): PromptRunQualityViewInput => input;
 
 export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
+  {
+    provide: PROMPT_RUN_COMMUNICATION_MODE_ENVIRONMENT,
+    useFactory: (): PromptRunCommunicationModeEnvironment => process.env,
+  },
   {
     provide: PromptRunSubmissionWorkflows,
     inject: [
@@ -277,6 +348,11 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       PromptRunShadowModeContinuationTransferCoordinator,
       PromptRunShadowModeContinuationReadiness,
       PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+      DECIDE_CONVERSATION_PURPOSE,
+      DERIVE_RUNTIME_EXECUTION_PROFILE,
+      PREPARE_RUNTIME_MODE_MODEL_EXECUTION,
+      PROMPT_RUN_SHADOW_MODE_BINDING_SEED_ISSUER,
+      PROMPT_RUN_COMMUNICATION_MODE_ENVIRONMENT,
     ],
     useFactory: createPromptRunSubmissionWorkflows,
   },
