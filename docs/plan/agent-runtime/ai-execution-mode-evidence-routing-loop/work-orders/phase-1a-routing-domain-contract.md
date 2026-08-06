@@ -11,8 +11,8 @@
 - Owner module: `@collab/feature-agent-runtime`
 - Mode candidate: `loop`
 - Coordinator mode: `coordination_and_integration`
-- Primary pattern: `generator_validator`
-- Nested pattern: `pipeline`
+- Outer delivery pattern: `pipeline`
+- Nested source-production pattern: `generator_validator`
 - Runtime effect: `none`
 - Gateway effect: `none`
 - Schema effect: `none`
@@ -48,6 +48,7 @@ slice. It does not make the new contract effective.
   - [routing acceptance corpus](../contracts/routing-acceptance-corpus-v1.json)
   - [Runtime/Gateway parity fixtures](../contracts/runtime-gateway-parity-fixtures-v1.json)
   - [memory ledger v4 design](../contracts/memory-ledger-v4-design.md)
+  - [runtime evidence policy catalog](../../../../../artifacts/loop-architecture/package/runtime-evidence-policy-catalog.json)
 - Boundary refs:
   - `config/project-structure/module-boundary-map.mjs#feature-agent-runtime`
   - `docs/architecture/module-operating-model.md`
@@ -84,6 +85,13 @@ The immutable contract must keep these fields independently addressable:
 - composition, binding, assignment, ownership-claim, session, slice, run, and
   provenance refs;
 - candidate and effective contract versions.
+
+Evidence requirements use the catalog's five normative tier ids without
+importing the JSON at runtime: `E0` no retained evidence, `E1` claimed summary,
+`E2` source-referenced evidence, `E3` independently reproducible evidence, and
+`E4` independent acceptance evidence. The domain represents the ids and
+provider-neutral constraints; a later application/catalog-port slice resolves
+catalog data and policy.
 
 The effective envelope accepts only owner decisions and already-resolved refs.
 It never derives authority from mode, purpose, workstream, pattern, model,
@@ -139,23 +147,31 @@ and replayable authority material are rejected.
 Delivery is serialized:
 
 ```text
-domain generator -> focused checks -> independent validator
-  -> accepted fan-in -> package checks -> integration-owner commit
+outer pipeline:
+  context/claim checkpoint
+    -> nested generator_validator(domain generator -> independent validator)
+    -> accepted fan-in
+    -> package/architecture checks
+    -> integration-owner commit
 ```
 
-No parallel source-writing lane is permitted. The source claim is acquired only
-when the domain assignment starts and is released only after accepted fan-in or
-rollback. The validator receives read-only scope and no claim.
+No parallel source-writing lane is permitted. Both source claims are acquired
+atomically only when the domain assignment starts and are released together
+after accepted fan-in or rollback. Failure to acquire either claim prevents all
+source edits. The validator receives read-only scope and no claim.
 
 ## Assignment And Claim Contract
 
 - Generator assignment id: `issue42.phase1a.assignment.runtime-domain-lead`
 - Validator assignment id: `issue42.phase1a.assignment.contract-validator`
 - Integration assignment id: `issue42.phase1a.assignment.integration-owner`
-- Write claim id: `issue42.phase1a.claim.execution-routing-domain`
-- Claim scope kind/ref: `directory` /
+- Domain write claim id: `issue42.phase1a.claim.execution-routing-domain`
+- Domain claim scope kind/ref: `directory` /
   `apps/components/core-domain/agent-runtime/domain/execution-routing`
-- Claim mode: `write`
+- Test write claim id: `issue42.phase1a.claim.execution-routing-domain-test`
+- Test claim scope kind/ref: `file` /
+  `apps/components/core-domain/agent-runtime/test/execution-routing-domain-contract.test.ts`
+- Both claim modes: `write`; acquire/release as one assignment-owned claim set
 - Validation refs:
   - focused execution-routing test
   - Agent Runtime typecheck
@@ -173,8 +189,9 @@ rollback. The validator receives read-only scope and no claim.
 
 ## Context Capsule And Budget
 
-The generator receives only this work order, the three linked contracts, the
-current execution-mode domain files/tests, the module operating model, and the
+The generator receives only this work order, the routing corpus, parity
+fixtures, memory v4 design, normative runtime evidence policy catalog, current
+execution-mode domain files/tests, the module operating model, and the
 boundary-map entry. Advisory context budget: 12 source documents and 18,000
 input tokens. It does not receive later roadmap phases, Gateway implementation
 details, schema migration implementation, or prior conversation history.
