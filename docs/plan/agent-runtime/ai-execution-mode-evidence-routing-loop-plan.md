@@ -16,8 +16,12 @@ Phase 1A does not authorize effective mode routing, binding seeds,
 continuation transfer, cancellation changes, runtime source or filesystem
 mutation, durable evidence persistence, schema migration, manifest activation,
 public activation, provider/model resolution, projection changes, or
-source-control automation. Every later slice becomes executable only after a
-new readiness decision accepts its bounded scope.
+source-control automation. Two independent post-Phase-1A audit lanes converged
+on `phase1b-operating-shape-selection-policy` as the earliest coherent
+successor. It remains a readiness candidate until the exact source-controlled
+work order receives an immutable independent E4 acceptance decision. Every
+later slice becomes executable only after a new readiness decision accepts its
+bounded scope.
 
 The implementation must preserve these invariants:
 
@@ -40,7 +44,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1a_completed_awaiting_next_readiness`
+- Plan status: `phase1b_readiness_candidate_awaiting_independent_acceptance`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -66,8 +70,10 @@ The implementation must preserve these invariants:
   `task_13e07d54c8a8`, Dispatch `ctx_ef779461d312`, and message
   `msg_0e15e91c33c7`.
 - Accepted active slice: none. `phase1a-routing-domain-contract` completed in
-  `307f4d1`; every remaining roadmap phase is report-only until a new readiness
-  decision accepts exactly one bounded successor.
+  `307f4d1`. The proposed successor is
+  `phase1b-operating-shape-selection-policy`, but its work order and readiness
+  candidate grant no source-writing authority until a post-commit independent
+  E4 decision accepts the immutable revision.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -119,6 +125,8 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Phase 1A Routing Domain Contract Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1a-routing-domain-contract.md)
 - [Phase 0R Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-0r-readiness.md)
 - [Phase 1A Routing Domain Contract Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1a-routing-domain-contract-delivery.md)
+- [Phase 1B Operating-Shape Selection Policy Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1b-operating-shape-selection-policy.md)
+- [Phase 1B Readiness Candidate](./ai-execution-mode-evidence-routing-loop/readiness/phase-1b-readiness.md)
 
 ### Runtime evidence
 
@@ -658,10 +666,13 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Current work purpose: `validate`/`deliver` the completed Phase 1A checkpoint
-  and plan a bounded successor; no source-writing successor has readiness.
-- Current high-level mode: `loop`; Phase 1A completed through an outer
-  `pipeline` with a nested `generator_validator` on the Orca execution surface.
+- Current work purpose: `validate` the proposed Phase 1B readiness package;
+  no Phase 1B source-writing assignment has readiness.
+- Current high-level mode: `orchestration` for the two-lane read-only readiness
+  audit, operated as `fan_out_fan_in` on the Orca execution surface. Both
+  reports converged on one candidate boundary, but their completion signals
+  were recovered explicitly after a recorded TUI startup/capability race and
+  neither report grants readiness.
 - High-level mode for later bounded migrations: `loop`.
 - Escalation mode: `orchestration` only for cross-module slices with distinct
   outputs and stable ownership claims.
@@ -674,9 +685,12 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
   migration, session control, or integration gates.
 
 Phase 0R used a `pipeline` with coordinator-executed read-only review. Phase 1A
-uses the source-controlled composition above; it must not label its work as
-fan-out/fan-in, expert-pool, supervisor, or hierarchical execution unless a new
-readiness decision and provenance prove that those roles actually ran.
+used an outer `pipeline` with a nested `generator_validator`. The Phase 1B
+readiness audit used two non-writing review lanes and coordinator fan-in; the
+proposed implementation returns to an outer `pipeline` with a nested
+`generator_validator` only after E4 acceptance. It must not label its work as
+expert-pool, supervisor, or hierarchical execution unless a later readiness
+decision and provenance prove that those roles actually ran.
 
 ### Pattern selection
 
@@ -1365,7 +1379,9 @@ npm run fitness
 ## Slice Rules
 
 - No source-writing slice is enabled at this revision. Phase 1A is complete;
-  later phase headings are roadmap candidates, not dispatch authorization.
+  Phase 1B has an exact source-controlled readiness candidate but remains
+  report-only until a post-commit independent E4 decision accepts it. Later
+  phase headings remain roadmap candidates, not dispatch authorization.
 - One slice owns one contract or one compatibility edge.
 - Separate pure domain policy, schema migration, adapter wiring, public
   contracts, and UI into independently reviewable commits.
