@@ -1,8 +1,4 @@
-import type {
-  ModelAuthEntry,
-  ModelProvider,
-  TeamModelSettings,
-} from '../../../domain/prompt-run/index.js';
+import type { ModelProvider, TeamModelSettings } from '../../../domain/prompt-run/index.js';
 import type {
   CollabAgentEntry,
   LocalWorkflowDeclaration,
@@ -11,10 +7,13 @@ import {
   protectedServiceHeaders,
   type ChatGatewayServiceAuthority,
 } from '../security/protected-service-request.js';
+import {
+  mergeConnectionModelsIntoProviders,
+  projectModelConnectionsForChat,
+} from './model-connection-projection.js';
 
 // Mirrors @collab/team-contracts contracts to avoid a cross-app dependency
 // while keeping the chat-gateway application port as the local contract owner.
-
 const DEFAULT_MODEL_PROVIDERS: readonly ModelProvider[] = [
   {
     id: 'claude',
@@ -34,18 +33,19 @@ const DEFAULT_MODEL_PROVIDERS: readonly ModelProvider[] = [
   },
 ];
 
-function defaultModelProviders(): ModelProvider[] {
-  return DEFAULT_MODEL_PROVIDERS.map(provider => ({
-    ...provider,
-    models: [...provider.models],
-  }));
-}
-
-// team 서비스가 응답 없이 멈췄을 때(다운이 아니라 행) chat 파이프라인 전체가
-// 영원히 대기하는 것을 막기 위한 타임아웃. 일반 조회는 수 ms~수백 ms면 끝나야 한다.
 const TEAM_SETTINGS_TIMEOUT_MS = 8_000;
 
-// ── Team service HTTP client — fetches Preset-configured providers/auth ───────
+export interface TeamAgentSettingsPayload {
+  defaultModel?: string;
+  modelProviders?: ModelProvider[];
+  entries?: CollabAgentEntry[];
+  declarations?: LocalWorkflowDeclaration[];
+  contextEvidence?: TeamModelSettings['contextEvidence'];
+}
+
+export interface PersonalAgentSettingsPayload {
+  modelAuth?: unknown;
+}
 
 export async function fetchTeamModelSettings(
   teamId: string,
@@ -56,9 +56,8 @@ export async function fetchTeamModelSettings(
     readonly fetcher?: typeof fetch;
   },
 ): Promise<TeamModelSettings> {
-  if (!dependencies) {
-    throw new Error('internal.unavailable');
-  }
+  if (!dependencies) throw new Error('internal.unavailable');
+
   const headers = protectedServiceHeaders({
     authority: dependencies.authority,
     audience: 'admin',
@@ -66,6 +65,7 @@ export async function fetchTeamModelSettings(
     principalId: userId,
   });
   const fetcher = dependencies.fetcher ?? fetch;
+
   let agentSettingsRes: Response;
   let personalSettingsRes: Response;
   try {
@@ -93,26 +93,31 @@ export async function fetchTeamModelSettings(
 
   if (!agentSettingsRes.ok || !personalSettingsRes.ok) throw new Error('internal.unavailable');
 
-  let agentSettings: {
-    defaultModel?: string;
-    modelProviders?: ModelProvider[];
-    entries?: CollabAgentEntry[];
-    declarations?: LocalWorkflowDeclaration[];
-    contextEvidence?: TeamModelSettings['contextEvidence'];
-  };
-  let personalSettings: { modelAuth?: ModelAuthEntry[] };
   try {
-    agentSettings = (await agentSettingsRes.json()) as typeof agentSettings;
-    personalSettings = (await personalSettingsRes.json()) as typeof personalSettings;
+    return projectTeamModelSettings(
+      (await agentSettingsRes.json()) as TeamAgentSettingsPayload,
+      (await personalSettingsRes.json()) as PersonalAgentSettingsPayload,
+    );
   } catch {
     throw new Error('internal.unavailable');
   }
-  const modelProviders = agentSettings.modelProviders ?? [];
+}
+
+export function projectTeamModelSettings(
+  agentSettings: TeamAgentSettingsPayload,
+  personalSettings: PersonalAgentSettingsPayload,
+): TeamModelSettings {
+  const modelAuth = projectModelConnectionsForChat(personalSettings.modelAuth);
+  const configuredProviders = agentSettings.modelProviders ?? [];
+  const modelProviders =
+    configuredProviders.length > 0
+      ? configuredProviders
+      : DEFAULT_MODEL_PROVIDERS.map(provider => ({ ...provider, models: [...provider.models] }));
 
   return {
     defaultModel: agentSettings.defaultModel,
-    modelProviders: modelProviders.length > 0 ? modelProviders : defaultModelProviders(),
-    modelAuth: personalSettings.modelAuth ?? [],
+    modelProviders: mergeConnectionModelsIntoProviders(modelProviders, modelAuth),
+    modelAuth,
     entries: agentSettings.entries ?? [],
     declarations: agentSettings.declarations ?? [],
     contextEvidence: agentSettings.contextEvidence,

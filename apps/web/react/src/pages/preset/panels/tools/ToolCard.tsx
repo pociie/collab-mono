@@ -8,6 +8,8 @@ import type {
 import { Icon } from '@/features/display/ui/Icon';
 import { DesignEditorIcon } from '../plugins/icons';
 import { LinkedApplications } from './LinkedApplications';
+import { DesignEditorImageRuntimeSettings } from './DesignEditorImageRuntimeSettings';
+import { DesignEditorTextRuntimeSettings } from './DesignEditorTextRuntimeSettings';
 
 export function ToolCard({
   card,
@@ -61,6 +63,12 @@ export function ToolCard({
             settings={settings}
             onSaveSettings={onSaveSettings}
           />
+        ) : null}
+        {isInstalled && card.id === 'design-editor' ? (
+          <>
+            <DesignEditorTextRuntimeSettings settings={settings} onSaveSettings={onSaveSettings} />
+            <DesignEditorImageRuntimeSettings settings={settings} onSaveSettings={onSaveSettings} />
+          </>
         ) : null}
       </div>
 

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "schema-validation-report/v1",
+  "id": "source-candidates-schema-validation-2026-07-09-module-priority-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "generatedAt": "2026-07-19T11:29:41.371Z",
+  "summary": {
+    "artifactCount": 1,
+    "schemaCount": 1,
+    "passedCount": 1,
+    "failedCount": 0,
+    "errorCount": 0
+  },
+  "validations": [
+    {
+      "id": "source-candidates",
+      "artifact": ".collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-candidates.json",
+      "schema": "docs/plan/design/editor-model/source-candidates.schema.json",
+      "mode": "document",
+      "status": "pass",
+      "errorCount": 0,
+      "errors": []
+    }
+  ],
+  "assertions": {
+    "allArtifactsParsed": true,
+    "allMappedArtifactsValidated": true,
+    "allSchemasParsed": true,
+    "allValidationsPassed": true
+  },
+  "notes": [
+    "Source candidates are diagnostics and planning artifacts only.",
+    "The validation asserts sourceApplyAllowed remains false at document and candidate level."
+  ]
+}

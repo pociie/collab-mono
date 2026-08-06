@@ -1,6 +1,8 @@
 import { access, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyRegisteredSourceOperation } from './registered-source-operation-adapters.mjs';
+import { assertRegisteredSourceApplyProvenance } from './source-candidate-merge-integrity.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
@@ -39,6 +41,10 @@ async function fileExists(filePath) {
   }
 }
 
+async function readJsonFromRun(filename) {
+  return JSON.parse(await readFile(path.join(runDir, filename), 'utf8'));
+}
+
 const packets = JSON.parse(await readFile(packetsPath, 'utf8'));
 const approval = JSON.parse(await readFile(approvalPath, 'utf8'));
 
@@ -75,6 +81,25 @@ assert(
   'Source apply work packets must reference the same source patch plan as approval.',
 );
 assert(approval.runId === runId, 'Source apply approval must reference the current run id.');
+
+const hasRegisteredSourceOperations = packets.packets.some(packet =>
+  packet.sourceOperations.some(
+    operation => operation.kind === 'set-registered-component-recipe-default',
+  ),
+);
+if (hasRegisteredSourceOperations) {
+  const [workPackets, proposal, mergeApproval] = await Promise.all([
+    readJsonFromRun('source-candidate-work-packets.json'),
+    readJsonFromRun('source-candidate-merge-proposal.json'),
+    readJsonFromRun('source-candidate-merge-approval.json'),
+  ]);
+  assertRegisteredSourceApplyProvenance({
+    sourceApplyWorkPackets: packets,
+    workPackets,
+    proposal,
+    approval: mergeApproval,
+  });
+}
 
 const writeMode = shouldRevert ? 'revert' : 'apply';
 const destructiveWriteAllowed =
@@ -151,6 +176,36 @@ for (const [targetFile, operations] of operationsByFile.entries()) {
   let content = fileContents.get(targetFile);
 
   for (const operation of operations) {
+    if (operation.kind === 'set-registered-component-recipe-default') {
+      const { packetId, ...registeredOperation } = operation;
+      const previousOperationReport = previousApplyReport?.packets
+        .flatMap(packet => packet.operations)
+        .find(
+          previousOperation =>
+            previousOperation.operationKind === operation.kind &&
+            previousOperation.adapterId === operation.adapterId &&
+            previousOperation.targetFile === targetFile,
+        );
+      if (shouldRevert) {
+        assert(
+          previousOperationReport,
+          `Source work revert requires previous registered operation report: ${targetFile} ${operation.adapterId}`,
+        );
+      }
+      const projected = applyRegisteredSourceOperation({
+        content,
+        operation: registeredOperation,
+        direction: shouldRevert ? 'revert' : 'apply',
+        previousCurrentValue: previousOperationReport?.currentValue,
+      });
+      if (!operationsByPacket.has(packetId)) {
+        operationsByPacket.set(packetId, []);
+      }
+      operationsByPacket.get(packetId).push(projected.report);
+      if (shouldWrite && projected.report.changed) content = projected.content;
+      continue;
+    }
+
     const declarationPattern = new RegExp(
       `(^\\s*${escapeRegExp(operation.variable)}\\s*:\\s*)([^;]+)(;)`,
       'm',
@@ -259,6 +314,12 @@ const report = {
       packet => packet.sourceApprovalId === packets.sourceApprovalId,
     ),
     allPacketOperationsResolveCssVariables: packetReports.every(
+      packet =>
+        packet.operationCount ===
+        packets.packets.find(sourcePacket => sourcePacket.id === packet.packetId).sourceOperations
+          .length,
+    ),
+    allPacketOperationsResolveRegisteredAdapters: packetReports.every(
       packet =>
         packet.operationCount ===
         packets.packets.find(sourcePacket => sourcePacket.id === packet.packetId).sourceOperations

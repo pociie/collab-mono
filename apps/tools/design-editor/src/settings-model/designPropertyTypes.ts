@@ -4,6 +4,7 @@ export type DesignSelectionKind =
   | 'row'
   | 'cell'
   | 'text'
+  | 'image'
   | 'icon'
   | 'state'
   | 'component-instance'

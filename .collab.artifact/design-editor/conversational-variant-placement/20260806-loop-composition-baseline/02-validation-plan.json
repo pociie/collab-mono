@@ -1,0 +1,1671 @@
+{
+  "changedPaths": [
+    "artifacts/agent-loop/design/design-editor/loop.yaml",
+    "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md",
+    "docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md"
+  ],
+  "entries": [
+    {
+      "action": "execute",
+      "cacheKey": "fdd8bc189d2f6cbb9f12b7e217778d1ccad3c33571fe6bc0bccf1463a3219435",
+      "cachePolicy": {
+        "hermetic": true,
+        "mode": "content_addressed"
+      },
+      "command": "python3 -m unittest discover -s artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts -p test_*.py -v && node --test artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.test.mjs",
+      "dependsOn": [],
+      "directChangedPaths": [
+        "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md"
+      ],
+      "impactSourceValidationIds": [
+        "evidence-loop-tests"
+      ],
+      "reason": "receipt-missing",
+      "receiptPath": "/Users/judangs/orca/workspaces/collab-mono/design-editor-prompting/.collab.artifact/design-editor/conversational-variant-placement/_validation-cache/evidence-loop-tests/fdd8bc189d2f6cbb9f12b7e217778d1ccad3c33571fe6bc0bccf1463a3219435.json",
+      "resolvedInputs": [
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/evidence-delta.schema.json",
+          "sha256": "e0d8f38c7ad46bc97d3ec4280d3513e9dd1429d32d3311f5d3fd59a6de8f3bf4"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/evidence-snapshot.schema.json",
+          "sha256": "bdc7b71d8599e913e803687a5ee53852a9d2c7e391e45706082e3b5a002dc707"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/evidence-source-config.schema.json",
+          "sha256": "f621db2aeccfe77770ea0ff5e1fe20016787399cef5873472663b81a9568a8c2"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/evidence-view.schema.json",
+          "sha256": "31ebdeb77de557de940de22ffb61a60dea0caa6dec58eca7fb8a2ab0bce79e09"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/loop-execution-profile.schema.json",
+          "sha256": "a1e66c89d35ce00df6e459b7a5978eb07d95f1e4f2b1f5709b03e50122bace7d"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/loop-resolution-report.schema.json",
+          "sha256": "d38611a09714424000b212d4fb5ddbbb0a02e3660d3f6b803d027aa28e9a6c3b"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/validation-plan.schema.json",
+          "sha256": "d0ebd49def2f0527eb9566add3e5f184b04b4e997c91f465f909846ae289306d"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/validation-receipt.schema.json",
+          "sha256": "2876cecc1985b7f3d51c96a3de7a9629e201041ed66893fc80ecf87da009e67b"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/validation-scope-map.schema.json",
+          "sha256": "ae53e5e51b61d1f151b6d6eaf170d23b9f73c7cd5fd831183d93028dc8415325"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/build_shared_evidence.py",
+          "sha256": "33a223f2e4772886fbb3b03d312f04ee65b5d53c5f08a7a10446487b1932feb7"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/plan_validation_cache.py",
+          "sha256": "360ce67999b2593d3fe604cf0fdac5e3a81460eaa2ef757a07dd90a59821068e"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/prepare_loop_run.mjs",
+          "sha256": "bf26369be660a0f75d468351c9f6cc9f33f722f3bbd2cab74026c55bcb266e48"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/record_validation_receipt.py",
+          "sha256": "a3499a45f5eec4435bff00ecf353343596b91453da18c524f13b58e6b6cf7d25"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.mjs",
+          "sha256": "f7a10878f2071740050f2c8fcbf5bae715a33aa60c28f0d56a1352d615e1f176"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.test.mjs",
+          "sha256": "d92875c5b59bfe44e2205f6a1c1b396837dbc1d9f7f271a9da625dc9aa74e404"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/test_build_shared_evidence.py",
+          "sha256": "63a9d13896af5de6b7b9bcb0661fe7d00d9142a680eff1d0565c4c4f630e00f8"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/test_plan_validation_cache.py",
+          "sha256": "81c91716e32eb6b2071618a6cc8b4ee06b6e5bfa2345c653288302c054c23285"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/test_record_validation_receipt.py",
+          "sha256": "ed1330bc9c3dfd2b1610238b144251249990d4fa16ac84b3afd6afab185b6a16"
+        }
+      ],
+      "upstreamCacheKeys": {},
+      "validationId": "evidence-loop-tests"
+    },
+    {
+      "action": "execute",
+      "cacheKey": "8e9b04361a52983868be1e30668e3d7df8ae9e32724b8e970222d15c05c10fd5",
+      "cachePolicy": {
+        "hermetic": true,
+        "mode": "content_addressed"
+      },
+      "command": "python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/evidence-validation-reuse --strict",
+      "dependsOn": [
+        "evidence-loop-tests"
+      ],
+      "directChangedPaths": [
+        "artifacts/agent-loop/design/design-editor/loop.yaml",
+        "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md",
+        "docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md"
+      ],
+      "impactSourceValidationIds": [
+        "evidence-loop-tests",
+        "loop-fitness"
+      ],
+      "reason": "receipt-missing",
+      "receiptPath": "/Users/judangs/orca/workspaces/collab-mono/design-editor-prompting/.collab.artifact/design-editor/conversational-variant-placement/_validation-cache/loop-fitness/8e9b04361a52983868be1e30668e3d7df8ae9e32724b8e970222d15c05c10fd5.json",
+      "resolvedInputs": [
+        {
+          "path": "artifacts/agent-loop/design/README.md",
+          "sha256": "0cba7279a7965fa09af70c7a71f0ad9f79170c34db952ca6b63a79c63565b04e"
+        },
+        {
+          "path": "artifacts/agent-loop/design/design-editor/design-editor-governance-structure.md",
+          "sha256": "e92ca3dd9cf89463f2b1980004ac5a91f50da6977f9e5ef1ef3bb0667f807861"
+        },
+        {
+          "path": "artifacts/agent-loop/design/design-editor/loop.yaml",
+          "sha256": "b699446d62c186557c74d0e8ef4f94c10bce7255a9f238ed25b5f30a16941702"
+        },
+        {
+          "path": "artifacts/agent-loop/design/design-editor/skill/functional-design-editor-ui/SKILL.md",
+          "sha256": "f5496f2a0840740249cb59e6905949baaf5e3f8e25f111ec8bc5bfb5c86d9dce"
+        },
+        {
+          "path": "artifacts/agent-loop/design/design-editor/skill/functional-design-editor-ui/agents/openai.yaml",
+          "sha256": "924f165efa9ad8ce184e621ffd716850ee69645a94e980336dd8c344fbffaf4a"
+        },
+        {
+          "path": "artifacts/agent-loop/design/design-editor/skill/functional-design-editor-ui/references/pointer-anatomy-editing.md",
+          "sha256": "a6c84b3880d0e7ca75c411d002455ea1f303fd4fc58a3e151abe7d1c6e895171"
+        },
+        {
+          "path": "artifacts/agent-loop/design/design-editor/skill/functional-design-editor-ui/references/public-label-policy.md",
+          "sha256": "b8ca5e64bec5a0778e07cca9fa4d67e747061b0adde502372a935fc01a7233ff"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/agents/archive-curator.yaml",
+          "sha256": "f0b838d6cc12d2a71e5f2ea3c01a5d7b605df883596cc67c28d7d8f724a5cf6b"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/agents/contract-author.yaml",
+          "sha256": "5fb2f55e4d0e72f5b738df08b5952170213f24fad35563cb955b6d0c0c8eebb5"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/agents/coordinator.yaml",
+          "sha256": "ca1d47486b6073fe051da198af6bad93699e7ee9e97023f9152711af2e08aaaa"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/agents/selector-modeler.yaml",
+          "sha256": "171e68c99d9eab6aaa057cb68cb315976ba38640fcaf60bfbde829f1ab01a8d5"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/agents/validation-bridge.yaml",
+          "sha256": "de47f958c33b40847ce45323eb070833acf46e7effd116d13777d7a929a6bd7e"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md",
+          "sha256": "d36598423624b1d0b93ca62c88f8188060fa03b5ff34406555bed88e0455798e"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/loop.yaml",
+          "sha256": "60f44661a4142bcc654951369110e04df25790351b2008029ddbf64870cb82fc"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/SKILL.md",
+          "sha256": "06cca7d23c3bf958ce21bf101be0a0588afd5138af05ce021060450fa06667d7"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/agents/openai.yaml",
+          "sha256": "a06019e52e14350c87d767f322880b5762256e14dfeb579c8e517416628269b9"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/references/contract-promotion-protocol.md",
+          "sha256": "6f9bcd1355ae83328a345120c6ccf29a765de0c047b6369aca5e30c3eeb900e4"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/references/editable-model-boundary.md",
+          "sha256": "eab7cdf70f6025a00bf73ed5001c98dfa5d150b31cd153099b426ee4388bc227"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/references/legacy-design-source-skills.md",
+          "sha256": "7dff67e650b9ff07be5e74103e1cce0d9bb177fcb6ae1d4c40164b71315204e2"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/templates/component-contract.md",
+          "sha256": "3283286dc6edb61af8a48e760164c08e7980bff294df1681d70dcae04f909703"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/templates/design-brief.md",
+          "sha256": "e045ab30c762c4670bebb33f16c567fb8ce20144bc27471a97ec5e7e9b73ed7f"
+        },
+        {
+          "path": "artifacts/agent-loop/design/frontend-design-source/templates/editable-model-map.md",
+          "sha256": "f5b39727d9830338dfac1b5e3d3c81d4289ad7d4d8f4b0245e5226ef617cc064"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/agents/capture-auditor.yaml",
+          "sha256": "d462df6aa5da2b09daf4554d6e02316cdf2962df226a0a3ef4ce7116f47c8027"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/agents/component-reviewer.yaml",
+          "sha256": "981cbe693f036a5555d73e7637069b23267c4e66ab423610364d92571d35cd15"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/agents/coordinator.yaml",
+          "sha256": "7efb7079c7c5fc48c718ded41b128313df26c71c94756fea3a768bbad80b009b"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/agents/remediation-worker.yaml",
+          "sha256": "a64e99a131f16577fb4d270090576930f5e540cfed581c4ce4cc2aa9fea655ed"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/agents/validation-synthesizer.yaml",
+          "sha256": "0a8d424d3d93f475461978799d52d00380c17957c29456e56b4816be84b9ddaf"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/loop.yaml",
+          "sha256": "0225a2df8dd429988ad5ff0583d601afc5e413e066ce93bf1e50982a53ca038b"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md",
+          "sha256": "0ae2488dec953811edbef29711b807659a2246fa1db68493307277ab80a14c8c"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/agents/openai.yaml",
+          "sha256": "2fa8cd9fbcae957a70830ff51efba3aa3a11ca63a975b9fc53ba63e4a6feb6b9"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/references/component-comparison-contract.md",
+          "sha256": "699e8af65eee9cff0ddb41484cbe806d326f464fbe387c6ab44b08faabe1c47f"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/references/legacy-design-review-skills.md",
+          "sha256": "a817a1b5bf975365bc95cd843ef43ec014e67807a99fd35ad1458710485faf86"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/references/subagent-dispatch-protocol.md",
+          "sha256": "63bfd51b70d8b5e07e7f23fdd9772f0e37c684b1af26f1de0c0fa2baa230f82a"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/templates/completion-audit.md",
+          "sha256": "dc1d123b1599c5223791a98f50c3a4f0649357208251bbb53b9178133a658915"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/templates/loop-run-profile.md",
+          "sha256": "4c4487b49f86fb20136876f9835d36fd40db65dc7e2ae6930a3bb9c44d4f1f42"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/templates/subagent-packet.md",
+          "sha256": "a0d422a994928f72e788d4a0c07addd33790fc62a3a411b21c3359eb3ed013d8"
+        },
+        {
+          "path": "artifacts/agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md",
+          "sha256": "33792719f406a155f97e2d0505700587873d7d5b88c0b33eb62ff5f1cbd32eb6"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md",
+          "sha256": "9e0febd01dc1a2930f833660107054e3a1474e44b187c806c7a9200f8f9ec626"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/loop.yaml",
+          "sha256": "60a95ab139594c2e9602ad4fd83d12a04f998fbbb299ca333df0c7638eea9779"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/evidence-delta.schema.json",
+          "sha256": "e0d8f38c7ad46bc97d3ec4280d3513e9dd1429d32d3311f5d3fd59a6de8f3bf4"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/evidence-snapshot.schema.json",
+          "sha256": "bdc7b71d8599e913e803687a5ee53852a9d2c7e391e45706082e3b5a002dc707"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/evidence-source-config.schema.json",
+          "sha256": "f621db2aeccfe77770ea0ff5e1fe20016787399cef5873472663b81a9568a8c2"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/evidence-view.schema.json",
+          "sha256": "31ebdeb77de557de940de22ffb61a60dea0caa6dec58eca7fb8a2ab0bce79e09"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/loop-execution-profile.schema.json",
+          "sha256": "a1e66c89d35ce00df6e459b7a5978eb07d95f1e4f2b1f5709b03e50122bace7d"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/loop-resolution-report.schema.json",
+          "sha256": "d38611a09714424000b212d4fb5ddbbb0a02e3660d3f6b803d027aa28e9a6c3b"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/validation-plan.schema.json",
+          "sha256": "d0ebd49def2f0527eb9566add3e5f184b04b4e997c91f465f909846ae289306d"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/validation-receipt.schema.json",
+          "sha256": "2876cecc1985b7f3d51c96a3de7a9629e201041ed66893fc80ecf87da009e67b"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/schemas/validation-scope-map.schema.json",
+          "sha256": "ae53e5e51b61d1f151b6d6eaf170d23b9f73c7cd5fd831183d93028dc8415325"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/SKILL.md",
+          "sha256": "3b951e0b6ea052be3f588c8fbebce80a8b7afa40e28d21fedf895b09f4bfe879"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/agents/openai.yaml",
+          "sha256": "307f78265f252918003f7b3a8452149dc964b65bc3eac4879b14dc319f78c14e"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/references/future-session-integration.md",
+          "sha256": "7bb7e77ee3bb5e72f651a1d775a9f4666077dd9553b565f0f318b18c0460b57e"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/references/shared-evidence-protocol.md",
+          "sha256": "c87ab3b7e6da4747dde1e3305da3658b87fc9743dba3d8c1352cd78bf0cb27f9"
+        },
+        {
+          "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/references/validation-cache-protocol.md",
+          "sha256": "698e675aa715f3f29d7c5d5512daecdcc47897663a6cee4df3b96b7decd3c7d5"
+        },
+        {
+          "path": "artifacts/loop-architecture/README.md",
+          "sha256": "336255462764f62b21ca2c23fe66ccc762724f82e0d66de0585623f09b23183b"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/agent-composition-governance.md",
+          "sha256": "977732f37fadc3954b36b0542b3eb438711a6a7151a206690832d55e746af35a"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/branch-operation-governance.md",
+          "sha256": "705ab8cd1211693d735fe232b343538ba4990b304b8dab41237ba32f0d875301"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/execution-provenance-governance.md",
+          "sha256": "e05659ab4bef30117ee737329bb77a4f8e4da9c94f7b0d23b9c05b418194df19"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/governance-fitness-management.md",
+          "sha256": "d7f078f2e86778c18d9992685b0cb53537204d4be09e1392b5172d7cfc0ac086"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/loop-composition-guide.md",
+          "sha256": "9e0ec195ed720772f3424d54fe99287b30150a1cecd5a7cfefa0b5eeeec54cb7"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/loop-execution-guardrails.md",
+          "sha256": "6ba9925d4b6f32ea122d47148cdfef0e4a75694288dc836e4a88bd072bc5621c"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/loop-governance.md",
+          "sha256": "565a3d68a6df07e48ca51df92ca73f9e2399b40e4f0be0af33af8c068a2b0362"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/pre-route-workflow-resolution.md",
+          "sha256": "0dbc3c8eaba8e505aa5e032ef637937f61bf056e1a0675f3ef4472113d06585e"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/source-control-governance.md",
+          "sha256": "816556bd17070afc07f55b93bbd5e05d042d4abc5b13ebc6f009ed77b5876c51"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/README.md",
+          "sha256": "919f379a72a30dd89f28eef29bcba97095eef7ad81800e291372f4e3650a1411"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/agent-composition.md",
+          "sha256": "de6ec323f92921c6fb27addaacaade47546ce0a3fe3b1d97a423e79299c64958"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/context-selection.md",
+          "sha256": "4314a2f2052a455183ab465a12e24f7ee3b78b90db3d03ae3eda1d8fdb63563b"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/lifecycle-transition.md",
+          "sha256": "85cee9709c08a12d9e2d0bcbc555c84a010a7de7c081e060579d80b1f5fd011b"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/loop-start.md",
+          "sha256": "3ec15f4ea6b11a598f72cfae3a69fda2403e9f1a02c7b5dd1200b65bc67f5173"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/package-review.md",
+          "sha256": "23dac69f09977da955649ca1df9b3fd47959493a067f6d64f8ac9693874a6e98"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/pre-route-workflow-resolution.md",
+          "sha256": "b9556e3ef24bd4a4329c7e7e33275bb4d37858a3ef1bd259b7e6956fa82d73c0"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/skill-improvement.md",
+          "sha256": "33adea4bf1cc65c5484fe636791705dc1b561a6ec963808a39401ce646595e63"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/slice-execution.md",
+          "sha256": "eeda484ec68efb12f89644e6ebbfb86ac3f2cc9c8147f968f63659aee1902e59"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/validation.md",
+          "sha256": "987154bc5131226af549054e415d37122d53f698f391fbdc56140a595ce8f514"
+        },
+        {
+          "path": "artifacts/loop-architecture/lifecycle/loop-lifecycle.md",
+          "sha256": "8b91846a9c886c28be669526d323dc05a13251da49f95f319eb2a261da1b7305"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/agent-role-profile-contract.md",
+          "sha256": "f7d701f0f373caffa978bc54d6db1494a5a97ba255ad5d0f0a379dd771c17b90"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/context-documentation-governance.md",
+          "sha256": "ecda045e9a5976703546ddb154623c468e9b5325ad50ddf5f4f91458bc58429c"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md",
+          "sha256": "87e2d77c695ef767739ec0e26a023bd7fef2ca0070182c15ed541bd9448d71c3"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/check_harness_plan_packets.py",
+          "sha256": "5c149cb2c8edeae46322b7a5ab26d0cd2462c72cb875c11a0339ce6576aab277"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/harness_evidence_signal_policy.py",
+          "sha256": "f1f21f6a53765c0d606a7b1a4b5b86bee0c8ebe0f263b42ad52814bf2f8bdc5a"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/harness_next_action_report.py",
+          "sha256": "95fd9993364608fb44495c17b2ba5472f93b433ead8918b4311e6dfd8313c59c"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/harness_priority_gate_policy.py",
+          "sha256": "7f3247b3f38cecbbd4879c216c2feb37acddb3750e5aaa1b046b9fb9308ad3a9"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py",
+          "sha256": "abe893fa8e99f3278b9034f385880c37e79cd6d174cd219eb0e44068a35803b5"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_check_harness_plan_packets.py",
+          "sha256": "0a3b48397864d9cfc802cea465302ab48e53661ad38cf80955b4a4994c5fc525"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_harness_evidence_signal_policy.py",
+          "sha256": "97d4d5fb8498a661d6a216f8933289852560d344b5b264cbdade582e027d416b"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_harness_next_action_report.py",
+          "sha256": "3ab8aef99518bb2076e6916b1b8344d6767f9dfe0adcd2cf896cb9a57a17d8e2"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_harness_priority_gate_policy.py",
+          "sha256": "1e3c9e458041002f35fb22e56ed196ec82d9e87f008e05ea6f1f514511c365b8"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_harness_promotion_evidence_intake.py",
+          "sha256": "79693fd16548ac2c5a393a9cd490859fd27b791bf99f3091a4efeca69f84e0f7"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/harness-phase-contract-governance-structure.md",
+          "sha256": "d49bbac3da2bd03ed05e1def4a3e6845659e99804853cc740ad5ea0f2c1f798e"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_agent_capability_report.py",
+          "sha256": "65b2990229a370f487ef89a9e20b5d74f65879c0740e41c3d3b70d865fbdb8af"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_artifact_integration_report.py",
+          "sha256": "7c968ee8b9788ca1c53a22af2f17c21df76dcae27a095d9d1d5ea44f7dcfa483"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_communication_policy_report.py",
+          "sha256": "b8cba2ad3e8ca33e90efabe747a99d78a1c534628349637f39b59c4d1deb9428"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_configuration_resolution_report.py",
+          "sha256": "719a8e582e738ae5fc1349471dc46256b39e6d5dc3f4cf4954cf793e672cda52"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_interruption_report.py",
+          "sha256": "04be882768b164404d215667db862399614131de07456e6ac551eed29bd7dffc"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_lifecycle_envelope_report.py",
+          "sha256": "3febd5061060ec7b78a530c7e778e6b2a689da775c500300e50b8bfa58f5e045"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_lifecycle_prompt_run_mapping_report.py",
+          "sha256": "29cb7bb80cdf988fe6ff2934a64a66998577ec971312c2bb23564a0715e21fa9"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_lifecycle_rollback_report.py",
+          "sha256": "c304f69acec91111aa34cf4f268d7b8bb294431a13a5e3a871d532eed50f1dfc"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_lifecycle_transition_report.py",
+          "sha256": "8824cbaeed8b67b8ea20729223dc12c91647d980c668d3e4aa6bb60d3e4b0951"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_observation_coverage_summary.py",
+          "sha256": "60d34e85171c00d8e36c7d9c32b175f7d2d09deba471f63752bdb3921272a089"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_observation_mapping_report.py",
+          "sha256": "77b6abb80f7aa4fa4cfc44efdd284386d87fb4ea027a1833cb31acdca0cdd620"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_pattern_selection_report.py",
+          "sha256": "b7d6b615abd2d32e159a5a79f476a919577b0a7f811fe164ed2ccdb19d048f9f"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/loop-context-contract.md",
+          "sha256": "436de2283b6544d82e25810084bb0aad4951d1d00225c05015d356df15b322ee"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/loop-fitness-checks.md",
+          "sha256": "59fe5fff72360540a43796717d57ae0b6d8372b23e191220473994a1a774d2b2"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/loop-package-standard.md",
+          "sha256": "f7dc30ba70bd29e2bdc9ccc646d2c5eca0946a658b3ad8c7eb6f7d395c4760ef"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/loop-phase-workflow-candidate.md",
+          "sha256": "df6fc0bc0493556108abfc849d70c3880d5c2e80ff3868f73423966141d057c8"
+        },
+        {
+          "path": "artifacts/loop-architecture/registry/loop-artifact-index.md",
+          "sha256": "7cf3096c2ed10b96d17f96e97af206328c8a38769cf41ee0f02dffc00abb51aa"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/README.md",
+          "sha256": "b52543271e92698c5a054fc27c23b55dd4e7e27dbf40542cb6ec15410413f9d6"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/_loop_checks.py",
+          "sha256": "abc3c647d629ec1468010c73134b1e2f613f3f69c55119d5bcf73700c668e737"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_git_operation.py",
+          "sha256": "a599498c4f8ca4414b31aca8d6898887d6eccd497bc4284d3b6d2da2878e38aa"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_architecture.py",
+          "sha256": "98e94de287d4211ececaf5f6e66d64dad12b02a537069d5f6907921b24431f36"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_links.py",
+          "sha256": "fe587cfc0422b76a2039a733c5b35d45addf0d03d8be65e5d05260abb3cc55e2"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_package.py",
+          "sha256": "56e0a6db5bdc5c22792e0bd23b7aefd9bf7715230d069a051bccae107aa07179"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_registry.py",
+          "sha256": "e8abec2998f4801921dcf14d9187532a3433e27d8c25a8f50af4fe8760c15309"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_skills.py",
+          "sha256": "895a5018eb9942f4977ec5a9ee1b3822a84e82e4529343bed36cd2d35430a434"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/loop_fitness.py",
+          "sha256": "048964aa7f17fe2901d0cc9706f4a691f233f1195bbc6e06d1ada114d58dd9fc"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/SKILL.md",
+          "sha256": "2e4a90846b02f869e404c3c76554fb1ba855183f72829c56800677c4e4ded480"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/references/managed-documents.md",
+          "sha256": "23eda1598578cb020ad29770f6fc02d12e11d9182fbc8686e5c30e58fe5c595a"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/references/operation-hooks.md",
+          "sha256": "5e220bce21f74c9db8c985598c7d54e308279171369037dc066d23f85713bd4b"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/references/operation-protocol.md",
+          "sha256": "6dc59ddc895526d466b3b3f49b1e813c41aee369e72229ba98f320314a986a06"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/references/source-control-protocol.md",
+          "sha256": "521fa28a78d1faf316edfb55790f7a6f0b3d68b11dbb5bd4737143c57097b5fb"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/scripts/loop_inventory.py",
+          "sha256": "308cb778377f320be22d3cc6279505ee1a374432764e2a46303c3d22d34abb38"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/SKILL.md",
+          "sha256": "efaf1e2e811fdfb31c17171f5d03511cb057779b832e9390585cfc5d76608427"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md",
+          "sha256": "e48ae10891d2609fe5e49422d8da16bd509867d97a749a90d82c8d300ab378bc"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/references/plan-hooks.md",
+          "sha256": "2ecc11c3d09f5b0b45c0eb4a569968586e3b2430496ef9fb3c2084b04b020dd1"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/references/pre-route-workflow-plan-section.md",
+          "sha256": "62380afd895a9dad1ebf9ebe2f71ecf9e6636c440dec031716bc5c8ca6867300"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/scripts/loop_plan_skeleton.py",
+          "sha256": "62b1fab0a3e10945b8cd56fde2a98e05cba742bb41537d2b5b6daabc532200a0"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/SKILL.md",
+          "sha256": "14dd84993222db79ef80eaa0a43d2b120daedfeee6efbaaeb848a4f4949391f7"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/references/improvement-protocol.md",
+          "sha256": "bdea1d5203ccfc70c3e9ddbf5ecd9c312e776b8f90ed42e90aebea20a13629bb"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/references/reuse-quality-gates.md",
+          "sha256": "e373f9cfa83f4be292dfeca56f991688a4cc4a1862f72f8626003c4ce102ec3e"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/scripts/loop_skill_audit.py",
+          "sha256": "e611e09cc549da6f096476c946465e4db791ca4c315cb28092c5917089227994"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/SKILL.md",
+          "sha256": "e43e99f60fa2634fe594bce652c61518a056acda525ae21ca03423cf9e47225c"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/references/extraction-checklist.md",
+          "sha256": "e9bcf71fdf6e1a1f668e896a637eec313b03181fff6f0b71cb13d376c4ab6331"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/references/loop-skill-extraction.md",
+          "sha256": "94a5cc510307ecc173e5f8478e25b8d4b49a32fff5f9bade0eb38cd3e34301a9"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/references/skill-draft-template.md",
+          "sha256": "e94eb9ce3335f5b935335e2e648229fe0bfb6bb95f59aba9bfd65db3adc7e547"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/scripts/check_skill_shape.py",
+          "sha256": "0be075ed8c4a9e0d7ddd42a5c8c78f41a1d8bf33a3ee2a0b846bfd6b604f49d2"
+        }
+      ],
+      "upstreamCacheKeys": {
+        "evidence-loop-tests": "fdd8bc189d2f6cbb9f12b7e217778d1ccad3c33571fe6bc0bccf1463a3219435"
+      },
+      "validationId": "loop-fitness"
+    },
+    {
+      "action": "execute",
+      "cacheKey": "0892b8fc3ab5f455a8ea4b316466d8aa4bd47a28a4312a73aa9b60c449d42a8f",
+      "cachePolicy": {
+        "hermetic": false,
+        "mode": "never"
+      },
+      "command": "npm run fitness",
+      "dependsOn": [
+        "chat-gateway-validation",
+        "design-editor-build",
+        "design-preview-validation",
+        "display-system-validation",
+        "loop-fitness",
+        "mcp-build",
+        "observer-validation",
+        "root-typecheck"
+      ],
+      "directChangedPaths": [
+        "docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md"
+      ],
+      "impactSourceValidationIds": [
+        "evidence-loop-tests",
+        "loop-fitness",
+        "root-fitness"
+      ],
+      "reason": "policy-never",
+      "receiptPath": "/Users/judangs/orca/workspaces/collab-mono/design-editor-prompting/.collab.artifact/design-editor/conversational-variant-placement/_validation-cache/root-fitness/0892b8fc3ab5f455a8ea4b316466d8aa4bd47a28a4312a73aa9b60c449d42a8f.json",
+      "resolvedInputs": [
+        {
+          "path": "artifacts/loop-architecture/README.md",
+          "sha256": "336255462764f62b21ca2c23fe66ccc762724f82e0d66de0585623f09b23183b"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/agent-composition-governance.md",
+          "sha256": "977732f37fadc3954b36b0542b3eb438711a6a7151a206690832d55e746af35a"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/branch-operation-governance.md",
+          "sha256": "705ab8cd1211693d735fe232b343538ba4990b304b8dab41237ba32f0d875301"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/execution-provenance-governance.md",
+          "sha256": "e05659ab4bef30117ee737329bb77a4f8e4da9c94f7b0d23b9c05b418194df19"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/governance-fitness-management.md",
+          "sha256": "d7f078f2e86778c18d9992685b0cb53537204d4be09e1392b5172d7cfc0ac086"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/loop-composition-guide.md",
+          "sha256": "9e0ec195ed720772f3424d54fe99287b30150a1cecd5a7cfefa0b5eeeec54cb7"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/loop-execution-guardrails.md",
+          "sha256": "6ba9925d4b6f32ea122d47148cdfef0e4a75694288dc836e4a88bd072bc5621c"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/loop-governance.md",
+          "sha256": "565a3d68a6df07e48ca51df92ca73f9e2399b40e4f0be0af33af8c068a2b0362"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/pre-route-workflow-resolution.md",
+          "sha256": "0dbc3c8eaba8e505aa5e032ef637937f61bf056e1a0675f3ef4472113d06585e"
+        },
+        {
+          "path": "artifacts/loop-architecture/core/source-control-governance.md",
+          "sha256": "816556bd17070afc07f55b93bbd5e05d042d4abc5b13ebc6f009ed77b5876c51"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/README.md",
+          "sha256": "919f379a72a30dd89f28eef29bcba97095eef7ad81800e291372f4e3650a1411"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/agent-composition.md",
+          "sha256": "de6ec323f92921c6fb27addaacaade47546ce0a3fe3b1d97a423e79299c64958"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/context-selection.md",
+          "sha256": "4314a2f2052a455183ab465a12e24f7ee3b78b90db3d03ae3eda1d8fdb63563b"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/lifecycle-transition.md",
+          "sha256": "85cee9709c08a12d9e2d0bcbc555c84a010a7de7c081e060579d80b1f5fd011b"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/loop-start.md",
+          "sha256": "3ec15f4ea6b11a598f72cfae3a69fda2403e9f1a02c7b5dd1200b65bc67f5173"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/package-review.md",
+          "sha256": "23dac69f09977da955649ca1df9b3fd47959493a067f6d64f8ac9693874a6e98"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/pre-route-workflow-resolution.md",
+          "sha256": "b9556e3ef24bd4a4329c7e7e33275bb4d37858a3ef1bd259b7e6956fa82d73c0"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/skill-improvement.md",
+          "sha256": "33adea4bf1cc65c5484fe636791705dc1b561a6ec963808a39401ce646595e63"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/slice-execution.md",
+          "sha256": "eeda484ec68efb12f89644e6ebbfb86ac3f2cc9c8147f968f63659aee1902e59"
+        },
+        {
+          "path": "artifacts/loop-architecture/hooks/validation.md",
+          "sha256": "987154bc5131226af549054e415d37122d53f698f391fbdc56140a595ce8f514"
+        },
+        {
+          "path": "artifacts/loop-architecture/lifecycle/loop-lifecycle.md",
+          "sha256": "8b91846a9c886c28be669526d323dc05a13251da49f95f319eb2a261da1b7305"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/agent-role-profile-contract.md",
+          "sha256": "f7d701f0f373caffa978bc54d6db1494a5a97ba255ad5d0f0a379dd771c17b90"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/context-documentation-governance.md",
+          "sha256": "ecda045e9a5976703546ddb154623c468e9b5325ad50ddf5f4f91458bc58429c"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md",
+          "sha256": "87e2d77c695ef767739ec0e26a023bd7fef2ca0070182c15ed541bd9448d71c3"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/check_harness_plan_packets.py",
+          "sha256": "5c149cb2c8edeae46322b7a5ab26d0cd2462c72cb875c11a0339ce6576aab277"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/harness_evidence_signal_policy.py",
+          "sha256": "f1f21f6a53765c0d606a7b1a4b5b86bee0c8ebe0f263b42ad52814bf2f8bdc5a"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/harness_next_action_report.py",
+          "sha256": "95fd9993364608fb44495c17b2ba5472f93b433ead8918b4311e6dfd8313c59c"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/harness_priority_gate_policy.py",
+          "sha256": "7f3247b3f38cecbbd4879c216c2feb37acddb3750e5aaa1b046b9fb9308ad3a9"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/harness_promotion_evidence_intake.py",
+          "sha256": "abe893fa8e99f3278b9034f385880c37e79cd6d174cd219eb0e44068a35803b5"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_check_harness_plan_packets.py",
+          "sha256": "0a3b48397864d9cfc802cea465302ab48e53661ad38cf80955b4a4994c5fc525"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_harness_evidence_signal_policy.py",
+          "sha256": "97d4d5fb8498a661d6a216f8933289852560d344b5b264cbdade582e027d416b"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_harness_next_action_report.py",
+          "sha256": "3ab8aef99518bb2076e6916b1b8344d6767f9dfe0adcd2cf896cb9a57a17d8e2"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_harness_priority_gate_policy.py",
+          "sha256": "1e3c9e458041002f35fb22e56ed196ec82d9e87f008e05ea6f1f514511c365b8"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-engineering/scripts/test_harness_promotion_evidence_intake.py",
+          "sha256": "79693fd16548ac2c5a393a9cd490859fd27b791bf99f3091a4efeca69f84e0f7"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/examples/improvement-routing-observation-mapping-example.json",
+          "sha256": "6370f93c5860e2001f22f572a2396a69d07df50318b4b225e920211725f514d6"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/examples/lifecycle-hardening-rollback-policy-example.json",
+          "sha256": "b828546c9d53ca19bb664c088000b6e22b7c496b05126210d2a72a874987106f"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/examples/lifecycle-hardening-transition-decision-example.json",
+          "sha256": "f02ac01a8068397f1ddfa0dc97a757b0761572f16525033439237dffdabc6857"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/examples/module-phase-observation-mapping-example.json",
+          "sha256": "d86b9674228618fdf6939cc78c4dcb5eee614ddf8862ce442583692f3500d370"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/examples/personal-harness-configuration-resolution-example.json",
+          "sha256": "e3ae4a4ebfb42cbcbbbe2e3d7314f9a2fd101354760d03dac324be42b0cc040c"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/examples/project-harness-configuration-resolution-example.json",
+          "sha256": "d357474a601ee4f2b75b9413c73c03dd5a0e78511e8fbbc2d5fe6c8f4f26046a"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/harness-phase-contract-governance-structure.md",
+          "sha256": "d49bbac3da2bd03ed05e1def4a3e6845659e99804853cc740ad5ea0f2c1f798e"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_agent_capability_report.py",
+          "sha256": "65b2990229a370f487ef89a9e20b5d74f65879c0740e41c3d3b70d865fbdb8af"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_artifact_integration_report.py",
+          "sha256": "7c968ee8b9788ca1c53a22af2f17c21df76dcae27a095d9d1d5ea44f7dcfa483"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_communication_policy_report.py",
+          "sha256": "b8cba2ad3e8ca33e90efabe747a99d78a1c534628349637f39b59c4d1deb9428"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_configuration_resolution_report.py",
+          "sha256": "719a8e582e738ae5fc1349471dc46256b39e6d5dc3f4cf4954cf793e672cda52"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_interruption_report.py",
+          "sha256": "04be882768b164404d215667db862399614131de07456e6ac551eed29bd7dffc"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_lifecycle_envelope_report.py",
+          "sha256": "3febd5061060ec7b78a530c7e778e6b2a689da775c500300e50b8bfa58f5e045"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_lifecycle_prompt_run_mapping_report.py",
+          "sha256": "29cb7bb80cdf988fe6ff2934a64a66998577ec971312c2bb23564a0715e21fa9"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_lifecycle_rollback_report.py",
+          "sha256": "c304f69acec91111aa34cf4f268d7b8bb294431a13a5e3a871d532eed50f1dfc"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_lifecycle_transition_report.py",
+          "sha256": "8824cbaeed8b67b8ea20729223dc12c91647d980c668d3e4aa6bb60d3e4b0951"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_observation_coverage_summary.py",
+          "sha256": "60d34e85171c00d8e36c7d9c32b175f7d2d09deba471f63752bdb3921272a089"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_observation_mapping_report.py",
+          "sha256": "77b6abb80f7aa4fa4cfc44efdd284386d87fb4ea027a1833cb31acdca0cdd620"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_pattern_selection_report.py",
+          "sha256": "b7d6b615abd2d32e159a5a79f476a919577b0a7f811fe164ed2ccdb19d048f9f"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-agent-capability-vocabulary.json",
+          "sha256": "72327da9d5bf9f3f0b913bb03cb5ff9758d0164f2211b17d7a8da9753af0cf3e"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-artifact-integration-vocabulary.json",
+          "sha256": "da7be01e2ede45efe8c050d35c246d58e6200af8c1537dec497fac3a47a64645"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json",
+          "sha256": "eb820c69dee7e352edf15bdc307b9b7fcefb45fd9f181ca8ea960f525b31da03"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-configuration-resolution-vocabulary.json",
+          "sha256": "b524df0975b1b4918981f6f5188f2b6d38e2c9c7e0c0c903dab653c8bd06878f"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-interruption-vocabulary.json",
+          "sha256": "c6411d35ca49b51de6c010875df772e54f1eb40d89560e71c7120205248b84d7"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-lifecycle-envelope-vocabulary.json",
+          "sha256": "302b08af2c4db9a9863273d4b3e76e360f0b7d89a9eece46c724d5fabb219b99"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-lifecycle-prompt-run-mapping-vocabulary.json",
+          "sha256": "fa93f3c5014e37d5762db6ca79b73214cb97debfc84109228eccf616a7bb32f6"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-lifecycle-rollback-vocabulary.json",
+          "sha256": "5fa0916951b30a4d7dbdbf5c9ac532b91979982d46f97280af0fc8c969c619e8"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-lifecycle-transition-vocabulary.json",
+          "sha256": "4a49fd74bd10ff5b5820a5df2581a831bfd4db7a3b9d7b1947d0992637e767c8"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-observation-vocabulary.json",
+          "sha256": "2edac10c08461d23f7e572b5a771bed7920da5349d2f291afce31760278bc23a"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json",
+          "sha256": "9276df2085df8c15ee0141205ae4b527fff2716e510326a16cb10bad6bf680dc"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/loop-context-contract.md",
+          "sha256": "436de2283b6544d82e25810084bb0aad4951d1d00225c05015d356df15b322ee"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/loop-fitness-checks.md",
+          "sha256": "59fe5fff72360540a43796717d57ae0b6d8372b23e191220473994a1a774d2b2"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/loop-package-standard.md",
+          "sha256": "f7dc30ba70bd29e2bdc9ccc646d2c5eca0946a658b3ad8c7eb6f7d395c4760ef"
+        },
+        {
+          "path": "artifacts/loop-architecture/package/loop-phase-workflow-candidate.md",
+          "sha256": "df6fc0bc0493556108abfc849d70c3880d5c2e80ff3868f73423966141d057c8"
+        },
+        {
+          "path": "artifacts/loop-architecture/registry/loop-artifact-index.md",
+          "sha256": "7cf3096c2ed10b96d17f96e97af206328c8a38769cf41ee0f02dffc00abb51aa"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/README.md",
+          "sha256": "b52543271e92698c5a054fc27c23b55dd4e7e27dbf40542cb6ec15410413f9d6"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/_loop_checks.py",
+          "sha256": "abc3c647d629ec1468010c73134b1e2f613f3f69c55119d5bcf73700c668e737"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_git_operation.py",
+          "sha256": "a599498c4f8ca4414b31aca8d6898887d6eccd497bc4284d3b6d2da2878e38aa"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_architecture.py",
+          "sha256": "98e94de287d4211ececaf5f6e66d64dad12b02a537069d5f6907921b24431f36"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_links.py",
+          "sha256": "fe587cfc0422b76a2039a733c5b35d45addf0d03d8be65e5d05260abb3cc55e2"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_package.py",
+          "sha256": "56e0a6db5bdc5c22792e0bd23b7aefd9bf7715230d069a051bccae107aa07179"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_registry.py",
+          "sha256": "e8abec2998f4801921dcf14d9187532a3433e27d8c25a8f50af4fe8760c15309"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/check_loop_skills.py",
+          "sha256": "895a5018eb9942f4977ec5a9ee1b3822a84e82e4529343bed36cd2d35430a434"
+        },
+        {
+          "path": "artifacts/loop-architecture/scripts/loop_fitness.py",
+          "sha256": "048964aa7f17fe2901d0cc9706f4a691f233f1195bbc6e06d1ada114d58dd9fc"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/SKILL.md",
+          "sha256": "2e4a90846b02f869e404c3c76554fb1ba855183f72829c56800677c4e4ded480"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/agents/openai.yaml",
+          "sha256": "a9bffa658b0cc80558c2e9481009559b46474e5f5322aa0496754ddb1a87e751"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/references/managed-documents.md",
+          "sha256": "23eda1598578cb020ad29770f6fc02d12e11d9182fbc8686e5c30e58fe5c595a"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/references/operation-hooks.md",
+          "sha256": "5e220bce21f74c9db8c985598c7d54e308279171369037dc066d23f85713bd4b"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/references/operation-protocol.md",
+          "sha256": "6dc59ddc895526d466b3b3f49b1e813c41aee369e72229ba98f320314a986a06"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/references/source-control-protocol.md",
+          "sha256": "521fa28a78d1faf316edfb55790f7a6f0b3d68b11dbb5bd4737143c57097b5fb"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-operation/scripts/loop_inventory.py",
+          "sha256": "308cb778377f320be22d3cc6279505ee1a374432764e2a46303c3d22d34abb38"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/SKILL.md",
+          "sha256": "efaf1e2e811fdfb31c17171f5d03511cb057779b832e9390585cfc5d76608427"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/agents/openai.yaml",
+          "sha256": "95526fcb27ad8f7b9a3e91fe0d895f3918c12e70ce0f515653d950fa59bed561"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md",
+          "sha256": "e48ae10891d2609fe5e49422d8da16bd509867d97a749a90d82c8d300ab378bc"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/references/plan-hooks.md",
+          "sha256": "2ecc11c3d09f5b0b45c0eb4a569968586e3b2430496ef9fb3c2084b04b020dd1"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/references/pre-route-workflow-plan-section.md",
+          "sha256": "62380afd895a9dad1ebf9ebe2f71ecf9e6636c440dec031716bc5c8ca6867300"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-plan-generation/scripts/loop_plan_skeleton.py",
+          "sha256": "62b1fab0a3e10945b8cd56fde2a98e05cba742bb41537d2b5b6daabc532200a0"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/SKILL.md",
+          "sha256": "14dd84993222db79ef80eaa0a43d2b120daedfeee6efbaaeb848a4f4949391f7"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/agents/openai.yaml",
+          "sha256": "5c40352731361debf871774c9fa88274db72db968817d66a61516076fe4530a4"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/references/improvement-protocol.md",
+          "sha256": "bdea1d5203ccfc70c3e9ddbf5ecd9c312e776b8f90ed42e90aebea20a13629bb"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/references/reuse-quality-gates.md",
+          "sha256": "e373f9cfa83f4be292dfeca56f991688a4cc4a1862f72f8626003c4ce102ec3e"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/loop-skill-improvement/scripts/loop_skill_audit.py",
+          "sha256": "e611e09cc549da6f096476c946465e4db791ca4c315cb28092c5917089227994"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/SKILL.md",
+          "sha256": "e43e99f60fa2634fe594bce652c61518a056acda525ae21ca03423cf9e47225c"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/agents/openai.yaml",
+          "sha256": "f9344c27e56f099929a9f1a760df12a2b75251365bc7f4df278937c23e96c32b"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/references/extraction-checklist.md",
+          "sha256": "e9bcf71fdf6e1a1f668e896a637eec313b03181fff6f0b71cb13d376c4ab6331"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/references/loop-skill-extraction.md",
+          "sha256": "94a5cc510307ecc173e5f8478e25b8d4b49a32fff5f9bade0eb38cd3e34301a9"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/references/skill-draft-template.md",
+          "sha256": "e94eb9ce3335f5b935335e2e648229fe0bfb6bb95f59aba9bfd65db3adc7e547"
+        },
+        {
+          "path": "artifacts/loop-architecture/skill/skill-extraction/scripts/check_skill_shape.py",
+          "sha256": "0be075ed8c4a9e0d7ddd42a5c8c78f41a1d8bf33a3ee2a0b846bfd6b604f49d2"
+        },
+        {
+          "path": "config/cicd/script-paths.mjs",
+          "sha256": "575f9bb01b886f59d6abd66ed9d770eea2ca7e753f9d543c1af3bf086fa4fcd8"
+        },
+        {
+          "path": "config/cicd/scripts/core/assert-http-response.mjs",
+          "sha256": "305d12767e071df6a36c9c48287284cb300ebbd30680b83b6dc29ee840c6543a"
+        },
+        {
+          "path": "config/cicd/scripts/core/run-build.mjs",
+          "sha256": "5ef0b3083cfef9537fbc2bbea1d8dd77510ace3b9b7016f333e6fc2eac69b848"
+        },
+        {
+          "path": "config/cicd/scripts/core/run-command.mjs",
+          "sha256": "9c166eb9c0b4c6b67e52aa4de3cba63c1bed6379ddbffc678f88cbe0df8d32c0"
+        },
+        {
+          "path": "config/cicd/scripts/core/run-coverage.mjs",
+          "sha256": "43c7911d07696ac55cb76a0164138a023b1f61ef79fe2d9497fc45be82b2a7cb"
+        },
+        {
+          "path": "config/cicd/scripts/core/run-quality.mjs",
+          "sha256": "4d41de73b33cecd2248dab3f8bae7da8487fef46aca651c024e7198d909c73f6"
+        },
+        {
+          "path": "config/cicd/scripts/core/run-test.mjs",
+          "sha256": "1cddad7559cfc41d3ca40917558910f7aa24c58f18b75cb26ba772c1fcb90301"
+        },
+        {
+          "path": "config/cicd/scripts/core/run-typecheck.mjs",
+          "sha256": "2965250b20a1427e7558c91eb55462d7d824de43910fed6003275a3a34b1ac5b"
+        },
+        {
+          "path": "config/cicd/scripts/core/wait-on-grpc.mjs",
+          "sha256": "3e3e233ef36c981e2c84cb30d6e29a852d994849a0664ce9e1a931663b786a13"
+        },
+        {
+          "path": "config/cicd/scripts/core/wait-on-http.mjs",
+          "sha256": "998823c81bc9f68fe1823227d3ee1eb7fdc50b86eba6f88175b8df6854539d36"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/audit-main-local-smoke-readiness.mjs",
+          "sha256": "3e034130ff57bef68318dbfc302bd67e0cd1e06c41acc39777d31803a70d00e6"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/check-local-prerequisites.mjs",
+          "sha256": "5960de51731130483755e43f4e51d91a78852361011d691abc36d903982e2758"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/cleanup-local-smoke-port-conflicts.mjs",
+          "sha256": "fcc9694a153b2ca8788f722ed445ec58ff371d1eb568250a88ff65f28ad375d2"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/local-service-common.mjs",
+          "sha256": "c26d28a41899d828124c39444f6b40fd50adbaa9a1af0877cad069200d4ddcc0"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/run-dapr-smoke.mjs",
+          "sha256": "6568e85068888f3c614bb37b1f31da529e8ce86ddabdc03c1c1dc78d407f6059"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/run-main-local-smoke.mjs",
+          "sha256": "e34de134a5d33dbdf3c227d5da1edb3012bdaf1205530c6918e79ad8196e2847"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/run-smoke-command.mjs",
+          "sha256": "76e6b077adb575a20315382669b6460f5917b9aa25f3f477f3a816bfd5b642c5"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/start-local-services.mjs",
+          "sha256": "d5a9d7ad795dbc3321e69b163f736a7409d1da84cd721661b0eaeb2221acc328"
+        },
+        {
+          "path": "config/cicd/scripts/local-smoke/stop-local-services.mjs",
+          "sha256": "87ec9746c05c4c4ae3c3ba2a31d047e4e9d3c47c4d96802bee9284b5f85b2eae"
+        },
+        {
+          "path": "config/cicd/scripts/remote-cache/audit-turborepo-ci.mjs",
+          "sha256": "011e3584d365aaade3b20ecd4868da05f6f3f6413b4363cae3f82386645d1dbb"
+        },
+        {
+          "path": "config/cicd/scripts/remote-cache/verify-turborepo-remote-cache.mjs",
+          "sha256": "c2b301b53e8e9466076d49fe8984dd707e496fc9c071402fc74638e35cb78d74"
+        },
+        {
+          "path": "config/cicd/scripts/report-validation/validate-main-local-smoke-report.mjs",
+          "sha256": "a4bc2ae248179982ff4741a366dcbafd104556573ae0b92f202de25cc0d5209e"
+        },
+        {
+          "path": "config/cicd/scripts/reports/audit-test-coverage-readiness.mjs",
+          "sha256": "e8c642c8779950e106994c0e32ce24cd90d3a8428199e79cbbf817e81e8a1230"
+        },
+        {
+          "path": "config/cicd/scripts/reports/validate-plugin-runtime-contract.mjs",
+          "sha256": "76909f3f6a384cc2c3ae2b188cf951acd7b1a73617e8aadcab9ebd3541b6d3fc"
+        },
+        {
+          "path": "config/cicd/scripts/security-evidence/validate-github-scorecard-token.mjs",
+          "sha256": "f4ad35b3cc73ebeea9a259b6e5542838eeb61567f31a0777a2aec242f5673293"
+        },
+        {
+          "path": "config/cicd/scripts/vercel/audit-vercel-env.mjs",
+          "sha256": "2e991c7252a93c5da1981dfa9b631790a0eb75a5d2dde555c15b305d4111ed39"
+        },
+        {
+          "path": "config/cicd/scripts/vercel/ensure-woodpecker-gateway-origin.mjs",
+          "sha256": "b734d30dd90857fe02220a7945f305b40bf0e2122e39b1771858c42ed20fae66"
+        },
+        {
+          "path": "config/cicd/scripts/vercel/run-with-vercel-env.mjs",
+          "sha256": "f7f81618e9f6f49154383e51c9d6beb7fe63ea6701d0e8eb5e7c2b556c24cd92"
+        },
+        {
+          "path": "config/cicd/scripts/vercel/update-woodpecker-gateway-origin.mjs",
+          "sha256": "fcc78a698cd37943e6a1c7621127d95e2a34fbc0a0e9feda8d071d87d17eaf12"
+        },
+        {
+          "path": "config/cicd/scripts/vercel/validate-vercel-env-manifest.mjs",
+          "sha256": "334e08e52a808db97d717f7802eeaa903b99345c819fd38cf22ebd237a4a60c4"
+        },
+        {
+          "path": "config/cicd/scripts/vercel/validate-woodpecker-gateway.mjs",
+          "sha256": "a8dfafe392959944e933d476a7f5621374dae7c30cf45cd8d86698d354d1f751"
+        },
+        {
+          "path": "config/cicd/scripts/vercel/vercel-cli-common.mjs",
+          "sha256": "618a4f09f4cdb55311af1be7f920d1f7b01161687f18ef2521c7714c09e9f19c"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/describe-woodpecker-github-oauth.mjs",
+          "sha256": "76c2d9a708004678b4e36127ad450bef879d67be4dc721bf0b3eaaad5b9da4b1"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/generate-woodpecker-agent-secret.mjs",
+          "sha256": "5dd1cc73fd4c91ad5adb7066bbbedd3da29ac47224881766d80daa85ebaea83a"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/manage-woodpecker-docker.mjs",
+          "sha256": "a7023c378ebff03c4c4f561e60fc61859970a83368b2c70d04349beb4db13fb3"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/run-woodpecker-local-agent.mjs",
+          "sha256": "e6b2d02f7b8f7be65debd66238a70a0bd45674630f827048bbdc5a9de4416211"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/start-woodpecker-public-tunnel.mjs",
+          "sha256": "631a1b8998f1fa44bb7aedbf6c62c8a6737ebdbd0cd811a8bcfe6d966aa10327"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/stop-woodpecker-local-agent.mjs",
+          "sha256": "8f38d06dfd13890ca39c4e834e21924cf90e5f28611b39161b312e91aed3c3ee"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/stop-woodpecker-public-tunnel.mjs",
+          "sha256": "85948f733811966375cf7975fd1ed6ced3c645a5b250563595695d90543089ae"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/validate-woodpecker-env.mjs",
+          "sha256": "e17e8fa8cc24eea551338741c64cb7676f5e92a21e8ab29f6bb7ebbd35df3a9e"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs",
+          "sha256": "e865aa846220433bb75325e387e27bfb8c4cd93a2995161ff2d51f450063dc4c"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs",
+          "sha256": "2e1927bcdd39f5d888c75e02c6abe39362e88c979e95dc927234c7460183c0e5"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs",
+          "sha256": "3de353ec9a1793033ee81f8dd136d4e8534d75f457c4cd7d215109a7c6f68d86"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker/verify-woodpecker-repository.mjs",
+          "sha256": "aed9a54a263d36d0caa1bbf152bf7b8a476eccba1388e6efb6b94b50a315c08c"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker-secrets/trigger-vercel-woodpecker-secret-sync.mjs",
+          "sha256": "2c5f41473b12c45484b892a3ed53a09fca82a63829a30bbcab52e261ed8dd5f8"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker-secrets/validate-woodpecker-repository-secrets.mjs",
+          "sha256": "42652892371c759d7af28ab3991379eb4a4d4dffcedf80947387fd82d0a6eed0"
+        },
+        {
+          "path": "config/cicd/scripts/woodpecker-secrets/woodpecker-secret-common.mjs",
+          "sha256": "8396faa1a30d8bbed990dc95483c40b94208f849fb1f72a2ff7a7d4b5bbbd89d"
+        },
+        {
+          "path": "config/deploy/scripts/deploy-local-runtime.mjs",
+          "sha256": "a7bac2aefbb828f38d6aaa75a9accc3c4132b7943f382754b102f16634f7f529"
+        },
+        {
+          "path": "config/deploy/scripts/validate-local-deploy-report.mjs",
+          "sha256": "d96971283dfaaec24bc6e6fb2131bb29fb644a9f83287e254d4788d7e95fd982"
+        },
+        {
+          "path": "config/deploy/scripts/validate-target.mjs",
+          "sha256": "237823e83b64e7fb75401e1ecf3f0523df211b6b4d1a7d2bff6117455758a139"
+        },
+        {
+          "path": "config/formatting/run-prettier.mjs",
+          "sha256": "6ad4bde0c45dd3274d40903a490c554cd4d844b455ea6c158e0453a43a3e97bc"
+        },
+        {
+          "path": "config/project-structure/module-boundary-map.mjs",
+          "sha256": "8edc4e9f28c0110efcd7590bf85816ee6e6e460d2ed2bc280b2d65ef7bf519e2"
+        },
+        {
+          "path": "config/project-structure/scripts/check-ui-boundaries.mjs",
+          "sha256": "4fb97b15e3a1e5ed5112353282e6324700b49b1454cd86c2ad568a17e0bbd546"
+        },
+        {
+          "path": "config/project-structure/scripts/write-feature-contracts.mjs",
+          "sha256": "d41de9604915414d0d29a866227d653e0a73256c5f7425ea348840a0b10ccc93"
+        },
+        {
+          "path": "config/quality/quality-paths.mjs",
+          "sha256": "9221f3c65680b24655000521d1541d80c55b61a5aacc2e4637b59cb317be0e1a"
+        },
+        {
+          "path": "config/workspace/project-structure/module-boundary-map.mjs",
+          "sha256": "858b94b19196829f1ac7418971a2a8e861eaaff8ad9b3ebb39a94e72f1611dfd"
+        },
+        {
+          "path": "config/workspace/workspace-paths.mjs",
+          "sha256": "df2f4ceaa7c19190b4fc6324a0e4c7fd06a41dfe27d0a60a58aa8b50b81b8ea2"
+        },
+        {
+          "path": "governance/catalog/governance-constraint-inventory-fitness.mjs",
+          "sha256": "45e9447307c0cb976ebe38360a20654da5e241bc9b8ff0199929b15cd6d68643"
+        },
+        {
+          "path": "governance/catalog/governance-rule-catalog-fitness.mjs",
+          "sha256": "7c43642b47bbec962531ae636a0fc9325bb4ab84374461f1170e44ac88a2b655"
+        },
+        {
+          "path": "governance/ci/run-governance-policy-tooling.mjs",
+          "sha256": "d8bdb860e6de9b4d7a2dad168f51a9f18a27840d87f34a77e29a9568c0133e5e"
+        },
+        {
+          "path": "governance/ci/validate-governance-policy-tooling.mjs",
+          "sha256": "cf4c04f4f90bb58e37ff755b43516df2f47cd6043a9e490e438b229bd8676839"
+        },
+        {
+          "path": "governance/config/config-script-ownership-fitness.mjs",
+          "sha256": "96f5c78edad5b0df850bbdc448f49667f5efef1f2f38ffbb2514817a923f6dd5"
+        },
+        {
+          "path": "governance/ddd/context-map-fitness.mjs",
+          "sha256": "4702b4787a02a0ec09897b24f01b72d6b20697109321146051700f669c2fddb5"
+        },
+        {
+          "path": "governance/ddd/module-responsibility-fitness.mjs",
+          "sha256": "e4402221eae94436c3d725ed2859debcc79d752937cae51cca02f9f53fc67659"
+        },
+        {
+          "path": "governance/documentation/module-documentation-fitness.mjs",
+          "sha256": "b572e512c274c9bd03026fbf73c9aa9f0d8c3e5e6e8979fec3f8f560b10b7fc2"
+        },
+        {
+          "path": "governance/environment/development-webhook-production-fitness.mjs",
+          "sha256": "61b39e97aba2b720f28f4c8eabf8d90d4ff21ec5627e6e02f06155d4df9ee2c4"
+        },
+        {
+          "path": "governance/environment/env-secret-boundary-fitness.mjs",
+          "sha256": "9b1ef96c47c9abeb2e0ee9b718aa0cd190e9dad77d5ab402befa35586e78a310"
+        },
+        {
+          "path": "governance/environment/vercel-env-ownership-fitness.mjs",
+          "sha256": "72f95d67cba4ae93859a3822b201dc20e413d7ce893c3a938be50e4abd79c202"
+        },
+        {
+          "path": "governance/governance-fitness.mjs",
+          "sha256": "5b581aa40266e89a0f9ab29a11dbb81047e049b9e3c181be16a72d35ef6d3e7e"
+        },
+        {
+          "path": "governance/harness/harness-engineering-fitness.mjs",
+          "sha256": "0d6676f7f0ba4fc06b1061da0f9f3fc0e68d49d59edb4b873e983af23df8d8e4"
+        },
+        {
+          "path": "governance/hexagonal-architecture/chat-gateway-port-boundary-fitness.mjs",
+          "sha256": "39716f077fae631d13b160c974fc04ffcdbd3ef365ca6f9c48175291e05d0a92"
+        },
+        {
+          "path": "governance/hexagonal-architecture/component-hexagonal-shape-fitness.mjs",
+          "sha256": "73705a2fe163b12e68c4ae600953d2766c01ebb79d2cc4c64782f7a08197edbc"
+        },
+        {
+          "path": "governance/hexagonal-architecture/component-layer-dependency-fitness.mjs",
+          "sha256": "89b00d6d775af2c8840c41476156ff153303c114bf6d2c4e361c36803e057858"
+        },
+        {
+          "path": "governance/hexagonal-architecture/composition-boundary-fitness.mjs",
+          "sha256": "5a565e0b1a497b134716c7785bafbec640d5e095c652026507acd9132bdc75ed"
+        },
+        {
+          "path": "governance/lib/boundary-governance.mjs",
+          "sha256": "16f01a42d74b6deb6c8830f405e7d46e659a94ac47b27b337a3bcb89c25938ad"
+        },
+        {
+          "path": "governance/module-boundaries/generated-artifact-boundary-fitness.mjs",
+          "sha256": "f2e96a0575af60e0f527da91c727cb8b5c6e20c5305dca5fbe6153fd4e343050"
+        },
+        {
+          "path": "governance/module-boundaries/import-path-fitness.mjs",
+          "sha256": "c6cc2fd48a9543da69698a64a91d061fa1438be58d65f1b4732d4eb25135b358"
+        },
+        {
+          "path": "governance/module-boundaries/module-boundary-map.mjs",
+          "sha256": "cb40370fecdb42c81901c1e6e415f250816e8ee9ceac3e1f16b67d98190db4a6"
+        },
+        {
+          "path": "governance/module-boundaries/module-naming-fitness.mjs",
+          "sha256": "0b4e1111efacfd4fa75f6c361560613802ef3c7093600028506a273589fb810f"
+        },
+        {
+          "path": "governance/module-boundaries/package-manifest-fitness.mjs",
+          "sha256": "a192c0b990b517836285e75754ecb77625a84f5a000fcd6ae35bb7e165010918"
+        },
+        {
+          "path": "governance/module-boundaries/package-manifest-policy-report.mjs",
+          "sha256": "0e0133e029da8005231ba2509663e645a0f90198e6daf77b51e32c795395ee31"
+        },
+        {
+          "path": "governance/module-boundaries/package-naming-fitness.mjs",
+          "sha256": "b6773429075a229171f32b259f80984468660015fcac414c1c02a226a0998468"
+        },
+        {
+          "path": "governance/module-boundaries/root-script-surface-fitness.mjs",
+          "sha256": "d38dcfa68cce4d979bfa5158728ee80ab84412cf5e59d38b572db61872b5bd77"
+        },
+        {
+          "path": "governance/module-boundaries/workspace-boundary-fitness.mjs",
+          "sha256": "9a9e52ad0cf4081f3431b0e5e5342a915eb8e29dabf1e2b94e119d0acdeb4d39"
+        },
+        {
+          "path": "governance/policy/opa/opa-governance-report.mjs",
+          "sha256": "924cbf1e2e3a6b2e5d178c8545badf299175651e87bc47d5fbd791b93f68b44b"
+        },
+        {
+          "path": "governance/process/governance-waiver-fitness.mjs",
+          "sha256": "398aa30acb5bb198f5a7897ce6302a04640060d4011c9729a57307a6895c751b"
+        },
+        {
+          "path": "governance/profiles/governance-profile-report.mjs",
+          "sha256": "79e4262bd151ec7232d1f95aa189c0fc4bbe5915f09089887e9e0b9a29cf5878"
+        },
+        {
+          "path": "governance/public-surfaces/feature-composition-surface-fitness.mjs",
+          "sha256": "a75d043dcb1c581b08c6475e53329818a6b9a6904053a5d1317af644b57f5ebd"
+        },
+        {
+          "path": "governance/public-surfaces/package-export-surface-fitness.mjs",
+          "sha256": "320574e6f450a21df050273d0c0a4ad6a70061abfc466d085f9ff6405ad59d48"
+        },
+        {
+          "path": "governance/public-surfaces/package-public-import-fitness.mjs",
+          "sha256": "9513137ec179af96cb54b984c1c0398da31709d83d18cec1ccb5fb923119f1cc"
+        },
+        {
+          "path": "governance/public-surfaces/root-facade-fitness.mjs",
+          "sha256": "31149cc7f702e9cbd0a9923bf21296876d41c625d40877b19955b44e30732cae"
+        },
+        {
+          "path": "governance/refactor-coupling/refactor-coupling-fitness.mjs",
+          "sha256": "c0231a3370d1710530fa3eb3e6fde5830d65ada5cb38b44fae27badb77cedf37"
+        },
+        {
+          "path": "governance/refactor-coupling/refactor-coupling-report.mjs",
+          "sha256": "8a4f5572dd6a5a7f23283917e2f638edf20cb86d6b4893a789532fc19d05ba25"
+        },
+        {
+          "path": "governance/report/governance-completion-report.mjs",
+          "sha256": "579b9be62dfa81913827cb9cefe371afd5f6dcc4df923c761980904824d2a449"
+        },
+        {
+          "path": "governance/report/governance-scorecard-report.mjs",
+          "sha256": "175b6b6753d6a40f8930455fad88548178fe26add8a839d933b698932e78acce"
+        },
+        {
+          "path": "governance/toolchain/governance-policy-tool-paths.mjs",
+          "sha256": "532dd43bd4b85a54179bb016f53bf264127c8cd084d44593474c0ea61046645d"
+        },
+        {
+          "path": "governance/toolchain/install-governance-policy-tools.mjs",
+          "sha256": "27d58b0a0f4f94def68b4beef94126bc5588df11eaf8252b2ced928501ab801e"
+        },
+        {
+          "path": "governance/tools/dependency-cruiser/dependency-cruiser-config-fitness.mjs",
+          "sha256": "9d6baf31625d12d638ebf1d469b90c9ce9cf886df2dc73071654a6bb39231370"
+        },
+        {
+          "path": "governance/tools/dependency-cruiser/dependency-cruiser-layer-parity-report.mjs",
+          "sha256": "84ae5bc87011270e6329fe4e4d48558ac856a3c81355b133adcc209b35f04fc6"
+        },
+        {
+          "path": "governance/tools/dependency-cruiser/dependency-cruiser-report.mjs",
+          "sha256": "a5b4dbe9e6d1a5370b9c2f4147f763ccaf13dd1e820838e8ba93a705c09c17a0"
+        },
+        {
+          "path": "governance/tools/dependency-cruiser/dependency-cruiser-rule-families.mjs",
+          "sha256": "b108fd29126545bfd257bbec804eadc8f7741897637dc1c2f7e8062f446ad975"
+        },
+        {
+          "path": "governance/tools/openssf-scorecard/openssf-scorecard-report.mjs",
+          "sha256": "207e8cca786ea4a5277e5411e041877a492d69e3dfdd68a3fa7d9288cf561ba4"
+        },
+        {
+          "path": "governance/typescript/typescript-eslint-config-fitness.mjs",
+          "sha256": "870d2b28d2f83ccf37254bce98d2c3695e655906b3837e841d594f2b843c1f50"
+        },
+        {
+          "path": "governance/web/web-fitness.mjs",
+          "sha256": "f5d2a41458dd496672da8926c30432713fd320b3afd162ce4e1f99df264549a6"
+        },
+        {
+          "path": "package-lock.json",
+          "sha256": "58c621999ba83a5f31b548a679fb315912e07d097ed2bb9ecdfa720511f719ba"
+        },
+        {
+          "path": "package.json",
+          "sha256": "6e3a8d170fa60e90a81a7ce8b26d24484fea22eecd78cdccad1c1fc9f54be797"
+        }
+      ],
+      "upstreamCacheKeys": {
+        "chat-gateway-validation": "91c2cdd10b7908fb58654fcce0595c9ec43526f84aad52f21df3c376ef029ea2",
+        "design-editor-build": "06b2670f8e763c8583e0f3ec10a1f38c3d074a688a38b86205e74139e4cd44f9",
+        "design-preview-validation": "98748dc3929460ef97ac8fcffb37252d722ef4ea7d47c67a5ce1651b903785ce",
+        "display-system-validation": "8eb7da2941a762d14ef603dd2fd6006b387c35820cbe6ced4e7284d5be46ec30",
+        "loop-fitness": "8e9b04361a52983868be1e30668e3d7df8ae9e32724b8e970222d15c05c10fd5",
+        "mcp-build": "2987349f18b6dfe3c6c2d24224c87c933dfb6dc9e8dab0178e07569c9fb94db8",
+        "observer-validation": "4d743db88e96cd9e82e213bf77978c7701344ef32024b4aa69a5994379d1a768",
+        "root-typecheck": "3f3abbf195d8f9ba0e995a7931e8b5475b994f1cb9d3ef6bd5205cd8827e93c8"
+      },
+      "validationId": "root-fitness"
+    }
+  ],
+  "impactGraph": {
+    "dependencyEdges": [
+      {
+        "from": "design-editor-tests",
+        "to": "design-editor-build"
+      },
+      {
+        "from": "design-editor-typecheck",
+        "to": "design-editor-build"
+      },
+      {
+        "from": "evidence-loop-tests",
+        "to": "loop-fitness"
+      },
+      {
+        "from": "mcp-design-editor-tests",
+        "to": "mcp-build"
+      },
+      {
+        "from": "design-editor-build",
+        "to": "paid-image-provider-smoke"
+      },
+      {
+        "from": "mcp-build",
+        "to": "paid-image-provider-smoke"
+      },
+      {
+        "from": "chat-gateway-validation",
+        "to": "root-fitness"
+      },
+      {
+        "from": "design-editor-build",
+        "to": "root-fitness"
+      },
+      {
+        "from": "design-preview-validation",
+        "to": "root-fitness"
+      },
+      {
+        "from": "display-system-validation",
+        "to": "root-fitness"
+      },
+      {
+        "from": "loop-fitness",
+        "to": "root-fitness"
+      },
+      {
+        "from": "mcp-build",
+        "to": "root-fitness"
+      },
+      {
+        "from": "observer-validation",
+        "to": "root-fitness"
+      },
+      {
+        "from": "root-typecheck",
+        "to": "root-fitness"
+      },
+      {
+        "from": "chat-gateway-validation",
+        "to": "root-typecheck"
+      },
+      {
+        "from": "design-editor-build",
+        "to": "root-typecheck"
+      },
+      {
+        "from": "design-preview-validation",
+        "to": "root-typecheck"
+      },
+      {
+        "from": "display-system-validation",
+        "to": "root-typecheck"
+      },
+      {
+        "from": "mcp-build",
+        "to": "root-typecheck"
+      },
+      {
+        "from": "observer-validation",
+        "to": "root-typecheck"
+      }
+    ],
+    "direct": {
+      "evidence-loop-tests": [
+        "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md"
+      ],
+      "loop-fitness": [
+        "artifacts/agent-loop/design/design-editor/loop.yaml",
+        "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md",
+        "docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md"
+      ],
+      "root-fitness": [
+        "docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md"
+      ]
+    },
+    "propagatedFrom": {
+      "evidence-loop-tests": [
+        "evidence-loop-tests"
+      ],
+      "loop-fitness": [
+        "evidence-loop-tests",
+        "loop-fitness"
+      ],
+      "root-fitness": [
+        "evidence-loop-tests",
+        "loop-fitness",
+        "root-fitness"
+      ]
+    }
+  },
+  "planHash": "73f638cf25651fb811462501850dea645d75ead31cd67b8f10ec6dff1b8c78a1",
+  "plannedAt": "2026-08-06T00:18:25.919231Z",
+  "runtimeFingerprint": {
+    "architecture": "arm64",
+    "nodeVersion": "v24.16.0",
+    "platform": "darwin",
+    "pythonVersion": "Python 3.9.6"
+  },
+  "schemaVersion": "collab-validation-plan/v1",
+  "scopeMapHash": "398ae60e9ddc8f0be750266bdcae08444c592b0044161879598f94d8722c1d30",
+  "sessionProjection": "unavailable:not-discovered",
+  "sourceRevision": "fae0583d9e93a710010789af83a86c8de6d71615+worktree.7827d4d0aa8323af",
+  "summary": {
+    "execute": 3,
+    "impacted": 3,
+    "notImpacted": 11,
+    "reuse": 0
+  }
+}

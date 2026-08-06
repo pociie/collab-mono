@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collab-validation-plan-v1",
+  "title": "Validation Impact And Cache Plan",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "sourceRevision",
+    "plannedAt",
+    "scopeMapHash",
+    "runtimeFingerprint",
+    "changedPaths",
+    "impactGraph",
+    "entries",
+    "summary",
+    "sessionProjection",
+    "planHash"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "collab-validation-plan/v1" },
+    "sourceRevision": { "type": "string" },
+    "plannedAt": { "type": "string" },
+    "scopeMapHash": { "type": "string" },
+    "runtimeFingerprint": { "type": "object" },
+    "changedPaths": { "type": "array", "items": { "type": "string" } },
+    "impactGraph": { "type": "object" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "validationId",
+          "command",
+          "action",
+          "reason",
+          "cacheKey",
+          "receiptPath",
+          "directChangedPaths",
+          "impactSourceValidationIds",
+          "dependsOn",
+          "upstreamCacheKeys",
+          "resolvedInputs",
+          "cachePolicy"
+        ],
+        "properties": {
+          "validationId": { "type": "string" },
+          "command": { "type": "string" },
+          "action": { "enum": ["reuse", "execute"] },
+          "reason": { "type": "string" },
+          "cacheKey": { "type": "string" },
+          "receiptPath": { "type": "string" },
+          "directChangedPaths": { "type": "array", "items": { "type": "string" } },
+          "impactSourceValidationIds": { "type": "array", "items": { "type": "string" } },
+          "dependsOn": { "type": "array", "items": { "type": "string" } },
+          "upstreamCacheKeys": { "type": "object", "additionalProperties": { "type": "string" } },
+          "resolvedInputs": { "type": "array", "items": { "type": "object" } },
+          "cachePolicy": { "type": "object" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "summary": { "type": "object" },
+    "sessionProjection": { "const": "unavailable:not-discovered" },
+    "planHash": { "type": "string" }
+  },
+  "additionalProperties": false
+}

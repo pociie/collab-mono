@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "design-editor/source-candidate-work-packets/v1",
+  "id": "source-candidate-work-packets-2026-07-09-module-priority-preview-scaffold",
+  "appId": "agent-runtime-observer",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "generatedAt": "2026-08-05T13:16:17.282Z",
+  "sourceCandidatePlanId": "source-candidate-plan-2026-07-09-module-priority-preview-scaffold",
+  "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+  "approvalStatus": "approved",
+  "sourceApplyAllowed": false,
+  "packets": [
+    {
+      "schemaVersion": "design-editor/source-candidate-work-packet/v1",
+      "id": "source-candidate-work-runtime-risk-overview-blocked-layout-edit",
+      "sourceCandidatePlanId": "source-candidate-plan-2026-07-09-module-priority-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "status": "blocked-source-mapping",
+      "targetNodeId": "runtime-risk-overview",
+      "candidateOperationIds": [
+        "candidate-edit-move-runtime-risk-overview",
+        "candidate-edit-resize-width-runtime-risk-overview",
+        "candidate-edit-resize-height-runtime-risk-overview"
+      ],
+      "writeScopes": [
+        "apps/tools/agent-runtime-observer/src/styles.css"
+      ],
+      "sourceAdapter": "layout-edit",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceApplyAllowed": false,
+      "sourceOperations": [],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix tools/design-editor run smoke:shell",
+        "npm --prefix tools/design-editor run smoke:preview-host",
+        "npm --prefix tools/design-editor run smoke:mcp-write-flow",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas",
+        "preview-review-accepted",
+        "responsive-layout-reviewed",
+        "source-mapping-required",
+        "source-approval-required",
+        "dynamic-data-preserved"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "At least one source candidate operation still requires source-structure mapping review.",
+        "Layout edit candidate records strategy=visual-offset-preview (parent:grid · parent-position:static · target:grid · target-position:static); it requires a responsive source contract before executable source work is generated.",
+        "Layout edit candidate records strategy=grid-placement (parent:grid · parent-position:static · target:grid · target-position:static); it requires a responsive source contract before executable source work is generated.",
+        "Layout edit candidate records strategy=grid-placement (parent:grid · parent-position:static · target:grid · target-position:static); it requires a responsive source contract before executable source work is generated.",
+        "This packet draft does not write source files.",
+        "Runtime values, metric values, event text, chart points, workspace data, and alert counts remain excluded."
+      ],
+      "integrityHash": "sha256:00f93849fd0b6dbb2498a4c9b821768f8abaa36bf7205af79fd80e7b0887d0cd"
+    },
+    {
+      "schemaVersion": "design-editor/source-candidate-work-packet/v1",
+      "id": "source-candidate-work-runtime-risk-overview-blocked-asset-replace",
+      "sourceCandidatePlanId": "source-candidate-plan-2026-07-09-module-priority-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "status": "blocked-source-mapping",
+      "targetNodeId": "runtime-risk-overview",
+      "candidateOperationIds": [
+        "candidate-edit-image-replace-img"
+      ],
+      "writeScopes": [
+        "apps/tools/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx"
+      ],
+      "sourceAdapter": "asset-replace",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceApplyAllowed": false,
+      "sourceOperations": [],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix tools/design-editor run smoke:shell",
+        "npm --prefix tools/design-editor run smoke:preview-host",
+        "npm --prefix tools/design-editor run smoke:mcp-write-flow",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas",
+        "preview-review-accepted",
+        "structural-change-reviewed",
+        "replacement-source-mapping-required",
+        "runtime-data-preserved",
+        "coordinator-approval-required",
+        "dynamic-data-preserved"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "At least one source candidate operation still requires source-structure mapping review.",
+        "Asset replacement candidate remains source-mapping blocked until image ownership, import path, and runtime data safety are mapped.",
+        "This packet draft does not write source files.",
+        "Runtime values, metric values, event text, chart points, workspace data, and alert counts remain excluded."
+      ],
+      "integrityHash": "sha256:9e30cd0ecd92798c43979c9ae84879ae0ccd5c726ef5d9858e6e1365ab852558"
+    },
+    {
+      "schemaVersion": "design-editor/source-candidate-work-packet/v1",
+      "id": "source-candidate-work-runtime-risk-overview-blocked-unmapped-source-candidate",
+      "sourceCandidatePlanId": "source-candidate-plan-2026-07-09-module-priority-preview-scaffold",
+      "sourceApprovalId": "source-apply-approval-initial-preview-scaffold",
+      "status": "blocked-source-mapping",
+      "targetNodeId": "runtime-risk-overview",
+      "candidateOperationIds": [
+        "candidate-edit-delete-proposal-runtime-risk-overview"
+      ],
+      "writeScopes": [
+        "apps/tools/agent-runtime-observer/src/components/runtime/RuntimeRiskOverview.tsx"
+      ],
+      "sourceAdapter": "unmapped-source-candidate",
+      "requiredApprovalModes": [
+        "apply"
+      ],
+      "sourceApplyAllowed": false,
+      "sourceOperations": [],
+      "validationGates": [
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:refresh-run",
+        "npm --prefix apps/web/agent-runtime-observer run typecheck",
+        "npm --prefix apps/web/agent-runtime-observer run build",
+        "npm --prefix apps/web/agent-runtime-observer run test",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-editable-model",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-plan",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:check-source-approval",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-readiness",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-decision",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-approval-proposal",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:assert-source-guard",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:apply-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:revert-source-apply-work",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-integration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-dispatch-execution",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-loop-migration",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-component-contract-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:run-visual-audit",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-delta",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-score-comparison",
+        "npm --prefix tools/design-editor run smoke:shell",
+        "npm --prefix tools/design-editor run smoke:preview-host",
+        "npm --prefix tools/design-editor run smoke:mcp-write-flow",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-run",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:export-next-actions",
+        "npm --prefix apps/web/agent-runtime-observer run design-editor:validate-artifact-schemas",
+        "preview-review-accepted",
+        "structural-change-reviewed",
+        "source-mapping-required",
+        "coordinator-approval-required",
+        "dynamic-data-preserved"
+      ],
+      "dynamicDataPolicy": "preserve-runtime-values",
+      "notes": [
+        "At least one source candidate operation still requires source-structure mapping review.",
+        "Attribute candidate still requires structural review before source work can be generated.",
+        "This packet draft does not write source files.",
+        "Runtime values, metric values, event text, chart points, workspace data, and alert counts remain excluded."
+      ],
+      "integrityHash": "sha256:df6a37f03715d3dc6e4cb8af03663036f35e99fb0269ae3365f00cdaf92a34bf"
+    }
+  ],
+  "assertions": {
+    "allPacketsReferenceCandidatePlan": true,
+    "allPacketsReferenceApproval": true,
+    "allPacketsPreserveDynamicData": true,
+    "unsafeMappingsRemainBlocked": true,
+    "sourceApplyRemainsApprovalGated": true
+  },
+  "summary": {
+    "packetCount": 3,
+    "readyForApproval": 0,
+    "blockedSourceMapping": 3,
+    "blockedPendingApproval": 0,
+    "sourceOperationCount": 0
+  },
+  "notes": [
+    "Promoted from apps/tools/design-editor source candidate plan draft. Source apply remains approval-gated.",
+    "This artifact is separate from source-apply-work-packets.json and does not overwrite queue-promoted source work.",
+    "Declared CSS-variable operations and source-structure-reviewed inline min-width candidates can produce sourceOperations.",
+    "Unsafe inline width candidates remain blocked until a responsive source contract is approved."
+  ]
+}

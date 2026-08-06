@@ -37,6 +37,8 @@ export function ModelConnectionPanel() {
         return {
           providerId: config.id,
           selectedModel: conn.selectedModel || models[0] || '',
+          availableModels: models,
+          modelCatalogRevision: conn.modelCatalogRevision,
           toolPolicy: modelAuth[config.id]?.toolPolicy,
           connectionMethod,
           authenticated: conn.status === 'connected',
@@ -57,6 +59,8 @@ export function ModelConnectionPanel() {
           value: '',
           verified: true,
           selectedModel: conn.selectedModel || models[0] || '',
+          availableModels: models,
+          modelCatalogRevision: conn.modelCatalogRevision,
           connectionMethod: conn.connMethod === 'signin' ? 'cloudSignin' : 'cli',
           checkedAt: new Date(conn.checkedAt ?? Date.now()).toISOString(),
         });

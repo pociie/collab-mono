@@ -1,10 +1,14 @@
 import type { EditableElementTarget } from '../anatomy/anatomyTypes';
+import type { ComponentRecipeSourceMapping } from '../mcp/toolTypes';
 import type { ControlPreviewRequest, PreviewOperation } from '../preview/previewMessages';
 import { EDITABLE_STYLE_CONTROLS } from '../style-model/styleManifest';
 import type { EditOperationSourceIntent } from './editOperationSourceCandidate';
 import { editOperationSourceIntentFromCandidate } from './editOperationSourceCandidate';
 import type { SourceGuardrailLevel, SourceRisk } from './sourceGuardrailModel';
 import { guardrailForPreviewOperation } from './sourceGuardrailModel';
+import type { ComponentRecipeSourceCandidate } from './componentRecipeSourceCandidate';
+import { approvalPinForComponentRecipeCandidate } from './componentRecipeSourceCandidate';
+import type { PlacementProvenance } from '../placement/placementProvenance';
 
 export type SourceCandidateStatus = 'candidate' | 'blocked' | 'approval-required';
 
@@ -12,7 +16,7 @@ export type SourcePatchCandidate = {
   id: string;
   nodeId: string;
   targetSelector: string;
-  operationKind: PreviewOperation['kind'];
+  operationKind: PreviewOperation['kind'] | 'component-recipe' | 'placement-proposal';
   property?: string;
   value?: string;
   targetFile?: string;
@@ -21,6 +25,18 @@ export type SourcePatchCandidate = {
   editStrategy?: NonNullable<PreviewOperation['editMetadata']>['strategy'];
   layoutContextSummary?: string;
   editPatchIntent?: EditOperationSourceIntent;
+  componentRecipeApprovalPin?: ReturnType<typeof approvalPinForComponentRecipeCandidate>;
+  placementProvenance?: PlacementProvenance;
+  componentRecipeSourceMapping?: {
+    schemaVersion: 'design-editor/component-recipe-source-mapping/v1';
+    mapperId: string;
+    sourceMappingRevision: string;
+    operationHash: `sha256:${string}`;
+    sourceAdapter: string;
+    targetFile: string;
+    writeScopes: string[];
+    operation: ComponentRecipeSourceMapping['operation'];
+  };
   guardrailLevel: SourceGuardrailLevel;
   guardrailChecks: string[];
   sourceRisk: SourceRisk;
@@ -28,6 +44,117 @@ export type SourcePatchCandidate = {
   sourceApplyAllowed: false;
   reason: string;
 };
+
+export function attachPlacementProvenance(
+  candidates: readonly SourcePatchCandidate[],
+  provenance: PlacementProvenance,
+): SourcePatchCandidate[] {
+  const acceptedIds = new Set(
+    provenance.acceptedPreviewEvidence.operationIds.map(id => `candidate-${id}`),
+  );
+  return candidates.map(candidate =>
+    acceptedIds.has(candidate.id)
+      ? {
+          ...candidate,
+          nodeId: provenance.dropTarget.targetId,
+          targetSelector: provenance.dropTarget.selector,
+          placementProvenance: provenance,
+          layoutContextSummary: [
+            candidate.layoutContextSummary,
+            `placement=${provenance.previewSemantics}`,
+            `zone=${provenance.dropTarget.zoneId}`,
+            `layoutRevision=${provenance.placementIntent.layoutContextRevision}`,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        }
+      : candidate,
+  );
+}
+
+export function sourcePatchCandidateFromPlacementProposal(
+  provenance: PlacementProvenance,
+): SourcePatchCandidate {
+  if (
+    provenance.disposition !== 'proposal-only' ||
+    provenance.previewSemantics !== 'proposal-only' ||
+    provenance.acceptedPreviewEvidence.state !== 'not-applied-proposal' ||
+    provenance.acceptedPreviewEvidence.operationIds.length > 0
+  ) {
+    throw new Error('placement proposal candidate requires non-applied proposal provenance');
+  }
+  return {
+    id: `candidate-placement-proposal-${provenance.integrityHash.slice('sha256:'.length, 31)}`,
+    nodeId: provenance.dropTarget.targetId,
+    targetSelector: provenance.dropTarget.selector,
+    operationKind: 'placement-proposal',
+    property: provenance.recipeIdentity?.recipeId,
+    value: provenance.integrityHash,
+    layoutContextSummary: `placement=proposal-only · zone=${provenance.dropTarget.zoneId} · layoutRevision=${provenance.placementIntent.layoutContextRevision}`,
+    placementProvenance: provenance,
+    guardrailLevel: 'structural-review',
+    guardrailChecks: [
+      'proposal-only-no-dom-mutation',
+      'source-approval-required',
+      'structural-change-reviewed',
+      'coordinator-approval-required',
+      `placement identity pinned: ${provenance.integrityHash}`,
+    ],
+    sourceRisk: 'high',
+    status: 'blocked',
+    sourceApplyAllowed: false,
+    reason:
+      'Structural placement was preserved as a proposal-only candidate. No DOM preview operation or source write was executed.',
+  };
+}
+
+export function sourcePatchCandidateFromComponentRecipe(
+  candidate: ComponentRecipeSourceCandidate,
+): SourcePatchCandidate {
+  return {
+    id: candidate.id,
+    nodeId: candidate.dropTarget.targetId,
+    targetSelector: candidate.dropTarget.selector,
+    operationKind: 'component-recipe',
+    property: candidate.recipeIdentity.recipeId,
+    value: candidate.candidateIdentityHash,
+    targetFile: candidate.targetFile,
+    sourceAdapter: candidate.sourceAdapter,
+    layoutContextSummary: `zone=${candidate.dropTarget.zoneId} · layoutRevision=${candidate.placementIntent.layoutContextRevision} · mapping=${candidate.sourceMappingRevision}`,
+    componentRecipeApprovalPin: approvalPinForComponentRecipeCandidate(candidate),
+    placementProvenance: candidate.placementProvenance,
+    componentRecipeSourceMapping: {
+      schemaVersion: 'design-editor/component-recipe-source-mapping/v1',
+      mapperId: candidate.sourceMapperId,
+      sourceMappingRevision: candidate.sourceMappingRevision,
+      operationHash: candidate.sourceMappingOperationHash,
+      sourceAdapter: candidate.sourceAdapter,
+      targetFile: candidate.targetFile,
+      writeScopes: [...candidate.writeScopes],
+      operation: candidate.sourceMappingOperation,
+    },
+    guardrailLevel: 'structural-review',
+    guardrailChecks: [
+      'source-approval-required',
+      'structural-change-reviewed',
+      'coordinator-approval-required',
+      `candidate identity pinned: ${candidate.candidateIdentityHash}`,
+      `manifest pinned: ${candidate.recipeIdentity.manifestHash}`,
+      `recipe pinned: ${candidate.recipeIdentity.recipeHash}`,
+      `write scope pinned: ${candidate.writeScopeHash}`,
+      `source operation pinned: ${candidate.sourceMappingOperationHash}`,
+      `preview receipt atomic: ${String(candidate.previewReceipt.atomic)}`,
+      `preview rollback supported: ${String(candidate.previewReceipt.rollbackSupported)}`,
+    ],
+    sourceRisk: 'high',
+    status: candidate.status === 'stale' ? 'blocked' : 'approval-required',
+    sourceApplyAllowed: false,
+    reason:
+      candidate.status === 'stale'
+        ? `Recipe placement candidate is stale: ${candidate.staleReason}. A new preview receipt and approval are required.`
+        : 'Recipe placement and its app-owned source mapping are provenance-bound but remain blocked until an exact identity-matched approval packet authorizes a dedicated source adapter.',
+  };
+}
 
 const MODULE_STYLE_FILE = 'apps/tools/agent-runtime-observer/src/styles.css';
 const MODULE_COMPONENT_FILE =
@@ -356,6 +483,7 @@ function isLayoutEditOperation(operation: PreviewOperation) {
     operation.property === 'min-width' ||
     operation.property === 'maxHeight' ||
     operation.editMetadata?.strategy === 'preview-only' ||
+    operation.editMetadata?.strategy === 'visual-offset-preview' ||
     operation.editMetadata?.strategy === 'flex-order' ||
     operation.editMetadata?.strategy === 'grid-placement' ||
     operation.editMetadata?.strategy === 'position' ||
@@ -364,6 +492,9 @@ function isLayoutEditOperation(operation: PreviewOperation) {
 }
 
 function layoutEditReason(operation: PreviewOperation) {
+  if (operation.editMetadata?.strategy === 'visual-offset-preview') {
+    return 'This is a visual-offset-preview only. The transform does not claim flex, grid, positioned, or source-safe placement semantics.';
+  }
   if (operation.editMetadata?.strategy === 'preview-only') {
     return 'This layout edit is preview-only because the detected target or parent layout requires manual source mapping review.';
   }

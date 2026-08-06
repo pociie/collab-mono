@@ -16,6 +16,8 @@ const url =
 const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'tools-design-editor-shell-smoke.json');
 const screenshotPath = path.join(runDir, 'tools-design-editor-shell-smoke.png');
+const tabletScreenshotPath = path.join(runDir, 'tools-design-editor-shell-tablet-smoke.png');
+const mobileScreenshotPath = path.join(runDir, 'tools-design-editor-shell-mobile-smoke.png');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -23,6 +25,39 @@ function assert(condition, message) {
 
 function hasAny(text, values) {
   return values.some(value => text.includes(value));
+}
+
+async function shellLayoutEvidence(page) {
+  return page.evaluate(() => {
+    const shell = document.querySelector('.design-editor-app');
+    const left = document.querySelector('.left-rail');
+    const workbench = document.querySelector('.workbench');
+    const right = document.querySelector('.right-rail');
+    const previewHeader = document.querySelector('.preview-frame-shell header');
+    if (!shell || !left || !workbench || !right || !previewHeader) return null;
+    const rect = element => {
+      const bounds = element.getBoundingClientRect();
+      return {
+        top: bounds.top,
+        right: bounds.right,
+        bottom: bounds.bottom,
+        left: bounds.left,
+        width: bounds.width,
+        height: bounds.height,
+      };
+    };
+    return {
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      shell: rect(shell),
+      left: rect(left),
+      workbench: rect(workbench),
+      right: rect(right),
+      noHorizontalOverflow:
+        document.documentElement.scrollWidth <= window.innerWidth + 1 &&
+        shell.scrollWidth <= shell.clientWidth + 1,
+      previewHeaderFits: previewHeader.scrollWidth <= previewHeader.clientWidth + 1,
+    };
+  });
 }
 
 await mkdir(runDir, { recursive: true });
@@ -72,12 +107,18 @@ try {
       diagnosticsHidden:
         !text.includes('Diagnostics') && !text.includes('Preview, source, validation'),
       mcpAdapterHidden: !text.includes('MCP adapter') && !text.includes('Refresh MCP snapshot'),
-      promptQueueFound:
-        hasAny(['AI design queue', 'AI 디자인 대기열']) &&
-        hasAny(['Generate variants', '대안 생성']),
-      aiVariantEmptyStateFound:
-        hasAny(['No alternatives generated', '생성된 대안이 없습니다']) &&
-        hasAny(['reversible preview variants', '되돌릴 수 있는 미리보기 대안']),
+      designConversationFound:
+        hasAny(['Design conversation', '디자인 대화']) &&
+        hasAny(['Send message', '메시지 보내기']) &&
+        hasAny(['Create concepts', '시안 만들기']),
+      noSelectionConversationFound: hasAny([
+        'No selection · General design conversation available',
+        '선택 없음 · 일반 디자인 대화 가능',
+      ]),
+      secondaryContextFound:
+        hasAny(['Design context', '디자인 컨텍스트']) &&
+        hasAny(['Comments and edit history', '코멘트 및 편집 이력']),
+      galleryEntryFound: hasAny(['Open concept gallery', '시안 갤러리 열기']),
       internalClassificationHidden:
         !text.includes('Table panel root') &&
         !text.includes('Density, Layout') &&
@@ -126,6 +167,43 @@ try {
       sourcePlanDiagnosticsHidden: !document.querySelector('.diagnostics-drawer'),
     };
   });
+  const desktopLayout = await shellLayoutEvidence(page);
+
+  await page.setViewportSize({ width: 900, height: 1000 });
+  const tabletLayout = await shellLayoutEvidence(page);
+  await page.screenshot({ path: tabletScreenshotPath, fullPage: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileLayout = await shellLayoutEvidence(page);
+  await page.screenshot({ path: mobileScreenshotPath, fullPage: true });
+
+  const responsiveShell = {
+    desktopThreeColumns: Boolean(
+      desktopLayout &&
+      desktopLayout.left.right <= desktopLayout.workbench.left + 1 &&
+      desktopLayout.workbench.right <= desktopLayout.right.left + 1,
+    ),
+    tabletTwoColumnsWithSettingsRow: Boolean(
+      tabletLayout &&
+      tabletLayout.left.right <= tabletLayout.workbench.left + 1 &&
+      tabletLayout.right.top >=
+        Math.max(tabletLayout.left.bottom, tabletLayout.workbench.bottom) - 1,
+    ),
+    mobileCanvasFirstSingleColumn: Boolean(
+      mobileLayout &&
+      mobileLayout.workbench.top < mobileLayout.left.top &&
+      mobileLayout.left.top < mobileLayout.right.top &&
+      Math.abs(mobileLayout.workbench.width - mobileLayout.left.width) <= 1 &&
+      Math.abs(mobileLayout.left.width - mobileLayout.right.width) <= 1,
+    ),
+    noHorizontalOverflow: [desktopLayout, tabletLayout, mobileLayout].every(
+      evidence => evidence?.noHorizontalOverflow,
+    ),
+    previewHeaderFits: [desktopLayout, tabletLayout, mobileLayout].every(
+      evidence => evidence?.previewHeaderFits,
+    ),
+    matrix: [desktopLayout, tabletLayout, mobileLayout],
+  };
 
   assert(result.appShellFound, 'Design editor app shell did not render.');
   assert(result.mcpStatusLoaded, 'Design editor did not load MCP editable model snapshot.');
@@ -134,8 +212,13 @@ try {
   assert(result.editableModelHidden, 'Default UI still renders Editable model copy.');
   assert(result.diagnosticsHidden, 'Default UI still renders Diagnostics copy.');
   assert(result.mcpAdapterHidden, 'Default UI still renders MCP adapter copy.');
-  assert(result.promptQueueFound, 'AI design queue did not render.');
-  assert(result.aiVariantEmptyStateFound, 'AI variant empty state did not render.');
+  assert(result.designConversationFound, 'Design conversation surface did not render.');
+  assert(
+    result.noSelectionConversationFound,
+    'No-selection state did not keep general design conversation available.',
+  );
+  assert(result.secondaryContextFound, 'Canvas comments and edit history context did not render.');
+  assert(result.galleryEntryFound, 'Concept gallery entry did not render.');
   assert(
     result.internalClassificationHidden,
     'Default UI still exposes internal component classification labels.',
@@ -163,6 +246,20 @@ try {
     'Removed preview command buttons are still rendered.',
   );
   assert(result.sourcePlanDiagnosticsHidden, 'Source diagnostics container rendered by default.');
+  assert(responsiveShell.desktopThreeColumns, 'Desktop shell did not retain its three columns.');
+  assert(
+    responsiveShell.tabletTwoColumnsWithSettingsRow,
+    'Tablet shell did not move settings into a full-width lower row.',
+  );
+  assert(
+    responsiveShell.mobileCanvasFirstSingleColumn,
+    'Mobile shell did not become a canvas-first single column.',
+  );
+  assert(responsiveShell.noHorizontalOverflow, 'Shell viewport matrix has horizontal overflow.');
+  assert(
+    responsiveShell.previewHeaderFits,
+    'Preview header controls overflow in the shell viewport matrix.',
+  );
 
   const report = {
     schemaVersion: 'tools-design-editor-shell-smoke/v1',
@@ -173,12 +270,16 @@ try {
     generatedAt: new Date().toISOString(),
     result: {
       ...result,
+      responsiveShell,
       screenshotPath: path.relative(repoRoot, screenshotPath),
+      tabletScreenshotPath: path.relative(repoRoot, tabletScreenshotPath),
+      mobileScreenshotPath: path.relative(repoRoot, mobileScreenshotPath),
     },
     notes: [
       'This smoke verifies the apps/tools/design-editor shell against the local Vite dev server.',
       'It requires the apps/tools/design-editor dev server to be running and the collab-agent-mcp package to be built.',
       'It proves the default design editor UI hides internal Anatomy, Selected element, Editable model, MCP adapter, Diagnostics, and component tree surfaces while keeping edit-mode design settings, AI variant queue entry, and live preview available.',
+      'It verifies the shell as desktop three-column, tablet two-column with a lower settings row, and mobile canvas-first single-column without horizontal overflow.',
     ],
   };
 

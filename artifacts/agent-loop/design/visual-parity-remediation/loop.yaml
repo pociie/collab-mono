@@ -21,8 +21,19 @@ planMatching:
 
 frameworkRefs:
   - artifacts/loop-architecture
+  - artifacts/agent-loop/evidence-validation-reuse
   - artifacts/agent-loop/design/visual-parity-remediation
   - docs/plan/harness/loop-base-framework
+
+prerequisites:
+  - loopRef: artifacts/agent-loop/evidence-validation-reuse
+    when:
+      - captures, scorecards, or source evidence are shared across roles
+      - visual validation receipts may be reused from exact inputs
+    outputs:
+      - shared evidence snapshot and run delta
+      - role-scoped evidence views
+      - validation impact and cache plan
 
 entrypoint:
   structure: artifacts/agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md

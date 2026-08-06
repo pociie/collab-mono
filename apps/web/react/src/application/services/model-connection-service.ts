@@ -11,6 +11,11 @@ export interface CliInfo {
   authenticated: boolean;
   user?: string;
   loginInProgress?: boolean;
+  modelCatalog?: {
+    availableModels: string[];
+    selectedModel: string;
+    revision: string;
+  };
 }
 
 export interface ProviderConnection {
@@ -19,6 +24,7 @@ export interface ProviderConnection {
   cliInfo?: CliInfo;
   selectedModel: string;
   availableModels: string[];
+  modelCatalogRevision?: string;
   error?: string;
   /** Auth URL captured from the CLI's stdout while a login is in progress. */
   authUrl?: string;
@@ -76,6 +82,22 @@ export function ollamaModelPatch(
       ? current.selectedModel
       : models[0];
   return { availableModels: models, selectedModel };
+}
+
+export function cliModelCatalogPatch(
+  providerId: string,
+  current: ProviderConnection | undefined,
+  cliInfo: CliInfo,
+): Partial<ProviderConnection> {
+  if (providerId !== 'codex' || !cliInfo.modelCatalog) return {};
+  const { availableModels, selectedModel, revision } = cliInfo.modelCatalog;
+  const currentModel = current?.selectedModel?.trim();
+  return {
+    availableModels,
+    selectedModel:
+      currentModel && availableModels.includes(currentModel) ? currentModel : selectedModel,
+    modelCatalogRevision: revision,
+  };
 }
 
 export function sleep(ms: number): Promise<void> {

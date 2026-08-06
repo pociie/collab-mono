@@ -7,6 +7,7 @@
   "types": "./dist/server.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "test": "vitest run --exclude 'dist/**'",
     "start": "node dist/server.js",
     "dev": "tsc -p tsconfig.json --watch",
     "smoke:chat": "node scripts/mcp-chat-smoke.mjs"
@@ -19,6 +20,8 @@
   },
   "devDependencies": {
     "@types/node": "^25.9.2",
-    "typescript": "^6.0.3"
+    "socket.io": "^4.8.1",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
   }
 }

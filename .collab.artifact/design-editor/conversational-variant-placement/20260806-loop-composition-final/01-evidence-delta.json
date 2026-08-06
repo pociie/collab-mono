@@ -1,0 +1,33 @@
+{
+  "added": [],
+  "baseSnapshotHash": "1750b7da61d8b53d4f9875a7388a705c07a11f0e7b926465a10272fea2e1483c",
+  "changed": [
+    "loop-profile-resolver"
+  ],
+  "currentSnapshotHash": "d4e3f2b3f9895e4d94b541c4c289589d2c48bd6d81c795067890390bcfbc3558",
+  "removed": [],
+  "schemaVersion": "collab-evidence-delta/v1",
+  "unchanged": [
+    "active-plan",
+    "chat-gateway-runtime",
+    "chat-port",
+    "design-editor-loop-governance",
+    "design-editor-package",
+    "editor-visual-system",
+    "evidence-loop-governance",
+    "execution-profile",
+    "gallery-modal",
+    "ideation-prompt-profile",
+    "image-prompt-profile",
+    "loop-run-preparer",
+    "mcp-package",
+    "module-boundary-map",
+    "placement-model",
+    "pre-route-governance",
+    "preview-protocol",
+    "repository-agent-rules",
+    "source-candidate-model",
+    "source-mapper",
+    "validation-scope"
+  ]
+}

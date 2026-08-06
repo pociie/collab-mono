@@ -105,6 +105,68 @@ authority. Public Team health and coarse bootstrap status remain deliberately
 non-enumerating; `/auth/session` remains the `200` session-discovery endpoint,
 and dev-picker enumeration remains `404` outside explicit local mode.
 
+### Model credential store profiles
+
+The default non-production profile keeps write-only provider credentials in
+process memory. Production fails closed unless a durable profile is selected.
+
+`encrypted-file` stores one AES-256-GCM envelope per owner-scoped connection in
+an operator-owned directory. Configure these values only on the Admin runtime;
+they are infrastructure secrets and must not be copied into React tool
+settings, Design Editor launch URLs, child artifacts, or project `.env` files.
+
+```text
+COLLAB_ADMIN_MODEL_CREDENTIAL_STORE=encrypted-file
+COLLAB_ADMIN_MODEL_CREDENTIAL_STORE_DIR=/absolute/operator-owned/path
+COLLAB_ADMIN_MODEL_CREDENTIAL_STORE_KEY=<canonical base64 encoding of 32 random bytes>
+```
+
+The directory is forced to mode `0700` and credential envelopes to `0600`.
+Changing the key without an explicit migration makes existing records
+unreadable and therefore fails closed.
+
+### Design Editor launch broker profiles
+
+Development defaults to a loopback-only broker. A production deployment must
+select the production profile and provide the same deployment-managed HMAC
+secret to the Admin and Design Editor server processes:
+
+```text
+COLLAB_DESIGN_EDITOR_LAUNCH_BROKER_PROFILE=production
+COLLAB_DESIGN_EDITOR_LAUNCH_REDEMPTION_SECRET=<at least 32 random characters>
+COLLAB_DESIGN_EDITOR_URL=https://design-editor.example.com
+```
+
+The secret authenticates short-lived lease redemption and credential-revision
+revocation between the two services. It is infrastructure configuration: do
+not put it in React settings, `ToolSettingsSnapshot`, a launch URL, an artifact,
+or the repository project `.env`. Production requests bind their timestamp,
+exact tool origin, and one-time token or credential revision into an HMAC. The
+receiver permits 30 seconds of clock skew and authenticates before consuming or
+revoking state.
+
+### Browser authentication session
+
+Development may use the legacy unsigned local-user cookie when no session
+secret is configured. Production accepts only an HMAC-SHA256 signed `v1`
+session value and marks the cookie `HttpOnly`, `Secure`, and `SameSite=Lax`.
+The Admin process refuses to start in production unless this deployment secret
+contains at least 32 UTF-8 bytes:
+
+```text
+COLLAB_AUTH_SESSION_SECRET=<at least 32 random bytes>
+```
+
+Keep this value in the Admin deployment secret store. It is not a model
+credential and must not be projected into React settings, Design Editor launch
+policy, URLs, artifacts, or service webhook payloads.
+
+Personal settings GET/PATCH requests require either the exact opaque browser
+session owner or a configured Admin service identity with the corresponding
+principal projection. The loopback compatibility profile is development-only.
+Production never authorizes personal settings from loopback address alone, and
+the credential-store profile does not grant request authority.
+
 ## Validation
 
 ```sh

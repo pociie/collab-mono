@@ -1,13 +1,26 @@
 import {
   createApplyRequest as createSharedApplyRequest,
+  createComponentRecipeApplyRequest as createSharedComponentRecipeApplyRequest,
+  createComponentRecipeResetRequest as createSharedComponentRecipeResetRequest,
   createHandshakeRequest as createSharedHandshakeRequest,
+  createHitTestRequest as createSharedHitTestRequest,
   createInteractionModeRequest as createSharedInteractionModeRequest,
   createMeasureRequest as createSharedMeasureRequest,
   createResetRequest as createSharedResetRequest,
+  createRuntimeBaselineCaptureRequest as createSharedRuntimeBaselineCaptureRequest,
+  createRuntimeBaselineReleaseRequest as createSharedRuntimeBaselineReleaseRequest,
+  createRuntimeBaselineRestoreRequest as createSharedRuntimeBaselineRestoreRequest,
   type DesignPreviewRequest,
   type DesignPreviewResponse,
   type PreviewInteractionMode,
+  type PreviewDropMode,
+  type PreviewComponentRecipeExecutionReceipt,
+  type PreviewExecutableComponentRecipeCandidate,
+  type PreviewHitTestCandidate,
+  type PreviewHitTestPoint,
+  type PlacementIntent,
   type PreviewOperation,
+  type PreviewRuntimeBaselineReceipt,
 } from '@collab/app-design-preview';
 import {
   createPreviewHostUrl,
@@ -48,8 +61,51 @@ export function createResetRequest(operationIds?: string[]): DesignPreviewReques
   return createSharedResetRequest(operationIds);
 }
 
+export function createRuntimeBaselineCaptureRequest(): DesignPreviewRequest {
+  return createSharedRuntimeBaselineCaptureRequest();
+}
+
+export function createRuntimeBaselineRestoreRequest(
+  receipt: PreviewRuntimeBaselineReceipt,
+): DesignPreviewRequest {
+  return createSharedRuntimeBaselineRestoreRequest(receipt);
+}
+
+export function createRuntimeBaselineReleaseRequest(
+  receipt: PreviewRuntimeBaselineReceipt,
+): DesignPreviewRequest {
+  return createSharedRuntimeBaselineReleaseRequest(receipt);
+}
+
+export function createComponentRecipeApplyRequest(input: {
+  operationId: string;
+  candidate: PreviewExecutableComponentRecipeCandidate;
+  zoneId: string;
+  mode: PreviewDropMode;
+  placementIntent: PlacementIntent;
+  expectedRendererStateRevision: number;
+}): DesignPreviewRequest {
+  return createSharedComponentRecipeApplyRequest(input);
+}
+
+export function createComponentRecipeResetRequest(input: {
+  receipt: PreviewComponentRecipeExecutionReceipt;
+  expectedRendererStateRevision: number;
+}): DesignPreviewRequest {
+  return createSharedComponentRecipeResetRequest(input);
+}
+
 export function createInteractionModeRequest(mode: PreviewInteractionMode): DesignPreviewRequest {
   return createSharedInteractionModeRequest(mode);
+}
+
+export function createHitTestRequest(input: {
+  point: PreviewHitTestPoint;
+  candidate: PreviewHitTestCandidate;
+  mode: PreviewDropMode;
+  layoutContextRevision?: number;
+}): DesignPreviewRequest {
+  return createSharedHitTestRequest(input);
 }
 
 export function createHighlightOperation(

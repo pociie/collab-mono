@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collab-evidence-source-v1",
+  "title": "Shared Evidence Source Config",
+  "type": "object",
+  "required": ["schemaVersion", "workspaceRoot", "sourceRevision", "sources", "roles"],
+  "properties": {
+    "schemaVersion": { "const": "collab-evidence-source/v1" },
+    "workspaceRoot": { "type": "string", "minLength": 1 },
+    "sourceRevision": { "type": "string" },
+    "planRevision": { "type": "string" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "kind"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "path": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "owner": { "type": ["string", "null"] },
+          "shared": { "type": "boolean" },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "revision", "status", "summary", "evidenceIds"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "revision": { "type": "string" },
+          "status": { "type": "string" },
+          "summary": { "type": "string" },
+          "evidenceIds": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "evidenceIds", "decisionIds"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "evidenceIds": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+          "decisionIds": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "validationScopeMap": { "$ref": "validation-scope-map.schema.json" },
+    "validationScopeMapPath": { "type": "string", "minLength": 1 }
+  },
+  "oneOf": [{ "required": ["validationScopeMap"] }, { "required": ["validationScopeMapPath"] }],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"
+    }
+  },
+  "additionalProperties": false
+}

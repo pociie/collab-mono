@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collab-loop-execution-profile-v1",
+  "title": "Explicit Report-Only Loop Execution Profile",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "repositoryRoot",
+    "planRef",
+    "artifactRoot",
+    "cacheRoot",
+    "evidenceSourceConfigRef",
+    "selectedLoops",
+    "prerequisiteDecisions",
+    "phaseBindings",
+    "executionPolicy",
+    "futureSessionIntegration"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "collab-loop-execution-profile/v1" },
+    "repositoryRoot": { "type": "string", "minLength": 1 },
+    "planRef": { "type": "string", "minLength": 1 },
+    "artifactRoot": { "type": "string", "minLength": 1 },
+    "cacheRoot": { "type": "string", "minLength": 1 },
+    "evidenceSourceConfigRef": { "type": "string", "minLength": 1 },
+    "selectedLoops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "loopRef",
+          "participation",
+          "activation",
+          "phaseRefs",
+          "whenSignals",
+          "responsibility"
+        ],
+        "properties": {
+          "loopRef": { "type": "string" },
+          "participation": { "enum": ["prerequisite", "primary", "conditional"] },
+          "activation": { "enum": ["required", "conditional"] },
+          "phaseRefs": { "type": "array", "items": { "type": "string" } },
+          "whenSignals": { "type": "array", "items": { "type": "string" } },
+          "responsibility": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "prerequisiteDecisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["loopRef", "prerequisiteLoopRef", "decision", "reason"],
+        "properties": {
+          "loopRef": { "type": "string" },
+          "prerequisiteLoopRef": { "type": "string" },
+          "decision": { "enum": ["selected", "not_applicable"] },
+          "reason": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "phaseBindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["phaseRef", "loopRefs", "conditionalLoopRefs", "requiredOutputs", "handoff"],
+        "properties": {
+          "phaseRef": { "type": "string" },
+          "loopRefs": { "type": "array", "items": { "type": "string" } },
+          "conditionalLoopRefs": { "type": "array", "items": { "type": "string" } },
+          "requiredOutputs": { "type": "array", "items": { "type": "string" } },
+          "handoff": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "executionPolicy": {
+      "type": "object",
+      "required": [
+        "defaultMode",
+        "fallbackModes",
+        "maxParallelWorkers",
+        "maxRevisionCycles",
+        "reportOnly"
+      ],
+      "properties": {
+        "defaultMode": { "type": "string" },
+        "fallbackModes": { "type": "array", "items": { "type": "string" } },
+        "maxParallelWorkers": { "type": "integer", "minimum": 1 },
+        "maxRevisionCycles": { "type": "integer", "minimum": 0 },
+        "reportOnly": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "futureSessionIntegration": {
+      "type": "object",
+      "required": ["status", "mode"],
+      "properties": {
+        "status": { "const": "unavailable:not-discovered" },
+        "mode": { "const": "portable-artifact-only" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

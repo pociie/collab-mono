@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "collab-loop-resolution-report/v1",
+  "status": "ready",
+  "reportOnly": true,
+  "profileRef": "docs/plan/design/design-editor-conversational-variant-placement-loop-execution-profile.json",
+  "profileHash": "d40a4a84b1f80b61492d55f276b769c06d61d32289d93833bd89f7c4655b3bc3",
+  "planRef": "docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md",
+  "phaseRef": "phase-boundary",
+  "signals": [],
+  "selectedLoops": [
+    {
+      "loopRef": "artifacts/agent-loop/evidence-validation-reuse",
+      "loopId": "evidence-validation-reuse",
+      "participation": "prerequisite",
+      "responsibility": "Build shared evidence baselines, run deltas, role views, validation impact, and exact receipt reuse plans without deciding feature completion.",
+      "status": "report_only",
+      "selectionReason": "required-by-execution-profile",
+      "profilePath": "artifacts/agent-loop/evidence-validation-reuse/loop.yaml",
+      "entrypoint": {
+        "structure": "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md",
+        "skill": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/SKILL.md"
+      },
+      "expectedOutputs": [
+        "report-only loop resolution",
+        "shared evidence snapshot",
+        "shared evidence index",
+        "decision registry",
+        "validation scope map and impact graph",
+        "role-scoped evidence views",
+        "per-run evidence delta",
+        "validation reuse plan",
+        "validation receipts",
+        "downstream handoff summary"
+      ]
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/design-editor",
+      "loopId": "design-editor",
+      "participation": "primary",
+      "responsibility": "Own Design Editor run interpretation, preview and editable-model readiness, source approval boundaries, and downstream completion or blocker decisions.",
+      "status": "report_only",
+      "selectionReason": "required-by-execution-profile",
+      "profilePath": "artifacts/agent-loop/design/design-editor/loop.yaml",
+      "entrypoint": {
+        "structure": "artifacts/agent-loop/design/design-editor/design-editor-governance-structure.md",
+        "skill": "artifacts/agent-loop/design/design-editor/skill/functional-design-editor-ui/SKILL.md"
+      },
+      "expectedOutputs": [
+        "active run evidence summary",
+        "source apply readiness decision",
+        "preview validation summary",
+        "editable model readiness summary",
+        "run synthesis or blocker report"
+      ]
+    }
+  ],
+  "inactiveLoops": [
+    {
+      "loopRef": "artifacts/agent-loop/design/frontend-design-source",
+      "loopId": "frontend-design-source",
+      "participation": "conditional",
+      "responsibility": "Promote component anatomy, information slots, selectors, and editable model intent only when the source contract is missing or ambiguous.",
+      "status": "report_only",
+      "selectionReason": "conditional-signal-not-present",
+      "profilePath": "artifacts/agent-loop/design/frontend-design-source/loop.yaml",
+      "entrypoint": {
+        "structure": "artifacts/agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md",
+        "skill": "artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/SKILL.md"
+      },
+      "expectedOutputs": [
+        "design source run profile",
+        "promoted design brief",
+        "component contract set",
+        "component anatomy and information slot inventory",
+        "selector coverage report",
+        "editable model intent map",
+        "validation handoff packet",
+        "promotion audit"
+      ]
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/visual-parity-remediation",
+      "loopId": "visual-parity-remediation",
+      "participation": "conditional",
+      "responsibility": "Own target/current capture comparison, component drift measurement, remediation packets, and score movement only after comparable renders exist.",
+      "status": "report_only",
+      "selectionReason": "conditional-signal-not-present",
+      "profilePath": "artifacts/agent-loop/design/visual-parity-remediation/loop.yaml",
+      "entrypoint": {
+        "structure": "artifacts/agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md",
+        "skill": "artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md"
+      },
+      "expectedOutputs": [
+        "loop run profile",
+        "capture/preflight report",
+        "component scorecard",
+        "subpart matrix",
+        "dispatch queue",
+        "subagent remediation packets",
+        "validation and completion audit"
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "loopRef": "artifacts/agent-loop/design/design-editor",
+      "prerequisiteLoopRef": "artifacts/agent-loop/evidence-validation-reuse",
+      "decision": "selected",
+      "reason": "The active plan spans multiple phases and roles and repeatedly executes overlapping validations.",
+      "status": "satisfied",
+      "declaredOutputs": [
+        "shared evidence snapshot and run delta",
+        "role-scoped evidence views",
+        "validation impact and cache plan"
+      ]
+    }
+  ],
+  "phaseBinding": {
+    "phaseRef": "phase-boundary",
+    "loopRefs": [
+      "artifacts/agent-loop/evidence-validation-reuse",
+      "artifacts/agent-loop/design/design-editor"
+    ],
+    "conditionalLoopRefs": [
+      "artifacts/agent-loop/design/frontend-design-source",
+      "artifacts/agent-loop/design/visual-parity-remediation"
+    ],
+    "requiredOutputs": [
+      "refreshed evidence delta",
+      "refreshed validation impact plan"
+    ],
+    "handoff": "Re-resolve explicit signals and do not carry conditional loop participation from hidden memory."
+  },
+  "executionPolicy": {
+    "defaultMode": "orca_orchestration",
+    "fallbackModes": [
+      "codex_subagent",
+      "local_coordinator_only"
+    ],
+    "maxParallelWorkers": 3,
+    "maxRevisionCycles": 2,
+    "reportOnly": true
+  },
+  "futureSessionIntegration": {
+    "status": "unavailable:not-discovered",
+    "mode": "portable-artifact-only"
+  },
+  "issues": [],
+  "warnings": [
+    "conditional loop artifacts/agent-loop/design/frontend-design-source is inactive because no explicit signal matched",
+    "conditional loop artifacts/agent-loop/design/visual-parity-remediation is inactive because no explicit signal matched"
+  ],
+  "resolutionHash": "6b14202a72e1c39cf3ee405dd749e10a38c9dc7bea740cf4f100b7e8d3d2e0c5"
+}

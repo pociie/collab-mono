@@ -258,10 +258,43 @@ function validateProposedPacket(packet, pointer, sink) {
 
 function validateSourceOperation(operation, pointer, sink) {
   requireObject(operation, pointer, sink);
-  requireString(operation.variable, `${pointer}.variable`, sink);
-  requireString(operation.value, `${pointer}.value`, sink, { allowEmpty: true });
-  requireString(operation.targetFile, `${pointer}.targetFile`, sink);
-  optionalString(operation.tokenPath, `${pointer}.tokenPath`, sink);
+  if (operation?.kind === 'set-registered-component-recipe-default') {
+    requireString(operation.adapterId, `${pointer}.adapterId`, sink);
+    requireString(operation.targetFile, `${pointer}.targetFile`, sink);
+    requireString(operation.recipeId, `${pointer}.recipeId`, sink);
+    requireObject(operation.compiledProps, `${pointer}.compiledProps`, sink);
+    requireHash(operation.operationHash, `${pointer}.operationHash`, sink);
+    validateCompiledProps(operation.compiledProps, `${pointer}.compiledProps`, sink);
+    return;
+  }
+  if (operation?.kind !== undefined) {
+    requireEqual(operation.kind, 'css-variable', `${pointer}.kind`, sink);
+  }
+  requireString(operation?.variable, `${pointer}.variable`, sink);
+  requireString(operation?.value, `${pointer}.value`, sink, { allowEmpty: true });
+  requireString(operation?.targetFile, `${pointer}.targetFile`, sink);
+  optionalString(operation?.tokenPath, `${pointer}.tokenPath`, sink);
+}
+
+function validateCompiledProps(value, pointer, sink) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  if (Object.keys(value).length === 0) {
+    sink.push(errorAt(pointer, 'Expected at least one compiled prop.'));
+  }
+  for (const [key, child] of Object.entries(value)) {
+    if (
+      !['string', 'number', 'boolean'].includes(typeof child) ||
+      (typeof child === 'number' && !Number.isFinite(child))
+    ) {
+      sink.push(errorAt(`${pointer}.${key}`, 'Expected a JSON primitive.'));
+    }
+  }
+}
+
+function requireHash(value, pointer, sink) {
+  if (typeof value !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(value)) {
+    sink.push(errorAt(pointer, 'Expected canonical sha256 hash.'));
+  }
 }
 
 function validateExcludedPacket(packet, pointer, sink) {

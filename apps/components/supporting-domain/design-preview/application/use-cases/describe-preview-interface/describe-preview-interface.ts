@@ -18,6 +18,21 @@ export function describePreviewInterfaces(): PreviewInterfaceDescriptor[] {
       description: '소스 변경 없이 reversible preview operation을 적용합니다.',
     },
     {
+      id: 'drop-zone-hit-test',
+      label: '배치 대상 hit-test',
+      description: '호스트가 등록한 drop zone만 preview viewport 좌표로 판정합니다.',
+    },
+    {
+      id: 'component-recipe-report',
+      label: '컴포넌트 recipe 검토',
+      description: '등록된 recipe의 배치 가능성을 변경 없이 proposal-only로 보고합니다.',
+    },
+    {
+      id: 'component-recipe-state-preview',
+      label: '컴포넌트 recipe 상태 미리보기',
+      description: '앱이 제공한 renderer state를 atomic apply/reset 영수증으로 전환합니다.',
+    },
+    {
       id: 'editable-design-model',
       label: '편집 가능한 디자인 모델',
       description: '선택된 요소에 대해 안전하게 노출할 디자인 속성과 source scope를 설명합니다.',

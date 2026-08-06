@@ -1,6 +1,86 @@
 import { access, readFile, writeFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
 import type { RuntimeContext } from '../context/runtime-context.js';
+import type {
+  DesignConceptCommandResult,
+  DesignConceptGenerationPlan,
+  DesignConceptSetSummary,
+  DesignIdeationBrief,
+} from './design-concept-contracts.js';
+import type {
+  ComponentRecipeVariantCommandResult,
+  ComponentRecipeVariantSummary,
+  ComponentRecipeRegistryPublicationResult,
+  ConvertImageReferenceToRecipeInput,
+  DiscardComponentRecipeVariantInput,
+  GenerateComponentRecipeVariantsInput,
+  MapComponentRecipeSourceInput,
+  ComponentRecipeSourceMappingResult,
+  SelectComponentRecipeVariantInput,
+  PublishComponentRecipeRegistryManifestInput,
+} from './component-recipe-contracts.js';
+import type {
+  DesignDirectionReferenceCommandResult,
+  DesignDirectionReferenceSummary,
+  SelectDesignDirectionReferenceInput,
+} from './design-direction-reference-contracts.js';
+import type {
+  BeginDesignConversationTurnInput,
+  CommitDesignConversationTurnInput,
+  DesignConversationCommandResult,
+  DesignConversationSummary,
+  FinalizeDesignConversationTurnInput,
+  LinkDesignConversationVariantSetInput,
+  RecoverDesignConversationTurnInput,
+} from './design-conversation-contracts.js';
+import type { DesignDirectionPlanningResult } from './design-direction-planning-port.js';
+
+export type {
+  DesignConceptCommandResult,
+  DesignConceptGenerationPlan,
+  DesignConceptSet,
+  DesignConceptSetArtifact,
+  DesignConceptSetSummary,
+  DesignDirectionPlan,
+  DesignIdeationBrief,
+  DesignImageConcept,
+  DesignPromptTargetSnapshot,
+} from './design-concept-contracts.js';
+export type {
+  ComponentRecipeVariant,
+  ComponentRecipeVariantArtifact,
+  ComponentRecipeVariantCommandResult,
+  ComponentRecipeVariantSummary,
+  ComponentRecipeRegistryManifest,
+  ComponentRecipeRegistryPublicationArtifact,
+  ComponentRecipeRegistryPublicationResult,
+  ConvertImageReferenceToRecipeInput,
+  DiscardComponentRecipeVariantInput,
+  GenerateComponentRecipeVariantsInput,
+  MapComponentRecipeSourceInput,
+  ComponentRecipeSourceMappingResult,
+  SelectComponentRecipeVariantInput,
+  PublishComponentRecipeRegistryManifestInput,
+} from './component-recipe-contracts.js';
+export type {
+  DesignDirectionReference,
+  DesignDirectionReferenceArtifact,
+  DesignDirectionReferenceCommandResult,
+  DesignDirectionReferenceSummary,
+  SelectDesignDirectionReferenceInput,
+} from './design-direction-reference-contracts.js';
+export type {
+  BeginDesignConversationTurnInput,
+  CommitDesignConversationTurnInput,
+  DesignConversationArtifact,
+  DesignConversationCommandResult,
+  DesignConversationSummary,
+  DesignConversationThread,
+  DesignConversationTurn,
+  FinalizeDesignConversationTurnInput,
+  LinkDesignConversationVariantSetInput,
+  RecoverDesignConversationTurnInput,
+} from './design-conversation-contracts.js';
 
 export const DEFAULT_DESIGN_EDITOR_RUN_ID = '2026-07-09-module-priority-preview-scaffold';
 export const DESIGN_EDITOR_ARTIFACT_ROOT = 'resources/artifacts/design-editor';
@@ -8,9 +88,17 @@ export const DESIGN_EDITOR_ARTIFACT_ROOT = 'resources/artifacts/design-editor';
 export type DesignEditorCapability =
   | 'editable-model'
   | 'visible-control-model'
+  | 'design-conversation-read'
+  | 'design-conversation-write'
   | 'queue-read'
   | 'queue-write'
   | 'ai-design-variant-write'
+  | 'ai-design-concept-read'
+  | 'ai-design-concept-write'
+  | 'ai-design-image-generation-cancel'
+  | 'component-recipe-read'
+  | 'component-recipe-write'
+  | 'component-recipe-registry-write'
   | 'batch-plan-read'
   | 'preview-patch-write'
   | 'preview-review-write'
@@ -34,10 +122,13 @@ export interface EditableProperty {
   options?: unknown[];
   source?: string;
   description?: string;
+  previewAdapter?: string;
+  target?: string;
 }
 
 export interface EditableNode {
   id: string;
+  selector?: string;
   label?: string;
   componentName?: string;
   editableProperties?: EditableProperty[];
@@ -86,6 +177,15 @@ export interface QueueRequest {
   targetOverlaySelectors?: string[];
   gapClassification?: string[];
   notes?: string;
+  idempotencyKey?: string;
+  requestFingerprint?: string;
+  ideationBrief?: DesignIdeationBrief;
+  generationPlan?: DesignConceptGenerationPlan;
+  conversationRef?: {
+    threadId: string;
+    turnId: string;
+    turnRevision: number;
+  };
 }
 
 export interface QueueTask {
@@ -196,17 +296,57 @@ export interface SourcePatchCandidate {
   editPatchIntent?: {
     schemaVersion: 'design-editor/edit-operation-source-intent/v1';
     candidateId: string;
-    family: 'css-layout' | 'jsx-text' | 'jsx-asset' | 'jsx-icon' | 'jsx-component' | 'jsx-structure' | 'preview-only';
+    family:
+      | 'css-layout'
+      | 'jsx-text'
+      | 'jsx-asset'
+      | 'jsx-icon'
+      | 'jsx-component'
+      | 'jsx-structure'
+      | 'preview-only';
     strategy?: string;
     targetFile?: string;
     targetSelector: string;
     exactPatchRequired: true;
     sourceApplyAllowed: false;
     writesSource: false;
-    requiredApproval: 'responsive-source-contract' | 'coordinator-structural-review' | 'runtime-data-review';
+    requiredApproval:
+      | 'responsive-source-contract'
+      | 'coordinator-structural-review'
+      | 'runtime-data-review';
     sourcePatchBoundary: string;
   };
-  guardrailLevel: 'safe-css-variable' | 'token-reference' | 'responsive-layout-review' | 'structural-review' | 'blocked';
+  componentRecipeApprovalPin?: {
+    schemaVersion: 'design-editor/component-recipe-approval-pin/v1';
+    candidateId: string;
+    candidateIdentityHash: `sha256:${string}`;
+    writeScopeHash: `sha256:${string}`;
+    recipeHash: `sha256:${string}`;
+    manifestHash: `sha256:${string}`;
+    sourceMappingRevision: string;
+  };
+  componentRecipeSourceMapping?: {
+    schemaVersion: 'design-editor/component-recipe-source-mapping/v1';
+    mapperId: string;
+    sourceMappingRevision: string;
+    operationHash: `sha256:${string}`;
+    sourceAdapter: string;
+    targetFile: string;
+    writeScopes: string[];
+    operation: {
+      kind: 'set-registered-component-recipe-default';
+      adapterId: string;
+      targetFile: string;
+      recipeId: string;
+      compiledProps: Readonly<Record<string, string | number | boolean>>;
+    };
+  };
+  guardrailLevel:
+    | 'safe-css-variable'
+    | 'token-reference'
+    | 'responsive-layout-review'
+    | 'structural-review'
+    | 'blocked';
   guardrailChecks: string[];
   sourceRisk: 'low' | 'medium' | 'high';
   status: SourceCandidateStatus;
@@ -235,7 +375,10 @@ export interface ExportSourceCandidatesInput {
   notes?: string;
 }
 
-export type SourceCandidatePlanAction = 'propose-source-operation' | 'needs-source-mapping' | 'blocked';
+export type SourceCandidatePlanAction =
+  | 'propose-source-operation'
+  | 'needs-source-mapping'
+  | 'blocked';
 
 export interface SourceCandidatePlanOperation {
   candidateId: string;
@@ -250,7 +393,14 @@ export interface SourceCandidatePlanOperation {
   editStrategy?: string;
   layoutContextSummary?: string;
   editPatchIntent?: SourcePatchCandidate['editPatchIntent'];
-  guardrailLevel: 'safe-css-variable' | 'token-reference' | 'responsive-layout-review' | 'structural-review' | 'blocked';
+  componentRecipeApprovalPin?: SourcePatchCandidate['componentRecipeApprovalPin'];
+  componentRecipeSourceMapping?: SourcePatchCandidate['componentRecipeSourceMapping'];
+  guardrailLevel:
+    | 'safe-css-variable'
+    | 'token-reference'
+    | 'responsive-layout-review'
+    | 'structural-review'
+    | 'blocked';
   guardrailChecks: string[];
   sourceRisk: 'low' | 'medium' | 'high';
   status: SourceCandidateStatus;
@@ -287,19 +437,33 @@ export interface ExportSourceCandidatePlanInput {
   notes?: string;
 }
 
-export interface SourceCandidateWorkOperation {
-  variable: string;
-  value: string;
-  targetFile: string;
-  tokenPath?: string;
-}
+export type SourceCandidateWorkOperation =
+  | {
+      kind?: 'css-variable';
+      variable: string;
+      value: string;
+      targetFile: string;
+      tokenPath?: string;
+    }
+  | {
+      kind: 'set-registered-component-recipe-default';
+      adapterId: string;
+      targetFile: string;
+      recipeId: string;
+      compiledProps: Readonly<Record<string, string | number | boolean>>;
+      operationHash: `sha256:${string}`;
+    };
 
 export interface SourceCandidateWorkPacket {
   schemaVersion: 'design-editor/source-candidate-work-packet/v1';
   id: string;
   sourceCandidatePlanId: string;
   sourceApprovalId: string;
-  status: 'ready-for-approval' | 'blocked-source-mapping' | 'blocked-pending-approval' | 'blocked-no-source-operations';
+  status:
+    | 'ready-for-approval'
+    | 'blocked-source-mapping'
+    | 'blocked-pending-approval'
+    | 'blocked-no-source-operations';
   targetNodeId: string;
   candidateOperationIds: string[];
   writeScopes: string[];
@@ -309,6 +473,7 @@ export interface SourceCandidateWorkPacket {
   sourceOperations: SourceCandidateWorkOperation[];
   validationGates: string[];
   dynamicDataPolicy: 'preserve-runtime-values';
+  integrityHash: `sha256:${string}`;
   notes: string[];
 }
 
@@ -352,6 +517,7 @@ export interface SourceCandidateMergeProposalPacket {
   sourceOperations: SourceCandidateWorkOperation[];
   requiredApprovalModes: Array<'apply' | 'revert'>;
   dynamicDataPolicy: 'preserve-runtime-values';
+  sourceCandidateWorkPacketIntegrityHash: `sha256:${string}`;
 }
 
 export interface SourceCandidateMergeProposalExcludedPacket {
@@ -409,6 +575,10 @@ export interface SourceCandidateMergeApproval {
   decisionId: 'keep-pending' | 'approve-merge' | 'reject' | 'block';
   status: 'pending' | 'approved' | 'rejected' | 'blocked';
   approvedMergePacketIds: string[];
+  approvedPacketIntegrity: Array<{
+    sourceCandidateWorkPacketId: string;
+    integrityHash: `sha256:${string}`;
+  }>;
   excludedPacketIds: string[];
   reviewer: string;
   requiresExplicitApply: boolean;
@@ -516,7 +686,11 @@ export interface PreviewPatch {
 }
 
 export type PreviewReviewStatus = 'accepted' | 'pending-review' | 'rejected';
-export type PreviewReviewSourceApplyStatus = 'planned-pending-approval' | 'ready-for-apply' | 'not-selected' | 'rejected';
+export type PreviewReviewSourceApplyStatus =
+  | 'planned-pending-approval'
+  | 'ready-for-apply'
+  | 'not-selected'
+  | 'rejected';
 
 export interface PreviewReviewDecision {
   previewPatchId: string;
@@ -666,6 +840,8 @@ export interface AiDesignVariant {
   requestId: string;
   title: string;
   summary: string;
+  directionId?: string;
+  directionFamily?: 'conservative' | 'core' | 'divergent' | 'experimental';
   targetNodeId: string;
   targetSelector: string;
   operations: PreviewPatchOperation[];
@@ -675,6 +851,12 @@ export interface AiDesignVariant {
   approvalRequired: true;
   preservesRuntimeData: true;
   createdAt: string;
+  validation?: {
+    profileVersion: 'design-editor/provider-control-safety/v1';
+    targetNodeId: string;
+    targetSelector: string;
+    controlIds: string[];
+  };
 }
 
 export interface AiDesignVariantArtifact {
@@ -689,12 +871,55 @@ export interface AiDesignVariantArtifact {
 
 export interface EnqueueAiDesignRequestInput extends EnqueueDesignRequestInput {
   selectedTargetLabel?: string;
+  threadId?: string;
+  turnId?: string;
+  ideationBrief?: DesignIdeationBrief;
+  generationPlan?: DesignConceptGenerationPlan;
+  expectedRevision?: number;
+  idempotencyKey?: string;
 }
 
 export interface AiDesignVariantRequestInput {
   requestId: string;
   variantId?: string;
   notes?: string;
+  threadId?: string;
+  turnId?: string;
+  ideationBrief?: DesignIdeationBrief;
+  generationPlan?: DesignConceptGenerationPlan;
+  expectedRevision?: number;
+  idempotencyKey?: string;
+  imageOperationId?: string;
+  retryImageOperationId?: string;
+  providerProposal?: {
+    schemaVersion: 'design-editor/variant-control-proposal/v1';
+    variants: Array<{
+      directionId: string;
+      title: string;
+      summary: string;
+      controlProposals: Array<{
+        controlId: string;
+        value: string | number;
+      }>;
+    }>;
+  };
+}
+
+export interface PlanDesignDirectionsInput {
+  brief: DesignIdeationBrief;
+  targetCount: number;
+}
+
+export interface CancelDesignImageGenerationInput {
+  operationId: string;
+  reason?: string;
+}
+
+export interface CancelDesignImageGenerationResult {
+  operationId: string;
+  status: 'requested' | 'already-terminal' | 'not-active';
+  state?: import('./design-image-operation-contracts.js').DesignImageOperationState;
+  reason?: string;
 }
 
 export interface AiDesignVariantSummary {
@@ -704,6 +929,8 @@ export interface AiDesignVariantSummary {
   variants: AiDesignVariant[];
   sourceApplyAllowed: false;
   notes: string[];
+  conceptSets?: DesignConceptSetSummary;
+  commandResult?: DesignConceptCommandResult;
 }
 
 export interface CreatePreviewPatchInput {
@@ -734,23 +961,133 @@ export interface DesignEditorAppAdapter {
   getAppSummary(context: DesignEditorAdapterContext): Promise<Record<string, unknown>>;
   getEditableModel(context: DesignEditorAdapterContext): Promise<EditableDesignModel>;
   getVisibleControlGroups(context: DesignEditorAdapterContext): Promise<VisibleControlGroup[]>;
+  getDesignConversations?(context: DesignEditorAdapterContext): Promise<DesignConversationSummary>;
+  commitDesignConversationTurn?(
+    context: DesignEditorAdapterContext,
+    input: CommitDesignConversationTurnInput,
+  ): Promise<DesignConversationCommandResult>;
+  beginDesignConversationTurn?(
+    context: DesignEditorAdapterContext,
+    input: BeginDesignConversationTurnInput,
+  ): Promise<DesignConversationCommandResult>;
+  finalizeDesignConversationTurn?(
+    context: DesignEditorAdapterContext,
+    input: FinalizeDesignConversationTurnInput,
+  ): Promise<DesignConversationCommandResult>;
+  recoverDesignConversationTurn?(
+    context: DesignEditorAdapterContext,
+    input: RecoverDesignConversationTurnInput,
+  ): Promise<DesignConversationCommandResult>;
+  linkDesignConversationVariantSet?(
+    context: DesignEditorAdapterContext,
+    input: LinkDesignConversationVariantSetInput,
+  ): Promise<DesignConversationCommandResult>;
   getQueueSummary(context: DesignEditorAdapterContext): Promise<QueueSummary>;
-  enqueueRequest?(context: DesignEditorAdapterContext, input: EnqueueDesignRequestInput): Promise<QueueSummary>;
-  enqueueAiDesignRequest?(context: DesignEditorAdapterContext, input: EnqueueAiDesignRequestInput): Promise<AiDesignVariantSummary>;
-  generateDesignVariants?(context: DesignEditorAdapterContext, input: AiDesignVariantRequestInput): Promise<AiDesignVariantSummary>;
-  previewDesignVariant?(context: DesignEditorAdapterContext, input: AiDesignVariantRequestInput): Promise<AiDesignVariantSummary>;
-  acceptDesignVariant?(context: DesignEditorAdapterContext, input: AiDesignVariantRequestInput): Promise<AiDesignVariantSummary>;
-  discardDesignVariant?(context: DesignEditorAdapterContext, input: AiDesignVariantRequestInput): Promise<AiDesignVariantSummary>;
-  planBatch?(context: DesignEditorAdapterContext, input?: PlanBatchInput): Promise<BatchPlanSummary>;
+  getDesignConceptSets?(context: DesignEditorAdapterContext): Promise<DesignConceptSetSummary>;
+  getDesignDirectionReferences?(
+    context: DesignEditorAdapterContext,
+  ): Promise<DesignDirectionReferenceSummary>;
+  getAiDesignVariants?(context: DesignEditorAdapterContext): Promise<AiDesignVariantSummary>;
+  getComponentRecipeVariants?(
+    context: DesignEditorAdapterContext,
+  ): Promise<ComponentRecipeVariantSummary>;
+  publishComponentRecipeRegistryManifest?(
+    context: DesignEditorAdapterContext,
+    input: PublishComponentRecipeRegistryManifestInput,
+  ): Promise<ComponentRecipeRegistryPublicationResult>;
+  enqueueRequest?(
+    context: DesignEditorAdapterContext,
+    input: EnqueueDesignRequestInput,
+  ): Promise<QueueSummary>;
+  enqueueAiDesignRequest?(
+    context: DesignEditorAdapterContext,
+    input: EnqueueAiDesignRequestInput,
+  ): Promise<AiDesignVariantSummary>;
+  planDesignDirections?(
+    context: DesignEditorAdapterContext,
+    input: PlanDesignDirectionsInput,
+  ): Promise<DesignDirectionPlanningResult>;
+  generateDesignVariants?(
+    context: DesignEditorAdapterContext,
+    input: AiDesignVariantRequestInput,
+  ): Promise<AiDesignVariantSummary>;
+  cancelDesignImageGeneration?(
+    context: DesignEditorAdapterContext,
+    input: CancelDesignImageGenerationInput,
+  ): Promise<CancelDesignImageGenerationResult>;
+  previewDesignVariant?(
+    context: DesignEditorAdapterContext,
+    input: AiDesignVariantRequestInput,
+  ): Promise<AiDesignVariantSummary>;
+  acceptDesignVariant?(
+    context: DesignEditorAdapterContext,
+    input: AiDesignVariantRequestInput,
+  ): Promise<AiDesignVariantSummary>;
+  discardDesignVariant?(
+    context: DesignEditorAdapterContext,
+    input: AiDesignVariantRequestInput,
+  ): Promise<AiDesignVariantSummary>;
+  generateComponentRecipeVariants?(
+    context: DesignEditorAdapterContext,
+    input: GenerateComponentRecipeVariantsInput,
+  ): Promise<ComponentRecipeVariantCommandResult>;
+  convertImageReferenceToRecipe?(
+    context: DesignEditorAdapterContext,
+    input: ConvertImageReferenceToRecipeInput,
+  ): Promise<ComponentRecipeVariantCommandResult>;
+  discardComponentRecipeVariant?(
+    context: DesignEditorAdapterContext,
+    input: DiscardComponentRecipeVariantInput,
+  ): Promise<ComponentRecipeVariantCommandResult>;
+  selectComponentRecipeVariant?(
+    context: DesignEditorAdapterContext,
+    input: SelectComponentRecipeVariantInput,
+  ): Promise<ComponentRecipeVariantCommandResult>;
+  mapComponentRecipeSource?(
+    context: DesignEditorAdapterContext,
+    input: MapComponentRecipeSourceInput,
+  ): Promise<ComponentRecipeSourceMappingResult>;
+  selectDesignDirectionReference?(
+    context: DesignEditorAdapterContext,
+    input: SelectDesignDirectionReferenceInput,
+  ): Promise<DesignDirectionReferenceCommandResult>;
+  planBatch?(
+    context: DesignEditorAdapterContext,
+    input?: PlanBatchInput,
+  ): Promise<BatchPlanSummary>;
   getPreviewSummary?(context: DesignEditorAdapterContext): Promise<PreviewSummary>;
-  createPreviewPatch?(context: DesignEditorAdapterContext, input: CreatePreviewPatchInput): Promise<PreviewSummary>;
-  reviewPreview?(context: DesignEditorAdapterContext, input: ReviewPreviewInput): Promise<PreviewSummary>;
-  exportSourceCandidates?(context: DesignEditorAdapterContext, input: ExportSourceCandidatesInput): Promise<SourceCandidateExport>;
-  exportSourceCandidatePlan?(context: DesignEditorAdapterContext, input: ExportSourceCandidatePlanInput): Promise<SourceCandidatePlanExport>;
-  exportSourceCandidateWorkPackets?(context: DesignEditorAdapterContext, input?: ExportSourceCandidateWorkPacketsInput): Promise<SourceCandidateWorkPacketExport>;
-  exportSourceCandidateMergeProposal?(context: DesignEditorAdapterContext, input?: ExportSourceCandidateMergeProposalInput): Promise<SourceCandidateMergeProposalExport>;
-  exportSourceCandidateMergeApplyReport?(context: DesignEditorAdapterContext, input?: ExportSourceCandidateMergeApplyReportInput): Promise<SourceCandidateMergeApplyReport>;
-  getSourcePlanSummary?(context: DesignEditorAdapterContext, input?: { includeOperations?: boolean }): Promise<SourcePlanSummary>;
+  createPreviewPatch?(
+    context: DesignEditorAdapterContext,
+    input: CreatePreviewPatchInput,
+  ): Promise<PreviewSummary>;
+  reviewPreview?(
+    context: DesignEditorAdapterContext,
+    input: ReviewPreviewInput,
+  ): Promise<PreviewSummary>;
+  exportSourceCandidates?(
+    context: DesignEditorAdapterContext,
+    input: ExportSourceCandidatesInput,
+  ): Promise<SourceCandidateExport>;
+  exportSourceCandidatePlan?(
+    context: DesignEditorAdapterContext,
+    input: ExportSourceCandidatePlanInput,
+  ): Promise<SourceCandidatePlanExport>;
+  exportSourceCandidateWorkPackets?(
+    context: DesignEditorAdapterContext,
+    input?: ExportSourceCandidateWorkPacketsInput,
+  ): Promise<SourceCandidateWorkPacketExport>;
+  exportSourceCandidateMergeProposal?(
+    context: DesignEditorAdapterContext,
+    input?: ExportSourceCandidateMergeProposalInput,
+  ): Promise<SourceCandidateMergeProposalExport>;
+  exportSourceCandidateMergeApplyReport?(
+    context: DesignEditorAdapterContext,
+    input?: ExportSourceCandidateMergeApplyReportInput,
+  ): Promise<SourceCandidateMergeApplyReport>;
+  getSourcePlanSummary?(
+    context: DesignEditorAdapterContext,
+    input?: { includeOperations?: boolean },
+  ): Promise<SourcePlanSummary>;
   getValidationState?(context: DesignEditorAdapterContext): Promise<ValidationRunState>;
   getNextActionState(context: DesignEditorAdapterContext): Promise<Record<string, unknown>>;
 }
@@ -769,12 +1106,13 @@ export async function exists(path: string): Promise<boolean> {
   }
 }
 
-export async function resolveDesignEditorWorkspaceRoot(ctx: RuntimeContext, workspaceRoot?: string): Promise<string> {
-  const candidates = [
-    workspaceRoot,
-    ...ctx.env.workspaceRoots,
-    process.cwd(),
-  ].filter((entry): entry is string => Boolean(entry));
+export async function resolveDesignEditorWorkspaceRoot(
+  ctx: RuntimeContext,
+  workspaceRoot?: string,
+): Promise<string> {
+  const candidates = [workspaceRoot, ...ctx.env.workspaceRoots, process.cwd()].filter(
+    (entry): entry is string => Boolean(entry),
+  );
 
   for (const candidate of candidates) {
     const resolved = resolve(candidate);
@@ -788,7 +1126,11 @@ export async function resolveDesignEditorWorkspaceRoot(ctx: RuntimeContext, work
   );
 }
 
-export function resolveDesignEditorRunArtifact(workspaceRoot: string, runId: string, filename: string): string {
+export function resolveDesignEditorRunArtifact(
+  workspaceRoot: string,
+  runId: string,
+  filename: string,
+): string {
   const runDir = resolve(workspaceRoot, DESIGN_EDITOR_ARTIFACT_ROOT, 'runs', runId);
   const target = resolve(runDir, filename);
   if (!pathWithin(resolve(workspaceRoot), target)) {
@@ -797,10 +1139,24 @@ export function resolveDesignEditorRunArtifact(workspaceRoot: string, runId: str
   return target;
 }
 
-export async function readDesignEditorArtifact<T>(workspaceRoot: string, runId: string, filename: string): Promise<T> {
-  return JSON.parse(await readFile(resolveDesignEditorRunArtifact(workspaceRoot, runId, filename), 'utf8')) as T;
+export async function readDesignEditorArtifact<T>(
+  workspaceRoot: string,
+  runId: string,
+  filename: string,
+): Promise<T> {
+  return JSON.parse(
+    await readFile(resolveDesignEditorRunArtifact(workspaceRoot, runId, filename), 'utf8'),
+  ) as T;
 }
 
-export async function writeDesignEditorArtifact(workspaceRoot: string, runId: string, filename: string, value: unknown): Promise<void> {
-  await writeFile(resolveDesignEditorRunArtifact(workspaceRoot, runId, filename), `${JSON.stringify(value, null, 2)}\n`);
+export async function writeDesignEditorArtifact(
+  workspaceRoot: string,
+  runId: string,
+  filename: string,
+  value: unknown,
+): Promise<void> {
+  await writeFile(
+    resolveDesignEditorRunArtifact(workspaceRoot, runId, filename),
+    `${JSON.stringify(value, null, 2)}\n`,
+  );
 }

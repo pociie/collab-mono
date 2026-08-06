@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   MODEL_CONNECTION_PROVIDER_IDS,
+  cliModelCatalogPatch,
   cliLoginMethod,
   connectionErrorMessage,
   initialConnection,
@@ -77,7 +78,7 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
         const modelPatch =
           id === 'ollama'
             ? ollamaModelPatch(get().providers[id], await readOllamaCloudModels().catch(() => []))
-            : {};
+            : cliModelCatalogPatch(id, get().providers[id], cliInfo);
 
         const current = get().providers[id];
         if (current?.status === 'connected') {
@@ -114,7 +115,7 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
               get().providers[providerId],
               await readOllamaCloudModels().catch(() => []),
             )
-          : {};
+          : cliModelCatalogPatch(providerId, get().providers[providerId], cliInfo);
       const authenticatedPatch = cliInfo.authenticated
         ? { status: 'connected' as const, connMethod: cliLoginMethod(providerId) }
         : { status: 'disconnected' as const };
@@ -173,7 +174,13 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
 
     try {
       const before = await readCliStatus(providerId);
-      set(s => patchProvider(s, providerId, { cliInfo: before, checkedAt: Date.now() }));
+      set(s =>
+        patchProvider(s, providerId, {
+          cliInfo: before,
+          checkedAt: Date.now(),
+          ...cliModelCatalogPatch(providerId, get().providers[providerId], before),
+        }),
+      );
       if (!before.found) {
         throw new Error('CLI를 찾을 수 없습니다. 설치 후 설정 화면을 다시 열어 주세요.');
       }
@@ -184,7 +191,7 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
                 get().providers[providerId],
                 await readOllamaCloudModels().catch(() => []),
               )
-            : {};
+            : cliModelCatalogPatch(providerId, get().providers[providerId], before);
         set(s =>
           patchProvider(s, providerId, {
             status: 'connected',
@@ -237,7 +244,7 @@ export const useModelConnectionStore = create<ModelConnectionStore>()((set, get)
                   get().providers[providerId],
                   await readOllamaCloudModels().catch(() => []),
                 )
-              : {};
+              : cliModelCatalogPatch(providerId, get().providers[providerId], cliInfo);
           set(s =>
             patchProvider(s, providerId, {
               status: 'connected',

@@ -1,0 +1,22 @@
+{
+  "cacheKey": "0892b8fc3ab5f455a8ea4b316466d8aa4bd47a28a4312a73aa9b60c449d42a8f",
+  "command": "npm run fitness",
+  "completedAt": "2026-08-06T00:19:20.553364Z",
+  "durationMs": 4086,
+  "planHash": "73f638cf25651fb811462501850dea645d75ead31cd67b8f10ec6dff1b8c78a1",
+  "result": "passed",
+  "schemaVersion": "collab-validation-receipt/v1",
+  "sourceRevision": "fae0583d9e93a710010789af83a86c8de6d71615+worktree.7827d4d0aa8323af",
+  "summary": "repository governance and documentation fitness passed; policy remains never-cache",
+  "upstreamCacheKeys": {
+    "chat-gateway-validation": "91c2cdd10b7908fb58654fcce0595c9ec43526f84aad52f21df3c376ef029ea2",
+    "design-editor-build": "06b2670f8e763c8583e0f3ec10a1f38c3d074a688a38b86205e74139e4cd44f9",
+    "design-preview-validation": "98748dc3929460ef97ac8fcffb37252d722ef4ea7d47c67a5ce1651b903785ce",
+    "display-system-validation": "8eb7da2941a762d14ef603dd2fd6006b387c35820cbe6ced4e7284d5be46ec30",
+    "loop-fitness": "8e9b04361a52983868be1e30668e3d7df8ae9e32724b8e970222d15c05c10fd5",
+    "mcp-build": "2987349f18b6dfe3c6c2d24224c87c933dfb6dc9e8dab0178e07569c9fb94db8",
+    "observer-validation": "4d743db88e96cd9e82e213bf77978c7701344ef32024b4aa69a5994379d1a768",
+    "root-typecheck": "3f3abbf195d8f9ba0e995a7931e8b5475b994f1cb9d3ef6bd5205cd8827e93c8"
+  },
+  "validationId": "root-fitness"
+}

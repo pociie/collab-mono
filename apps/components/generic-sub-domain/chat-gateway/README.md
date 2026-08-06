@@ -78,6 +78,10 @@ or over-privileged configuration prevents startup; the gateway never falls
 back to a browser cookie or a previous socket's authority. CLI execution is
 explicitly disabled until a dedicated OBO acquisition contract exists.
 
+Personal model-setting reads use the same protected Admin service identity and
+principal projection. Model credentials remain write-only and are never
+returned to the Gateway, conversation state, tool settings, or launch policy.
+
 ## Validation
 
 ```sh

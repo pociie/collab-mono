@@ -58,11 +58,16 @@ export function guardrailForPreviewOperation(operation: PreviewOperation): Sourc
   if (
     operation.kind === 'inline-style' &&
     (isResponsiveLayoutProperty(operation.property) ||
-      operation.editMetadata?.strategy === 'preview-only')
+      operation.editMetadata?.strategy === 'preview-only' ||
+      operation.editMetadata?.strategy === 'visual-offset-preview')
   ) {
     return {
       guardrailLevel: 'responsive-layout-review',
-      sourceRisk: operation.editMetadata?.strategy === 'preview-only' ? 'high' : 'medium',
+      sourceRisk:
+        operation.editMetadata?.strategy === 'preview-only' ||
+        operation.editMetadata?.strategy === 'visual-offset-preview'
+          ? 'high'
+          : 'medium',
       guardrailChecks: [
         'preview-review-accepted',
         'responsive-layout-reviewed',

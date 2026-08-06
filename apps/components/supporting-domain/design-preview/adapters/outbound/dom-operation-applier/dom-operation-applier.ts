@@ -1,6 +1,10 @@
-import type { PreviewOperationPort } from '../../../application/ports/outbound/preview-operation-port.js';
+import type {
+  PreviewBaselineAwareOperationPort,
+  PreviewOperationBaselineReceipt,
+} from '../../../application/ports/outbound/preview-operation-port.js';
 import type { PreviewTargetRegistryPort } from '../../../application/ports/outbound/preview-target-registry-port.js';
 import type { PreviewOperation } from '../../../domain/preview-protocol/index.js';
+import { previewCanonicalFingerprint } from '../../../domain/preview-baseline/index.js';
 
 type AppliedStyleValue = {
   element: HTMLElement | SVGElement;
@@ -27,14 +31,34 @@ type AppliedTextValue = {
 
 type AppliedOperation = {
   id: string;
+  operation: PreviewOperation;
   styles: AppliedStyleValue[];
   attributes: AppliedAttributeValue[];
   classes: AppliedClassValue[];
   texts: AppliedTextValue[];
 };
 
-export function createDomOperationApplier(targetRegistry: PreviewTargetRegistryPort): PreviewOperationPort {
+type CapturedOperation = {
+  applied: AppliedOperation;
+  current: {
+    styles: string[];
+    attributes: Array<string | null>;
+    classes: boolean[];
+    texts: Array<string | null>;
+  };
+};
+
+type OperationBaseline = {
+  receipt: PreviewOperationBaselineReceipt;
+  operations: CapturedOperation[];
+};
+
+export function createDomOperationApplier(
+  targetRegistry: PreviewTargetRegistryPort,
+): PreviewBaselineAwareOperationPort {
   const appliedOperations = new Map<string, AppliedOperation>();
+  const baselines = new Map<string, OperationBaseline>();
+  let baselineSequence = 0;
 
   return {
     apply(operation) {
@@ -45,6 +69,7 @@ export function createDomOperationApplier(targetRegistry: PreviewTargetRegistryP
       const elements = Array.from(document.querySelectorAll(selector));
       const applied: AppliedOperation = {
         id: operation.id,
+        operation: { ...operation },
         styles: [],
         attributes: [],
         classes: [],
@@ -69,7 +94,149 @@ export function createDomOperationApplier(targetRegistry: PreviewTargetRegistryP
     reset(operationIds) {
       return { resetCount: resetPreviewOperations(appliedOperations, operationIds) };
     },
+    captureBaseline() {
+      const operations = [...appliedOperations.values()].map(captureAppliedOperation);
+      const stateHash = operationBaselineHash(operations);
+      const baselineId = `dom-operation-baseline-${++baselineSequence}`;
+      const receipt: PreviewOperationBaselineReceipt = {
+        baselineId,
+        stateHash,
+        operationIds: operations.map(item => item.applied.id),
+      };
+      baselines.set(baselineId, { receipt, operations });
+      return cloneOperationBaselineReceipt(receipt);
+    },
+    restoreBaseline(receipt) {
+      const baseline = baselines.get(receipt.baselineId);
+      if (!baseline || !sameOperationBaselineReceipt(baseline.receipt, receipt)) return false;
+      if (!baseline.operations.every(operationElementsConnected)) return false;
+      resetPreviewOperations(appliedOperations);
+      for (const captured of baseline.operations) {
+        restoreCapturedOperation(captured);
+        appliedOperations.set(captured.applied.id, cloneAppliedOperation(captured.applied));
+      }
+      return (
+        operationBaselineHash([...appliedOperations.values()].map(captureAppliedOperation)) ===
+        receipt.stateHash
+      );
+    },
+    releaseBaseline(baselineId) {
+      return baselines.delete(baselineId);
+    },
   };
+}
+
+function captureAppliedOperation(applied: AppliedOperation): CapturedOperation {
+  return {
+    applied: cloneAppliedOperation(applied),
+    current: {
+      styles: applied.styles.map(style => style.element.style.getPropertyValue(style.property)),
+      attributes: applied.attributes.map(attribute =>
+        attribute.element.getAttribute(attribute.attribute),
+      ),
+      classes: applied.classes.map(classChange =>
+        classChange.element.classList.contains(classChange.className),
+      ),
+      texts: applied.texts.map(textChange => textChange.element.textContent),
+    },
+  };
+}
+
+function cloneAppliedOperation(applied: AppliedOperation): AppliedOperation {
+  return {
+    id: applied.id,
+    operation: { ...applied.operation },
+    styles: applied.styles.map(value => ({ ...value })),
+    attributes: applied.attributes.map(value => ({ ...value })),
+    classes: applied.classes.map(value => ({ ...value })),
+    texts: applied.texts.map(value => ({ ...value })),
+  };
+}
+
+function restoreCapturedOperation(captured: CapturedOperation) {
+  captured.applied.styles.forEach((style, index) => {
+    style.element.style.setProperty(style.property, captured.current.styles[index] ?? '');
+  });
+  captured.applied.attributes.forEach((attribute, index) => {
+    const value = captured.current.attributes[index];
+    if (value === null || value === undefined) attribute.element.removeAttribute(attribute.attribute);
+    else attribute.element.setAttribute(attribute.attribute, value);
+  });
+  captured.applied.classes.forEach((classChange, index) => {
+    classChange.element.classList.toggle(classChange.className, captured.current.classes[index]);
+  });
+  captured.applied.texts.forEach((textChange, index) => {
+    textChange.element.textContent = captured.current.texts[index] ?? null;
+  });
+}
+
+function operationElementsConnected(captured: CapturedOperation): boolean {
+  return [
+    ...captured.applied.styles.map(value => value.element),
+    ...captured.applied.attributes.map(value => value.element),
+    ...captured.applied.classes.map(value => value.element),
+    ...captured.applied.texts.map(value => value.element),
+  ].every(element => element.isConnected);
+}
+
+function operationBaselineHash(operations: CapturedOperation[]) {
+  return previewCanonicalFingerprint(
+    operations.map(captured => ({
+      id: captured.applied.id,
+      operation: omitUndefinedOperationFields(captured.applied.operation),
+      styles: captured.applied.styles.map((style, index) => ({
+        index,
+        tag: style.element.tagName.toLowerCase(),
+        property: style.property,
+        previousValue: style.previousValue,
+        currentValue: captured.current.styles[index] ?? '',
+      })),
+      attributes: captured.applied.attributes.map((attribute, index) => ({
+        index,
+        tag: attribute.element.tagName.toLowerCase(),
+        attribute: attribute.attribute,
+        previousValue: attribute.previousValue,
+        currentValue: captured.current.attributes[index] ?? null,
+      })),
+      classes: captured.applied.classes.map((classChange, index) => ({
+        index,
+        tag: classChange.element.tagName.toLowerCase(),
+        className: classChange.className,
+        previouslyPresent: classChange.previouslyPresent,
+        currentlyPresent: captured.current.classes[index] ?? false,
+      })),
+      texts: captured.applied.texts.map((textChange, index) => ({
+        index,
+        tag: textChange.element.tagName.toLowerCase(),
+        previousValue: textChange.previousValue,
+        currentValue: captured.current.texts[index] ?? null,
+      })),
+    })),
+  );
+}
+
+function omitUndefinedOperationFields(operation: PreviewOperation): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(operation).filter(([, value]) => value !== undefined),
+  );
+}
+
+function cloneOperationBaselineReceipt(
+  receipt: PreviewOperationBaselineReceipt,
+): PreviewOperationBaselineReceipt {
+  return { ...receipt, operationIds: [...receipt.operationIds] };
+}
+
+function sameOperationBaselineReceipt(
+  left: PreviewOperationBaselineReceipt,
+  right: PreviewOperationBaselineReceipt,
+): boolean {
+  return (
+    left.baselineId === right.baselineId &&
+    left.stateHash === right.stateHash &&
+    left.operationIds.length === right.operationIds.length &&
+    left.operationIds.every((id, index) => id === right.operationIds[index])
+  );
 }
 
 function resetPreviewOperations(appliedOperations: Map<string, AppliedOperation>, operationIds?: string[]): number {

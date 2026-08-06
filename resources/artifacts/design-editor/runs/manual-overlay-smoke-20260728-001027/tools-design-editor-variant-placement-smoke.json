@@ -1,0 +1,1344 @@
+{
+  "schemaVersion": "tools-design-editor-variant-placement-smoke/v1",
+  "id": "tools-design-editor-variant-placement-smoke",
+  "runId": "manual-overlay-smoke-20260728-001027",
+  "editorUrl": "http://127.0.0.1:5280/?toolSettings=%257B%2522schemaVersion%2522%253A%2522collab-tool-settings%252Fv1%2522%252C%2522toolId%2522%253A%2522design-editor%2522%252C%2522appId%2522%253A%2522agent-runtime-observer%2522%252C%2522updatedAt%2522%253A%25222026-07-27T00%253A00%253A00.000Z%2522%252C%2522launch%2522%253A%257B%2522previewUrl%2522%253A%2522http%253A%252F%252F127.0.0.1%253A5276%252F%253FdesignPreviewHost%253Denabled%2526designEditorOrigins%253Dhttp%25253A%25252F%25252F127.0.0.1%25253A5280%2522%252C%2522workspaceRoot%2522%253A%2522%252FUsers%252Fjudangs%252Forca%252Fworkspaces%252Fcollab-mono%252Fdesign-editor-prompting%2522%252C%2522runId%2522%253A%2522manual-overlay-smoke-20260728-001027%2522%252C%2522diagnostics%2522%253Atrue%257D%252C%2522designEditor%2522%253A%257B%2522selectedNodeId%2522%253A%2522runtime-static-correlation%2522%252C%2522selectedTargetId%2522%253A%2522runtime-static-correlation%252Froot%2522%252C%2522selectedSelector%2522%253A%2522%255Bdata-component%253D%27runtime-static-correlation%27%255D%2522%252C%2522viewportId%2522%253A%2522desktop%2522%252C%2522interactionMode%2522%253A%2522select%2522%257D%252C%2522designValues%2522%253A%257B%257D%257D",
+  "observerUrl": "http://127.0.0.1:5276/?designPreviewHost=enabled&designEditorOrigins=http%3A%2F%2F127.0.0.1%3A5280",
+  "status": "pass",
+  "generatedAt": "2026-07-27T15:18:57.415Z",
+  "result": {
+    "registeredTargetSelected": true,
+    "durableConversationRestored": true,
+    "durableConversationRecovered": true,
+    "interruptedRetryHistoryClean": true,
+    "boundedRegenerationStatusVisible": true,
+    "visionQualityStatusVisible": true,
+    "providerExecutableLabelVisible": true,
+    "adaptiveDirectionEvidenceVisible": true,
+    "selectedImageCausalityPinned": true,
+    "frozenFollowUpPreserved": true,
+    "uniqueFollowUpActionKeys": true,
+    "structuredDirectionFallbackRecorded": true,
+    "childResultsVisibleOnSecondPage": true,
+    "cumulativeLineageRestoredAfterRefresh": true,
+    "parentResultsRetainedAfterFollowUp": true,
+    "safetyValidatedActionEnabled": true,
+    "keyboardPlacementWithoutPointer": true,
+    "reducedMotionPreferenceMatched": true,
+    "reducedMotionPlacementAnimationsDisabled": true,
+    "reducedMotionPlacementGhostStatic": true,
+    "minimizedPlacementTrayVisible": true,
+    "placementThemeMatrixCaseCount": 33,
+    "placementTrayThemeMatrixPass": true,
+    "placementFeedbackThemeMatrixPass": true,
+    "placementStatusThemeMatrixPass": true,
+    "placementTrayForcedColorsPass": true,
+    "placementFeedbackForcedColorsPass": true,
+    "placementStatusForcedColorsPass": true,
+    "preMountPointerReleaseCancelled": true,
+    "preMountReleaseFocusReturnedToGallery": true,
+    "postMountPointerCancelFocusReturnedToGallery": true,
+    "nonInitiatingPointersIgnored": true,
+    "successfulPlacementFocusMovedToStatus": true,
+    "scrolledIframeHitTest": true,
+    "modalClosedBeforePlacement": true,
+    "placementLayerClosedAfterDrop": true,
+    "previewOperationApplied": true,
+    "runtimeContentPreserved": true,
+    "recipePreviewApplied": true,
+    "recipeSourceCandidateVisible": true,
+    "registeredSourceCandidateApprovalGated": true,
+    "recipeResetToScatter": true,
+    "previewToolRecorded": true,
+    "recipeSelectionRecorded": true,
+    "sourceMappingRecorded": true,
+    "sourceMutationToolAbsent": true,
+    "sourceApprovalActionAbsent": true,
+    "unexpectedConsoleErrorCount": 0,
+    "placementTrayThemeMatrix": [
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "compact",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "default",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "comfortable",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "compact",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "default",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "compact",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "default",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "compact",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "default",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "compact",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "default",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "compact",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "default",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "comfortable",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "compact",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "default",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "comfortable",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "compact",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "default",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "comfortable",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "compact",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "default",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "compact",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "default",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "compact",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "default",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "comfortable",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      }
+    ],
+    "placementFeedbackThemeMatrix": [
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "compact",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "default",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "comfortable",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "compact",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "default",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "compact",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "default",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "compact",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "default",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "compact",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "default",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "compact",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "default",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "comfortable",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "compact",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "default",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "comfortable",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "compact",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "default",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "comfortable",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "compact",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "default",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "compact",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "default",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "compact",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "default",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "comfortable",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      }
+    ],
+    "placementStatusThemeMatrix": [
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "compact",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "default",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "midnight",
+        "fontScale": "comfortable",
+        "ratios": [
+          18.1,
+          5.44
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "compact",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "default",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "ivory",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.79,
+          4.78
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "compact",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "default",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "sage",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.43,
+          4.96
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "compact",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "default",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "light",
+        "colorTheme": "rose",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.33,
+          5.12
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "compact",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "default",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "midnight",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.55,
+          12.66
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "compact",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "default",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ivory",
+        "fontScale": "comfortable",
+        "ratios": [
+          11.85,
+          8.55
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "compact",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "default",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "sage",
+        "fontScale": "comfortable",
+        "ratios": [
+          10.41,
+          7.51
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "compact",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "default",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "aurora",
+        "fontScale": "comfortable",
+        "ratios": [
+          15.38,
+          11.1
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "compact",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "default",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "ember",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.36,
+          12.53
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "compact",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "default",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "cobalt",
+        "fontScale": "comfortable",
+        "ratios": [
+          17.77,
+          12.82
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "compact",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "default",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      },
+      {
+        "theme": "dark",
+        "colorTheme": "rose",
+        "fontScale": "comfortable",
+        "ratios": [
+          12.88,
+          9.29
+        ],
+        "contrastPass": true,
+        "fitsViewport": true,
+        "noHorizontalOverflow": true
+      }
+    ],
+    "placementTrayForcedColors": {
+      "present": true,
+      "forcedColorsMatched": true,
+      "visibleBorder": true,
+      "textVisible": true,
+      "fitsViewport": true
+    },
+    "placementFeedbackForcedColors": {
+      "present": true,
+      "forcedColorsMatched": true,
+      "visibleBorder": true,
+      "textVisible": true,
+      "fitsViewport": true
+    },
+    "placementStatusForcedColors": {
+      "present": true,
+      "forcedColorsMatched": true,
+      "visibleBorder": true,
+      "textVisible": true,
+      "fitsViewport": true
+    },
+    "before": {
+      "inlineValue": "",
+      "computedGridOpacity": "1"
+    },
+    "after": {
+      "inlineValue": "0.45",
+      "computedGridOpacity": "0.45",
+      "runtimeContentPreserved": true
+    },
+    "bridgeCalls": [
+      "designEditor.discoverApps",
+      "designEditor.discoverApps",
+      "designEditor.getEditableModel",
+      "designEditor.getQueue",
+      "designEditor.getDesignConversations",
+      "designEditor.getDesignConceptSets",
+      "designEditor.getDesignDirectionReferences",
+      "designEditor.getComponentRecipeVariants",
+      "designEditor.getPreview",
+      "designEditor.exportSourcePlan",
+      "designEditor.getNextActions",
+      "designEditor.validateRun",
+      "designEditor.discoverApps",
+      "designEditor.discoverApps",
+      "designEditor.getEditableModel",
+      "designEditor.getQueue",
+      "designEditor.getDesignConversations",
+      "designEditor.getDesignConceptSets",
+      "designEditor.getDesignDirectionReferences",
+      "designEditor.getComponentRecipeVariants",
+      "designEditor.getPreview",
+      "designEditor.exportSourcePlan",
+      "designEditor.getNextActions",
+      "designEditor.validateRun",
+      "designEditor.recoverDesignConversationTurn",
+      "designEditor.planDesignDirections",
+      "designEditor.enqueueAiDesignRequest",
+      "designEditor.generateDesignVariants",
+      "designEditor.linkDesignConversationVariantSet",
+      "designEditor.publishComponentRecipeRegistryManifest",
+      "designEditor.generateComponentRecipeVariants",
+      "designEditor.discoverApps",
+      "designEditor.getEditableModel",
+      "designEditor.getQueue",
+      "designEditor.getDesignConversations",
+      "designEditor.getDesignConceptSets",
+      "designEditor.getDesignDirectionReferences",
+      "designEditor.getComponentRecipeVariants",
+      "designEditor.getPreview",
+      "designEditor.exportSourcePlan",
+      "designEditor.getNextActions",
+      "designEditor.validateRun",
+      "designEditor.previewDesignVariant",
+      "designEditor.selectComponentRecipeVariant",
+      "designEditor.mapComponentRecipeSource"
+    ],
+    "screenshotPath": "resources/artifacts/design-editor/runs/manual-overlay-smoke-20260728-001027/tools-design-editor-variant-placement-smoke.png",
+    "qualityScreenshotPath": "resources/artifacts/design-editor/runs/manual-overlay-smoke-20260728-001027/tools-design-editor-vision-quality-status-smoke.png"
+  },
+  "notes": [
+    "The provider-shaped variant is injected only at the browser smoke MCP boundary.",
+    "The provider-shaped parent image and child image batches prove selected-image prompt causality, immutable follow-up lineage, cumulative refresh projection, and 13+ result pagination.",
+    "The image reference is semantic text metadata only; this smoke does not claim provider-side pixel conditioning.",
+    "The structured direction-planning tool is invoked before generation; this run deliberately returns unavailable and proves deterministic follow-up planning plus persisted fallback provenance.",
+    "The actual design-preview handshake, registered drop-zone hit test, revision guard, preview mutation, and reset-capable host adapter are exercised.",
+    "The style variant is placed without pointer input by cycling an exact selector/capability/revision-pinned registered zone, while the recipe path retains pointer hit-test coverage.",
+    "The browser requests reduced motion and verifies zero animation/transition durations across the placement overlay descendants.",
+    "The pointer recipe lane scrolls the iframe document, keeps the registered target in the preview viewport, and completes the host hit-test and reversible recipe apply.",
+    "The executable component recipe path uses the live observer registry hashes and state-driven apply/reset receipt protocol.",
+    "No source mutation or approval action is part of the placement loop."
+  ]
+}

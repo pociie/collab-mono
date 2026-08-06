@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "design-editor/conversations/v1",
+  "appId": "agent-runtime-observer",
+  "runId": "conversation-live-1785913638541",
+  "revision": 2,
+  "generatedAt": "2026-08-05T07:07:19.122Z",
+  "threads": [
+    {
+      "schemaVersion": "design-editor/conversation-thread/v1",
+      "id": "thread-1785913638541",
+      "turns": [
+        {
+          "schemaVersion": "design-editor/conversation-turn/v1",
+          "id": "turn-1785913638541",
+          "threadId": "thread-1785913638541",
+          "revision": 2,
+          "userMessage": {
+            "id": "user-1785913638541",
+            "content": "안녕. 한 문장으로 답해줘.",
+            "createdAt": "2026-08-05T07:07:18.628Z",
+            "role": "user"
+          },
+          "assistantMessage": {
+            "id": "assistant-1785913638541",
+            "content": "codex 모델 연결이 인증되지 않았습니다.",
+            "createdAt": "2026-08-05T07:07:19.122Z",
+            "role": "assistant"
+          },
+          "assistantState": "failed",
+          "targetSnapshot": null,
+          "variantSetRefs": [],
+          "createdAt": "2026-08-05T07:07:18.628Z",
+          "completedAt": "2026-08-05T07:07:19.122Z"
+        }
+      ],
+      "createdAt": "2026-08-05T07:07:18.628Z",
+      "updatedAt": "2026-08-05T07:07:19.122Z"
+    }
+  ],
+  "idempotencyRecords": [
+    {
+      "key": "thread-1785913638541:turn-1785913638541:begin",
+      "fingerprint": "edeffdfd33bf5218aa5e2fdffa14e9669f56803aa2a5cd4143b745b6fd0996e4",
+      "command": "begin-turn",
+      "threadId": "thread-1785913638541",
+      "turnId": "turn-1785913638541",
+      "createdAt": "2026-08-05T07:07:18.628Z"
+    },
+    {
+      "key": "thread-1785913638541:turn-1785913638541:finalize",
+      "fingerprint": "95f95153f24d65968f2658ac48c1013cc7cef010ee0f572bb4129af7051f9a95",
+      "command": "finalize-turn",
+      "threadId": "thread-1785913638541",
+      "turnId": "turn-1785913638541",
+      "createdAt": "2026-08-05T07:07:19.122Z"
+    }
+  ],
+  "sourceApplyAllowed": false,
+  "notes": [
+    "Conversation turns are additive design context artifacts.",
+    "A conversation or linked variant set does not approve preview or source changes.",
+    "Reserved by the Design Editor conversation bridge before provider dispatch.",
+    "Finalized by the Design Editor conversation bridge: failed."
+  ]
+}

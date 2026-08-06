@@ -71,6 +71,9 @@ delegation and escalation rules.
 
 ## Package Categories
 
+- [evidence-validation-reuse](./evidence-validation-reuse/evidence-validation-reuse-governance-structure.md):
+  prepares shared evidence baselines, per-run deltas, role-scoped views,
+  validation impact graphs, and fail-closed reuse from exact passing receipts.
 - [design](./design/README.md): design-source, design-editor and visual-parity
   contexts.
 - [document](./document/README.md): plan and document operation contexts.

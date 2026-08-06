@@ -7,7 +7,7 @@ import {
 import type { PreviewLayoutContext } from './previewMessages';
 
 describe('edit element operations', () => {
-  it('uses flex-order strategy for moving elements inside flex parents', () => {
+  it('labels transform movement as visual-offset-preview inside flex parents', () => {
     const operation = buildElementMoveOperation(
       targetWithLayout({
         parentDisplay: 'flex',
@@ -21,7 +21,7 @@ describe('edit element operations', () => {
       property: 'transform',
       value: 'translate(24px, 8px)',
       editMetadata: {
-        strategy: 'flex-order',
+        strategy: 'visual-offset-preview',
         layoutContext: {
           parentDisplay: 'flex',
           targetDisplay: 'block',
@@ -38,7 +38,7 @@ describe('edit element operations', () => {
     const moveOperation = buildElementMoveOperation(target, { x: 12, y: 16 });
     const resizeOperations = buildElementResizeOperations(target, { width: 320, height: 180 });
 
-    expect(moveOperation.editMetadata?.strategy).toBe('grid-placement');
+    expect(moveOperation.editMetadata?.strategy).toBe('visual-offset-preview');
     expect(resizeOperations).toHaveLength(2);
     expect(
       resizeOperations.every(operation => operation.editMetadata?.strategy === 'grid-placement'),
@@ -53,7 +53,7 @@ describe('edit element operations', () => {
     const moveOperation = buildElementMoveOperation(target, { x: 10, y: 4 });
     const resizeOperations = buildElementResizeOperations(target, { width: 200, height: 48 });
 
-    expect(moveOperation.editMetadata?.strategy).toBe('preview-only');
+    expect(moveOperation.editMetadata?.strategy).toBe('visual-offset-preview');
     expect(
       resizeOperations.every(operation => operation.editMetadata?.strategy === 'preview-only'),
     ).toBe(true);

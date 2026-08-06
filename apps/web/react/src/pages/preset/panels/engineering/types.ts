@@ -735,6 +735,20 @@ export interface ModelAuth {
   value: string;
   verified: boolean;
   selectedModel: string;
+  connectionRef?: string;
+  credentialStatus?:
+    | 'ready'
+    | 'not_authenticated'
+    | 'missing'
+    | 'invalid'
+    | 'unavailable'
+    | 'unknown'
+    | 'migration_required';
+  capabilities?: Array<
+    'text.generate' | 'code.generate' | 'image.generate' | 'image.edit' | 'image.evaluate'
+  >;
+  availableModels?: string[];
+  modelCatalogRevision?: string;
   toolPolicy?: WorkflowAIToolPolicy;
   connectionMethod?: 'apiKey' | 'cli' | 'cloudSignin' | 'localHttp';
   checkedAt?: string;

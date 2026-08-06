@@ -160,10 +160,15 @@ export const usePresetStore = create<PresetStore>()((set, get) => ({
     for (const entry of personal.modelAuth) {
       const key = entry.providerId;
       authFromPersonal[key] = {
-        value: entry.apiKey ?? entry.baseUrl ?? '',
-        verified: Boolean(entry.authenticated ?? entry.apiKey ?? entry.baseUrl),
+        value: '',
+        verified: entry.credentialStatus === 'ready' || entry.authenticated === true,
         selectedModel:
           entry.selectedModel ?? team.modelProviders.find(p => p.id === key)?.models[0] ?? '',
+        connectionRef: entry.connectionRef,
+        credentialStatus: entry.credentialStatus,
+        capabilities: entry.capabilities,
+        availableModels: entry.availableModels,
+        modelCatalogRevision: entry.modelCatalogRevision,
         toolPolicy: entry.toolPolicy ?? authFromPersonal[key]?.toolPolicy,
         connectionMethod: entry.connectionMethod,
         checkedAt: entry.checkedAt,

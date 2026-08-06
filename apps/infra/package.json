@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./development-webhook": {
+      "import": "./dist/development-webhook/index.js",
+      "types": "./dist/development-webhook/index.d.ts"
+    },
     "./dapr/invocation": {
       "import": "./dist/dapr/invocation/index.js",
       "types": "./dist/dapr/invocation/index.d.ts"
@@ -11,6 +15,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "test": "vitest run --exclude 'dist/**'",
     "dev": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
