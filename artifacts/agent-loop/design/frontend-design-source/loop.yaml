@@ -25,8 +25,19 @@ planMatching:
 
 frameworkRefs:
   - artifacts/loop-architecture
+  - artifacts/agent-loop/evidence-validation-reuse
   - artifacts/agent-loop/design/frontend-design-source
   - artifacts/agent-loop/design/visual-parity-remediation
+
+prerequisites:
+  - loopRef: artifacts/agent-loop/evidence-validation-reuse
+    when:
+      - archives and source evidence are consumed by multiple contract roles
+      - validation receipts may be reused from exact inputs
+    outputs:
+      - shared evidence snapshot and run delta
+      - role-scoped evidence views
+      - validation impact and cache plan
 
 entrypoint:
   structure: artifacts/agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md

@@ -1,0 +1,264 @@
+{
+  "schemaVersion": "collab-validation-scope-map/v1",
+  "validations": [
+    {
+      "id": "evidence-loop-tests",
+      "command": "python3 -m unittest discover -s artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts -p 'test_*.py' -v && node --test artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.test.mjs",
+      "inputPatterns": [
+        "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/*.py",
+        "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/*.mjs"
+      ],
+      "configPatterns": ["artifacts/agent-loop/evidence-validation-reuse/schemas/*.json"],
+      "dependsOn": [],
+      "environmentFingerprint": { "runner": "python-and-node", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "loop-fitness",
+      "command": "python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/evidence-validation-reuse --strict",
+      "inputPatterns": [
+        "artifacts/agent-loop/evidence-validation-reuse/**/*.md",
+        "artifacts/agent-loop/evidence-validation-reuse/**/*.json",
+        "artifacts/agent-loop/evidence-validation-reuse/**/*.yaml",
+        "artifacts/agent-loop/design/**/*.md",
+        "artifacts/agent-loop/design/**/*.yaml",
+        "artifacts/loop-architecture/**/*.md",
+        "artifacts/loop-architecture/**/*.py"
+      ],
+      "configPatterns": ["artifacts/loop-architecture/registry/loop-artifact-index.md"],
+      "dependsOn": ["evidence-loop-tests"],
+      "environmentFingerprint": { "runner": "python", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "design-editor-typecheck",
+      "command": "npm --prefix apps/tools/design-editor run typecheck",
+      "inputPatterns": ["apps/tools/design-editor/src/**/*"],
+      "configPatterns": [
+        "apps/tools/design-editor/package.json",
+        "apps/tools/design-editor/tsconfig.json",
+        "package-lock.json"
+      ],
+      "dependsOn": [],
+      "environmentFingerprint": { "runner": "node-typescript", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "design-editor-tests",
+      "command": "npm --prefix apps/tools/design-editor run test",
+      "inputPatterns": [
+        "apps/tools/design-editor/src/**/*",
+        "apps/tools/design-editor/scripts/**/*"
+      ],
+      "configPatterns": [
+        "apps/tools/design-editor/package.json",
+        "apps/tools/design-editor/vitest.config.ts",
+        "package-lock.json"
+      ],
+      "dependsOn": [],
+      "environmentFingerprint": { "runner": "node-vitest", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "design-editor-build",
+      "command": "npm --prefix apps/tools/design-editor run build",
+      "inputPatterns": ["apps/tools/design-editor/src/**/*"],
+      "configPatterns": [
+        "apps/tools/design-editor/package.json",
+        "apps/tools/design-editor/tsconfig.json",
+        "apps/tools/design-editor/vite.config.ts",
+        "package-lock.json"
+      ],
+      "dependsOn": ["design-editor-typecheck", "design-editor-tests"],
+      "environmentFingerprint": { "runner": "node-vite", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "mcp-design-editor-tests",
+      "command": "npm --prefix apps/agent/collab-agent-mcp run test",
+      "inputPatterns": ["apps/agent/collab-agent-mcp/src/design-editor/**/*"],
+      "configPatterns": [
+        "apps/agent/collab-agent-mcp/package.json",
+        "apps/agent/collab-agent-mcp/tsconfig.json",
+        "package-lock.json"
+      ],
+      "dependsOn": [],
+      "environmentFingerprint": { "runner": "node-vitest", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "mcp-build",
+      "command": "npm --prefix apps/agent/collab-agent-mcp run build",
+      "inputPatterns": ["apps/agent/collab-agent-mcp/src/**/*"],
+      "configPatterns": [
+        "apps/agent/collab-agent-mcp/package.json",
+        "apps/agent/collab-agent-mcp/tsconfig.json",
+        "package-lock.json"
+      ],
+      "dependsOn": ["mcp-design-editor-tests"],
+      "environmentFingerprint": { "runner": "node-typescript", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "chat-gateway-validation",
+      "command": "npm --prefix apps/components/generic-sub-domain/chat-gateway run typecheck && npm --prefix apps/components/generic-sub-domain/chat-gateway run test",
+      "inputPatterns": ["apps/components/generic-sub-domain/chat-gateway/**/*.ts"],
+      "configPatterns": [
+        "apps/components/generic-sub-domain/chat-gateway/package.json",
+        "apps/components/generic-sub-domain/chat-gateway/tsconfig.json",
+        "package-lock.json"
+      ],
+      "dependsOn": [],
+      "environmentFingerprint": { "runner": "node-typescript-vitest", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "design-preview-validation",
+      "command": "npm --prefix apps/components/supporting-domain/design-preview run typecheck && npm --prefix apps/components/supporting-domain/design-preview run test && npm --prefix apps/components/supporting-domain/design-preview run build",
+      "inputPatterns": ["apps/components/supporting-domain/design-preview/**/*.ts"],
+      "configPatterns": [
+        "apps/components/supporting-domain/design-preview/package.json",
+        "apps/components/supporting-domain/design-preview/tsconfig.json",
+        "package-lock.json"
+      ],
+      "dependsOn": [],
+      "environmentFingerprint": { "runner": "node-typescript-vitest", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "display-system-validation",
+      "command": "npm --prefix apps/components/supporting-domain/display-system run typecheck && npm --prefix apps/components/supporting-domain/display-system run test && npm --prefix apps/components/supporting-domain/display-system run build",
+      "inputPatterns": ["apps/components/supporting-domain/display-system/**/*.ts"],
+      "configPatterns": [
+        "apps/components/supporting-domain/display-system/package.json",
+        "apps/components/supporting-domain/display-system/tsconfig.json",
+        "package-lock.json"
+      ],
+      "dependsOn": [],
+      "environmentFingerprint": { "runner": "node-typescript-vitest", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "observer-validation",
+      "command": "npm --prefix apps/tools/agent-runtime-observer run typecheck && npm --prefix apps/tools/agent-runtime-observer run test && npm --prefix apps/tools/agent-runtime-observer run build",
+      "inputPatterns": ["apps/tools/agent-runtime-observer/src/**/*"],
+      "configPatterns": [
+        "apps/tools/agent-runtime-observer/package.json",
+        "apps/tools/agent-runtime-observer/tsconfig.json",
+        "package-lock.json"
+      ],
+      "dependsOn": [],
+      "environmentFingerprint": { "runner": "node-typescript-vitest", "network": "disabled" },
+      "cachePolicy": { "mode": "content_addressed", "hermetic": true }
+    },
+    {
+      "id": "root-typecheck",
+      "command": "npm run typecheck",
+      "inputPatterns": ["tsconfig.json", "apps/**/tsconfig.json"],
+      "configPatterns": ["package.json", "package-lock.json"],
+      "dependsOn": [
+        "design-editor-build",
+        "mcp-build",
+        "chat-gateway-validation",
+        "design-preview-validation",
+        "display-system-validation",
+        "observer-validation"
+      ],
+      "environmentFingerprint": {
+        "runner": "repository-typescript",
+        "externalState": "workspace-graph"
+      },
+      "cachePolicy": { "mode": "never", "hermetic": false }
+    },
+    {
+      "id": "root-fitness",
+      "command": "npm run fitness",
+      "inputPatterns": [
+        "governance/**/*.mjs",
+        "config/**/*.mjs",
+        "artifacts/loop-architecture/**/*"
+      ],
+      "configPatterns": ["package.json", "package-lock.json"],
+      "dependsOn": [
+        "loop-fitness",
+        "design-editor-build",
+        "mcp-build",
+        "chat-gateway-validation",
+        "design-preview-validation",
+        "display-system-validation",
+        "observer-validation",
+        "root-typecheck"
+      ],
+      "environmentFingerprint": {
+        "runner": "repository-governance",
+        "externalState": "not-fingerprintable"
+      },
+      "cachePolicy": { "mode": "never", "hermetic": false }
+    },
+    {
+      "id": "paid-image-provider-smoke",
+      "command": "npm --prefix apps/tools/design-editor run smoke:paid-image",
+      "inputPatterns": [
+        "apps/tools/design-editor/scripts/smoke-paid-image-provider.mjs",
+        "apps/tools/design-editor/scripts/preflight-paid-image-provider.mjs"
+      ],
+      "configPatterns": ["apps/tools/design-editor/package.json"],
+      "dependsOn": ["design-editor-build", "mcp-build"],
+      "environmentFingerprint": {
+        "runner": "paid-provider",
+        "externalState": "credential-quota-cost-and-provider"
+      },
+      "cachePolicy": { "mode": "never", "hermetic": false }
+    }
+  ],
+  "impactRules": [
+    {
+      "pathPattern": "artifacts/agent-loop/evidence-validation-reuse/**",
+      "validationIds": ["evidence-loop-tests", "loop-fitness"]
+    },
+    {
+      "pathPattern": "artifacts/agent-loop/design/**",
+      "validationIds": ["loop-fitness"]
+    },
+    {
+      "pathPattern": "artifacts/loop-architecture/**",
+      "validationIds": ["loop-fitness", "root-fitness"]
+    },
+    {
+      "pathPattern": "docs/plan/design/design-editor-conversational-variant-placement-*",
+      "validationIds": ["loop-fitness", "root-fitness"]
+    },
+    {
+      "pathPattern": "apps/tools/design-editor/**",
+      "validationIds": ["design-editor-typecheck", "design-editor-tests", "design-editor-build"]
+    },
+    {
+      "pathPattern": "apps/agent/collab-agent-mcp/src/design-editor/**",
+      "validationIds": ["mcp-design-editor-tests", "mcp-build"]
+    },
+    {
+      "pathPattern": "apps/components/generic-sub-domain/chat-gateway/**",
+      "validationIds": ["chat-gateway-validation"]
+    },
+    {
+      "pathPattern": "apps/components/supporting-domain/design-preview/**",
+      "validationIds": ["design-preview-validation"]
+    },
+    {
+      "pathPattern": "apps/components/supporting-domain/display-system/**",
+      "validationIds": ["display-system-validation"]
+    },
+    {
+      "pathPattern": "apps/tools/agent-runtime-observer/**",
+      "validationIds": ["observer-validation"]
+    },
+    {
+      "pathPattern": "package.json",
+      "validationIds": ["root-fitness"]
+    },
+    {
+      "pathPattern": "package-lock.json",
+      "validationIds": ["root-fitness"]
+    }
+  ]
+}

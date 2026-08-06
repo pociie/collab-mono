@@ -1,0 +1,180 @@
+{
+  "schemaVersion": "collab-loop-execution-profile/v1",
+  "repositoryRoot": "../../..",
+  "planRef": "docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md",
+  "artifactRoot": ".collab.artifact/design-editor/conversational-variant-placement",
+  "cacheRoot": ".collab.artifact/design-editor/conversational-variant-placement/_validation-cache",
+  "evidenceSourceConfigRef": "docs/plan/design/design-editor-conversational-variant-placement-evidence-source.json",
+  "selectedLoops": [
+    {
+      "loopRef": "artifacts/agent-loop/evidence-validation-reuse",
+      "participation": "prerequisite",
+      "activation": "required",
+      "phaseRefs": ["*"],
+      "whenSignals": [],
+      "responsibility": "Build shared evidence baselines, run deltas, role views, validation impact, and exact receipt reuse plans without deciding feature completion."
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/design-editor",
+      "participation": "primary",
+      "activation": "required",
+      "phaseRefs": ["*"],
+      "whenSignals": [],
+      "responsibility": "Own Design Editor run interpretation, preview and editable-model readiness, source approval boundaries, and downstream completion or blocker decisions."
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/frontend-design-source",
+      "participation": "conditional",
+      "activation": "conditional",
+      "phaseRefs": ["phase-0", "phase-1", "phase-boundary"],
+      "whenSignals": ["source-contract-missing", "selector-gap", "editable-model-gap"],
+      "responsibility": "Promote component anatomy, information slots, selectors, and editable model intent only when the source contract is missing or ambiguous."
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/visual-parity-remediation",
+      "participation": "conditional",
+      "activation": "conditional",
+      "phaseRefs": ["phase-2", "phase-4", "phase-6", "phase-boundary"],
+      "whenSignals": ["target-current-render-ready", "visual-drift-remediation"],
+      "responsibility": "Own target/current capture comparison, component drift measurement, remediation packets, and score movement only after comparable renders exist."
+    }
+  ],
+  "prerequisiteDecisions": [
+    {
+      "loopRef": "artifacts/agent-loop/design/design-editor",
+      "prerequisiteLoopRef": "artifacts/agent-loop/evidence-validation-reuse",
+      "decision": "selected",
+      "reason": "The active plan spans multiple phases and roles and repeatedly executes overlapping validations."
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/frontend-design-source",
+      "prerequisiteLoopRef": "artifacts/agent-loop/evidence-validation-reuse",
+      "decision": "selected",
+      "reason": "Conditional contract promotion must consume the same source baseline and role-scoped evidence as the primary loop."
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/visual-parity-remediation",
+      "prerequisiteLoopRef": "artifacts/agent-loop/evidence-validation-reuse",
+      "decision": "selected",
+      "reason": "Conditional visual remediation must use current capture and validation evidence rather than a separate untracked baseline."
+    }
+  ],
+  "phaseBindings": [
+    {
+      "phaseRef": "loop-start",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": [],
+      "requiredOutputs": [
+        "00-loop-resolution.json",
+        "_shared/evidence-snapshot.json",
+        "01-evidence-delta.json",
+        "02-validation-plan.json"
+      ],
+      "handoff": "The downstream coordinator may begin Wave 1 only after the report-only resolution is ready and role views exist."
+    },
+    {
+      "phaseRef": "phase-0",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": ["artifacts/agent-loop/design/frontend-design-source"],
+      "requiredOutputs": ["baseline and provider-safety evidence", "fan-in contract freeze"],
+      "handoff": "Resolve source-contract signals before freezing public and local contracts."
+    },
+    {
+      "phaseRef": "phase-1",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": ["artifacts/agent-loop/design/frontend-design-source"],
+      "requiredOutputs": ["prompt strategy packet", "conversation and variant contract decision"],
+      "handoff": "The plan-local prompt-strategy role owns prompting; source-contract promotion participates only from an explicit signal."
+    },
+    {
+      "phaseRef": "phase-2",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": ["artifacts/agent-loop/design/visual-parity-remediation"],
+      "requiredOutputs": [
+        "gallery and modal implementation evidence",
+        "responsive and accessibility validation"
+      ],
+      "handoff": "Visual parity participates only when a target and comparable current render are available."
+    },
+    {
+      "phaseRef": "phase-3",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": [],
+      "requiredOutputs": ["placement protocol decision", "reversible preview evidence"],
+      "handoff": "Design Editor retains placement and preview ownership."
+    },
+    {
+      "phaseRef": "phase-4",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": ["artifacts/agent-loop/design/visual-parity-remediation"],
+      "requiredOutputs": ["graph recipe evidence", "runtime data preservation validation"],
+      "handoff": "Visual comparison remains conditional; recipe behavior stays with Design Editor and the preview host."
+    },
+    {
+      "phaseRef": "phase-5",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": [],
+      "requiredOutputs": ["source candidate packet", "approval separation evidence"],
+      "handoff": "Source promotion is never delegated to visual or evidence loops."
+    },
+    {
+      "phaseRef": "phase-6",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": ["artifacts/agent-loop/design/visual-parity-remediation"],
+      "requiredOutputs": [
+        "80-validation-report.md",
+        "90-completion-report.md",
+        "validation receipts"
+      ],
+      "handoff": "An independent validator executes cache misses; Design Editor owns the completion decision."
+    },
+    {
+      "phaseRef": "phase-boundary",
+      "loopRefs": [
+        "artifacts/agent-loop/evidence-validation-reuse",
+        "artifacts/agent-loop/design/design-editor"
+      ],
+      "conditionalLoopRefs": [
+        "artifacts/agent-loop/design/frontend-design-source",
+        "artifacts/agent-loop/design/visual-parity-remediation"
+      ],
+      "requiredOutputs": ["refreshed evidence delta", "refreshed validation impact plan"],
+      "handoff": "Re-resolve explicit signals and do not carry conditional loop participation from hidden memory."
+    }
+  ],
+  "executionPolicy": {
+    "defaultMode": "orca_orchestration",
+    "fallbackModes": ["codex_subagent", "local_coordinator_only"],
+    "maxParallelWorkers": 3,
+    "maxRevisionCycles": 2,
+    "reportOnly": true
+  },
+  "futureSessionIntegration": {
+    "status": "unavailable:not-discovered",
+    "mode": "portable-artifact-only"
+  }
+}

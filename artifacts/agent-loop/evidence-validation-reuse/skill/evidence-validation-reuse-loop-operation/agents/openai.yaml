@@ -1,0 +1,7 @@
+interface:
+  display_name: 'Evidence Validation Reuse'
+  short_description: 'Reuse shared evidence and safe validation receipts'
+  default_prompt: 'Use $evidence-validation-reuse-loop-operation to prepare a shared evidence baseline, role views, validation impact graph, and fail-closed cache plan for this work.'
+
+policy:
+  allow_implicit_invocation: true

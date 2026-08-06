@@ -183,6 +183,14 @@ Serial work includes:
 
 ## Relationship To Common Loop Architecture
 
+Use the
+[evidence and validation reuse loop](../../evidence-validation-reuse/evidence-validation-reuse-governance-structure.md)
+as a conditional predecessor when captures, component contracts, scorecards,
+and validation results are consumed across parallel remediation roles. Its
+impact graph and exact passing receipts may reduce repeat validation, while
+this loop remains responsible for visual comparison and completion decisions.
+Do not infer a `.collab/session` layout from the portable handoff.
+
 This package depends on common loop standards:
 
 - [Loop Package Standard](../../../loop-architecture/package/loop-package-standard.md)

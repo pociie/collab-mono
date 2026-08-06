@@ -197,6 +197,14 @@ Serial work includes:
 
 ## Relationship To Common Loop Architecture
 
+Use the
+[evidence and validation reuse loop](../../evidence-validation-reuse/evidence-validation-reuse-governance-structure.md)
+as a conditional predecessor when archive curators, contract authors, selector
+modelers, and validation bridges share overlapping evidence. Its role views and
+delta reduce repeated source loading; this loop remains responsible for design
+contract promotion. Do not infer a `.collab/session` layout when consuming the
+predecessor handoff.
+
 This package depends on common loop standards:
 
 - [Loop Package Standard](../../../loop-architecture/package/loop-package-standard.md)

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collab-evidence-view-v1",
+  "title": "Role Scoped Evidence View",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "roleId",
+    "snapshotHash",
+    "sourceRevision",
+    "viewHash",
+    "evidence",
+    "decisions"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "collab-evidence-view/v1" },
+    "roleId": { "type": "string" },
+    "snapshotHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "sourceRevision": { "type": "string" },
+    "viewHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "evidence": { "type": "array", "items": { "type": "object" } },
+    "decisions": { "type": "array", "items": { "type": "object" } }
+  },
+  "additionalProperties": false
+}

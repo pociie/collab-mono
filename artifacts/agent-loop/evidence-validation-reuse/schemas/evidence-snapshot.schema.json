@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collab-evidence-snapshot-v1",
+  "title": "Shared Evidence Snapshot",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "sourceRevision",
+    "planRevision",
+    "snapshotHash",
+    "evidence",
+    "decisions"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "collab-evidence-snapshot/v1" },
+    "sourceRevision": { "type": "string" },
+    "planRevision": { "type": "string" },
+    "snapshotHash": { "$ref": "#/$defs/hash" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "kind", "owner", "shared", "tags", "byteSize", "sha256"],
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "type": "string" },
+          "kind": { "type": "string" },
+          "owner": { "type": ["string", "null"] },
+          "shared": { "type": "boolean" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "byteSize": { "type": "integer", "minimum": 0 },
+          "sha256": { "$ref": "#/$defs/hash" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "decisions": { "type": "array", "items": { "$ref": "#/$defs/decision" } }
+  },
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "decision": {
+      "type": "object",
+      "required": ["id", "revision", "status", "summary", "evidenceIds"],
+      "properties": {
+        "id": { "type": "string" },
+        "revision": { "type": "string" },
+        "status": { "type": "string" },
+        "summary": { "type": "string" },
+        "evidenceIds": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

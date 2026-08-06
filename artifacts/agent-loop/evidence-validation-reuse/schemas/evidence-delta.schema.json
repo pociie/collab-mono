@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collab-evidence-delta-v1",
+  "title": "Evidence Snapshot Delta",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "baseSnapshotHash",
+    "currentSnapshotHash",
+    "added",
+    "changed",
+    "removed",
+    "unchanged"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "collab-evidence-delta/v1" },
+    "baseSnapshotHash": { "type": ["string", "null"] },
+    "currentSnapshotHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "added": { "$ref": "#/$defs/ids" },
+    "changed": { "$ref": "#/$defs/ids" },
+    "removed": { "$ref": "#/$defs/ids" },
+    "unchanged": { "$ref": "#/$defs/ids" }
+  },
+  "$defs": {
+    "ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+  },
+  "additionalProperties": false
+}

@@ -9,6 +9,19 @@ Packages in this directory are not active task plans. They describe repeatable
 loop contracts that workers can apply to current plans, screenshots, apps, and
 validation artifacts discovered at runtime.
 
+## Conditional Prerequisite
+
+Before running a design loop, use the
+[evidence-validation-reuse loop](../evidence-validation-reuse/evidence-validation-reuse-governance-structure.md)
+when phases or parallel roles will repeatedly consume overlapping evidence, or
+when expensive validation may be reused safely. Its baseline, delta, role
+views, impact graph, and receipt plan are inputs to the design loop; they do not
+replace design-specific decisions or validation.
+
+If `.collab/session` is not yet available, retain those inputs in the selected
+portable artifact root and report session projection as not discovered. Design
+loops must not invent a session layout.
+
 ## Packages
 
 | Package                                                                                                    | Use                                                                                                                                                                                                   |

@@ -219,6 +219,16 @@ validation report가 존재해야 한다.
 - `artifacts/loop-architecture/package/agent-role-profile-contract.md`
 - `artifacts/loop-architecture/skill/loop-plan-generation/SKILL.md`
 
+### Selected context loops and execution inputs
+
+- `artifacts/agent-loop/evidence-validation-reuse/`
+- `artifacts/agent-loop/design/design-editor/`
+- `artifacts/agent-loop/design/frontend-design-source/` — conditional
+- `artifacts/agent-loop/design/visual-parity-remediation/` — conditional
+- `docs/plan/design/design-editor-conversational-variant-placement-loop-execution-profile.json`
+- `docs/plan/design/design-editor-conversational-variant-placement-evidence-source.json`
+- `docs/plan/design/design-editor-conversational-variant-placement-validation-scope-map.json`
+
 ### 현재 source evidence
 
 - `apps/tools/design-editor/src/DesignEditorApp.tsx`
@@ -1270,6 +1280,30 @@ Wave 0 shared evidence packet을 먼저 만들고, 역할별 추가 evidence만 
 `hierarchical_delegation`은 선택하지 않는다. 현재 범위는 coordinator와 최대
 3개 bounded worker로 소유권을 유지할 수 있다.
 
+#### 11.2.1 Selected Loop Composition
+
+실제 run의 loop 선택 source of truth는
+`design-editor-conversational-variant-placement-loop-execution-profile.json`이다.
+`loop.yaml`의 자연어 조건을 실행기가 추측하지 않는다. execution profile이
+required/conditional participation, phase, explicit signal, prerequisite
+decision을 선택하고 report-only resolver가 이를 검증한다.
+
+| Loop                      | 참여 시점                              | 책임                                                                  | 비책임                                                |
+| ------------------------- | -------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
+| evidence-validation-reuse | loop start, phase boundary, validation | baseline/delta, role view, validation impact/cache plan               | feature decision, validation command 실행, completion |
+| design-editor             | 모든 phase                             | run evidence, preview/editable model, source approval, completion     | product design source promotion, pixel remediation    |
+| frontend-design-source    | Phase 0/1 + source/selector gap signal | anatomy, slot, selector, editable model intent promotion              | editor apply, visual scorecard                        |
+| visual-parity-remediation | Phase 2/4/6 + comparable render signal | target/current comparison, drift, bounded remediation, score movement | prompting, provider policy, source approval           |
+
+`prompt-strategy-agent`는 현재 plan-local role이다. Design Editor prompt profile,
+diversity/count/budget, critic/deduplication을 담당하지만 별도 context loop가
+반복 증거로 lifecycle hardening되기 전까지 고정 loop/agent 집합으로 승격하지
+않는다.
+
+Context loop의 fixed role 목록을 현재 plan role과 별도의 agent 집단으로
+합산하지 않는다. 현재 plan의 worker cap 3명 안에서 distinct output contract로
+매핑하며, conditional loop는 explicit signal이 없으면 inactive로 기록한다.
+
 ### 11.3 Execution mode
 
 기본 실행 모드:
@@ -1297,19 +1331,33 @@ worker가 적합하지 않은 작은 slice는 `local_coordinator_only`로 실행
 각 실행 run은 다음 디렉터리를 만든다.
 
 ```text
-.collab.artifact/design-editor/conversational-variant-placement/<run-id>/
-  00-run-context.md
-  01-shared-evidence.md
-  10-chat-workflow-finding-packet.md
-  15-prompt-strategy-finding-packet.md
-  20-variant-experience-finding-packet.md
-  25-visual-system-finding-packet.md
-  30-preview-placement-finding-packet.md
-  40-source-safety-finding-packet.md
-  50-fan-in-decision-report.md
-  60-implementation-log.md
-  80-validation-report.md
-  90-completion-report.md
+.collab.artifact/design-editor/conversational-variant-placement/
+  _shared/
+    evidence-snapshot.json
+    evidence-index.json
+    decision-registry.json
+    validation-scope-map.json
+    evidence-views/
+      <role-id>.json
+  _validation-cache/
+    <validation-id>/<cache-key>.json
+  <run-id>/
+    00-loop-resolution.json
+    00-runtime-fingerprint.json
+    00-changed-paths.json
+    00-run-context.md
+    01-evidence-delta.json
+    02-validation-plan.json
+    10-chat-workflow-finding-packet.md
+    15-prompt-strategy-finding-packet.md
+    20-variant-experience-finding-packet.md
+    25-visual-system-finding-packet.md
+    30-preview-placement-finding-packet.md
+    40-source-safety-finding-packet.md
+    50-fan-in-decision-report.md
+    60-implementation-log.md
+    80-validation-report.md
+    90-completion-report.md
 ```
 
 모든 role finding packet은 다음 section을 포함한다.
@@ -1373,9 +1421,23 @@ worker는 leaf component, test, adapter implementation을 소유할 수 있지�
 
 #### Wave 0. Shared evidence
 
-Coordinator가 `00-run-context.md`와 `01-shared-evidence.md`를 작성한다.
+Coordinator는 report-only preparation wrapper를 실행해
+`00-loop-resolution.json`, `00-run-context.md`, `_shared` baseline, role views,
+`01-evidence-delta.json`, `02-validation-plan.json`을 생성한다.
 
-Shared evidence 내용:
+```sh
+node artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/prepare_loop_run.mjs \
+  --profile docs/plan/design/design-editor-conversational-variant-placement-loop-execution-profile.json \
+  --run-id run-001 \
+  --phase phase-0 \
+  --changed-path apps/tools/design-editor/src/DesignEditorApp.tsx
+```
+
+Conditional loop가 필요하면 execution profile에 선언된 signal을
+`--signal`로 명시한다. source contract 또는 comparable render를 실제로
+확인하지 않고 signal을 추측하지 않는다.
+
+Shared baseline과 run context 내용:
 
 - selected slice와 non-scope
 - current source refs
@@ -1385,6 +1447,11 @@ Shared evidence 내용:
 - allowed/blocked write scopes
 - output contract
 - token/context budget
+
+Worker는 전체 plan을 다시 요약하지 않고 자신의
+`_shared/evidence-views/<role-id>.json`에서 source ref와 decision ref를 받은 뒤
+필요한 원본 파일만 연다. 새 evidence를 발견하면 phase boundary에서 baseline과
+delta를 다시 생성한다.
 
 #### Wave 1. Independent review
 
@@ -1545,7 +1612,9 @@ npm --workspace @collab/tool-design-editor run smoke -- preview-host
 Output:
 
 - `00-run-context.md`
-- `01-shared-evidence.md`
+- `_shared/evidence-snapshot.json`
+- `01-evidence-delta.json`
+- `02-validation-plan.json`
 - Wave 1 finding packets
 - `50-fan-in-decision-report.md`
 - frozen contract/state-transition packet
@@ -1942,18 +2011,25 @@ Intent:
 
 Work:
 
-1. focused unit/contract tests를 실행한다.
-2. prompt planning, adaptive count, image generation, critique/deduplication,
+1. phase boundary에서 evidence delta와 validation impact를 다시 계산한다.
+2. `02-validation-plan.json`의 `execute` 항목에 대해서만 focused
+   unit/contract tests를 실행한다. `reuse`는 exact passing receipt가 있을 때만
+   허용한다.
+3. prompt planning, adaptive count, image generation, critique/deduplication,
    partial/cancel/retry smoke를 실행한다.
-3. chat streaming, gallery/modal, click apply, drag placement, recipe, approval
+4. chat streaming, gallery/modal, click apply, drag placement, recipe, approval
    smoke를 실행한다.
-4. 모든 display-system theme/font scale과 desktop/mobile layout에서 keyboard,
+5. 모든 display-system theme/font scale과 desktop/mobile layout에서 keyboard,
    focus trap, screen-reader label, reduced motion, contrast를 검증한다.
-5. package boundaries와 public exports를 검증한다.
-6. fan-in execution matrix와 provenance를 확인한다.
-7. accepted/deferred/blocked findings와 residual risk를 completion report에
-   기록한다.
-8. 반복해서 유용한 workflow finding만 lifecycle hardening 후보로 제안한다.
+6. package boundaries와 public exports를 검증한다.
+7. fan-in execution matrix와 provenance를 확인한다.
+8. 실제 실행 결과를 `record_validation_receipt.py`로 기록한다. failed,
+   blocked, cancelled receipt는 cache hit로 사용하지 않는다.
+9. paid provider/browser smoke는 credential, quota, cost, provider external
+   state 때문에 `never` cache policy를 유지한다.
+10. accepted/deferred/blocked findings와 residual risk를 completion report에
+    기록한다.
+11. 반복해서 유용한 workflow finding만 lifecycle hardening 후보로 제안한다.
 
 Stop if:
 
@@ -2152,7 +2228,7 @@ Validation result는 다음 중 하나다.
 ```text
 Slice 1: Contract Safety + Prompt Plan + Themed Gallery Foundation
 
-1. Wave 0 shared evidence와 baseline 작성
+1. execution profile resolve와 Wave 0 shared baseline/delta/role view 작성
 2. chat URL source-of-truth decision
 3. provider target/control/value allowlist와 explicit failure state
 4. additive conversation/variant-set artifact + v1 compatibility projection

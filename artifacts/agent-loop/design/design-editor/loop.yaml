@@ -4,10 +4,12 @@ status: report_only
 
 planMatching:
   pathHints:
+    - docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md
     - resources/plan/design/design-editor
     - resources/plan/design/**/source-apply
     - resources/plan/design/**/editable-design-model
     - resources/plan/design/**/preview-host
+    - .collab.artifact/design-editor/conversational-variant-placement
   titleHints:
     - Design Editor
     - Source Apply
@@ -24,9 +26,20 @@ planMatching:
 
 frameworkRefs:
   - artifacts/loop-architecture
+  - artifacts/agent-loop/evidence-validation-reuse
   - artifacts/agent-loop/design/design-editor
   - artifacts/agent-loop/design/frontend-design-source
   - artifacts/agent-loop/design/visual-parity-remediation
+
+prerequisites:
+  - loopRef: artifacts/agent-loop/evidence-validation-reuse
+    when:
+      - evidence is shared across design-editor phases or roles
+      - validation receipts may be reused from exact inputs
+    outputs:
+      - shared evidence snapshot and run delta
+      - role-scoped evidence views
+      - validation impact and cache plan
 
 entrypoint:
   structure: artifacts/agent-loop/design/design-editor/design-editor-governance-structure.md
@@ -71,6 +84,7 @@ workflowArchitecture:
 
 sourceEvidence:
   discoveredAtRuntime:
+    - .collab.artifact/design-editor/conversational-variant-placement
     - .collab.artifact/tools/design-editor/run-index.json
     - .collab.artifact/tools/design-editor/run-comparison-report.json
     - .collab.artifact/tools/design-editor/runs

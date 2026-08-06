@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collab-validation-scope-map-v1",
+  "title": "Validation Scope And Impact Map",
+  "type": "object",
+  "required": ["schemaVersion", "validations", "impactRules"],
+  "properties": {
+    "schemaVersion": { "const": "collab-validation-scope-map/v1" },
+    "validations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "command", "inputPatterns", "dependsOn", "cachePolicy"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$" },
+          "command": { "type": "string", "minLength": 1 },
+          "inputPatterns": { "type": "array", "items": { "type": "string" } },
+          "configPatterns": { "type": "array", "items": { "type": "string" } },
+          "allowEmptyInputs": { "type": "boolean" },
+          "dependsOn": { "type": "array", "items": { "type": "string" } },
+          "environmentFingerprint": { "type": "object" },
+          "cachePolicy": {
+            "type": "object",
+            "required": ["mode", "hermetic"],
+            "properties": {
+              "mode": { "enum": ["content_addressed", "never"] },
+              "hermetic": { "type": "boolean" },
+              "maxAgeSeconds": { "type": "integer", "minimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "impactRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pathPattern", "validationIds"],
+        "properties": {
+          "pathPattern": { "type": "string", "minLength": 1 },
+          "validationIds": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
