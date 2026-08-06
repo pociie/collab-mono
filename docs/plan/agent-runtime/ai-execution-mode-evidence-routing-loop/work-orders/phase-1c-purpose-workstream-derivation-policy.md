@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `accepted_awaiting_session_resume_and_claim_checkpoint`
+- Status: `completed`
 - Candidate slice: `phase1c-purpose-workstream-derivation-policy`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
@@ -18,6 +18,8 @@
   `616db76775bef94225df5ee70ec7eb8220e6db39`
 - Accepted immutable candidate revision:
   `ec63afde4e6664350c2bc27e2e9d3cd4b2576cc9`
+- Implementation revision:
+  `eb21c45c2d67daee39ff5c7f09a2cafdc60214ff`
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
 - Required evidence tier: `E4`
@@ -26,10 +28,10 @@
   atomic three-claim acquisition
 
 Fresh independent E4 review accepted this exact contract at immutable revision
-`ec63afd`. Source-controlled promotion authorizes only the bounded Phase 1C
-activation sequence defined below. It does not itself acquire a claim, resume
-the runtime session, dispatch the generator, write source, integrate, commit,
-activate runtime behavior, or authorize any successor slice.
+`ec63afd`, and the bounded activation sequence completed in implementation
+revision `eb21c45`. The named assignments are complete, the accepted digest
+matrix is committed, all transferred claims are released, and no successor or
+runtime-activation authority follows from this completed status.
 
 ## Outcome Contract
 
@@ -448,15 +450,15 @@ That gate is satisfied for exact immutable `ec63afd`: Task
 `task_df4fbe5f8310`, Dispatch `ctx_9baface86f88`, full verdict
 `msg_0493e6d87582`, and completion `msg_4933c70e2813` returned `ACCEPTED`.
 Decision `issue42.phase1c.readiness.decision.e4-accepted-ec63afd` is recorded in
-the canonical session. The accepted target is now the explicit resume and
-pre-dispatch checkpoint, not implementation itself.
+the canonical session. That decision authorized the explicit resume and
+pre-dispatch checkpoint, not implementation by itself.
 
-After accepted implementation validation, the named integration owner stages
-exactly the three claimed paths without editing their accepted contents,
-reruns the widened ladder, creates one
-implementation commit, records its SHA in `.collab/memory`, releases all
-claims, and promotes a separate delivery summary. Public/runtime/schema/Gateway
-effects remain `none`.
+The resulting operation passed that checkpoint, independent implementation
+validation, accepted digest handoff, atomic claim transfer, no-content-edit
+integration, widened verification, commit, and bundle release. The named
+integration owner created `eb21c45`, recorded it in `.collab/memory`, and
+promoted the separate delivery summary. Public/runtime/schema/Gateway effects
+remain `none`.
 
 ## Stop Conditions
 

@@ -33,9 +33,11 @@ candidate revision
 `616db76775bef94225df5ee70ec7eb8220e6db39`, but the user reopened readiness to
 require operational context, A2A, and handoff contracts. That verdict is now
 historical evidence for `616db76` only. Fresh independent E4 accepted the
-revised collaboration contract at immutable `ec63afd`. This promotion enables
-only the explicit Phase 1C session-resume and pre-dispatch checkpoint; it does
-not itself create claims, dispatch the generator, or write runtime source.
+revised collaboration contract at immutable `ec63afd`. The explicit
+session-resume, context-capsule, A2A, handoff, claim-transfer, validation, and
+integration sequence then completed the bounded private policy in revision
+`eb21c45c2d67daee39ff5c7f09a2cafdc60214ff`. No successor slice or runtime
+activation is authorized by that delivery.
 
 The implementation must preserve these invariants:
 
@@ -61,7 +63,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1c_accepted_awaiting_session_resume_checkpoint`
+- Plan status: `phase1c_completed_successor_readiness_required`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -107,14 +109,12 @@ The implementation must preserve these invariants:
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
   `msg_92ddf3f4329c` selected purpose/workstream derivation before pattern-graph
   selection. This is candidate-order evidence, not E4 readiness acceptance.
-- Accepted active slice: `phase1c-purpose-workstream-derivation-policy`, bound
-  exactly to accepted candidate `ec63afd` and still blocked on its explicit
-  session-resume, capsule-freshness, projection, heartbeat/base-digest,
-  workspace-claim, and atomic claim-acquisition checkpoint.
-  `phase1a-routing-domain-contract` completed in
-  `307f4d1`, and `phase1b-operating-shape-selection-policy` completed in
-  `62c65de`. Phase 1C has no live source claim or generator assignment at this
-  promotion boundary; no successor slice is authorized.
+- Accepted active slice: none. `phase1a-routing-domain-contract` completed in
+  `307f4d1`, `phase1b-operating-shape-selection-policy` completed in `62c65de`,
+  and `phase1c-purpose-workstream-derivation-policy` completed in `eb21c45`.
+  Its context, A2A, handoff, validator, atomic claim-transfer, integration, and
+  release checkpoints are reconciled; active Phase 1C claims are zero and no
+  successor slice is authorized.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -138,9 +138,9 @@ The implementation must preserve these invariants:
   implementation, integration, commit, activation, or human authority.
 - Current toolchain preflight: repository-compatible Node `22.23.1` and npm
   `10.9.8` are selected and `npm ci` completed. Agent Runtime typecheck and
-  1,157 tests pass; Chat Gateway dependency build, typecheck, and 1,160 tests
-  pass. Root typecheck retains a pre-existing Admin/Board package-output
-  baseline failure outside this documentation slice.
+  1,184 tests pass; Chat Gateway dependency build, typecheck, and 1,160 tests
+  retain the accepted baseline. Root typecheck and governance fitness pass at
+  the Phase 1C implementation revision.
 
 The full review path is required because the roadmap crosses domain,
 application, persistence, gateway composition, observation, and agent-loop
@@ -174,6 +174,7 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Phase 1B Operating-Shape Selection Policy Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1b-operating-shape-selection-policy-delivery.md)
 - [Phase 1C Purpose And Workstream Derivation Policy](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1c-purpose-workstream-derivation-policy.md)
 - [Phase 1C Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-1c-readiness.md)
+- [Phase 1C Purpose And Workstream Derivation Policy Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1c-purpose-workstream-derivation-policy-delivery.md)
 
 ### Runtime evidence
 
@@ -724,18 +725,19 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Current work purpose: promote the accepted bounded Phase 1C collaboration
-  contract and stop before runtime activation. The next authorized target is
-  the explicit session-resume and pre-dispatch checkpoint.
+- Current work purpose: deliver the completed bounded Phase 1C checkpoint and
+  audit the remaining roadmap. No successor source-writing assignment has
+  readiness.
 - Completed high-level mode: `orchestration`. Phase 1B used a two-lane
   `fan_out_fan_in` readiness audit followed by an outer `pipeline` with a nested
   `generator_validator`. One bounded correction round closed an adversarial
   array-property channel before independent acceptance and integration.
-- Completed collaboration-contract mode: `orchestration`. Read-only
-  `fan_out_fan_in` audited common and issue-local contracts, then a fresh
-  independent validator accepted exact immutable `ec63afd`. No implementation
-  composition, source claim, or generator dispatch was materialized by that
-  review.
+- Completed Phase 1C mode: `orchestration`. Read-only `fan_out_fan_in` audited
+  common and issue-local contracts, a fresh independent validator accepted
+  exact immutable `ec63afd`, and an outer `pipeline` with nested
+  `generator_validator` then ran a context-curator, bounded generator,
+  independent validator, atomic handoff/claim transfer, and named integration
+  owner through accepted commit and release.
 - High-level mode for later bounded migrations: `loop`.
 - Escalation mode: `orchestration` only for cross-module slices with distinct
   outputs and stable ownership claims.
@@ -750,10 +752,10 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 Phase 0R used a `pipeline` with coordinator-executed read-only review. Phase 1A
 used an outer `pipeline` with a nested `generator_validator`. Phase 1B used two
 non-writing readiness lanes and coordinator fan-in, then an accepted outer
-`pipeline` with a nested `generator_validator`. Phase 1C candidate preparation
-uses read-only fan-out/fan-in plus an independent ordering adjudicator; its
-proposed implementation remains an outer `pipeline` with a nested
-`generator_validator`. The workflow must not label later work as expert-pool,
+`pipeline` with a nested `generator_validator`. Phase 1C used read-only
+fan-out/fan-in plus an independent ordering adjudicator for readiness, then an
+accepted outer `pipeline` with a nested `generator_validator` for delivery. The
+workflow must not label later work as expert-pool,
 supervisor, or hierarchical execution unless a new readiness decision and
 provenance prove that those roles actually ran.
 
@@ -1514,12 +1516,11 @@ npm run fitness
 
 ## Slice Rules
 
-- Phase 1A and Phase 1B are complete. Exact Phase 1C candidate `ec63afd` is
-  accepted, but source writing remains disabled until the explicit
-  session-resume, capsule-freshness, projection, heartbeat/base-digest,
-  workspace-claim, and atomic three-claim checkpoint passes. The pre-change
-  `616db76` verdict is historical only. Later phase headings remain roadmap
-  candidates, not dispatch authorization.
+- Phase 1A, Phase 1B, and Phase 1C are complete. Phase 1C delivered in
+  `eb21c45` after its explicit session-resume, capsule, A2A, handoff,
+  validation, atomic claim-transfer, integration, and release checkpoints. The
+  pre-change `616db76` verdict remains historical only. Later phase headings
+  remain roadmap candidates, not dispatch authorization.
 - One slice owns one contract or one compatibility edge.
 - Separate pure domain policy, schema migration, adapter wiring, public
   contracts, and UI into independently reviewable commits.
