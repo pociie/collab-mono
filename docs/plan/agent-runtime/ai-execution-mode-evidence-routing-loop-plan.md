@@ -2,13 +2,19 @@
 
 ## Purpose
 
-This plan governs the staged implementation that turns the report-only AI
-execution-mode, capability, and evidence contracts into a versioned runtime
-selection and observation capability. The current accepted slice is limited to
-catalog parity, pure zero-grant policy, and private in-memory gateway shadow
-observation. It does not authorize effective mode routing, binding seeds,
-continuation transfer, cancellation changes, filesystem writes, durable
-evidence persistence, or public activation.
+This plan governs issue `#42` and the staged implementation that turns the
+report-only AI execution-mode, capability, evidence, composition, and delivery
+contracts into a versioned runtime selection and observation capability. The
+mainline integration from `#44` is evidence, not proof that the roadmap is
+execution-ready. The only selected next slice is Phase 0R, which reconciles the
+mainline implementation, tool environment, public compatibility, agent
+composition, and dormant Gateway paths without changing runtime behavior.
+
+Phase 0R does not authorize effective mode routing, binding seeds,
+continuation transfer, cancellation changes, source or filesystem mutation by
+the runtime, durable evidence persistence, schema migration, manifest
+activation, or public activation. Later phases become executable only after a
+new readiness decision accepts their bounded slice.
 
 The implementation must preserve these invariants:
 
@@ -25,7 +31,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `active_report_only_slice`
+- Plan status: `reconciliation_required_before_implementation`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -43,25 +49,25 @@ The implementation must preserve these invariants:
   2026-08-06; full concept coverage, with `many_execution_phases` warning and
   `dense_ordered_contract` information
 - Review path: `full`
-- Revision cycle: `0`
-- Prior readiness review ref: none
-- Latest readiness review ref: integration review on 2026-08-06
-- Accepted active slice: PR `#40`, `#41`, and `#43` integration limited to
-  Phase 0/1 contract parity, the static parity subset of Phase 2, and the
-  in-memory report-only subset of Phase 4; mutable catalog loading, Phase 3
-  persistence, and all Phase 5+ activation remain deferred
-- Warning owners and containment: coordinator must derive one bounded active
-  slice from the roadmap; runtime owner must keep all new policy report-only
-  until parity acceptance
+- Prior readiness review ref: PR `#40`, `#41`, `#43`, and `#44` integration evidence
+- Latest readiness review ref: 2026-08-06 workspace audit; result
+  `rescope_to_phase_0r`
+- Accepted active slice: Phase 0R only. The merged contract/domain/shadow work
+  remains report-only while current implementation drift is reconciled.
+- Warning owners and containment: the coordinator owns Phase 0R fan-in; the
+  runtime owner owns mode-axis and public-surface reconciliation; the Gateway
+  owner owns duplicated selectors and dormant path disposition; the
+  persistence owner owns failure-visibility and schema design evidence. No
+  owner may activate routing or migrate the schema in Phase 0R.
 - Blocker or re-review trigger: any public contract, schema, authority, hard
   safety, provider, or orchestration behavior change
-- Integration orchestration evidence: Orca run `run_d13fab98be9f` completed two
-  read-only fan-out audits for catalog/runtime authority and persistence
-  boundaries. The coordinator accepted their findings, removed effective
-  cancellation/continuation coupling, and deferred the unsafe schema v4 slice.
-  Worker completion messages required manual task settlement because their
-  injected Dispatch capability was rejected; both workers were fenced and
-  stopped after fan-in.
+- Current execution-surface preflight: `orca status` reported stale bootstrap;
+  later run/task/terminal reads returned `runtime_unavailable`. Phase 0R may
+  continue as `local_coordinator_only` for read-only reconciliation, but cannot
+  claim independent worker or fan-out execution.
+- Current toolchain preflight: workspace reports Node `v24.16.0` and npm
+  `11.13.0`, but the repository requires Node 22/npm 10 and dependencies are
+  absent. Focused package checks are invalid until restoration and `npm ci`.
 
 The full review path is required because the roadmap crosses domain,
 application, persistence, gateway composition, observation, and agent-loop
@@ -78,6 +84,11 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Runtime Evidence Policy Catalog](../../../artifacts/loop-architecture/package/runtime-evidence-policy-catalog.json)
 - [Agent Configuration Governance](../../../artifacts/loop-architecture/core/agent-configuration-governance.md)
 - [Runtime Work Session Governance](../../../artifacts/loop-architecture/core/runtime-work-session-governance.md)
+- [Agent Composition Governance](../../../artifacts/loop-architecture/core/agent-composition-governance.md)
+- [Agent Composition Binding Contract](../../../artifacts/loop-architecture/package/agent-composition-binding-contract.md)
+- [Pre-Route Workflow Resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
+- [Execution Provenance Governance](../../../artifacts/loop-architecture/core/execution-provenance-governance.md)
+- [Slice Delivery And Observability Governance](../../../artifacts/loop-architecture/core/slice-delivery-observability-governance.md)
 - [Plan Execution Readiness](../../../artifacts/agent-loop/document/plan-execution-readiness/plan-execution-readiness-governance-structure.md)
 
 ### Runtime evidence
@@ -118,6 +129,25 @@ configuration boundaries. Plan generation does not make any phase executable.
 - Gateway shadow observations remain private, in-memory, and report-only; they
   issue no binding seed, cannot select a reserved continuation lane, pass no
   cancellation signal, and have no accepted activation threshold.
+
+### Mainline reconciliation findings
+
+| Boundary | Current implementation problem | Required target | Phase 0R decision |
+| --- | --- | --- | --- |
+| Conversation | `ConversationPurpose` has four request-level values while the execution catalog has twelve work purposes. | Keep Conversation meaning stable and translate through an explicit anti-corruption boundary; do not force a public-contract rename. | Inventory every consumer and accept the translation contract before changing exports. |
+| Agent Runtime domain | `RuntimeModePolicyCatalog` couples mode to model tier, reasoning effort, workflow/workspace requirements, and a supported-capability list. | Mode may request participation-shaped defaults only; model, reasoning, topology, surface, workspace state, and owner capability decisions remain independent. | Produce a field-by-field decoupling map and compatibility strategy. |
+| Agent Runtime application | Resolution use cases can instantiate the standard catalog directly and do not yet depend on complete catalog, owner-policy, or evidence ports. | Application-owned ports resolve catalogs, authority, evidence requirements, parity, and persistence; composition supplies adapters. | Freeze port ownership and public/private placement before implementation. |
+| Public runtime surface | New mode-related inbound types are reachable from a public entry without a complete consumer inventory. | Preserve existing consumers through compatibility wrappers or explicit subpaths. | Stop on any unreviewed export removal or shape change. |
+| Chat Gateway | Gateway contains duplicated mode/workstream/capability vocabulary and purpose-to-mode selection. | Gateway supplies request, authority, correlation, and session context; Agent Runtime owns execution policy. | Create a parity/drift report and an anti-corruption call boundary. |
+| Dormant Gateway flow | Binding seed, continuation, and cancellation machinery is composed or injected even though the issuing/transfer path is not proven reachable. | Either remove/uncompose it from the production graph or retain it as explicitly unreachable report-only code with tests. | Record one accepted disposition; do not activate it incidentally. |
+| Session persistence | Schema v3 is created inline; initialization and Gateway persistence failures can degrade to noop or be swallowed. | Versioned migration/rebuild/rollback, transactional facts, visible degraded/failed outcomes, and explicit persistence identity. | Design and failure inventory only; schema v4 is deferred. |
+| Contract parity | Static checks compare JSON catalogs but do not prove Agent Runtime/Gateway/runtime-envelope parity. | A report-only parity checker covers catalogs, runtime constants, duplicated Gateway vocabularies, and effective-envelope fields. | Define fixtures and mismatch classifications before activation. |
+| Agent composition | Common responsibility classes and patterns exist, but this plan has no materialized loop-local profiles/bindings for its named owners. | Resolve framework -> project -> loop-local -> user-narrowed bindings with outcome, output, authority, validation, delegation, and commit contracts. | Dispatch stops until every selected binding resolves. |
+| `.collab/memory` | Session facts exist, but the effective envelope, composition graph, evidence acceptance, and delivery transitions are not one complete canonical ledger. | SQLite owns accepted facts; projections are rebuildable; every runtime operation carries explicit session/slice/run/assignment identity. | Freeze the target record and transaction contract before schema work. |
+
+These findings supersede earlier text that described the merged implementation
+as ready for the next feature phase. Passing document catalog checks proves
+catalog consistency only; it does not prove executable runtime parity.
 
 ## Module Roles
 
@@ -219,6 +249,48 @@ The system must retain both the candidate and the effective decision. Rejected
 candidates and narrowed fields remain explainable. A shadow resolver records
 what the new policy would have selected while legacy behavior still executes.
 
+### Independent decision axes
+
+Every field answers one question and has one owner. No resolver may collapse
+these axes into a mode template:
+
+| Axis | Question | Decision owner |
+| --- | --- | --- |
+| request purpose | What does the conversation request mean? | Conversation, exposed through a stable public surface |
+| work purpose | What outcome is the AI work trying to produce? | Agent Runtime classification policy |
+| execution mode | What participation shape is requested? | Agent Runtime candidate policy |
+| workstream | Which professional capabilities are needed? | Agent Runtime classification plus context policy |
+| coordinator mode | Who may coordinate, accept, and integrate? | Resolved agent composition and project authority |
+| pattern graph | How do contributions depend on and aggregate with one another? | Pre-route workflow resolution |
+| execution surface | Where is the selected pattern actually executed? | Readiness/tool preflight plus runtime selection |
+| model/provider/reasoning | Which inference implementation is suitable? | Provider/model selection policy after capability decisions |
+| capability decision | Which effects are actually allowed? | Capability owner, hard safety, sandbox, and human gates |
+| evidence policy | What must prove the decision and completion? | Agent Runtime evidence derivation plus risk tier |
+| delivery policy | Who accepts, commits, and reports the slice? | Delivery adapter and named integration owner |
+
+The resolution order is:
+
+```text
+ConversationPurpose
+  -> translated AIWorkPurpose candidate
+  -> execution-mode and workstream candidates
+  -> capability requests
+  -> deterministic owner-policy decisions
+  -> coordinator mode and pattern graph
+  -> execution-surface readiness
+  -> evidence, validation, budget, and human gates
+  -> candidate/shadow/effective envelope
+  -> explicit work-session binding
+```
+
+AI classification may recommend purpose, mode, workstreams, patterns, and
+evidence. It cannot grant workspace writes, network or tool use, destructive
+operations, secrets, public-contract changes, commit/integration authority, or
+remove a human gate. Low-confidence classification returns
+`require_context`, read-only investigation, `allow_degraded`,
+`require_approval`, or `block`; it must not silently collapse an implementation
+request to a successful communication response.
+
 ## Contract Placement And Ownership
 
 ### Domain values
@@ -265,7 +337,11 @@ requires an explicit consumer inventory and compatibility decision.
 
 ## Runtime Evidence And Persistence Contract
 
-SQLite remains canonical. A later schema version may add tables equivalent to:
+### Canonical store and record families
+
+`<workspace>/.collab/memory` is the only runtime root. SQLite remains
+canonical; JSON and Markdown are replaceable or referenced projections. A
+later schema version may add tables equivalent to:
 
 - `execution_envelope` for candidate, effective, shadow, version, and session
   refs;
@@ -274,6 +350,66 @@ SQLite remains canonical. A later schema version may add tables equivalent to:
 - `evidence_link` for subject, source, supersession, and correlation edges;
 - `evidence_acceptance` for verifier, acceptance owner, gate, and result;
 - `contract_parity_observation` for legacy/new mismatches and activation state.
+- `composition_snapshot` and `agent_binding` for the resolved, narrowed agent
+  graph;
+- `assignment`, `ownership_claim`, and `claim_lease` for bounded work and
+  workspace-wide conflict control;
+- `pattern_layer`, `contribution`, `aggregation_decision`, and `commit_intent`
+  for nested architecture delivery;
+- `session_event`, `decision_record`, `checkpoint`, and `projection_cursor` for
+  causality, recovery, and rebuild.
+
+Every applicable fact carries `sessionId`, `sliceId`, `runId`, `assignmentId`,
+`correlationId`, `causationId`, contract version, producer identity, source
+revision, classification, and idempotency key. Candidate, recommended, shadow,
+effective, degraded, blocked, accepted, rejected, superseded, and delivered are
+distinct states. A worker completion signal is never an acceptance, claim
+release, commit, or session-completion fact.
+
+### Runtime responsibility matrix
+
+| Responsibility | Owner | Forbidden shortcut |
+| --- | --- | --- |
+| request/control meaning and stable purpose ref | Conversation | writing session or evidence rows |
+| envelope, capability, evidence, transition, and session-control decisions | Agent Runtime domain/application | importing SQLite, filesystem, transport, or provider code |
+| catalog, authority, ledger, clock, and observation interfaces | Agent Runtime application ports | constructing concrete adapters in use cases |
+| schema, transactions, projection rebuild, and redaction adapters | Agent Runtime adapters/composition | inventing policy or silently returning success |
+| request authority context, correlation, and session binding | Chat Gateway | direct projection writes or duplicated policy decisions |
+| resolved role/configuration narrowing | composition resolver | widening project authority or using role labels as grants |
+| accepted contribution, fan-in, and commit set | pattern adapter plus named integration owner | inferring commit authority from worker completion |
+| observation and UI | read models | evaluating authority or mutating projection files |
+
+Materializing a source-writing run must be atomic at the readiness boundary:
+accepted envelope, capability decisions, evidence requirements, composition
+snapshot, bindings, assignments, validators, claims, budgets, human gates, and
+the pre-dispatch checkpoint either commit together or dispatch does not start.
+Append-only events and immutable decisions are canonical facts; current status,
+metrics, handoffs, and evidence files are rebuildable projections.
+
+Persistence failure is observable. Initializing a no-op store, swallowing an
+append failure, or publishing a projection after its canonical transaction
+failed may produce only an explicit `degraded` or `blocked` result. It cannot
+be reported as persisted, accepted, or complete.
+
+### Session lifecycle and recovery
+
+Keep plan/package lifecycle separate from execution lifecycle:
+
+```text
+plan draft -> validated -> readiness accepted -> active slice
+  -> session initializing -> ownership audit -> active
+  -> checkpointed -> accepted slice -> commit/no_commit -> next slice
+  -> completed -> claims released -> archived
+```
+
+`paused`, `blocked`, `rescope`, `cancelled`, `superseded`, and recovery are
+explicit decisions with owner, expected revision, causation, evidence,
+reversibility, and resume conditions. Create checkpoints after readiness,
+before dispatch, at handoff/fan-in/validation, around commit intent, and before
+pause, recovery, close, or archive. Recovery replays canonical facts, compares
+projection cursors, audits stale assignments and claims, and asks an authorized
+owner to resume, transfer, cancel, rescope, or stop. Lease expiry never grants
+automatic takeover.
 
 Do not add a file projection directory until the schema and read-model contract
 are accepted. If a human-readable evidence projection is later required, add
@@ -301,8 +437,11 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Work purpose: `implement` only after readiness accepts an active slice.
-- High-level mode: `loop` for bounded migration phases.
+- Current work purpose: `plan`/`validate` for Phase 0R; `implement` only after
+  readiness accepts a later source-writing slice.
+- Current high-level mode: `loop`; Phase 0R execution surface is
+  `local_coordinator_only` while Orca is unavailable.
+- High-level mode for later bounded migrations: `loop`.
 - Escalation mode: `orchestration` only for cross-module slices with distinct
   outputs and stable ownership claims.
 - Coordinator mode: `coordination_only` for delegated implementation;
@@ -313,16 +452,44 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 - Evidence tier: E3 by default; E4 for authority, public contracts, schema
   migration, session control, or integration gates.
 
+Phase 0R uses a `pipeline` with coordinator-executed read-only review. It must
+not label its work as fan-out/fan-in, expert-pool, supervisor, or hierarchical
+execution unless an execution surface smoke test and provenance artifacts prove
+that those roles actually ran.
+
 ### Pattern selection
 
 | Phase shape                                     | Pattern                                        | Evidence signal                                      | Aggregation owner             |
 | ----------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------- | ----------------------------- |
 | contract and baseline freeze                    | `pipeline`                                     | later work depends on accepted versions and baseline | orchestrator                  |
 | independent domain, storage, and gateway review | `fan_out_fan_in`                               | distinct boundaries can be reviewed read-only        | domain lead then orchestrator |
+| capability-specific contract or policy route    | `expert_pool`                                  | one or more bounded specialties must be selected      | router then selected owner    |
 | domain implementation with acceptance           | `generator_validator`                          | pure policy has deterministic invariants             | domain lead + validator       |
 | schema then adapter then gateway activation     | `pipeline`                                     | ordered compatibility dependency                     | integration owner             |
 | bounded cross-module implementation             | `hierarchical_delegation` only after hardening | domain leads can own non-overlapping subtrees        | integration owner             |
 | runtime-discovered work                         | `supervisor` only after explicit promotion     | current runtime keeps it planning-only               | human/orchestrator gate       |
+
+All six common patterns are target runtime capabilities. Support is not
+complete merely because their ids are present in a type or catalog. Each
+pattern must implement the following normalized semantics before it is marked
+`executable`:
+
+| Pattern | Required execution proof | Delivery and recovery requirement | Initial status |
+| --- | --- | --- | --- |
+| `pipeline` | ordered stage inputs/outputs, validation refs, stop conditions | resume from earliest invalidated stage; commit at accepted slice boundary | eligible after Phase 0R |
+| `fan_out_fan_in` | shared evidence packet, bounded reviewer packets, execution matrix, synthesis | accept/reject/defer every branch; retry only invalid branches | report-only until surface smoke passes |
+| `expert_pool` | capability refs, route evidence, selected and non-selected specialist results | commit only accepted selected routes; recover routing separately | report-only until route adapter exists |
+| `generator_validator` | independent generator/validator bindings, criteria, revision budget | commit accepted revision; retain rejected drafts and feedback | report-only until validator independence is enforced |
+| `supervisor` | frozen dynamic task set, worker cap, interruption policy, materialized outputs | preserve failed/cancelled/undispatched tasks; supervisor synthesis is not final integration | planning-only until leases, heartbeat, assignment scope, and recovery are enforced |
+| `hierarchical_delegation` | bounded lead/subtree graph, depth/child caps, leaf provenance, subtree acceptance | recover smallest subtree; preserve leaf refs through parent fan-in; separate parent integration | planning-only until subtree claims, transfer, validation, and recovery are enforced |
+
+Nested patterns are a graph, not an ordered list. Each inner adapter produces
+an accepted output ref for its parent, retains rejected/dissenting child refs,
+and cannot have an inner failure relabeled as outer success. Unknown patterns
+may extend a common adapter only when dependency shape, contribution kinds,
+aggregation, decision/commit authority, partial completion, interruption,
+resume, recovery, metrics, provenance, and evidence requirements are all
+normalized. Otherwise delivery is `delivery_unresolved` and commit is blocked.
 
 ### Responsibility and authority
 
@@ -339,6 +506,38 @@ Bindings are candidates for readiness resolution, not fixed providers. The
 active loop must resolve them through the framework responsibility catalog,
 project profiles, loop-local profiles, and user narrowing before dispatch.
 
+### Composition resolution and materialization
+
+Before any delegated phase, the selected loop package or active work order must
+materialize a provider-neutral `agentComposition` equivalent to the binding
+contract. It must include:
+
+- framework catalog and project authority-map refs;
+- merge order `framework_default -> project_profile -> loop_local ->
+  user_runtime_selection`;
+- coordinator mode and exactly one named integration-owner binding when a
+  commit may be created;
+- one binding per selected responsibility with profile source, activation,
+  authority mode, outcome/output contracts, decision scopes, non-authority,
+  validator, delegation limits, commit boundary, and escalation triggers;
+- human gates and
+  `unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution`.
+
+For this plan the minimum candidate binding set is `orchestrator`,
+`runtime-domain-lead`, `gateway-domain-lead`, `persistence-builder`,
+`contract-validator`, and `integration-owner`. Phase-specific specialists are
+added only when they have distinct input and output contracts. Existing
+project profiles may be reused only when their authority and outcome contracts
+fit; otherwise an accepted loop-local profile must be created before dispatch.
+No role label, model choice, user preference, or execution mode fills a missing
+profile or widens its authority.
+
+The resolved composition snapshot and assignment records are runtime facts
+under `.collab/memory`, not edits to reusable role profiles. A selected role is
+`completed` only when its named artifact exists, execution provenance is
+recorded, validation is linked, and fan-in synthesized it. Otherwise record
+`coordinator_executed`, `declared_not_executed`, `blocked`, or `deferred`.
+
 ### Parallelism and fan-in
 
 Parallelize only read-only inventory, contract review, and tests that use
@@ -349,6 +548,30 @@ Every parallel output must contain scope, source revision, findings, proposed
 decision, validation refs, unresolved risk, and touched-resource claims. The
 fan-in owner accepts, rejects, or returns each output without re-performing the
 whole assignment.
+
+Source-writing workers require disjoint enforced claims and write only within
+their assignment scope and worker projection root. In a shared worktree,
+parallel lanes default to read-only. Handoffs publish digests and evidence;
+message delivery alone neither transfers ownership nor releases a lease.
+
+### Delivery and commit boundary
+
+Every pattern layer resolves through a delivery adapter before source-writing
+dispatch. Worker completion, aggregation, slice acceptance, validation,
+commit, and session completion remain separate facts. The named delivery owner
+stages explicit accepted paths, compares them with ownership claims, records
+commit intent, creates the Git commit, finalizes the commit record, and then
+publishes the slice checkpoint. In `coordination_only`, the orchestrator cannot
+rewrite accepted contributions or create the integration commit.
+
+Every completed implementation slice must report:
+
+- commit SHA and title, or an explicit `no_commit` decision;
+- active-slice, composition, binding, assignment, and ownership refs;
+- accepted/rejected/deferred contributions and fan-in decision;
+- files changed and public/runtime/schema effect;
+- focused and widened validation results;
+- rollback/recovery state, residual risks, blockers, and next gate.
 
 ### Context capsule and context budget
 
@@ -379,13 +602,16 @@ instead of silently expanding scope.
 
 Before any follow-up implementation or dispatch:
 
-1. Verify the selected worktree, package manager, TypeScript, Vitest, SQLite,
-   projection, and catalog-check commands on a disposable or read-only path.
+1. Align the selected worktree with repository engines (Node 22, npm 10), run
+   `npm ci`, and verify TypeScript, Vitest, SQLite, projection, catalog, and
+   composition checks on a disposable or read-only path. A different major
+   toolchain is a blocker, not an accepted baseline.
 2. If an execution surface uses a worker or orchestrator, smoke-test one
    bounded read-only assignment, artifact materialization, completion signal,
    cancellation, and provenance lookup.
 3. Verify the fallback to `local_coordinator_only` does not change authority,
-   evidence, or completion semantics.
+   evidence, or completion semantics. Local fallback cannot claim independent
+   roles, dispatch waves, fan-out speedup, or worker provenance.
 4. Stop rather than repeatedly retrying when the runner, persistence, sandbox,
    or completion signal fails systemically.
 
@@ -410,34 +636,97 @@ level only at the accepted integration boundary.
 
 ## Phase Plan
 
-### Phase 0. Readiness, Baseline, And Contract Freeze
+### Phase 0R. Mainline, Environment, And Shadow-Contract Reconciliation
 
 Intent:
 
-- turn this roadmap into one bounded, evidence-backed active slice.
+- make the merged mainline and local execution environment safe enough to
+  choose the first source-writing slice without changing runtime behavior.
 
 Work:
 
-1. Run document validation and the plan-readiness analyzer.
-2. Inventory current coordinator, pattern, session, provider, capability, and
-   evidence vocabularies and their public consumers.
-3. Freeze catalog versions and record field-by-field ownership.
-4. Record focused package baselines and existing failures before edits.
+1. Restore Node 22/npm 10, install the lockfile exactly, and record focused
+   package and root baselines. Do not classify missing dependencies or an
+   unsupported toolchain as source defects.
+2. Stabilize one read-only Orca run/task/worker-completion/artifact/provenance
+   smoke. If Orca remains systemically unavailable, record the blocker and use
+   `local_coordinator_only` for this reconciliation slice without claiming
+   multi-agent execution.
+3. Freeze source revision, catalog versions, schema v3, and public consumers.
+   Inventory current coordinator modes, six patterns, execution surfaces,
+   session fields, capability/evidence vocabularies, and authority sources.
+4. Produce a Conversation -> Agent Runtime translation matrix and a
+   field-by-field `RuntimeModePolicyCatalog` decoupling matrix. Include every
+   current public mode-related export and consumer.
+5. Produce Agent Runtime -> Gateway parity fixtures covering duplicated mode,
+   purpose, workstream, capability, envelope, and mismatch vocabulary.
+6. Trace binding-seed, reserved continuation, transfer, and cancellation paths
+   from composition to reachable call sites. Accept one behavior-preserving
+   disposition: uncompose/remove the dormant path, or retain it as explicitly
+   unreachable report-only code with tests.
+7. Freeze the `.collab/memory` record, transaction, identity, failure,
+   redaction, migration, rebuild, rollback, and concurrency design. Do not
+   alter schema v3 in this phase.
+8. Resolve the candidate composition and delivery adapters for the next slice.
+   Materialize profile/binding/output/validator/commit contracts before any
+   delegated dispatch.
+9. Run document validation and a full readiness review. Enable exactly one
+   later bounded slice only if all Phase 0R exit criteria pass.
+
+Required report-only outputs:
+
+- `artifacts/generated/issue-42/phase-0r/baseline-and-tool-preflight.json`;
+- `artifacts/generated/issue-42/phase-0r/runtime-contract-drift-report.md`;
+- `artifacts/generated/issue-42/phase-0r/gateway-dormant-path-decision.md`;
+- `artifacts/generated/issue-42/phase-0r/composition-and-delivery-resolution.md`;
+- `artifacts/generated/issue-42/phase-0r/memory-ledger-design.md`;
+- `artifacts/generated/issue-42/phase-0r/readiness-review.md`.
 
 Risk:
 
-- treating documentation similarity as runtime parity.
+- treating catalog or type equality as runtime parity, or silently changing
+  behavior while removing drift.
 
 Stop if:
 
-- one owner cannot be assigned to each contract or the first slice crosses a
-  public boundary.
+- the declared toolchain cannot run focused checks;
+- the selected execution surface cannot produce truthful provenance;
+- one owner cannot be assigned to each contract;
+- public compatibility requires a model change without an E4 gate;
+- a dormant Gateway path is reachable and changing it would alter current
+  execution;
+- composition bindings, delivery adapters, aggregation, validation, or commit
+  authority remain unresolved;
+- schema design cannot make persistence failures visible and recoverable.
+
+Exit criteria:
+
+- repository-declared toolchain and dependencies are available;
+- focused baselines distinguish pre-existing failures from new failures;
+- the active execution surface and fallback are accepted with provenance;
+- conversation translation and mode-axis decoupling are field-complete;
+- Agent Runtime/Gateway/catalog parity fixtures classify every mismatch;
+- dormant Gateway paths have an accepted behavior-preserving disposition;
+- all selected bindings and delivery adapters resolve without authority
+  widening;
+- `.collab/memory` v4 design proves identity, atomicity, migration,
+  rebuild/rollback, redaction, failure visibility, and concurrency before any
+  migration code;
+- a full readiness review accepts exactly one next slice and its commit policy.
 
 Validation:
 
 ```sh
+node --version
+npm --version
+npm ci
 node artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs --json
+node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
 python3 artifacts/loop-architecture/scripts/review_plan_readiness.py docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop-plan.md --format json
+npm --prefix apps/components/core-domain/agent-runtime run typecheck
+npm --prefix apps/components/core-domain/agent-runtime run test
+npm --prefix apps/components/generic-sub-domain/chat-gateway run typecheck
+npm --prefix apps/components/generic-sub-domain/chat-gateway run test
 ```
 
 ### Phase 1. Pure Domain Vocabulary And Policy
@@ -448,11 +737,19 @@ Intent:
 
 Work:
 
-1. Add pure domain values and transition invariants.
-2. Add deterministic capability and evidence derivation policies.
-3. Test authority non-amplification, additive evidence, degradation, and
-   unresolved outcomes.
-4. Keep all adapters and public entrypoints unchanged.
+1. Complete the candidate/effective envelope so purpose, workstreams,
+   coordinator mode, pattern graph, execution surface, capability decisions,
+   composition/assignment/claim refs, evidence requirements, gates, budgets,
+   degradation, and selection evidence remain separately addressable.
+2. Remove model tier, reasoning effort, workflow topology, workspace state, and
+   capability authorization from mode-owned policy. Preserve legacy reads only
+   through an explicit compatibility projection during shadow comparison.
+3. Add deterministic capability and evidence derivation policies that consume
+   owner decisions rather than treating `supportedCapabilities` as authority.
+4. Test authority non-amplification, additive evidence, degradation,
+   unresolved outcomes, independent axes, and legacy projection parity.
+5. Keep adapters and public entrypoints stable unless the Phase 0R consumer
+   inventory approved a compatibility wrapper or explicit subpath.
 
 Risk:
 
@@ -478,10 +775,15 @@ Intent:
 Work:
 
 1. Define inbound resolution and outbound catalog/policy ports.
-2. Implement an adapter that validates catalog versions and fails closed on
-   unknown ids.
-3. Compare static artifact checks with runtime adapter fixtures.
-4. Expose no public route and grant no capability.
+2. Inject the standard catalog through composition; application use cases must
+   not instantiate a concrete/default catalog themselves.
+3. Implement a provider-neutral static snapshot adapter that validates catalog
+   provenance/versions and fails closed on unknown ids. Mutable loading remains
+   deferred.
+4. Expand report-only parity checks across artifact catalogs, Agent Runtime
+   constants/envelope fields, Gateway duplicate vocabulary, and compatibility
+   projections.
+5. Expose no public route and grant no capability.
 
 Risk:
 
@@ -506,12 +808,19 @@ Intent:
 
 Work:
 
-1. Version the SQLite schema with forward migration and rollback/rebuild
-   strategy.
-2. Add append and read-model ports before concrete persistence.
-3. Test atomicity, idempotency, classification, redaction, supersession,
-   concurrent append, and prior-schema compatibility.
-4. Keep file projections optional and derived.
+1. Accept the Phase 0R ledger design and create disposable v3 fixtures before
+   editing the schema.
+2. Version the SQLite schema with ordered forward migration, compatibility
+   read, rollback/rebuild strategy, and explicit schema-version verification.
+3. Add application-owned append/read/accept/supersede/checkpoint ports before
+   concrete persistence and identify the authorized producer for every write.
+4. In one transaction, materialize accepted envelope, decisions, evidence
+   requirements, composition, bindings, assignments, claims, and pre-dispatch
+   checkpoint; reject dispatch on partial failure.
+5. Test atomicity, idempotency, immutable correlation/causation, classification,
+   redaction, supersession, concurrent append, projection lag/rebuild,
+   persistence failure visibility, and prior-schema compatibility.
+6. Keep file projections optional, derived, session-scoped, and rebuildable.
 
 Risk:
 
@@ -520,7 +829,10 @@ Risk:
 Stop if:
 
 - a disposable migration cannot round-trip existing fixtures or secret-safe
-  evidence cannot be proven.
+  evidence cannot be proven;
+- a no-op fallback or swallowed write can be observed as successful;
+- producer identity, transaction boundary, correlation, or concurrent writer
+  behavior is ambiguous.
 
 Validation:
 
@@ -538,12 +850,18 @@ Intent:
 Work:
 
 1. Map conversation purpose and authority context through explicit public
-   surfaces.
-2. Run the resolver in shadow mode beside current routing and compatibility
+   surfaces and the accepted anti-corruption translation.
+2. Replace Gateway-owned purpose-to-mode policy and duplicated vocabulary with
+   calls to Agent Runtime application ports while retaining the legacy outcome
+   as authoritative.
+3. Run the resolver in shadow mode beside current routing and compatibility
    composition.
-3. Persist candidate, effective recommendation, rejected candidates, mismatch,
-   latency, and unavailable-context observations.
-4. Preserve existing prompt, socket, session, and provider behavior.
+4. Persist candidate, effective recommendation, rejected candidates, mismatch,
+   latency, unavailable-context, and persistence-failure observations.
+5. Apply the accepted Phase 0R disposition for dormant binding seed,
+   continuation transfer, and cancellation paths. Do not leave unproven
+   machinery injected into an effective submission flow.
+6. Preserve existing prompt, socket, session, provider, and UI behavior.
 
 Risk:
 
@@ -629,11 +947,25 @@ Intent:
 
 Work:
 
-1. Version and validate optional `executionPolicy` manifest fields.
-2. Resolve framework, project, loop-local, and user-narrowed bindings.
-3. Materialize assignments, claims, validators, fan-in, integration owner, and
-   E3/E4 evidence before dispatch.
-4. Keep supervisor and hierarchy behind their separate hardening gates.
+1. Version and validate optional `executionPolicy` and `agentComposition`
+   manifest fields without making existing manifests effective by default.
+2. Resolve framework, project, loop-local, and user-narrowed bindings and
+   materialize the narrowed composition graph in `.collab/memory`.
+3. Implement normalized delivery adapters for `pipeline`, `fan_out_fan_in`,
+   `expert_pool`, and `generator_validator`, including nested-pattern evidence,
+   partial completion, disagreement, interruption, recovery, metrics, and
+   commit semantics.
+4. Materialize assignments, claims, validators, execution provenance, fan-in,
+   integration owner, E3/E4 evidence, and pre-dispatch checkpoint atomically.
+5. Promote `supervisor` only after dynamic assignment, worker caps, heartbeat,
+   leases, frozen task sets, interruption, failure retention, synthesis, and
+   recovery are enforced and replay-tested.
+6. Promote `hierarchical_delegation` only after bounded depth/children,
+   subtree claims, leaf provenance, validator independence, subtree acceptance,
+   transfer, ancestor fan-in, recovery, and separate integration are enforced.
+7. Prove every common and nested pattern through the selected execution
+   surface, required artifacts, execution matrix, validation, delivery
+   adapter, commit/no-commit record, and session checkpoint.
 
 Risk:
 
@@ -642,7 +974,12 @@ Risk:
 Stop if:
 
 - output ownership, independent validation, aggregation, or integration
-  authority is unresolved.
+  authority is unresolved;
+- a pattern exists only as a catalog/type id or loses nested evidence;
+- supervisor or hierarchy relies on advisory planning state for an effective
+  assignment;
+- a completed worker can implicitly release a claim, accept output, or grant
+  commit authority.
 
 Validation:
 
@@ -665,9 +1002,12 @@ Work:
    archive decisions.
 2. Require session ref, expected revision, principal authority, causation,
    result evidence, and idempotency.
-3. Test stale revisions, concurrent controllers, cancellation, restart, and
-   recovery from accepted facts.
-4. Expose read models before any user-facing control UI.
+3. Persist the command request, authority decision, prior/new revision,
+   affected assignments/claims, result, recovery point, and resume conditions
+   as canonical facts; never mutate projection files as a control API.
+4. Test stale revisions, concurrent controllers, cancellation, restart, lease
+   audit, transfer, projection rebuild, and recovery from accepted facts.
+5. Expose read models before any user-facing control UI.
 
 Risk:
 
@@ -717,6 +1057,8 @@ npm run fitness
 
 ## Slice Rules
 
+- Phase 0R is the only enabled slice at this revision. Later phase headings are
+  roadmap candidates, not dispatch authorization.
 - One slice owns one contract or one compatibility edge.
 - Separate pure domain policy, schema migration, adapter wiring, public
   contracts, and UI into independently reviewable commits.
@@ -729,6 +1071,13 @@ npm run fitness
 - A later layer may narrow but never widen an earlier authority decision.
 - Do not edit current loop manifests mechanically until the runtime contract is
   ready to consume them.
+- Do not dispatch a declared role or pattern until its profile, binding,
+  output artifact, provenance, validator, delivery adapter, and fan-in/commit
+  owner are materialized.
+- Commit after each accepted implementation slice, not after each worker. A
+  documentation-only readiness slice may have one documentation commit. Failed,
+  rejected, or superseded contributions remain evidence and do not enter the
+  commit set.
 
 ## Stop Conditions
 
@@ -773,16 +1122,25 @@ inside a broad aggregate command.
 ## Branch Operation Contract
 
 - Base branch: `origin/main`
-- Work branch: `feat/ai-execution-mode-evidence-routing`
-- Source-control mode: `new_worktree_from_remote_base` unless an accepted active
-  slice explicitly continues the current branch
+- Audited revision: `7227e39` (`Merge canonical execution mode integration
+  (#44)`), equal to `origin/main` at the 2026-08-06 audit
+- Current worktree branch: `judangs/implement-issue-42`, with no upstream; it
+  does not match the repository's preferred source-control prefixes
+- Phase 0R documentation may be committed on the current issue worktree. Before
+  any source-writing slice, accept a branch decision and use a bounded branch
+  such as `agent/issue-42-<slice>` or record an explicit governance exception.
+- Source-control mode: one accepted slice per branch/worktree; derive it from
+  the current remote base unless readiness explicitly accepts continuation
 - Worktree policy: use a dedicated worktree for parallel or long-running work
 - Branch scope: one bounded active slice only
 - PR target: `main`
 - Update policy: merge `origin/main` into a published branch; do not rebase
   without explicit approval
 - Commit policy: split domain contract, persistence, gateway shadowing,
-  activation, and UI by reviewable meaning
+  activation, and UI by reviewable meaning; validators have no commit authority
+- Commit report policy: after every accepted slice, provide SHA/title, named
+  delivery owner, explicit staged paths, validation, public/runtime/schema
+  effect, rollback state, residual risk, and the next readiness gate
 - Required checks: affected package checks, loop contract checks, root
   typecheck/fitness when module boundaries cross, and repository CI
 - PR evidence: plan and readiness refs, catalog versions, changed artifacts,
@@ -821,9 +1179,15 @@ The full loop is complete only when:
 - shadow comparison demonstrates bounded mismatches and safe fallback;
 - each activation phase has accepted rollback and degradation evidence;
 - `.collab/memory` can persist and rebuild canonical envelope and evidence
-  projections without alternate roots;
+  facts and projections without alternate roots, silent no-op persistence, or
+  direct projection mutation;
 - agent composition, assignment ownership, validation independence, fan-in,
   and integration authority are materialized for orchestration;
+- all six common patterns have normalized delivery adapters, provenance,
+  partial-completion, disagreement, interruption, recovery, metrics, and commit
+  semantics; supervisor and hierarchy pass their additional hardening gates;
+- nested pattern graphs retain leaf evidence, rejection, dissent, acceptance,
+  and decision ownership through outer delivery;
 - session observation and control are revision-safe and do not inherit source
   authority;
 - public APIs and UI, if added, expose only value-safe accepted read models;
