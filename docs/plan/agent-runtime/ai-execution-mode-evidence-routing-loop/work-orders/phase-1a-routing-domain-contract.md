@@ -86,12 +86,29 @@ The immutable contract must keep these fields independently addressable:
   provenance refs;
 - candidate and effective contract versions.
 
-Evidence requirements use the catalog's five normative tier ids without
-importing the JSON at runtime: `E0` no retained evidence, `E1` claimed summary,
-`E2` source-referenced evidence, `E3` independently reproducible evidence, and
-`E4` independent acceptance evidence. The domain represents the ids and
-provider-neutral constraints; a later application/catalog-port slice resolves
-catalog data and policy.
+Evidence requirements use the catalog's exact five normative tier ids and
+meanings without importing the JSON at runtime:
+
+- `E0`: minimal direct-communication correlation; `classification` and
+  `execution` kinds; `producer_record` verification; `ephemeral` durability;
+- `E1`: sourced, freshness-aware investigation evidence; `source`, `context`,
+  `classification`, and `decision` kinds; `source_attribution` verification;
+  `session` durability;
+- `E2`: reproducible bounded-task evidence; `source`, `policy`, `execution`,
+  `tool_result`, `validation`, and `decision` kinds; `focused_validation`
+  verification; `session` durability;
+- `E3`: traceable checkpointed-loop or multi-assignment evidence; `source`,
+  `policy`, `execution`, `worker_output`, `decision`, `validation`, `delivery`,
+  `observation`, and `recovery` kinds; `fan_in_and_delivery_validation`
+  verification; `delivery` durability;
+- `E4`: auditable protected-work authority and acceptance evidence; the `E3`
+  kinds plus `authority`; `independent_validation_and_accepted_gate`
+  verification; `governance` durability.
+
+The domain represents tier ids and provider-neutral evidence requirement
+values; it does not import the catalog, infer an authority grant from a tier, or
+hard-code catalog resolution policy. A later application/catalog-port slice
+resolves versioned catalog data and policy.
 
 The effective envelope accepts only owner decisions and already-resolved refs.
 It never derives authority from mode, purpose, workstream, pattern, model,
