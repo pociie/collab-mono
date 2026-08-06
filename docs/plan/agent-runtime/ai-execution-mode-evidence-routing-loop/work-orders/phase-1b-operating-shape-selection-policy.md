@@ -232,8 +232,8 @@ node artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs --json
 node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
 node docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/scripts/check-routing-acceptance-corpus.mjs
 node docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/scripts/check-runtime-gateway-parity-fixtures.mjs
-node governance/check-hexagonal-shape.mjs
-node governance/check-hexagonal-layer-dependencies.mjs
+node governance/hexagonal-architecture/component-hexagonal-shape-fitness.mjs
+node governance/hexagonal-architecture/component-layer-dependency-fitness.mjs
 ```
 
 Run targeted Prettier and diff checks over accepted paths before staging. Root
