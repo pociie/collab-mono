@@ -1,8 +1,8 @@
-# Phase 1C Readiness Candidate
+# Phase 1C Readiness Decision
 
 ## Decision Identity
 
-- Status: `candidate_revised_not_accepted`
+- Status: `accepted_awaiting_activation_checkpoint`
 - Readiness contract: `plan-execution-readiness/v2`
 - Candidate slice: `phase1c-purpose-workstream-derivation-policy`
 - Candidate work order:
@@ -15,20 +15,22 @@
   [Phase 1B Operating-Shape Selection Policy Delivery](../delivery/phase-1b-operating-shape-selection-policy-delivery.md)
 - Candidate source base:
   `7d82d721c834a5b4c1831c5acb755292cf02b438`
-- Candidate immutable revision: pending
+- Accepted immutable candidate revision:
+  `ec63afde4e6664350c2bc27e2e9d3cd4b2576cc9`
 - Superseded pre-change candidate revision:
   `616db76775bef94225df5ee70ec7eb8220e6db39`
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
 - Required evidence tier: `E4`
-- Implementation authorization: none
+- Implementation authorization: exact bounded Phase 1C only after explicit
+  session resume, capsule freshness, projection, heartbeat/base-digest,
+  workspace claim, and atomic claim-acquisition checks
 
-This document records a candidate readiness package, not an accepted decision.
-No implementation binding, assignment, claim, source write, dispatch,
-integration, commit, or activation is authorized until a fresh independent E4
-validator accepts the revised context/A2A/handoff package at one clean
-immutable revision and the
-accepted decision is promoted in source control and `.collab/memory`.
+This document promotes the fresh independent E4 acceptance of exact immutable
+revision `ec63afd`. Promotion authorizes only the defined Phase 1C activation
+checkpoint. It does not itself materialize an implementation binding,
+assignment, claim, source write, dispatch, integration, commit, or runtime
+activation.
 
 ## Read-Only Audit And Adjudication Evidence
 
@@ -105,11 +107,32 @@ checkpoint, backpressure, and provenance requirements.
 
 That verdict remains historical evidence for the package at `616db76` only.
 It authorizes no current binding, assignment, claim, dispatch, source write,
-integration, commit, or activation. This revised package requires a fresh
-independent validate-only E4 reviewer at its own exact committed SHA, followed
-by coordinator-owned promotion in source control and `.collab/memory`.
+integration, commit, or activation. This revised package required a fresh
+independent validate-only E4 reviewer at its own exact committed SHA. The next
+section records that satisfied review and coordinator-owned promotion evidence.
 
-## Requirement-To-Evidence Candidate
+## Fresh E4 Acceptance
+
+The required fresh reviewer accepted exact immutable revision
+`ec63afde4e6664350c2bc27e2e9d3cd4b2576cc9`:
+
+- Task `task_df4fbe5f8310`;
+- Dispatch `ctx_9baface86f88`;
+- full criterion verdict `msg_0493e6d87582`;
+- completion `msg_4933c70e2813`;
+- canonical decision
+  `issue42.phase1c.readiness.decision.e4-accepted-ec63afd`.
+
+The reviewer independently proved clean documentation-only scope, v1
+compatibility and v2 enforcement, canonical communication-method resolution,
+bounded capsules, separate handoff/acceptance/transfer, exact digest and claim
+rules, causal checkpoints, backpressure/resume, provenance, all six modes and
+six patterns, delivery schema regression, routing corpus/parity, loop and link
+checks, architecture fitness, and formatting. Its only authorized next target
+was coordinator-owned promotion followed by the explicit session-resume and
+capsule/projection/claim audit.
+
+## Requirement-To-Evidence Decision
 
 | Phase 1 requirement                     | Current evidence                                                                            | Candidate decision                                                        |
 | --------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -122,7 +145,7 @@ by coordinator-owned promotion in source control and `.collab/memory`.
 | capability/evidence/effective envelope  | representation exists without accepted owners or activation                                 | deferred separately owned policies                                        |
 | public/runtime/Gateway/schema stability | no existing consumer of the private execution-routing policy                                | mandatory invariant                                                       |
 
-## Candidate Scope
+## Accepted Scope
 
 An accepted Phase 1C may change only:
 
@@ -197,7 +220,7 @@ These are document contracts for future plan-driven operation. This slice does
 not add a runtime record family, SQLite migration, projection writer, or
 managed-document implementation.
 
-## Candidate Acceptance Evidence
+## Acceptance Evidence
 
 Positive baseline evidence:
 
@@ -216,20 +239,20 @@ Positive baseline evidence:
   checks pass;
 - all Phase 1A/1B claims are released and no Phase 1C claim exists.
 
-Required immutable E4 evidence:
+Accepted immutable E4 evidence:
 
-1. this work order, decision, plan, and workspace index resolve from one clean
-   committed revision;
-2. the readiness v2 schema compiles and rejects missing collaboration groups;
+1. the reviewed work order, decision, plan, and workspace index resolve from
+   clean immutable `ec63afd`;
+2. the readiness v2 schema compiled and rejected missing collaboration groups;
    links, formatting, AI execution, composition, corpus, parity, delivery-schema
-   regression, and architecture checks pass;
-3. a fresh independent validator verifies the exact signal vocabulary,
+   regression, and architecture checks passed;
+3. the fresh independent validator verified the exact signal vocabulary,
    continuation and ambiguity rules, canonical ordering, evidence attribution,
    all-six-mode/all-six-pattern independence, exact paths/claims, agent
    composition, capsule freshness/budget/non-scope, A2A response contracts,
    causal handoff/transfer checkpoints, backpressure, provenance, effect
    boundary, checks, and stop conditions;
-4. the validator returns `accepted`, not `narrowed` or `rejected`;
+4. the validator returned `accepted`, not `narrowed` or `rejected`;
 5. the accepted immutable revision and decision are recorded in
    `.collab/memory` and promoted here before generator dispatch.
 
@@ -271,5 +294,7 @@ The independent validator must narrow or reject if:
 - adversarial value-safety, focused tests, typecheck, corpus/parity, or
   architecture validation fails.
 
-Until all E4 conditions are accepted at an immutable revision, the active plan
-continues to authorize no successor source-writing implementation slice.
+E4 acceptance authorizes no successor slice and no immediate write. Only the
+exact Phase 1C work order may enter its explicit session-resume, capsule,
+projection, heartbeat/base-digest, workspace claim, and atomic claim-acquisition
+checkpoint before generator dispatch.

@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `candidate_revised_awaiting_fresh_independent_e4`
+- Status: `accepted_awaiting_session_resume_and_claim_checkpoint`
 - Candidate slice: `phase1c-purpose-workstream-derivation-policy`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
@@ -16,18 +16,20 @@
   `7d82d721c834a5b4c1831c5acb755292cf02b438`
 - Superseded pre-change candidate revision:
   `616db76775bef94225df5ee70ec7eb8220e6db39`
-- Accepted immutable candidate revision: none
+- Accepted immutable candidate revision:
+  `ec63afde4e6664350c2bc27e2e9d3cd4b2576cc9`
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
 - Required evidence tier: `E4`
-- Implementation authorization: none
+- Implementation authorization: exact bounded Phase 1C only after the
+  source-controlled promotion, explicit session-resume/capsule checkpoint, and
+  atomic three-claim acquisition
 
-This document is a source-controlled candidate only. It freezes a reviewable
-contract for a new independent E4 decision after adding context-capsule, A2A,
-handoff, explicit session-resume, claim-transfer, checkpoint, backpressure,
-and provenance requirements. It does not authorize source
-implementation, write-claim acquisition, generator dispatch, integration,
-commit, activation, or any successor slice.
+Fresh independent E4 review accepted this exact contract at immutable revision
+`ec63afd`. Source-controlled promotion authorizes only the bounded Phase 1C
+activation sequence defined below. It does not itself acquire a claim, resume
+the runtime session, dispatch the generator, write source, integrate, commit,
+activate runtime behavior, or authorize any successor slice.
 
 ## Outcome Contract
 
@@ -441,6 +443,13 @@ and returns `accepted`, `narrowed`, or `rejected`. Only `accepted` may promote
 this document and the readiness decision to implementation authority. A
 `narrowed` verdict grants no authority and requires a corrected commit plus a
 fresh validator. A `rejected` verdict leaves implementation disabled.
+
+That gate is satisfied for exact immutable `ec63afd`: Task
+`task_df4fbe5f8310`, Dispatch `ctx_9baface86f88`, full verdict
+`msg_0493e6d87582`, and completion `msg_4933c70e2813` returned `ACCEPTED`.
+Decision `issue42.phase1c.readiness.decision.e4-accepted-ec63afd` is recorded in
+the canonical session. The accepted target is now the explicit resume and
+pre-dispatch checkpoint, not implementation itself.
 
 After accepted implementation validation, the named integration owner stages
 exactly the three claimed paths without editing their accepted contents,
