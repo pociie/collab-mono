@@ -30,6 +30,7 @@ export type * from './application/ports/inbound/plan-dynamic-workflow.js';
 export type * from './application/ports/inbound/prepare-companion-agent-turn.js';
 export type * from './application/ports/inbound/prepare-dynamic-workflow-execution.js';
 export type * from './application/ports/inbound/prepare-runtime-execution.js';
+export type * from './application/ports/inbound/prepare-runtime-mode-model-execution.js';
 export type * from './application/ports/inbound/open-runtime-route-session.js';
 export type * from './application/ports/inbound/close-runtime-route-session.js';
 // A4 exposes only the opaque session identity; compatibility views and edge

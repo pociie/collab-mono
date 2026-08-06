@@ -25,7 +25,7 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM5-P1 legacy auto-route mismatch-only evidence implemented`
+- Source implementation status: `D1M Agent Runtime owner contract implemented and accepted`
 - EM5 preflight result: `RETURN-REMEDIATE`; effective `communication` is not active yet
 - Auto-route prerequisite: independent `PASS-AUTO-ROUTE-EVIDENCE`; legacy declaration
   selection is private mismatch evidence only and has no mode, route, capability, or authority
@@ -35,9 +35,12 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
   concrete `small` model selection or unenforced budget semantics
 - D1M amendment: independent `PASS-D1M-MODE-MODEL-AUTHORITY` and `PASS-D1M-SECURITY` over
   exact decision commit `64d4880`; Agent Runtime owns exact model selection and budget admission
-- Next executable slice: implement and independently validate the D1M Agent Runtime owner
-  contract; effective `communication` remains inactive until the later Gateway activation matrix
-  and `PASS-COMMUNICATION-ACTIVATION`
+- D1M owner implementation: independent `PASS-D1M-OWNER-IMPLEMENTATION` and
+  `PASS-D1M-OWNER-SECURITY`; exact model selection, bounded one-attempt admission, and finite
+  value-free provider routing slots are available through Agent Runtime composition
+- Next executable slice: independently bound and implement the Gateway-private provider-slot
+  mapping and direct communication lane; effective `communication` remains inactive until the full
+  activation matrix and `PASS-COMMUNICATION-ACTIVATION`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these
   labels become bounded workstream capabilities inside the selected execution mode

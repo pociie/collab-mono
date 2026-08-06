@@ -36,7 +36,7 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
   - `validation_loop`
 - Governance fit: `XL`
 - Current plan status: `active`
-- Current implementation status: `EM5-P1 legacy auto-route mismatch-only evidence implemented`
+- Current implementation status: `D1M Agent Runtime owner contract implemented and accepted`
 - EM5 preflight result: `RETURN-REMEDIATE`; no effective execution mode is active yet
 - Auto-route prerequisite: independent `PASS-AUTO-ROUTE-EVIDENCE`; the actual selected
   declaration fact refines only private mismatch evidence and cannot affect execution
@@ -45,9 +45,12 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
   selection or claim unenforced budgets
 - D1M amendment: independent `PASS-D1M-MODE-MODEL-AUTHORITY` and `PASS-D1M-SECURITY` over
   exact decision commit `64d4880`; Agent Runtime owns exact model selection and budget admission
-- Current executable slice: implement and independently validate the D1M Agent Runtime owner
-  contract; effective `communication` remains inactive until the later Gateway activation matrix
-  and `PASS-COMMUNICATION-ACTIVATION`
+- D1M owner implementation: independent `PASS-D1M-OWNER-IMPLEMENTATION` and
+  `PASS-D1M-OWNER-SECURITY`; exact catalog selection, one-attempt admission, descriptor-safe input,
+  and finite `provider:slot:1..32` routing references are implemented in Agent Runtime
+- Current executable slice: independently bound and implement the Gateway-private provider-slot
+  mapping and direct communication lane; effective `communication` remains inactive until the full
+  activation matrix and `PASS-COMMUNICATION-ACTIVATION`
 - Default public contract impact: `none`
 - Eventual public contract impact: separate decision required before explicit Socket/CLI
   `executionMode` input or breaking read-model changes

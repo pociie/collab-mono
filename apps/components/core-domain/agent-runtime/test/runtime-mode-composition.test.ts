@@ -6,18 +6,22 @@ import type {
   EvaluateRuntimeModeTransition,
   NormalizedRuntimeWorkstreamCapability,
   NormalizeRuntimeWorkstreamCapability,
+  PreparedRuntimeModeModelExecution,
+  PrepareRuntimeModeModelExecution,
 } from '../inbound.js';
 import { runtimeModeUseCases, type RuntimeModeUseCases } from '../composition/index.js';
 import * as runtimeComposition from '../composition/index.js';
 import { DeriveRuntimeExecutionProfileUseCase } from '../application/derive-runtime-execution-profile.js';
 import { EvaluateRuntimeModeTransitionUseCase } from '../application/evaluate-runtime-mode-transition.js';
 import { NormalizeRuntimeWorkstreamCapabilityUseCase } from '../application/normalize-runtime-workstream-capability.js';
+import { PrepareRuntimeModeModelExecutionUseCase } from '../application/prepare-runtime-mode-model-execution.js';
 
 describe('runtime mode composition collaboration surface', () => {
   it('exposes one deeply frozen closure-backed no-override use-case bundle', () => {
     const bundle: RuntimeModeUseCases = runtimeModeUseCases();
     const ports = [
       bundle.deriveRuntimeExecutionProfile,
+      bundle.prepareRuntimeModeModelExecution,
       bundle.evaluateRuntimeModeTransition,
       bundle.normalizeRuntimeWorkstreamCapability,
     ];
@@ -27,6 +31,7 @@ describe('runtime mode composition collaboration surface', () => {
     expect(Reflect.set(bundle, 'deriveRuntimeExecutionProfile', {})).toBe(false);
     expect(Object.keys(bundle)).toEqual([
       'deriveRuntimeExecutionProfile',
+      'prepareRuntimeModeModelExecution',
       'evaluateRuntimeModeTransition',
       'normalizeRuntimeWorkstreamCapability',
     ]);
@@ -37,8 +42,10 @@ describe('runtime mode composition collaboration surface', () => {
       expect(Reflect.set(port, 'conduct', () => undefined)).toBe(false);
       expect(Reflect.set(port, 'catalog', {})).toBe(false);
       expect(Reflect.set(port, 'policy', {})).toBe(false);
+      expect(Reflect.set(port, 'prepare', {})).toBe(false);
       expect(Reflect.get(port, 'catalog')).toBeUndefined();
       expect(Reflect.get(port, 'policy')).toBeUndefined();
+      expect(Reflect.get(port, 'prepare')).toBeUndefined();
       expect(Reflect.getPrototypeOf(port)).toBe(Object.prototype);
       expect(Reflect.get(port, 'constructor')).toBe(Object);
     }
@@ -52,6 +59,9 @@ describe('runtime mode composition collaboration surface', () => {
     expect(bundle.normalizeRuntimeWorkstreamCapability).not.toBeInstanceOf(
       NormalizeRuntimeWorkstreamCapabilityUseCase,
     );
+    expect(bundle.prepareRuntimeModeModelExecution).not.toBeInstanceOf(
+      PrepareRuntimeModeModelExecutionUseCase,
+    );
   });
 
   it('publishes only the bundle value and keeps implementations and policy private', () => {
@@ -59,6 +69,8 @@ describe('runtime mode composition collaboration surface', () => {
     expect(runtimeComposition).not.toHaveProperty('DeriveRuntimeExecutionProfileUseCase');
     expect(runtimeComposition).not.toHaveProperty('EvaluateRuntimeModeTransitionUseCase');
     expect(runtimeComposition).not.toHaveProperty('NormalizeRuntimeWorkstreamCapabilityUseCase');
+    expect(runtimeComposition).not.toHaveProperty('PrepareRuntimeModeModelExecutionUseCase');
+    expect(runtimeComposition).not.toHaveProperty('prepareRuntimeModeModelExecution');
     expect(runtimeComposition).not.toHaveProperty('RuntimeModePolicyCatalog');
     expect(runtimeComposition).not.toHaveProperty('RuntimeModeTransitionPolicy');
   });
@@ -129,6 +141,43 @@ describe('runtime mode composition collaboration surface', () => {
       canonicalWorkstream: 'frontend_implementation',
       deprecated: true,
       zeroGrant: true,
+    });
+    expect(Object.isFrozen(result)).toBe(true);
+  });
+
+  it('prepares an exact model execution through the inbound owner contract', () => {
+    const derive = runtimeModeUseCases().deriveRuntimeExecutionProfile;
+    const prepare: PrepareRuntimeModeModelExecution =
+      runtimeModeUseCases().prepareRuntimeModeModelExecution;
+    const profile = derive.conduct({
+      mode: 'communication',
+    });
+
+    const result: PreparedRuntimeModeModelExecution = prepare.conduct({
+      schemaVersion: 1,
+      profile,
+      providerRoster: [
+        {
+          providerId: 'provider:slot:1',
+          providerKind: 'anthropic',
+          modelIds: ['claude-haiku-4-5-20251001'],
+          connectionAvailable: true,
+        },
+      ],
+      inputUtf8Bytes: 256,
+    });
+
+    expect(result).toMatchObject({
+      status: 'ready',
+      providerId: 'provider:slot:1',
+      providerKind: 'anthropic',
+      modelId: 'claude-haiku-4-5-20251001',
+      modelTier: 'small',
+      reasoningEffort: 'low',
+      workflow: 'direct',
+      zeroGrant: true,
+      hardSafety: 'preserved',
+      finalEdgeEnforcement: 'required',
     });
     expect(Object.isFrozen(result)).toBe(true);
   });
