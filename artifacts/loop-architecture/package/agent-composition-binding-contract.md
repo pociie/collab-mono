@@ -75,6 +75,10 @@ interface LoopAgentComposition {
 - A validator must remain independent from the output it accepts unless the
   readiness contract explicitly records a low-risk exception.
 - Local acceptance and final integration are separate transitions.
+- `handoff_acceptance`, `ownership_transfer`, and `final_integration` are
+  separate decision scopes. A binding that owns one does not inherit another.
+- Reusable bindings contain policy refs, not run ids, event ids, live digests,
+  lease state, or other runtime event values.
 
 ## Profile Formats
 
@@ -96,7 +100,10 @@ The resolved assignment records:
 - selected profile chain and user runtime selection ref;
 - fields narrowed at each layer;
 - parent, validator and child assignment refs;
-- claims, output, decision, validation, handoff and commit refs;
+- context-capsule requirement refs and the accepted capsule revision/digest;
+- communication-policy and handoff-policy refs;
+- claims, published output, decision, validation, handoff acceptance,
+  ownership transfer and commit refs;
 - unresolved or escalated authority fields.
 
 Runtime identity proves who executed the assignment. The composition proves

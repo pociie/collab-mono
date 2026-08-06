@@ -3,6 +3,7 @@
 ## Review Identity
 
 - Plan ref:
+- Contract version: `plan-execution-readiness/v2`
 - Roadmap refs:
 - Reviewer / decision owner:
 - Review mode: report-only
@@ -55,9 +56,35 @@
 
 ## Context Capsules And Budgets
 
-| Role | Evidence refs | Output | Context / time budget | Stop condition |
-| ---- | ------------- | ------ | --------------------- | -------------- |
-|      |               |        |                       |                |
+| Capsule ref | Binding / assignment | Evidence / freshness refs | Output | Discovery policy                 | Context / time budget | Stop condition |
+| ----------- | -------------------- | ------------------------- | ------ | -------------------------------- | --------------------- | -------------- |
+|             |                      |                           |        | context_request_only / forbidden |                       |                |
+
+Record the immutable source revision or digest, excluded context/non-scope,
+and any unresolved context request for each capsule. A stale or mismatched
+capsule blocks dispatch.
+
+## A2A Communication Policies
+
+- Canonical vocabulary ref:
+
+| Policy ref | Phase | Source binding | Target binding(s) | Method ref | Purpose / evidence | Expected response | Correlation scope | Budget / interruption | Stop condition |
+| ---------- | ----- | -------------- | ----------------- | ---------- | ------------------ | ----------------- | ----------------- | --------------------- | -------------- |
+|            |       |                |                   |            |                    |                   |                   |                       |                |
+
+Messages coordinate work but do not publish an accepted output, accept a
+handoff, release a lease, or transfer ownership.
+
+## Handoff Publication, Acceptance, And Transfer
+
+| Handoff policy ref | Source assignment | Target assignment | Capsule / output / evidence refs | Digest / freshness rule | Acceptance owner and contract | Transfer policy ref | Next action / stop |
+| ------------------ | ----------------- | ----------------- | -------------------------------- | ----------------------- | ----------------------------- | ------------------- | ------------------ |
+|                    |                   |                   |                                  | exact / fresh only      |                               |                     |                    |
+
+- Publication event requirements:
+- Acceptance event requirements:
+- Ownership-transfer decision, old-release, and new-acquisition requirements:
+- Changed-digest rejection and correction owner:
 
 ## Agent Composition
 
@@ -108,13 +135,17 @@
 - Plan, readiness, and active-slice refs:
 - Canonical ledger and current projection refs:
 - Session checkpoint ref:
+- Event-trace policy ref:
+- Handoff policy refs:
+- Ownership-transfer policy ref:
+- Checkpoint policy ref:
 - Recovery and legacy-path conflict policy:
 
 ## Assignment And Ownership Matrix
 
-| Assignment | Binding / worker ref | Parent | Read refs | Exclusive write claims | Mutable resources | Private output root | Published output ref | Stop condition |
-| ---------- | -------------------- | ------ | --------- | ---------------------- | ----------------- | ------------------- | -------------------- | -------------- |
-|            |                      |        |           |                        |                   |                     |                      |                |
+| Assignment | Binding / worker ref | Parent | Capsule refs | Communication / handoff refs | Exclusive write claims | Mutable resources | Private output root | Published output ref | Stop condition |
+| ---------- | -------------------- | ------ | ------------ | ---------------------------- | ---------------------- | ----------------- | ------------------- | -------------------- | -------------- |
+|            |                      |        |              |                              |                        |                   |                     |                      |                |
 
 - Workspace-wide ownership conflict policy: reject overlapping write
 - Peer output policy: read-only until accepted handoff and ownership transfer
@@ -130,6 +161,18 @@
 - Maximum pending human decisions:
 - Fan-in / integration wait boundary:
 - New-dispatch pause and queue-drain policy:
+- Decision-owner binding and evidence refs:
+- Queue-drain target:
+- Resume conditions:
+
+## Checkpoint Policy
+
+- Checkpoint policy ref:
+- Required kinds: activation / output / validation / fan-in / transfer / backpressure / pause / recovery / close
+- Event offset, projection revision, generated-at, correlation, and causation fields:
+- Assignment, claim, publication, acceptance, transfer, output, validation, decision, and blocker refs:
+- Review depth / oldest age / pending-human-decision fields:
+- Projection mismatch and recovery policy:
 
 ## Evidence Strategy
 
@@ -137,6 +180,8 @@
 - Role output refs:
 - Generated views:
 - Provenance fields frozen before dispatch:
+- Per-surface provenance requirements and verification refs:
+- Output materialization, validation, checkpoint, publication, acceptance, and transfer refs:
 - Recovery representation:
 
 ## Validation Ladder

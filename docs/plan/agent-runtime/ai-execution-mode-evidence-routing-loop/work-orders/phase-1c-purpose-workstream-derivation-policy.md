@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `candidate_awaiting_independent_e4`
+- Status: `candidate_revised_awaiting_fresh_independent_e4`
 - Candidate slice: `phase1c-purpose-workstream-derivation-policy`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
@@ -14,6 +14,8 @@
   [Phase 1B Operating-Shape Selection Policy Delivery](../delivery/phase-1b-operating-shape-selection-policy-delivery.md)
 - Candidate source base:
   `7d82d721c834a5b4c1831c5acb755292cf02b438`
+- Superseded pre-change candidate revision:
+  `616db76775bef94225df5ee70ec7eb8220e6db39`
 - Accepted immutable candidate revision: none
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
@@ -21,7 +23,9 @@
 - Implementation authorization: none
 
 This document is a source-controlled candidate only. It freezes a reviewable
-contract for a fresh independent E4 decision. It does not authorize source
+contract for a new independent E4 decision after adding context-capsule, A2A,
+handoff, explicit session-resume, claim-transfer, checkpoint, backpressure,
+and provenance requirements. It does not authorize source
 implementation, write-claim acquisition, generator dispatch, integration,
 commit, activation, or any successor slice.
 
@@ -231,12 +235,15 @@ After independent E4 acceptance only, use an outer `pipeline` with one nested
 `generator_validator`:
 
 ```text
-accepted readiness and atomic claim checkpoint
+accepted readiness
+  -> conditional read-only context-curator capsule manifest
+  -> explicit session-resume and capsule-freshness checkpoint
+  -> atomic generator claim checkpoint
   -> runtime-domain-lead generator
   -> independent contract-validator
   -> bounded correction or stop
-  -> accepted fan-in and package/architecture checks
-  -> named integration-owner commit
+  -> accepted digest handoff and atomic claim transfer
+  -> named integration-owner package/architecture checks and commit
   -> delivery checkpoint
 ```
 
@@ -247,10 +254,18 @@ owner stages only accepted paths and owns the implementation commit.
 Coordinator mode may be `coordination_and_integration` only when that
 integration-owner binding is materialized separately.
 
+The context curator is a conditional, read-only preceding stage. It produces
+only bounded capsule ids, digests, freshness and include/exclude rationale. It
+has no source claim, implementation, validation, integration, commit,
+activation, readiness-decision, or child-delegation authority.
+
 ## Proposed Assignments And Claims
 
 - composition:
   `issue42.phase1c.composition.pipeline-generator-validator-v1`;
+- context-curator binding and assignment:
+  `issue42.phase1c.binding.context-curator` and
+  `issue42.phase1c.assignment.context-curator`;
 - generator assignment:
   `issue42.phase1c.assignment.runtime-domain-lead`;
 - validator assignment:
@@ -267,20 +282,113 @@ integration-owner binding is materialized separately.
 These ids are proposals, not live runtime facts. No binding, assignment, or
 claim may be materialized until an independent E4 decision accepts one immutable
 candidate revision. If accepted, all three write claims are acquired atomically
-before generator dispatch and released together after accepted integration or
-rollback.
+before generator dispatch. The generator retains them through narrowed
+correction. After validator acceptance, the frozen three-path digest matrix is
+handed to the integration owner and the same claim bundle is transferred
+atomically before staging. The integration owner may stage, validate, and
+commit but must not edit content. A needed content correction rejects the
+transfer and returns the whole bundle to the generator. Release all three
+claims together after accepted delivery or recorded rollback; lease expiry
+never permits stealing.
 
 ## Context Capsule And Revision Budget
 
-The generator may receive only this accepted work order/readiness revision, the
-plan's target-state order and Phase 1 section, Phase 1A/1B private execution
-routing files and focused tests, frozen corpus/parity contracts, exact owned
-paths, checks, and stop conditions. Do not send the full roadmap, Gateway
-implementation, persistence design, or later activation phases.
+| Capsule id                                               | Owner and bounded contents                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `issue42.phase1c.context-capsule.context-curator.v1`     | Candidate SHA; active-slice/readiness, session/projection, Phase 1A/1B delivery, governing context/A2A/handoff/checkpoint/provenance refs; downstream assignments; forbidden effects; budget; output capsule manifest with digests, freshness, include/exclude rationale, and unresolved requests.                                                                               |
+| `issue42.phase1c.context-capsule.runtime-domain-lead.v1` | Accepted work-order/readiness revision; targeted Target State, Phase 1, Context Capsule, Slice Rules, Stop Conditions, and validation excerpts; workspace index; Phase 1A/1B deliveries; private routing contract/vocabulary/index and focused tests; corpus/parity refs; exact claims, objective/output, no-consumer/no-authority non-scope, validation, and validator handoff. |
+| `issue42.phase1c.context-capsule.contract-validator.v1`  | Accepted candidate SHA and E4 rubric; generator capsule and output handoff; exact three-file digests/diff; unchanged dependency contracts/tests; all-purpose/all-workstream, mode/pattern independence, continuation, ambiguity, value-safety, immutability, scope/effect/claim checks; exact verdict contract.                                                                  |
+| `issue42.phase1c.context-capsule.integration-owner.v1`   | Accepted candidate SHA; accepted validator handoff and digest matrix; claim-transfer decision; exact stageable paths; widened checks; commit/delivery contract and prior delivery exemplars; stage, validation, commit/no-commit, checkpoint, release, residual-risk output.                                                                                                     |
 
-Advisory budget: fourteen source documents or equivalent targeted excerpts, one
-generator revision plus at most two bounded validator-requested corrections,
-three atomic write claims, and no delegated child.
+The generator capsule has a maximum of fourteen documents or equivalent
+targeted excerpts, one initial revision plus at most two validator-requested
+corrections, three atomic write claims, and no child delegation. The full
+roadmap, Gateway implementation, persistence design, and later activation
+phases are excluded. Missing or stale context produces `context_request`; no
+worker may widen its capsule silently.
+
+Until an accepted managed-document schema implements these record families,
+the capsule ids are logical run-local refs carried only through existing
+schema-supported assignment, decision, event, and projection ports. Do not add
+an alternate runtime root, hand-edit `.collab/memory`, or introduce a schema
+migration in this slice.
+
+## A2A Communication Contract
+
+Use `a2a_policy_controlled` because generator/validator independence and
+evidence-preserving ownership handoff are required. Execution remains a
+serialized `pipeline(generator_validator)`, not fan-out. Every edge resolves
+its method through the canonical
+[Phase Communication Policy Vocabulary](../../../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json)
+and records source/target binding, phase, purpose, evidence, expected response,
+correlation/causation, budget or revision, interruption, and stop conditions.
+
+| Edge                                          | Method                    | Expected response                                                                                                                            |
+| --------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| orchestrator -> context curator               | `orchestrator_delegation` | capsule ids/digests, source revision, include/exclude refs, freshness, budget, unresolved requests                                           |
+| context curator -> generator                  | `direct_handoff`          | `ready`, `needs_context`, or `blocked`; capsule id/digest and accepted/stale refs                                                            |
+| generator -> validator                        | `direct_handoff`          | verdict contract, exact file/digest matrix, checks, rejected approaches, unresolved failures, and claim state                                |
+| validator -> generator, narrowed only         | `evaluator_feedback`      | numbered failures, bounded correction scope, invalidated checks, and resume material; maximum two corrections                                |
+| validator -> integration owner, accepted only | `direct_handoff`          | immutable accepted digest matrix, full evidence, zero open scope/effect defects, and no-content-edit eligibility                             |
+| active role -> curator/orchestrator           | `context_request`         | requested include/exclude refs, freshness/digests, interruption and resume material; no silent expansion                                     |
+| integration owner -> phase output             | `final_synthesis`         | accepted/rejected/deferred contributions, provenance, claim transfer/release, validation, commit/delivery refs, residual risk, and next gate |
+
+A message coordinates work only. It does not publish or accept a handoff,
+release a claim, transfer ownership, accept validation, integrate content,
+create a commit, or complete the session.
+
+## Handoff And Ownership-Transfer Gates
+
+Required handoff refs are:
+
+- `issue42.phase1c.handoff.context-curator-to-runtime-domain-lead.v1`;
+- `issue42.phase1c.handoff.runtime-domain-lead-to-contract-validator.r1`, then
+  `r2` or `r3` only for bounded correction;
+- `issue42.phase1c.handoff.contract-validator-to-runtime-domain-lead.correction-1`
+  or `correction-2`;
+- `issue42.phase1c.handoff.contract-validator-to-integration-owner.accepted-v1`;
+- `issue42.phase1c.handoff.integration-owner-to-delivery.v1`.
+
+Publication and acceptance require source/target assignments, candidate SHA,
+capsule id/digest, output/evidence refs, changed-resource/current digests,
+completed and rejected approaches, validation, unresolved failures, next
+action, stop condition, and `fresh`/`ready`. Missing, stale, or mismatched
+evidence yields `needs_context` or `blocked`. Integration additionally requires
+an `accepted` validator verdict, exact three-path digest equality, zero open
+corrections, and no scope/effect ambiguity.
+
+After acceptance, the transfer owner records a distinct atomic transfer
+decision, old-lease release, and new-lease acquisition for all three claims
+against the accepted digests. Publication, acceptance, validation, transfer,
+release, and acquisition remain separate causal events.
+
+## Session, Checkpoint, Backpressure, And Provenance
+
+After fresh E4 acceptance, explicitly resume
+`issue42-phase0r-f93d8b5`; never use implicit active-session fallback. The
+resume checkpoint records the selected immutable candidate SHA, canonical event
+offset/projection revision, capsule digests/freshness, heartbeat and base
+digests, and a workspace-wide claim audit. If the session is closed,
+superseded, or cannot reconcile its canonical event offset, stop and create a
+new opaque session instead of mutating a projection.
+
+Checkpoint boundaries are: corrected documentation candidate; fresh E4
+verdict/promotion; explicit resume and capsule audit; atomic generator claim
+acquisition; generator publication; every validation/correction; accepted
+validator fan-in and pre/post claim transfer; pre-commit digest/stage/checks;
+and commit/delivery, release, and final projection reconciliation.
+
+Capacity is one source writer, one independent validator, and one outstanding
+review item. Pause new dispatch on a pending context/approval request, review
+depth of one, stale capsule/digest/heartbeat, claim conflict, projection lag,
+hard budget cap, or repeated failure fingerprint. Resume only after the queue
+is drained and the causal projection reconciles.
+
+Provenance includes execution surface, composition/binding/responsibility,
+profile/authority/coordinator refs, executor, Orca task and dispatch, work
+session and assignment, times, correlation/causation, read refs, claims,
+checkpoints, handoff publication/acceptance/transfer, output materialization,
+files written, validation, and dispatch verification.
 
 ## Verification Ladder
 
@@ -306,6 +414,7 @@ npm --prefix apps/components/core-domain/agent-runtime run typecheck
 npm --prefix apps/components/core-domain/agent-runtime run test
 node artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs --json
 node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
+node artifacts/agent-loop/document/plan-execution-readiness/scripts/check_readiness_contract.cjs
 node docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/scripts/check-routing-acceptance-corpus.mjs
 node docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/scripts/check-runtime-gateway-parity-fixtures.mjs
 node governance/hexagonal-architecture/component-hexagonal-shape-fitness.mjs
@@ -317,6 +426,16 @@ Run targeted Prettier and diff checks over accepted paths. Root typecheck and
 
 ## E4 Acceptance And Commit Contract
 
+A pre-change independent E4 review accepted only immutable revision
+`616db76775bef94225df5ee70ec7eb8220e6db39` through
+`task_d7de3ea3cbbf` / `ctx_1c973b7b714d` / `msg_5e3c906cba57`.
+Human decision
+`issue42.phase1c.readiness.decision.reopened-for-context-a2a-handoff`
+supersedes that verdict for implementation authorization. The verdict remains
+historical evidence for the package reviewed at that revision and cannot
+materialize a Phase 1C binding, assignment, claim, dispatch, source write,
+integration, commit, or activation.
+
 A fresh independent validator reviews one clean immutable candidate revision
 and returns `accepted`, `narrowed`, or `rejected`. Only `accepted` may promote
 this document and the readiness decision to implementation authority. A
@@ -324,7 +443,8 @@ this document and the readiness decision to implementation authority. A
 fresh validator. A `rejected` verdict leaves implementation disabled.
 
 After accepted implementation validation, the named integration owner stages
-exactly the three claimed paths, reruns the widened ladder, creates one
+exactly the three claimed paths without editing their accepted contents,
+reruns the widened ladder, creates one
 implementation commit, records its SHA in `.collab/memory`, releases all
 claims, and promotes a separate delivery summary. Public/runtime/schema/Gateway
 effects remain `none`.
@@ -344,5 +464,11 @@ Stop and return to readiness on:
 - qualified or ambiguous workstream defaulting to a common workstream;
 - accessor execution, unsafe material acceptance, input mutation, or mutable
   output;
+- missing/stale capsule evidence, unresolved A2A method or response contract,
+  missing correlation/causation, or checkpoint/projection mismatch;
+- handoff acceptance without exact fresh digests, inferred ownership transfer,
+  partial claim-bundle transfer, or integration-owner content edits;
+- review-capacity overflow until its queue-drain target and resume conditions
+  are satisfied;
 - overlapping claims, validator dependence, scope widening, absent fan-in, or
   failed focused/package/architecture validation after bounded correction.

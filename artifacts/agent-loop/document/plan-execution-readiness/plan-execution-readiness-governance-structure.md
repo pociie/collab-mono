@@ -29,10 +29,17 @@ artifacts/agent-loop/document/plan-execution-readiness/
     readiness-review.md
   schemas/
     readiness-review.schema.json
+    fixtures/
+      readiness-review-v2.valid.json
+  scripts/
+    check_readiness_contract.cjs
 ```
 
 The deterministic analyzer is provided by common loop architecture at
 `artifacts/loop-architecture/scripts/review_plan_readiness.py`.
+The local readiness-contract checker compiles the schema, validates the v2
+fixture and negative collaboration cases, and resolves communication methods
+through the canonical vocabulary.
 
 ## Context Boundary
 
@@ -72,7 +79,9 @@ Operate the review in contract order.
 6. Define one active slice with outcome, owner, scope, non-scope, dependencies,
    compatibility, stop condition, and delivery boundary.
 7. Select the smallest source index and role-specific context capsules needed
-   to execute or review that slice.
+   to execute or review that slice. Freeze capsule ids, assignment bindings,
+   freshness evidence, discovery policy, budgets, output contracts, and stop
+   conditions.
 8. Define preflight checks for baseline debt, resource ownership, tool
    capability, runner semantics, and generated outputs.
 9. Select a validation ladder and a local retry boundary for corrections.
@@ -86,12 +95,17 @@ Operate the review in contract order.
 13. Resolve every primary, nested, context-defined, or inferred workflow layer
     through a delivery adapter; freeze aggregation, partial completion,
     decision authority, commit policy, recovery, and metric semantics.
-14. Bind executable work to a newly created or explicitly resumed work session,
-    freeze assignment and workspace-wide ownership policy, and define peer
-    read-only, handoff transfer, checkpoint, and recovery rules.
-15. Record advisory budgets, review-backpressure limits, and a
+14. Freeze each permitted A2A edge against the canonical communication
+    vocabulary, including source/target bindings, purpose, evidence, expected
+    response, causal scope, budget, interruption, and stop rules.
+15. Bind executable work to a newly created or explicitly resumed work session,
+    freeze assignment and workspace-wide ownership policy, and separately
+    define handoff publication, target acceptance, ownership transfer,
+    checkpoint, and recovery rules.
+16. Record advisory budgets, review-backpressure limits, queue-drain targets,
+    resume conditions, and a
     coordinator-owned readiness decision.
-16. Route `rescope` findings back to plan generation or stop on `blocked`.
+17. Route `rescope` findings back to plan generation or stop on `blocked`.
     Reference an accepted readiness artifact before enabling execution.
 
 ## Role Separation
@@ -134,12 +148,16 @@ and can work from smaller evidence capsules than the coordinator.
 
 The review must state:
 
+- `contractVersion: plan-execution-readiness/v2` for the structured contract;
 - generation handoff, document role, document-validation refs, and revision
   cycle;
 - `planRef` and optional roadmap refs;
 - active-slice outcome, owner, scope, non-scope, and dependencies;
 - baseline result and existing-failure attribution;
-- context capsule refs and advisory budgets;
+- structured context capsule ids, binding/assignment refs, freshness,
+  discovery, output, budget, and stop contracts;
+- structured A2A communication policies that resolve methods through the
+  canonical vocabulary and define expected responses;
 - tool capabilities, smoke evidence, and fallback;
 - validation levels and correction retry policy;
 - canonical evidence ledger and generated views;
@@ -150,7 +168,8 @@ The review must state:
   contribution and outer aggregation policy, decision and commit authority,
   recovery, and metric aggregation;
 - `.collab/memory` create or resume binding, assignment ownership matrix,
-  peer reference policy, checkpoint, recovery, and review-backpressure limits;
+  distinct handoff publication/acceptance/transfer policies, causal checkpoint
+  projection, recovery, and review-backpressure limits;
 - readiness decision, warnings, blockers, and next action.
 
 ## Plan Generation Handoff And Revision Cycle
@@ -178,6 +197,12 @@ is readable. They do not prove execution readiness.
 Use the local [readiness review template](./templates/readiness-review.md) or a
 structured document compatible with the
 [readiness review schema](./schemas/readiness-review.schema.json).
+
+New reviews use `contractVersion: plan-execution-readiness/v2`. The schema
+retains v1 compatibility for existing records; only v2 makes structured
+communication, handoff, checkpoint, capsule-freshness, assignment-policy,
+provenance, and queue-drain fields mandatory. Version migration must be
+explicit rather than retrofitting a running assignment.
 
 ## Parallel Work Policy
 

@@ -85,6 +85,19 @@ Every event should have stable session, slice, run, and assignment scopes when
 applicable, plus correlation and causation identifiers. Timestamps alone are
 not sufficient to reconstruct causality.
 
+The canonical event envelope contains:
+
+- `eventId`, `eventType`, `sessionRef`, `sliceRef`, and `runRef`;
+- `assignmentRef` when one bounded assignment caused the event;
+- `correlationId` for the workflow chain and `causationId` for the immediately
+  preceding event; a root event records an explicit root marker instead of
+  omitting causality;
+- `occurredAt`, `actorRef`, and `evidenceRefs`.
+
+Context capsules, mailbox messages, human-readable handoffs, and checkpoints
+are referenced or generated projections of these facts. They are not alternate
+ledgers.
+
 ## AI Execution Envelope Compatibility
 
 An accepted work session may eventually reference the effective envelope and
@@ -132,12 +145,14 @@ Every delegated lane needs an assignment record containing:
   chain, coordinator mode, and user runtime selection when present;
 - fields narrowed by the runtime selection and proof that none were widened;
 - role, worker or agent reference, objective, and output contract;
-- input and read-only evidence refs;
+- input and read-only evidence refs, structured context-capsule requirement
+  refs, and the accepted capsule revision/digest used by the worker;
 - owned write paths or stable resource keys;
 - mutable-resource claims such as fixtures, ports, processes, or external
   repositories;
 - validation and stop conditions;
-- heartbeat, budget, output, handoff, and completion refs.
+- permitted communication-policy refs, published output and handoff refs,
+  heartbeat, budget, and completion refs.
 
 An assignment writes only inside its declared source write scope and its own
 `workers/<assignment-id>/` projection/output root. Other assignments may read
@@ -203,7 +218,7 @@ read-only review unless their write sets are disjoint and enforced.
 
 Agents should not consume another agent's partial working memory as shared
 truth. Peer context becomes reusable only after it is published as a bounded
-artifact or handoff with:
+immutable context capsule or output handoff with:
 
 - source assignment, target assignment or coordinator;
 - evidence and output refs;
@@ -220,6 +235,26 @@ invariants and escalation triggers.
 
 Messaging and mailbox records coordinate work but do not transfer ownership by
 themselves. Handoff acceptance and lease transfer are separate recorded facts.
+
+Record the separation with three fact families:
+
+- `HandoffPublication`: `handoffRef`, source and target assignment refs, output
+  refs, resource digests, freshness status, and publication-event ref;
+- `HandoffAcceptance`: `handoffRef`, accepting binding ref, accepted digest
+  refs, decision ref, and acceptance-event ref;
+- `OwnershipTransfer`: `transferRef`, claim ref, handoff ref, transfer-decision
+  ref, old-lease-release event ref, and new-lease-acquisition event ref.
+
+An accepted handoff remains read-only until the transfer owner records the
+lease transition. A transfer with changed digests is rejected and returned to
+the current content owner. The new owner cannot infer a transfer from mailbox
+delivery, worker completion, validator acceptance, lease expiry, or access to a
+shared worktree.
+
+The current runtime may persist schema-version-supported refs, events, and
+projections for these contracts. It must not claim first-class managed context,
+handoff, or transfer document support until an accepted schema version,
+migration, rebuild, and parity contract implements those record families.
 
 ## Multiple Session Selection
 

@@ -66,15 +66,20 @@ boundaries, or several shared-contract decisions.
 
 Give each role only:
 
+- a stable capsule id, source revision or digest, binding ref, and assignment
+  ref;
 - active-slice objective;
 - owned paths or read-only boundary;
 - relevant source and contract refs;
 - output contract and artifact destination;
 - validation or review criteria;
-- forbidden assumptions and stop condition;
+- freshness evidence, excluded context, forbidden assumptions, broader
+  discovery policy, and stop condition;
 - advisory context or time budget.
 
 The coordinator retains the roadmap, cross-role history, and synthesis context.
+Missing or stale evidence yields a `context_request`; a worker must not expand
+its capsule silently.
 
 ## 6. Select Execution Shape
 
@@ -90,7 +95,28 @@ Before parallel work, verify:
 - tool capability smoke passed;
 - fan-in cost is lower than serial execution.
 
-## 7. Freeze Evidence Contract
+## 7. Freeze A2A, Handoff, And Checkpoint Contracts
+
+For each permitted A2A edge, record the canonical communication-vocabulary
+ref, method ref, source and target bindings, purpose, evidence, expected
+response, correlation scope, budget or interruption policy, and stop
+conditions. Do not duplicate the canonical method enum in the readiness
+artifact.
+
+For each output boundary, record a handoff publication policy and target
+acceptance contract with exact output/resource digests and freshness. If the
+target needs write ownership, require a later transfer-owner decision, old
+lease release, and new lease acquisition against the accepted digest. A
+message, worker completion, validator verdict, or handoff acceptance never
+implies transfer.
+
+Freeze checkpoint kinds and projection fields for activation, output,
+validation, fan-in, transfer, backpressure, pause, recovery, and close. Require
+event offset, projection revision, correlation/causation, assignment/claim,
+publication/acceptance/transfer, output/validation, decision/blocker, and
+review-capacity refs.
+
+## 8. Freeze Evidence Contract
 
 Choose a canonical structured or append-only ledger for:
 
@@ -103,7 +129,11 @@ Choose a canonical structured or append-only ledger for:
 Generate Markdown projections when needed. Do not require every projection to
 repeat the full ledger.
 
-## 8. Decide Readiness And Route Feedback
+Include per-surface provenance requirements and stable ledger refs for output
+materialization, validation, checkpoints, handoff publication/acceptance, and
+ownership transfer.
+
+## 9. Decide Readiness And Route Feedback
 
 - `ready`: execution contract is complete and proportional.
 - `ready_with_warnings`: warnings have owners and containment.

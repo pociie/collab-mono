@@ -16,6 +16,7 @@ Recommended TypeScript-style shape:
 
 ```ts
 interface LoopPhaseWorkflowCandidate {
+  readonly contractVersion: 'loop-phase-workflow-candidate/v2';
   readonly loopRef: string;
   readonly phaseRef: string;
   readonly owner: string;
@@ -36,6 +37,7 @@ interface LoopPhaseWorkflowCandidate {
   readonly dispatchPlan?: PhaseDispatchPlan;
   readonly provenanceRequirements: readonly PhaseProvenanceRequirement[];
   readonly contextCapsuleRefs: readonly string[];
+  readonly contextCapsuleRequirements: readonly PhaseContextCapsuleRequirement[];
   readonly executionBudget?: PhaseExecutionBudget;
   readonly validationStrategy?: PhaseValidationStrategy;
   readonly toolReadinessRefs: readonly string[];
@@ -45,6 +47,9 @@ interface LoopPhaseWorkflowCandidate {
   readonly fanInGate?: PhaseFanInGate;
   readonly agentRoleRequirements: readonly PhaseAgentRoleRequirement[];
   readonly communicationPolicyRefs: readonly string[];
+  readonly communicationPolicies: readonly PhaseCommunicationPolicy[];
+  readonly handoffPolicies: readonly PhaseHandoffPolicy[];
+  readonly checkpointPolicy: PhaseCheckpointPolicy;
   readonly governanceRefs: readonly string[];
   readonly hookBindings: readonly PhaseHookBinding[];
   readonly skillBindings: readonly PhaseSkillBinding[];
@@ -63,30 +68,35 @@ provider classes, runtime drivers, adapter paths, or persisted execution state.
 
 ## Required Fields
 
-| Field                    | Requirement                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `loopRef`                | Identifies the loop, plan, package, or prompt evidence boundary.                                                                                 |
-| `phaseRef`               | Identifies the extracted phase inside that boundary.                                                                                             |
-| `owner`                  | Names the boundary owner responsible for synthesis or output contract.                                                                           |
-| `purpose`                | States what problem the phase resolves.                                                                                                          |
-| `primaryPattern`         | Selects the dominant architecture pattern.                                                                                                       |
-| `nestedPatterns`         | Names supporting patterns used inside the phase.                                                                                                 |
-| `inputEvidenceKinds`     | Lists evidence the phase requires.                                                                                                               |
-| `outputContractKinds`    | Lists the concrete evidence or contract the phase must produce.                                                                                  |
-| `requiredArtifactRefs`   | Names the files, reports, packets, or generated evidence required before the phase can be considered executed.                                   |
-| `completionEvidenceRefs` | Names the validation or synthesis evidence that proves the phase output contract has been satisfied.                                             |
-| `executionSurfaces`      | Names allowed execution surfaces for operating the selected pattern.                                                                             |
-| `dispatchPlan`           | Required when the phase uses waves, parallel workers, or supervised delegation.                                                                  |
-| `provenanceRequirements` | Names the provenance fields and verification required for each execution surface.                                                                |
-| `contextCapsuleRefs`     | Names the bounded evidence packets delegated roles read before broader discovery.                                                                |
-| `executionBudget`        | Names advisory worker, revision, context, time, or evidence limits for an expensive phase.                                                       |
-| `validationStrategy`     | Defines validation levels, local retry scope, and full-rerun triggers.                                                                           |
-| `toolReadinessRefs`      | Names capability smoke evidence and fallback contracts for required tools.                                                                       |
-| `evidenceLedgerRef`      | Names the canonical execution ledger when several reports project the same lifecycle facts.                                                      |
-| `workSessionBinding`     | Required for resumable or parallel runtime work; names session creation or resume, assignments, claims, checkpoints, and transfer policy.        |
-| `deliveryArchitecture`   | Required before commit or completion claims; projects primary, nested, context-defined, and inferred patterns into normalized delivery adapters. |
-| `fanInGate`              | Required when the selected pattern synthesizes multiple role outputs.                                                                            |
-| `reportOnly`             | Must be true unless lifecycle hardening promoted enforcement.                                                                                    |
+| Field                        | Requirement                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contractVersion`            | Selects the structured context, communication, handoff, checkpoint, and provenance contract.                                                     |
+| `loopRef`                    | Identifies the loop, plan, package, or prompt evidence boundary.                                                                                 |
+| `phaseRef`                   | Identifies the extracted phase inside that boundary.                                                                                             |
+| `owner`                      | Names the boundary owner responsible for synthesis or output contract.                                                                           |
+| `purpose`                    | States what problem the phase resolves.                                                                                                          |
+| `primaryPattern`             | Selects the dominant architecture pattern.                                                                                                       |
+| `nestedPatterns`             | Names supporting patterns used inside the phase.                                                                                                 |
+| `inputEvidenceKinds`         | Lists evidence the phase requires.                                                                                                               |
+| `outputContractKinds`        | Lists the concrete evidence or contract the phase must produce.                                                                                  |
+| `requiredArtifactRefs`       | Names the files, reports, packets, or generated evidence required before the phase can be considered executed.                                   |
+| `completionEvidenceRefs`     | Names the validation or synthesis evidence that proves the phase output contract has been satisfied.                                             |
+| `executionSurfaces`          | Names allowed execution surfaces for operating the selected pattern.                                                                             |
+| `dispatchPlan`               | Required when the phase uses waves, parallel workers, or supervised delegation.                                                                  |
+| `provenanceRequirements`     | Names the provenance fields and verification required for each execution surface.                                                                |
+| `contextCapsuleRefs`         | Compatibility index of bounded evidence packets; it does not replace the structured requirements.                                                |
+| `contextCapsuleRequirements` | Freezes capsule identity, assignment binding, freshness, discovery, budget, output, and stop rules.                                              |
+| `executionBudget`            | Names advisory worker, revision, context, time, or evidence limits for an expensive phase.                                                       |
+| `validationStrategy`         | Defines validation levels, local retry scope, and full-rerun triggers.                                                                           |
+| `toolReadinessRefs`          | Names capability smoke evidence and fallback contracts for required tools.                                                                       |
+| `evidenceLedgerRef`          | Names the canonical execution ledger when several reports project the same lifecycle facts.                                                      |
+| `workSessionBinding`         | Required for resumable or parallel runtime work; names session creation or resume, assignments, claims, checkpoints, and transfer policy.        |
+| `deliveryArchitecture`       | Required before commit or completion claims; projects primary, nested, context-defined, and inferred patterns into normalized delivery adapters. |
+| `fanInGate`                  | Required when the selected pattern synthesizes multiple role outputs.                                                                            |
+| `communicationPolicies`      | Defines the permitted A2A edges and response contracts by canonical vocabulary reference.                                                        |
+| `handoffPolicies`            | Separates output publication, target acceptance, and any later ownership transfer.                                                               |
+| `checkpointPolicy`           | Names the causal projection and the lifecycle boundaries at which it must be recorded.                                                           |
+| `reportOnly`                 | Must be true unless lifecycle hardening promoted enforcement.                                                                                    |
 
 ## Artifact Refs And Completion Evidence
 
@@ -183,6 +193,10 @@ interface PhaseWorkSessionBinding {
   readonly agentBindingRefs: readonly string[];
   readonly ownershipClaimRefs: readonly string[];
   readonly checkpointRef: string;
+  readonly eventTracePolicyRef: string;
+  readonly handoffPolicyRefs: readonly string[];
+  readonly ownershipTransferPolicyRef: string;
+  readonly checkpointPolicyRef: string;
   readonly ownershipConflictPolicy: 'reject_overlapping_write';
   readonly ownershipTransferOwner: string;
 }
@@ -313,40 +327,92 @@ Disallowed fields:
 Every role must produce a distinct output contract. If two roles produce the same
 contract from the same evidence, merge them.
 
-## Communication Policy
+## Context And Communication Policy
 
-A communication policy should include:
+`contextCapsuleRefs` and `communicationPolicyRefs` remain compatibility indexes.
+Version 2 candidates must also carry the structured contracts below:
 
-- source role;
-- target role or group;
-- phase ref;
-- method;
-- purpose;
-- evidence refs;
-- expected response contract.
+```ts
+interface PhaseContextCapsuleRequirement {
+  readonly capsuleRef: string;
+  readonly agentBindingRef: string;
+  readonly assignmentRef: string;
+  readonly evidenceRefs: readonly string[];
+  readonly freshnessEvidenceRefs: readonly string[];
+  readonly outputContract: string;
+  readonly broaderDiscoveryPolicy: 'context_request_only' | 'forbidden';
+  readonly contextBudget: number;
+  readonly timeBudgetMinutes: number;
+  readonly stopConditions: readonly string[];
+}
 
-Allowed methods:
+interface PhaseCommunicationPolicy {
+  readonly policyRef: string;
+  readonly phaseRef: string;
+  readonly sourceBindingRef: string;
+  readonly targetBindingRefs: readonly string[];
+  readonly vocabularyRef: string;
+  readonly methodRef: string;
+  readonly purpose: string;
+  readonly evidenceRefs: readonly string[];
+  readonly expectedResponseContract: string;
+  readonly correlationScopeRef: string;
+  readonly stopConditions: readonly string[];
+  readonly budgetRef?: string;
+  readonly deadlineRef?: string;
+  readonly aggregationRule?: string;
+  readonly disagreementPolicy?: string;
+  readonly interruptionKind?: string;
+  readonly resumeMaterialContract?: string;
+}
+```
 
-- `direct_handoff`;
-- `orchestrator_delegation`;
-- `parallel_report_aggregation`;
-- `evaluator_feedback`;
-- `quorum_decision`;
-- `route_mediation`;
-- `context_request`;
-- `approval_request`;
-- `coordination_negotiation`;
-- `final_synthesis`.
+`vocabularyRef` must resolve to the canonical
+[Phase Communication Policy Vocabulary](harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json).
+Do not copy its method enum into readiness or delivery schemas. A documentation
+validator should resolve `methodRef` through that vocabulary. Every non-root
+message records correlation and causation ids in the canonical session event.
 
-Conditional fields:
+Communication coordinates work. It does not publish an accepted output or
+transfer a claim. A policy therefore also freezes the expected response and a
+stop condition for missing, stale, or out-of-budget responses.
 
-- token or time budget;
-- deadline;
-- aggregation rule;
-- quorum rule;
-- disagreement policy;
-- interruption kind;
-- resume material.
+## Handoff And Checkpoint Policy
+
+```ts
+interface PhaseHandoffPolicy {
+  readonly handoffPolicyRef: string;
+  readonly sourceAssignmentRef: string;
+  readonly targetAssignmentRef: string;
+  readonly requiredContextCapsuleRefs: readonly string[];
+  readonly requiredOutputRefs: readonly string[];
+  readonly requiredEvidenceRefs: readonly string[];
+  readonly resourceDigestPolicy: 'exact_match';
+  readonly freshnessPolicy: 'fresh_only';
+  readonly acceptanceOwnerBindingRef: string;
+  readonly acceptanceContract: string;
+  readonly ownershipTransferPolicyRef?: string;
+  readonly nextAction: string;
+  readonly stopConditions: readonly string[];
+}
+
+interface PhaseCheckpointPolicy {
+  readonly checkpointPolicyRef: string;
+  readonly eventTracePolicyRef: string;
+  readonly requiredKinds: readonly string[];
+  readonly projectionFields: readonly string[];
+  readonly backpressurePolicyRef: string;
+  readonly recoveryPolicyRef: string;
+}
+```
+
+A handoff publication identifies its source and target assignments, capsule,
+output and evidence refs, changed resources and exact digests, completed and
+rejected approaches, validation, unresolved failures, next action, freshness,
+and stop conditions. Acceptance records the accepting binding and accepted
+digests. An ownership transfer, if permitted, is a later coordinator-owned
+decision with old-lease release and new-lease acquisition evidence. None of
+these facts implies another.
 
 ## Hook Binding
 

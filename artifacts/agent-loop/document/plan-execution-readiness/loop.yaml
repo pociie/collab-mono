@@ -1,6 +1,7 @@
 schema: harness-loop/v1
 id: plan-execution-readiness
 status: report_only
+readinessContractVersion: plan-execution-readiness/v2
 
 planMatching:
   pathHints:
@@ -53,9 +54,11 @@ agentComposition:
       outputContract: readiness-review
       decisionScopes: [review_routing, binding_resolution, readiness_decision]
       nonAuthority: [product_direction, security_exception, data_migration_approval]
-      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
       commitBoundary: integration
-      escalationTriggers: [security_exception, data_migration, destructive_operation, public_contract_break]
+      escalationTriggers:
+        [security_exception, data_migration, destructive_operation, public_contract_break]
     - agentId: context-curator
       responsibilityClass: specialist
       sourceLayer: project_profile
@@ -82,7 +85,8 @@ agentComposition:
       validatorAgentId: quality-reviewer
       decisionScopes: [slice_boundary, dependency_order, bounded_completion_criteria]
       nonAuthority: [cross_module_public_contract, product_direction, implementation]
-      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
       commitBoundary: subtree
       escalationTriggers: [cross_boundary_change, unresolved_dependency, product_direction_change]
     - agentId: quality-reviewer
@@ -115,6 +119,24 @@ handoff:
   conditional:
     - priorReadinessReviewRef
     - revisionCycle
+
+collaborationContract:
+  contextCapsules:
+    identity: capsuleRef
+    freshnessRequired: true
+    broaderDiscovery: context_request_only
+  communicationPolicies:
+    vocabularyRef: artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json
+    expectedResponseRequired: true
+    causalEventTraceRequired: true
+  handoffPolicies:
+    publicationAcceptanceAndTransferAreDistinct: true
+    exactDigestAcceptanceRequired: true
+    messagingTransfersOwnership: false
+  checkpointPolicy:
+    canonicalEventOffsetRequired: true
+    projectionRevisionRequired: true
+    reviewBackpressureRequired: true
 
 reviewRouting:
   default: fast
@@ -161,6 +183,9 @@ dynamicDiscovery:
     - assignments_not_role_labels_grant_write_authority
     - workspace_wide_write_claims_do_not_overlap
     - peer_outputs_are_read_only_until_transfer
+    - context_capsules_require_identity_freshness_budget_and_non_scope
+    - a2a_edges_require_expected_response_and_causal_trace
+    - handoff_publication_acceptance_and_ownership_transfer_are_distinct
     - review_backpressure_pauses_new_dispatch
     - every_architecture_layer_resolves_to_delivery_adapter
     - commit_authority_is_explicit
@@ -182,6 +207,7 @@ sourceEvidence:
 toolBindings:
   reportOnly:
     - artifacts/loop-architecture/scripts/review_plan_readiness.py
+    - artifacts/agent-loop/document/plan-execution-readiness/scripts/check_readiness_contract.cjs
 
 outputs:
   expected:
@@ -191,6 +217,9 @@ outputs:
     - bounded active-slice contract
     - baseline and tool preflight report
     - context capsule map
+    - structured A2A communication policy matrix
+    - handoff publication acceptance and ownership-transfer gates
+    - causal checkpoint and projection policy
     - authority-bounded agent composition and resolved binding map
     - validation ladder and correction retry policy
     - canonical evidence strategy

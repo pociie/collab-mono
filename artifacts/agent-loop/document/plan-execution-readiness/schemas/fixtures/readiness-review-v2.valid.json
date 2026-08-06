@@ -1,0 +1,234 @@
+{
+  "contractVersion": "plan-execution-readiness/v2",
+  "planRef": "docs/plan/example.md",
+  "reviewMode": "report_only",
+  "generationHandoff": {
+    "documentRole": "work_order",
+    "generationEvidenceRefs": ["evidence:generation"],
+    "planValidationRefs": ["validation:document"],
+    "revisionCycle": 0,
+    "status": "complete",
+    "reviewPath": "full"
+  },
+  "activeSlice": {
+    "outcome": "prove the readiness v2 collaboration contract",
+    "owner": "readiness-owner",
+    "scope": ["documentation-contract"],
+    "nonScope": ["runtime-implementation"],
+    "dependencies": ["accepted-plan"],
+    "stopConditions": ["contract-mismatch"]
+  },
+  "preflight": {
+    "baseline": [],
+    "resources": [],
+    "tools": []
+  },
+  "contextCapsules": [
+    {
+      "capsuleRef": "capsule:validator:v1",
+      "agentBindingRef": "binding:validator",
+      "assignmentRef": "assignment:validator",
+      "role": "validator",
+      "evidenceRefs": ["evidence:plan"],
+      "freshnessEvidenceRefs": ["digest:plan"],
+      "outputContract": "readiness-verdict",
+      "broaderDiscoveryPolicy": "context_request_only",
+      "contextBudget": 8,
+      "timeBudgetMinutes": 30,
+      "stopConditions": ["stale-evidence"]
+    }
+  ],
+  "communicationPolicies": [
+    {
+      "policyRef": "communication:validator-to-owner",
+      "phaseRef": "phase:readiness",
+      "sourceBindingRef": "binding:validator",
+      "targetBindingRefs": ["binding:owner"],
+      "vocabularyRef": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json",
+      "methodRef": "direct_handoff",
+      "purpose": "publish the bounded verdict",
+      "evidenceRefs": ["evidence:plan"],
+      "expectedResponseContract": "handoff-acceptance-or-rejection",
+      "correlationScopeRef": "correlation:readiness",
+      "stopConditions": ["response-contract-missing"]
+    }
+  ],
+  "handoffPolicies": [
+    {
+      "handoffPolicyRef": "handoff:validator-to-owner",
+      "sourceAssignmentRef": "assignment:validator",
+      "targetAssignmentRef": "assignment:owner",
+      "requiredContextCapsuleRefs": ["capsule:validator:v1"],
+      "requiredOutputRefs": ["output:verdict"],
+      "requiredEvidenceRefs": ["evidence:plan"],
+      "resourceDigestPolicy": "exact_match",
+      "freshnessPolicy": "fresh_only",
+      "acceptanceOwnerBindingRef": "binding:owner",
+      "acceptanceContract": "accept-exact-output-digest",
+      "ownershipTransferPolicyRef": "transfer:none",
+      "nextAction": "record-readiness-decision",
+      "stopConditions": ["digest-mismatch"]
+    }
+  ],
+  "checkpointPolicy": {
+    "checkpointPolicyRef": "checkpoint:readiness",
+    "eventTracePolicyRef": "event-trace:causal-v1",
+    "requiredKinds": ["activation", "handoff", "close"],
+    "projectionFields": ["canonicalEventOffset", "projectionRevision"],
+    "backpressurePolicyRef": "backpressure:pause-and-drain",
+    "recoveryPolicyRef": "recovery:reconcile-before-resume"
+  },
+  "agentComposition": {
+    "compositionRef": "composition:readiness",
+    "frameworkCatalogRef": "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
+    "projectAuthorityMapRef": "artifacts/agents/agent-authority-map.json",
+    "coordinatorMode": "coordination_only",
+    "bindings": [
+      {
+        "agentId": "validator",
+        "responsibilityClass": "validator",
+        "sourceLayer": "framework_default",
+        "activation": "conditional",
+        "authorityMode": "independent_validation",
+        "outcomeContract": "readiness-reviewed",
+        "outputContract": "readiness-verdict",
+        "decisionScopes": ["readiness_quality_gate"],
+        "nonAuthority": ["implementation"],
+        "delegationPolicy": {
+          "allowed": false,
+          "maxDepth": 0,
+          "maxChildren": 0,
+          "selfClaim": "forbidden"
+        },
+        "commitBoundary": "none",
+        "escalationTriggers": ["validation-gap"]
+      }
+    ],
+    "humanGates": [],
+    "unresolvedFields": []
+  },
+  "execution": {
+    "mode": "local_coordinator_only",
+    "maxParallel": 1,
+    "maxRevisionCycles": 1,
+    "parallelismReason": "fixture remains serial"
+  },
+  "deliveryArchitecture": {
+    "patternStack": ["pipeline"],
+    "adapterRefs": ["adapter:readiness"],
+    "adapterLayers": [
+      {
+        "layerId": "readiness",
+        "patternId": "pipeline",
+        "adapterRef": "adapter:readiness",
+        "aggregationRule": "single accepted verdict",
+        "partialCompletionPolicy": "block",
+        "decisionAuthority": "binding:owner",
+        "authorityEvidenceRefs": ["evidence:authority"],
+        "commitAuthority": "none",
+        "commitBoundary": "none",
+        "recoveryScope": "invalid stage",
+        "metricAggregationRefs": ["metric:readiness"]
+      }
+    ],
+    "contributionKinds": ["validation"],
+    "aggregationRule": "single accepted verdict",
+    "partialCompletionPolicy": "block",
+    "decisionAuthority": "binding:owner",
+    "decisionAuthorityEvidenceRefs": ["evidence:authority"],
+    "commitPolicy": "no_commit",
+    "commitAuthority": "none",
+    "commitAuthorityEvidenceRefs": ["evidence:no-commit"],
+    "recoveryScope": "invalid stage",
+    "metricAggregationRefs": ["metric:readiness"]
+  },
+  "sessionBinding": {
+    "canonicalRoot": ".collab/memory",
+    "mode": "create",
+    "sessionRefOrCreationKey": "session:new",
+    "workspaceRef": "workspace:fixture",
+    "planRef": "docs/plan/example.md",
+    "readinessRef": "readiness:fixture",
+    "activeSliceRef": "slice:fixture",
+    "canonicalLedger": "ledger:fixture",
+    "checkpointRef": "checkpoint:readiness",
+    "eventTracePolicyRef": "event-trace:causal-v1",
+    "handoffPolicyRefs": ["handoff:validator-to-owner"],
+    "ownershipTransferPolicyRef": "transfer:none",
+    "checkpointPolicyRef": "checkpoint:readiness",
+    "ownershipConflictPolicy": "reject_overlapping_write",
+    "peerOutputPolicy": "read_only_until_accepted_transfer",
+    "transferOwner": "binding:owner",
+    "recoveryPolicy": "reconcile-before-resume",
+    "legacyPathPolicy": "not_applicable"
+  },
+  "assignments": [
+    {
+      "assignmentId": "assignment:validator",
+      "agentBindingRef": "binding:validator",
+      "role": "validator",
+      "workerRefStrategy": "bound-at-dispatch",
+      "objective": "validate readiness",
+      "outputContract": "readiness-verdict",
+      "readRefs": ["evidence:plan"],
+      "contextCapsuleRefs": ["capsule:validator:v1"],
+      "communicationPolicyRefs": ["communication:validator-to-owner"],
+      "handoffPolicyRefs": ["handoff:validator-to-owner"],
+      "writeClaims": [],
+      "resourceClaims": [],
+      "privateOutputRoot": "workers/assignment-validator",
+      "publishedOutputRef": "output:verdict",
+      "validationRefs": ["validation:schema"],
+      "stopConditions": ["scope-widening"]
+    }
+  ],
+  "reviewCapacity": {
+    "maxConcurrentAssignments": 1,
+    "maxUnreviewedOutputs": 1,
+    "oldestUnreviewedAgeMinutes": 30,
+    "maxPendingHumanDecisions": 0,
+    "maxIntegrationWaitMinutes": 30,
+    "backpressurePolicy": "pause_new_dispatch_and_drain",
+    "decisionOwnerBindingRef": "binding:owner",
+    "evidenceRefs": ["evidence:capacity"],
+    "queueDrainTarget": "zero unreviewed outputs",
+    "resumeConditions": ["projection reconciled"]
+  },
+  "evidence": {
+    "canonicalLedger": "ledger:fixture",
+    "generatedViews": ["view:readiness"],
+    "provenanceFrozen": true,
+    "provenanceRequirements": [
+      {
+        "surface": "local_coordinator_only",
+        "requiredFields": ["correlation_id", "causation_id"],
+        "verificationRef": "validation:provenance",
+        "materializedArtifactRef": "output:verdict"
+      }
+    ]
+  },
+  "validation": {
+    "levels": [
+      {
+        "level": "focused",
+        "validationRef": "validation:schema",
+        "contract": "readiness v2 schema and vocabulary"
+      }
+    ],
+    "retryPolicy": "correct the smallest invalid field group",
+    "fullRerunTriggers": ["contract-version-change"]
+  },
+  "decision": {
+    "status": "ready",
+    "owner": "binding:owner",
+    "nextAction": "use as a positive fixture",
+    "reviewArtifactRef": "readiness:fixture",
+    "planBacklinkRecorded": true
+  },
+  "revision": {
+    "acceptedFindings": [],
+    "unresolvedFindings": [],
+    "nextReviewRequired": false,
+    "nextReviewPath": "none"
+  }
+}

@@ -29,7 +29,11 @@ pattern-graph selection. A separately bound read-only adjudicator selected
 precede owner-policy and normalized pattern-graph decisions and because Agent
 Runtime already owns that classification boundary. The exact Phase 1C work
 order is source-controlled as an E4 candidate only; no implementation authority
-exists at this revision.
+exists at this revision. A pre-change E4 review accepted candidate revision
+`616db76775bef94225df5ee70ec7eb8220e6db39`, but the user reopened readiness to
+require operational context, A2A, and handoff contracts. That verdict is now
+historical evidence for `616db76` only. The revised candidate must be committed
+and receive a fresh independent E4 acceptance before Phase 1C can start.
 
 The implementation must preserve these invariants:
 
@@ -49,10 +53,13 @@ The implementation must preserve these invariants:
   promotion and commit decision;
 - public conversation, runtime, socket, and UI contracts do not change without
   an explicit model-change gate.
+- A2A messages, handoff publication, target acceptance, ownership transfer,
+  validation acceptance, integration, commit, and completion remain separate
+  causal facts; none grants another implicitly.
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1c_candidate_awaiting_independent_e4`
+- Plan status: `phase1c_candidate_revised_awaiting_fresh_independent_e4`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -66,6 +73,9 @@ The implementation must preserve these invariants:
   - `check_loop_architecture.py --strict`: passed, 0 issues and 0 warnings
   - `check_loop_links.py artifacts`: passed, 0 issues and 0 warnings
   - `check_loop_registry.py`: passed, 0 issues and 0 warnings
+  - `check_readiness_contract.cjs`: required for the revised v2 candidate;
+    validates positive/negative structured collaboration contracts and the
+    canonical communication vocabulary
 - Readiness analyzer ref: `review_plan_readiness.py` report-only result on
   2026-08-06; full concept coverage, with `large_plan_context` and
   `many_execution_phases` warnings plus `dense_ordered_contract` information.
@@ -79,6 +89,12 @@ The implementation must preserve these invariants:
   `msg_aa5cace11b6d`. The preceding review narrowed revision `d5219a5` only to
   replace two stale governance command paths and granted no implementation
   authority.
+- Superseded Phase 1C E4 ref: Task `task_d7de3ea3cbbf`, Dispatch
+  `ctx_1c973b7b714d`, and message `msg_5e3c906cba57` accepted only immutable
+  revision `616db76`. Human decision
+  `issue42.phase1c.readiness.decision.reopened-for-context-a2a-handoff`
+  removed its implementation-authority effect. A fresh E4 review of the
+  revised collaboration contract is mandatory.
 - Successor audit ref: read-only Tasks `task_8588b6d2448a` and
   `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
@@ -591,6 +607,11 @@ later schema version may add tables equivalent to:
   graph;
 - `assignment`, `ownership_claim`, and `claim_lease` for bounded work and
   workspace-wide conflict control;
+- `context_capsule_requirement` and immutable capsule revision/digest links for
+  bounded per-assignment context, freshness, non-scope, and discovery policy;
+- `communication_event`, `handoff_publication`, `handoff_acceptance`, and
+  `ownership_transfer` for causal A2A coordination without conflating messages,
+  accepted outputs, or lease transitions;
 - `pattern_layer`, `contribution`, `aggregation_decision`, and `commit_intent`
   for nested architecture delivery;
 - `session_event`, `decision_record`, `checkpoint`, and `projection_cursor` for
@@ -602,6 +623,12 @@ revision, classification, and idempotency key. Candidate, recommended, shadow,
 effective, degraded, blocked, accepted, rejected, superseded, and delivered are
 distinct states. A worker completion signal is never an acceptance, claim
 release, commit, or session-completion fact.
+
+These record families remain planned schema work, not permission to extend the
+current SQLite store in the documentation slice. Until an accepted migration
+implements them, current schema-supported events, decisions, assignments and
+stable logical refs may project the contract without claiming first-class
+managed-document support.
 
 ### Runtime responsibility matrix
 
@@ -857,6 +884,59 @@ tasks, current contract findings, routing tables, owned outputs, validation,
 stop/exit conditions, and handoff refs. Later roadmap phases are referenced by
 id and are not copied into worker context.
 
+Every capsule has a stable logical id, binding and assignment refs, evidence
+and freshness refs, immutable source revision/digest, excluded context and
+forbidden assumptions, output contract, broader-discovery policy, advisory
+context/time budget, and stop conditions. A missing or stale capsule blocks
+dispatch. Broader discovery uses a bounded `context_request`; it does not
+silently widen scope.
+
+### A2A, handoff, and ownership transfer
+
+The readiness package freezes each permitted A2A edge against the canonical
+[Phase Communication Policy Vocabulary](../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json).
+Each policy names source/target bindings, phase, purpose, evidence, expected
+response, correlation scope, budget/revision/deadline when applicable,
+interruption/resume material, and stop conditions. The canonical session event
+records correlation and causation ids. A2A may optimize context routing and
+feedback; it never widens the sender or receiver binding.
+
+Use three explicit handoff-related transitions:
+
+```text
+source publishes bounded output + exact digests
+  -> target binding accepts the handoff and digests
+  -> transfer owner decides whether mutable ownership may move
+       -> old lease released
+       -> new lease acquired against the accepted digests
+```
+
+Publication includes source/target assignments, capsule, output/evidence refs,
+changed resources/digests, completed and rejected approaches, validation,
+unresolved failures, freshness, next action, and stop conditions. Acceptance
+records accepting binding and accepted digests. Transfer records the claim,
+decision, old release, and new acquisition. Mailbox delivery, worker completion,
+validator acceptance, lease expiry, and shared-worktree access imply none of
+these transitions.
+
+### Checkpoint, backpressure, and provenance
+
+Activation, meaningful output, validation, fan-in, context reset, handoff,
+transfer, backpressure, pause, recovery, commit intent, close, and archive use
+one causal checkpoint projection. It carries event offset, projection revision
+and generated time; assignment/claim/publication/acceptance/transfer/output/
+validation refs; review depth and oldest age; pending human decisions; decision
+and blocker refs; next action and stop conditions. Offset or projection mismatch
+pauses dispatch and requires reconciliation through canonical ports.
+
+Readiness names a decision owner, evidence refs, queue-drain target, and resume
+conditions. New dispatch pauses when review or human-decision capacity is
+exceeded, context or digests are stale, a claim conflicts, projection lags, or
+the bounded retry budget is exhausted. Completion provenance retains execution
+surface, composition/binding/assignment, task/dispatch, correlation/causation,
+claims, checkpoints, output materialization, validation, handoff publication,
+acceptance, transfer, and verification refs.
+
 ### Improvement targets
 
 - lower repeated context loading through stable source indexes and envelope
@@ -1024,6 +1104,7 @@ npm --version
 npm ci
 node artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs --json
 node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
+node artifacts/agent-loop/document/plan-execution-readiness/scripts/check_readiness_contract.cjs
 python3 artifacts/loop-architecture/scripts/review_plan_readiness.py docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop-plan.md --format json
 npm --prefix apps/components/core-domain/agent-runtime run typecheck
 npm --prefix apps/components/core-domain/agent-runtime run test
@@ -1133,18 +1214,23 @@ Work:
 5. In one transaction, materialize accepted envelope, decisions, evidence
    requirements, composition, bindings, assignments, claims, and pre-dispatch
    checkpoint; reject dispatch on partial failure.
-6. Rebuild accepted v3 run/trace/manifest/decision/event/metric facts into
+6. Add versioned context-capsule requirement/revision links, communication
+   events, handoff publications, handoff acceptances, ownership-transfer
+   decisions, claim release/acquisition edges, and causal checkpoint projections.
+   Preserve the separation between messages, accepted output, validation,
+   ownership, integration, commit, and completion.
+7. Rebuild accepted v3 run/trace/manifest/decision/event/metric facts into
    document records where a logical Phase 0R output exists; preserve original
    refs and digests and classify anything unmappable as a migration blocker.
-7. Generate session/slice and worker-output projections only through the
+8. Generate session/slice and worker-output projections only through the
    projection adapter. Add document-index, stale/orphan detection, rebuild, and
    source-promotion reconciliation without reading projections as facts.
-8. Test atomicity, idempotency, immutable correlation/causation, classification,
+9. Test atomicity, idempotency, immutable correlation/causation, classification,
    redaction, supersession, concurrent append, projection lag/rebuild,
    path confinement/traversal, multi-session and assignment-output isolation,
    orphan detection, promotion reconciliation, persistence failure visibility,
    and prior-schema compatibility.
-9. Keep file projections optional, derived, session-scoped, and rebuildable.
+10. Keep file projections optional, derived, session-scoped, and rebuildable.
 
 Risk:
 
@@ -1304,17 +1390,25 @@ Work:
    commit semantics.
 5. Materialize assignments, claims, validators, execution provenance, fan-in,
    integration owner, E3/E4 evidence, and pre-dispatch checkpoint atomically.
-6. Promote `supervisor` only after dynamic assignment, worker caps, heartbeat,
+6. Materialize bounded per-assignment context capsules, canonical-vocabulary
+   A2A policies and response contracts, causal handoff publication/acceptance,
+   explicit claim transfer, and checkpoint/backpressure/resume policy. Reject
+   dispatch on stale capsule evidence or unresolved communication/handoff refs.
+7. Require the content owner to freeze accepted digests before transfer; the
+   integration owner acquires the exact accepted claims before staging and may
+   not rewrite accepted content. Corrections return to the content owner and
+   require a new publication, validation, and acceptance chain.
+8. Promote `supervisor` only after dynamic assignment, worker caps, heartbeat,
    leases, frozen task sets, interruption, failure retention, synthesis, and
    recovery are enforced and replay-tested.
-7. Promote `hierarchical_delegation` only after bounded depth/children,
+9. Promote `hierarchical_delegation` only after bounded depth/children,
    subtree claims, leaf provenance, validator independence, subtree acceptance,
    transfer, ancestor fan-in, recovery, and separate integration are enforced.
-8. Replay positive and negative architecture fixtures for every pattern and
-   current route hint, including ambiguous `orchestrator_worker` inputs.
-9. Prove every common and nested pattern through the selected execution
-   surface, required artifacts, execution matrix, validation, delivery
-   adapter, commit/no-commit record, and session checkpoint.
+10. Replay positive and negative architecture fixtures for every pattern and
+    current route hint, including ambiguous `orchestrator_worker` inputs.
+11. Prove every common and nested pattern through the selected execution
+    surface, required artifacts, execution matrix, validation, delivery
+    adapter, commit/no-commit record, and session checkpoint.
 
 Risk:
 
@@ -1328,7 +1422,11 @@ Stop if:
 - supervisor or hierarchy relies on advisory planning state for an effective
   assignment;
 - a completed worker can implicitly release a claim, accept output, or grant
-  commit authority.
+  commit authority;
+- context can expand without a recorded request, a message can imply handoff
+  acceptance, or a handoff can imply ownership transfer;
+- correlation/causation, exact accepted digests, queue-drain/resume evidence,
+  or output materialization/validation provenance cannot be reconstructed.
 
 Validation:
 
@@ -1407,10 +1505,11 @@ npm run fitness
 ## Slice Rules
 
 - No source-writing implementation slice is enabled at this revision. Phase 1A
-  and Phase 1B are complete. Phase 1C is a committed-document candidate awaiting
-  fresh independent E4 acceptance; its proposed bindings, assignments, and
-  claims are not runtime authority. Later phase headings remain roadmap
-  candidates, not dispatch authorization.
+  and Phase 1B are complete. Phase 1C is a revised document-contract candidate
+  awaiting a new clean commit and fresh independent E4 acceptance; the
+  pre-change `616db76` verdict is historical only, and its proposed bindings,
+  assignments, and claims are not runtime authority. Later phase headings
+  remain roadmap candidates, not dispatch authorization.
 - One slice owns one contract or one compatibility edge.
 - Separate pure domain policy, schema migration, adapter wiring, public
   contracts, and UI into independently reviewable commits.
@@ -1426,6 +1525,9 @@ npm run fitness
 - Do not dispatch a declared role or pattern until its profile, binding,
   output artifact, provenance, validator, delivery adapter, and fan-in/commit
   owner are materialized.
+- Do not activate an assignment until its context capsule, permitted A2A edges,
+  expected responses, handoff gates, checkpoint policy, and queue-drain/resume
+  conditions resolve from the accepted readiness revision.
 - Give every run-local output a logical document id and canonical session ref.
   Do not write generated reports to `docs/**`, `artifacts/generated/**`, `tmp/**`,
   or another runtime root.
@@ -1465,6 +1567,12 @@ Stop and return to plan/readiness review when:
 - evidence classification, retention, redaction, verification, or acceptance
   is unresolved;
 - selected parallel work has overlapping writes or no fan-in owner;
+- context capsule identity, freshness, non-scope, budget, or discovery policy
+  is missing, or an A2A edge has no expected response and causal trace;
+- handoff publication, acceptance, claim transfer, validation acceptance,
+  integration, commit, or completion is inferred from another event;
+- accepted digests, checkpoint offsets/projection revisions, or backpressure
+  queue-drain/resume evidence do not reconcile;
 - current execution cannot be preserved during shadow rollout;
 - degraded work can be mistaken for complete work;
 - supervisor or hierarchy would execute before its own lifecycle hardening.

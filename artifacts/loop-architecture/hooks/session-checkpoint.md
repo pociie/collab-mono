@@ -26,7 +26,9 @@ After readiness acceptance and before dispatch:
 7. Reject overlapping writes; overlapping reads may continue.
 8. Record the canonical ledger and generated projection refs.
 9. Verify that worker output roots are isolated and peer roots are read-only.
-10. Start dispatch only after the activation event and ownership audit exist.
+10. Freeze each context-capsule requirement, communication-policy,
+    handoff-policy, and checkpoint-policy ref before assignment activation.
+11. Start dispatch only after the activation event and ownership audit exist.
 
 ## Running Checkpoints
 
@@ -42,6 +44,22 @@ Record:
 - exact, estimated, and inferred metric classifications;
 - accepted decisions, blockers, next actions, and stop conditions.
 
+Every checkpoint projection uses one structured shape:
+
+- `checkpointRef`, `checkpointKind`, `sessionRef`, `sliceRef`, and `runRef`;
+- `correlationId`, `causationId`, `canonicalEventOffset`,
+  `projectionRevision`, and `projectionGeneratedAt`;
+- `assignmentStateRefs`, `ownershipClaimRefs`, `handoffPublicationRefs`,
+  `handoffAcceptanceRefs`, and `ownershipTransferRefs`;
+- `outputRefs`, `validationRefs`, `decisionRefs`, `blockerRefs`,
+  `pendingHumanDecisionRefs`, `nextAction`, and `stopConditions`;
+- `reviewQueueDepth` and `oldestUnreviewedAgeMinutes` for backpressure.
+
+The event offset and projection revision must reconcile before resume or close.
+Non-root checkpoint events retain the workflow correlation id and immediate
+causation id. A projection mismatch pauses dispatch; it is not repaired by
+editing the projection.
+
 A worker completion signal does not release ownership or prove the output
 contract. Materialize and validate the output, accept the handoff, then release
 or transfer the claim.
@@ -54,8 +72,11 @@ When an assignment needs another assignment's work:
 2. Verify freshness and the current resource digest.
 3. Keep the reference read-only unless a transfer is approved.
 4. For a modification request, record the request, current-owner handoff,
-   coordinator decision, old lease release, and new lease acquisition.
+   exact output digest, target acceptance, transfer-owner decision, old lease
+   release, and new lease acquisition against the accepted digest.
 5. Stop if the expected digest changed before the new owner writes.
+6. Treat publication, acceptance, transfer, release, and acquisition as
+   separate causal events; no message or validator verdict implies another.
 
 ## Pause, Recovery, And Close Checkpoint
 

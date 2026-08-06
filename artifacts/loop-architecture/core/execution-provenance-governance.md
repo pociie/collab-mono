@@ -61,11 +61,18 @@ Minimum fields:
 - `task_or_agent_ref`;
 - `work_session_ref`;
 - `assignment_ref`;
+- `correlation_id`;
+- `causation_id`;
 - `started_at`;
 - `completed_at`;
 - `read_evidence_refs`;
 - `ownership_claim_refs`;
-- `handoff_refs`;
+- `checkpoint_refs`;
+- `output_materialization_refs`;
+- `validation_refs`;
+- `handoff_publication_refs`;
+- `handoff_acceptance_refs`;
+- `ownership_transfer_refs`;
 - `files_written`;
 - `provenance_check`.
 
