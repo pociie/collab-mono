@@ -14,16 +14,59 @@ REQUIRED_PATHS = (
     "README.md",
     "core/loop-governance.md",
     "core/loop-execution-guardrails.md",
+    "core/plan-execution-efficiency-governance.md",
+    "core/agent-configuration-governance.md",
+    "core/ai-execution-governance.md",
+    "core/runtime-work-session-governance.md",
+    "core/slice-delivery-observability-governance.md",
     "core/loop-composition-guide.md",
     "core/source-control-governance.md",
     "package/loop-package-standard.md",
     "package/loop-context-contract.md",
     "package/loop-fitness-checks.md",
+    "package/agent-composition-binding-contract.md",
+    "package/agent-responsibility-catalog.json",
+    "package/ai-execution-envelope-contract.md",
+    "package/ai-execution-mode-catalog.json",
+    "package/runtime-capability-catalog.json",
+    "package/runtime-evidence-policy-catalog.json",
     "lifecycle/loop-lifecycle.md",
     "registry/loop-artifact-index.md",
     "hooks/README.md",
+    "hooks/plan-readiness-review.md",
+    "hooks/session-checkpoint.md",
+    "hooks/slice-delivery-checkpoint.md",
     "scripts/README.md",
+    "scripts/review_plan_readiness.py",
+    "scripts/check_agent_composition.cjs",
+    "scripts/test_check_agent_composition.cjs",
+    "scripts/check_ai_execution_contract.cjs",
+    "scripts/test_check_ai_execution_contract.cjs",
 )
+
+REQUIRED_CONTENT = {
+    "core/ai-execution-governance.md": (
+        "AI Execution Modes",
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control",
+        "Report-Only And Hardening Policy",
+    ),
+    "core/runtime-work-session-governance.md": (
+        ".collab/memory/",
+        "session.db",
+        "schema-version.json",
+        "sessions/<session-id>/",
+        "workers/<assignment-id>/",
+    ),
+    "hooks/session-checkpoint.md": (".collab/memory",),
+    "package/loop-phase-workflow-candidate.md": (
+        "readonly canonicalRoot: '.collab/memory'",
+    ),
+}
 
 CONTEXT_SPECIFIC_PATTERNS = (
     re.compile(r"resources/(plan|artifact)/(agent|chat-gateway|conversation)/"),
@@ -38,6 +81,21 @@ def check_architecture() -> list[Finding]:
         path = LOOP_ARCHITECTURE / relative
         if not path.exists():
             findings.append(Finding("issue", rel(path), "missing required loop architecture file"))
+
+    for relative, markers in REQUIRED_CONTENT.items():
+        path = LOOP_ARCHITECTURE / relative
+        if not path.exists():
+            continue
+        content = read(path)
+        for marker in markers:
+            if marker not in content:
+                findings.append(
+                    Finding(
+                        "issue",
+                        rel(path),
+                        f"missing required architecture marker: {marker}",
+                    )
+                )
 
     common_paths = [
         LOOP_ARCHITECTURE / "README.md",

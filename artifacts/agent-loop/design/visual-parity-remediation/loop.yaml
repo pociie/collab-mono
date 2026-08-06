@@ -35,6 +35,89 @@ fixedAgents:
   - remediation-worker
   - validation-synthesizer
 
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/visual-parity-remediation/agents/coordinator.yaml
+      activation: fixed
+      authorityMode: coordination_only
+      outcomeContract: visual-parity-workflow-coordinated
+      outputContract: loop-run-profile
+      decisionScopes: [workflow_dag, capture_boundary, ownership_routing, escalation]
+      nonAuthority: [delegated_component_remediation, local_self_validation, product_direction]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [shared_registry_change, product_behavior_change, ownership_conflict]
+    - agentId: capture-auditor
+      responsibilityClass: validator
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/visual-parity-remediation/agents/capture-auditor.yaml
+      activation: fixed
+      authorityMode: independent_validation
+      outcomeContract: capture-inputs-accepted-for-comparison
+      outputContract: capture-preflight-report
+      parentAgentId: coordinator
+      decisionScopes: [capture_eligibility, mask_and_crop_validity]
+      nonAuthority: [component_remediation, visual_threshold_change]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [capture_contract_failure, incomparable_state]
+    - agentId: component-reviewer
+      responsibilityClass: domain_lead
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/visual-parity-remediation/agents/component-reviewer.yaml
+      activation: fixed
+      authorityMode: bounded_owner
+      outcomeContract: component-remediation-subtree-bounded
+      outputContract: subagent-remediation-packet
+      parentAgentId: coordinator
+      validatorAgentId: validation-synthesizer
+      decisionScopes: [component_drift_classification, remediation_lane_decomposition]
+      nonAuthority: [shared_registry_change, product_behavior_change, global_threshold_change]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: ready_unclaimed_only }
+      commitBoundary: subtree
+      escalationTriggers: [cross_component_write_overlap, design_contract_gap]
+    - agentId: remediation-worker
+      responsibilityClass: builder
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/visual-parity-remediation/agents/remediation-worker.yaml
+      activation: fixed
+      authorityMode: bounded_owner
+      outcomeContract: bounded-component-remediation-complete
+      outputContract: component-remediation-result
+      parentAgentId: component-reviewer
+      validatorAgentId: validation-synthesizer
+      decisionScopes: [local_implementation, focused_validation]
+      nonAuthority: [cross_lane_edit, product_behavior_change, validation_threshold_change]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: ready_unclaimed_only }
+      commitBoundary: assignment
+      escalationTriggers: [claim_overlap, selector_change_required, contract_boundary_change]
+    - agentId: validation-synthesizer
+      responsibilityClass: integration_owner
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/visual-parity-remediation/agents/validation-synthesizer.yaml
+      activation: fixed
+      authorityMode: subtree_integration
+      outcomeContract: validated-component-subtrees-integrated
+      outputContract: validation-and-completion-audit
+      parentAgentId: coordinator
+      decisionScopes: [rubric_acceptance, subtree_integration, next_slice_recommendation]
+      nonAuthority: [remediation_implementation, hidden_threshold_change, product_direction]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [regression_budget_exceeded, unresolved_component_failure]
+  humanGates: [product_direction, public_contract_break]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
 phaseInference:
   defaultCommunicationMode: local_phase_execution
   a2a: conditional

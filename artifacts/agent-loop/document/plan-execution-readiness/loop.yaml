@@ -1,0 +1,205 @@
+schema: harness-loop/v1
+id: plan-execution-readiness
+status: report_only
+
+planMatching:
+  pathHints:
+    - docs/plan
+    - resources/plan
+    - artifacts/**/plan
+  titleHints:
+    - Execution Plan
+    - Implementation Plan
+    - Migration Plan
+    - Refactor Plan
+    - Roadmap
+    - 실행 계획
+    - 구현 계획
+  sourceSectionHints:
+    - Scope
+    - Active Slice
+    - Dependencies
+    - Validation
+    - Completion Criteria
+    - Agent Workflow Architecture
+    - 실행 범위
+    - 완료 조건
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/document/plan-execution-readiness
+
+entrypoint:
+  structure: artifacts/agent-loop/document/plan-execution-readiness/plan-execution-readiness-governance-structure.md
+  skill: artifacts/agent-loop/document/plan-execution-readiness/skill/plan-execution-readiness-review/SKILL.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_and_integration
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: readiness-orchestrator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_and_integration
+      outcomeContract: execution-readiness-decision-produced
+      outputContract: readiness-review
+      decisionScopes: [review_routing, binding_resolution, readiness_decision]
+      nonAuthority: [product_direction, security_exception, data_migration_approval]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      commitBoundary: integration
+      escalationTriggers: [security_exception, data_migration, destructive_operation, public_contract_break]
+    - agentId: context-curator
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: readiness-context-bounded
+      outputContract: context-capsule
+      parentAgentId: readiness-orchestrator
+      decisionScopes: [context_boundary, evidence_selection]
+      nonAuthority: [readiness_decision, plan_rewrite, implementation]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [context_gap, evidence_conflict]
+    - agentId: plan-slicer
+      responsibilityClass: domain_lead
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/plan-slicer.yaml
+      activation: conditional
+      authorityMode: bounded_owner
+      outcomeContract: executable-active-slice-bounded
+      outputContract: active-slice-contract
+      parentAgentId: readiness-orchestrator
+      validatorAgentId: quality-reviewer
+      decisionScopes: [slice_boundary, dependency_order, bounded_completion_criteria]
+      nonAuthority: [cross_module_public_contract, product_direction, implementation]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      commitBoundary: subtree
+      escalationTriggers: [cross_boundary_change, unresolved_dependency, product_direction_change]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: readiness-contract-independently-validated
+      outputContract: quality-review-report
+      parentAgentId: readiness-orchestrator
+      decisionScopes: [readiness_quality_gate, validation_coverage]
+      nonAuthority: [plan_implementation, product_direction, validation_threshold_change]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [quality_gate_failure, validation_gap]
+  humanGates: [security_exception, data_migration, destructive_operation, public_contract_break]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+handoff:
+  acceptsFrom:
+    - loop-plan-generation
+    - context-defined-plan-writer
+  trigger: plan_artifact_written_and_document_validated
+  required:
+    - planRef
+    - documentRole
+    - generationEvidenceRefs
+    - planValidationRefs
+  conditional:
+    - priorReadinessReviewRef
+    - revisionCycle
+
+reviewRouting:
+  default: fast
+  fullWhen:
+    - multi_phase_roadmap
+    - cross_boundary_change
+    - parallel_or_role_based_execution
+    - external_tool_or_runtime_dependency
+    - expensive_validation_matrix
+    - unattributed_baseline_failure
+    - repeated_readiness_revision
+
+decisionTransitions:
+  ready: session_activation_checkpoint
+  ready_with_warnings: session_activation_checkpoint_with_owned_containment
+  rescope: plan_generation_revision
+  blocked: execution_stopped
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: conditional
+  profileDetail: inferred
+  preferredPatterns:
+    - pipeline
+    - generator_validator
+    - fan_out_fan_in
+
+dynamicDiscovery:
+  allowedAt:
+    - loop_start
+    - readiness_review
+    - active_slice_uncertain
+    - baseline_failure
+    - tool_capability_failure
+    - validation_expansion
+  agentDiscovery: conditional
+  skillDiscovery: allowed
+  constraints:
+    - derive_one_active_slice_before_execution
+    - no_full_history_propagation_by_default
+    - no_parallelism_without_distinct_outputs
+    - one_canonical_execution_ledger
+    - explicit_work_session_selection
+    - assignments_not_role_labels_grant_write_authority
+    - workspace_wide_write_claims_do_not_overlap
+    - peer_outputs_are_read_only_until_transfer
+    - review_backpressure_pauses_new_dispatch
+    - every_architecture_layer_resolves_to_delivery_adapter
+    - commit_authority_is_explicit
+    - preserve_rejection_dissent_and_non_selection
+    - validation_retries_use_smallest_invalidated_scope
+    - report_only_until_lifecycle_hardening
+
+sourceEvidence:
+  discoveredAtRuntime:
+    - latest user request
+    - selected plan and related roadmap documents
+    - governing repository and module instructions
+    - current worktree and branch state
+    - relevant source, test, configuration, and validation commands
+    - existing baseline failures and mutable resource ownership
+    - required execution tool capability and completion semantics
+    - prior run evidence only when relevant to the active slice
+
+toolBindings:
+  reportOnly:
+    - artifacts/loop-architecture/scripts/review_plan_readiness.py
+
+outputs:
+  expected:
+    - generation handoff verification
+    - source evidence index
+    - analyzer signal report
+    - bounded active-slice contract
+    - baseline and tool preflight report
+    - context capsule map
+    - authority-bounded agent composition and resolved binding map
+    - validation ladder and correction retry policy
+    - canonical evidence strategy
+    - runtime session create or resume binding
+    - structured assignment and workspace ownership matrix
+    - peer reference, handoff transfer, checkpoint, recovery, and backpressure policy
+    - delivery pattern stack and adapter refs
+    - contribution aggregation decision commit recovery and metric policy
+    - coordinator readiness decision
+    - readiness artifact ref for the plan or active work order
+    - revision feedback when the decision is rescope
+    - workflow candidate when parallel work is justified

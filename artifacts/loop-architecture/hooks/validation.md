@@ -15,7 +15,7 @@ Use this hook after a loop change and before reporting completion.
    expectations from
    [Branch Operation Governance](../core/branch-operation-governance.md).
 6. For role-based execution, record:
-   - selected execution mode;
+   - selected execution surface;
    - required role artifact list;
    - execution matrix status;
    - Orca task or dispatch verification when `orca_orchestration` was used;
@@ -38,6 +38,7 @@ For common architecture-only changes:
 ```sh
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
 python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/loop-architecture
+node artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs --json
 ```
 
 ## Completion Evidence
@@ -46,7 +47,7 @@ A useful validation report includes:
 
 - checked path;
 - scripts run;
-- selected execution mode when role-based execution was used;
+- selected execution surface when role-based execution was used;
 - role artifacts and execution matrix;
 - provenance verification refs;
 - issue count;

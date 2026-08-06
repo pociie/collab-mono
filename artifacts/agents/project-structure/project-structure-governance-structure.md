@@ -34,6 +34,16 @@ When a loop run needs current plans, inventory notes, source files, or
 validation output, the worker should discover them from the active request and
 current repository state.
 
+## Composition Binding
+
+Project-structure profiles are project-level role candidates. A selected loop
+must resolve them through its `agentComposition` declaration, the common
+[binding contract](../../loop-architecture/package/agent-composition-binding-contract.md),
+and the project [authority map](../agent-authority-map.json). The loop binding,
+not a profile name, determines bounded ownership, validator independence,
+delegation and integration. `.collab/memory` then records the concrete worker
+and non-overlapping claims.
+
 ## Context Boundary
 
 This loop supports monorepo project-structure work involving:

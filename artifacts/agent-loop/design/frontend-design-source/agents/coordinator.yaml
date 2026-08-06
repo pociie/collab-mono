@@ -5,7 +5,7 @@ status: report_only
 roleRef: coordinator
 
 purpose:
-  - Own frontend design source loop setup, source evidence discovery, phase sequencing, serial decisions, and final promotion audit.
+  - Coordinate frontend design source loop setup, evidence discovery, phase sequencing, global boundaries, and escalation without replacing delegated contract or validation owners.
 
 fixedSkills:
   - frontend-design-source-loop-operation
@@ -21,10 +21,12 @@ capabilities:
     - hidden_memory_dependency
     - run_specific_scorecard_ownership
     - unbounded_parallel_assignment
+    - delegated_output_reimplementation
+    - local_validator_substitution
 
 communication:
   allowedMethods:
     - direct_handoff
     - contract_lane_assignment
     - blocker_escalation
-    - final_synthesis
+    - coordination_summary

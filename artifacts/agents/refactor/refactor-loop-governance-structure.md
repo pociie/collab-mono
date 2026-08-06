@@ -27,6 +27,15 @@ artifacts/agents/refactor/
 This artifact does not guarantee the presence of external planning documents.
 If a loop run needs source plans, the worker should discover them from the active user request or current repository state instead of treating them as required artifact files.
 
+## Composition Binding
+
+This package currently supplies skills rather than local agent profiles. A
+refactor loop may bind suitable reusable profiles from another registered
+`artifacts/agents/` package or use framework-default responsibilities. Such
+selection must be declared in the loop's `agentComposition` section under the
+common [binding contract](../../loop-architecture/package/agent-composition-binding-contract.md).
+Do not copy a profile into this package merely to rename a generic worker.
+
 ## Role Separation
 
 ### Governance

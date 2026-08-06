@@ -18,11 +18,17 @@ It keeps execution scoped and prevents broad redesign from being mixed with vali
    - one script or hook behavior.
 4. Identify the validation command or report limitation.
 5. If the slice is role-based, confirm:
-   - selected execution mode;
+   - resolved agent composition and assignment binding refs;
+   - responsibility, authority, delegation, validator and commit boundaries;
+   - coordinator mode does not exceed the selected binding authority;
+   - selected execution surface;
    - dispatch wave plan;
    - shared evidence packet for the first wave;
    - role output artifact paths;
-   - write-scope separation for parallel workers;
+   - explicit work session and assignment refs;
+   - workspace-wide write-scope and mutable-resource claim separation for
+     parallel workers and other active sessions;
+   - peer outputs are read-only until handoff and ownership transfer;
    - fan-in report path and execution matrix contract.
 6. When the slice will be delivered through Git, confirm the current branch
    still owns one bounded slice from
@@ -42,3 +48,9 @@ It keeps execution scoped and prevents broad redesign from being mixed with vali
   outputs are materialized and synthesized by fan-in.
 - Do not claim parallel or subagent execution when the slice was completed by
   coordinator-only work; record it as `coordinator_executed`.
+- Do not let worker completion, heartbeat expiry, or peer artifact access imply
+  ownership release or transfer. Apply the
+  [Session Checkpoint Hook](./session-checkpoint.md).
+- In `coordination_only` mode, do not let the orchestrator reimplement a
+  delegated output, substitute for its validator, or create the integration
+  commit.

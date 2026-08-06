@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/session-slice-delivery/session-final-report.schema.json",
+  "title": "Session Final Report",
+  "type": "object",
+  "required": [
+    "sessionRef",
+    "status",
+    "decisionOwner",
+    "decisionEvidenceRefs",
+    "sliceDeliveryRefs",
+    "acceptanceEvidence",
+    "architectureCoverage",
+    "executionCoverage",
+    "metricSummaries",
+    "deliveryState",
+    "remainingRisk"
+  ],
+  "properties": {
+    "sessionRef": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["completed", "blocked", "cancelled", "superseded", "archived_with_deferred_work"] },
+    "decisionOwner": { "type": "string", "minLength": 1 },
+    "decisionEvidenceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "sliceDeliveryRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "acceptanceEvidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["criterion", "result", "evidenceRefs"],
+        "properties": {
+          "criterion": { "type": "string" },
+          "result": { "enum": ["passed", "failed", "blocked", "deferred", "not_applicable"] },
+          "evidenceRefs": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "architectureCoverage": {
+      "type": "object",
+      "required": ["patternIds", "adapterRefs", "unresolvedPatterns"],
+      "properties": {
+        "patternIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "adapterRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "unresolvedPatterns": { "type": "array", "items": { "type": "string" } },
+        "nonDeliveredContributionRefs": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "executionCoverage": {
+      "type": "object",
+      "required": [
+        "assignmentRefs",
+        "agentCompositionRefs",
+        "agentBindingRefs",
+        "profileRefs",
+        "coordinatorModes",
+        "communicationMethodIds",
+        "laneModeIds",
+        "provenanceRefs",
+        "unresolvedExecutionRefs"
+      ],
+      "properties": {
+        "assignmentRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "agentCompositionRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "agentBindingRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "profileRefs": { "type": "array", "items": { "type": "string" } },
+        "coordinatorModes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["local_owner", "coordination_and_integration", "coordination_only"] }
+        },
+        "delegatedDecisionRefs": { "type": "array", "items": { "type": "string" } },
+        "communicationMethodIds": { "type": "array", "items": { "type": "string" } },
+        "laneModeIds": { "type": "array", "items": { "type": "string" } },
+        "provenanceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "unresolvedExecutionRefs": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "metricSummaries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "metricId",
+          "family",
+          "scope",
+          "aggregationOperator",
+          "dimensions",
+          "value",
+          "unit",
+          "quality",
+          "sourceRefs"
+        ],
+        "properties": {
+          "metricId": { "type": "string" },
+          "family": {
+            "enum": ["progress", "delivery", "quality", "cost_efficiency", "coordination", "recovery"]
+          },
+          "scope": { "enum": ["session", "slice", "branch", "route", "revision", "task", "subtree", "assignment"] },
+          "aggregationOperator": {
+            "enum": ["sum", "maximum", "minimum", "average", "percentile", "distribution", "latest", "none"]
+          },
+          "dimensions": {
+            "type": "object",
+            "additionalProperties": { "type": ["string", "number", "boolean"] }
+          },
+          "value": { "type": ["number", "integer", "string"] },
+          "unit": { "type": "string" },
+          "quality": { "enum": ["exact", "estimated", "inferred"] },
+          "sourceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "durationKind": { "enum": ["wall_time", "worker_time", "queue_time", "not_duration"] },
+          "distribution": {
+            "type": "object",
+            "properties": {
+              "sampleCount": { "type": "integer", "minimum": 1 },
+              "minimum": { "type": "number" },
+              "maximum": { "type": "number" },
+              "p50": { "type": "number" },
+              "p95": { "type": "number" }
+            },
+            "additionalProperties": false
+          },
+          "interpretation": { "type": "string" },
+          "recommendation": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "deliveryState": {
+      "type": "object",
+      "required": ["commitRefs", "unintegratedCommitRefs", "uncommittedOwnedPathCount"],
+      "properties": {
+        "commitRefs": { "type": "array", "items": { "type": "string" } },
+        "unintegratedCommitRefs": { "type": "array", "items": { "type": "string" } },
+        "uncommittedOwnedPathCount": { "type": "integer", "minimum": 0 },
+        "branchRef": { "type": "string" },
+        "pullRequestRef": { "type": "string" },
+        "ciRef": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "decisionRefs": { "type": "array", "items": { "type": "string" } },
+    "remainingRisk": { "type": "array", "items": { "type": "string" } },
+    "followUp": {
+      "type": "object",
+      "properties": {
+        "owner": { "type": "string" },
+        "trigger": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "completed" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "acceptanceEvidence": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "result": { "enum": ["failed", "blocked", "deferred"] }
+                },
+                "required": ["result"]
+              }
+            }
+          },
+          "architectureCoverage": {
+            "properties": { "unresolvedPatterns": { "maxItems": 0 } }
+          },
+          "executionCoverage": {
+            "properties": { "unresolvedExecutionRefs": { "maxItems": 0 } }
+          },
+          "deliveryState": {
+            "properties": {
+              "unintegratedCommitRefs": { "maxItems": 0 },
+              "uncommittedOwnedPathCount": { "const": 0 }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

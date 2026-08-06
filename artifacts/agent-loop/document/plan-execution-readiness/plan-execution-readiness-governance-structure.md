@@ -1,0 +1,322 @@
+# Plan Execution Readiness Loop Governance Structure
+
+## Purpose
+
+This package supports reusable pre-execution review for implementation,
+refactor, migration, design, documentation, and governance plans. It turns a
+broad plan or roadmap into a bounded execution contract with proportional
+context, validation, evidence, orchestration, and tool usage.
+
+The package is task-neutral. It does not encode one module, framework, service,
+port, validation command, plan status, or historical run.
+
+## Artifact Layout
+
+```text
+artifacts/agent-loop/document/plan-execution-readiness/
+  plan-execution-readiness-governance-structure.md
+  loop.yaml
+  skill/
+    plan-execution-readiness-review/
+      SKILL.md
+      agents/
+        openai.yaml
+      references/
+        readiness-review-protocol.md
+        tool-readiness-and-validation.md
+        runtime-session-and-worker-ownership.md
+  templates/
+    readiness-review.md
+  schemas/
+    readiness-review.schema.json
+```
+
+The deterministic analyzer is provided by common loop architecture at
+`artifacts/loop-architecture/scripts/review_plan_readiness.py`.
+
+## Context Boundary
+
+Use this loop when one or more of these signals are present:
+
+- a plan is about to move from planning into execution;
+- a roadmap contains several phases but the active branch or work order is not
+  yet bounded;
+- prior execution repeatedly loaded large plans or evidence sets;
+- parallel work is proposed to improve speed;
+- validation matrices, runtime environments, or external tools are expensive;
+- reports repeat execution facts across several files;
+- baseline debt or tool limitations are likely to appear late;
+- completion criteria continue expanding during implementation.
+
+Do not use this loop to:
+
+- decide product or domain architecture without source evidence;
+- replace implementation, testing, security, or design review;
+- authorize tools or destructive actions;
+- treat advisory size thresholds as hard safety rules;
+- prove that a plan has been executed.
+
+## Governance
+
+Operate the review in contract order.
+
+1. Receive the materialized plan ref, document role, generation evidence,
+   document-validation refs, and prior readiness ref when this is a revision.
+2. Discover the active request, selected plan, governing repository documents,
+   current worktree, and relevant source or validation evidence.
+3. Run the report-only analyzer and record its metrics as signals, not verdicts.
+4. Select a fast review for small, low-cost, single-owner work or a full review
+   for multi-phase, cross-boundary, parallel, tool-dependent,
+   validation-heavy, baseline-uncertain, or repeatedly revised work.
+5. Distinguish durable roadmap content from the next executable slice.
+6. Define one active slice with outcome, owner, scope, non-scope, dependencies,
+   compatibility, stop condition, and delivery boundary.
+7. Select the smallest source index and role-specific context capsules needed
+   to execute or review that slice.
+8. Define preflight checks for baseline debt, resource ownership, tool
+   capability, runner semantics, and generated outputs.
+9. Select a validation ladder and a local retry boundary for corrections.
+10. Select a canonical evidence ledger and generated or referenced views.
+11. Decide whether work should be coordinator-only, serial with validation, or
+    parallel with bounded roles and fan-in.
+12. Resolve framework, project and loop-local profiles into an authority-bounded
+    agent composition. Freeze coordinator mode, assignment bindings,
+    delegation, validators, integration owner, user-selection narrowing and
+    human gates.
+13. Resolve every primary, nested, context-defined, or inferred workflow layer
+    through a delivery adapter; freeze aggregation, partial completion,
+    decision authority, commit policy, recovery, and metric semantics.
+14. Bind executable work to a newly created or explicitly resumed work session,
+    freeze assignment and workspace-wide ownership policy, and define peer
+    read-only, handoff transfer, checkpoint, and recovery rules.
+15. Record advisory budgets, review-backpressure limits, and a
+    coordinator-owned readiness decision.
+16. Route `rescope` findings back to plan generation or stop on `blocked`.
+    Reference an accepted readiness artifact before enabling execution.
+
+## Role Separation
+
+Governance defines how a plan becomes an execution-ready slice. It covers:
+
+- roadmap and active-slice separation;
+- context, coordination, validation, and evidence cost review;
+- baseline and tool preflight;
+- validation escalation and retry locality;
+- canonical evidence strategy;
+- readiness decision and re-scope conditions.
+
+Guardrails define what the review must not decide. They cover:
+
+- product and module architecture direction;
+- implementation authorization;
+- security or destructive-action approval;
+- hard gates inferred only from metrics;
+- fabricated execution provenance;
+- tool grants wider than project policy.
+
+## Phase Profile
+
+| Phase                    | Pattern                              | Purpose                                                                                 | Output                |
+| ------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------- | --------------------- |
+| Evidence Intake          | `pipeline`                           | discover the selected plan, governing documents, repository state, and current baseline | source index          |
+| Structural And Cost Scan | `generator_validator`                | collect deterministic size, contract-coverage, and execution-cost signals               | analyzer report       |
+| Active Slice Derivation  | `pipeline`                           | separate roadmap intent from one executable outcome and boundary                        | active-slice contract |
+| Readiness Review         | `generator_validator`                | review context capsules, preflight, evidence, budgets, tools, and validation            | readiness review      |
+| Workflow Binding         | `fan_out_fan_in` only when justified | bind distinct independent roles, write scopes, and fan-in after the slice is stable     | execution candidate   |
+| Session Binding          | `pipeline`                           | bind a create/resume policy, assignments, workspace claims, checkpoints, and recovery   | session binding       |
+| Promotion Audit          | `pipeline`                           | record what enters the active plan and what remains advisory or deferred                | promotion note        |
+
+Most reviews should remain coordinator-only. Independent reviewers are useful
+only when they own distinct security, runtime, design, or validation outputs
+and can work from smaller evidence capsules than the coordinator.
+
+## Plan Readiness Contract
+
+The review must state:
+
+- generation handoff, document role, document-validation refs, and revision
+  cycle;
+- `planRef` and optional roadmap refs;
+- active-slice outcome, owner, scope, non-scope, and dependencies;
+- baseline result and existing-failure attribution;
+- context capsule refs and advisory budgets;
+- tool capabilities, smoke evidence, and fallback;
+- validation levels and correction retry policy;
+- canonical evidence ledger and generated views;
+- high-level AI execution mode, execution surface, and parallelism reason;
+- agent composition ref, resolved binding/profile sources, coordinator mode,
+  authority, delegation, validators, integration owner and human gates;
+- delivery pattern stack, adapter refs, leaf-to-root adapter layers,
+  contribution and outer aggregation policy, decision and commit authority,
+  recovery, and metric aggregation;
+- `.collab/memory` create or resume binding, assignment ownership matrix,
+  peer reference policy, checkpoint, recovery, and review-backpressure limits;
+- readiness decision, warnings, blockers, and next action.
+
+## Plan Generation Handoff And Revision Cycle
+
+The plan-generation loop produces a materialized draft and document-validation
+evidence. This loop consumes that handoff and returns one review artifact.
+
+```text
+plan generation
+  -> draft plan + validation refs
+  -> analyzer + fast/full readiness review
+       -> ready / ready_with_warnings -> execution activation
+       -> rescope -> plan revision -> validation -> readiness review
+       -> blocked -> stop
+```
+
+Every revision cycle records the prior review ref, accepted findings applied,
+unresolved findings, and whether another review is required. A bounded warning
+correction may use the fast path; shared-contract, tool, baseline, validation,
+or execution-shape changes return to the full review.
+
+Plan creation and document formatting prove only that the artifact exists and
+is readable. They do not prove execution readiness.
+
+Use the local [readiness review template](./templates/readiness-review.md) or a
+structured document compatible with the
+[readiness review schema](./schemas/readiness-review.schema.json).
+
+## Parallel Work Policy
+
+Parallel review is allowed only after the active slice, shared evidence index,
+output contracts, work-session binding, and workspace-wide ownership claims are
+stable.
+
+Parallel-safe work includes:
+
+- independent read-only reviews with different acceptance criteria;
+- separate module or component inspections with no shared write ownership;
+- validation tasks that do not contend for mutable fixtures or resources;
+- tool capability probes for independent execution surfaces.
+
+Serial work includes:
+
+- active-slice selection;
+- public contract, shared schema, or ownership decisions;
+- context capsule and evidence-ledger format decisions;
+- readiness decision and final synthesis;
+- changes to shared validation configuration or mutable fixtures.
+- work-session selection, claim transfer, and final integration decisions.
+
+Do not parallelize when every role would read nearly the same evidence or when
+fan-in would restate the complete plan.
+
+## Evidence And Provenance Policy
+
+The loop uses proportional provenance.
+
+- A coordinator-only review needs one readiness report and its validation refs.
+- A role-based review needs one canonical execution ledger, bounded role
+  outputs, and one fan-in view.
+- Repeated fields belong in the ledger and are referenced by stable identifiers.
+- Tool or worker failures retain their original status and are not rewritten as
+  successful completion.
+- Additional provenance requirements must be frozen before dispatch.
+- Each completed role is bound to one session assignment. Peer outputs may be
+  referenced read-only; ownership transfer remains a separate coordinator
+  decision.
+
+This package does not require one Markdown report per step or role.
+
+## Governance Fitness
+
+- Framework governance: common loop architecture and efficiency governance.
+- Context governance: this package's readiness contract and report-only tool.
+- Individual governance: the current plan review, coordinator decision, and
+  discovered source evidence.
+- Default control strength: report-only.
+- Promotion owner: the loop or repository owner accepting the review contract.
+- Strict promotion criteria: repeated use, stable low-false-positive checks,
+  documented waiver, and explicit owner acceptance.
+- Waivers: record the warning, rationale, owner, containment, and expiry or next
+  review point.
+
+Analyzer warnings never become a hard gate solely because a threshold was
+crossed.
+
+## Guardrails
+
+Stop or re-scope when:
+
+- no bounded active slice can be separated from the roadmap;
+- public or ownership decisions remain unresolved;
+- baseline failures cannot be attributed;
+- resource or write ownership overlaps;
+- required tool capabilities fail without a safe fallback;
+- validation has no local correction boundary;
+- evidence requirements expand after dispatch;
+- completion depends on rereading all historical artifacts;
+- the proposed parallel workflow increases context and synthesis cost without
+  producing distinct outputs.
+
+## Guaranteed Local References
+
+The following references are guaranteed by this package:
+
+- [plan execution readiness review skill](./skill/plan-execution-readiness-review/SKILL.md)
+- [plan execution readiness review metadata](./skill/plan-execution-readiness-review/agents/openai.yaml)
+- [readiness review protocol](./skill/plan-execution-readiness-review/references/readiness-review-protocol.md)
+- [tool readiness and validation](./skill/plan-execution-readiness-review/references/tool-readiness-and-validation.md)
+- [runtime session and worker ownership](./skill/plan-execution-readiness-review/references/runtime-session-and-worker-ownership.md)
+- [readiness review template](./templates/readiness-review.md)
+- [readiness review schema](./schemas/readiness-review.schema.json)
+- [plan execution efficiency governance](../../../loop-architecture/core/plan-execution-efficiency-governance.md)
+- [runtime work session governance](../../../loop-architecture/core/runtime-work-session-governance.md)
+- [slice delivery and observability governance](../../../loop-architecture/core/slice-delivery-observability-governance.md)
+- [plan readiness review hook](../../../loop-architecture/hooks/plan-readiness-review.md)
+- [session checkpoint hook](../../../loop-architecture/hooks/session-checkpoint.md)
+- [slice delivery checkpoint hook](../../../loop-architecture/hooks/slice-delivery-checkpoint.md)
+- [plan readiness analyzer](../../../loop-architecture/scripts/review_plan_readiness.py)
+
+## Discovered Source Evidence
+
+Discover these at runtime rather than treating them as package dependencies:
+
+- latest user request;
+- selected plan, roadmap, checklist, and work-order documents;
+- repository agent and architecture instructions;
+- current source, tests, configuration, and package scripts;
+- worktree, branch, runtime process, and mutable-resource state;
+- existing validation and baseline failures;
+- current execution tool capabilities;
+- prior run reports only when they affect the selected slice.
+
+## Relationship To Common Loop Architecture
+
+This package specializes:
+
+- [Loop Governance](../../../loop-architecture/core/loop-governance.md)
+- [Loop Execution Guardrails](../../../loop-architecture/core/loop-execution-guardrails.md)
+- [Plan Execution Efficiency Governance](../../../loop-architecture/core/plan-execution-efficiency-governance.md)
+- [Pre-Route Workflow Resolution](../../../loop-architecture/core/pre-route-workflow-resolution.md)
+- [Execution Provenance Governance](../../../loop-architecture/core/execution-provenance-governance.md)
+
+Common architecture owns reusable mechanics. This package owns the document
+review sequence, readiness artifact shape, and plan-oriented application of
+those mechanics.
+
+## Reporting Format
+
+When this loop is used, report:
+
+- plan and roadmap evidence inspected;
+- analyzer signals and accepted or rejected warnings;
+- active-slice contract;
+- baseline and tool preflight results;
+- context capsule and evidence strategy;
+- validation ladder and retry policy;
+- high-level AI execution mode, execution surface, and parallelism decision;
+- runtime session binding, assignment and ownership matrix, peer handoff policy,
+  checkpoint, recovery, and backpressure boundary;
+- readiness decision, blockers, waivers, and next action.
+
+## Update Rules
+
+Update this package only when repeated plan reviews reveal a stable missing
+rule, schema field, review checkpoint, or deterministic signal.
+
+Do not add current task status, exact historical metrics, repository-specific
+commands, module names, service ports, or one incident's remediation history.

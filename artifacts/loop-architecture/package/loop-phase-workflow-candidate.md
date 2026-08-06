@@ -32,9 +32,16 @@ interface LoopPhaseWorkflowCandidate {
   readonly outputContractKinds: readonly string[];
   readonly requiredArtifactRefs: readonly string[];
   readonly completionEvidenceRefs: readonly string[];
-  readonly executionModes: readonly PhaseExecutionMode[];
+  readonly executionSurfaces: readonly PhaseExecutionSurface[];
   readonly dispatchPlan?: PhaseDispatchPlan;
   readonly provenanceRequirements: readonly PhaseProvenanceRequirement[];
+  readonly contextCapsuleRefs: readonly string[];
+  readonly executionBudget?: PhaseExecutionBudget;
+  readonly validationStrategy?: PhaseValidationStrategy;
+  readonly toolReadinessRefs: readonly string[];
+  readonly evidenceLedgerRef?: string;
+  readonly workSessionBinding?: PhaseWorkSessionBinding;
+  readonly deliveryArchitecture?: PhaseDeliveryArchitecture;
   readonly fanInGate?: PhaseFanInGate;
   readonly agentRoleRequirements: readonly PhaseAgentRoleRequirement[];
   readonly communicationPolicyRefs: readonly string[];
@@ -56,23 +63,30 @@ provider classes, runtime drivers, adapter paths, or persisted execution state.
 
 ## Required Fields
 
-| Field                    | Requirement                                                                                                    |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `loopRef`                | Identifies the loop, plan, package, or prompt evidence boundary.                                               |
-| `phaseRef`               | Identifies the extracted phase inside that boundary.                                                           |
-| `owner`                  | Names the boundary owner responsible for synthesis or output contract.                                         |
-| `purpose`                | States what problem the phase resolves.                                                                        |
-| `primaryPattern`         | Selects the dominant architecture pattern.                                                                     |
-| `nestedPatterns`         | Names supporting patterns used inside the phase.                                                               |
-| `inputEvidenceKinds`     | Lists evidence the phase requires.                                                                             |
-| `outputContractKinds`    | Lists the concrete evidence or contract the phase must produce.                                                |
-| `requiredArtifactRefs`   | Names the files, reports, packets, or generated evidence required before the phase can be considered executed. |
-| `completionEvidenceRefs` | Names the validation or synthesis evidence that proves the phase output contract has been satisfied.           |
-| `executionModes`         | Names allowed execution modes for operating the selected pattern.                                              |
-| `dispatchPlan`           | Required when the phase uses waves, parallel workers, or supervised delegation.                                |
-| `provenanceRequirements` | Names the provenance fields and verification required for each execution mode.                                 |
-| `fanInGate`              | Required when the selected pattern synthesizes multiple role outputs.                                          |
-| `reportOnly`             | Must be true unless lifecycle hardening promoted enforcement.                                                  |
+| Field                    | Requirement                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `loopRef`                | Identifies the loop, plan, package, or prompt evidence boundary.                                                                                 |
+| `phaseRef`               | Identifies the extracted phase inside that boundary.                                                                                             |
+| `owner`                  | Names the boundary owner responsible for synthesis or output contract.                                                                           |
+| `purpose`                | States what problem the phase resolves.                                                                                                          |
+| `primaryPattern`         | Selects the dominant architecture pattern.                                                                                                       |
+| `nestedPatterns`         | Names supporting patterns used inside the phase.                                                                                                 |
+| `inputEvidenceKinds`     | Lists evidence the phase requires.                                                                                                               |
+| `outputContractKinds`    | Lists the concrete evidence or contract the phase must produce.                                                                                  |
+| `requiredArtifactRefs`   | Names the files, reports, packets, or generated evidence required before the phase can be considered executed.                                   |
+| `completionEvidenceRefs` | Names the validation or synthesis evidence that proves the phase output contract has been satisfied.                                             |
+| `executionSurfaces`      | Names allowed execution surfaces for operating the selected pattern.                                                                             |
+| `dispatchPlan`           | Required when the phase uses waves, parallel workers, or supervised delegation.                                                                  |
+| `provenanceRequirements` | Names the provenance fields and verification required for each execution surface.                                                                |
+| `contextCapsuleRefs`     | Names the bounded evidence packets delegated roles read before broader discovery.                                                                |
+| `executionBudget`        | Names advisory worker, revision, context, time, or evidence limits for an expensive phase.                                                       |
+| `validationStrategy`     | Defines validation levels, local retry scope, and full-rerun triggers.                                                                           |
+| `toolReadinessRefs`      | Names capability smoke evidence and fallback contracts for required tools.                                                                       |
+| `evidenceLedgerRef`      | Names the canonical execution ledger when several reports project the same lifecycle facts.                                                      |
+| `workSessionBinding`     | Required for resumable or parallel runtime work; names session creation or resume, assignments, claims, checkpoints, and transfer policy.        |
+| `deliveryArchitecture`   | Required before commit or completion claims; projects primary, nested, context-defined, and inferred patterns into normalized delivery adapters. |
+| `fanInGate`              | Required when the selected pattern synthesizes multiple role outputs.                                                                            |
+| `reportOnly`             | Must be true unless lifecycle hardening promoted enforcement.                                                                                    |
 
 ## Artifact Refs And Completion Evidence
 
@@ -95,25 +109,27 @@ when it checks the same contract that the phase claims to satisfy.
 If artifact refs are not known before implementation, keep the phase candidate
 report-only and record the missing evidence as an unresolved decision.
 
-## Execution Mode And Provenance
+## Execution Surface And Provenance
 
-Execution modes explain how a selected architecture pattern will be operated.
+Execution surfaces explain where and by whom a selected architecture pattern
+will be operated. They are independent from the high-level AI execution modes
+defined by [AI Execution Governance](../core/ai-execution-governance.md).
 
 Recommended mode type:
 
 ```ts
-type PhaseExecutionMode = 'orca_orchestration' | 'codex_subagent' | 'local_coordinator_only';
+type PhaseExecutionSurface = 'orca_orchestration' | 'codex_subagent' | 'local_coordinator_only';
 ```
 
-Use `executionModes` to list the modes allowed for the phase. Use
-`provenanceRequirements` to state what each mode must record before the phase can
+Use `executionSurfaces` to list the surfaces allowed for the phase. Use
+`provenanceRequirements` to state what each surface must record before the phase can
 be called executed.
 
 Recommended provenance requirement shape:
 
 ```ts
 interface PhaseProvenanceRequirement {
-  readonly mode: PhaseExecutionMode;
+  readonly surface: PhaseExecutionSurface;
   readonly requiredFields: readonly string[];
   readonly verificationRef: string;
   readonly materializedArtifactRef: string;
@@ -122,7 +138,7 @@ interface PhaseProvenanceRequirement {
 
 Minimum required fields for role-based execution:
 
-- `execution_mode`;
+- `execution_surface`;
 - `executor`;
 - `task_or_agent_ref`;
 - `started_at`;
@@ -132,7 +148,7 @@ Minimum required fields for role-based execution:
 
 See
 [Execution Provenance Governance](../core/execution-provenance-governance.md)
-for mode semantics, artifact materialization, and completion-claim rules.
+for surface semantics, artifact materialization, and completion-claim rules.
 
 ## Dispatch Plan
 
@@ -143,6 +159,8 @@ Recommended shape:
 
 ```ts
 interface PhaseDispatchPlan {
+  readonly agentCompositionRef: string;
+  readonly coordinatorMode: 'local_owner' | 'coordination_and_integration' | 'coordination_only';
   readonly waves: readonly PhaseDispatchWave[];
   readonly maxParallel?: number;
   readonly blockedUntil: readonly string[];
@@ -154,12 +172,87 @@ interface PhaseDispatchWave {
   readonly parallelizable: boolean;
   readonly requiredOutputs: readonly string[];
   readonly stopConditions: readonly string[];
+  readonly agentBindingRefs: readonly string[];
+}
+
+interface PhaseWorkSessionBinding {
+  readonly canonicalRoot: '.collab/memory';
+  readonly mode: 'create' | 'resume';
+  readonly sessionRef?: string;
+  readonly assignmentRefs: readonly string[];
+  readonly agentBindingRefs: readonly string[];
+  readonly ownershipClaimRefs: readonly string[];
+  readonly checkpointRef: string;
+  readonly ownershipConflictPolicy: 'reject_overlapping_write';
+  readonly ownershipTransferOwner: string;
+}
+
+interface PhaseDeliveryArchitecture {
+  readonly patternStack: readonly string[];
+  readonly adapterRefs: readonly string[];
+  readonly contributionKinds: readonly string[];
+  readonly aggregationRule: string;
+  readonly decisionAuthority: string;
+  readonly commitPolicy:
+    | 'automatic_after_validation'
+    | 'approval_required'
+    | 'manual_only'
+    | 'no_commit';
+  readonly commitAuthority: string;
+  readonly partialCompletionPolicy: string;
+  readonly recoveryScope: string;
+  readonly metricAggregationRefs: readonly string[];
 }
 ```
 
 A dispatch plan should make it clear which shared evidence must exist before
 parallel review starts, which artifacts independent workers produce, and which
 fan-in artifact unblocks implementation.
+
+Before using a dispatch plan, confirm that each role has a bounded context
+capsule, the execution tool passed a capability smoke, and the expected fan-in
+cost remains lower than serial execution.
+
+Assignment and claim refs must remain distinct from role labels. A role
+describes responsibility; an assignment identifies the concrete worker lane;
+and a claim grants bounded access to a workspace resource. See
+[Runtime Work Session Governance](../core/runtime-work-session-governance.md).
+
+Resolve role requirements through
+[Agent Configuration Governance](../core/agent-configuration-governance.md)
+before dispatch. Each assignment must point to one resolved binding and retain
+its responsibility, profile source chain, authority mode, output contract,
+validator, delegation limit, commit boundary and escalation triggers.
+
+Primary and nested pattern names do not define delivery by themselves. Bind
+them through the normalized contract in
+[Slice Delivery And Observability Governance](../core/slice-delivery-observability-governance.md).
+
+## Execution Budget And Validation Strategy
+
+Use advisory budgets for phases whose context, coordination, validation, or
+evidence cost is material.
+
+```ts
+interface PhaseExecutionBudget {
+  readonly maxParallel?: number;
+  readonly maxRevisionCycles?: number;
+  readonly maxContextUnits?: number;
+  readonly maxEvidenceArtifacts?: number;
+  readonly decisionAtBudget: 'continue_with_reason' | 'rescope' | 'change_strategy' | 'stop';
+}
+
+interface PhaseValidationStrategy {
+  readonly levels: readonly string[];
+  readonly correctionRetryScope: string;
+  readonly fullRerunTriggers: readonly string[];
+}
+```
+
+Budgets do not authorize skipped safety checks. They force an observable
+decision when execution expands. A validation strategy should retry the
+smallest invalidated scope and reserve full acceptance runs for shared-contract,
+fixture, harness, or final integration boundaries.
 
 ## Fan-In Gate
 
@@ -191,7 +284,7 @@ finding packets are required, how conflicts are handled, or where synthesis is
 recorded.
 
 A fan-in gate for role-based execution should also name the execution matrix
-artifact or section that records role status, execution mode, and task or agent
+artifact or section that records role status, execution surface, and task or agent
 refs.
 
 ## Agent Role Requirement

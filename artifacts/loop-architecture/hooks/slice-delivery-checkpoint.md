@@ -1,0 +1,61 @@
+# Slice Delivery Checkpoint Hook
+
+## Purpose
+
+Use this hook after slice validation and before recording the post-slice session
+checkpoint. It converts accepted pattern output into a safe commit set, slice
+summary, and observable continuation decision.
+
+## Checkpoint
+
+1. Resolve the selected pattern stack and delivery adapter refs.
+2. Resolve the accepted contribution bindings and the single integration-owner
+   binding; verify coordinator mode against commit and integration authority.
+3. Confirm each inner pattern gate has accepted or truthfully classified its
+   contributions.
+4. Record every adapter layer with its parent, inputs, local result, authority,
+   output, and evidence; confirm the outer aggregation retains leaf evidence,
+   disagreement, rejected output, deferred work, and decision authority.
+5. Map accepted source contributions to explicit session ownership claims.
+6. Verify validation evidence and the smallest invalidated retry scope.
+7. Freeze commit policy, delivery owner, explicit stage paths, commit grouping,
+   base revision, and expected digests.
+8. Record commit intent, create or reconcile the commit set, and record the
+   actual commit refs. If policy is `no_commit`, record the reason instead.
+9. Publish the slice completion summary and metric snapshot.
+10. Reapply the session checkpoint with the next-slice, pause, rescope, block, or
+   final-completion candidate decision.
+
+## Architecture-Specific Checks
+
+- Pipeline: dependency order and terminal evidence are complete.
+- Fan-out/fan-in: required inputs, quorum/veto, and synthesis are satisfied.
+- Expert pool: selected route and route-miss evidence are visible.
+- Generator-validator: only the accepted revision reaches delivery.
+- Supervisor: dynamic task set, failures, and synthesis are frozen.
+- Hierarchical delegation: subtree decisions and leaf refs reach parent fan-in.
+- Inferred or nested architecture: every layer resolves through a registered or
+  declared extension adapter.
+
+## Stop Conditions
+
+Stop before commit when:
+
+- architecture delivery semantics are unresolved;
+- contribution, aggregation, validation, or decision evidence is missing;
+- commit authority is ambiguous;
+- the integration owner is missing or conflicts with coordinator mode;
+- stage paths exceed the active slice or ownership claims;
+- unrelated dirty changes cannot be isolated;
+- an existing commit cannot be reconciled with the intent and expected tree.
+
+## Report
+
+Record:
+
+- session, slice, pattern stack, and adapter refs;
+- accepted, rejected, deferred, and non-selected contributions;
+- per-layer aggregation and outer decision evidence;
+- validation and ownership audit;
+- commit policy, intent, commit set, and reconciliation status;
+- slice summary, metric snapshot, residual risk, and next action.

@@ -1,0 +1,500 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/session-slice-delivery/slice-delivery-record.schema.json",
+  "title": "Slice Delivery Record",
+  "type": "object",
+  "required": [
+    "sessionRef",
+    "sliceRef",
+    "agentCompositionRef",
+    "coordinatorMode",
+    "deliveryOwnerBindingRef",
+    "patternStack",
+    "adapterRefs",
+    "aggregationLayers",
+    "contributions",
+    "communicationEvents",
+    "laneExecutions",
+    "executionProvenanceRefs",
+    "recoveryEvents",
+    "aggregation",
+    "validationRefs",
+    "ownershipClaimRefs",
+    "commitPolicy",
+    "deliveryOwner",
+    "commitAuthority",
+    "commitAuthorityEvidenceRefs",
+    "commitOutcome",
+    "metricSnapshotRefs",
+    "nextAction"
+  ],
+  "properties": {
+    "sessionRef": { "type": "string", "minLength": 1 },
+    "sliceRef": { "type": "string", "minLength": 1 },
+    "agentCompositionRef": { "type": "string", "minLength": 1 },
+    "coordinatorMode": {
+      "enum": ["local_owner", "coordination_and_integration", "coordination_only"]
+    },
+    "deliveryOwnerBindingRef": { "type": "string", "minLength": 1 },
+    "planRef": { "type": "string" },
+    "readinessRef": { "type": "string" },
+    "patternStack": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "adapterRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "aggregationLayers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "layerId",
+          "patternId",
+          "adapterRef",
+          "inputContributionRefs",
+          "rule",
+          "decisionAuthority",
+          "authorityEvidenceRefs",
+          "commitAuthority",
+          "commitBoundary",
+          "partialCompletionPolicy",
+          "recoveryScope",
+          "metricSnapshotRefs",
+          "decisionSatisfied",
+          "result",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "layerId": { "type": "string", "minLength": 1 },
+          "parentLayerId": { "type": "string", "minLength": 1 },
+          "patternId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+          "adapterRef": { "type": "string", "minLength": 1 },
+          "inputContributionRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "rule": { "type": "string", "minLength": 1 },
+          "decisionAuthority": { "type": "string", "minLength": 1 },
+          "authorityEvidenceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "commitAuthority": { "type": "string", "minLength": 1 },
+          "commitBoundary": {
+            "enum": ["none", "stage", "branch", "revision", "task", "subtree", "slice", "parent_integration"]
+          },
+          "partialCompletionPolicy": { "type": "string", "minLength": 1 },
+          "recoveryScope": { "enum": ["stage", "branch", "revision", "task", "subtree", "slice"] },
+          "metricSnapshotRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "decisionSatisfied": { "type": "boolean" },
+          "result": { "enum": ["accepted", "rejected", "blocked", "partial", "unresolved"] },
+          "evidenceRefs": { "type": "array", "items": { "type": "string" } },
+          "dissentRefs": { "type": "array", "items": { "type": "string" } },
+          "outputRef": { "type": "string" },
+          "quorumEvidence": { "$ref": "#/$defs/quorumEvidence" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "result": { "const": "accepted" } }, "required": ["result"] },
+            "then": { "properties": { "decisionSatisfied": { "const": true } } }
+          },
+          {
+            "if": {
+              "properties": { "rule": { "enum": ["quorum", "veto_or_quorum"] } },
+              "required": ["rule"]
+            },
+            "then": { "required": ["quorumEvidence"] }
+          },
+          {
+            "if": {
+              "properties": {
+                "rule": { "enum": ["quorum", "veto_or_quorum"] },
+                "result": { "const": "accepted" }
+              },
+              "required": ["rule", "result"]
+            },
+            "then": {
+              "properties": {
+                "quorumEvidence": {
+                  "properties": {
+                    "satisfied": { "const": true },
+                    "vetoed": { "const": false }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "contributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "patternLayer", "agentBindingRef", "kind", "status", "evidenceRefs"],
+        "properties": {
+          "ref": { "type": "string" },
+          "patternLayer": { "type": "string" },
+          "assignmentRef": { "type": "string" },
+          "agentBindingRef": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["source_change", "finding", "validation", "route_decision", "approval", "monitoring"] },
+          "status": { "enum": ["accepted", "rejected", "deferred", "non_selected", "blocked", "failed", "monitoring_only"] },
+          "evidenceRefs": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "communicationEvents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "method", "fromRef", "toRef", "status", "evidenceRefs"],
+        "properties": {
+          "ref": { "type": "string", "minLength": 1 },
+          "method": {
+            "enum": [
+              "direct_handoff",
+              "orchestrator_delegation",
+              "parallel_report_aggregation",
+              "evaluator_feedback",
+              "quorum_decision",
+              "route_mediation",
+              "context_request",
+              "approval_request",
+              "coordination_negotiation",
+              "final_synthesis"
+            ]
+          },
+          "fromRef": { "type": "string", "minLength": 1 },
+          "toRef": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["sent", "received", "accepted", "rejected", "blocked", "superseded"] },
+          "evidenceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "laneExecutions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["laneId", "mode", "normalizedContributionKind", "contributionRefs", "provenanceRefs", "status"],
+        "properties": {
+          "laneId": { "type": "string", "minLength": 1 },
+          "mode": { "enum": ["serial-first", "parallel-safe", "read-only-review", "monitor", "context-defined"] },
+          "contextModeId": { "type": "string", "minLength": 1 },
+          "normalizedContributionKind": {
+            "enum": ["source_change", "finding", "validation", "route_decision", "approval", "monitoring"]
+          },
+          "contributionRefs": { "type": "array", "items": { "type": "string" } },
+          "provenanceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "status": { "enum": ["completed", "failed", "blocked", "cancelled", "monitoring"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "executionProvenanceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "recoveryEvents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "invalidatedLayerId", "recoveryScope", "status", "evidenceRefs"],
+        "properties": {
+          "ref": { "type": "string", "minLength": 1 },
+          "invalidatedLayerId": { "type": "string", "minLength": 1 },
+          "recoveryScope": { "enum": ["stage", "branch", "revision", "task", "subtree", "slice"] },
+          "status": { "enum": ["planned", "in_progress", "completed", "failed", "superseded"] },
+          "resumeBaseRef": { "type": "string", "minLength": 1 },
+          "replayedLayerIds": { "type": "array", "items": { "type": "string" } },
+          "ancestorRevalidationRefs": { "type": "array", "items": { "type": "string" } },
+          "supersededOutputRefs": { "type": "array", "items": { "type": "string" } },
+          "evidenceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "aggregation": {
+      "type": "object",
+      "required": [
+        "rule",
+        "decisionAuthority",
+        "authorityEvidenceRefs",
+        "decisionSatisfied",
+        "result",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "rule": { "type": "string" },
+        "decisionAuthority": { "type": "string" },
+        "authorityEvidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "decisionSatisfied": { "type": "boolean" },
+        "result": { "enum": ["accepted", "rejected", "blocked", "partial", "unresolved"] },
+        "evidenceRefs": { "type": "array", "items": { "type": "string" } },
+        "dissentRefs": { "type": "array", "items": { "type": "string" } },
+        "quorumEvidence": { "$ref": "#/$defs/quorumEvidence" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "result": { "const": "accepted" } }, "required": ["result"] },
+          "then": { "properties": { "decisionSatisfied": { "const": true } } }
+        },
+        {
+          "if": {
+            "properties": { "rule": { "enum": ["quorum", "veto_or_quorum"] } },
+            "required": ["rule"]
+          },
+          "then": { "required": ["quorumEvidence"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "validationRefs": { "type": "array", "items": { "type": "string" } },
+    "ownershipClaimRefs": { "type": "array", "items": { "type": "string" } },
+    "stagePaths": { "type": "array", "items": { "type": "string" } },
+    "commitPolicy": { "enum": ["automatic_after_validation", "approval_required", "manual_only", "no_commit"] },
+    "deliveryOwner": { "type": "string", "minLength": 1 },
+    "commitAuthority": { "type": "string", "minLength": 1 },
+    "commitAuthorityEvidenceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "commitOutcome": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["committed", "no_commit", "pending", "blocked", "reconciliation_required"] },
+        "intentRef": { "type": "string" },
+        "commitRefs": { "type": "array", "items": { "type": "string" } },
+        "commitSet": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "commitRef",
+              "purpose",
+              "contributionRefs",
+              "paths",
+              "validationRefs",
+              "parentRefs",
+              "treeDigest",
+              "integrationState"
+            ],
+            "properties": {
+              "commitRef": { "type": "string", "minLength": 1 },
+              "purpose": { "type": "string", "minLength": 1 },
+              "patternLayerId": { "type": "string", "minLength": 1 },
+              "subtreeRef": { "type": "string", "minLength": 1 },
+              "contributionRefs": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "paths": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "validationRefs": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "parentRefs": { "type": "array", "items": { "type": "string" } },
+              "treeDigest": { "type": "string", "minLength": 1 },
+              "integrationState": {
+                "enum": ["subtree_only", "integrated", "superseded", "rejected", "reconciliation_required"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "reason": { "type": "string" },
+        "reconciliationRef": { "type": "string" },
+        "expectedBaseRef": { "type": "string", "minLength": 1 },
+        "expectedTreeDigest": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "metricSnapshotRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "residualRisk": { "type": "array", "items": { "type": "string" } },
+    "nextAction": { "enum": ["next_slice", "pause", "rescope", "blocked", "completion_candidate"] }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "status": { "const": "committed" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["commitOutcome"]
+      },
+      "then": {
+        "properties": {
+          "aggregation": {
+            "properties": {
+              "result": { "const": "accepted" },
+              "decisionSatisfied": { "const": true }
+            }
+          },
+          "aggregationLayers": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "result": { "enum": ["rejected", "blocked", "partial", "unresolved"] }
+                },
+                "required": ["result"]
+              }
+            }
+          },
+          "validationRefs": { "minItems": 1 },
+          "ownershipClaimRefs": { "minItems": 1 },
+          "stagePaths": { "minItems": 1 },
+          "commitAuthorityEvidenceRefs": { "minItems": 1 },
+          "commitOutcome": {
+            "properties": {
+              "commitRefs": { "minItems": 1 },
+              "commitSet": { "minItems": 1 }
+            },
+            "required": [
+              "intentRef",
+              "commitRefs",
+              "commitSet",
+              "expectedBaseRef",
+              "expectedTreeDigest"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "commitPolicy": { "const": "no_commit" } },
+        "required": ["commitPolicy"]
+      },
+      "then": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "status": { "const": "no_commit" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "commitPolicy": { "const": "approval_required" },
+          "commitOutcome": {
+            "properties": { "status": { "const": "committed" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["commitPolicy", "commitOutcome"]
+      },
+      "then": {
+        "properties": {
+          "communicationEvents": {
+            "contains": {
+              "properties": {
+                "method": { "const": "approval_request" },
+                "status": { "const": "accepted" }
+              },
+              "required": ["method", "status"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "nextAction": { "const": "completion_candidate" } },
+        "required": ["nextAction"]
+      },
+      "then": {
+        "properties": {
+          "aggregation": {
+            "properties": {
+              "result": { "const": "accepted" },
+              "decisionSatisfied": { "const": true }
+            }
+          },
+          "recoveryEvents": {
+            "not": {
+              "contains": {
+                "properties": { "status": { "enum": ["planned", "in_progress", "failed"] } },
+                "required": ["status"]
+              }
+            }
+          },
+          "commitOutcome": {
+            "properties": {
+              "status": { "enum": ["committed", "no_commit"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "aggregation": {
+            "properties": {
+              "result": { "enum": ["rejected", "blocked", "partial", "unresolved"] }
+            },
+            "required": ["result"]
+          }
+        },
+        "required": ["aggregation"]
+      },
+      "then": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "status": { "not": { "const": "committed" } } }
+          },
+          "nextAction": { "not": { "const": "completion_candidate" } }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "quorumEvidence": {
+      "type": "object",
+      "required": [
+        "eligibleCount",
+        "quorumSize",
+        "acceptedVoteCount",
+        "rejectedVoteCount",
+        "abstainedCount",
+        "satisfied",
+        "vetoed",
+        "voteRefs"
+      ],
+      "properties": {
+        "eligibleCount": { "type": "integer", "minimum": 1 },
+        "quorumSize": { "type": "integer", "minimum": 1 },
+        "acceptedVoteCount": { "type": "integer", "minimum": 0 },
+        "rejectedVoteCount": { "type": "integer", "minimum": 0 },
+        "abstainedCount": { "type": "integer", "minimum": 0 },
+        "satisfied": { "type": "boolean" },
+        "vetoed": { "type": "boolean" },
+        "voteRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

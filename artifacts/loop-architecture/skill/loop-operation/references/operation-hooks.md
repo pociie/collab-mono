@@ -12,6 +12,8 @@ These are checkpoint hooks for repeatable loop work. They are not runtime plugin
 ## Pre-Edit Hook
 
 - Name one slice and the public contract it must preserve.
+- For role-based work, resolve the loop `agentComposition`, coordinator mode,
+  binding authority, delegation, validator, integration owner and human gates.
 - Identify the module boundary, non-responsibilities, and stop conditions.
 - Classify each reusable type or shape touched by the slice:
   - domain-owned value, snapshot, decision, or settlement;
@@ -35,6 +37,8 @@ These are checkpoint hooks for repeatable loop work. They are not runtime plugin
 - Update the appropriate operating/current/next/checklist/work-order/proposal document.
 - Record validation evidence and unresolved risk.
 - Name the next slice or the blocker.
+- Record which binding owned implementation, local acceptance, integration and
+  any unresolved human gate; do not attribute delegated work to the coordinator.
 - Avoid creating a new plan when an existing loop document has the matching role.
 
 ## Blocked Hook

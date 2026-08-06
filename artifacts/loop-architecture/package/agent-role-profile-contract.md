@@ -8,6 +8,14 @@ loop package's `agents/` directory.
 Role profiles describe how a loop can use an agent-like responsibility. They are
 not model provider bindings and do not create a worker by themselves.
 
+Project profiles and loop-local profiles may retain different source schemas
+during migration. A consuming loop normalizes either form through its
+`agentComposition` binding. The binding, framework responsibility catalog and
+project authority map determine the authority envelope; the role label and
+profile alone never grant runtime write, validation, commit or integration
+authority. See
+[Agent Composition Binding Contract](agent-composition-binding-contract.md).
+
 ## Standard Shape
 
 Prefer this layout inside context-specific packages:
@@ -65,7 +73,7 @@ Minimum finding packet sections:
 
 - `role`: role identifier from the profile or plan;
 - `scope`: bounded responsibility for this run;
-- `execution_provenance`: execution mode, executor, task or agent reference,
+- `execution_provenance`: execution surface, executor, task or agent reference,
   files written, and provenance check;
 - `evidence_inspected`: files, commands, generated reports, or source categories
   inspected;
@@ -94,7 +102,7 @@ Execution provenance belongs in run artifacts, not reusable role profiles.
 
 Minimum `execution_provenance` fields:
 
-- `execution_mode`;
+- `execution_surface`;
 - `executor`;
 - `task_or_agent_ref`;
 - `started_at`;
@@ -112,7 +120,7 @@ Allowed status values for fan-in:
 
 Use
 [Execution Provenance Governance](../core/execution-provenance-governance.md)
-for execution mode semantics and artifact materialization rules.
+for execution surface semantics and artifact materialization rules.
 
 ## Boundaries
 

@@ -11,9 +11,24 @@ Generate planning documents that can guide repeated implementation loops, not on
 
 - Start from current evidence: inspect referenced plans, source structure, public facades, tests, and governance rules before writing.
 - When a plan needs agent architecture, parallel execution, root-cause discovery, or token/speed improvement, resolve workflow architecture from evidence before writing phase execution details.
-- When a plan selects role-based or parallel execution, include execution mode,
+- Classify work purpose and a high-level AI execution-mode candidate before
+  binding capabilities, coordinator authority, architecture patterns, or an
+  execution surface. Record capability requests and evidence requirements
+  separately; a mode is not permission.
+- Before an expensive or multi-phase plan becomes executable, derive one active
+  slice and review baseline, context capsules, validation retry scope, evidence
+  strategy, tool readiness, and advisory budgets.
+- Treat the materialized plan as a draft until post-generation readiness review
+  returns `ready` or `ready_with_warnings` and its artifact is referenced.
+- When a plan selects role-based or parallel execution, include execution surface,
   dispatch waves, provenance requirements, fan-in execution matrix, and artifact
   materialization rules.
+- When a plan selects roles, include an authority-bounded agent composition:
+  responsibility and profile sources, coordinator mode, output, delegation,
+  validator, commit boundary, escalation and human gates.
+- When a plan selects primary, nested, context-defined, or inferred agent
+  architectures, bind every layer to a delivery adapter and name aggregation,
+  decision and commit authority, partial completion, recovery, and metric rules.
 - Separate module role, external use cases, collaboration boundaries, execution phases, stop conditions, validation, and completion criteria.
 - Preserve current public contracts unless the plan explicitly says to stop and propose a model change.
 - Name plans after the loop they govern, for example `agent-runtime-application-structure-refactor-plan.md`.
@@ -31,18 +46,41 @@ Generate planning documents that can guide repeated implementation loops, not on
 5. Include contract placement and ownership rules when the plan governs domain values, ports, public facades, or cross-module collaboration.
 6. Write the current pressure and target state.
 7. Add an `Agent Workflow Architecture` section when the plan needs agent roles, parallel work, or explicit improvement dimensions.
-8. If the plan selects `fan_out_fan_in`, `supervisor`, or role-based review,
-   add:
-   - execution mode;
-   - required evidence artifact paths;
-   - dispatch wave plan;
-   - role finding packet provenance fields;
-   - fan-in execution matrix;
-   - completion provenance criteria.
-9. Define phased slices, stop conditions, validation commands, and completion
-   criteria.
-10. Create or update the plan under `resources/plan/<area>/`.
-11. Run validation when applicable; for documentation-only work, state that code tests were not run.
+8. Record work purpose, AI execution-mode candidate, capability requests,
+   evidence tier, owner policy refs, and rejected or degraded alternatives.
+9. Resolve selected roles through the framework catalog, project authority map,
+   loop-local profiles and permitted user runtime selection. Record the
+   composition and binding contract before dispatch details.
+10. If the plan selects `fan_out_fan_in`, `supervisor`, or role-based review,
+    add:
+
+- execution surface;
+- required evidence artifact paths;
+- dispatch wave plan;
+- role finding packet provenance fields;
+- fan-in execution matrix;
+- completion provenance criteria.
+
+11. Define phased slices, stop conditions, validation commands, and completion
+    criteria.
+12. Create or update the draft plan under the repository-selected plan
+    location.
+13. Run the available document-level validation and record its refs.
+14. Hand off the materialized plan ref, document role, source evidence refs,
+    validation refs, and prior review ref to the Plan Readiness Review Hook.
+15. Run the readiness analyzer for every generated plan. Use the fast review
+    for small, low-cost, single-owner work and the full review for multi-phase,
+    cross-boundary, parallel, tool-dependent, validation-heavy,
+    baseline-uncertain, or repeatedly revised work.
+16. Apply the readiness decision:
+    - `ready`: reference the review artifact and activate the accepted slice;
+    - `ready_with_warnings`: record owners and containment, reference the review
+      artifact, and activate the accepted slice;
+    - `rescope`: revise the plan, rerun document validation and readiness, and
+      do not activate execution;
+    - `blocked`: stop and record the condition required for another review.
+17. Treat the plan as executable only after the latest accepted readiness
+    artifact is linked from the plan or active work-order record.
 
 ## Scripts And Hooks
 
@@ -50,11 +88,19 @@ Generate planning documents that can guide repeated implementation loops, not on
 - Use [references/plan-hooks.md](references/plan-hooks.md) before writing or updating a plan to avoid duplicate loop documents and missing stop conditions.
 - Use [references/plan-document-template.md](references/plan-document-template.md) for contract placement, ownership, validation, and governance sections.
 - Use [references/pre-route-workflow-plan-section.md](references/pre-route-workflow-plan-section.md) when a plan must select agent architecture patterns, define parallel fan-in, or state token/speed/root-cause improvements.
+- Use [Plan Execution Efficiency Governance](../../core/plan-execution-efficiency-governance.md),
+  the [Plan Readiness Review Hook](../../hooks/plan-readiness-review.md), and
+  `../../scripts/review_plan_readiness.py` before expensive execution.
+- Use
+  [AI Execution Governance](../../core/ai-execution-governance.md) when a plan
+  needs mode, capability, evidence, or session-control selection.
 - Use
   [Execution Provenance Governance](../../core/execution-provenance-governance.md)
   when a plan needs Codex subagents, Orca orchestration, dispatch waves,
   execution matrices, or provenance-backed completion claims.
 - Generated skeletons are drafts; fill them from current source evidence and referenced plan documents.
+- A written plan remains a draft execution contract until the post-generation
+  readiness handoff is accepted.
 
 ## Plan Types
 
@@ -69,10 +115,12 @@ Generate planning documents that can guide repeated implementation loops, not on
 
 - Include concrete commands such as focused tests, typecheck, full tests, and fitness checks.
 - Include search/governance checks when relevant, such as forbidden imports, root-level file bans, or public facade import checks.
-- For role-based execution, include validation that maps execution mode,
+- For role-based execution, include validation that maps execution surface,
   provenance refs, required artifacts, and fan-in execution matrix to completion
   criteria.
 - State when validation was not run because only documentation changed.
+- Validate the plan artifact before readiness review, then record the readiness
+  artifact and decision separately from document-format success.
 
 ## Avoid
 
@@ -80,8 +128,17 @@ Generate planning documents that can guide repeated implementation loops, not on
 - Do not infer completion from prior conversation; inspect current files.
 - Do not weaken stop conditions to make implementation easier.
 - Do not expose internal application paths as public contracts.
-- Do not claim agent architecture will be used without naming execution mode,
+- Do not claim agent architecture will be used without naming execution surface,
   role artifacts, and fan-in evidence.
+- Do not use work purpose, AI execution mode, workstream, coordinator mode,
+  architecture pattern, or execution surface as authority evidence.
+- Do not treat a full roadmap as one branch or work order without a bounded
+  active-slice decision.
+- Do not require all workers to load the full plan or historical evidence by
+  default.
+- Do not infer readiness from plan creation or analyzer output alone.
+- Do not continue to implementation while the latest readiness decision is
+  `rescope` or `blocked`.
 - Do not duplicate long templates in `SKILL.md`; read the reference template when needed.
 
 ## Reference

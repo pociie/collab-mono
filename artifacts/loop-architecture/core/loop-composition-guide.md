@@ -24,6 +24,8 @@ Common loop documents provide mechanics:
 
 - [Loop Governance](./loop-governance.md)
 - [Loop Execution Guardrails](./loop-execution-guardrails.md)
+- [Plan Execution Efficiency Governance](./plan-execution-efficiency-governance.md)
+  when a plan must be bounded and cost-reviewed before execution.
 - [Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md) when the
   loop plan needs agent architecture, parallel review, root-cause discovery, or
   token/speed/quality improvement evidence.
@@ -59,22 +61,38 @@ Use the minimal skill set that covers the request.
 ## Agent Workflow Composition
 
 When a plan needs agent architecture, do not start by assigning agents. First
-compose evidence:
+review execution readiness, then compose evidence:
 
-1. Identify the loop or workflow boundary.
-2. Extract phase candidates from the current plan, prompt, source, package, or
+1. Separate the roadmap from one bounded active slice.
+2. Establish baseline, context capsules, validation ladder, evidence strategy,
+   tool readiness, and advisory budgets.
+3. Identify the loop or workflow boundary.
+4. Extract phase candidates from the current plan, prompt, source, package, or
    validation evidence.
-3. Detect whether each phase is ordered handoff, independent review,
+5. Detect whether each phase is ordered handoff, independent review,
    capability-specific branching, produce/validate/revise, dynamic worker
    assignment, or multi-level ownership.
-4. Select the smallest architecture pattern that fits the evidence.
-5. Bind roles only when each role has a distinct output contract.
-6. Define communication, fan-in, validation, stop conditions, and report-only
+6. Select the smallest architecture pattern that fits the evidence.
+7. Bind roles only when each role has a distinct output contract and can use a
+   bounded context capsule.
+8. Resolve the selected roles through
+   [Agent Configuration Governance](agent-configuration-governance.md). Freeze
+   project and loop-local profile sources, coordinator mode, authority,
+   delegation, validators, integration owner, user-selection narrowing and
+   human gates.
+9. Define communication, fan-in, validation, stop conditions, and report-only
    findings before implementation.
+10. Bind the selected or inferred pattern stack through
+   [Slice Delivery And Observability Governance](slice-delivery-observability-governance.md)
+   before commit or completion claims.
 
 The composition report should state how the selected architecture improves the
 current work. Use concrete dimensions such as root-cause discovery, token use,
 speed, quality, governance safety, and reusability.
+
+Parallelism is not automatically an improvement. Record whether it shortens the
+critical path after duplicated context, mutable-resource contention, and fan-in
+cost are considered.
 
 ## Conflict Resolution
 
@@ -96,5 +114,7 @@ When a composed loop is used, report:
 - which source evidence was discovered;
 - which pre-route workflow pattern was selected when agent architecture was
   part of the plan;
+- which agent composition, bindings, coordinator mode and integration owner
+  resolved the selected roles;
 - which token, speed, quality, or root-cause improvement was targeted;
 - which rule decided the next action.
