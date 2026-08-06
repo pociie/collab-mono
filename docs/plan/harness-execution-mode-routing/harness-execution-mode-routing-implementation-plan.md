@@ -36,7 +36,7 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
   - `validation_loop`
 - Governance fit: `XL`
 - Current plan status: `active`
-- Current implementation status: `EM5-G1 dormant Gateway model preparation implemented and accepted`
+- Current implementation status: `EM5-G2A OpenAI adapter guarantee implemented and accepted`
 - EM5 preflight result: `RETURN-REMEDIATE`; no effective execution mode is active yet
 - Auto-route prerequisite: independent `PASS-AUTO-ROUTE-EVIDENCE`; the actual selected
   declaration fact refines only private mismatch evidence and cannot affect execution
@@ -56,7 +56,14 @@ grant, G3 activation을 승인하지 않는다. 각 변경은 아래 gate와 bou
   `PASS-EM5-G1-SECURITY`; the Gateway-local owner alias, deterministic private provider-slot
   mapping, strict transcript/auth preparation, one-shot receipt, and fail-closed non-global
   endpoint admission are accepted while production submission remains untouched
-- Current executable slice: EM5-G2 only; effective `communication` remains inactive until EM5-G3,
+- EM5-G2 preflight: lifecycle and adversarial boundaries are `PASS-READY`; the model seam returned
+  because resolved reasoning and an explicit one-turn bound did not reach the OpenAI SDK edge
+- EM5-G2A result: independent `PASS-EM5-G2A-OPENAI-ADAPTER-GUARANTEE` and
+  `PASS-EM5-G2A-SECURITY`; the outbound adapter now preserves resolved reasoning and supplies
+  `maxTurns: 1` to every OpenAI structured, text, and streaming run
+- G2 decomposition: EM5-G2A adapter guarantee, EM5-G2B dormant direct execution, then EM5-G3
+  atomic private-flag activation
+- Current executable slice: EM5-G2B only; effective `communication` remains inactive until EM5-G3,
   the live no-workspace matrix, and `PASS-COMMUNICATION-ACTIVATION`
 - Default public contract impact: `none`
 - Eventual public contract impact: separate decision required before explicit Socket/CLI

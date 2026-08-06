@@ -25,7 +25,7 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
 ## Current Position
 
 - Plan status: `active`
-- Source implementation status: `EM5-G1 dormant Gateway model preparation implemented and accepted`
+- Source implementation status: `EM5-G2A OpenAI adapter guarantee implemented and accepted`
 - EM5 preflight result: `RETURN-REMEDIATE`; effective `communication` is not active yet
 - Auto-route prerequisite: independent `PASS-AUTO-ROUTE-EVIDENCE`; legacy declaration
   selection is private mismatch evidence only and has no mode, route, capability, or authority
@@ -46,7 +46,14 @@ Decision B positive-authority 계약과 G3 activation gate를 통과한 뒤에�
   `PASS-EM5-G1-SECURITY`; the Gateway-local owner alias, bounded private provider-slot mapping,
   strict transcript/auth preparation, one-shot private receipt, and non-global endpoint rejection
   are implemented without submission or model-invocation wiring
-- Next executable slice: EM5-G2 only; effective `communication` remains inactive until EM5-G3,
+- EM5-G2 preflight: lifecycle and security are `PASS-READY`; the model seam returned because the
+  OpenAI adapter dropped resolved reasoning and lacked an explicit one-turn SDK bound
+- EM5-G2A result: independent `PASS-EM5-G2A-OPENAI-ADAPTER-GUARANTEE` and
+  `PASS-EM5-G2A-SECURITY`; resolved reasoning now reaches Agent model settings and every OpenAI
+  structured, text, and streaming SDK run is bounded by `maxTurns: 1`
+- G2 decomposition: EM5-G2A adapter guarantee, EM5-G2B dormant direct execution, then EM5-G3
+  atomic private-flag activation
+- Next executable slice: EM5-G2B only; effective `communication` remains inactive until EM5-G3,
   the live no-workspace matrix, and `PASS-COMMUNICATION-ACTIVATION`
 - Workspace-independent modes: implementation may proceed after EM1 contract fan-in
 - Legacy design/develop/front/back auto routing: global route authority is removed; these

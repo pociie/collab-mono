@@ -3,6 +3,7 @@ import type {
   WorkflowAIChatInput,
   WorkflowAIClient,
   WorkflowAIClientInput,
+  WorkflowAIReasoningEffort,
   WorkflowAIStreamEvent,
 } from '../../../application/ports/outbound/workflow-ai-client.js';
 import { workflowAICancellationSignal } from '../../../application/ports/outbound/workflow-ai-client.js';
@@ -22,6 +23,7 @@ export interface OpenAIAgentsWorkflowAIClientOptions {
   readonly baseUrl?: string;
   readonly organization?: string;
   readonly model: string;
+  readonly reasoningEffort?: WorkflowAIReasoningEffort;
   readonly providerHostAttestation?: ProviderHostMechanismAttestation;
 }
 
@@ -109,6 +111,14 @@ export class OpenAIAgentsWorkflowAIClient implements WorkflowAIClient {
       model: input?.model ?? this.options.model,
       tools: [],
       mcpServers: [],
+      handoffs: [],
+      ...(this.options.reasoningEffort === undefined
+        ? {}
+        : {
+            modelSettings: {
+              reasoning: { effort: this.options.reasoningEffort },
+            },
+          }),
     });
   }
 
@@ -123,7 +133,7 @@ export class OpenAIAgentsWorkflowAIClient implements WorkflowAIClient {
         model: input.model ?? this.options.model,
       }),
       [input.user, 'Return only one valid JSON object matching this schema.', schema].join('\n\n'),
-      { stream: false, signal: cancellationSignal },
+      { stream: false, signal: cancellationSignal, maxTurns: 1 },
     );
     throwIfRuntimeDriverCancelled(cancellationSignal);
     const output = result.finalOutput;
@@ -140,7 +150,7 @@ export class OpenAIAgentsWorkflowAIClient implements WorkflowAIClient {
         model: input.model ?? this.options.model,
       }),
       messagesToPrompt(input),
-      { stream: false, signal: cancellationSignal },
+      { stream: false, signal: cancellationSignal, maxTurns: 1 },
     );
     throwIfRuntimeDriverCancelled(cancellationSignal);
     const output = result.finalOutput;
@@ -159,7 +169,7 @@ export class OpenAIAgentsWorkflowAIClient implements WorkflowAIClient {
         model: input.model ?? this.options.model,
       }),
       messagesToPrompt(input),
-      { stream: true, signal: cancellationSignal },
+      { stream: true, signal: cancellationSignal, maxTurns: 1 },
     );
     let accumulated = '';
     const iterator = stream[Symbol.asyncIterator]();
