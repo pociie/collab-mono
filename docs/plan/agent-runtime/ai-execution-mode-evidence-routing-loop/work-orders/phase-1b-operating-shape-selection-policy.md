@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `accepted_ready_for_generator_dispatch`
+- Status: `completed`
 - Candidate slice: `phase1b-operating-shape-selection-policy`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
@@ -14,15 +14,17 @@
   `85edba47156086fb2c2c5079a9267c3366682719`
 - Accepted immutable candidate revision:
   `0a49b36fe570147afa49344965ed6b631c91d891`
+- Implementation revision:
+  `62c65de8b0d02523d17e2c41e9394516ffd5d149`
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
 - Evidence tier: `E4`
 
 This exact source-controlled work order was accepted by an independent E4
-validator at the immutable revision above. Generator dispatch is authorized
-only after the named composition, assignments, and all three exact write
-claims are materialized in `.collab/memory`; no broader authority follows from
-this status.
+validator at the immutable revision above and completed in the implementation
+revision. The named composition and assignments are complete, all three write
+claims are released, and no broader or successor authority follows from this
+status.
 
 ## Outcome Contract
 

@@ -68,23 +68,24 @@ runtime session must also reference their source-session evidence.
 
 ## Current Index
 
-| Role                                                            | Tracked document                                           | Status                                                                             |
-| --------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`       | active; exact Phase 1B private policy slice accepted at immutable `0a49b36`        |
-| runtime document management planning contract                   | `contracts/runtime-document-management.md`                 | report-only; implementation deferred to the accepted persistence slice             |
-| memory ledger v4 design contract                                | `contracts/memory-ledger-v4-design.md`                     | design v2 accepted by independent E4; implementation and migration remain disabled |
-| Agent Runtime/Gateway parity fixtures                           | `contracts/runtime-gateway-parity-fixtures-v1.json`        | classified Phase 0R drift baseline; activation blockers remain explicit            |
-| routing acceptance corpus                                       | `contracts/routing-acceptance-corpus-v1.json`              | frozen Phase 0R candidate/coverage contract; report-only                           |
-| routing corpus validator                                        | `scripts/check-routing-acceptance-corpus.mjs`              | deterministic coverage and safety-contract check                                   |
-| runtime/Gateway parity validator                                | `scripts/check-runtime-gateway-parity-fixtures.mjs`        | validates source snapshots, transitions, drift dimensions, and blocker ownership   |
-| completed Phase 0R work order                                   | `work-orders/phase-0r-reconciliation.md`                   | completed; independent readiness accepted                                          |
-| accepted Phase 0R readiness decision                            | `readiness/phase-0r-readiness.md`                          | source-controlled gate authorizing exactly Phase 1A                                |
-| completed Phase 1A work order                                   | `work-orders/phase-1a-routing-domain-contract.md`          | completed in `307f4d1`; assignments complete and claims released                   |
-| accepted Phase 1A delivery                                      | `delivery/phase-1a-routing-domain-contract-delivery.md`    | four-file private domain delivery and validation checkpoint                        |
-| accepted Phase 1B work order                                    | `work-orders/phase-1b-operating-shape-selection-policy.md` | exact private three-file scope; ready for controlled generator dispatch            |
-| accepted Phase 1B readiness decision                            | `readiness/phase-1b-readiness.md`                          | immutable E4 accepted; all deferred effects remain disabled                        |
-| runtime session documents                                       | `.collab/memory/sessions/<session-id>/`                    | gitignored canonical runtime scope                                                 |
-| promoted contracts, work orders, readiness, decisions, delivery | role directories above                                     | create on first accepted promotion                                                 |
+| Role                                                            | Tracked document                                                 | Status                                                                             |
+| --------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`             | active; Phase 1B complete and successor readiness required                         |
+| runtime document management planning contract                   | `contracts/runtime-document-management.md`                       | report-only; implementation deferred to the accepted persistence slice             |
+| memory ledger v4 design contract                                | `contracts/memory-ledger-v4-design.md`                           | design v2 accepted by independent E4; implementation and migration remain disabled |
+| Agent Runtime/Gateway parity fixtures                           | `contracts/runtime-gateway-parity-fixtures-v1.json`              | classified Phase 0R drift baseline; activation blockers remain explicit            |
+| routing acceptance corpus                                       | `contracts/routing-acceptance-corpus-v1.json`                    | frozen Phase 0R candidate/coverage contract; report-only                           |
+| routing corpus validator                                        | `scripts/check-routing-acceptance-corpus.mjs`                    | deterministic coverage and safety-contract check                                   |
+| runtime/Gateway parity validator                                | `scripts/check-runtime-gateway-parity-fixtures.mjs`              | validates source snapshots, transitions, drift dimensions, and blocker ownership   |
+| completed Phase 0R work order                                   | `work-orders/phase-0r-reconciliation.md`                         | completed; independent readiness accepted                                          |
+| accepted Phase 0R readiness decision                            | `readiness/phase-0r-readiness.md`                                | source-controlled gate authorizing exactly Phase 1A                                |
+| completed Phase 1A work order                                   | `work-orders/phase-1a-routing-domain-contract.md`                | completed in `307f4d1`; assignments complete and claims released                   |
+| accepted Phase 1A delivery                                      | `delivery/phase-1a-routing-domain-contract-delivery.md`          | four-file private domain delivery and validation checkpoint                        |
+| completed Phase 1B work order                                   | `work-orders/phase-1b-operating-shape-selection-policy.md`       | completed in `62c65de`; assignments complete and claims released                   |
+| accepted Phase 1B readiness decision                            | `readiness/phase-1b-readiness.md`                                | immutable E4 accepted; all deferred effects remain disabled                        |
+| accepted Phase 1B delivery                                      | `delivery/phase-1b-operating-shape-selection-policy-delivery.md` | three-file private policy delivery and validation checkpoint                       |
+| runtime session documents                                       | `.collab/memory/sessions/<session-id>/`                          | gitignored canonical runtime scope                                                 |
+| promoted contracts, work orders, readiness, decisions, delivery | role directories above                                           | create on first accepted promotion                                                 |
 
 This index records source-controlled ownership only. Runtime status, assignment
 state, evidence acceptance, and projection freshness are read from the selected
