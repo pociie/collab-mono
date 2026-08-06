@@ -37,7 +37,14 @@ revised collaboration contract at immutable `ec63afd`. The explicit
 session-resume, context-capsule, A2A, handoff, claim-transfer, validation, and
 integration sequence then completed the bounded private policy in revision
 `eb21c45c2d67daee39ff5c7f09a2cafdc60214ff`. No successor slice or runtime
-activation is authorized by that delivery.
+activation is authorized by that delivery. Two independent post-Phase-1C
+read-only audit lanes then converged on
+`phase1d-request-slice-decomposition-policy` as the earliest remaining Phase 1
+dependency. Their reports are candidate-order evidence only: Orca rejected
+both lifecycle completion messages with `dispatch_capability_invalid`, and the
+runtime ledger retains that degradation explicitly. A source-controlled Phase
+1D work-order/readiness candidate may be reviewed, but no Phase 1D source
+implementation is authorized before fresh immutable E4 acceptance.
 
 The implementation must preserve these invariants:
 
@@ -63,7 +70,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1c_completed_successor_readiness_required`
+- Plan status: `phase1d_readiness_candidate_e4_required`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -104,6 +111,14 @@ The implementation must preserve these invariants:
   `msg_0493e6d87582`, and completion `msg_4933c70e2813` returned `ACCEPTED`.
   Canonical decision:
   `issue42.phase1c.readiness.decision.e4-accepted-ec63afd`.
+- Phase 1D successor-audit refs: read-only Tasks `task_c16a56e4974d` and
+  `task_e97cf9912e0b`, Dispatches `ctx_4d4c2050dae8` and
+  `ctx_40e0ce793cab`, and full reports `msg_5bd28fb15d82` and
+  `msg_d858c42f261d` converged on private request-slice decomposition. Both
+  completion messages were rejected with `dispatch_capability_invalid` and
+  therefore prove neither normal lifecycle success nor readiness. Canonical
+  fan-in decision:
+  `issue42.post1c.readiness.decision.candidate-fan-in-request-slice-decomposition-v1`.
 - Successor audit ref: read-only Tasks `task_8588b6d2448a` and
   `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
@@ -114,7 +129,8 @@ The implementation must preserve these invariants:
   and `phase1c-purpose-workstream-derivation-policy` completed in `eb21c45`.
   Its context, A2A, handoff, validator, atomic claim-transfer, integration, and
   release checkpoints are reconciled; active Phase 1C claims are zero and no
-  successor slice is authorized.
+  successor source-writing slice is authorized. Phase 1D is a
+  source-controlled readiness candidate with implementation authority `none`.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -136,6 +152,11 @@ The implementation must preserve these invariants:
   validators: the first narrowed only stale validation commands and the second
   accepted corrected immutable revision `0a49b36`; neither held source,
   implementation, integration, commit, activation, or human authority.
+  The post-Phase-1C two-lane audit ran on the same ready Orca runtime, but an
+  input/capability startup race caused both otherwise complete read-only
+  reports to be rejected at `worker_done`. Their exact terminals were stopped;
+  reports remain non-authorizing evidence and both lifecycle assignments are
+  recorded failed rather than completed.
 - Current toolchain preflight: repository-compatible Node `22.23.1` and npm
   `10.9.8` are selected and `npm ci` completed. Agent Runtime typecheck and
   1,184 tests pass; Chat Gateway dependency build, typecheck, and 1,160 tests
@@ -175,6 +196,8 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Phase 1C Purpose And Workstream Derivation Policy](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1c-purpose-workstream-derivation-policy.md)
 - [Phase 1C Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-1c-readiness.md)
 - [Phase 1C Purpose And Workstream Derivation Policy Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1c-purpose-workstream-derivation-policy-delivery.md)
+- [Phase 1D Request-Slice Decomposition Policy Candidate](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1d-request-slice-decomposition-policy.md)
+- [Phase 1D Readiness Candidate](./ai-execution-mode-evidence-routing-loop/readiness/phase-1d-readiness.md)
 
 ### Runtime evidence
 
@@ -725,9 +748,9 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Current work purpose: deliver the completed bounded Phase 1C checkpoint and
-  audit the remaining roadmap. No successor source-writing assignment has
-  readiness.
+- Current work purpose: independently validate the source-controlled Phase 1D
+  request-slice decomposition readiness candidate. No Phase 1D source-writing
+  assignment, claim, or activation has readiness.
 - Completed high-level mode: `orchestration`. Phase 1B used a two-lane
   `fan_out_fan_in` readiness audit followed by an outer `pipeline` with a nested
   `generator_validator`. One bounded correction round closed an adversarial
@@ -738,6 +761,12 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
   `generator_validator` then ran a context-curator, bounded generator,
   independent validator, atomic handoff/claim transfer, and named integration
   owner through accepted commit and release.
+- Current Phase 1D readiness mode: `orchestration`. A read-only
+  `fan_out_fan_in` converged without ordering adjudication, but both worker
+  lifecycle completions were rejected and are retained as degraded
+  provenance. The next permitted pattern is one independent validate-only E4
+  review of the immutable documentation candidate; implementation remains
+  disabled.
 - High-level mode for later bounded migrations: `loop`.
 - Escalation mode: `orchestration` only for cross-module slices with distinct
   outputs and stable ownership claims.
@@ -755,7 +784,9 @@ non-writing readiness lanes and coordinator fan-in, then an accepted outer
 `pipeline` with a nested `generator_validator`. Phase 1C used read-only
 fan-out/fan-in plus an independent ordering adjudicator for readiness, then an
 accepted outer `pipeline` with a nested `generator_validator` for delivery. The
-workflow must not label later work as expert-pool,
+post-Phase-1C readiness audit used `fan_out_fan_in` and coordinator fan-in; its
+lifecycle degradation is not evidence that implementation ran. The workflow
+must not label later work as expert-pool,
 supervisor, or hierarchical execution unless a new readiness decision and
 provenance prove that those roles actually ran.
 
