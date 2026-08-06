@@ -1,4 +1,5 @@
 import type { ModelAuthEntry } from '../../../../../domain/prompt-run/index.js';
+import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type { RuntimeExecutionEnvironment } from '../../../../ports/outbound/runtime/runtime-execution-environment.js';
 import { PromptRunRouteExecutionHandoff } from './prompt-run-route-execution-handoff.js';
 import type { PromptRunRouteExecutionHandoffInput } from './prompt-run-route-execution-handoff-types.js';
@@ -42,6 +43,7 @@ export interface PromptRunRouteExecutionReadinessInput {
   readonly routeControl: PromptRunRouteExecutionHandoffInput['routeControl'];
   readonly routeExecutionAuthority: PromptRunRouteExecutionHandoffInput['routeExecutionAuthority'];
   readonly modelAuth: readonly ModelAuthEntry[];
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export class PromptRunRouteExecutionReadiness {

@@ -7,6 +7,7 @@ import type { ReportActor, ReportRecord } from '../outbound/report-repository.js
 
 export type InitializeReportCommand = {
   reportId: string;
+  teamId: string;
   missionId: string;
   title: string;
   actor: ReportActor;

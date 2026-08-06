@@ -23,7 +23,10 @@ export { httpJson, httpVoid } from './http/http-client.js';
 export { refresh } from './mutations/effects/refresh.js';
 export { revalidateRsc } from './mutations/effects/revalidate-rsc.js';
 export { synchronize } from './mutations/effects/synchronize.js';
-export type { SynchronizationTarget, SynchronizationScope } from './mutations/effects/synchronize.js';
+export type {
+  SynchronizationTarget,
+  SynchronizationScope,
+} from './mutations/effects/synchronize.js';
 export { optimistic } from './mutations/effects/optimistic.js';
 
 export type { RefreshableResource } from './resources/refreshable-resource.js';
@@ -47,10 +50,7 @@ export type {
   TeamAgentSettingsScope,
 } from './resources/agent-settings-resource.js';
 
-export {
-  fetchStorageStatus,
-  storageStatusResource,
-} from './resources/storage-status-resource.js';
+export { fetchStorageStatus, storageStatusResource } from './resources/storage-status-resource.js';
 export type {
   AdapterKind,
   MergedStorageStatus,

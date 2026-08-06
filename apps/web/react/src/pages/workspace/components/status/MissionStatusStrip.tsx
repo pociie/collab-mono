@@ -6,11 +6,11 @@ import type { WorkspaceGoalSnapshotDto } from '@collab/app-board';
 import styles from '@/pages/workspace/workspace.module.css';
 
 const GOAL_STATUS_LABEL: Record<string, string> = {
-  planned:          '대기',
-  executing:        '진행',
+  planned: '대기',
+  executing: '진행',
   decision_pending: '조정',
-  fulfilled:        '완료',
-  rejected:         '반려',
+  fulfilled: '완료',
+  rejected: '반려',
 };
 
 // Map goal order → agent color/icon (matches prototype WORKFLOW_AGENT_META)
@@ -18,20 +18,20 @@ const AGENT_ORDER_META = [
   { color: '#6366f1', icon: '📄' }, // spec
   { color: '#B5489E', icon: '🎨' }, // design
   { color: '#10b981', icon: '💻' }, // code
-  { color: '#f59e0b', icon: '✓'  }, // review
+  { color: '#f59e0b', icon: '✓' }, // review
   { color: '#3BB371', icon: '⚡' }, // qa
 ] as const;
 
 const MISSION_STATUS_COLOR: Record<string, string> = {
   deployed: 'var(--success)',
-  active:   'var(--info)',
-  pending:  'var(--fg-subtle)',
+  active: 'var(--info)',
+  pending: 'var(--fg-subtle)',
 };
 
 const MISSION_STATUS_LABEL: Record<string, string> = {
   deployed: '배포됨',
-  active:   '진행 중',
-  pending:  '대기',
+  active: '진행 중',
+  pending: '대기',
 };
 
 function getModeLabel(index: number, total: number): string {
@@ -49,10 +49,14 @@ function getModeColor(mode: string, status: string): string {
 
 function getProgressBarColor(status: string): string {
   switch (status) {
-    case 'executing':        return 'var(--primary)';
-    case 'fulfilled':        return 'var(--success)';
-    case 'decision_pending': return 'var(--warn)';
-    default:                 return 'var(--fg-subtle)';
+    case 'executing':
+      return 'var(--primary)';
+    case 'fulfilled':
+      return 'var(--success)';
+    case 'decision_pending':
+      return 'var(--warn)';
+    default:
+      return 'var(--fg-subtle)';
   }
 }
 
@@ -63,23 +67,24 @@ interface StepCardProps {
 }
 
 function StepCard({ goal, index, total }: StepCardProps) {
-  const active    = goal.status === 'executing';
-  const done      = goal.status === 'fulfilled';
-  const warn      = goal.status === 'decision_pending';
-  const mode      = getModeLabel(index, total);
+  const active = goal.status === 'executing';
+  const done = goal.status === 'fulfilled';
+  const warn = goal.status === 'decision_pending';
+  const mode = getModeLabel(index, total);
   const agentMeta = AGENT_ORDER_META[Math.min(index, AGENT_ORDER_META.length - 1)];
 
   const cardClass = [
     styles.stepCard,
     active ? styles.stepCardActive : '',
-    done   ? styles.stepCardDone  : '',
-    warn   ? styles.stepCardWarn  : '',
-  ].filter(Boolean).join(' ');
+    done ? styles.stepCardDone : '',
+    warn ? styles.stepCardWarn : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
-  const stateClass = [
-    styles.stepCardState,
-    active ? styles.stepCardStateActive : '',
-  ].filter(Boolean).join(' ');
+  const stateClass = [styles.stepCardState, active ? styles.stepCardStateActive : '']
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <button
@@ -89,12 +94,22 @@ function StepCard({ goal, index, total }: StepCardProps) {
     >
       <div className={styles.stepCardTop}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0, flex: 1 }}>
-          <span style={{
-            width: 18, height: 18, borderRadius: 6, flexShrink: 0,
-            background: agentMeta.color + '22', color: agentMeta.color,
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 10,
-          }}>{agentMeta.icon}</span>
+          <span
+            style={{
+              width: 18,
+              height: 18,
+              borderRadius: 6,
+              flexShrink: 0,
+              background: agentMeta.color + '22',
+              color: agentMeta.color,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 10,
+            }}
+          >
+            {agentMeta.icon}
+          </span>
           <span
             className={styles.stepCardLabel}
             style={{ color: active ? 'var(--primary-soft-fg)' : 'var(--fg)' }}
@@ -102,10 +117,7 @@ function StepCard({ goal, index, total }: StepCardProps) {
             {goal.title}
           </span>
         </div>
-        <span
-          className={styles.stepCardMode}
-          style={{ color: getModeColor(mode, goal.status) }}
-        >
+        <span className={styles.stepCardMode} style={{ color: getModeColor(mode, goal.status) }}>
           {mode}
         </span>
       </div>
@@ -142,9 +154,9 @@ function EmptyMissionState() {
 
 export function MissionStatusStrip() {
   const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
-  const missionsById      = useProjectWorkspaceStore(s => s.missionsById);
-  const openDocDrawer     = useWorkspaceSessionStore(s => s.openDocDrawer);
-  const openSubmitModal   = useWorkspaceSessionStore(s => s.openSubmitModal);
+  const missionsById = useProjectWorkspaceStore(s => s.missionsById);
+  const openDocDrawer = useWorkspaceSessionStore(s => s.openDocDrawer);
+  const openSubmitModal = useWorkspaceSessionStore(s => s.openSubmitModal);
 
   const mission = selectedMissionId ? missionsById[selectedMissionId] : undefined;
 
@@ -155,23 +167,31 @@ export function MissionStatusStrip() {
   const cols = Math.min(Math.max(goals.length, 1), 6);
 
   return (
-    <div
-      className={styles.statusStrip}
-      style={{ flexDirection: 'column', alignItems: 'stretch' }}
-    >
+    <div className={styles.statusStrip} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
       {/* Header row */}
       <div className={styles.stepHeader}>
         <div className={styles.stepHeaderLeft}>
           <span className={styles.missionId}>{mission.id.slice(0, 8)}</span>
           <span className={styles.missionTitleText}>{mission.title}</span>
           <span className={styles.missionStatusDot} style={{ color: statusColor }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: statusColor, flexShrink: 0, display: 'inline-block' }} />
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                background: statusColor,
+                flexShrink: 0,
+                display: 'inline-block',
+              }}
+            />
             {MISSION_STATUS_LABEL[mission.status] ?? mission.status}
           </span>
         </div>
         <div className={styles.statusItems}>
           <LayoutAction onClick={openDocDrawer}>미션 문서</LayoutAction>
-          <LayoutAction primary onClick={openSubmitModal}>작업 제출</LayoutAction>
+          <LayoutAction primary onClick={openSubmitModal}>
+            작업 제출
+          </LayoutAction>
         </div>
       </div>
 

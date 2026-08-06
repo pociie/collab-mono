@@ -28,7 +28,9 @@ export interface WorkspaceRuntimeSummary {
   visibleCount: number;
 }
 
-export function workspaceRuntimeSummary(input: WorkspaceRuntimeSummaryInput): WorkspaceRuntimeSummary {
+export function workspaceRuntimeSummary(
+  input: WorkspaceRuntimeSummaryInput,
+): WorkspaceRuntimeSummary {
   const activeOrchestrators = Object.values(input.orchestratorRuns)
     .filter(run => isRuntimeActiveStatus(run.status))
     .sort((a, b) => b.createdAt - a.createdAt);

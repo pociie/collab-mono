@@ -1,11 +1,5 @@
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import {
   PromptRunPreExecutionInterruption,
   type PreExecutionInterruptionSnapshot,
@@ -50,12 +44,23 @@ export class PreExecutionInterruptionResolution {
     const handoffReviewRequest = interruption.handoffReviewRequest();
     const negotiationSession = handoffReviewRequest
       ? this.context.negotiationOpening.open({
-        requestRef: input.requestRef,
-        orchestratorRun: input.orchestratorRun,
-        subAgentRun: input.subAgentRun,
-        handoffReviewRequest,
-      })
+          requestRef: input.requestRef,
+          orchestratorRun: input.orchestratorRun,
+          subAgentRun: input.subAgentRun,
+          handoffReviewRequest,
+        })
       : undefined;
+
+    if (negotiationSession) {
+      try {
+        this.context.runs.retainShadowModeBinding?.({
+          orchestratorRunId: input.orchestratorRun.id,
+          reason: 'handoff_review',
+        });
+      } catch {
+        // A private shadow binding must never suppress the effective handoff workflow.
+      }
+    }
 
     const completedAt = this.context.now();
     const runImpact = interruption.runImpact({

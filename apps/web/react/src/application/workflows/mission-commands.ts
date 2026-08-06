@@ -103,9 +103,7 @@ export const assignMissionWorkflow = defineMutation<AssignMissionInput, void, As
     );
   },
 
-  afterCommit: [
-    refresh(projectWorkspaceResource, () => workspaceScope()),
-  ],
+  afterCommit: [refresh(projectWorkspaceResource, () => workspaceScope())],
 });
 
 // ── unassignMission ────────────────────────────────────────────────────────────
@@ -121,7 +119,11 @@ interface UnassignCheckpoint {
   prevAssigneeId: string | undefined;
 }
 
-export const unassignMissionWorkflow = defineMutation<UnassignMissionInput, void, UnassignCheckpoint>({
+export const unassignMissionWorkflow = defineMutation<
+  UnassignMissionInput,
+  void,
+  UnassignCheckpoint
+>({
   optimistic: {
     apply({ missionId, goalId }, _runtime): UnassignCheckpoint {
       const goal = getWorkspaceGoalSnapshot(missionId, goalId);
@@ -146,9 +148,7 @@ export const unassignMissionWorkflow = defineMutation<UnassignMissionInput, void
     );
   },
 
-  afterCommit: [
-    refresh(projectWorkspaceResource, () => workspaceScope()),
-  ],
+  afterCommit: [refresh(projectWorkspaceResource, () => workspaceScope())],
 });
 
 // ── extractDocumentMissions ────────────────────────────────────────────────────
@@ -187,12 +187,11 @@ export const extractDocumentMissionsWorkflow = defineMutation<
     refresh(projectWorkspaceResource, () => workspaceScope()),
     {
       async run({ runtime }) {
-        const { teamId, userId } = getWorkspaceScopeSnapshot();
+        const { teamId } = getWorkspaceScopeSnapshot();
         const { activeDocumentId } = useWorkspaceDocumentUiStore.getState();
-        const userParam = userId ? `&userId=${encodeURIComponent(userId)}` : '';
         const docParam = activeDocumentId ? `&docId=${encodeURIComponent(activeDocumentId)}` : '';
         runtime.invalidateRscGeneration(
-          `/workspace.rsc?view=viewer&teamId=${encodeURIComponent(teamId)}${userParam}${docParam}`,
+          `/workspace.rsc?view=viewer&teamId=${encodeURIComponent(teamId)}${docParam}`,
         );
       },
     },
@@ -233,9 +232,7 @@ export const setMissionActiveWorkflow = defineMutation<
     );
   },
 
-  afterCommit: [
-    refresh(projectWorkspaceResource, () => workspaceScope()),
-  ],
+  afterCommit: [refresh(projectWorkspaceResource, () => workspaceScope())],
 });
 
 // ── updateMission ──────────────────────────────────────────────────────────────
@@ -283,7 +280,5 @@ export const updateMissionWorkflow = defineMutation<UpdateMissionInput, void, Up
     );
   },
 
-  afterCommit: [
-    refresh(projectWorkspaceResource, () => workspaceScope()),
-  ],
+  afterCommit: [refresh(projectWorkspaceResource, () => workspaceScope())],
 });

@@ -12,6 +12,13 @@ export const SUBAGENT_GRAPH_LAYOUT: PanelLayoutDef = {
   direction: 'horizontal',
   panels: [
     { id: 'mission-graph', defaultSize: 68, minSize: 42, movable: true, resizable: true },
-    { id: 'agent-detail', defaultSize: 32, minSize: 24, movable: true, resizable: true, collapsible: true },
+    {
+      id: 'agent-detail',
+      defaultSize: 32,
+      minSize: 24,
+      movable: true,
+      resizable: true,
+      collapsible: true,
+    },
   ],
 };

@@ -1,12 +1,6 @@
-import type {
-  ConversationInstructionRoute,
-} from '../snapshot/prompt-run-conversation-snapshots.js';
-import type {
-  PromptRuntimeRoute,
-} from '../route/prompt-route.js';
-import type {
-  PromptRunTraceIntent,
-} from '../lifecycle/prompt-run-start.js';
+import type { ConversationInstructionRoute } from '../snapshot/prompt-run-conversation-snapshots.js';
+import type { PromptRuntimeRoute } from '../route/prompt-route.js';
+import type { PromptRunTraceIntent } from '../lifecycle/prompt-run-start.js';
 
 export interface PromptRunRuntimeClaimSnapshot {
   readonly reason: string;
@@ -40,10 +34,12 @@ export interface PromptRunRuntimeClaimProfile {
   readonly assignedWorkAreaIds: readonly string[];
 }
 
-export interface PromptRunRuntimeAgentClaimSelectionSnapshot<TAgentEntry extends PromptRunRuntimeClaimAgentEntry>
-  extends PromptRunRuntimeClaimSnapshot {
+export interface PromptRunRuntimeAgentClaimSelectionSnapshot<
+  TAgentEntry extends PromptRunRuntimeClaimAgentEntry,
+> extends PromptRunRuntimeClaimSnapshot {
   readonly agent?: TAgentEntry;
   readonly primaryFlowId: string;
+  readonly legacyAutoRouteSelected: boolean;
 }
 
 export interface PromptRunRuntimeClaimRouteSnapshot {
@@ -73,13 +69,17 @@ function agentMatchesWorkArea(
   return entry.agent.scope.some(scope => workAreaIds.includes(scope));
 }
 
-export class PromptRunRuntimeAgentClaimSelection<TAgentEntry extends PromptRunRuntimeClaimAgentEntry> {
-  private constructor(private readonly input: {
-    readonly route: PromptRuntimeRoute;
-    readonly entries: readonly TAgentEntry[];
-    readonly declarations: readonly PromptRunRuntimeClaimDeclaration[];
-    readonly profile?: PromptRunRuntimeClaimProfile;
-  }) {}
+export class PromptRunRuntimeAgentClaimSelection<
+  TAgentEntry extends PromptRunRuntimeClaimAgentEntry,
+> {
+  private constructor(
+    private readonly input: {
+      readonly route: PromptRuntimeRoute;
+      readonly entries: readonly TAgentEntry[];
+      readonly declarations: readonly PromptRunRuntimeClaimDeclaration[];
+      readonly profile?: PromptRunRuntimeClaimProfile;
+    },
+  ) {}
 
   static from<TAgentEntry extends PromptRunRuntimeClaimAgentEntry>(input: {
     readonly route: PromptRuntimeRoute;
@@ -93,9 +93,8 @@ export class PromptRunRuntimeAgentClaimSelection<TAgentEntry extends PromptRunRu
   select(): PromptRunRuntimeAgentClaimSelectionSnapshot<TAgentEntry> {
     const requested = requestedWorkAreas(this.input.route);
     const assigned = this.input.profile?.assignedWorkAreaIds ?? [];
-    const workAreaIds = assigned.length > 0
-      ? requested.filter(area => assigned.includes(area))
-      : requested;
+    const workAreaIds =
+      assigned.length > 0 ? requested.filter(area => assigned.includes(area)) : requested;
     const effectiveAreas = workAreaIds.length > 0 ? workAreaIds : requested;
     const agent = this.selectClaimedAgent(effectiveAreas);
     const declarationFlows = this.selectDeclarationFlows(agent?.agent.id);
@@ -109,6 +108,7 @@ export class PromptRunRuntimeAgentClaimSelection<TAgentEntry extends PromptRunRu
       workAreaIds: effectiveAreas,
       flowIds,
       primaryFlowId,
+      legacyAutoRouteSelected: declarationFlows.length > 0,
       reason,
     };
   }
@@ -117,17 +117,22 @@ export class PromptRunRuntimeAgentClaimSelection<TAgentEntry extends PromptRunRu
     if (this.input.entries.length === 0) return undefined;
     const assigned = new Set(this.input.profile?.assignedWorkAreaIds ?? []);
     const candidates = this.input.entries.filter(entry => agentMatchesWorkArea(entry, workAreaIds));
-    return candidates.find(entry => entry.agent.scope.some(scope => assigned.has(scope)))
-      ?? candidates[0]
-      ?? this.input.entries[0];
+    return (
+      candidates.find(entry => entry.agent.scope.some(scope => assigned.has(scope))) ??
+      candidates[0] ??
+      this.input.entries[0]
+    );
   }
 
   private selectDeclarationFlows(claimedAgentId: string | undefined): string[] {
-    const enabled = this.input.declarations.filter(declaration => declaration.spec?.autoRoute !== false);
+    const enabled = this.input.declarations.filter(
+      declaration => declaration.spec?.autoRoute !== false,
+    );
     const claimed = claimedAgentId
-      ? enabled.filter(declaration => (
-        declaration.fromAgentId === claimedAgentId || declaration.toAgentId === claimedAgentId
-      ))
+      ? enabled.filter(
+          declaration =>
+            declaration.fromAgentId === claimedAgentId || declaration.toAgentId === claimedAgentId,
+        )
       : [];
     return [...new Set(claimed.map(declaration => declaration.id))];
   }

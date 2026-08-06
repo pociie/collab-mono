@@ -63,6 +63,11 @@ A loop slice should change one kind of thing:
 
 Do not combine broad redesign, file movement, validation rewrite, and behavior change in the same slice.
 
+Use [Plan Execution Efficiency Governance](plan-execution-efficiency-governance.md)
+when the selected source is a multi-phase roadmap, when execution cost is
+material, or when roles, validation matrices, or external tools are proposed.
+Derive a compact active-slice contract before implementation.
+
 ### 4. Stop On Boundary Uncertainty
 
 Stop implementation when the current evidence does not explain how to proceed without changing the loop model, public expectation, or ownership boundary.
@@ -90,6 +95,11 @@ Validation evidence may include:
 
 If validation cannot run, record why and keep the residual risk visible.
 
+Select validation as a ladder from focused behavior to owner boundary,
+integration, and final acceptance. After a correction, rerun the smallest scope
+invalidated by the change and escalate when shared contracts, fixtures,
+configuration, or harness behavior changed.
+
 ### 6. Update The Right Document
 
 Update the document that matches the role of the change:
@@ -112,13 +122,23 @@ If the same mistake, skipped step, validation gap, or repeated explanation appea
 Do not promote temporary loop status into a skill.
 Extract only stable reusable behavior, hook protocols, validation checks, or scripts.
 
+### 8. Preflight Expensive Execution
+
+Before dispatch or implementation, establish the relevant baseline, mutable
+resource ownership, tool capability, runner semantics, context capsules,
+evidence strategy, and advisory revision budget. Existing failures must be
+corrected separately, explicitly ratcheted, or treated as a stop condition.
+
+Do not discover systemic formatting, environment, or completion-capability
+failures only at the final gate when a cheap smoke check can expose them.
+
 ## Completion Criteria
 
 A loop action is complete when:
 
 - the request classification is clear;
 - one slice or explicit pause is recorded;
+- an expensive slice has a recorded readiness decision and preflight evidence;
 - the correct document or skill was updated;
 - validation evidence or validation limitation is recorded;
 - the next slice or blocker is named.
-

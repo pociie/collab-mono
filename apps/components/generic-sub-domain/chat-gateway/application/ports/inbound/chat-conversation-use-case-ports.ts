@@ -5,6 +5,7 @@ import type {
   ConfirmedExecutionPlan,
   ConfirmExecutionPlan,
   DiscussionClosure,
+  DecideConversationPurpose,
   ExecutionHaltRequest,
   ExecutionHaltSettlement,
   ExecutionPlanConfirmation,
@@ -26,6 +27,7 @@ import type {
   AdjustmentResponse,
   AgentWorkflowRouteContract,
   ContinuationSignal,
+  ConversationPurposeDecision,
   ConversationTaskRef,
   ConversationRequestRef,
   CoordinationRequest,
@@ -34,9 +36,7 @@ import type {
   WorkflowArtifactExpectation,
   WorkflowControlSurface,
 } from '@collab/feature-conversation/read-model';
-export {
-  projectConversationRouteWorkflowExpectation,
-} from '@collab/feature-conversation/read-model';
+export { projectConversationRouteWorkflowExpectation } from '@collab/feature-conversation/read-model';
 
 export const OPEN_CHAT_SESSION = Symbol('OPEN_CHAT_SESSION');
 export const PUBLISH_MESSAGE = Symbol('PUBLISH_MESSAGE');
@@ -46,6 +46,7 @@ export const CONFIRM_PLAN = Symbol('CONFIRM_PLAN');
 export const SUBMIT_ADJUSTMENT = Symbol('SUBMIT_ADJUSTMENT');
 export const CLOSE_DISCUSSION = Symbol('CLOSE_DISCUSSION');
 export const ROUTE_INSTRUCTION_REQUEST = Symbol('ROUTE_INSTRUCTION_REQUEST');
+export const DECIDE_CONVERSATION_PURPOSE = Symbol('DECIDE_CONVERSATION_PURPOSE');
 export const RESOLVE_COORDINATION_APPROVAL = Symbol('RESOLVE_COORDINATION_APPROVAL');
 
 export type {
@@ -57,7 +58,9 @@ export type {
   ConfirmedExecutionPlan,
   ConfirmExecutionPlan,
   ContinuationSignal,
+  ConversationPurposeDecision,
   DiscussionClosure,
+  DecideConversationPurpose,
   ExecutionHaltRequest,
   ExecutionHaltSettlement,
   ExecutionPlanConfirmation,

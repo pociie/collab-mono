@@ -12,9 +12,17 @@ import type {
 export class ReadWorkspaceDataViewUseCase implements ReadWorkspaceData {
   constructor(private readonly projection: WorkspaceProjectionReaderPort) {}
 
-  async conduct(input: { teamId: string; projectId?: string }) {
+  async conduct(input: {
+    teamId: string;
+    projectId?: string;
+    allowedProjectIds?: readonly string[];
+  }) {
     await this.projection.ensureFresh();
-    const data = this.projection.findWorkspaceData(input.teamId, input.projectId);
+    const data = this.projection.findWorkspaceData(
+      input.teamId,
+      input.projectId,
+      input.allowedProjectIds,
+    );
     if (this.projection.status.error && data.missions.length === 0) {
       throw serviceUnavailable(this.projection.status.error);
     }
@@ -25,9 +33,17 @@ export class ReadWorkspaceDataViewUseCase implements ReadWorkspaceData {
 export class ReadWorkspaceDashboardOverviewUseCase implements ReadDashboardOverview {
   constructor(private readonly projection: WorkspaceProjectionReaderPort) {}
 
-  async conduct(input: { teamId: string; activeDocId?: string }) {
+  async conduct(input: {
+    teamId: string;
+    activeDocId?: string;
+    allowedProjectIds?: readonly string[];
+  }) {
     await this.projection.ensureFresh();
-    const overview = this.projection.findDashboardOverview(input.teamId, input.activeDocId);
+    const overview = this.projection.findDashboardOverview(
+      input.teamId,
+      input.activeDocId,
+      input.allowedProjectIds,
+    );
     if (!overview) {
       if (this.projection.status.error) {
         throw serviceUnavailable(this.projection.status.error);
@@ -71,10 +87,9 @@ export class ReadStoredMissionSummaryUseCase implements ReadStoredMissionSummary
 export class ReadWorkspaceRevisionUseCase implements ReadWorkspaceRevision {
   constructor(private readonly projection: WorkspaceProjectionReaderPort) {}
 
-  async conduct() {
+  async conduct(input: { teamId: string; allowedProjectIds: readonly string[] }) {
     await this.projection.ensureFresh();
-    const { revision, lastSyncedAt } = this.projection.status;
-    return { revision, syncedAt: lastSyncedAt };
+    return this.projection.findScopedRevision(input.teamId, input.allowedProjectIds);
   }
 }
 

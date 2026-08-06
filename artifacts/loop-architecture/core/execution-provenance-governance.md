@@ -19,7 +19,7 @@ An architecture pattern is not executed merely because it is named.
 
 A role-based workflow counts as executed only when:
 
-- the execution mode is selected and recorded;
+- the execution surface is selected and recorded;
 - each selected role has a required output artifact;
 - each completed role output records execution provenance;
 - worker or subagent output is materialized into the required artifact;
@@ -30,17 +30,17 @@ A role-based workflow counts as executed only when:
 If these conditions are missing, keep the workflow candidate report-only or
 record the missing role as `declared_not_executed`.
 
-## Execution Modes
+## Execution Surfaces
 
-Common execution modes:
+Common execution surfaces:
 
-| Mode                     | Use when                                                                      | Required provenance                                                                                       |
+| Surface                  | Use when                                                                      | Required provenance                                                                                       |
 | ------------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `orca_orchestration`     | Supervised multi-agent task and dispatch provenance is required.              | Orca task id, dispatch id, worker completion signal, and dispatch or task verification.                   |
 | `codex_subagent`         | Codex subagents can review independent evidence or produce bounded artifacts. | Subagent id, delegated prompt summary, completion summary, and files or report output.                    |
 | `local_coordinator_only` | Workers are unavailable, inappropriate, or the selected slice is small.       | Coordinator execution note, reason independent workers were not used, and locally produced role artifact. |
 
-Context packages may define narrower execution modes, but they should map back
+Context packages may define narrower execution surfaces, but they should map back
 to one of these categories before completion is claimed.
 
 ## Provenance Packet Fields
@@ -50,20 +50,41 @@ section.
 
 Minimum fields:
 
-- `execution_mode`;
+- `execution_surface`;
+- `agent_composition_ref`;
+- `agent_binding_ref`;
+- `responsibility_class`;
+- `profile_source_chain`;
+- `authority_mode`;
+- `coordinator_mode`;
 - `executor`;
 - `task_or_agent_ref`;
+- `work_session_ref`;
+- `assignment_ref`;
 - `started_at`;
 - `completed_at`;
+- `read_evidence_refs`;
+- `ownership_claim_refs`;
+- `handoff_refs`;
 - `files_written`;
 - `provenance_check`.
+
+Record local validation, subtree acceptance and final integration as distinct
+events with their binding refs. A worker completion signal or coordinator
+summary cannot replace any of those transitions.
+
+These fields may live in one canonical structured run ledger. A role artifact
+may reference the matching ledger entry instead of duplicating every field,
+provided the reference is stable, reviewable, and included in fan-in. Context
+packages may require additional fields, but they must freeze that contract
+before dispatch and keep it proportional to execution risk.
 
 Examples:
 
 ```md
 ## execution_provenance
 
-- execution_mode: orca_orchestration
+- execution_surface: orca_orchestration
 - executor: runtime-app-surface-reviewer
 - task_or_agent_ref: task <id>, dispatch <id>
 - started_at: 2026-07-19T10:00:00Z
@@ -75,7 +96,7 @@ Examples:
 ```md
 ## execution_provenance
 
-- execution_mode: codex_subagent
+- execution_surface: codex_subagent
 - executor: config-infra-reviewer
 - task_or_agent_ref: agent <id>
 - started_at: 2026-07-19T10:00:00Z
@@ -110,8 +131,8 @@ Recommended shape:
 ```md
 ## execution_matrix
 
-| Role | Expected artifact | Execution mode | Task or agent ref | Status |
-| ---- | ----------------- | -------------- | ----------------- | ------ |
+| Role | Expected artifact | Execution surface | Task or agent ref | Status |
+| ---- | ----------------- | ----------------- | ----------------- | ------ |
 ```
 
 Allowed status values:
@@ -138,16 +159,46 @@ are written to the artifact named by the role or phase output contract.
 Raw terminal output, chat messages, task status, or validation success can
 support the artifact, but they do not replace it.
 
+Worker completion and ownership release are separate facts. A completed worker
+must not implicitly release, transfer, or expand its write scope. The canonical
+ledger records output materialization and validation before a coordinator
+releases or transfers the matching claims.
+
 When a worker returns useful findings without editing the expected artifact, the
 coordinator may materialize those findings into the artifact and mark the role
 as `coordinator_executed` or record the worker output as supporting evidence.
 The fan-in report should make that distinction explicit.
 
+## Canonical Ledger And Projection Rule
+
+Prefer one append-only or structured ledger for role state, timestamps, output
+refs, validation refs, failures, and coordinator recovery. Human-readable
+finding packets, fan-in reports, and validation summaries may be generated or
+referenced projections of that ledger.
+
+- Do not copy identical lifecycle facts into several mandatory documents.
+- Do not require every worker to reread every historical projection.
+- Record a rejected completion signal once and reference it from later views.
+- Do not add mandatory provenance fields after work has started; revise the
+  contract for the next run or stop and explicitly migrate the current run.
+- Small coordinator-owned slices should not create parallel-style lifecycle
+  artifacts solely for appearance.
+
+Before a long role-based run, smoke-test the selected execution surface's dispatch,
+output materialization, and completion signal. If a systemic capability fails,
+use the predefined fallback rather than repeating equivalent worker attempts.
+
+When the runtime uses `.collab/memory`, bind provenance to the work session and
+assignment records defined by
+[Runtime Work Session Governance](runtime-work-session-governance.md). Agents
+may read published peer outputs, but a peer output ref does not authorize edits
+to the peer's files or output root.
+
 ## Completion Claims
 
 A loop completion claim that depends on role-based execution should reference:
 
-- selected execution mode;
+- selected execution surface;
 - required role artifacts;
 - execution matrix;
 - fan-in synthesis artifact;
@@ -163,14 +214,19 @@ and which artifacts the coordinator produced directly.
 
 ## Anti-Patterns
 
-| Finding                            | Response                                                                                  |
-| ---------------------------------- | ----------------------------------------------------------------------------------------- |
-| `pattern_without_execution_mode`   | Select and record an execution mode before claiming the pattern ran.                      |
-| `provenance_missing`               | Keep the role incomplete or coordinator-executed until provenance is recorded.            |
-| `subagent_output_not_materialized` | Write the output into the required artifact before fan-in uses it as completion evidence. |
-| `worker_done_without_artifact`     | Treat worker completion as supporting evidence only; require the output artifact.         |
-| `execution_matrix_missing`         | Add a fan-in execution matrix before completion.                                          |
-| `local_work_claimed_as_parallel`   | Mark the role `coordinator_executed` instead of independent or parallel completion.       |
+| Finding                             | Response                                                                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `pattern_without_execution_surface` | Select and record an execution surface before claiming the pattern ran.                       |
+| `provenance_missing`                | Keep the role incomplete or coordinator-executed until provenance is recorded.                |
+| `subagent_output_not_materialized`  | Write the output into the required artifact before fan-in uses it as completion evidence.     |
+| `worker_done_without_artifact`      | Treat worker completion as supporting evidence only; require the output artifact.             |
+| `execution_matrix_missing`          | Add a fan-in execution matrix before completion.                                              |
+| `local_work_claimed_as_parallel`    | Mark the role `coordinator_executed` instead of independent or parallel completion.           |
+| `duplicated_provenance_views`       | Consolidate repeated lifecycle facts into a canonical ledger and reference or generate views. |
+| `late_provenance_contract_change`   | Stop retrofitting fields; freeze the contract before dispatch or migrate explicitly.          |
+| `systemic_completion_retry`         | Switch to the predefined fallback after a bounded capability retry.                           |
+| `worker_completion_releases_claim`  | Materialize and validate output, then record an explicit coordinator release or transfer.     |
+| `peer_reference_used_as_ownership`  | Keep the peer artifact read-only until a recorded ownership transfer is accepted.             |
 
 ## Relationship To Other Loop Documents
 
@@ -180,6 +236,10 @@ whether a phase needs role-based architecture and which pattern applies.
 Use [Agent Composition Governance](agent-composition-governance.md) to define
 role selection and role output contracts.
 
+Use [Runtime Work Session Governance](runtime-work-session-governance.md) for
+multiple session identity, assignment isolation, workspace-wide claims,
+handoffs, checkpoints, and recovery.
+
 Use [Loop Phase Workflow Candidate](../package/loop-phase-workflow-candidate.md)
-to record execution modes, dispatch plans, provenance requirements, required
+to record execution surfaces, dispatch plans, provenance requirements, required
 artifacts, and completion evidence at the phase-contract level.

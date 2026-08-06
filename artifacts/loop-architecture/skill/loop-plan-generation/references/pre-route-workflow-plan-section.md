@@ -10,25 +10,52 @@ increase quality, and preserve governance compared with a simple linear plan.
 ## Section Template
 
 ```markdown
+## Plan Execution Readiness
+
+- Generation handoff and document-validation refs:
+- Roadmap ref:
+- Active slice:
+- Baseline and tool preflight:
+- Context capsules and budgets:
+- Validation ladder and correction retry scope:
+- Canonical evidence ledger:
+- Readiness decision:
+- Readiness artifact ref:
+- Revision cycle:
+
 ## Agent Workflow Architecture
+
+### Execution Policy Candidate
+
+- Work purpose:
+- High-level AI execution mode:
+- Capability requests and owner policy refs:
+- Evidence tier and additive capability evidence:
+- Coordinator mode:
+- Execution surface:
+- Human gates:
+- Rejected, degraded, or unresolved alternatives:
+
+Keep these as independent axes. This section is not an authority grant, and a
+report-only candidate must not be presented as an effective runtime envelope.
 
 ### Phase Candidate Extraction
 
 | Phase | Source evidence | Evidence signal | Boundary | Output contract |
-|---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| ----- | --------------- | --------------- | -------- | --------------- |
+| ...   | ...             | ...             | ...      | ...             |
 
 ### Pattern Selection
 
-| Phase | Primary pattern | Nested pattern | Selection reason |
-|---|---|---|---|
-| ... | fan_out_fan_in | expert_pool | Independent criteria can be reviewed in parallel and synthesized. |
+| Phase | Primary pattern | Nested pattern | Selection reason                                                  |
+| ----- | --------------- | -------------- | ----------------------------------------------------------------- |
+| ...   | fan_out_fan_in  | expert_pool    | Independent criteria can be reviewed in parallel and synthesized. |
 
 ### Role And Communication Policy
 
-| Role | Responsibility | Communication method | Expected output |
-|---|---|---|---|
-| ... | ... | parallel_report_aggregation | finding packet |
+| Role | Responsibility | Communication method        | Expected output |
+| ---- | -------------- | --------------------------- | --------------- |
+| ...  | ...            | parallel_report_aggregation | finding packet  |
 
 ### Parallelization And Fan-In
 
@@ -41,19 +68,19 @@ increase quality, and preserve governance compared with a simple linear plan.
 
 ### Improvement Targets
 
-| Dimension | Baseline problem | Workflow improvement | Measurement |
-|---|---|---|---|
-| Root-cause discovery | ... | ... | ... |
-| Token use | ... | ... | ... |
-| Speed | ... | ... | ... |
-| Quality | ... | ... | ... |
-| Governance safety | ... | ... | ... |
+| Dimension            | Baseline problem | Workflow improvement | Measurement |
+| -------------------- | ---------------- | -------------------- | ----------- |
+| Root-cause discovery | ...              | ...                  | ...         |
+| Token use            | ...              | ...                  | ...         |
+| Speed                | ...              | ...                  | ...         |
+| Quality              | ...              | ...                  | ...         |
+| Governance safety    | ...              | ...                  | ...         |
 
 ### Hook, Skill, And Tool Binding
 
-| Phase | Hooks | Skills | Tool grants | Validation refs |
-|---|---|---|---|---|
-| ... | pre-route-workflow-resolution, validation | loop-plan-generation | read-only | ... |
+| Phase | Hooks                                     | Skills               | Tool grants | Validation refs |
+| ----- | ----------------------------------------- | -------------------- | ----------- | --------------- |
+| ...   | pre-route-workflow-resolution, validation | loop-plan-generation | read-only   | ...             |
 
 ### Report-Only Policy
 
@@ -115,6 +142,23 @@ The packet should include:
 Each worker should read the packet first and only open additional evidence when
 their role requires it.
 
+Do not attach the full roadmap and every historical report to each worker by
+default. Keep cross-role history with the coordinator and provide escalation
+refs when a worker needs broader discovery.
+
+## Validation Retry Rule
+
+Name the focused, owner, integration, and final validation levels. After a
+correction, rerun the smallest scope invalidated by the change. Escalate to the
+full set when shared contracts, fixtures, configuration, harness behavior, or
+the final delivery gate require it.
+
+## Evidence Projection Rule
+
+When role state, timestamps, validation refs, or recovery facts appear in more
+than one report, keep them in a canonical ledger. Generate or reference fan-in,
+implementation, and validation views instead of rewriting the same facts.
+
 ## Fan-In Gate Rule
 
 Every parallel workflow must define:
@@ -125,6 +169,8 @@ Every parallel workflow must define:
 - what remains unresolved;
 - which findings are report-only;
 - which stop conditions block implementation.
+- which delivery adapters resolve every primary and nested pattern;
+- which authorities own aggregation, commit, recovery, and final reporting.
 
 Without this gate, the plan has parallel activity but no architecture.
 

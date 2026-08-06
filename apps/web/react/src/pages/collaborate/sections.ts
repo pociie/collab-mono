@@ -7,7 +7,9 @@ import {
   COLLAB_SETUP_LAYOUTS,
 } from '@/pages/collaborate/layout-config';
 
-function CollaborateSectionBase(_: { slots: Slots }) { return null; }
+function CollaborateSectionBase(_: { slots: Slots }) {
+  return null;
+}
 
 export const RoomDirectorySection = withPanelLayout(
   'collaborate-room-directory',
@@ -63,20 +65,14 @@ export const DiscussionWorkspaceSection = withPanelLayout(
   { storageKey: 'collaborate:discussion-workspace' },
 )(CollaborateSectionBase);
 
-export const COLLAB_SETUP_SECTIONS: Record<
-  SetupView,
-  typeof RoomDirectorySection
-> = {
+export const COLLAB_SETUP_SECTIONS: Record<SetupView, typeof RoomDirectorySection> = {
   rooms: RoomDirectorySection,
   create: RoomComposerSection,
   prep: DocumentPreparationSection,
   host: HostReadinessSection,
 };
 
-export const COLLAB_LIVE_SECTIONS: Record<
-  LiveView,
-  typeof LiveDiscussionSection
-> = {
+export const COLLAB_LIVE_SECTIONS: Record<LiveView, typeof LiveDiscussionSection> = {
   discussion: LiveDiscussionSection,
   allocation: MissionAssignmentSection,
   review: ProgressReviewSection,

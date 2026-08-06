@@ -52,29 +52,44 @@ export function NegotiationQueue({
               <span>{KIND_LABEL[session.kind] ?? session.kind}</span>
               <strong>{session.title}</strong>
               <p>{session.summary}</p>
-              <em>{ACTION_LABEL[session.recommendedAction] ?? session.recommendedAction} · {session.decisionOwner}</em>
+              <em>
+                {ACTION_LABEL[session.recommendedAction] ?? session.recommendedAction} ·{' '}
+                {session.decisionOwner}
+              </em>
             </div>
             <div className={styles.negotiationProposals}>
               {proposals.slice(0, 6).map(proposal => (
                 <div key={proposal.id} className={styles.negotiationProposal}>
                   <div>
                     <strong>{proposal.participantLabel}</strong>
-                    <span data-stance={proposal.stance}>{STANCE_LABEL[proposal.stance] ?? proposal.stance}</span>
+                    <span data-stance={proposal.stance}>
+                      {STANCE_LABEL[proposal.stance] ?? proposal.stance}
+                    </span>
                   </div>
                   <p>{proposal.rationale}</p>
                   {(proposal.risks.length > 0 || proposal.requestedPermissions.length > 0) && (
                     <small>
-                      {[...proposal.requestedPermissions, ...proposal.risks].slice(0, 4).join(' · ')}
+                      {[...proposal.requestedPermissions, ...proposal.risks]
+                        .slice(0, 4)
+                        .join(' · ')}
                     </small>
                   )}
                 </div>
               ))}
             </div>
             <div className={styles.negotiationActions}>
-              <button type="button" onClick={() => onResolve?.(session.id, false)} disabled={!onResolve}>
+              <button
+                type="button"
+                onClick={() => onResolve?.(session.id, false)}
+                disabled={!onResolve}
+              >
                 거절
               </button>
-              <button type="button" onClick={() => onResolve?.(session.id, true)} disabled={!onResolve}>
+              <button
+                type="button"
+                onClick={() => onResolve?.(session.id, true)}
+                disabled={!onResolve}
+              >
                 조정 수락
               </button>
             </div>

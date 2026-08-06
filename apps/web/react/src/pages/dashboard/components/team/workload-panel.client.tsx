@@ -5,9 +5,7 @@ import styles from '@/pages/dashboard/dashboard.module.css';
 
 const DEFAULT_CAPACITY = 5;
 
-const AVATAR_COLORS = [
-  '#8E97E8', '#D070BC', '#5BA4FF', '#A78AF8', '#4DC8A0', '#F09060',
-];
+const AVATAR_COLORS = ['#8E97E8', '#D070BC', '#5BA4FF', '#A78AF8', '#4DC8A0', '#F09060'];
 
 function nameInitials(displayName: string): string {
   return displayName
@@ -28,8 +26,8 @@ function hashColor(userId: string): string {
 
 function loadTone(ratio: number): string {
   if (ratio >= 0.95) return 'var(--danger)';
-  if (ratio >= 0.70) return 'var(--warn)';
-  if (ratio >= 0.30) return 'var(--success)';
+  if (ratio >= 0.7) return 'var(--warn)';
+  if (ratio >= 0.3) return 'var(--success)';
   return 'var(--fg-subtle)';
 }
 
@@ -59,12 +57,22 @@ export function WorkloadPanel() {
 
             return (
               <div key={row.userId} className={styles.workloadRow}>
-                <span style={{
-                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  width: 24, height: 24, borderRadius: '50%',
-                  background: color, color: '#fff',
-                  fontSize: 10, fontWeight: 700, flexShrink: 0, userSelect: 'none',
-                }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 24,
+                    height: 24,
+                    borderRadius: '50%',
+                    background: color,
+                    color: '#fff',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    flexShrink: 0,
+                    userSelect: 'none',
+                  }}
+                >
                   {nameInitials(row.displayName)}
                 </span>
                 <div className={styles.workloadInfo}>
@@ -93,9 +101,7 @@ export function WorkloadPanel() {
                     )}
                   </div>
                 </div>
-                <span className={styles.workloadCount}>
-                  {row.activeMissionCount}건
-                </span>
+                <span className={styles.workloadCount}>{row.activeMissionCount}건</span>
               </div>
             );
           })}

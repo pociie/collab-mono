@@ -15,7 +15,14 @@ export const COLLAB_SETUP_LAYOUTS: Record<SetupView, PanelLayoutDef> = {
     direction: 'horizontal',
     panels: [
       { id: 'room-form', defaultSize: 58, minSize: 38, movable: true, resizable: true },
-      { id: 'active-docs', defaultSize: 42, minSize: 28, movable: true, resizable: true, collapsible: true },
+      {
+        id: 'active-docs',
+        defaultSize: 42,
+        minSize: 28,
+        movable: true,
+        resizable: true,
+        collapsible: true,
+      },
     ],
   },
   prep: {
@@ -30,7 +37,14 @@ export const COLLAB_SETUP_LAYOUTS: Record<SetupView, PanelLayoutDef> = {
     panels: [
       { id: 'team-readiness', defaultSize: 32, minSize: 22, movable: true, resizable: true },
       { id: 'meeting-materials', defaultSize: 40, minSize: 26, movable: true, resizable: true },
-      { id: 'start-checklist', defaultSize: 28, minSize: 20, movable: true, resizable: true, collapsible: true },
+      {
+        id: 'start-checklist',
+        defaultSize: 28,
+        minSize: 20,
+        movable: true,
+        resizable: true,
+        collapsible: true,
+      },
     ],
   },
 };
@@ -40,21 +54,42 @@ export const COLLAB_LIVE_LAYOUTS: Record<LiveView, PanelLayoutDef> = {
     direction: 'horizontal',
     panels: [
       { id: 'shared-document', defaultSize: 64, minSize: 40, movable: true, resizable: true },
-      { id: 'discussion-rail', defaultSize: 36, minSize: 26, movable: true, resizable: true, collapsible: true },
+      {
+        id: 'discussion-rail',
+        defaultSize: 36,
+        minSize: 26,
+        movable: true,
+        resizable: true,
+        collapsible: true,
+      },
     ],
   },
   allocation: {
     direction: 'horizontal',
     panels: [
       { id: 'mission-kanban', defaultSize: 72, minSize: 48, movable: true, resizable: true },
-      { id: 'assignment-detail', defaultSize: 28, minSize: 20, movable: true, resizable: true, collapsible: true },
+      {
+        id: 'assignment-detail',
+        defaultSize: 28,
+        minSize: 20,
+        movable: true,
+        resizable: true,
+        collapsible: true,
+      },
     ],
   },
   review: {
     direction: 'horizontal',
     panels: [
       { id: 'review-report', defaultSize: 70, minSize: 46, movable: true, resizable: true },
-      { id: 'review-actions', defaultSize: 30, minSize: 22, movable: true, resizable: true, collapsible: true },
+      {
+        id: 'review-actions',
+        defaultSize: 30,
+        minSize: 22,
+        movable: true,
+        resizable: true,
+        collapsible: true,
+      },
     ],
   },
   docs: {

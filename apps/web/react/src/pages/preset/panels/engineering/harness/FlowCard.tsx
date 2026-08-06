@@ -42,15 +42,27 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
       <div className="eng-detail-form">
         <label className="eng-detail-field">
           <span>핸드오프 내용</span>
-          <input className="eng-input" value={flow.handoff} onChange={event => patchFlow({ handoff: event.target.value })} />
+          <input
+            className="eng-input"
+            value={flow.handoff}
+            onChange={event => patchFlow({ handoff: event.target.value })}
+          />
         </label>
         <label className="eng-detail-field">
           <span>리뷰 게이트</span>
-          <input className="eng-input" value={flow.reviewGate} onChange={event => patchFlow({ reviewGate: event.target.value })} />
+          <input
+            className="eng-input"
+            value={flow.reviewGate}
+            onChange={event => patchFlow({ reviewGate: event.target.value })}
+          />
         </label>
         <label className="eng-detail-field">
           <span>충돌 규칙</span>
-          <input className="eng-input" value={flow.conflictRule} onChange={event => patchFlow({ conflictRule: event.target.value })} />
+          <input
+            className="eng-input"
+            value={flow.conflictRule}
+            onChange={event => patchFlow({ conflictRule: event.target.value })}
+          />
         </label>
         <div className="eng-detail-field">
           <span>자동 공유</span>
@@ -75,8 +87,10 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
               {item === 'limits'
                 ? '실행 제한'
                 : item === 'confidence'
-                ? '신뢰도 정책'
-                : item === 'workflow' ? 'Workflow DSL' : 'Markdown'}
+                  ? '신뢰도 정책'
+                  : item === 'workflow'
+                    ? 'Workflow DSL'
+                    : 'Markdown'}
             </button>
           ))}
         </div>
@@ -89,9 +103,13 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
                 <select
                   className="eng-select"
                   value={flow.limits[key]}
-                  onChange={event => patchFlow({ limits: { ...flow.limits, [key]: event.target.value } })}
+                  onChange={event =>
+                    patchFlow({ limits: { ...flow.limits, [key]: event.target.value } })
+                  }
                 >
-                  {FLOW_LIMIT_OPTIONS[key].map(option => <option key={option}>{option}</option>)}
+                  {FLOW_LIMIT_OPTIONS[key].map(option => (
+                    <option key={option}>{option}</option>
+                  ))}
                 </select>
               </label>
             ))}
@@ -105,15 +123,19 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
               <select
                 className="eng-select"
                 value={String(flow.confidence.threshold)}
-                onChange={event => patchFlow({
-                  confidence: {
-                    ...flow.confidence,
-                    threshold: Number(event.target.value),
-                  },
-                })}
+                onChange={event =>
+                  patchFlow({
+                    confidence: {
+                      ...flow.confidence,
+                      threshold: Number(event.target.value),
+                    },
+                  })
+                }
               >
                 {FLOW_CONFIDENCE_THRESHOLD_OPTIONS.map(option => (
-                  <option key={option.value} value={String(option.value)}>{option.label}</option>
+                  <option key={option.value} value={String(option.value)}>
+                    {option.label}
+                  </option>
                 ))}
               </select>
             </label>
@@ -122,15 +144,19 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
               <select
                 className="eng-select"
                 value={String(flow.confidence.spawnBudgetHint)}
-                onChange={event => patchFlow({
-                  confidence: {
-                    ...flow.confidence,
-                    spawnBudgetHint: Number(event.target.value),
-                  },
-                })}
+                onChange={event =>
+                  patchFlow({
+                    confidence: {
+                      ...flow.confidence,
+                      spawnBudgetHint: Number(event.target.value),
+                    },
+                  })
+                }
               >
                 {[1, 2, 3, 4, 5].map(value => (
-                  <option key={value} value={String(value)}>{value}개 agent까지</option>
+                  <option key={value} value={String(value)}>
+                    {value}개 agent까지
+                  </option>
                 ))}
               </select>
             </label>
@@ -139,15 +165,20 @@ export function FlowCard({ flow }: { flow: HarnessFlow }) {
               <select
                 className="eng-select"
                 value={flow.confidence.lowConfidenceAction}
-                onChange={event => patchFlow({
-                  confidence: {
-                    ...flow.confidence,
-                    lowConfidenceAction: event.target.value as HarnessFlow['confidence']['lowConfidenceAction'],
-                  },
-                })}
+                onChange={event =>
+                  patchFlow({
+                    confidence: {
+                      ...flow.confidence,
+                      lowConfidenceAction: event.target
+                        .value as HarnessFlow['confidence']['lowConfidenceAction'],
+                    },
+                  })
+                }
               >
                 {FLOW_CONFIDENCE_ACTION_OPTIONS.map(option => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
                 ))}
               </select>
             </label>

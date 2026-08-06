@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateComponentRecipeSourceProjection } from './component-recipe-source-artifact-validation.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
@@ -185,6 +186,12 @@ function validateOperation(operation, pointer, sink) {
     operation.candidateId,
     sink,
   );
+  const registeredComponentRecipe = validateComponentRecipeSourceProjection(
+    operation,
+    pointer,
+    operation.candidateId,
+    sink,
+  );
   requireOneOf(
     operation.guardrailLevel,
     [
@@ -266,11 +273,22 @@ function validateOperation(operation, pointer, sink) {
     }
   }
   if (operation.guardrailLevel === 'structural-review') {
-    if (operation.status !== 'blocked' || operation.planAction !== 'blocked') {
+    const validRegisteredDisposition =
+      registeredComponentRecipe &&
+      ((operation.status === 'approval-required' &&
+        operation.planAction === 'propose-source-operation') ||
+        (operation.status === 'blocked' && operation.planAction === 'blocked'));
+    if (
+      registeredComponentRecipe
+        ? !validRegisteredDisposition
+        : operation.status !== 'blocked' || operation.planAction !== 'blocked'
+    ) {
       sink.push(
         errorAt(
           `${pointer}.planAction`,
-          'Structural review operations must remain blocked in source candidate plans.',
+          registeredComponentRecipe
+            ? 'Registered component recipe operations must be approval-gated proposals or blocked stale mappings.'
+            : 'Structural review operations must remain blocked in source candidate plans.',
         ),
       );
     }

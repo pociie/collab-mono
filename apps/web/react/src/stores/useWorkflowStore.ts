@@ -16,18 +16,18 @@ export interface PendingAdjustment {
 interface WorkflowStore {
   // ── Generation state ──────────────────────────────────────────────────────
   generationStatus: GenerationStatus;
-  retryAttempt:     number;
-  maxRetries:       number;
-  generationError:  string | null;
+  retryAttempt: number;
+  maxRetries: number;
+  generationError: string | null;
 
   // ── Plan + steps + validation ─────────────────────────────────────────────
-  workflowPlan:     WorkflowPlan | null;
-  workflowSteps:    MergedWorkflowStep[];
+  workflowPlan: WorkflowPlan | null;
+  workflowSteps: MergedWorkflowStep[];
   validationResult: WorkflowValidationResult | null;
 
   // ── Goal execution state ──────────────────────────────────────────────────
   goalStatusMap: Record<string, GoalStatus>;
-  activeGoalId:  string | undefined;
+  activeGoalId: string | undefined;
 
   // ── Adjustment state ──────────────────────────────────────────────────────
   pendingAdjustment: PendingAdjustment | null;
@@ -37,7 +37,11 @@ interface WorkflowStore {
   setGenerationStatus(status: GenerationStatus): void;
   setRetryAttempt(attempt: number): void;
   setGenerationError(message: string | null): void;
-  setWorkflowPlan(plan: WorkflowPlan, steps: MergedWorkflowStep[], validation?: WorkflowValidationResult): void;
+  setWorkflowPlan(
+    plan: WorkflowPlan,
+    steps: MergedWorkflowStep[],
+    validation?: WorkflowValidationResult,
+  ): void;
   retryGeneration(): void;
   reset(): void;
 
@@ -52,48 +56,47 @@ interface WorkflowStore {
 }
 
 export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
-  generationStatus:  'idle',
-  retryAttempt:      0,
-  maxRetries:        3,
-  generationError:   null,
-  workflowPlan:      null,
-  workflowSteps:     [],
-  validationResult:  null,
-  goalStatusMap:     {},
-  activeGoalId:      undefined,
+  generationStatus: 'idle',
+  retryAttempt: 0,
+  maxRetries: 3,
+  generationError: null,
+  workflowPlan: null,
+  workflowSteps: [],
+  validationResult: null,
+  goalStatusMap: {},
+  activeGoalId: undefined,
   pendingAdjustment: null,
   adjustmentHistory: [],
 
-  setGenerationStatus: (status) => set({ generationStatus: status }),
+  setGenerationStatus: status => set({ generationStatus: status }),
 
-  setRetryAttempt: (attempt) =>
+  setRetryAttempt: attempt =>
     set({ retryAttempt: attempt, generationStatus: attempt > 1 ? 'retrying' : 'generating' }),
 
-  setGenerationError: (message) =>
+  setGenerationError: message =>
     set({ generationError: message, generationStatus: message ? 'error' : 'idle' }),
 
   setWorkflowPlan: (plan, steps, validation) =>
     set({
-      workflowPlan:     plan,
-      workflowSteps:    steps,
+      workflowPlan: plan,
+      workflowSteps: steps,
       validationResult: validation ?? null,
       generationStatus: 'ready',
-      generationError:  null,
+      generationError: null,
     }),
 
-  retryGeneration: () =>
-    set({ generationStatus: 'idle', retryAttempt: 0, generationError: null }),
+  retryGeneration: () => set({ generationStatus: 'idle', retryAttempt: 0, generationError: null }),
 
   reset: () =>
     set({
-      generationStatus:  'idle',
-      retryAttempt:      0,
-      generationError:   null,
-      workflowPlan:      null,
-      workflowSteps:     [],
-      validationResult:  null,
-      goalStatusMap:     {},
-      activeGoalId:      undefined,
+      generationStatus: 'idle',
+      retryAttempt: 0,
+      generationError: null,
+      workflowPlan: null,
+      workflowSteps: [],
+      validationResult: null,
+      goalStatusMap: {},
+      activeGoalId: undefined,
       pendingAdjustment: null,
       adjustmentHistory: [],
     }),
@@ -101,9 +104,9 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
   setGoalStatus: (goalId, status) =>
     set(s => ({ goalStatusMap: { ...s.goalStatusMap, [goalId]: status } })),
 
-  setActiveGoal: (goalId) => set({ activeGoalId: goalId }),
+  setActiveGoal: goalId => set({ activeGoalId: goalId }),
 
-  proposeAdjustment: (modification) => {
+  proposeAdjustment: modification => {
     const { workflowSteps } = get();
     const previewSteps = applyModification(workflowSteps, modification);
     set({ pendingAdjustment: { modification, previewSteps } });
@@ -113,7 +116,7 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
     const { pendingAdjustment, adjustmentHistory } = get();
     if (!pendingAdjustment) return;
     set({
-      workflowSteps:     pendingAdjustment.previewSteps,
+      workflowSteps: pendingAdjustment.previewSteps,
       adjustmentHistory: [...adjustmentHistory, pendingAdjustment.modification],
       pendingAdjustment: null,
     });

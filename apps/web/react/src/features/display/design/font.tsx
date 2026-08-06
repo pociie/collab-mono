@@ -1,11 +1,5 @@
-import {
-  FONT_FAMILIES,
-  FONT_SCALES,
-} from '@collab/app-display-system/read-model';
-import type {
-  FontFamilyName,
-  FontScaleName,
-} from '@collab/app-display-system/read-model';
+import { FONT_FAMILIES, FONT_SCALES } from '@collab/app-display-system/read-model';
+import type { FontFamilyName, FontScaleName } from '@collab/app-display-system/read-model';
 import { SettingsRadio } from '@/features/layout/frame/SettingsPanelPrimitives';
 
 interface FontControlProps {
@@ -15,12 +9,7 @@ interface FontControlProps {
   onScaleChange: (value: FontScaleName) => void;
 }
 
-export function FontControl({
-  family,
-  scale,
-  onFamilyChange,
-  onScaleChange,
-}: FontControlProps) {
+export function FontControl({ family, scale, onFamilyChange, onScaleChange }: FontControlProps) {
   return (
     <>
       <div className="font-option-grid" role="radiogroup" aria-label="글꼴">

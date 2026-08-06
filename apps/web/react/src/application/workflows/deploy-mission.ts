@@ -23,17 +23,17 @@ export interface DeployMissionSectionInput {
 }
 
 export interface DeployMissionInput {
+  teamId: string;
   missionId: string;
   missionTitle: string;
   sections: DeployMissionSectionInput[];
-  userId: string;
   sourceDocumentId?: string;
 }
 
 export interface DeployMissionOutput {
-  reportId:  string;
+  reportId: string;
   missionId: string;
-  revision:  number;
+  revision: number;
 }
 
 function generateReportId(missionId: string): string {
@@ -41,40 +41,40 @@ function generateReportId(missionId: string): string {
 }
 
 export const deployMissionWorkflow = defineMutation<DeployMissionInput, DeployMissionOutput>({
-  async execute({ missionId, missionTitle, sections, userId, sourceDocumentId }) {
+  async execute({ teamId, missionId, missionTitle, sections, sourceDocumentId }) {
     const reportId = generateReportId(missionId);
 
-    const activeDocId   = sourceDocumentId ?? useWorkspaceDocumentUiStore.getState().activeDocumentId;
-    const activeDoc     = getWorkspaceDocumentSnapshot(activeDocId);
+    const activeDocId = sourceDocumentId ?? useWorkspaceDocumentUiStore.getState().activeDocumentId;
+    const activeDoc = getWorkspaceDocumentSnapshot(activeDocId);
 
     const body = {
       reportId,
+      teamId,
       missionId,
-      title:    missionTitle,
-      userId,
+      title: missionTitle,
       sections: sections.map((section, idx) => ({
-        id:      `${reportId}:${section.id}`,
-        goalId:  section.goalId ?? section.id,
-        title:   section.title,
+        id: `${reportId}:${section.id}`,
+        goalId: section.goalId ?? section.id,
+        title: section.title,
         summary: section.summary,
-        order:   section.order ?? idx,
+        order: section.order ?? idx,
       })),
       documentSnapshot: activeDoc
         ? {
-            documentId:         activeDoc.id,
-            documentTitle:      activeDoc.title,
-            source:             activeDoc.source ?? 'workspace',
-            blocks:             [],
+            documentId: activeDoc.id,
+            documentTitle: activeDoc.title,
+            source: activeDoc.source ?? 'workspace',
+            blocks: [],
             candidateAnchorIds: activeDoc.candidateAnchorIds ?? [],
           }
         : undefined,
     };
 
     return httpJson<DeployMissionOutput>(`${REPORT_SERVICE_URL}/report/deploy`, {
-      method:  'POST',
+      method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body:    JSON.stringify(body),
-      cache:   'no-store',
+      body: JSON.stringify(body),
+      cache: 'no-store',
       errorMessage: '미션 리포트를 배포하지 못했습니다.',
     });
   },

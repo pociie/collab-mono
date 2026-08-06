@@ -1,8 +1,66 @@
 import { describe, expect, it } from 'vitest';
-import { sourceCandidateFromOperation } from './sourceCandidateModel';
+import {
+  sourceCandidateFromOperation,
+  sourcePatchCandidateFromPlacementProposal,
+} from './sourceCandidateModel';
 import type { PreviewOperation } from '../preview/previewMessages';
 
 describe('source candidate model', () => {
+  it('preserves structural placement as a blocked no-DOM proposal candidate', () => {
+    const candidate = sourcePatchCandidateFromPlacementProposal({
+      schemaVersion: 'design-editor/placement-provenance/v1',
+      sessionId: 'proposal-1',
+      inputMethod: 'keyboard',
+      candidate: {
+        id: 'recipe-1',
+        kind: 'component-recipe',
+        originalTargetId: 'runtime-static-correlation',
+        originalTargetSelector: "[data-component='runtime-static-correlation']",
+        requiredCapability: 'component-recipe:runtime-static-correlation',
+        executionPolicy: 'proposal-only',
+      },
+      variantSet: { artifactRevision: 4, requestId: 'request-1' },
+      dropTarget: {
+        zoneId: 'runtime-static-correlation:component',
+        targetId: 'runtime-static-correlation',
+        selector: "[data-component='runtime-static-correlation']",
+        targetKind: 'component',
+        layoutContextRevision: 8,
+      },
+      placementIntent: {
+        mode: 'replace',
+        containerTargetId: 'runtime-static-correlation',
+        anchorTargetId: 'runtime-static-correlation',
+        normalizedPoint: { x: 0.5, y: 0.5 },
+        requiredCapability: 'component-recipe:runtime-static-correlation',
+        layoutContextRevision: 8,
+      },
+      disposition: 'proposal-only',
+      previewSemantics: 'proposal-only',
+      proposalReason: 'candidate-requires-structural-placement',
+      acceptedPreviewEvidence: {
+        state: 'not-applied-proposal',
+        operationIds: [],
+        atomic: false,
+        rollbackSupported: false,
+        writesSource: false,
+      },
+      createdAt: '2026-08-05T00:00:00.000Z',
+      integrityHash: 'sha256:proposal',
+    });
+
+    expect(candidate).toMatchObject({
+      operationKind: 'placement-proposal',
+      status: 'blocked',
+      sourceApplyAllowed: false,
+      placementProvenance: {
+        previewSemantics: 'proposal-only',
+        acceptedPreviewEvidence: { state: 'not-applied-proposal', operationIds: [] },
+      },
+    });
+    expect(candidate.guardrailChecks).toContain('proposal-only-no-dom-mutation');
+  });
+
   it('preserves token-reference metadata as approval-gated source candidates', () => {
     const operation: PreviewOperation = {
       id: 'runtime-token-surface-0',
@@ -77,7 +135,7 @@ describe('source candidate model', () => {
       property: 'transform',
       value: 'translate(24px, 8px)',
       editMetadata: {
-        strategy: 'flex-order',
+        strategy: 'visual-offset-preview',
         layoutContext: {
           parentDisplay: 'flex',
           parentPosition: 'static',
@@ -95,7 +153,7 @@ describe('source candidate model', () => {
       property: 'transform',
       value: 'translate(24px, 8px)',
       sourceAdapter: 'layout-edit',
-      editStrategy: 'flex-order',
+      editStrategy: 'visual-offset-preview',
       editPatchIntent: {
         schemaVersion: 'design-editor/edit-operation-source-intent/v1',
         family: 'css-layout',
@@ -104,12 +162,12 @@ describe('source candidate model', () => {
         writesSource: false,
       },
       guardrailLevel: 'responsive-layout-review',
-      sourceRisk: 'medium',
+      sourceRisk: 'high',
       status: 'approval-required',
       sourceApplyAllowed: false,
     });
     expect(candidate.layoutContextSummary).toContain('parent:flex');
-    expect(candidate.reason).toContain('Flex layout movement');
+    expect(candidate.reason).toContain('visual-offset-preview');
   });
 
   it('blocks text replacement previews until runtime data mapping is approved', () => {

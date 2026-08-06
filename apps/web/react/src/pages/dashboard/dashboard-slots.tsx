@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { DashboardMissionLane } from '@/pages/dashboard/dashboard-view-model';
 import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
+import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 import styles from '@/pages/dashboard/dashboard.module.css';
 
 const PANEL_COLORS = [
@@ -14,7 +16,7 @@ const PANEL_COLORS = [
 
 export function DashboardPanel({
   label,
-    colorIndex,
+  colorIndex,
   headerRight,
   variant = 'accent',
   children,
@@ -25,9 +27,8 @@ export function DashboardPanel({
   variant?: 'accent' | 'section' | 'bare';
   children: ReactNode;
 }) {
-  const color = colorIndex !== undefined
-    ? PANEL_COLORS[colorIndex % PANEL_COLORS.length]
-    : 'var(--fg-muted)';
+  const color =
+    colorIndex !== undefined ? PANEL_COLORS[colorIndex % PANEL_COLORS.length] : 'var(--fg-muted)';
 
   return (
     <div className={styles.panel}>
@@ -43,21 +44,17 @@ export function DashboardPanel({
           {headerRight && <span className={styles.panelHeaderRight}>{headerRight}</span>}
         </div>
       ) : null}
-      <div className={styles.panelBody}>
-        {children}
-      </div>
+      <div className={styles.panelBody}>{children}</div>
     </div>
   );
 }
 
 // ── DashboardHeader ────────────────────────────────────────────────────────────
 
-export function DashboardHeader({
-  onOpenDocumentEditor,
-}: {
-  onOpenDocumentEditor?: () => void;
-}) {
-  const { data: status } = useStorageStatusQuery();
+export function DashboardHeader({ onOpenDocumentEditor }: { onOpenDocumentEditor?: () => void }) {
+  const activeTeamId = useProjectWorkspaceStore(state => state.activeTeamId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
+  const { data: status } = useStorageStatusQuery(authority.canManageStorage);
 
   function handleOpenStorage() {
     if (!status) return;
@@ -74,8 +71,7 @@ export function DashboardHeader({
       <div className={styles.headerMeta}>
         <h2 className={styles.headerTitle}>대시보드</h2>
         <div className={styles.headerSubtitle}>
-          팀 계획 문서를 읽고{' '}
-          <span className={styles.headerSubtitleAccent}>Mission으로 추출</span>
+          팀 계획 문서를 읽고 <span className={styles.headerSubtitleAccent}>Mission으로 추출</span>
           한 뒤, 카드를 끌어다 내 작업에 할당하세요.
         </div>
       </div>
@@ -83,15 +79,19 @@ export function DashboardHeader({
         <button
           className={styles.actionBtn}
           onClick={onOpenDocumentEditor}
+          disabled={!authority.canWrite}
+          title={authority.canWrite ? undefined : '옵저버는 문서를 작성할 수 없습니다.'}
         >
           문서 작성
         </button>
-        <button
-          className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
-          onClick={handleOpenStorage}
-        >
-          문서 저장소 열기
-        </button>
+        {authority.canManageStorage && (
+          <button
+            className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
+            onClick={handleOpenStorage}
+          >
+            문서 저장소 열기
+          </button>
+        )}
       </div>
     </div>
   );
@@ -118,22 +118,21 @@ export function MissionLaneSlot({
           <span className={styles.laneAccentBar} />
           <div>
             <div className={styles.laneTitle}>{lane.label}</div>
-            {lane.subtitle && (
-              <div className={styles.laneSubtitle}>{lane.subtitle}</div>
-            )}
+            {lane.subtitle && <div className={styles.laneSubtitle}>{lane.subtitle}</div>}
           </div>
         </div>
         <span className={styles.laneCountChip}>{lane.count}</span>
       </div>
 
       <div className={styles.missionList}>
-        {children ?? Array.from({ length: lane.count }).map((_, i) => (
-          <div key={i} className={styles.missionCardSkeleton}>
-            <div className={styles.missionSkeletonTop} />
-            <div className={styles.missionSkeletonTitle} />
-            <div className={styles.missionSkeletonMeta} />
-          </div>
-        ))}
+        {children ??
+          Array.from({ length: lane.count }).map((_, i) => (
+            <div key={i} className={styles.missionCardSkeleton}>
+              <div className={styles.missionSkeletonTop} />
+              <div className={styles.missionSkeletonTitle} />
+              <div className={styles.missionSkeletonMeta} />
+            </div>
+          ))}
       </div>
     </div>
   );

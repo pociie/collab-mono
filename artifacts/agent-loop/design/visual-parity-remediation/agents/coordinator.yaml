@@ -5,7 +5,7 @@ status: report_only
 roleRef: coordinator
 
 purpose:
-  - Own visual parity loop setup, source evidence discovery, serial decisions, and final integration.
+  - Coordinate visual parity loop setup, evidence discovery, workflow routing, global boundaries, and escalation without reimplementing delegated remediation or validation work.
 
 fixedSkills:
   - visual-parity-loop-operation
@@ -21,10 +21,11 @@ capabilities:
     - hidden_memory_dependency
     - unbounded_parallel_assignment
     - direct_metric_value_equalization
+    - delegated_output_reimplementation
+    - local_validator_substitution
 
 communication:
   allowedMethods:
     - direct_handoff
     - packet_assignment
-    - final_synthesis
-
+    - coordination_summary

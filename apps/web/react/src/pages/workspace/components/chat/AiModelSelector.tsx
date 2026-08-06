@@ -12,8 +12,8 @@ export interface AiModelSelection {
 
 const VENDOR_META: Record<ModelProvider['kind'], { label: string; color: string }> = {
   anthropic: { label: 'Claude', color: '#d97757' },
-  openai:    { label: 'Codex',  color: '#4c9a78' },
-  ollama:    { label: 'Ollama', color: '#7c83d7' },
+  openai: { label: 'Codex', color: '#4c9a78' },
+  ollama: { label: 'Ollama', color: '#7c83d7' },
 };
 
 const EFFORT_LABEL: Record<ReasoningEffort, string> = {
@@ -28,7 +28,12 @@ function isAuthenticated(provider: ModelProvider, modelAuth: ModelAuthEntry[]): 
   if (auth?.apiKey) return true;
   // localHttp는 백엔드가 ollama 제공자에 대해서만 실행할 수 있다 (workflow-ai-client-factory.ts).
   // 다른 종류인데 인증됨으로 표시하면 전송은 되지만 서버가 항상 실행 불가 에러를 돌려준다.
-  if (provider.kind === 'ollama' && auth?.connectionMethod === 'localHttp' && (auth.baseUrl || provider.baseUrl)) return true;
+  if (
+    provider.kind === 'ollama' &&
+    auth?.connectionMethod === 'localHttp' &&
+    (auth.baseUrl || provider.baseUrl)
+  )
+    return true;
   return false;
 }
 
@@ -39,7 +44,12 @@ interface AiModelSelectorProps {
   onChange: (next: AiModelSelection) => void;
 }
 
-export function AiModelSelector({ providers, modelAuth, selection, onChange }: AiModelSelectorProps) {
+export function AiModelSelector({
+  providers,
+  modelAuth,
+  selection,
+  onChange,
+}: AiModelSelectorProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const authenticatedProviders = providers.filter(provider => isAuthenticated(provider, modelAuth));
@@ -77,9 +87,15 @@ export function AiModelSelector({ providers, modelAuth, selection, onChange }: A
         className={`${styles.modelSelectorBtn} ${open ? styles.modelSelectorBtnActive : ''}`}
         onClick={() => authenticatedProviders.length > 0 && setOpen(o => !o)}
         disabled={authenticatedProviders.length === 0}
-        title={authenticatedProviders.length === 0 ? 'Preset에서 AI 모델을 인증해 주세요' : 'AI 모델 / 추론 정도 설정'}
+        title={
+          authenticatedProviders.length === 0
+            ? 'Preset에서 AI 모델을 인증해 주세요'
+            : 'AI 모델 / 추론 정도 설정'
+        }
       >
-        {activeMeta && <span className={styles.modelSelectorDot} style={{ background: activeMeta.color }} />}
+        {activeMeta && (
+          <span className={styles.modelSelectorDot} style={{ background: activeMeta.color }} />
+        )}
         ✨ {label}
       </button>
 
@@ -115,7 +131,11 @@ export function AiModelSelector({ providers, modelAuth, selection, onChange }: A
                 value={selection.model ?? activeProvider.models[0] ?? ''}
                 onChange={e => onChange({ ...selection, model: e.target.value })}
               >
-                {activeProvider.models.map(m => <option key={m} value={m}>{m}</option>)}
+                {activeProvider.models.map(m => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
               </select>
             </div>
           )}

@@ -1,0 +1,7 @@
+{
+  "changedPaths": [
+    "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/prepare_loop_run.mjs",
+    "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.mjs",
+    "docs/plan/design/design-editor-conversational-variant-placement-validation-scope-map.json"
+  ]
+}

@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateComponentRecipeSourceProjection } from './component-recipe-source-artifact-validation.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
@@ -144,6 +145,12 @@ function validateCandidate(candidate, pointer, sink) {
     candidate.id,
     sink,
   );
+  const registeredComponentRecipe = validateComponentRecipeSourceProjection(
+    candidate,
+    pointer,
+    candidate.id,
+    sink,
+  );
   requireOneOf(
     candidate.guardrailLevel,
     [
@@ -215,11 +222,17 @@ function validateCandidate(candidate, pointer, sink) {
     }
   }
   if (candidate.guardrailLevel === 'structural-review') {
-    if (candidate.status !== 'blocked') {
+    if (
+      registeredComponentRecipe
+        ? candidate.status !== 'blocked' && candidate.status !== 'approval-required'
+        : candidate.status !== 'blocked'
+    ) {
       sink.push(
         errorAt(
           `${pointer}.status`,
-          'Structural review candidates must remain blocked until coordinator approval maps source work.',
+          registeredComponentRecipe
+            ? 'Registered component recipe candidates must remain blocked or approval-required.'
+            : 'Structural review candidates must remain blocked until coordinator approval maps source work.',
         ),
       );
     }

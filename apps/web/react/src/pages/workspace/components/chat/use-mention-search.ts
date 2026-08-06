@@ -26,15 +26,15 @@ export interface ChatContextMention {
 }
 
 export interface MentionItem {
-  key:      string;
-  kind:     MentionItemKind;
-  label:    string;
+  key: string;
+  kind: MentionItemKind;
+  label: string;
   subtitle: string;
-  badge?:   string;
+  badge?: string;
   sourceId?: string;
   summary?: string;
-  entry?:   LocalFsEntry; // only present for workspace-file items (live handle for preview)
-  relPath?: string;       // present for workspace-file / recent-file (used to resolve attach path)
+  entry?: LocalFsEntry; // only present for workspace-file items (live handle for preview)
+  relPath?: string; // present for workspace-file / recent-file (used to resolve attach path)
   context?: ChatContextMention;
 }
 
@@ -50,12 +50,16 @@ function matches(query: string, ...fields: string[]): boolean {
 }
 
 function isBlockedPath(path: string): boolean {
-  return /(^|\/)(?:\.git|node_modules|dist|build|coverage|\.next|\.turbo|\.cache|\.env(?:\..*)?|\.ssh|secrets?)(?:\/|$)|(?:^|\/)[^/]*(?:token|secret|credential|private[_-]?key)[^/]*$/i.test(path);
+  return /(^|\/)(?:\.git|node_modules|dist|build|coverage|\.next|\.turbo|\.cache|\.env(?:\..*)?|\.ssh|secrets?)(?:\/|$)|(?:^|\/)[^/]*(?:token|secret|credential|private[_-]?key)[^/]*$/i.test(
+    path,
+  );
 }
 
 function isBlockedContext(context: ChatContextMention): boolean {
   const text = `${context.label}\n${context.excerpt}\n${context.content}`;
-  return /(?:api[_-]?key|secret|access[_-]?token|refresh[_-]?token|private[_-]?key|-----BEGIN [A-Z ]*PRIVATE KEY-----|password\s*[=:])/i.test(text);
+  return /(?:api[_-]?key|secret|access[_-]?token|refresh[_-]?token|private[_-]?key|-----BEGIN [A-Z ]*PRIVATE KEY-----|password\s*[=:])/i.test(
+    text,
+  );
 }
 
 export function useMentionSearch(
@@ -64,11 +68,11 @@ export function useMentionSearch(
   sessionMentions: readonly ChatContextMention[] = [],
 ) {
   const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
-  const missionsById  = useProjectWorkspaceStore(s => s.missionsById);
+  const missionsById = useProjectWorkspaceStore(s => s.missionsById);
   const documentsById = useProjectWorkspaceStore(s => s.documentsById);
-  const rootHandle  = useLocalFsStore(s => s.rootHandle);
-  const index       = useLocalFsStore(s => s.index);
-  const indexing    = useLocalFsStore(s => s.indexing);
+  const rootHandle = useLocalFsStore(s => s.rootHandle);
+  const index = useLocalFsStore(s => s.index);
+  const indexing = useLocalFsStore(s => s.indexing);
   const recentFiles = useLocalFsStore(s => s.recentFiles);
 
   return useMemo(() => {
@@ -84,7 +88,12 @@ export function useMentionSearch(
       .sort((a, b) => docRank(a.id) - docRank(b.id) || a.title.localeCompare(b.title))
       .slice(0, 6)
       .map((doc): MentionItem => {
-        const sourceLabel = doc.source === 'obsidian' ? 'Obsidian' : doc.source === 'notion' ? 'Notion' : (doc.source ?? '문서');
+        const sourceLabel =
+          doc.source === 'obsidian'
+            ? 'Obsidian'
+            : doc.source === 'notion'
+              ? 'Notion'
+              : (doc.source ?? '문서');
         const metaParts = [
           sourceLabel,
           doc.dueDate ? `~${doc.dueDate}` : '',
@@ -112,25 +121,29 @@ export function useMentionSearch(
 
     const contextMatches = chatContexts
       .filter(context => !isBlockedContext(context))
-      .filter(context => matches(
-        q,
-        context.label,
-        context.excerpt,
-        context.summary ?? '',
-        context.sourceId ?? '',
-        context.searchText ?? '',
-      ))
+      .filter(context =>
+        matches(
+          q,
+          context.label,
+          context.excerpt,
+          context.summary ?? '',
+          context.sourceId ?? '',
+          context.searchText ?? '',
+        ),
+      )
       .slice(0, 5)
-      .map((context): MentionItem => ({
-        key: `chat-${context.id}`,
-        kind: 'chat-context',
-        label: context.label,
-        subtitle: context.excerpt,
-        badge: context.sourceId ? `#${context.sourceId.slice(-6)}` : 'CHAT',
-        sourceId: context.sourceId,
-        summary: context.summary,
-        context,
-      }));
+      .map(
+        (context): MentionItem => ({
+          key: `chat-${context.id}`,
+          kind: 'chat-context',
+          label: context.label,
+          subtitle: context.excerpt,
+          badge: context.sourceId ? `#${context.sourceId.slice(-6)}` : 'CHAT',
+          sourceId: context.sourceId,
+          summary: context.summary,
+          context,
+        }),
+      );
     if (contextMatches.length > 0) {
       groups.push({ label: '대화 컨텍스트', items: contextMatches });
     }
@@ -144,16 +157,18 @@ export function useMentionSearch(
       .filter(context => !isBlockedContext(context))
       .filter(context => !context.sourceId || !shownContextSourceIds.has(context.sourceId))
       .slice(0, 6)
-      .map((context): MentionItem => ({
-        key: `session-${context.id}`,
-        kind: 'chat-context',
-        label: context.label,
-        subtitle: context.excerpt,
-        badge: 'SESSION',
-        sourceId: context.sourceId,
-        summary: context.summary,
-        context,
-      }));
+      .map(
+        (context): MentionItem => ({
+          key: `session-${context.id}`,
+          kind: 'chat-context',
+          label: context.label,
+          subtitle: context.excerpt,
+          badge: 'SESSION',
+          sourceId: context.sourceId,
+          summary: context.summary,
+          context,
+        }),
+      );
     if (sessionItems.length > 0) {
       groups.push({ label: '세션 검색', items: sessionItems });
     }
@@ -161,51 +176,57 @@ export function useMentionSearch(
     if (!rootHandle) {
       groups.push({
         label: '워크스페이스 파일',
-        items: [{
-          key: 'connect',
-          kind: 'connect-prompt',
-          label: '워크스페이스 폴더가 연결되지 않았습니다',
-          subtitle: '클릭해서 로컬 폴더 연결하기',
-        }],
+        items: [
+          {
+            key: 'connect',
+            kind: 'connect-prompt',
+            label: '워크스페이스 폴더가 연결되지 않았습니다',
+            subtitle: '클릭해서 로컬 폴더 연결하기',
+          },
+        ],
       });
     } else {
       if (matches(q, 'diff', 'git diff', '변경', '워크스페이스 변경')) {
         groups.push({
           label: '변경 컨텍스트',
-          items: [{
-            key: 'git-diff-workspace',
-            kind: 'git-diff',
-            label: '워크스페이스 변경',
-            subtitle: '현재 git diff와 변경 파일을 컨텍스트로 첨부',
-            badge: 'DIFF',
-            context: {
-              id: 'git-diff-workspace',
+          items: [
+            {
+              key: 'git-diff-workspace',
+              kind: 'git-diff',
               label: '워크스페이스 변경',
-              excerpt: '현재 git diff와 변경 파일',
-              content: '현재 워크스페이스의 git diff를 서버에서 수집합니다.',
-              contextRef: {
-                kind: 'git_diff',
-                id: 'workspace-diff',
+              subtitle: '현재 git diff와 변경 파일을 컨텍스트로 첨부',
+              badge: 'DIFF',
+              context: {
+                id: 'git-diff-workspace',
                 label: '워크스페이스 변경',
                 excerpt: '현재 git diff와 변경 파일',
+                content: '현재 워크스페이스의 git diff를 서버에서 수집합니다.',
+                contextRef: {
+                  kind: 'git_diff',
+                  id: 'workspace-diff',
+                  label: '워크스페이스 변경',
+                  excerpt: '현재 git diff와 변경 파일',
+                },
               },
             },
-          }],
+          ],
         });
       }
       const workspaceItems = index
         .filter(e => !isBlockedPath(e.relPath))
         .filter(e => matches(q, e.name, e.relPath))
         .slice(0, 10)
-        .map((e): MentionItem => ({
-          key: `ws-${e.relPath}`,
-          kind: e.kind === 'directory' ? 'workspace-directory' : 'workspace-file',
-          label: e.name,
-          subtitle: `/${e.relPath}`,
-          badge: e.kind === 'directory' ? 'DIR' : e.ext?.toUpperCase(),
-          entry: e,
-          relPath: e.relPath,
-        }));
+        .map(
+          (e): MentionItem => ({
+            key: `ws-${e.relPath}`,
+            kind: e.kind === 'directory' ? 'workspace-directory' : 'workspace-file',
+            label: e.name,
+            subtitle: `/${e.relPath}`,
+            badge: e.kind === 'directory' ? 'DIR' : e.ext?.toUpperCase(),
+            entry: e,
+            relPath: e.relPath,
+          }),
+        );
       groups.push({
         label: indexing ? '워크스페이스 파일 (인덱싱 중…)' : '워크스페이스 파일',
         items: workspaceItems,
@@ -217,16 +238,29 @@ export function useMentionSearch(
       .filter(r => !isBlockedPath(r.relPath))
       .filter(r => !shownRelPaths.has(r.relPath) && matches(q, r.name, r.relPath))
       .slice(0, 4)
-      .map((r): MentionItem => ({
-        key: `recent-${r.relPath}`,
-        kind: 'recent-file',
-        label: r.name,
-        subtitle: `/${r.relPath}`,
-        relPath: r.relPath,
-      }));
+      .map(
+        (r): MentionItem => ({
+          key: `recent-${r.relPath}`,
+          kind: 'recent-file',
+          label: r.name,
+          subtitle: `/${r.relPath}`,
+          relPath: r.relPath,
+        }),
+      );
     if (recentMatches.length > 0) groups.push({ label: '최근 참조 파일', items: recentMatches });
 
     const flatItems = groups.flatMap(g => g.items);
     return { groups, flatItems };
-  }, [query, chatContexts, sessionMentions, selectedMissionId, missionsById, documentsById, rootHandle, index, indexing, recentFiles]);
+  }, [
+    query,
+    chatContexts,
+    sessionMentions,
+    selectedMissionId,
+    missionsById,
+    documentsById,
+    rootHandle,
+    index,
+    indexing,
+    recentFiles,
+  ]);
 }

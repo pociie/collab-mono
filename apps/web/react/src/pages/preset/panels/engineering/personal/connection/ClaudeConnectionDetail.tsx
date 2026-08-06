@@ -4,14 +4,12 @@ import { CliTab } from './ConnectionTabs';
 import { ToolPolicyPanel } from './ToolPolicyPanel';
 
 export function ClaudeConnectionDetail() {
-  const {
-    providers, loginCli, submitCliCode, disconnect, selectModel,
-  } = useModelConnectionStore();
+  const { providers, loginCli, submitCliCode, disconnect, selectModel } = useModelConnectionStore();
   const conn = providers['claude']!;
   const config = MODEL_PROVIDER_CONFIG_BY_ID.claude;
 
   const connectedHere = conn.status === 'connected' && conn.connMethod === 'cli';
-  const isPending     = conn.status === 'detecting';
+  const isPending = conn.status === 'detecting';
 
   return (
     <div className="eng-detail-form">
@@ -35,7 +33,9 @@ export function ClaudeConnectionDetail() {
             value={conn.selectedModel}
             onChange={e => selectModel('claude', e.target.value)}
           >
-            {config.models.map(m => <option key={m}>{m}</option>)}
+            {config.models.map(m => (
+              <option key={m}>{m}</option>
+            ))}
           </select>
         </label>
       )}
@@ -44,7 +44,11 @@ export function ClaudeConnectionDetail() {
 
       {connectedHere && (
         <div className="eng-detail-actions">
-          <button type="button" className="eng-btn eng-btn--danger" onClick={() => disconnect('claude')}>
+          <button
+            type="button"
+            className="eng-btn eng-btn--danger"
+            onClick={() => disconnect('claude')}
+          >
             연결 해제
           </button>
         </div>

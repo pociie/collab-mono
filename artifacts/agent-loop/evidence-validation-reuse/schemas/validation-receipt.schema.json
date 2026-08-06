@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collab-validation-receipt-v1",
+  "title": "Validation Execution Receipt",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "validationId",
+    "cacheKey",
+    "planHash",
+    "sourceRevision",
+    "command",
+    "result",
+    "completedAt",
+    "durationMs",
+    "summary",
+    "upstreamCacheKeys"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "collab-validation-receipt/v1" },
+    "validationId": { "type": "string" },
+    "cacheKey": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "planHash": { "type": "string" },
+    "sourceRevision": { "type": "string" },
+    "command": { "type": "string" },
+    "result": { "enum": ["passed", "failed", "blocked", "cancelled"] },
+    "completedAt": { "type": "string" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "summary": { "type": "string" },
+    "upstreamCacheKeys": { "type": "object", "additionalProperties": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

@@ -8,10 +8,7 @@
  * in Phase 6 item 6 (it will sync teams/projects into the store).
  */
 
-import {
-  parseTeamNavigation,
-  type TeamNavigationDto,
-} from '@collab/app-admin';
+import { parseTeamNavigation, type TeamNavigationDto } from '@collab/app-admin';
 import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 
@@ -19,21 +16,17 @@ export interface TeamNavigationScope {
   activeTeamId?: string;
 }
 
-export const teamNavigationResource = defineResource<
-  TeamNavigationScope,
-  TeamNavigationDto
->({
-  queryKey: ({ activeTeamId }) =>
-    ['team-navigation', activeTeamId ?? null] as const,
+export const teamNavigationResource = defineResource<TeamNavigationScope, TeamNavigationDto>({
+  queryKey: ({ activeTeamId }) => ['team-navigation', activeTeamId ?? null] as const,
 
   async load({ activeTeamId }) {
-    const query = activeTeamId
-      ? `?activeTeamId=${encodeURIComponent(activeTeamId)}`
-      : '';
-    return parseTeamNavigation(await httpJson<unknown>(
-      `/team/navigation${query}`,
-      { cache: 'no-store', errorMessage: '팀 내비게이션을 불러오지 못했습니다.' },
-    ));
+    const query = activeTeamId ? `?activeTeamId=${encodeURIComponent(activeTeamId)}` : '';
+    return parseTeamNavigation(
+      await httpJson<unknown>(`/team/navigation${query}`, {
+        cache: 'no-store',
+        errorMessage: '팀 내비게이션을 불러오지 못했습니다.',
+      }),
+    );
   },
 
   // TeamNavigationDto is for the sidebar team switcher only; entity tables are

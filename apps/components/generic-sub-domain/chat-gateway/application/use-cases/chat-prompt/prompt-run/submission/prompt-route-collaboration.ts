@@ -28,6 +28,10 @@ import type {
 import type {
   RouteInstructionRequest,
 } from '../../../../ports/inbound/chat-conversation-use-case-ports.js';
+import type {
+  CloseRuntimeRouteSession,
+  OpenRuntimeRouteSession,
+} from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import {
   type PromptRouteCollaborationAvailability,
   type PromptRouteCollaborationInput,
@@ -45,6 +49,8 @@ export interface PromptRouteCollaborationDependencies {
   readonly runtimeModelInteractions: RuntimeModelInteractions;
   readonly clientPublisher: ReplyErrorPublisher;
   readonly routeInstructionRequest: RouteInstructionRequest;
+  readonly openRuntimeRouteSession: OpenRuntimeRouteSession;
+  readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
 }
 
 export class PromptRouteCollaboration {
@@ -62,6 +68,8 @@ export class PromptRouteCollaboration {
       runtimeModelInteractions: input.runtimeModelInteractions,
       clientPublisher: input.clientPublisher,
       routeInstructionRequest: input.routeInstructionRequest,
+      openRuntimeRouteSession: input.openRuntimeRouteSession,
+      closeRuntimeRouteSession: input.closeRuntimeRouteSession,
     }));
   }
 

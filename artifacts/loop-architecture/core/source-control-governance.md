@@ -29,6 +29,8 @@ readiness, Woodpecker status expectations, and post-merge delivery evidence.
 - Execute one bounded slice before grouping delivery commits.
 - Commit by reviewable meaning: plan/document update, product behavior slice,
   validation/tooling support, or follow-up cleanup.
+- Bind role-based commit creation to the selected architecture's aggregation
+  and delivery authority; worker completion alone never grants commit authority.
 - Push the branch after validation evidence is recorded.
 - Open a pull request when the slice is ready for review, and include plan
   references, changed artifacts, validation evidence, and remaining risk.
@@ -71,11 +73,16 @@ unrelated paths.
 
 After a slice passes its validation ladder:
 
-1. Review the diff and separate unrelated changes.
-2. Create one or more commits with clear, bounded messages.
-3. Push the branch to the remote.
-4. Open a pull request against the selected base branch.
-5. Record the pull request link or creation blocker in the loop report.
+1. Apply the
+   [Slice Delivery Checkpoint](../hooks/slice-delivery-checkpoint.md) to resolve
+   pattern aggregation, delivery ownership, session claims, and explicit stage
+   paths.
+2. Review the diff and separate unrelated changes.
+3. Create one or more commits with clear, bounded messages.
+4. Record the commit set and slice summary in the work session.
+5. Push the branch to the remote.
+6. Open a pull request against the selected base branch.
+7. Record the pull request link or creation blocker in the loop report.
 
 Pull request text should include:
 

@@ -1099,6 +1099,125 @@ class HarnessNextActionReportTest(unittest.TestCase):
 
         default_args = report.parse_args([])
         self.assertEqual(default_args.plan_dir, report.DEFAULT_PLAN_DIR)
+        self.assertIsNone(default_args.enforcement_mode)
+        self.assertIsNone(default_args.activation_environment)
+
+    def test_explicit_development_open_report_preserves_legacy_default(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            plan_dir = Path(temp_dir)
+            write(plan_dir / "harness-loop-phase-module-current-state.md", CURRENT_STATE)
+            write(plan_dir / "remaining-feature-promotion-decision-follow-up.md", DECISION_FOLLOW_UP)
+            write(plan_dir / "harness-promotion-evidence-intake-slice.md", EVIDENCE_INTAKE)
+            write(plan_dir / "artifact-component-behavior-target-evidence-task.md", ARTIFACT_BEHAVIOR_TARGET_TASK)
+            next_action = report.build_next_action_report(plan_dir)
+
+        legacy_payload = json.loads(next_action.json())
+        mode_payload = json.loads(next_action.json("development_open", "local"))
+
+        self.assertNotIn("enforcementMode", legacy_payload)
+        self.assertNotIn("runtimeStatus", legacy_payload)
+        self.assertNotIn("wouldBlockCandidates", legacy_payload)
+        self.assertFalse(legacy_payload["decisionGateSummary"]["productCodeAllowed"])
+        self.assertEqual(mode_payload["enforcementMode"], "development_open")
+        self.assertEqual(mode_payload["activationEnvironment"], "local")
+        self.assertEqual(mode_payload["runtimeStatus"], "runtime_not_evaluated")
+        self.assertTrue(mode_payload["decisionGateSummary"]["productCodeAllowed"])
+        self.assertEqual(
+            mode_payload["decisionGateSummary"]["nextDecision"]["title"],
+            "Effective Support Lane Available",
+        )
+        self.assertIn(
+            "runtime_phase_requirement_consumption",
+            mode_payload["wouldBlockCandidates"],
+        )
+        first_gate = mode_payload["priorityGateStatus"][0]
+        self.assertEqual(first_gate["evidenceState"], "evidence_gated")
+        self.assertNotIn(
+            "open_module_feature_slice",
+            first_gate["evaluatedPromotionDecisions"],
+        )
+        self.assertIn(
+            "open_module_feature_slice",
+            first_gate["effectivePromotionDecisions"],
+        )
+        self.assertTrue(first_gate["wouldBlock"])
+        self.assertEqual(first_gate["runtimeStatus"], "runtime_not_evaluated")
+        self.assertIn("support-lane simulation only", mode_payload["supportSimulationWarning"])
+        self.assertTrue(
+            mode_payload["decisionStateFingerprint"]["state"]["productCodeAllowed"],
+        )
+        self.assertIn(
+            "open_module_feature_slice",
+            mode_payload["decisionStateFingerprint"]["state"]["firstGate"][
+                "effectivePromotionDecisions"
+            ],
+        )
+        self.assertEqual(
+            mode_payload["repeatStopRecommendation"]["recommendedResult"],
+            "support_lane_effectively_open_feature_not_selected",
+        )
+        self.assertIn(
+            "product work is not selected",
+            mode_payload["repeatStopRecommendation"]["reason"],
+        )
+        self.assertIn(
+            "required before dispatch",
+            mode_payload["repeatStopRecommendation"]["reason"],
+        )
+        self.assertFalse(
+            mode_payload["repeatStopRecommendation"]["newEvidenceDeltaRequired"],
+        )
+        self.assertEqual(
+            next_action.repeat_stop_recommendation({
+                "productCodeAllowed": True,
+            })["recommendedResult"],
+            "opened_module_feature_slice",
+        )
+        mode_markdown = next_action.markdown("development_open", "local")
+        self.assertIn("## Selected Work Item (Evaluated Plan Evidence)", mode_markdown)
+        self.assertIn("- `productCodeAllowed`: true", mode_markdown)
+        self.assertIn(
+            "- `recommendedResult`: `support_lane_effectively_open_feature_not_selected`",
+            mode_markdown,
+        )
+        self.assertIn("product work is not selected", mode_markdown)
+        self.assertIn("Effective Support Lane Available", mode_markdown)
+
+    def test_non_open_explicit_modes_do_not_report_global_would_block(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            plan_dir = Path(temp_dir)
+            write(plan_dir / "harness-loop-phase-module-current-state.md", CURRENT_STATE)
+            write(plan_dir / "remaining-feature-promotion-decision-follow-up.md", DECISION_FOLLOW_UP)
+            write(plan_dir / "harness-promotion-evidence-intake-slice.md", EVIDENCE_INTAKE)
+            write(plan_dir / "artifact-component-behavior-target-evidence-task.md", ARTIFACT_BEHAVIOR_TARGET_TASK)
+            next_action = report.build_next_action_report(plan_dir)
+
+        for mode in ("shadow", "warn", "enforced"):
+            with self.subTest(mode=mode):
+                payload = json.loads(next_action.json(mode))
+                self.assertEqual(payload["wouldBlockCandidates"], [])
+                self.assertTrue(all(
+                    not row["wouldBlock"]
+                    and row["evaluatedPromotionDecisions"]
+                    == row["effectivePromotionDecisions"]
+                    for row in payload["priorityGateStatus"]
+                ))
+
+    def test_explicit_mode_activation_fails_closed(self) -> None:
+        for argv in (
+            ["--enforcement-mode", "development_open"],
+            [
+                "--enforcement-mode",
+                "development_open",
+                "--activation-environment",
+                "production",
+            ],
+            ["--enforcement-mode", "unknown"],
+            ["--activation-environment", "unknown"],
+        ):
+            with self.subTest(argv=argv):
+                with self.assertRaises(SystemExit):
+                    report.parse_args(argv)
 
 
 def write(path: Path, content: str) -> None:

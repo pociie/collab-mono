@@ -34,6 +34,7 @@ import {
   type WorkspaceEditApprovalReadinessContextInput,
   type WorkspaceEditApprovalReadinessDependencies,
 } from './workspace-edit-approval-readiness-collaborators.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export type {
   WorkspaceEditAccessBoundaryResolver,
@@ -72,6 +73,7 @@ export interface PrepareWorkspaceEditApprovalReadinessInput extends WorkspaceEdi
   readonly promptRunLookup: PromptRunLookup;
   readonly routeControl: PromptRouteControl;
   readonly routeExecutionAuthority: PromptRouteExecutionAuthority;
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export class WorkspaceEditApprovalReadiness {
@@ -148,6 +150,7 @@ export async function prepareWorkspaceEditApprovalReadiness(
     effectiveAttachments: input.effectiveAttachments,
     promptRunLookup: input.promptRunLookup,
     routeControl: input.routeControl,
+    runtimeRouteSession: input.runtimeRouteSession,
     routeExecutionAuthority: input.routeExecutionAuthority,
   });
 }

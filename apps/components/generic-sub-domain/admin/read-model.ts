@@ -57,9 +57,26 @@ export type {
   WorkflowWarning,
 } from './domain/agent-settings/index.js';
 export { DEFAULT_MODEL_PROVIDERS, defaultModelProviders } from './domain/agent-settings/index.js';
+export type { ModelConnectionCapability } from './domain/model-connection/index.js';
 
 export type { PersonalSettingsDto } from './domain/personal-settings/index.js';
 export { parsePersonalSettings, PersonalSettingsSchema } from './domain/personal-settings/index.js';
 
 export type { PluginSettingsDto } from './domain/plugin-settings/index.js';
 export { parsePluginSettings } from './domain/plugin-settings/index.js';
+
+export type {
+  AuthSessionDto,
+  AuthUserDto,
+  BootstrapStatusDto,
+  SafeBootstrapFailureCodeDto,
+  SafeErrorDto,
+  SetupFailureDto,
+  SetupProgressDto,
+  SetupStepStateDto,
+  StorageAdministrationDto,
+  StorageHealthDto,
+  SystemCapabilityDto,
+  TeamCapabilityDto,
+  TeamRoleDto,
+} from './application/security-control/security-http.contracts.js';

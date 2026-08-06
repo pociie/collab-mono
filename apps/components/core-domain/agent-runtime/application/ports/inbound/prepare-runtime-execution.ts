@@ -54,6 +54,95 @@ import type {
 import type {
   A2AReviewerWorkerSynthesisSnapshot,
 } from '../../../domain/runtime-collaboration/index.js';
+import type {
+  RuntimeDeploymentEnvironment,
+  RuntimeDevelopmentActivationInput,
+  RuntimeEnforcementMode,
+  RuntimeEnforcementPostureInput,
+} from '../../../domain/decision-gate/index.js';
+import type {
+  RuntimeFilesystemSandboxPolicy,
+} from '../../../domain/tooling/index.js';
+import type {
+  RuntimeRouteSession,
+} from '../../../domain/execution-configuration/runtime-route-session.js';
+
+export type {
+  RuntimeDeploymentEnvironment,
+  RuntimeDevelopmentActivationInput,
+  RuntimeEnforcementMode,
+  RuntimeEnforcementPostureInput,
+};
+
+export interface RuntimeAccessPreparationInput {
+  readonly posture?: RuntimeEnforcementPostureInput;
+  readonly workspaceRoot?: string;
+  readonly artifactRoot?: string;
+  readonly sessionRoot?: string;
+  readonly tempRoot?: string;
+  readonly surface?:
+    | 'local_cli'
+    | 'openai_agents_sdk'
+    | 'strands_agents_sdk'
+    | 'workflow_ai_client';
+}
+
+export type RuntimePolicyTarget =
+  | 'tool'
+  | 'hook'
+  | 'sandbox'
+  | 'grant'
+  | 'handoff'
+  | 'a2a_lifecycle'
+  | 'posture';
+
+export type RuntimePolicyStrength = 'hard_safety' | 'development_gate';
+
+export type RuntimeEvaluatedDecision =
+  | 'allow'
+  | 'warn'
+  | 'require_approval'
+  | 'block';
+
+export type RuntimeEffectiveDecision =
+  | 'allow'
+  | 'allow_with_warning'
+  | 'require_approval'
+  | 'block';
+
+export interface RuntimeSyntheticDevelopmentApprovalSnapshot {
+  readonly kind: 'synthetic_development_approval';
+  readonly campaignId: string;
+  readonly actor: string;
+  readonly reason: string;
+  readonly ruleId: string;
+  readonly scopeRefs: readonly string[];
+  readonly observedAt: number;
+  readonly expiresAt: number;
+}
+
+export interface RuntimePolicyEvaluationSnapshot {
+  readonly ruleId: string;
+  readonly target: RuntimePolicyTarget;
+  readonly strength: RuntimePolicyStrength;
+  readonly enforcementMode: RuntimeEnforcementMode;
+  readonly evaluatedDecision: RuntimeEvaluatedDecision;
+  readonly effectiveDecision: RuntimeEffectiveDecision;
+  readonly wouldBlock: boolean;
+  readonly reason?: string;
+  readonly remediation?: string;
+  readonly scopeRefs: readonly string[];
+  readonly observedAt: number;
+  readonly syntheticApproval?: RuntimeSyntheticDevelopmentApprovalSnapshot;
+}
+
+export interface RuntimeAccessPreparationSnapshot {
+  readonly posture: RuntimeEnforcementPostureInput;
+  readonly effectiveToolPolicy: WorkflowAIToolPolicy;
+  readonly sandbox: RuntimeFilesystemSandboxPolicy;
+  readonly evaluations: readonly RuntimePolicyEvaluationSnapshot[];
+  readonly effectiveBlockingGuardrail?: RuntimePolicyHookResult;
+}
 
 export interface RuntimeExecutionPreparationInput {
   readonly id: string;
@@ -91,6 +180,9 @@ export interface RuntimeExecutionPreparationInput {
   readonly a2aReviewerWorkerSynthesis?: A2AReviewerWorkerSynthesisSnapshot;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly intent?: ContextRequestIntent;
+  readonly runtimeAccess?: RuntimeAccessPreparationInput;
+  /** Private request-lifetime carrier; never projected into transport/trace. */
+  readonly runtimeRouteSession?: RuntimeRouteSession;
 }
 
 export interface RuntimeExecutionPreparation {
@@ -115,6 +207,7 @@ export interface RuntimeExecutionPreparation {
   readonly dynamicWorkflow?: MaterializedDynamicWorkflowPlan;
   readonly capabilityCards: readonly AgentCapabilityCard[];
   readonly traceProjection: RuntimePreparationTraceProjection;
+  readonly runtimeAccess: RuntimeAccessPreparationSnapshot;
 }
 
 export interface PrepareRuntimeExecution {

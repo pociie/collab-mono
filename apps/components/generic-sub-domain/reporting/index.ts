@@ -1,4 +1,5 @@
 export * from './domain/report/report.js';
+export * from './domain/report/report-authorization.js';
 export * from './domain/report/report-section.js';
 export * from './domain/report/report-event.js';
 export * from './domain/report/events.js';
@@ -21,6 +22,7 @@ export * from './application/ports/inbound/deploy-mission-report.js';
 export * from './application/ports/inbound/report-reader-port.js';
 export * from './application/ports/outbound/clock.js';
 export * from './application/ports/outbound/report-repository.js';
+export * from './application/ports/outbound/report-session-authority-reader.js';
 export * from './application/use-cases/create-report-command-use-cases.js';
 export * from './application/use-cases/deploy-mission-report-use-case.js';
 export * from './application/use-cases/read-report-use-case.js';

@@ -1,4 +1,5 @@
 import type { BridgeResponse } from './toolTypes';
+import { designEditorToolSessionHeaders } from './toolSessionBinding';
 
 export async function callDesignEditorBridge<T>(
   tool: string,
@@ -6,7 +7,7 @@ export async function callDesignEditorBridge<T>(
 ): Promise<BridgeResponse<T>> {
   const response = await fetch('/api/design-editor', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: designEditorToolSessionHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ tool, arguments: toolArguments }),
   });
   const payload = (await response.json()) as BridgeResponse<T>;

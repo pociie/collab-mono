@@ -19,8 +19,20 @@ application.
 - Provide request creation and response helpers for tool-side and host-side
   communication.
 - Describe preview capabilities and default supported request kinds.
+- Define registered drop-zone, viewport hit-test, and placement-intent read
+  models without exposing arbitrary DOM selectors from tool requests.
+- Define report-only component-recipe candidates and host renderer reports;
+  recipe rendering and runtime data bindings remain app-owned.
+- Provide an opt-in state-driven recipe apply/reset port with atomic receipts;
+  it does not encode recipes as DOM mutations or preview operations.
+- Capture, restore, and release an exact content-addressed runtime baseline that
+  composes active DOM preview operations with an app-owned renderer snapshot.
+  Restore is atomic and reports whether a failed partial restore was
+  compensated; the receipt never authorizes source mutation.
 - Provide browser and React composition helpers for installing a preview host.
 - Keep runtime-only preview operations isolated from source-code editing.
+- Preserve `visual-offset-preview` as explicit transform-only evidence; it is
+  not a flex/grid/position placement claim and cannot authorize source mapping.
 
 ## Does Not Own
 
@@ -36,11 +48,13 @@ application.
 - Read Model: preview protocol DTOs, measurements, operations, selection
   targets, and host event contracts.
 - Runtime Adapter: browser preview host and React preview host composition.
+- Runtime Baseline Port: source-owned operation/renderer capture with immutable
+  SHA-256 receipts and exact restore/release semantics.
 
 ## Consumed Collaborations
 
 - Runtime Adapter: browser `postMessage`, DOM measurement, selector resolution,
-  and app-provided editable target descriptors.
+  app-provided editable target descriptors, and explicit drop-zone projection.
 - Client Adapter: a design tool or runtime shell that sends preview requests and
   listens for host events.
 

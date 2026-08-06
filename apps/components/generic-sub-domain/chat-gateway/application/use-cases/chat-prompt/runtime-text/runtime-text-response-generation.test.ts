@@ -1,20 +1,15 @@
-import type {
-  PromptRunRequestRef,
-} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef } from '../../../../domain/prompt-run/index.js';
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  AgentRuntimeDriverEvent,
-} from '@collab/feature-agent-runtime/read-model';
+import type { AgentRuntimeDriverEvent } from '@collab/feature-agent-runtime/read-model';
 import {
   generateRuntimeTextResponse,
   RuntimeTextResponseGeneration,
 } from './runtime-text-response-generation.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 
-async function* events(items: readonly AgentRuntimeDriverEvent[]): AsyncIterable<AgentRuntimeDriverEvent> {
+async function* events(
+  items: readonly AgentRuntimeDriverEvent[],
+): AsyncIterable<AgentRuntimeDriverEvent> {
   for (const item of items) yield item;
 }
 
@@ -71,12 +66,14 @@ describe('generateRuntimeTextResponse', () => {
       streamEvent: vi.fn(),
       replyDelta: vi.fn(),
     };
-    const stream = vi.fn(() => events([
-      { type: 'driver_selected', surface: 'local_cli', reason: 'configured' },
-      { type: 'reasoning_delta', text: 'thinking' },
-      { type: 'text_delta', text: 'hello' },
-      { type: 'output_created', output: { kind: 'text', content: 'hello world' } },
-    ]));
+    const stream = vi.fn(() =>
+      events([
+        { type: 'driver_selected', surface: 'local_cli', reason: 'configured' },
+        { type: 'reasoning_delta', text: 'thinking' },
+        { type: 'text_delta', text: 'hello' },
+        { type: 'output_created', output: { kind: 'text', content: 'hello world' } },
+      ]),
+    );
     const agentRuntimeDriverFactory = {
       create: vi.fn(() => ({
         driver: {
@@ -120,6 +117,21 @@ describe('generateRuntimeTextResponse', () => {
       prepared: {
         manifest: { mcps: [{ name: 'filesystem' }] },
         assemblyPlan: { id: 'assembly-1' },
+        runtimeAccess: {
+          effectiveToolPolicy: {
+            executionProfile: 'strict',
+            webSearch: 'disabled',
+            browserFetch: 'disabled',
+            fileRead: 'workspaceOnly',
+            shellCommand: 'disabled',
+            workspaceEdit: 'disabled',
+            providerNativeTools: 'disabled',
+          },
+          sandbox: {
+            kind: 'runtime-filesystem-sandbox',
+            mode: 'read_only',
+          },
+        },
       } as never,
       route: 'model_response',
       instruction: 'Answer me',
@@ -147,32 +159,51 @@ describe('generateRuntimeTextResponse', () => {
       reply: 'hello world',
       subAgentRun: completedSubAgent,
     });
-    expect(agentRuntimeDriverFactory.create).toHaveBeenCalledWith(expect.objectContaining({
-      preferredProviderId: 'openai',
-      preferredModel: 'gpt-test',
-      preferredReasoningEffort: 'medium',
-      requiresNativeMcp: true,
-    }));
-    expect(stream).toHaveBeenCalledWith(expect.objectContaining({
-      runId: 'sub-1',
-      requestRefId: 'req-1',
-      route: 'model_response',
-      outputContract: { kind: 'text', summary: '모델 응답 생성을 완료했습니다.' },
-    }));
-    expect(runs.updateSubAgentRun).toHaveBeenCalledWith(client, expect.objectContaining({
-      id: 'sub-1',
-      reasoningStream: 'thinking',
-    }), expect.objectContaining({
-      status: 'completed',
-      output: expect.objectContaining({
-        content: 'hello world',
+    expect(agentRuntimeDriverFactory.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        preferredProviderId: 'openai',
+        preferredModel: 'gpt-test',
+        preferredReasoningEffort: 'medium',
+        requiresNativeMcp: true,
       }),
-    }));
-    expect(runs.emitRunTrace).toHaveBeenCalledWith(client, expect.objectContaining({
-      runId: 'sub-1',
-      type: 'output_created',
-      summary: '모델 응답을 생성했습니다.',
-    }));
+    );
+    expect(stream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        runId: 'sub-1',
+        requestRefId: 'req-1',
+        route: 'model_response',
+        outputContract: { kind: 'text', summary: '모델 응답 생성을 완료했습니다.' },
+        toolPolicy: expect.objectContaining({
+          executionProfile: 'strict',
+          workspaceEdit: 'disabled',
+        }),
+        runtimeSandbox: expect.objectContaining({
+          kind: 'runtime-filesystem-sandbox',
+          mode: 'read_only',
+        }),
+      }),
+    );
+    expect(runs.updateSubAgentRun).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({
+        id: 'sub-1',
+        reasoningStream: 'thinking',
+      }),
+      expect.objectContaining({
+        status: 'completed',
+        output: expect.objectContaining({
+          content: 'hello world',
+        }),
+      }),
+    );
+    expect(runs.emitRunTrace).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({
+        runId: 'sub-1',
+        type: 'output_created',
+        summary: '모델 응답을 생성했습니다.',
+      }),
+    );
   });
 
   it('returns fallback detail when no runtime driver is available', async () => {

@@ -282,8 +282,23 @@ export function compileAgentWorkflowRouteContract(
   return RouteContractCompiler.compile(input);
 }
 
+export interface AgentWorkflowRouteCompilation {
+  readonly routeContract: AgentWorkflowRouteContract;
+  readonly governedDecision: GovernedRouteDecision;
+}
+
+export function compileAgentWorkflowRouteDecision(
+  input: RouteContractCompilerInput,
+): AgentWorkflowRouteCompilation {
+  return RouteContractCompiler.compileDecision(input);
+}
+
 export class RouteContractCompiler {
   static compile(input: RouteContractCompilerInput): AgentWorkflowRouteContract {
+    return RouteContractCompiler.compileDecision(input).routeContract;
+  }
+
+  static compileDecision(input: RouteContractCompilerInput): AgentWorkflowRouteCompilation {
     const requestSurface = input.requestSurface ?? input.signalProfile?.surface;
     const judgement =
       input.judgement ??
@@ -329,7 +344,7 @@ export class RouteContractCompiler {
       missingKinds: contextPlan.missingKinds(),
       requestRef: input.requestRef,
     });
-    return {
+    const routeContract: AgentWorkflowRouteContract = {
       id: `route-${input.requestRef.id}`,
       requestRefId: input.requestRef.id,
       routeKind,
@@ -355,6 +370,10 @@ export class RouteContractCompiler {
         evidenceIds: evidenceIdsFor(input.intent, requestSurface),
         policyRuleIds: governed.policyAdjustments.map(adjustment => adjustment.ruleId),
       },
+    };
+    return {
+      routeContract,
+      governedDecision: governed,
     };
   }
 }

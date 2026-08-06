@@ -6,6 +6,16 @@
 //
 // 설계 문서: resources/plan/context-engineering-session-store.md
 
+import type {
+  RuntimeSessionAgentBindingSnapshot,
+  RuntimeSessionAssignmentSnapshot,
+  RuntimeSessionCompositionSnapshot,
+  RuntimeSessionDecisionSnapshot,
+  RuntimeSessionEventSnapshot,
+  RuntimeSessionOwnershipClaimSnapshot,
+  RuntimeSessionState,
+} from '../../../domain/runtime-session/runtime-work-session.js';
+
 export type SessionRunKind = 'orchestrator' | 'sub_agent';
 
 export type SessionRecallKind = 'message' | 'run_output' | 'trace' | 'manifest_context';
@@ -104,6 +114,18 @@ export interface SessionLogAppend {
   updateRunStatus(runId: string, status: string): Promise<void>;
   appendTrace(input: AppendTraceInput): Promise<void>;
   appendManifest(input: AppendManifestInput): Promise<void>;
+  appendComposition(input: RuntimeSessionCompositionSnapshot): Promise<void>;
+  appendAgentBinding(input: RuntimeSessionAgentBindingSnapshot): Promise<void>;
+  appendAssignment(input: RuntimeSessionAssignmentSnapshot): Promise<void>;
+  updateAssignmentStatus(assignmentId: string, status: string, updatedAt: string): Promise<void>;
+  appendOwnershipClaim(input: RuntimeSessionOwnershipClaimSnapshot): Promise<void>;
+  appendDecision(input: RuntimeSessionDecisionSnapshot): Promise<void>;
+  appendSessionEvent(input: RuntimeSessionEventSnapshot): Promise<void>;
+  updateSessionState(
+    sessionId: string,
+    state: RuntimeSessionState,
+    updatedAt: string,
+  ): Promise<void>;
 }
 
 // @ 참조(orchestrator_run / sub_agent_run)를 durable storage에서 복원한 스냅샷.

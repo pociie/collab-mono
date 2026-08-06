@@ -1,4 +1,5 @@
-import { exec } from 'node:child_process';
+import { exec, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -13,6 +14,13 @@ export interface LocalCliAuthStatus {
   version?: string;
   authenticated: boolean;
   user?: string;
+  modelCatalog?: CodexCliModelCatalog;
+}
+
+export interface CodexCliModelCatalog {
+  availableModels: string[];
+  selectedModel: string;
+  revision: string;
 }
 
 interface OllamaModel {
@@ -63,6 +71,9 @@ export function parseOllamaList(stdout: string, cloudOnly = false): OllamaModel[
 
 @Injectable()
 export class LocalCliAuthService {
+  private codexCatalogCache?: { catalog: CodexCliModelCatalog; expiresAt: number };
+  private codexCatalogProbe?: Promise<CodexCliModelCatalog>;
+
   async status(tool: LocalCliTool): Promise<LocalCliAuthStatus> {
     switch (tool) {
       case 'claude':
@@ -136,7 +147,13 @@ export class LocalCliAuthService {
             lower.includes('using chatgpt') ||
             lower.includes('account'))
         ) {
-          return { found: true, version, authenticated: true };
+          const modelCatalog = await this.codexModelCatalog(env).catch(() => undefined);
+          return {
+            found: true,
+            version,
+            authenticated: true,
+            ...(modelCatalog ? { modelCatalog } : {}),
+          };
         }
       } catch {
         /* command not available */
@@ -167,4 +184,146 @@ export class LocalCliAuthService {
       return { found: false, authenticated: false };
     }
   }
+
+  private async codexModelCatalog(env: NodeJS.ProcessEnv): Promise<CodexCliModelCatalog> {
+    if (this.codexCatalogCache && this.codexCatalogCache.expiresAt > Date.now()) {
+      return this.codexCatalogCache.catalog;
+    }
+    this.codexCatalogProbe ??= probeCodexAppServerModelCatalog(env).finally(() => {
+      this.codexCatalogProbe = undefined;
+    });
+    const catalog = await this.codexCatalogProbe;
+    this.codexCatalogCache = { catalog, expiresAt: Date.now() + 30_000 };
+    return catalog;
+  }
+}
+
+type CodexModelListResponse = {
+  data?: Array<{
+    id?: unknown;
+    model?: unknown;
+    hidden?: unknown;
+    isDefault?: unknown;
+  }>;
+};
+
+export function parseCodexModelListResult(value: unknown): CodexCliModelCatalog | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const result = value as CodexModelListResponse;
+  const rows = Array.isArray(result.data) ? result.data : [];
+  const visible = rows.flatMap(row => {
+    if (!row || typeof row !== 'object' || row.hidden === true) return [];
+    const id =
+      typeof row.id === 'string'
+        ? row.id.trim()
+        : typeof row.model === 'string'
+          ? row.model.trim()
+          : '';
+    if (!id || id.length > 128) return [];
+    return [{ id, isDefault: row.isDefault === true }];
+  });
+  const availableModels = [...new Set(visible.map(model => model.id))];
+  if (availableModels.length === 0) return undefined;
+  const selectedModel = visible.find(model => model.isDefault)?.id ?? availableModels[0]!;
+  const revision = createHash('sha256')
+    .update(
+      JSON.stringify({ schemaVersion: 'codex/model-catalog/v1', availableModels, selectedModel }),
+    )
+    .digest('hex');
+  return { availableModels, selectedModel, revision };
+}
+
+export function probeCodexAppServerModelCatalog(
+  env: NodeJS.ProcessEnv = cliEnv(),
+  timeoutMs = 8_000,
+): Promise<CodexCliModelCatalog> {
+  return new Promise((resolve, reject) => {
+    const child = spawn('codex', ['app-server', '--listen', 'stdio://'], {
+      shell: false,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env,
+    }) as ChildProcessWithoutNullStreams;
+    let buffer = '';
+    let settled = false;
+    const finish = (error?: Error, catalog?: CodexCliModelCatalog) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      child.stdin.end();
+      child.kill();
+      if (error) reject(error);
+      else if (catalog) resolve(catalog);
+      else reject(new Error('Codex App Server returned no model catalog.'));
+    };
+    const send = (message: unknown) => {
+      child.stdin.write(`${JSON.stringify(message)}\n`);
+    };
+    const timer = setTimeout(
+      () => finish(new Error('Codex App Server model catalog timed out.')),
+      timeoutMs,
+    );
+    timer.unref?.();
+
+    child.once('error', error => finish(error));
+    child.once('exit', code => {
+      if (!settled) {
+        finish(new Error(`Codex App Server exited before model/list (${code ?? 'unknown'}).`));
+      }
+    });
+    // The catalog protocol is carried on stdout. Drain diagnostics so a noisy
+    // child cannot fill the stderr pipe and stall the bounded probe.
+    child.stderr.resume();
+    child.stdout.on('data', (chunk: Buffer) => {
+      buffer += chunk.toString('utf8');
+      for (;;) {
+        const newline = buffer.indexOf('\n');
+        if (newline < 0) break;
+        const line = buffer.slice(0, newline).trim();
+        buffer = buffer.slice(newline + 1);
+        if (!line) continue;
+        let message: {
+          id?: unknown;
+          result?: unknown;
+          error?: { message?: unknown };
+        };
+        try {
+          message = JSON.parse(line) as typeof message;
+        } catch {
+          continue;
+        }
+        if (message.id === 1) {
+          if (message.error) {
+            finish(new Error(String(message.error.message ?? 'Codex initialize failed.')));
+            return;
+          }
+          send({ method: 'initialized', params: {} });
+          send({ method: 'model/list', id: 2, params: { limit: 100, includeHidden: false } });
+          continue;
+        }
+        if (message.id === 2) {
+          if (message.error) {
+            finish(new Error(String(message.error.message ?? 'Codex model/list failed.')));
+            return;
+          }
+          const catalog = parseCodexModelListResult(message.result);
+          finish(
+            catalog ? undefined : new Error('Codex model/list returned no available models.'),
+            catalog,
+          );
+          return;
+        }
+      }
+    });
+    send({
+      method: 'initialize',
+      id: 1,
+      params: {
+        clientInfo: {
+          name: 'collab_admin_model_catalog',
+          title: 'Collab Admin Model Catalog',
+          version: '0.1.0',
+        },
+      },
+    });
+  });
 }

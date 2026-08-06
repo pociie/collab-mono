@@ -26,6 +26,8 @@ import {
   type PrepareDynamicWorkflowExecution,
   type PrepareRuntimeExecution,
   type RunNegotiationSession,
+  type OpenRuntimeRouteSession,
+  type CloseRuntimeRouteSession,
 } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 import {
   RUNTIME_MODEL_INTERACTIONS,
@@ -81,6 +83,10 @@ import {
   WORKSPACE_ROOT_RESOLVER,
   type WorkspaceRootResolver,
 } from '../application/ports/outbound/workspace/workspace-root-resolver.js';
+import {
+  WORKSPACE_WRITE_ACCESS_RESOLVER,
+  type WorkspaceWriteAccessResolver,
+} from '../application/ports/outbound/workspace/workspace-write-access-resolver.js';
 import { ApprovalRegistryService } from '../application/use-cases/approvals/registry/approval-registry.service.js';
 import {
   PromptRunSubmissionCollaborations,
@@ -94,6 +100,21 @@ import {
 import { PromptRunSubmissionWorkflows } from '../application/use-cases/chat-prompt/prompt-run/submission/prompt-run-submission-workflows.service.js';
 import { NegotiationRegistryService } from '../application/use-cases/negotiation/registry/negotiation-registry.service.js';
 import { RunRegistryService } from '../application/use-cases/chat-prompt/run/run-registry.service.js';
+import {
+  CLOSE_RUNTIME_ROUTE_SESSION,
+  OPEN_RUNTIME_ROUTE_SESSION,
+  PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
+  PROMPT_RUN_SHADOW_MODE_OBSERVER,
+} from './chat-gateway.tokens.js';
+import type { PromptRunCancellationSessionRegistry } from '../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
+import {
+  PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+  type PromptRunShadowLegacyAutoRouteObserver,
+} from '../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
+import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
+import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
+import { PromptRunShadowModeContinuationTransferCoordinator } from '../application/use-cases/chat-prompt/prompt-run/context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
+import { PromptRunShadowModeContinuationReadiness } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 
 export const createPromptRunSubmissionWorkflows = (
   approvals: ApprovalRegistryService,
@@ -111,6 +132,7 @@ export const createPromptRunSubmissionWorkflows = (
   documentReader: WorkspaceDocumentReader,
   workspaceEditApplier: WorkspaceEditApplier,
   workspaceRootResolver: WorkspaceRootResolver,
+  workspaceWriteAccessResolver: WorkspaceWriteAccessResolver,
   workspaceContextLoader: WorkspaceContextLoader,
   routingKnowledgeRetriever: RoutingKnowledgeRetriever,
   sessionPersistenceResolver: SessionPersistenceResolver,
@@ -122,57 +144,77 @@ export const createPromptRunSubmissionWorkflows = (
   mergeDynamicWorkflowConsensus: MergeDynamicWorkflowConsensus,
   runNegotiationSession: RunNegotiationSession,
   runtimeModelInteractions: RuntimeModelInteractions,
-): PromptRunSubmissionWorkflows => new PromptRunSubmissionWorkflows(
-  PromptRunSubmissionCollaborations.from({
-    tracePublisher: clientPublisher,
-    opening: promptRunOpeningCollaboration({
-      workspaceRootResolver,
-      routeInstructionRequest,
+  openRuntimeRouteSession: OpenRuntimeRouteSession,
+  closeRuntimeRouteSession: CloseRuntimeRouteSession,
+  cancellationSessions: PromptRunCancellationSessionRegistry,
+  shadowModeObserver: PromptRunShadowModeObserver,
+  shadowBindingLifetime: PromptRunShadowModeBindingLifetimeOwner,
+  continuationTransfer: PromptRunShadowModeContinuationTransferCoordinator,
+  continuationReadiness: PromptRunShadowModeContinuationReadiness,
+  legacyAutoRouteObserver: PromptRunShadowLegacyAutoRouteObserver,
+): PromptRunSubmissionWorkflows =>
+  new PromptRunSubmissionWorkflows(
+    PromptRunSubmissionCollaborations.from({
+      tracePublisher: clientPublisher,
+      closeRuntimeRouteSession,
+      cancellationSessions,
+      shadowBindingLifetime,
+      continuationTransfer,
+      continuationReadiness,
+      opening: promptRunOpeningCollaboration({
+        workspaceRootResolver,
+        workspaceWriteAccessResolver,
+        routeInstructionRequest,
+        shadowModeObserver,
+        shadowModeOpeningSeedStager: shadowBindingLifetime,
+      }),
+      route: promptRunRouteCollaboration({
+        agentRuntimeProfileReader,
+        teamModelSettingsReader,
+        runtimeArtifactReader,
+        mcpDescriptorApprovalCache,
+        routingKnowledgeRetriever,
+        modelClientFactory,
+        contextReviewerFactory,
+        runtimeModelInteractions,
+        clientPublisher,
+        routeInstructionRequest,
+        openRuntimeRouteSession,
+        closeRuntimeRouteSession,
+      }),
+      routeExecution: promptRunRouteExecutionCollaboration({
+        sessionPersistenceResolver,
+        handoffReloadRequests,
+        documentReader,
+        workspaceEditApplier,
+        workspaceContextLoader,
+        runs,
+        runtimeExecutionEnvironment,
+        legacyAutoRouteObserver,
+      }),
+      runExecution: promptRunExecutionCollaboration({
+        approvals,
+        negotiations,
+        runs,
+        clientPublisher,
+        agentRuntimeDriverFactory,
+        handoffReloadRequests,
+        prepareRuntimeExecution,
+        prepareCompanionAgentTurn,
+        prepareDynamicWorkflowExecution,
+        mergeDynamicWorkflowConsensus,
+        runNegotiationSession,
+      }),
+      failure: promptRunFailureCollaboration({
+        runs,
+        clientPublisher,
+      }),
+      quality: promptRunQualityView({
+        approvals,
+        runs,
+      }),
     }),
-    route: promptRunRouteCollaboration({
-      agentRuntimeProfileReader,
-      teamModelSettingsReader,
-      runtimeArtifactReader,
-      mcpDescriptorApprovalCache,
-      routingKnowledgeRetriever,
-      modelClientFactory,
-      contextReviewerFactory,
-      runtimeModelInteractions,
-      clientPublisher,
-      routeInstructionRequest,
-    }),
-    routeExecution: promptRunRouteExecutionCollaboration({
-      sessionPersistenceResolver,
-      handoffReloadRequests,
-      documentReader,
-      workspaceEditApplier,
-      workspaceContextLoader,
-      runs,
-      runtimeExecutionEnvironment,
-    }),
-    runExecution: promptRunExecutionCollaboration({
-      approvals,
-      negotiations,
-      runs,
-      clientPublisher,
-      agentRuntimeDriverFactory,
-      handoffReloadRequests,
-      prepareRuntimeExecution,
-      prepareCompanionAgentTurn,
-      prepareDynamicWorkflowExecution,
-      mergeDynamicWorkflowConsensus,
-      runNegotiationSession,
-    }),
-    failure: promptRunFailureCollaboration({
-      runs,
-      clientPublisher,
-    }),
-    quality: promptRunQualityView({
-      approvals,
-      runs,
-    }),
-  }),
-);
+  );
 
 const promptRunOpeningCollaboration = (
   input: PromptRunOpeningCollaborationFactoryInput,
@@ -194,9 +236,7 @@ const promptRunFailureCollaboration = (
   input: PromptRunFailureCollaborationInput,
 ): PromptRunFailureCollaborationInput => input;
 
-const promptRunQualityView = (
-  input: PromptRunQualityViewInput,
-): PromptRunQualityViewInput => input;
+const promptRunQualityView = (input: PromptRunQualityViewInput): PromptRunQualityViewInput => input;
 
 export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
   {
@@ -217,6 +257,7 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       WORKSPACE_DOCUMENT_READER,
       WORKSPACE_EDIT_APPLIER,
       WORKSPACE_ROOT_RESOLVER,
+      WORKSPACE_WRITE_ACCESS_RESOLVER,
       WORKSPACE_CONTEXT_LOADER,
       ROUTING_KNOWLEDGE_RETRIEVER,
       RUN_SESSION_PERSISTENCE_RESOLVER,
@@ -228,6 +269,14 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       MERGE_DYNAMIC_WORKFLOW_CONSENSUS,
       RUN_NEGOTIATION_SESSION,
       RUNTIME_MODEL_INTERACTIONS,
+      OPEN_RUNTIME_ROUTE_SESSION,
+      CLOSE_RUNTIME_ROUTE_SESSION,
+      PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
+      PROMPT_RUN_SHADOW_MODE_OBSERVER,
+      PromptRunShadowModeBindingLifetimeOwner,
+      PromptRunShadowModeContinuationTransferCoordinator,
+      PromptRunShadowModeContinuationReadiness,
+      PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
     ],
     useFactory: createPromptRunSubmissionWorkflows,
   },

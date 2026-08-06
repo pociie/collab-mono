@@ -38,6 +38,17 @@ This package does not own domain-specific refactor rules, design-editor runtime
 evidence, or one-off task plans. Those belong in their context packages or in
 the active request.
 
+## Composition Binding
+
+Profiles in this package are reusable project capabilities, not live workers.
+A consuming `artifacts/agent-loop/**/loop.yaml` must bind them through its
+`agentComposition` section using the common
+[binding contract](../../loop-architecture/package/agent-composition-binding-contract.md)
+and the project [authority map](../agent-authority-map.json). The binding owns
+the concrete responsibility class, authority envelope, parent, validator,
+delegation policy and escalation triggers. Runtime identity, write claims and
+provider selection belong only in `.collab/memory`.
+
 ## Role Separation
 
 ### Governance

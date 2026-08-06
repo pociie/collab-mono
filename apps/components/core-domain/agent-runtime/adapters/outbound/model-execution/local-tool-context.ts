@@ -1,4 +1,4 @@
-import { access, readdir, stat } from 'node:fs/promises';
+import { access } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import type { WorkflowAIChatInput } from '../../../application/ports/outbound/workflow-ai-client.js';
@@ -17,6 +17,7 @@ import {
 } from '../../../application/runtime-policy-hooks.js';
 import type { CliCommandRunner } from './cli-command-runner.js';
 import { fetchUrlWithBrowser } from './browser-fetch.js';
+import { openRuntimeNetworkEgressProxy } from './runtime-network-egress-proxy.js';
 import {
   resolveRuntimeFilesystemSandboxPolicy,
   RuntimeFilesystemSandboxPolicyResolver,
@@ -26,6 +27,8 @@ type DiscoveredLocalTool = AgentToolDescriptor;
 
 interface LocalToolContextOptions {
   readonly runner: CliCommandRunner;
+  readonly discoverTools?: () => Promise<DiscoveredLocalTool[]>;
+  readonly browserFetch?: (url: string) => Promise<AgentToolResult>;
 }
 
 const MAX_FETCH_BYTES = 120_000;
@@ -59,8 +62,6 @@ function pathEntries(): readonly string[] {
 
 async function isExecutable(path: string): Promise<boolean> {
   try {
-    const meta = await stat(path);
-    if (!meta.isFile()) return false;
     await access(path, constants.X_OK);
     return true;
   } catch {
@@ -70,16 +71,8 @@ async function isExecutable(path: string): Promise<boolean> {
 
 async function discoverLocalTools(): Promise<DiscoveredLocalTool[]> {
   const tools = new Map<string, DiscoveredLocalTool>();
-  for (const dir of pathEntries()) {
-    let names: string[];
-    try {
-      names = await readdir(dir);
-    } catch {
-      continue;
-    }
-
-    for (const name of names) {
-      if (name.startsWith('.')) continue;
+  for (const name of Object.keys(TOOL_CAPABILITIES)) {
+    for (const dir of pathEntries()) {
       if (tools.has(name)) continue;
       const path = join(dir, name);
       if (await isExecutable(path)) {
@@ -113,28 +106,52 @@ async function fetchUrlWithCurl(
     toolPolicy: input.toolPolicy,
     surface: 'workflow_ai_client',
   }, new RuntimeFilesystemSandboxPolicyResolver());
-  const result = await runner.run({
-    executable: curl.executablePath,
-    args: [
-      '-L',
-      '--silent',
-      '--show-error',
-      '--max-time',
-      '12',
-      '--max-filesize',
-      String(MAX_FETCH_BYTES),
-      '--compressed',
-      '-H',
-      'Accept-Language: ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
-      '-A',
-      'Collab-Agent/1.0',
-      url,
-    ],
-    sandbox,
-  });
-
-  const raw = result.stdout || result.stderr;
-  return compactText(raw).slice(0, MAX_FETCH_BYTES);
+  const proxy = await openRuntimeNetworkEgressProxy(url);
+  try {
+    let result;
+    try {
+      result = await runner.run({
+        profile: 'curl_public_fetch',
+        policyVersion: 'g2-a1-v1',
+        executable: curl.executablePath,
+        args: [
+          '-L',
+          '--max-redirs',
+          '5',
+          '--silent',
+          '--show-error',
+          '--max-time',
+          '12',
+          '--max-filesize',
+          String(MAX_FETCH_BYTES),
+          '--compressed',
+          '--proto',
+          '=http,https',
+          '--proto-redir',
+          '=http,https',
+          '--proxy',
+          proxy.authority.serverUrl,
+          '--noproxy',
+          '',
+          '-H',
+          'Accept-Language: ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
+          '-A',
+          'Collab-Agent/1.0',
+          url,
+        ],
+        sandbox,
+        proxyAuthority: proxy.authority,
+      });
+    } catch (error) {
+      throw proxy.failure() ?? error;
+    }
+    const proxyFailure = proxy.failure();
+    if (proxyFailure) throw proxyFailure;
+    const raw = result.stdout || result.stderr;
+    return compactText(raw).slice(0, MAX_FETCH_BYTES);
+  } finally {
+    await proxy.close();
+  }
 }
 
 export async function withLocalToolContext(
@@ -144,7 +161,7 @@ export async function withLocalToolContext(
   const plan = planAgentTools(input);
   if (plan.items.length === 0) return input;
 
-  const tools = await discoverLocalTools();
+  const tools = await (options.discoverTools ?? discoverLocalTools)();
   const curl = tools.find(tool => tool.name === 'curl' && tool.capabilities.includes('web.fetch'));
   const results: AgentToolResult[] = [];
 
@@ -167,7 +184,7 @@ export async function withLocalToolContext(
       }
       try {
         const text = await fetchUrlWithCurl(options.runner, curl, item.target, input);
-        results.push(runAfterToolResultHooks({
+        results.push({
           toolName: curl.name,
           capability: 'web.fetch',
           status: text ? 'success' : 'partial',
@@ -176,7 +193,7 @@ export async function withLocalToolContext(
             ? '공개 웹 페이지를 로컬 curl로 조회했습니다.'
             : '응답은 도착했지만 읽을 수 있는 텍스트가 비어 있습니다. JavaScript 렌더링이나 브라우저 확인이 필요할 수 있습니다.',
           content: text || undefined,
-        }).result);
+        });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         results.push({
@@ -205,9 +222,10 @@ export async function withLocalToolContext(
         if (guard.blockedResult) results.push(guard.blockedResult);
         continue;
       }
-      results.push(runAfterToolResultHooks(await fetchUrlWithBrowser(item.target)).result);
+      results.push(await (options.browserFetch ?? fetchUrlWithBrowser)(item.target));
     }
   }
 
-  return withAgentToolResultContext(input, { tools, results });
+  const admittedResults = results.map(result => runAfterToolResultHooks(result).result);
+  return withAgentToolResultContext(input, { tools, results: admittedResults });
 }

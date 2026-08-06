@@ -36,8 +36,8 @@ export function SubmitWorkspaceModal() {
 
         {hasBlockingDecision && (
           <div className={styles.submitWarning}>
-            조정 대기 중인 항목 {blockingAdjustmentCount}건이 있습니다.
-            모든 조정을 완료한 후 제출할 수 있습니다.
+            조정 대기 중인 항목 {blockingAdjustmentCount}건이 있습니다. 모든 조정을 완료한 후 제출할
+            수 있습니다.
           </div>
         )}
 
@@ -45,16 +45,11 @@ export function SubmitWorkspaceModal() {
           <p>아직 생성된 산출물이 없습니다. 산출물 없이 진행할 수도 있습니다.</p>
         )}
 
-        {!hasBlockingDecision && (
-          <p>검토 화면 또는 최종 보고서 화면으로 이동합니다.</p>
-        )}
+        {!hasBlockingDecision && <p>검토 화면 또는 최종 보고서 화면으로 이동합니다.</p>}
 
         <div className={styles.modalActions}>
           <LayoutAction onClick={closeSubmitModal}>취소</LayoutAction>
-          <LayoutAction
-            onClick={() => navigateWithContext('share')}
-            primary={false}
-          >
+          <LayoutAction onClick={() => navigateWithContext('share')} primary={false}>
             공유 및 피드백
           </LayoutAction>
           <LayoutAction

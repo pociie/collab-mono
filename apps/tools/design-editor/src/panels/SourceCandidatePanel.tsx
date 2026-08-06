@@ -2,9 +2,11 @@ import { SettingsPanel } from '../design-system/SettingsPanel';
 import { publicControlLabel } from '../design-system/publicLabels';
 import type { SourcePatchCandidate } from '../source/sourceCandidateModel';
 import { summarizeSourceCandidates } from '../source/sourceCandidateModel';
+import type { ComponentRecipeSourceCandidate } from '../source/componentRecipeSourceCandidate';
 
 export function SourceCandidatePanel({
   candidates,
+  recipeCandidates = [],
   exportBusy,
   exportPlanBusy,
   exportWorkBusy,
@@ -17,6 +19,7 @@ export function SourceCandidatePanel({
   onExportMergeApplyReport,
 }: {
   candidates: SourcePatchCandidate[];
+  recipeCandidates?: ComponentRecipeSourceCandidate[];
   exportBusy?: boolean;
   exportPlanBusy?: boolean;
   exportWorkBusy?: boolean;
@@ -28,15 +31,22 @@ export function SourceCandidatePanel({
   onExportMergeProposal?(): Promise<void>;
   onExportMergeApplyReport?(): Promise<void>;
 }) {
-  const summary = summarizeSourceCandidates(candidates);
+  const ordinaryCandidates = candidates.filter(
+    candidate => candidate.operationKind !== 'component-recipe',
+  );
+  const summary = summarizeSourceCandidates(ordinaryCandidates);
+  const recipeApprovalRequired = recipeCandidates.filter(
+    candidate => candidate.status === 'approval-required',
+  ).length;
+  const recipeBlocked = recipeCandidates.filter(candidate => candidate.status === 'stale').length;
   return (
     <SettingsPanel eyebrow="소스 후보" title="미리보기-소스 매핑">
       <div className="metric-row compact">
-        <strong>{summary.total}</strong>
+        <strong>{summary.total + recipeCandidates.length}</strong>
         <span>후보</span>
-        <strong>{summary.approvalRequired}</strong>
+        <strong>{summary.approvalRequired + recipeApprovalRequired}</strong>
         <span>승인</span>
-        <strong>{summary.blocked}</strong>
+        <strong>{summary.blocked + recipeBlocked}</strong>
         <span>차단</span>
       </div>
       <div className="source-candidate-guard">
@@ -95,7 +105,41 @@ export function SourceCandidatePanel({
         ) : null}
       </div>
       <div className="source-candidate-list">
-        {candidates.slice(0, 6).map(candidate => (
+        {recipeCandidates.map(candidate => (
+          <article
+            key={candidate.id}
+            className={`source-candidate-card status-${candidate.status}`}
+          >
+            <header>
+              <strong>Component recipe 배치</strong>
+              <span>high 위험</span>
+            </header>
+            <code>{candidate.dropTarget.selector}</code>
+            <small>
+              recipe {candidate.recipeIdentity.recipeId}@{candidate.recipeIdentity.recipeRevision} ·
+              mapping {candidate.sourceMappingRevision}
+            </small>
+            <small>
+              placement {candidate.placementProvenance.previewSemantics} ·{' '}
+              {candidate.placementProvenance.integrityHash.slice(0, 19)}…
+            </small>
+            <p>
+              {candidate.status === 'stale'
+                ? `미리보기 상태가 변경되어 후보가 만료되었습니다: ${candidate.staleReason}.`
+                : '배치 receipt와 app-owned mapping/write-scope identity가 고정되었습니다. 등록된 source adapter 작업이며 별도 소스·병합 승인 전에는 적용되지 않습니다.'}
+            </p>
+            <small>
+              manifest {candidate.recipeIdentity.manifestHash.slice(0, 19)}… · scope{' '}
+              {candidate.writeScopeHash.slice(0, 19)}… · operation{' '}
+              {candidate.sourceMappingOperationHash.slice(0, 19)}…
+            </small>
+            <footer>
+              <span>{candidate.status}</span>
+              <em>apply: false</em>
+            </footer>
+          </article>
+        ))}
+        {ordinaryCandidates.slice(0, 6).map(candidate => (
           <article
             key={candidate.id}
             className={`source-candidate-card status-${candidate.status}`}
@@ -115,6 +159,12 @@ export function SourceCandidatePanel({
                   .join(' · ')}
               </small>
             ) : null}
+            {candidate.placementProvenance ? (
+              <small>
+                provenance {candidate.placementProvenance.previewSemantics} ·{' '}
+                {candidate.placementProvenance.integrityHash.slice(0, 19)}…
+              </small>
+            ) : null}
             <p>{candidate.reason}</p>
             <small>{candidate.guardrailChecks.slice(0, 3).join(' · ')}</small>
             <footer>
@@ -127,7 +177,7 @@ export function SourceCandidatePanel({
             </footer>
           </article>
         ))}
-        {candidates.length === 0 ? (
+        {candidates.length === 0 && recipeCandidates.length === 0 ? (
           <p className="empty-state">
             스타일, 표시 여부, 레이아웃 미리보기를 실행하면 소스 후보가 생성됩니다.
           </p>

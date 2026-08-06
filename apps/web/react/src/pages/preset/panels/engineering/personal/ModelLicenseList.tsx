@@ -57,7 +57,9 @@ export function ModelLicenseList() {
             statusLabel={entry.verified ? '인증됨' : '미인증'}
             statusTone={entry.verified ? 'positive' : 'muted'}
             expanded={expanded}
-            onToggleExpanded={() => setExpandedId(current => current === model.id ? null : model.id)}
+            onToggleExpanded={() =>
+              setExpandedId(current => (current === model.id ? null : model.id))
+            }
           >
             <div className="eng-detail-form">
               <label className="eng-detail-field">
@@ -68,7 +70,9 @@ export function ModelLicenseList() {
                     type={showKey ? 'text' : 'password'}
                     value={entry.value}
                     placeholder={model.id === 'ollama' ? 'http://localhost:11434' : 'sk-...'}
-                    onChange={event => updateModelAuth(model.id, { value: event.target.value, verified: false })}
+                    onChange={event =>
+                      updateModelAuth(model.id, { value: event.target.value, verified: false })
+                    }
                   />
                   <button
                     type="button"
@@ -85,9 +89,13 @@ export function ModelLicenseList() {
                 <select
                   className="eng-select"
                   value={entry.selectedModel}
-                  onChange={event => updateModelAuth(model.id, { selectedModel: event.target.value })}
+                  onChange={event =>
+                    updateModelAuth(model.id, { selectedModel: event.target.value })
+                  }
                 >
-                  {model.models.map(option => <option key={option}>{option}</option>)}
+                  {model.models.map(option => (
+                    <option key={option}>{option}</option>
+                  ))}
                 </select>
               </label>
               <div className="eng-detail-actions eng-detail-field--wide">

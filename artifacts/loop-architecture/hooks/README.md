@@ -15,15 +15,39 @@ Use this order unless the latest user request narrows the work:
 1. [Loop Start](./loop-start.md)
 2. [Context Selection](./context-selection.md)
 3. [Package Review](./package-review.md)
-4. [Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md) when the
+4. [Plan Readiness Review](./plan-readiness-review.md) before an expensive or
+   multi-phase plan begins execution.
+5. [Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md) when the
    loop needs agent architecture, parallel review, root-cause discovery, or
    token/speed/quality improvement evidence.
-5. [Agent Composition](./agent-composition.md) when a loop needs reusable role
+6. [Agent Composition](./agent-composition.md) when a loop needs reusable role
    profiles, skill binding, or report-only role selection.
-6. [Slice Execution](./slice-execution.md)
-7. [Validation](./validation.md)
-8. [Lifecycle Transition](./lifecycle-transition.md)
-9. [Skill Improvement](./skill-improvement.md)
+7. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
+   before dispatch when execution uses `.collab/memory`, multiple work
+   sessions, resumable work, or parallel agent assignments. Reapply it at
+   handoff, fan-in, pause, recovery, and close boundaries.
+8. [Slice Execution](./slice-execution.md)
+9. [Validation](./validation.md)
+10. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+    output must become a commit set, slice summary, metric snapshot, and
+    post-slice session checkpoint.
+11. [Lifecycle Transition](./lifecycle-transition.md)
+12. [Skill Improvement](./skill-improvement.md)
+
+When `loop-plan-generation` creates or updates a plan, its local production
+sequence is:
+
+```text
+write plan draft
+  -> validate the document artifact
+  -> hand off to Plan Readiness Review
+  -> revise and re-review when required
+  -> continue to Pre-Route Workflow Resolution only after readiness acceptance
+```
+
+The generic hook order does not imply readiness runs before the plan artifact
+exists. It runs after plan evidence has been materialized and validated, and
+before agent composition, dispatch, or implementation.
 
 ## Core Rules
 
@@ -37,6 +61,15 @@ Use this order unless the latest user request narrows the work:
 - Select reusable agent role profiles only when distinct output contracts are
   visible.
 - Define fan-in and aggregation before parallel work starts.
+- Bind parallel execution to an explicit work session, agent assignments,
+  workspace-wide ownership claims, and a coordinator-owned transfer policy.
+- Treat peer outputs as read-only references until a handoff and ownership
+  transfer are accepted.
+- Resolve every selected, nested, or inferred architecture through a delivery
+  adapter before claiming commit or slice completion.
+- Derive a bounded active slice, preflight baselines and tools, and define
+  context, validation, retry, evidence, and budget strategy before expensive
+  execution starts.
 - Start automated checks as report-only.
 - Promote checks to hard gates only through lifecycle hardening.
 
@@ -55,4 +88,6 @@ When a hook is applied, record:
 - improvement dimensions targeted, such as root-cause discovery, token use,
   speed, quality, governance safety, or reusability;
 - warnings or blockers found;
+- work session, assignment, claim, checkpoint, or recovery refs when runtime
+  session governance was applied;
 - next slice or stop condition.

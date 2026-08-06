@@ -19,6 +19,13 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 - For role-based loops, do not mark execution complete until required role
   artifacts, execution provenance, fan-in synthesis, and validation evidence are
   materialized.
+- Resolve agent composition before role-based dispatch. Framework, project,
+  loop-local and user layers may specialize or narrow authority but may not
+  widen it.
+- Before using tools, agents, workspace effects, or session control, distinguish
+  work purpose, high-level AI execution mode, capability decisions, evidence
+  policy, coordinator mode, architecture pattern, and execution surface. None
+  of these labels substitutes for an accepted capability-owner decision.
 - Ignore diagrams such as `.svg` unless the user explicitly asks to use or update them.
 
 ## Workflow
@@ -29,22 +36,32 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 4. If the loop has module-specific rules, extract the public boundary, non-responsibilities, stop conditions, and validation commands from the loop documents.
 5. For file edits or delivery work, follow [references/source-control-protocol.md](references/source-control-protocol.md) before editing and after validation.
 6. Use the contract placement checks in [references/operation-hooks.md](references/operation-hooks.md) when the slice moves types, ports, facades, or cross-module collaboration shapes.
-7. If the loop uses role-based execution, confirm or create shared evidence,
-   role output artifact paths, execution mode, dispatch waves, and fan-in report
+7. Resolve or verify the accepted execution-policy envelope. Stop or degrade
+   when required context, authority, evidence, approval, or runtime parity is
+   unresolved.
+8. If the loop uses role-based execution, confirm or create shared evidence,
+   role output artifact paths, execution surface, dispatch waves, and fan-in report
    expectations before implementation.
-8. Choose or update one slice that moves the loop toward its stated goal.
-9. For code work, implement only the smallest safe slice and keep compatibility
-   wrappers when behavior preservation requires them.
-10. Materialize subagent, worker, or coordinator findings into the required
+9. Resolve composition bindings with
+   [references/agent-composition-resolution.md](references/agent-composition-resolution.md)
+   and materialize selected bindings as session assignments before dispatch.
+10. Choose or update one slice that moves the loop toward its stated goal.
+11. For code work, implement only the smallest safe slice and keep compatibility
+    wrappers when behavior preservation requires them.
+12. Materialize subagent, worker, or coordinator findings into the required
     evidence artifacts before fan-in uses them as completion evidence.
-11. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
-12. Run validation when code changed; for documentation-only work, state that code tests were not run.
+13. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
+14. Run validation when code changed; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
 - Use `scripts/loop_inventory.py <plan-dir>` before status audits, continuation, or next-slice planning to classify markdown loop documents and detect duplicate role documents.
 - Use `scripts/check_git_operation.py --base origin/main` before edits or delivery to report branch, worktree, dirty-checkout, and remote-base status.
 - Use [references/operation-hooks.md](references/operation-hooks.md) as checkpoint hooks before context loading, edits, validation, and post-slice reporting.
+- Use [references/agent-composition-resolution.md](references/agent-composition-resolution.md)
+  before role-based execution or when a user selects a concrete agent runtime.
+- Use [AI Execution Governance](../../core/ai-execution-governance.md) before
+  mode, capability, evidence, or session-control decisions.
 - Treat script output as planning evidence, not as automatic permission to edit; if it conflicts with user instructions or source files, inspect the source files.
 
 ## Validation
@@ -53,7 +70,7 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 - Prefer focused tests first, then typecheck/build, then broader tests when the slice crosses public behavior or shared architecture.
 - Use search checks for governance rules such as forbidden imports, public facade leaks, duplicate plans, stale references, or forbidden directory shapes.
 - If validation cannot run, record why and keep the slice incomplete or explicitly risky.
-- For role-based execution, validation should name selected execution mode,
+- For role-based execution, validation should name selected execution surface,
   role artifacts, fan-in execution matrix, provenance checks, and missing or
   deferred roles.
 

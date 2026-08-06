@@ -19,6 +19,7 @@ import type {
 import {
   PromptRunAvailableModelExecution,
 } from '../../../../../domain/prompt-run/index.js';
+import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export type PromptRunModelExecutionReadiness =
   | {
@@ -56,6 +57,7 @@ export class PromptRunModelExecutionCollaboration {
     readonly providerId?: string;
     readonly model?: string;
     readonly reasoningEffort?: 'low' | 'medium' | 'high';
+    readonly runtimeRouteSession: RuntimeRouteSession;
   }): PromptRunModelExecutionReadiness {
     const { client: aiClient, error } = this.input.modelClientFactory.create({
       providers: input.modelProviders,
@@ -63,6 +65,7 @@ export class PromptRunModelExecutionCollaboration {
       preferredProviderId: input.providerId,
       preferredModel: input.model,
       preferredReasoningEffort: input.reasoningEffort,
+      runtimeRouteSession: input.runtimeRouteSession,
     });
     if (!aiClient) {
       return {

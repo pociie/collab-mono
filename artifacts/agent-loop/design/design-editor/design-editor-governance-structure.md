@@ -32,6 +32,10 @@ artifacts/agent-loop/design/design-editor/
 Runtime evidence is intentionally outside this package:
 
 ```text
+.collab.artifact/design-editor/conversational-variant-placement/
+  _shared/
+  <run-id>/
+
 .collab.artifact/tools/design-editor/
   README.md
   run-index.json
@@ -68,7 +72,9 @@ Run this loop in evidence order.
 
 1. Identify the current request and the relevant design-editor surface.
 2. Read the loop package entrypoint and local skill.
-3. Discover runtime evidence from `.collab.artifact/tools/design-editor/`.
+3. Discover plan-run evidence from
+   `.collab.artifact/design-editor/conversational-variant-placement/` and
+   tool-owned runtime evidence from `.collab.artifact/tools/design-editor/`.
 4. Start with `run-index.json` when it exists.
 5. Use the active run manifest for full cross-reference evidence.
 6. Classify evidence as current proof, stale proof, missing artifact, source
@@ -182,6 +188,7 @@ The package guarantees its own loop files and local skill. The following are
 discovered at runtime and must not be treated as required package files:
 
 - `.collab.artifact/tools/design-editor/run-index.json`;
+- `.collab.artifact/design-editor/conversational-variant-placement/**`;
 - `.collab.artifact/tools/design-editor/run-comparison-report.json`;
 - `.collab.artifact/tools/design-editor/runs/**`;
 - `.collab.artifact/tools/design-editor/component-analysis/**`;
@@ -191,6 +198,18 @@ discovered at runtime and must not be treated as required package files:
 - latest user request and current branch state.
 
 ## Relationship To Other Design Loops
+
+Use the
+[evidence and validation reuse loop](../../evidence-validation-reuse/evidence-validation-reuse-governance-structure.md)
+as a conditional predecessor when multiple design-editor phases share run
+evidence or when preview, typecheck, test, build, or browser validation can be
+reused from exact receipts. Consume its artifact references and delta rather
+than copying a new shared-evidence narrative into every phase. This loop still
+owns design-editor readiness and completion decisions.
+
+The predecessor may expose portable session projection data, but this loop must
+not create or infer `.collab/session` until that structure publishes an
+authoritative capability contract.
 
 Use [frontend-design-source](../frontend-design-source/frontend-design-source-governance-structure.md)
 when the source design contract, component anatomy, slots, selectors, or editable

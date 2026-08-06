@@ -125,7 +125,7 @@ Use this pattern when a harness plan or non-harness plan must be exercised throu
 | `checker_runner` | Prepare the isolated workspace, render `prompt-input.md`, run the `chat-gateway` CLI command, and save `cli-evidence.json`. | run id, command, exit status, final event kind, evidence path |
 | `hook_reviewer` | Review the prompt output against Loop Start, Context Selection, Package Review, Slice Execution, Validation, Lifecycle Transition, and Skill Improvement. | pass/fail by hook, stop condition, missing evidence |
 | `boundary_reviewer` | Check product code, public payload, `SubmitPromptRequest`, route meaning, runtime behavior, tool grant, hook loading, lifecycle, and A2A boundaries. | allowed/deferred/violation classification |
-| `workspace_reviewer` | Inspect the virtual workspace diff and distinguish expected `.collab.artifact/session/session.db` runtime artifacts from model or tool edits. | changed files, invalid IDE/devtool interference if present |
+| `workspace_reviewer` | Inspect the virtual workspace diff and distinguish expected `.collab/memory/session.db` runtime artifacts from model or tool edits. | changed files, invalid IDE/devtool interference if present |
 | `synthesis_reviewer` | Merge reviewer findings into `run-index.md`, `loop-hook-report.md`, and `problem-ledger.md` updates. | one scenario disposition and patcher handoff decision |
 
 Subagent output is review evidence. If reviewers disagree, the synthesis result must be `problem_recorded`, `asked_targeted_question`, or `rejected_repeated_no_progress`; it must not open product code.
@@ -313,7 +313,7 @@ Do not hand off:
 - provider/model limitations that can be resolved by rerunning with an executable provider/model;
 - expected defers, targeted questions, or repeat-stop results;
 - fixed checker support gaps;
-- runs that only changed `.collab.artifact/session/session.db`;
+- runs that only changed `.collab/memory/session.db`;
 - boundary-preserving stop conditions.
 
 Hand off only when a problem ledger row can name:

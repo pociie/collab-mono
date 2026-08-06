@@ -50,6 +50,10 @@ import {
 import type {
   RoutedPromptRequest,
 } from '../../prompt-route/index.js';
+import type {
+  CloseRuntimeRouteSession,
+  OpenRuntimeRouteSession,
+} from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export interface PromptRunRuntimeMaterialPreparer {
   prepare(input: PromptRunRuntimeMaterialReadinessInput): Promise<PromptRunRuntimeMaterialReadinessSnapshot>;
@@ -70,6 +74,8 @@ export interface PromptRunRouteCollaborationReadinessContext {
   readonly resolveAvailableModelExecution: (
     readiness: PromptRunModelExecutionReadiness,
   ) => PromptRunAvailableModelExecution<PromptRunModelExecutionReadiness>;
+  readonly openRuntimeRouteSession: OpenRuntimeRouteSession;
+  readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
 }
 
 export interface PromptRunRouteCollaborationReadinessContextInput {
@@ -83,6 +89,8 @@ export interface PromptRunRouteCollaborationReadinessContextInput {
   readonly runtimeModelInteractions: RuntimeModelInteractions;
   readonly clientPublisher: ReplyErrorPublisher;
   readonly routeInstructionRequest: RouteInstructionRequest;
+  readonly openRuntimeRouteSession: OpenRuntimeRouteSession;
+  readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
   readonly runtimeMaterialReadiness?: PromptRunRuntimeMaterialPreparer;
   readonly modelReadiness?: PromptRunModelPreparer;
   readonly structuredRouteReadiness?: PromptRunStructuredRoutePreparer;
@@ -112,4 +120,6 @@ export const createPromptRunRouteCollaborationReadinessContext = (
   }),
   resolveAvailableModelExecution: input.resolveAvailableModelExecution
     ?? (readiness => PromptRunAvailableModelExecution.from(readiness)),
+  openRuntimeRouteSession: input.openRuntimeRouteSession,
+  closeRuntimeRouteSession: input.closeRuntimeRouteSession,
 });

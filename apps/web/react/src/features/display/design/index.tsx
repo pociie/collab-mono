@@ -8,26 +8,23 @@
 
 import { SettingsPanel } from '@/features/layout/frame/SettingsPanel';
 import { SettingsSection } from '@/features/layout/frame/SettingsPanelPrimitives';
-import { ModeControl }    from '@/features/display/design/mode';
-import { ThemeControl }   from '@/features/display/design/color-theme';
+import { ModeControl } from '@/features/display/design/mode';
+import { ThemeControl } from '@/features/display/design/color-theme';
 import { SidebarControl } from '@/features/display/design/side-control';
 import { FontControl } from '@/features/display/design/font';
 import type { DisplayPrefs } from '@collab/app-display-system/read-model';
 
 interface DesignSystemProps {
-  open:         boolean;
-  onClose:      () => void;
-  prefs:        DisplayPrefs;
+  open: boolean;
+  onClose: () => void;
+  prefs: DisplayPrefs;
   onPrefChange: <K extends keyof DisplayPrefs>(key: K, value: DisplayPrefs[K]) => void;
 }
 
 export const DesignSystemPanel = ({ open, onClose, prefs, onPrefChange }: DesignSystemProps) => (
   <SettingsPanel open={open} onClose={onClose} title="Design System">
     <SettingsSection label="Appearance" />
-    <ModeControl
-      value={prefs.theme}
-      onChange={v => onPrefChange('theme', v)}
-    />
+    <ModeControl value={prefs.theme} onChange={v => onPrefChange('theme', v)} />
     <ThemeControl
       value={prefs.colorTheme}
       darkMode={prefs.theme === 'dark'}

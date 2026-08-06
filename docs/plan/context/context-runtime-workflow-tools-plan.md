@@ -57,7 +57,7 @@ runtime policy hook, tool result가
 - `planAgentTools`, `resolveAgentToolPolicy`, `agentToolPolicyInstructions`
   - web/browser fetch 중심의 local tool planning과 tool policy instruction을 제공한다.
 - `createSqliteSessionStore`
-  - workspace-local `.collab.artifact/session/session.db`에 session/run/trace/manifest recall을 기록한다.
+  - workspace-local `.collab/memory/session.db`에 session/run/trace/manifest recall을 기록한다.
 
 `apps/services/chat-gateway`
 
@@ -1055,7 +1055,7 @@ export interface HandoffContextPackage {
 - `conflictRule`은 system/developer/user/project/artifact/tool result 사이의 우선순위 설명으로 prompt에 들어간다.
 - `contextStrategy`는 token budget뿐 아니라 어떤 ref kind가 들어갈 수 있는지 결정한다.
 - package가 `ready`가 아니면 수신 agent 실행 전에 `request_context`, `request_approval`, `stop` 중 하나로 분기한다.
-- package는 session store manifest와 optional `.collab.artifact/session/handoffs/` 문서로 남긴다.
+- package는 session store manifest와 optional `.collab/memory/handoffs/` 문서로 남긴다.
 
 handoff 문서의 최소 형식:
 
@@ -2104,12 +2104,12 @@ http://127.0.0.1:8000/admin 에서 정보를 가져와서 .env에 저장해줘.
 결정:
 
 - handoff package의 source of truth는 structured manifest JSON이다.
-- 사람이 읽는 resume/handoff projection은 `.collab.artifact/session/handoffs/{runId}.md`에 함께 남긴다.
+- 사람이 읽는 resume/handoff projection은 `.collab/memory/handoffs/{runId}.md`에 함께 남긴다.
 
 정책:
 
 - v1은 session store manifest에 JSON으로 저장한다.
-- 긴 작업/다중 세션으로 이어질 수 있는 경우 `.collab.artifact/session/handoffs/{runId}.md`에도 저장한다.
+- 긴 작업/다중 세션으로 이어질 수 있는 경우 `.collab/memory/handoffs/{runId}.md`에도 저장한다.
 - markdown은 사람이 읽는 resume/handoff 용도이고, source of truth는 structured JSON으로 둔다.
 - handoff markdown은 status/files/decisions/blockers/next 최소 섹션을 반드시 가진다.
 
@@ -2117,7 +2117,7 @@ http://127.0.0.1:8000/admin 에서 정보를 가져와서 .env에 저장해줘.
 
 - `RuntimeManifestSnapshot.handoffPackage`는 기존대로 session store manifest JSON에 저장된다.
 - Chat Gateway의 `RunSessionPersistenceService.appendManifest`는 handoff package가 있는 manifest를 저장할 때
-  `.collab.artifact/session/handoffs/{runId}.md` markdown projection을 함께 작성한다.
+  `.collab/memory/handoffs/{runId}.md` markdown projection을 함께 작성한다.
 - markdown에는 status, task, initial context, artifact refs, files, decisions, blockers, next,
   selected capabilities, never-propagate 경계가 포함된다.
 - structured JSON이 source of truth이고 markdown은 사람이 읽는 resume/handoff projection으로만 사용된다.
@@ -2193,7 +2193,7 @@ http://127.0.0.1:8000/admin 에서 정보를 가져와서 .env에 저장해줘.
   `ContextAssemblyPlan.mcpLoads`가 `requires_approval`로 승격된다.
 - approval detail과 quality observation은 MCP descriptor pin 변경을 risky MCP approval 신호로 기록한다.
 - `McpDescriptorApprovalCache` 포트와 파일 adapter가 승인된 MCP descriptor pin을
-  `.collab.artifact/session/mcp-descriptor-approvals.json`에 저장한다.
+  `.collab/memory/mcp-descriptor-approvals.json`에 저장한다.
 - Chat Gateway는 context assembly 전에 approval cache를 artifact bundle에 overlay하고,
   workspace approval accept 시 현재 manifest의 MCP descriptor pin을 cache에 기록한다.
 - selected context는 `ContextLoadPlanItem`과 `HandoffContextPackage`에 lightweight digest와 line range를 남긴다.

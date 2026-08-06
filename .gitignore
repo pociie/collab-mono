@@ -98,7 +98,7 @@ governance/toolchain/*/bin/*
 !governance/toolchain/*/bin/.gitkeep
 
 # ── Collab local session store (node:sqlite, 로컬 agent 소유) ──────────────────
-.collab.artifact/session/
+.collab/memory/
 
 # Turborepo
 .turbo

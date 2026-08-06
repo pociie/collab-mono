@@ -12,6 +12,35 @@ import type {
   CoordinationRequest,
   CoordinationSettlementStateSnapshot,
 } from './domain/execution/coordination-request.js';
+import type {
+  ConversationControlKind,
+  ConversationPurpose,
+  ConversationPurposeDecision,
+} from './domain/input/conversation-purpose.js';
+
+export interface ConversationPurposeDecisionReadModel {
+  readonly purpose: ConversationPurpose;
+  readonly confidence: number;
+  readonly evidence: readonly string[];
+  readonly requestRefId: string;
+  readonly taskRefId?: string;
+  readonly control?: ConversationControlKind;
+  readonly source: 'conversation_purpose';
+}
+
+export function projectConversationPurposeDecision(
+  decision: ConversationPurposeDecision,
+): ConversationPurposeDecisionReadModel {
+  return Object.freeze({
+    purpose: decision.purpose,
+    confidence: decision.confidence,
+    evidence: Object.freeze([...decision.evidence]),
+    requestRefId: decision.requestRefId,
+    taskRefId: decision.taskRefId,
+    control: decision.control,
+    source: 'conversation_purpose',
+  });
+}
 
 export interface ConversationRouteExecutionExpectation {
   readonly routeId: string;
@@ -256,6 +285,11 @@ function coordinationResumeEvidenceRefs(
 export type {
   ContinuationSignal,
 } from './domain/input/continuation-signal.js';
+export type {
+  ConversationControlKind,
+  ConversationPurpose,
+  ConversationPurposeDecision,
+} from './domain/input/conversation-purpose.js';
 export type {
   InstructionIntent,
   InstructionIntentKind,

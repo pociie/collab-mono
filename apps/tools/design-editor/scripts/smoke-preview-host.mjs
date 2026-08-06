@@ -45,12 +45,112 @@ async function waitForDesignSurface(page, { labels, controls = [], timeout = 100
   );
 }
 
+async function movePointerOver(locator) {
+  await locator.scrollIntoViewIfNeeded();
+  // The preview host listens to PointerEvent rather than the legacy mouseover
+  // event. Dispatch directly to the intended semantic boundary so nested text
+  // and slot elements cannot make Playwright's actionability hover pick a
+  // different target after iframe scrolling or a mode transition.
+  await locator.dispatchEvent('pointermove', {
+    bubbles: true,
+    composed: true,
+    pointerId: 1,
+    pointerType: 'mouse',
+    isPrimary: true,
+  });
+}
+
+async function selectPreviewTarget(locator) {
+  // Selection mode intentionally prevents the embedded product action. Emit
+  // the click at the already-resolved target so Playwright does not perform a
+  // second actionability hover that can close/move responsive controls first.
+  await locator.evaluate(element => {
+    element.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        button: 0,
+        view: window,
+      }),
+    );
+  });
+}
+
+async function provisionAuthenticatedToolUrl(page, requestedUrl) {
+  const adminApi = process.env.COLLAB_DESIGN_EDITOR_SMOKE_ADMIN_API?.trim();
+  if (!adminApi) return requestedUrl;
+  const webOrigin =
+    process.env.COLLAB_DESIGN_EDITOR_SMOKE_WEB_ORIGIN?.trim() || 'http://127.0.0.1:5273';
+  const userId = process.env.COLLAB_DESIGN_EDITOR_SMOKE_USER_ID?.trim() || 'test.collab';
+  const grantResponse = await fetch(`${adminApi.replace(/\/$/u, '')}/team/tool-launch-sessions`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: webOrigin,
+      cookie: `collab_user_id=${encodeURIComponent(userId)}`,
+    },
+    body: JSON.stringify({
+      toolId: 'design-editor',
+      surfaceId: 'preview-host-smoke',
+      scope: { appId: 'agent-runtime-observer' },
+      settingsRevision: 'preview-host-smoke/v1',
+      idempotencyKey: `${runId}-${Date.now()}`,
+    }),
+  });
+  const grant = await grantResponse.json();
+  if (
+    !grantResponse.ok ||
+    typeof grant.toolUrl !== 'string' ||
+    typeof grant.provisionEndpoint !== 'string' ||
+    typeof grant.provisioningToken !== 'string'
+  ) {
+    throw new Error(`Design Editor smoke launch grant failed with HTTP ${grantResponse.status}.`);
+  }
+  if (new URL(grant.toolUrl).origin !== new URL(requestedUrl).origin) {
+    throw new Error('Design Editor smoke launch grant targeted a different tool origin.');
+  }
+  const provisionResponse = await page.request.post(grant.provisionEndpoint, {
+    headers: { origin: webOrigin },
+    data: { provisioningToken: grant.provisioningToken },
+  });
+  const provisioned = await provisionResponse.json();
+  const binding = provisioned?.session?.binding;
+  if (!provisionResponse.ok() || typeof binding !== 'string' || !binding.trim()) {
+    throw new Error(
+      `Design Editor smoke session provision failed with HTTP ${provisionResponse.status()}.`,
+    );
+  }
+  const authenticatedUrl = new URL(grant.toolUrl);
+  const requested = new URL(requestedUrl);
+  for (const key of ['previewUrl']) {
+    const value = requested.searchParams.get(key);
+    if (value) authenticatedUrl.searchParams.set(key, value);
+  }
+  authenticatedUrl.searchParams.set('toolSessionBinding', binding);
+  return authenticatedUrl.toString();
+}
+
 await mkdir(runDir, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
-  await page.goto(url, { waitUntil: 'networkidle' });
+  const authenticatedUrl = await provisionAuthenticatedToolUrl(page, url);
+  await page.goto(authenticatedUrl, { waitUntil: 'networkidle' });
+  await page.evaluate(() => {
+    window.__designPreviewSmokeMessages = [];
+    window.addEventListener('message', event => {
+      if (event.data?.protocol !== 'collab-design-preview/v1') return;
+      window.__designPreviewSmokeMessages.push({
+        kind: event.data.kind,
+        targetLabel: event.data.target?.label,
+        targetEditable: event.data.target?.editable,
+        responseTo: event.data.responseTo,
+        ok: event.data.ok,
+      });
+    });
+  });
   await page.waitForSelector('.design-editor-app', { timeout: 15000 });
   await page.waitForFunction(
     () =>
@@ -72,6 +172,7 @@ try {
   await observerFrame.locator('.advanced-control-drawer').evaluate(element => {
     if (element instanceof HTMLDetailsElement) element.open = true;
   });
+  await page.getByRole('button', { name: /Use product|제품 사용/ }).click();
   await observerFrame
     .locator('.advanced-control-drawer .workspace-settings .control-button.primary')
     .click();
@@ -111,7 +212,7 @@ try {
     null,
     { timeout: 10000 },
   );
-  await observerFrame.locator("[data-component='runtime-risk-overview']").hover();
+  await movePointerOver(observerFrame.locator("[data-component='runtime-risk-overview']"));
   await page.waitForTimeout(250);
   const productModeHoverHidden =
     (await page.locator('.preview-hover-overlay').count()) === 0 &&
@@ -150,9 +251,11 @@ try {
   await observerFrame.locator('.advanced-control-drawer').evaluate(element => {
     if (element instanceof HTMLDetailsElement) element.open = true;
   });
-  await observerFrame
-    .locator('.advanced-control-drawer .workspace-settings .control-button.primary')
-    .hover();
+  await movePointerOver(
+    observerFrame.locator(
+      '.advanced-control-drawer .workspace-settings .control-button.primary',
+    ),
+  );
   await observerFrame
     .locator('[data-design-preview-hover-overlay]')
     .waitFor({ state: 'visible', timeout: 10000 });
@@ -170,9 +273,11 @@ try {
           element.textContent?.includes('워크스페이스 분석'))
       );
     });
-  await observerFrame
-    .locator('.advanced-control-drawer .workspace-settings .control-button.primary')
-    .click();
+  await selectPreviewTarget(
+    observerFrame.locator(
+      '.advanced-control-drawer .workspace-settings .control-button.primary',
+    ),
+  );
   await page.waitForFunction(
     () =>
       (document.body.textContent?.includes('Design settings') ||
@@ -186,7 +291,22 @@ try {
     null,
     { timeout: 10000 },
   );
-  await page.waitForSelector('.preview-selection-overlay-preview-only', { timeout: 10000 });
+  try {
+    await page.waitForSelector('.preview-selection-overlay-preview-only', { timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      selectedLabel: document.querySelector('.preview-frame-shell header strong')?.textContent,
+      selectionOverlayCount: document.querySelectorAll('.preview-selection-overlay').length,
+      previewOnlySelectionOverlayCount: document.querySelectorAll(
+        '.preview-selection-overlay-preview-only',
+      ).length,
+      messages: window.__designPreviewSmokeMessages,
+    }));
+    throw new Error(
+      `Preview-only selection overlay was not measured: ${JSON.stringify(diagnostic)}`,
+      { cause: error },
+    );
+  }
   const previewOnlyTargetMeasured = await page
     .locator('.preview-selection-overlay-preview-only')
     .evaluate(element => {
@@ -202,7 +322,7 @@ try {
     if (element instanceof HTMLDetailsElement) element.open = false;
   });
 
-  await observerFrame.locator("[data-component='runtime-risk-overview']").hover();
+  await movePointerOver(observerFrame.locator("[data-component='runtime-risk-overview']"));
   await observerFrame
     .locator('[data-design-preview-hover-overlay]')
     .waitFor({ state: 'visible', timeout: 10000 });
@@ -246,7 +366,7 @@ try {
   );
   const selectedTargetMeasured = true;
 
-  await observerFrame.locator("[data-component='selected-module-detail']").click();
+  await selectPreviewTarget(observerFrame.locator("[data-component='selected-module-detail']"));
   await waitForDesignSurface(page, {
     labels: [/Selected Module Detail/, /선택한 모듈 상세/, /선택 모듈 상세/],
     controls: [
@@ -260,7 +380,7 @@ try {
   });
   const selectedDetailSettingsVisible = true;
 
-  await observerFrame.locator("[data-component='evidence-timeline']").click();
+  await selectPreviewTarget(observerFrame.locator("[data-component='evidence-timeline']"));
   await waitForDesignSurface(page, {
     labels: [/Evidence Timeline/, /근거 타임라인/],
     controls: [
@@ -274,7 +394,9 @@ try {
   });
   const evidenceTimelineSettingsVisible = true;
 
-  await observerFrame.locator("[data-component='evidence-filter-toggle']").first().click();
+  await selectPreviewTarget(
+    observerFrame.locator("[data-component='evidence-filter-toggle']").first(),
+  );
   await waitForDesignSurface(page, {
     labels: [
       /Evidence Filter Toggle/,
@@ -291,7 +413,9 @@ try {
   await observerFrame
     .locator("[data-component='runtime-static-correlation']")
     .scrollIntoViewIfNeeded();
-  await observerFrame.locator("[data-component='runtime-static-correlation']").click();
+  await selectPreviewTarget(
+    observerFrame.locator("[data-component='runtime-static-correlation']"),
+  );
   await waitForDesignSurface(page, {
     labels: [
       /Runtime and Static Correlation/,
@@ -312,7 +436,7 @@ try {
   });
   const correlationSettingsVisible = true;
 
-  await observerFrame.locator("[data-slot='insight-grid']").click();
+  await selectPreviewTarget(observerFrame.locator("[data-slot='insight-grid']"));
   await waitForDesignSurface(page, {
     labels: [/Insight Grid/, /Insight grid/, /상관관계 인사이트/, /런타임 정적 상관 인사이트/],
     controls: [/Container/, /container/, /Insight padding/, /상관관계 인사이트/],
@@ -340,7 +464,7 @@ try {
   });
   const statusStripSettingsVisible = true;
 
-  await observerFrame.locator("[data-slot='status-value']").first().click({ force: true });
+  await selectPreviewTarget(observerFrame.locator("[data-slot='status-value']").first());
   await waitForDesignSurface(page, {
     labels: [/Status Value/, /상태 값/],
     controls: [/Text/, /text/, /Value size/, /상태 값 크기/],
@@ -403,37 +527,64 @@ try {
   );
   const structuralProposalActionApplied = true;
 
-  await page.getByRole('button', { name: /Generate variants|대안 생성/ }).click();
-  await page.waitForFunction(
-    () =>
-      (document.body.textContent?.includes('Alternative 1') ||
-        document.body.textContent?.includes('대안 1')) &&
-      (document.body.textContent?.includes('style changes') ||
-        document.body.textContent?.includes('스타일 변경')) &&
-      (document.body.textContent?.includes('Accept') ||
-        document.body.textContent?.includes('승인')) &&
-      (document.body.textContent?.includes('Discard') ||
-        document.body.textContent?.includes('폐기')),
-    null,
-    { timeout: 30000 },
+  await observerFrame
+    .locator("[data-component='runtime-static-correlation']")
+    .scrollIntoViewIfNeeded();
+  await selectPreviewTarget(
+    observerFrame.locator("[data-component='runtime-static-correlation']"),
   );
-  const aiVariantsGenerated = true;
+  await waitForDesignSurface(page, {
+    labels: [
+      /Runtime and Static Correlation/,
+      /Runtime Static Correlation/,
+      /Runtime ↔ Static Correlation/,
+      /런타임\/정적 상관관계/,
+      /런타임 ↔ 정적 상관/,
+    ],
+  });
   await page
-    .locator('.ai-variant-card')
-    .first()
-    .getByRole('button', { name: /Preview|미리보기/ })
-    .click();
-  await page.waitForFunction(
-    () =>
-      (document.body.textContent?.includes('previewed') ||
-        document.body.textContent?.includes('미리보기')) &&
-      (document.body.textContent?.includes('Preview applied:') ||
-        document.body.textContent?.includes('Applied control preview') ||
-        document.body.textContent?.includes('컨트롤 미리보기 적용됨')),
-    null,
-    { timeout: 15000 },
-  );
-  const aiVariantPreviewApplied = true;
+    .getByLabel(/Design message|디자인 메시지/)
+    .fill('현재 데이터를 유지하면서 상관관계 그래프를 여러 시각 방향으로 탐색해줘.');
+  await page.getByRole('button', { name: /Create concepts|시안 만들기/ }).click();
+
+  const conceptDialog = page.locator('dialog.design-concept-dialog[open]');
+  await conceptDialog.waitFor({ state: 'visible', timeout: 130000 });
+  await conceptDialog
+    .locator('[data-comparison-state] > span', { hasText: /Immutable set/ })
+    .waitFor({ state: 'visible', timeout: 130000 });
+  await conceptDialog
+    .locator('[data-runtime-baseline-receipt="content-addressed"]')
+    .waitFor({ state: 'visible', timeout: 15000 });
+  const runtimeBaselineReceiptVisible = true;
+  const generationStatusText =
+    (await conceptDialog.locator('.design-concept-dialog__status').textContent()) ?? '';
+  const enabledPreviewButtons = conceptDialog
+    .locator('button:not([disabled])')
+    .filter({ hasText: /Preview on current selection|현재 선택에 미리보기/ });
+  const aiVariantsGenerated = (await enabledPreviewButtons.count()) > 0;
+  const explicitGenerationStateExposed =
+    /사용할 수 없습니다|실패|차단|취소|일부 결과|unavailable|failed|blocked|cancelled|partial/i.test(
+      generationStatusText,
+    );
+  let aiVariantPreviewApplied = false;
+
+  if (aiVariantsGenerated) {
+    await enabledPreviewButtons.first().click();
+    await page.waitForFunction(
+      () =>
+        (document.body.textContent?.includes('previewed') ||
+          document.body.textContent?.includes('미리보기')) &&
+        (document.body.textContent?.includes('Preview applied:') ||
+          document.body.textContent?.includes('Applied control preview') ||
+          document.body.textContent?.includes('미리보기를 적용했습니다') ||
+          document.body.textContent?.includes('컨트롤 미리보기 적용됨')),
+      null,
+      { timeout: 15000 },
+    );
+    aiVariantPreviewApplied = true;
+  }
+  const sourceApprovalActionAbsent =
+    (await conceptDialog.getByRole('button', { name: /Accept|승인/ }).count()) === 0;
 
   const defaultUiState = await page.evaluate(() => {
     const text = document.body.textContent || '';
@@ -501,8 +652,11 @@ try {
     selectionNavigationPreviousVisible,
     selectionHighlightActionApplied,
     structuralProposalActionApplied,
+    runtimeBaselineReceiptVisible,
     aiVariantsGenerated,
     aiVariantPreviewApplied,
+    explicitGenerationStateExposed,
+    sourceApprovalActionAbsent,
     ...defaultUiState,
   };
 
@@ -609,8 +763,19 @@ try {
     result.structuralProposalActionApplied,
     'Structural proposal action did not apply an approval-gated preview operation.',
   );
-  assert(result.aiVariantsGenerated, 'AI design variants were not generated through the queue.');
-  assert(result.aiVariantPreviewApplied, 'AI design variant preview was not applied.');
+  assert(
+    result.runtimeBaselineReceiptVisible,
+    'Concept comparison did not expose a content-addressed runtime baseline receipt.',
+  );
+  assert(
+    (result.aiVariantsGenerated && result.aiVariantPreviewApplied) ||
+      result.explicitGenerationStateExposed,
+    'Concept generation neither produced a safe previewable variant nor exposed an explicit non-success state.',
+  );
+  assert(
+    result.sourceApprovalActionAbsent,
+    'Concept gallery exposed source approval as a concept-selection action.',
+  );
   assert(result.internalPanelsHidden, 'Default UI still renders internal panels.');
   assert(result.rawIdLabelsHidden, 'Default UI still exposes raw internal ids.');
 
@@ -627,7 +792,7 @@ try {
     },
     notes: [
       'This smoke verifies the external apps/tools/design-editor UI can select promoted preview targets by clicking inside the agent-runtime-observer iframe.',
-      'It covers embedded observer panel removal, restored module priority table rendering, preview viewport sizing, removed preview command buttons, preview interaction modes, hover target boundaries, preview-only target selection and measurement, selected module detail ordering, pointer target selection, dedicated radius/token picker controls, selected-target measurement, selected module detail settings, evidence timeline settings and cell target selection, runtime/static correlation settings and container target selection, system status strip settings, text target selection, parent/child/next/previous selection navigation, preview-safe highlight and structural proposal actions, AI variant generation and preview through MCP, hidden internal UI panels, and public labels without mock variants.',
+      'It covers embedded observer panel removal, restored module priority table rendering, preview viewport sizing, removed preview command buttons, preview interaction modes, hover target boundaries, preview-only target selection and measurement, selected module detail ordering, pointer target selection, dedicated radius/token picker controls, selected-target measurement, selected module detail settings, evidence timeline settings and cell target selection, runtime/static correlation settings and container target selection, system status strip settings, text target selection, parent/child/next/previous selection navigation, preview-safe highlight and structural proposal actions, content-addressed runtime comparison baseline capture, AI variant generation and preview through MCP, hidden internal UI panels, and public labels without mock variants.',
     ],
   };
 

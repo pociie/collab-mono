@@ -10,9 +10,13 @@ import {
 } from '@/pages/output/components/output-publication-panels';
 import pageStyles from '@/pages/page-layout.module.css';
 import outputStyles from '@/pages/output/components/output-publication-panels.module.css';
+import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 
 export default function OutputPage(_: PageProps) {
   const executor = useMutationExecutor();
+  const activeTeamId = useProjectWorkspaceStore(state => state.activeTeamId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
   const [selectedReportId, setSelectedReportId] = useState<string | undefined>(undefined);
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string | undefined>(undefined);
@@ -20,7 +24,7 @@ export default function OutputPage(_: PageProps) {
   const output = useOutputPublicationViewModel(selectedReportId);
 
   async function handleConfirm() {
-    if (!output.confirmInput || !output.canConfirm || confirming) return;
+    if (!authority.canWrite || !output.confirmInput || !output.canConfirm || confirming) return;
     setConfirming(true);
     setConfirmError(undefined);
     setConfirmSuccess(undefined);
@@ -55,7 +59,7 @@ export default function OutputPage(_: PageProps) {
           <button
             className={outputStyles.primaryButton}
             type="button"
-            disabled={!output.canConfirm || confirming}
+            disabled={!authority.canWrite || !output.canConfirm || confirming}
             onClick={handleConfirm}
           >
             {confirming ? '저장 중...' : '저장 실행'}
@@ -81,6 +85,7 @@ export default function OutputPage(_: PageProps) {
                 confirming={confirming}
                 confirmError={confirmError}
                 confirmSuccess={confirmSuccess}
+                canConfirm={authority.canWrite}
                 onConfirm={handleConfirm}
               />
             ),

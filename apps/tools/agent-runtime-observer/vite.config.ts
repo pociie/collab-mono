@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Connect } from 'vite';
+import { handleRuntimeCorrelationRecipeManifestRequest } from './src/design-preview-host/runtimeCorrelationRecipeManifestEndpoint';
 
 const WORKSPACE_REPORTS = {
   'refactor-coupling': 'apps/web/metrix-observer/public/metrics/refactor-coupling-report.json',
@@ -71,9 +72,11 @@ function workspaceReportServer() {
   return {
     name: 'agent-runtime-observer-workspace-report-server',
     configureServer(server: { middlewares: Connect.Server }) {
+      server.middlewares.use(handleRuntimeCorrelationRecipeManifestRequest);
       server.middlewares.use(handleWorkspaceReportRequest);
     },
     configurePreviewServer(server: { middlewares: Connect.Server }) {
+      server.middlewares.use(handleRuntimeCorrelationRecipeManifestRequest);
       server.middlewares.use(handleWorkspaceReportRequest);
     },
   };

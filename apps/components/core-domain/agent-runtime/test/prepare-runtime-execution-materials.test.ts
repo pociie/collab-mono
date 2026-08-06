@@ -38,11 +38,18 @@ import {
   type RuntimeInspectionLoadedContextProjector,
   type RuntimeManifestInputAssembly,
   type RuntimeManifestSnapshotProjector,
+  type RuntimeAccessPreparer,
 } from '../application/use-cases/prepare-runtime-execution-use-case.js';
 import type {
   ContextAssemblyHandoffPackageMaterializer,
   ContextAssemblyPlanBuilder,
 } from '../application/chat-runtime-assembly.js';
+import {
+  DefaultRuntimeAccessPreparer,
+} from '../application/runtime-preparation-lifecycle.js';
+import {
+  RuntimeEnforcementPostureError,
+} from '../domain/decision-gate/index.js';
 import type { RuntimeTaskProfile } from '../domain/confidence/index.js';
 import type { RuntimePreparation } from '../domain/runtime-preparation/index.js';
 import {
@@ -93,6 +100,7 @@ describe('prepare runtime execution materials', () => {
   it('projects final runtime preparation from prepared collaboration materials', () => {
     const preparation = RuntimeExecutionPreparationResultMaterial.from({
       request: request(),
+      runtimeAccess: runtimeAccess(),
       assembly: assemblyPreparation(),
       manifest: manifest(),
       guardrails: guardrailPreparation(),
@@ -158,6 +166,7 @@ describe('prepare runtime execution materials', () => {
         ...request(),
         phaseRequirements: [phaseRequirement],
       },
+      runtimeAccess: runtimeAccess(),
       assembly: assemblyPreparation(),
       manifest: manifest(),
       guardrails: guardrailPreparation(),
@@ -186,6 +195,7 @@ describe('prepare runtime execution materials', () => {
 
     const preparation = assembler.assemble({
       request: request(),
+      runtimeAccess: runtimeAccess(),
       assembly: assemblyPreparation(),
       manifest: manifest(),
       guardrails: guardrailPreparation(),
@@ -201,6 +211,216 @@ describe('prepare runtime execution materials', () => {
         items: [expect.objectContaining({ summary: 'trace from assembler' })],
       },
     });
+  });
+
+  it('builds an enforced runtime-access snapshot when the input is omitted', () => {
+    const preparer = runtimeAccessPreparer();
+    const preflight = preparer.preflight(request());
+    const settled = preparer.settle({
+      runtimeAccess: preflight,
+      guardrails: guardrailPreparation(),
+    });
+
+    expect(settled).toMatchObject({
+      posture: {
+        mode: 'enforced',
+        environment: 'production',
+      },
+      effectiveToolPolicy: request().toolPolicy,
+      sandbox: {
+        kind: 'runtime-filesystem-sandbox',
+        workspaceRoot: '/workspace',
+        mode: 'read_only',
+      },
+    });
+    expect(settled.evaluations).toEqual([
+      expect.objectContaining({
+        ruleId: 'runtime.posture.enforced',
+        enforcementMode: 'enforced',
+        evaluatedDecision: 'allow',
+        effectiveDecision: 'allow',
+        wouldBlock: false,
+        reason: 'runtime_posture_omitted_enforced',
+      }),
+      expect.objectContaining({
+        ruleId: 'runtime.tool_policy.strict_parity',
+        evaluatedDecision: 'allow',
+        effectiveDecision: 'allow',
+      }),
+      expect.objectContaining({
+        ruleId: 'runtime.sandbox.strict_parity',
+        evaluatedDecision: 'allow',
+        effectiveDecision: 'allow',
+      }),
+    ]);
+    expect(settled.effectiveToolPolicy).not.toBe(request().toolPolicy);
+    expect(settled.evaluations.every(evaluation => (
+      !Object.hasOwn(evaluation, 'syntheticApproval')
+    ))).toBe(true);
+    expect(Object.hasOwn(settled, 'effectiveBlockingGuardrail')).toBe(false);
+  });
+
+  it.each(['local', 'test'] as const)(
+    'keeps %s development-open runtime access at strict parity with an empty relaxation allowlist',
+    environment => {
+      const preparer = runtimeAccessPreparer();
+      const input = {
+        ...request(),
+        runtimeAccess: {
+          posture: developmentOpenPosture(environment),
+          workspaceRoot: '/workspace/./',
+          artifactRoot: '/runtime/artifacts',
+          sessionRoot: '/runtime/sessions',
+          tempRoot: '/runtime/temp',
+          surface: 'local_cli' as const,
+        },
+      };
+      const preflight = preparer.preflight(input);
+      const blockingGuardrail = {
+        hookName: 'validateHandoffPackage',
+        event: 'before_subagent_start',
+        decision: 'block',
+        reason: 'handoff evidence is required',
+        traceLabels: ['handoff:blocked'],
+      } as const;
+      const settled = preparer.settle({
+        runtimeAccess: preflight,
+        guardrails: {
+          guardrails: [blockingGuardrail],
+          hookDispatchSummaries: [],
+          blockingGuardrail,
+        },
+      });
+
+      expect(settled.posture).toMatchObject({
+        mode: 'development_open',
+        environment,
+      });
+      expect(settled.effectiveToolPolicy).toEqual(input.toolPolicy);
+      expect(settled.sandbox).toMatchObject({
+        workspaceRoot: '/workspace',
+        artifactRoot: '/runtime/artifacts',
+        sessionRoot: '/runtime/sessions',
+        tempRoot: '/runtime/temp',
+        execution: {
+          surface: 'local_cli',
+          providerNativeTools: 'disabled',
+        },
+      });
+      expect(settled.effectiveBlockingGuardrail).toEqual(blockingGuardrail);
+      expect(settled.effectiveBlockingGuardrail).not.toBe(blockingGuardrail);
+      expect(settled.evaluations).toEqual(expect.arrayContaining([
+        expect.objectContaining({
+          ruleId: 'runtime.posture.development_open_empty_allowlist',
+          enforcementMode: 'development_open',
+          evaluatedDecision: 'allow',
+          effectiveDecision: 'allow',
+          wouldBlock: false,
+          reason: 'runtime_posture_development_open_empty_allowlist',
+        }),
+        expect.objectContaining({
+          ruleId: 'runtime.hook.validateHandoffPackage',
+          strength: 'hard_safety',
+          evaluatedDecision: 'block',
+          effectiveDecision: 'block',
+          wouldBlock: true,
+        }),
+      ]));
+      expect(settled.evaluations.every(evaluation => (
+        evaluation.evaluatedDecision === evaluation.effectiveDecision
+        || (
+          evaluation.evaluatedDecision === 'warn'
+          && evaluation.effectiveDecision === 'allow_with_warning'
+        )
+      ))).toBe(true);
+      expect(settled.evaluations.every(evaluation => (
+        !Object.hasOwn(evaluation, 'syntheticApproval')
+      ))).toBe(true);
+    },
+  );
+
+  it.each([
+    {
+      label: 'unknown posture mode',
+      runtimeAccess: {
+        posture: { mode: 'unsupported', environment: 'local' },
+        workspaceRoot: '/workspace',
+      },
+      reason: 'runtime_posture_mode_unknown',
+    },
+    {
+      label: 'malformed runtime access',
+      runtimeAccess: [],
+      reason: 'runtime_access_material_malformed',
+    },
+    {
+      label: 'production development-open posture',
+      runtimeAccess: {
+        posture: {
+          ...developmentOpenPosture('local'),
+          environment: 'production',
+        },
+        workspaceRoot: '/workspace',
+      },
+      reason: 'runtime_posture_production_open_denied',
+    },
+    {
+      label: 'expired development-open posture',
+      runtimeAccess: {
+        posture: developmentOpenPosture('local', { expiresAt: RUNTIME_ACCESS_NOW }),
+        workspaceRoot: '/workspace',
+      },
+      reason: 'runtime_posture_activation_expired',
+    },
+    {
+      label: 'rootless development-open posture',
+      runtimeAccess: {
+        posture: developmentOpenPosture('local'),
+      },
+      workspacePath: undefined,
+      reason: 'runtime_workspace_root_required',
+    },
+    {
+      label: 'workspace root mismatch',
+      runtimeAccess: {
+        posture: { mode: 'enforced', environment: 'local' },
+        workspaceRoot: '/different-workspace',
+      },
+      reason: 'runtime_workspace_root_mismatch',
+    },
+  ])('fails closed before preparation for $label', testCase => {
+    let assemblyCalls = 0;
+    const dependencies = prepareDependencies({
+      runtimeAccessPreparer: runtimeAccessPreparer(),
+    });
+    const runner = new RuntimeExecutionPreparationRunner({
+      ...dependencies,
+      assemblyPreparer: {
+        prepare(input) {
+          assemblyCalls += 1;
+          return dependencies.assemblyPreparer.prepare(input);
+        },
+      },
+    });
+    const input = {
+      ...request(),
+      workspacePath: 'workspacePath' in testCase ? testCase.workspacePath : request().workspacePath,
+      runtimeAccess: testCase.runtimeAccess,
+    } as RuntimeExecutionPreparationInput;
+
+    try {
+      runner.prepare(input);
+      throw new Error('expected runtime access preparation to reject');
+    } catch (error) {
+      expect(error).toBeInstanceOf(RuntimeEnforcementPostureError);
+      expect(error).toMatchObject({
+        name: 'RuntimeEnforcementPostureError',
+        message: 'runtime enforcement posture blocked',
+        reason: testCase.reason,
+        wouldBlock: true,
+      });
+    }
+    expect(assemblyCalls).toBe(0);
   });
 
   it('lets the runner delegate final preparation assembly to an injected assembler', () => {
@@ -221,6 +441,7 @@ describe('prepare runtime execution materials', () => {
           inspection: input.inspection,
           confidence: input.confidence.confidence,
           capabilityCards: input.dynamicWorkflow.capabilityCards,
+          runtimeAccess: input.runtimeAccess,
           traceProjection: { items: [] },
         } as RuntimeExecutionPreparation;
       },
@@ -265,6 +486,7 @@ describe('prepare runtime execution materials', () => {
           inspection: input.inspection,
           confidence: input.confidence.confidence,
           capabilityCards: input.dynamicWorkflow.capabilityCards,
+          runtimeAccess: input.runtimeAccess,
           traceProjection: { items: [] },
         } as RuntimeExecutionPreparation;
       },
@@ -1336,9 +1558,50 @@ const runtimeTaskProfile = (): RuntimeTaskProfile => ({}) as RuntimeTaskProfile;
 
 const runtimePreparation = (): RuntimePreparation => ({}) as RuntimePreparation;
 
+const RUNTIME_ACCESS_NOW = 2_000_000;
+
+const runtimeAccessPreparer = (): DefaultRuntimeAccessPreparer =>
+  new DefaultRuntimeAccessPreparer(
+    undefined,
+    undefined,
+    {
+      now: () => new Date(RUNTIME_ACCESS_NOW),
+      nowMs: () => RUNTIME_ACCESS_NOW,
+    },
+  );
+
+const developmentOpenPosture = (
+  environment: 'local' | 'test',
+  overrides: {
+    readonly expiresAt?: number;
+  } = {},
+) => ({
+  mode: 'development_open' as const,
+  environment,
+  activation: {
+    campaignId: 'campaign-runtime-access',
+    actor: 'runtime-owner',
+    reason: 'strict parity evaluation',
+    scopeRefs: ['runtime-access'],
+    approvedWorkspaceRoots: ['/workspace'],
+    activatedAt: RUNTIME_ACCESS_NOW - 1_000,
+    expiresAt: overrides.expiresAt ?? RUNTIME_ACCESS_NOW + 60_000,
+    rollbackRef: 'rollback-runtime-access',
+  },
+});
+
+const runtimeAccess = (): RuntimeExecutionPreparation['runtimeAccess'] => {
+  const preparer = runtimeAccessPreparer();
+  return preparer.settle({
+    runtimeAccess: preparer.preflight(request()),
+    guardrails: guardrailPreparation(),
+  });
+};
+
 const prepareDependencies = (
   options: {
     readonly runtimePreparation?: RuntimePreparation;
+    readonly runtimeAccessPreparer?: RuntimeAccessPreparer;
   } = {},
 ): PrepareRuntimeExecutionDependencies => ({
   contextInspector: { conduct: () => inspection() },
@@ -1358,6 +1621,7 @@ const prepareDependencies = (
   inspectionPreparer: { prepare: () => inspection() },
   confidencePreparer: { prepare: () => confidencePreparation() },
   dynamicWorkflowPreparer: { prepare: () => dynamicWorkflowPreparation() },
+  runtimeAccessPreparer: options.runtimeAccessPreparer ?? runtimeAccessPreparer(),
   runtimePreparationPreparer: { prepare: () => options.runtimePreparation ?? runtimePreparation() },
 });
 

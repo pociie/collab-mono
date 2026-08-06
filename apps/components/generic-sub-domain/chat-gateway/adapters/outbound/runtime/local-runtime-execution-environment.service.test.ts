@@ -3,27 +3,39 @@ import { LocalRuntimeExecutionEnvironmentService } from './local-runtime-executi
 
 describe('LocalRuntimeExecutionEnvironmentService', () => {
   it('accepts only supported execution surfaces from configuration', () => {
-    expect(new LocalRuntimeExecutionEnvironmentService({
-      executionSurface: () => 'local_cli',
-    }).configuredSurface()).toBe('local_cli');
-    expect(new LocalRuntimeExecutionEnvironmentService({
-      executionSurface: () => 'openai_agents_sdk',
-    }).configuredSurface()).toBe('openai_agents_sdk');
-    expect(new LocalRuntimeExecutionEnvironmentService({
-      executionSurface: () => 'strands_agents_sdk',
-    }).configuredSurface()).toBe('strands_agents_sdk');
-    expect(new LocalRuntimeExecutionEnvironmentService({
-      executionSurface: () => 'unknown',
-    }).configuredSurface()).toBeUndefined();
+    expect(
+      new LocalRuntimeExecutionEnvironmentService({
+        executionSurface: () => 'local_cli',
+      }).configuredSurface(),
+    ).toBe('local_cli');
+    expect(
+      new LocalRuntimeExecutionEnvironmentService({
+        executionSurface: () => 'openai_agents_sdk',
+      }).configuredSurface(),
+    ).toBe('openai_agents_sdk');
+    expect(
+      new LocalRuntimeExecutionEnvironmentService({
+        executionSurface: () => 'strands_agents_sdk',
+      }).configuredSurface(),
+    ).toBe('strands_agents_sdk');
+    expect(
+      new LocalRuntimeExecutionEnvironmentService({
+        executionSurface: () => 'unknown',
+      }).configuredSurface(),
+    ).toBeUndefined();
   });
 
   it('enables unified runtime driver only when configured explicitly', () => {
-    expect(new LocalRuntimeExecutionEnvironmentService({
-      executionDriver: () => 'unified',
-    }).usesUnifiedRuntimeDriver()).toBe(true);
-    expect(new LocalRuntimeExecutionEnvironmentService({
-      executionDriver: () => 'legacy',
-    }).usesUnifiedRuntimeDriver()).toBe(false);
+    expect(
+      new LocalRuntimeExecutionEnvironmentService({
+        executionDriver: () => 'unified',
+      }).usesUnifiedRuntimeDriver(),
+    ).toBe(true);
+    expect(
+      new LocalRuntimeExecutionEnvironmentService({
+        executionDriver: () => 'legacy',
+      }).usesUnifiedRuntimeDriver(),
+    ).toBe(false);
   });
 
   it('builds runtime filesystem sandbox roots from workspace and collab root', () => {
@@ -40,11 +52,13 @@ describe('LocalRuntimeExecutionEnvironmentService', () => {
     });
 
     expect(sandbox.execution.surface).toBe('openai_agents_sdk');
-    expect(sandbox.mounts).toEqual(expect.arrayContaining([
-      expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
-      expect.objectContaining({ kind: 'artifact', root: '/collab/root/.collab.artifact' }),
-      expect.objectContaining({ kind: 'session', root: '/workspace/project/.collab.artifact/session' }),
-      expect.objectContaining({ kind: 'temp', root: '/workspace/project/.collab.artifact/tmp' }),
-    ]));
+    expect(sandbox.mounts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
+        expect.objectContaining({ kind: 'artifact', root: '/collab/root/.collab.artifact' }),
+        expect.objectContaining({ kind: 'session', root: '/workspace/project/.collab/memory' }),
+        expect.objectContaining({ kind: 'temp', root: '/workspace/project/.collab.artifact/tmp' }),
+      ]),
+    );
   });
 });

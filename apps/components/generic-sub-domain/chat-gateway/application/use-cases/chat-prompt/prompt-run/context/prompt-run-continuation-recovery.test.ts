@@ -1,29 +1,15 @@
-import type {
-  PromptRunRequestRef,
-} from '../../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef } from '../../../../../domain/prompt-run/index.js';
 import { describe, expect, it, vi } from 'vitest';
 import type {
   AgentWorkflowRouteContract,
   ContinuationSignal,
 } from '@collab/feature-conversation/read-model';
-import type {
-  PromptRunContextRef,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunSessionRecallHit,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  SessionPersistence,
-} from '../../../../ports/outbound/session/session-persistence.js';
-import {
-  StoredHandoffReloadRequest,
-} from '../../../../../domain/run-quality/index.js';
-import {
-  recoverPromptRunContinuation,
-} from './prompt-run-continuation-recovery.js';
-import {
-  PromptRouteContext,
-} from '../../prompt-route/index.js';
+import type { PromptRunContextRef } from '../../../../../domain/prompt-run/index.js';
+import type { PromptRunSessionRecallHit } from '../../../../../domain/prompt-run/index.js';
+import type { SessionPersistence } from '../../../../ports/outbound/session/session-persistence.js';
+import { StoredHandoffReloadRequest } from '../../../../../domain/run-quality/index.js';
+import { recoverPromptRunContinuation } from './prompt-run-continuation-recovery.js';
+import { PromptRouteContext } from '../../prompt-route/index.js';
 
 const requestRef: PromptRunRequestRef = {
   id: 'req-1',
@@ -89,14 +75,16 @@ const contextRef: PromptRunContextRef = {
 };
 
 function persistence(): SessionPersistence {
-  const recallHits: readonly PromptRunSessionRecallHit[] = [{
-    kind: 'run_output',
-    refId: 'run-1',
-    sessionId: 'session-1',
-    source: 'run',
-    excerpt: 'Previous output',
-    createdAt: 1000,
-  }];
+  const recallHits: readonly PromptRunSessionRecallHit[] = [
+    {
+      kind: 'run_output',
+      refId: 'run-1',
+      sessionId: 'session-1',
+      source: 'run',
+      excerpt: 'Previous output',
+      createdAt: 1000,
+    },
+  ];
   return {
     sessionId: 'session-1',
     store: {
@@ -171,23 +159,30 @@ describe('recoverPromptRunContinuation', () => {
       kinds: ['run_output', 'trace', 'manifest_context'],
       limit: 6,
     });
-    expect(pendingRequests).toHaveBeenCalledWith({ workspacePath: '/workspace' });
+    expect(pendingRequests).toHaveBeenCalledWith({
+      workspacePath: '/workspace',
+      sessionId: 'session-1',
+    });
     expect(recovery.continuationState).toMatchObject({
       id: 'continuation-req-1',
       requestRefId: 'req-1',
       status: 'active',
-      decisions: [{
-        id: 'decision-route-1',
-        evidenceRefs: ['evidence-1'],
-      }],
+      decisions: [
+        {
+          id: 'decision-route-1',
+          evidenceRefs: ['evidence-1'],
+        },
+      ],
     });
     expect(recovery.continuationState?.reusableContextRefs.length).toBe(2);
-    expect(recovery.handoffReload.plan).toEqual(expect.objectContaining({
-      requestIds: ['reload-1'],
-      includeRefIds: ['ctx-1'],
-      requiredContextKinds: ['workspace_file'],
-      requiresOperatorReview: true,
-    }));
+    expect(recovery.handoffReload.plan).toEqual(
+      expect.objectContaining({
+        requestIds: ['reload-1'],
+        includeRefIds: ['ctx-1'],
+        requiredContextKinds: ['workspace_file'],
+        requiresOperatorReview: true,
+      }),
+    );
   });
 
   it('returns a paused continuation state when no current or recalled context can be reused', async () => {
@@ -200,9 +195,11 @@ describe('recoverPromptRunContinuation', () => {
 
     expect(recovery.continuationState).toMatchObject({
       status: 'paused',
-      blockers: [{
-        kind: 'missing_context',
-      }],
+      blockers: [
+        {
+          kind: 'missing_context',
+        },
+      ],
     });
     expect(recovery.handoffReload).toEqual({ requests: [] });
   });

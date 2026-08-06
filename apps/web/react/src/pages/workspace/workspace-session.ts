@@ -26,7 +26,7 @@ interface WorkspaceSessionStore {
   setWorkflowError(error: string | undefined): void;
 }
 
-export const useWorkspaceSessionStore = create<WorkspaceSessionStore>()((set) => ({
+export const useWorkspaceSessionStore = create<WorkspaceSessionStore>()(set => ({
   sideView: 'workflow-agent',
   selectedGoalId: undefined,
   selectedWorkflowId: undefined,
@@ -38,16 +38,16 @@ export const useWorkspaceSessionStore = create<WorkspaceSessionStore>()((set) =>
   isWorkflowRunning: false,
   workflowError: undefined,
 
-  setSideView: (v) => set({ sideView: v }),
-  selectGoal: (id) => set({ selectedGoalId: id }),
-  selectWorkflow: (id) => set({ selectedWorkflowId: id }),
-  selectStep: (id) => set({ selectedStepId: id }),
-  selectOutput: (id) => set({ selectedOutputId: id }),
+  setSideView: v => set({ sideView: v }),
+  selectGoal: id => set({ selectedGoalId: id }),
+  selectWorkflow: id => set({ selectedWorkflowId: id }),
+  selectStep: id => set({ selectedStepId: id }),
+  selectOutput: id => set({ selectedOutputId: id }),
   openDocDrawer: () => set({ docDrawerOpen: true }),
   closeDocDrawer: () => set({ docDrawerOpen: false }),
   openSubmitModal: () => set({ submitModalOpen: true }),
   closeSubmitModal: () => set({ submitModalOpen: false }),
-  setChatDraft: (text) => set({ chatDraft: text }),
-  setWorkflowRunning: (running) => set({ isWorkflowRunning: running }),
-  setWorkflowError: (error) => set({ workflowError: error }),
+  setChatDraft: text => set({ chatDraft: text }),
+  setWorkflowRunning: running => set({ isWorkflowRunning: running }),
+  setWorkflowError: error => set({ workflowError: error }),
 }));

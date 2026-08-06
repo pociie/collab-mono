@@ -1,5 +1,8 @@
 export interface ReadWorkspaceRevision {
-  conduct(): Promise<{
+  conduct(input: {
+    readonly teamId: string;
+    readonly allowedProjectIds: readonly string[];
+  }): Promise<{
     readonly revision: string;
     readonly syncedAt?: string;
   }>;

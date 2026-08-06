@@ -48,28 +48,34 @@ type GoalCardClassNames = {
 // ── Shared CSS class names ────────────────────────────────────────────────────
 
 const GOAL_CARD_CLASS_NAMES: GoalCardClassNames = {
-  root:          goalCardStyles.root,
-  header:        goalCardStyles.header,
-  title:         goalCardStyles.title,
-  statusBadge:   goalCardStyles.statusBadge,
-  statusDot:     goalCardStyles.statusDot,
-  meta:          goalCardStyles.meta,
-  progressWrap:  goalCardStyles.progressWrap,
-  progressFill:  goalCardStyles.progressFill,
+  root: goalCardStyles.root,
+  header: goalCardStyles.header,
+  title: goalCardStyles.title,
+  statusBadge: goalCardStyles.statusBadge,
+  statusDot: goalCardStyles.statusDot,
+  meta: goalCardStyles.meta,
+  progressWrap: goalCardStyles.progressWrap,
+  progressFill: goalCardStyles.progressFill,
   progressLabel: goalCardStyles.progressLabel,
-  eta:           goalCardStyles.eta,
-  agentList:     goalCardStyles.agentList,
-  agentBadge:    goalCardStyles.agentBadge,
-  owner:         goalCardStyles.owner,
-  ownerAvatar:   goalCardStyles.ownerAvatar,
-  list:          goalCardStyles.list,
-  empty:         goalCardStyles.empty,
+  eta: goalCardStyles.eta,
+  agentList: goalCardStyles.agentList,
+  agentBadge: goalCardStyles.agentBadge,
+  owner: goalCardStyles.owner,
+  ownerAvatar: goalCardStyles.ownerAvatar,
+  list: goalCardStyles.list,
+  empty: goalCardStyles.empty,
 };
 
 // ── Lane shell builders ───────────────────────────────────────────────────────
 
 function poolLaneMeta(count: number): DashboardMissionLane {
-  return { id: 'pool', label: 'Mission Pool', subtitle: `${count}개 미할당`, count, color: 'var(--primary)' };
+  return {
+    id: 'pool',
+    label: 'Mission Pool',
+    subtitle: `${count}개 미할당`,
+    count,
+    color: 'var(--primary)',
+  };
 }
 
 function mineLaneMeta(displayName: string, count: number): DashboardMissionLane {
@@ -77,7 +83,13 @@ function mineLaneMeta(displayName: string, count: number): DashboardMissionLane 
 }
 
 function othersLaneMeta(count: number): DashboardMissionLane {
-  return { id: 'others', label: '팀원 작업', subtitle: '다른 팀원에게 할당됨', count, color: 'var(--fg-subtle)' };
+  return {
+    id: 'others',
+    label: '팀원 작업',
+    subtitle: '다른 팀원에게 할당됨',
+    count,
+    color: 'var(--fg-subtle)',
+  };
 }
 
 // ── Draggable goal card ───────────────────────────────────────────────────────
@@ -89,40 +101,42 @@ interface DraggableGoalCardProps {
 }
 
 function DraggableGoalCard({ goal, lane, classNames }: DraggableGoalCardProps) {
-  const selectMission        = useWorkspaceMissionUiStore(s => s.selectMission);
+  const selectMission = useWorkspaceMissionUiStore(s => s.selectMission);
   const setMissionEditorOpen = useWorkspaceMissionUiStore(s => s.setMissionEditorOpen);
-  const missionStatus        = goal.missionStatus;
+  const missionStatus = goal.missionStatus;
 
   const openEditor = useCallback(() => {
     selectMission(goal.missionId);
     setMissionEditorOpen(true);
   }, [goal.missionId, selectMission, setMissionEditorOpen]);
 
+  const { canWrite } = useMissionDndState();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: goal.id,
     data: { lane },
+    disabled: !canWrite,
   });
 
   const style: CSSProperties = {
     opacity: isDragging ? 0.3 : 1,
-    cursor: 'grab',
-    touchAction: 'none',
+    cursor: canWrite ? 'grab' : 'default',
+    touchAction: canWrite ? 'none' : 'auto',
   };
 
   // Goal card content — mirrors GoalCard from goal-workspace-list.tsx
   const STATUS_COLOR: Record<string, string> = {
-    planned:          'var(--fg-subtle)',
-    executing:        'var(--primary)',
+    planned: 'var(--fg-subtle)',
+    executing: 'var(--primary)',
     decision_pending: 'var(--warn)',
-    fulfilled:        'var(--success)',
-    rejected:         'var(--danger)',
+    fulfilled: 'var(--success)',
+    rejected: 'var(--danger)',
   };
   const STATUS_LABEL: Record<string, string> = {
-    planned:          '대기',
-    executing:        '진행',
+    planned: '대기',
+    executing: '진행',
     decision_pending: '조정',
-    fulfilled:        '완료',
-    rejected:         '반려',
+    fulfilled: '완료',
+    rejected: '반려',
   };
 
   const statusColor = STATUS_COLOR[goal.status] ?? 'var(--fg-subtle)';
@@ -132,12 +146,7 @@ function DraggableGoalCard({ goal, lane, classNames }: DraggableGoalCardProps) {
   } as CSSProperties;
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-    >
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <div
         className={classNames.root}
         style={rootStyle}
@@ -146,7 +155,9 @@ function DraggableGoalCard({ goal, lane, classNames }: DraggableGoalCardProps) {
         onClick={openEditor}
         role="button"
         tabIndex={0}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') openEditor(); }}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') openEditor();
+        }}
       >
         <div className={classNames.header}>
           <span className={classNames.title}>{goal.title}</span>
@@ -211,10 +222,12 @@ function GoalWorkspaceList({
         <div
           key={goal.id}
           className={classNames.root}
-          style={{
-            '--status-color': goal.progress === 100 ? 'var(--success)' : 'var(--fg-subtle)',
-            '--progress': `${goal.progress}%`,
-          } as CSSProperties}
+          style={
+            {
+              '--status-color': goal.progress === 100 ? 'var(--success)' : 'var(--fg-subtle)',
+              '--progress': `${goal.progress}%`,
+            } as CSSProperties
+          }
           data-status={goal.status}
           data-mission-status={goal.missionStatus}
         >
@@ -253,8 +266,8 @@ interface DroppableLaneBodyProps {
 }
 
 function DroppableLaneBody({ laneId, children }: DroppableLaneBodyProps) {
-  const { setNodeRef, isOver } = useDroppable({ id: laneId });
-  const { overLaneId } = useMissionDndState();
+  const { canWrite, overLaneId } = useMissionDndState();
+  const { setNodeRef, isOver } = useDroppable({ id: laneId, disabled: !canWrite });
 
   const style: CSSProperties = {
     flex: 1,
@@ -262,9 +275,8 @@ function DroppableLaneBody({ laneId, children }: DroppableLaneBodyProps) {
     padding: '2px 2px',
     borderRadius: 6,
     transition: 'background 140ms ease',
-    background: isOver || overLaneId === laneId
-      ? 'var(--primary-a10, rgba(80,120,255,0.08))'
-      : 'transparent',
+    background:
+      isOver || overLaneId === laneId ? 'var(--primary-a10, rgba(80,120,255,0.08))' : 'transparent',
   };
 
   return (
@@ -289,9 +301,9 @@ export function MissionPoolBoard() {
 
 export function ActiveMissionBoard() {
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
-  const usersById     = useProjectWorkspaceStore(s => s.usersById);
-  const { mine }      = useMissionBoardProjection();
-  const displayName   = usersById[currentUserId]?.displayName ?? '';
+  const usersById = useProjectWorkspaceStore(s => s.usersById);
+  const { mine } = useMissionBoardProjection();
+  const displayName = usersById[currentUserId]?.displayName ?? '';
   return (
     <MissionLaneSlot lane={mineLaneMeta(displayName, mine.length)} colorIndex={1}>
       <DroppableLaneBody laneId="mine">

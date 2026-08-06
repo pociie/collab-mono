@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/features/display/ui/Icon';
 import { MaskedTokenField } from './MaskedTokenField';
 import type { AdapterConnectionState, StorageCombinedTestResultDto } from './types';
+import styles from './storage-panel.module.css';
 
 export interface ObsidianCreds {
   apiUrl: string;
@@ -9,12 +10,11 @@ export interface ObsidianCreds {
 }
 
 interface ObsidianSetupFormProps {
-  currentState:        AdapterConnectionState;
-  currentApiUrl?:      string;
+  currentState: AdapterConnectionState;
+  currentApiUrl?: string;
   obsidianConfigured?: boolean;
-  verifiedApiKey?:     string;
-  onTest:  (creds: ObsidianCreds) => Promise<StorageCombinedTestResultDto>;
-  onSave:  (creds: ObsidianCreds, activate: boolean) => Promise<void>;
+  onTest: (creds: ObsidianCreds) => Promise<StorageCombinedTestResultDto>;
+  onSave: (creds: ObsidianCreds, activate: boolean) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -22,39 +22,41 @@ export function ObsidianSetupForm({
   currentState,
   currentApiUrl,
   obsidianConfigured,
-  verifiedApiKey,
   onTest,
   onSave,
   onCancel,
 }: ObsidianSetupFormProps) {
-  const [apiUrl,    setApiUrl]    = useState(currentApiUrl ?? 'https://127.0.0.1:27124');
-  const [apiKey,    setApiKey]    = useState('');
+  const [apiUrl, setApiUrl] = useState(currentApiUrl ?? 'https://127.0.0.1:27124');
+  const [apiKey, setApiKey] = useState('');
   const [resetting, setResetting] = useState(false);
-  const [showKey,   setShowKey]   = useState(false);
-  const [testing,   setTesting]   = useState(false);
-  const [saving,    setSaving]    = useState(false);
-  const [result,    setResult]    = useState<StorageCombinedTestResultDto | null>(null);
+  const [showKey, setShowKey] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState<StorageCombinedTestResultDto | null>(null);
+  const apiUrlId = useId();
+  const apiKeyId = useId();
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (result && !result.ok) resultRef.current?.focus();
+  }, [result]);
 
   function handleApiKeyChange(value: string) {
     // "Bearer <key>" 형식으로 붙여넣어도 자동 정리
     setApiKey(value.replace(/^Bearer\s+/i, ''));
   }
 
-  // 이미 저장된 설정이 있으면 키 입력란을 숨기고 마스크 표시
-  // verifiedApiKey: 현재 세션에서 테스트 성공한 키 (reload 시 null)
-  // obsidianConfigured: 백엔드에 저장된 설정 존재 여부 (reload 후에도 유지)
-  const alreadySaved = obsidianConfigured && !verifiedApiKey;
-  const showKeyInput = (!obsidianConfigured && !verifiedApiKey) || resetting;
+  // 자격증명은 이 폼의 수명보다 오래 보관하지 않는다.
+  const alreadySaved = obsidianConfigured === true;
+  const showKeyInput = !alreadySaved || resetting;
 
   const creds: ObsidianCreds = {
     apiUrl: apiUrl.trim(),
-    apiKey: showKeyInput ? apiKey.trim() : (verifiedApiKey ?? ''),
+    apiKey: apiKey.trim(),
   };
 
-  const canTest = showKeyInput
-    ? !!(creds.apiUrl && creds.apiKey)
-    : !!(creds.apiUrl);            // 저장된 설정으로 재연결 테스트 불가 — 키 재입력 필요
-  const canSave = (result?.ok === true) || (alreadySaved && !resetting);
+  const canTest = showKeyInput && Boolean(creds.apiUrl && creds.apiKey);
+  const canSave = result?.ok === true || (alreadySaved && !resetting);
   const saveLabel = currentState === 'active' ? '업데이트' : '저장 및 활성화';
 
   async function handleTest() {
@@ -64,7 +66,7 @@ export function ObsidianSetupForm({
     try {
       const res = await onTest(creds);
       setResult(res);
-    } catch (e) {
+    } catch {
       setResult({
         ok: false,
         adapter: 'obsidian',
@@ -72,7 +74,7 @@ export function ObsidianSetupForm({
         counts: {},
         discovered: {},
         diagnostics: [],
-        error: e instanceof Error ? e.message : '연결 실패',
+        error: '저장소 연결을 확인하지 못했습니다.',
       });
     } finally {
       setTesting(false);
@@ -90,9 +92,15 @@ export function ObsidianSetupForm({
   }
 
   return (
-    <div className="stm-setup-form">
+    <div
+      className={styles.form}
+      data-component="storage-credential-form"
+      data-state={
+        testing || saving ? 'pending' : result?.ok ? 'success' : result ? 'retryable-error' : 'idle'
+      }
+    >
       {obsidianConfigured && !resetting && (
-        <div className="stm-setup-status">
+        <div className={styles.setupStatus}>
           <Icon name={currentState === 'active' ? 'check' : 'circle'} size={12} />
           <span>
             {currentState === 'active'
@@ -103,34 +111,41 @@ export function ObsidianSetupForm({
       )}
 
       {/* Step 1 — 전제 조건 안내 */}
-      <div className="stm-setup-step">
-        <span className="stm-setup-step-num">1</span>
-        <div className="stm-setup-step-body">
-          <div className="stm-setup-step-label">Obsidian Local REST API 플러그인 설치</div>
-          <div className="stm-setup-step-hint">
-            Obsidian이 실행 중인 상태에서 다음 단계를 따르세요.
-          </div>
-          <ol className="stm-setup-checklist">
+      <div className={styles.setupStep}>
+        <span className={styles.stepNumber}>1</span>
+        <div className={styles.stepBody}>
+          <div className={styles.stepLabel}>Obsidian Local REST API 플러그인 설치</div>
+          <div className={styles.stepHint}>Obsidian이 실행 중인 상태에서 다음 단계를 따르세요.</div>
+          <ol className={styles.checklist}>
             <li>Obsidian → Settings → Community plugins → Safe mode 해제</li>
-            <li>Browse 클릭 → <strong>Local REST API</strong> (coddingtonbear) 검색 → Install → Enable</li>
-            <li>플러그인 설정에서 <strong>API Key</strong> 값을 복사해두세요</li>
+            <li>
+              Browse 클릭 → <strong>Local REST API</strong> (coddingtonbear) 검색 → Install → Enable
+            </li>
+            <li>
+              플러그인 설정에서 <strong>API Key</strong> 값을 복사해두세요
+            </li>
           </ol>
         </div>
       </div>
 
       {/* Step 2 — API URL */}
-      <div className="stm-setup-step">
-        <span className="stm-setup-step-num">2</span>
-        <div className="stm-setup-step-body">
-          <div className="stm-setup-step-label">API URL</div>
-          <div className="stm-setup-step-hint">
-            HTTPS 기본 포트는 <code className="stm-inline-code">27124</code>입니다.
-            자체 서명 인증서를 자동으로 허용합니다.
+      <div className={styles.setupStep}>
+        <span className={styles.stepNumber}>2</span>
+        <div className={styles.stepBody}>
+          <label className={styles.stepLabel} htmlFor={apiUrlId}>
+            API URL
+          </label>
+          <div className={styles.stepHint}>
+            HTTPS 기본 포트는 <code className={styles.inlineCode}>27124</code>입니다. 자체 서명
+            인증서를 자동으로 허용합니다.
           </div>
-          <div className="stm-setup-input-row">
+          <div className={styles.inputRow}>
             <input
               type="text"
-              className="stm-setup-input stm-setup-input--mono"
+              id={apiUrlId}
+              data-slot="endpoint-field"
+              data-visual-sensitive="true"
+              className={`${styles.input} ${styles.monoInput}`}
               placeholder="https://127.0.0.1:27124"
               value={apiUrl}
               onChange={e => setApiUrl(e.target.value)}
@@ -141,35 +156,37 @@ export function ObsidianSetupForm({
       </div>
 
       {/* Step 3 — API Key */}
-      <div className="stm-setup-step">
-        <span className="stm-setup-step-num">3</span>
-        <div className="stm-setup-step-body">
-          <div className="stm-setup-step-label">API Key</div>
-          <div className="stm-setup-step-hint">
+      <div className={styles.setupStep}>
+        <span className={styles.stepNumber}>3</span>
+        <div className={styles.stepBody}>
+          <label className={styles.stepLabel} htmlFor={apiKeyId}>
+            API Key
+          </label>
+          <div className={styles.stepHint}>
             Obsidian → Community plugins → Local REST API → 설정 → API Key
             <br />
-            <span style={{ color: 'var(--fg-subtle)' }}>
-              복사 시 <code className="stm-inline-code">Bearer</code> 접두어가 포함되어도 자동으로 제거됩니다.
+            <span className={styles.subtleText}>
+              복사 시 <code className={styles.inlineCode}>Bearer</code> 접두어가 포함되어도 자동으로
+              제거됩니다.
             </span>
           </div>
-          <div className="stm-setup-input-row">
+          <div className={styles.inputRow} data-visual-sensitive="true">
             {alreadySaved && !resetting ? (
-              /* 저장된 설정 있음 — 마스크 표시, 재설정 버튼 제공 */
               <MaskedTokenField
                 token="저장됨"
-                onReset={() => { setResetting(true); setResult(null); }}
-              />
-            ) : verifiedApiKey && !resetting ? (
-              /* 현재 세션에서 테스트 성공한 키 */
-              <MaskedTokenField
-                token={verifiedApiKey}
-                onReset={() => { setResetting(true); setResult(null); }}
+                onReset={() => {
+                  setResetting(true);
+                  setResult(null);
+                }}
               />
             ) : (
               <>
                 <input
                   type={showKey ? 'text' : 'password'}
-                  className="stm-setup-input stm-setup-input--mono"
+                  id={apiKeyId}
+                  data-slot="credential-field"
+                  data-visual-sensitive="true"
+                  className={`${styles.input} ${styles.monoInput}`}
                   placeholder="플러그인 설정에서 복사한 API Key"
                   value={apiKey}
                   onChange={e => handleApiKeyChange(e.target.value)}
@@ -178,9 +195,10 @@ export function ObsidianSetupForm({
                 />
                 <button
                   type="button"
-                  className="stm-setup-btn stm-setup-btn--icon"
+                  className={`${styles.button} ${styles.iconButton}`}
                   onClick={() => setShowKey(v => !v)}
                   title={showKey ? '숨기기' : '표시'}
+                  aria-label={showKey ? 'API 키 숨기기' : 'API 키 표시하기'}
                 >
                   <Icon name={showKey ? 'lock' : 'circle'} size={14} />
                 </button>
@@ -192,35 +210,56 @@ export function ObsidianSetupForm({
 
       {/* 연결 테스트 결과 */}
       {result && (
-        <div className={`stm-setup-result stm-setup-result--${result.ok ? 'ok' : 'error'}`}>
+        <div
+          ref={resultRef}
+          className={`${styles.result} ${result.ok ? styles.resultOk : styles.resultError}`}
+          role={result.ok ? 'status' : 'alert'}
+          aria-live="polite"
+          tabIndex={result.ok ? undefined : -1}
+          data-slot="status"
+        >
           <Icon name={result.ok ? 'check' : 'alert-triangle'} size={13} />
-          <div className="stm-setup-result-body">
+          <div className={styles.resultBody}>
             {result.ok ? (
-              <span>연결 성공 · 프로젝트 {result.counts.teams ?? 0}개, 문서 {result.counts.documents ?? 0}개</span>
+              <span>
+                연결 성공 · 프로젝트 {result.counts.teams ?? 0}개, 문서{' '}
+                {result.counts.documents ?? 0}개
+              </span>
             ) : (
-              <span>{result.error ?? result.diagnostics.find(item => item.severity === 'error')?.message ?? '연결 실패'}</span>
+              <span>저장소 연결을 확인하지 못했습니다.</span>
             )}
           </div>
         </div>
       )}
 
-      <div className="stm-setup-actions">
-        <button type="button" className="stm-setup-btn stm-setup-btn--secondary" onClick={onCancel}>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={`${styles.button} ${styles.secondaryButton}`}
+          onClick={onCancel}
+        >
           취소
         </button>
+        {(testing || saving) && (
+          <span className={styles.srOnly} role="status" aria-live="polite">
+            {testing ? '저장소 연결을 확인하고 있습니다.' : '저장소 설정을 저장하고 있습니다.'}
+          </span>
+        )}
         {alreadySaved && !resetting ? (
-          /* 저장된 상태 — 재설정 버튼으로 새 키 입력 유도 */
           <button
             type="button"
-            className="stm-setup-btn stm-setup-btn--secondary"
-            onClick={() => { setResetting(true); setResult(null); }}
+            className={`${styles.button} ${styles.secondaryButton}`}
+            onClick={() => {
+              setResetting(true);
+              setResult(null);
+            }}
           >
             자격증명 재설정
           </button>
         ) : (
           <button
             type="button"
-            className="stm-setup-btn stm-setup-btn--secondary"
+            className={`${styles.button} ${styles.secondaryButton}`}
             disabled={!canTest || testing}
             onClick={handleTest}
           >
@@ -229,7 +268,7 @@ export function ObsidianSetupForm({
         )}
         <button
           type="button"
-          className="stm-setup-btn stm-setup-btn--primary"
+          className={`${styles.button} ${styles.primaryButton}`}
           disabled={!canSave || saving}
           onClick={handleSave}
         >

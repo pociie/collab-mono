@@ -28,7 +28,11 @@
   flex-shrink: 0;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .spinner {
@@ -81,7 +85,9 @@
   font: inherit;
   font-size: var(--text-body-sm);
   cursor: pointer;
-  transition: border-color 120ms, color 120ms;
+  transition:
+    border-color 120ms,
+    color 120ms;
 }
 
 .retry:hover {

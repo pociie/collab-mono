@@ -1,17 +1,7 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  ChatPromptClientPort,
-} from '../../../ports/client/chat-client-port.js';
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { ChatPromptClientPort } from '../../../ports/client/chat-client-port.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
   RuntimeFilesystemSandboxPolicy,
@@ -19,9 +9,7 @@ import type {
   WorkflowAIReasoningEffort,
   WorkflowAIToolPolicy,
 } from '../../../ports/outbound/runtime/index.js';
-import type {
-  WorkflowAIChatMessage,
-} from '../../../ports/outbound/runtime/runtime-read-model.js';
+import type { WorkflowAIChatMessage } from '../../../ports/outbound/runtime/runtime-read-model.js';
 import type {
   AgentRuntimeDriverExecutionInput,
   AgentExecutionSelection,
@@ -30,28 +18,17 @@ import type {
   AgentRuntimeDriverFactoryPort,
   ServerAgentRuntimeDriverRequest,
 } from '../../../ports/outbound/runtime/runtime-model-client.js';
-import type {
-  ExecutionSurface,
-} from '../../../ports/outbound/runtime/agent-runtime-driver.js';
-import type {
-  RuntimeTextStreamPublisher,
-} from '../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
-import type {
-  ManifestPreparationResult,
-} from '../runtime-manifest/runtime-manifest-preparation.js';
-import type {
-  RuntimeTextExecutionCollaboration,
-} from '../../../ports/outbound/run/run-response-collaboration.js';
-import type {
-  UnifiedRuntimeTextStreamInput,
-} from './unified-runtime-text-stream.js';
-import type {
-  RuntimeTextCompletionInput,
-} from './runtime-text-response-completion.js';
+import type { ExecutionSurface } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
+import type { RuntimeTextStreamPublisher } from '../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
+import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
+import type { RuntimeTextExecutionCollaboration } from '../../../ports/outbound/run/run-response-collaboration.js';
+import type { UnifiedRuntimeTextStreamInput } from './unified-runtime-text-stream.js';
+import type { RuntimeTextCompletionInput } from './runtime-text-response-completion.js';
 import {
   PromptRunRuntimeDriverRequirements,
   type PromptRuntimeRoute,
 } from '../../../../domain/prompt-run/index.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export interface RuntimeTextResponseGenerationInput {
   readonly client: ChatPromptClientPort;
@@ -78,6 +55,8 @@ export interface RuntimeTextResponseGenerationInput {
   readonly continuationState?: SessionContinuationState;
   readonly outputSummary: string;
   readonly completedTraceSummary: string;
+  readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly cancellationSignal?: AbortSignal;
 }
 
 export class RuntimeTextExecutionContext {
@@ -98,6 +77,7 @@ export class RuntimeTextExecutionContext {
       preferredSurface: this.input.executionSurface,
       requiresNativeHandoff: requirements.requiresNativeHandoff,
       requiresNativeMcp: requirements.requiresNativeMcp,
+      runtimeRouteSession: this.input.runtimeRouteSession,
     };
   }
 
@@ -116,11 +96,13 @@ export class RuntimeTextExecutionContext {
       handoffReloadPlan: this.input.prepared.handoffReloadPlan,
       dynamicWorkflow: this.input.prepared.dynamicWorkflow,
       dynamicWorkflowCapabilityCards: this.input.prepared.capabilityCards,
-      toolPolicy: this.input.toolPolicy,
-      runtimeSandbox: this.input.runtimeSandbox,
+      toolPolicy: this.input.prepared.runtimeAccess.effectiveToolPolicy,
+      runtimeSandbox: this.input.prepared.runtimeAccess.sandbox,
       outputContract: { kind: 'text', summary: this.input.outputSummary },
       agentProfile: this.input.agentRuntimeProfile,
       selection,
+      runtimeRouteSession: this.input.runtimeRouteSession,
+      cancellationSignal: this.input.cancellationSignal,
     };
   }
 
@@ -136,13 +118,11 @@ export class RuntimeTextExecutionContext {
       subAgentRun: this.input.subAgentRun,
       requestRef: this.input.requestRef,
       taskRef: this.input.taskRef,
+      cancellationSignal: this.input.cancellationSignal,
     };
   }
 
-  completionInput(
-    subAgentRun: SubAgentRun,
-    reply: string,
-  ): RuntimeTextCompletionInput {
+  completionInput(subAgentRun: SubAgentRun, reply: string): RuntimeTextCompletionInput {
     return {
       subAgentRun,
       reply,

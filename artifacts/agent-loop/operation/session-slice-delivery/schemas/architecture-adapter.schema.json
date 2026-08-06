@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/session-slice-delivery/architecture-adapter.schema.json",
+  "title": "Delivery Architecture Adapter",
+  "type": "object",
+  "required": [
+    "adapterId",
+    "patternId",
+    "dependencyShape",
+    "completionUnit",
+    "aggregationRule",
+    "decisionAuthority",
+    "commitAuthority",
+    "partialCompletionPolicy",
+    "disagreementPolicy",
+    "interruptionPolicy",
+    "resumePolicy",
+    "provenanceRetention",
+    "recoveryScope",
+    "contributionKinds",
+    "requiredEvidenceKinds",
+    "metricAggregation"
+  ],
+  "properties": {
+    "adapterId": { "type": "string", "minLength": 1 },
+    "patternId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "extendsPatternId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "dependencyShape": {
+      "enum": ["ordered", "independent", "routed", "iterative", "dynamic", "hierarchical"]
+    },
+    "completionUnit": { "enum": ["stage", "branch", "revision", "task", "subtree", "slice"] },
+    "aggregationRule": {
+      "enum": [
+        "ordered_terminal",
+        "all_required",
+        "selected_route",
+        "validator_accepts",
+        "supervisor_accepts",
+        "subtree_then_parent",
+        "quorum",
+        "veto_or_quorum",
+        "owner_decision"
+      ]
+    },
+    "decisionAuthority": { "type": "string", "minLength": 1 },
+    "commitAuthority": { "type": "string", "minLength": 1 },
+    "partialCompletionPolicy": { "type": "string", "minLength": 1 },
+    "disagreementPolicy": { "type": "string", "minLength": 1 },
+    "interruptionPolicy": { "type": "string", "minLength": 1 },
+    "resumePolicy": { "type": "string", "minLength": 1 },
+    "provenanceRetention": { "type": "string", "minLength": 1 },
+    "recoveryScope": { "enum": ["stage", "branch", "revision", "task", "subtree", "slice"] },
+    "contributionKinds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["source_change", "finding", "validation", "route_decision", "approval", "monitoring"]
+      }
+    },
+    "requiredEvidenceKinds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "metricAggregation": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "inferredFromRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

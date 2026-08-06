@@ -1,11 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { resolve } from 'node:path';
-import type {
-  RuntimeFilesystemSandboxPolicy,
-} from '../../../application/ports/outbound/runtime/runtime-read-model.js';
-import type {
-  ExecutionSurface,
-} from '../../../application/ports/outbound/runtime/agent-runtime-driver.js';
+import type { RuntimeFilesystemSandboxPolicy } from '../../../application/ports/outbound/runtime/runtime-read-model.js';
+import type { ExecutionSurface } from '../../../application/ports/outbound/runtime/agent-runtime-driver.js';
 import type {
   RuntimeExecutionEnvironment,
   RuntimeFilesystemSandboxRequest,
@@ -42,7 +38,8 @@ const DEFAULT_ALLOWED_EXECUTABLES = [
 ];
 
 function supportedExecutionSurface(value: string | undefined): ExecutionSurface | undefined {
-  if (value === 'local_cli' || value === 'openai_agents_sdk' || value === 'strands_agents_sdk') return value;
+  if (value === 'local_cli' || value === 'openai_agents_sdk' || value === 'strands_agents_sdk')
+    return value;
   return undefined;
 }
 
@@ -51,37 +48,61 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
   constructor(private readonly config: LocalRuntimeExecutionEnvironmentConfig = {}) {}
 
   configuredSurface(): ExecutionSurface | undefined {
-    return supportedExecutionSurface(this.config.executionSurface?.() ?? process.env.COLLAB_AGENT_EXECUTION_SURFACE);
+    return supportedExecutionSurface(
+      this.config.executionSurface?.() ?? process.env.COLLAB_AGENT_EXECUTION_SURFACE,
+    );
   }
 
   usesUnifiedRuntimeDriver(): boolean {
-    return (this.config.executionDriver?.() ?? process.env.COLLAB_AGENT_EXECUTION_DRIVER) === 'unified';
+    return (
+      (this.config.executionDriver?.() ?? process.env.COLLAB_AGENT_EXECUTION_DRIVER) === 'unified'
+    );
   }
 
   filesystemSandboxFor(request: RuntimeFilesystemSandboxRequest): RuntimeFilesystemSandboxPolicy {
     const workspaceRoot = request.workspacePath ? resolve(request.workspacePath) : undefined;
-    const collabRoot = this.config.collabRoot?.() ?? process.env.COLLAB_ROOT ?? this.config.cwd?.() ?? process.cwd();
+    const collabRoot =
+      this.config.collabRoot?.() ?? process.env.COLLAB_ROOT ?? this.config.cwd?.() ?? process.cwd();
     const artifactRoot = resolve(collabRoot, '.collab.artifact');
-    const sessionRoot = workspaceRoot ? resolve(workspaceRoot, '.collab.artifact', 'session') : resolve(artifactRoot, 'session');
-    const tempRoot = workspaceRoot ? resolve(workspaceRoot, '.collab.artifact', 'tmp') : resolve(artifactRoot, 'tmp');
-    const approvedRoots = [...new Set(
-      (request.toolPolicy.approvedRoots ?? [])
-        .map(root => root.trim())
-        .filter(Boolean)
-        .map(root => resolve(root)),
-    )];
-    const readRoots = request.toolPolicy.fileRead === 'disabled'
-      ? []
-      : [...new Set([workspaceRoot, artifactRoot, sessionRoot, ...approvedRoots].filter((root): root is string => Boolean(root)))];
-    const writeRoots = request.toolPolicy.workspaceEdit === 'allowed'
-      ? [workspaceRoot, artifactRoot, sessionRoot, tempRoot].filter((root): root is string => Boolean(root))
-      : [artifactRoot, sessionRoot, tempRoot];
+    const sessionRoot = workspaceRoot
+      ? resolve(workspaceRoot, '.collab', 'memory')
+      : resolve(collabRoot, '.collab', 'memory');
+    const tempRoot = workspaceRoot
+      ? resolve(workspaceRoot, '.collab.artifact', 'tmp')
+      : resolve(artifactRoot, 'tmp');
+    const approvedRoots = [
+      ...new Set(
+        (request.toolPolicy.approvedRoots ?? [])
+          .map(root => root.trim())
+          .filter(Boolean)
+          .map(root => resolve(root)),
+      ),
+    ];
+    const readRoots =
+      request.toolPolicy.fileRead === 'disabled'
+        ? []
+        : [
+            ...new Set(
+              [workspaceRoot, artifactRoot, sessionRoot, ...approvedRoots].filter(
+                (root): root is string => Boolean(root),
+              ),
+            ),
+          ];
+    const writeRoots =
+      request.toolPolicy.workspaceEdit === 'allowed'
+        ? [workspaceRoot, artifactRoot, sessionRoot, tempRoot].filter((root): root is string =>
+            Boolean(root),
+          )
+        : [artifactRoot, sessionRoot, tempRoot];
 
     return {
       kind: 'runtime-filesystem-sandbox',
-      mode: request.toolPolicy.workspaceEdit === 'allowed'
-        ? 'workspace_write'
-        : request.toolPolicy.workspaceEdit === 'proposalOnly' ? 'proposal_only' : 'read_only',
+      mode:
+        request.toolPolicy.workspaceEdit === 'allowed'
+          ? 'workspace_write'
+          : request.toolPolicy.workspaceEdit === 'proposalOnly'
+            ? 'proposal_only'
+            : 'read_only',
       workspaceRoot,
       artifactRoot,
       sessionRoot,
@@ -89,13 +110,20 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
       readRoots,
       writeRoots,
       mounts: [
-        ...(workspaceRoot ? [{
-          id: 'workspace',
-          kind: 'workspace' as const,
-          root: workspaceRoot,
-          access: request.toolPolicy.workspaceEdit === 'allowed' ? 'agent_write' as const : 'read_only' as const,
-          description: 'User workspace root.',
-        }] : []),
+        ...(workspaceRoot
+          ? [
+              {
+                id: 'workspace',
+                kind: 'workspace' as const,
+                root: workspaceRoot,
+                access:
+                  request.toolPolicy.workspaceEdit === 'allowed'
+                    ? ('agent_write' as const)
+                    : ('read_only' as const),
+                description: 'User workspace root.',
+              },
+            ]
+          : []),
         ...approvedRoots.map((root, index) => ({
           id: `approved-${index + 1}`,
           kind: 'approved_root' as const,
@@ -134,7 +162,8 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
         cwd: workspaceRoot,
         allowedExecutables: DEFAULT_ALLOWED_EXECUTABLES,
         inheritEnvironment: true,
-        providerNativeTools: request.toolPolicy.providerNativeTools === 'allowed' ? 'allowed' : 'disabled',
+        providerNativeTools:
+          request.toolPolicy.providerNativeTools === 'allowed' ? 'allowed' : 'disabled',
       },
     };
   }

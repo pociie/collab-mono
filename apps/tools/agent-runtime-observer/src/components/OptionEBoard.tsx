@@ -13,6 +13,7 @@ import { EvidenceTimeline } from './investigation/EvidenceTimeline';
 import { RefactorRecommendations } from './investigation/RefactorRecommendations';
 import { SelectedModuleDetail } from './investigation/SelectedModuleDetail';
 import { RuntimeStaticCorrelation } from './analysis/RuntimeStaticCorrelation';
+import type { RuntimeCorrelationRecipePreviewStore } from './analysis/runtime-correlation/runtimeCorrelationRecipePreviewStore';
 import { ModulePriorityTable } from './module-priority/ModulePriorityTable';
 import { RuntimeRiskOverview } from './runtime/RuntimeRiskOverview';
 import { GlobalCommandBar } from './shell/GlobalCommandBar';
@@ -36,6 +37,7 @@ export type OptionEBoardProps = {
   searchQuery: string;
   selectedModule?: ModulePriorityView;
   selectedModuleId?: string;
+  runtimeCorrelationRecipePreviewStore: RuntimeCorrelationRecipePreviewStore;
   activeNavKey: string;
   connectionStatus: ConnectionStatus;
   connectionMessage: string;
@@ -84,6 +86,7 @@ export function OptionEBoard(props: OptionEBoardProps) {
               sourceMode={props.data.sourceMode}
               sourceLabel={props.data.sourceLabel}
               selectedModuleId={props.selectedModuleId}
+              recipePreviewStore={props.runtimeCorrelationRecipePreviewStore}
               onSelectModule={props.onSelectModule}
             />
             <ArchitectureSignals

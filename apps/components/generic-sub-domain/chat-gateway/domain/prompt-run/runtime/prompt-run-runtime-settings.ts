@@ -1,6 +1,4 @@
-import type {
-  PromptRunContextEvidenceSource,
-} from '../context/prompt-run-context-evidence-materialization-types.js';
+import type { PromptRunContextEvidenceSource } from '../context/prompt-run-context-evidence-materialization-types.js';
 
 export interface ModelProvider {
   readonly id: string;
@@ -11,6 +9,7 @@ export interface ModelProvider {
 
 export interface ModelAuthEntry {
   readonly providerId: string;
+  readonly connectionRef?: string;
   readonly selectedModel?: string;
   readonly reasoningEffort?: 'low' | 'medium' | 'high';
   readonly toolPolicy?: {
@@ -25,7 +24,24 @@ export interface ModelAuthEntry {
     readonly blockedPatterns?: readonly string[];
   };
   readonly connectionMethod?: 'apiKey' | 'cli' | 'cloudSignin' | 'localHttp';
+  readonly credentialStatus?:
+    | 'ready'
+    | 'not_authenticated'
+    | 'missing'
+    | 'invalid'
+    | 'unavailable'
+    | 'unknown'
+    | 'migration_required';
+  readonly capabilities?: readonly (
+    | 'text.generate'
+    | 'code.generate'
+    | 'image.generate'
+    | 'image.edit'
+    | 'image.evaluate'
+  )[];
+  readonly availableModels?: readonly string[];
   readonly authenticated?: boolean;
+  /** @deprecated Public Team settings must not carry execution secrets. */
   readonly apiKey?: string;
   readonly baseUrl?: string;
   readonly organization?: string;
@@ -138,12 +154,20 @@ export interface LocalWorkflowDeclaration {
   readonly id: string;
   readonly fromAgentId: string;
   readonly toAgentId: string;
-  readonly spec: { readonly trigger: string; readonly context: string; readonly autoRoute: boolean };
+  readonly spec: {
+    readonly trigger: string;
+    readonly context: string;
+    readonly autoRoute: boolean;
+  };
   readonly policy: { readonly maxSessionWait: string; readonly maxCoordination: number };
   readonly confidencePolicy?: {
     readonly threshold: number;
     readonly spawnBudgetHint: number;
-    readonly lowConfidenceAction: 'request_context' | 'add_review_agent' | 'request_approval' | 'stop';
+    readonly lowConfidenceAction:
+      | 'request_context'
+      | 'add_review_agent'
+      | 'request_approval'
+      | 'stop';
   };
   readonly markdown?: string;
 }
@@ -163,7 +187,9 @@ export interface RuntimeArtifactBundle {
 export interface TeamRuntimeSettings {
   readonly entries: readonly CollabAgentEntry[];
   readonly declarations: readonly LocalWorkflowDeclaration[];
-  readonly contextEvidence?: Readonly<Record<string, ReadonlyArray<PromptRunContextEvidenceSource>>>;
+  readonly contextEvidence?: Readonly<
+    Record<string, ReadonlyArray<PromptRunContextEvidenceSource>>
+  >;
 }
 
 export interface TeamModelSettings extends TeamRuntimeSettings {

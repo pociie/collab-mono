@@ -77,6 +77,7 @@ export class PromptRunRouteExecutionReadinessContext {
       promptRunLookup: this.input.promptRunLookup,
       routeControl: routedPrompt.routeControl(),
       routeExecutionAuthority: routedPrompt.routeExecutionAuthority(),
+      runtimeRouteSession: this.input.routeCollaboration.runtimeRouteSession,
     };
   }
 }

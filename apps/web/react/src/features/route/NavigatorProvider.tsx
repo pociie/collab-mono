@@ -7,8 +7,6 @@ import { NavigatorCtx } from '@/features/route/navigator-context';
 export function NavigatorProvider({ children }: { children: ReactNode }) {
   const [view, setView] = useState<RouteId>(DEFAULT_ROUTE);
   return (
-    <NavigatorCtx.Provider value={{ view, navigate: setView }}>
-      {children}
-    </NavigatorCtx.Provider>
+    <NavigatorCtx.Provider value={{ view, navigate: setView }}>{children}</NavigatorCtx.Provider>
   );
 }

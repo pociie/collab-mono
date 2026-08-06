@@ -10,6 +10,7 @@ import {
   HttpException,
   HttpStatus,
   Inject,
+  Req,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type { GoalStatusDto } from '@collab/app-board';
@@ -35,6 +36,9 @@ import {
   ClearPreparedGraphCommand,
   SetPreparedGraphCommand,
 } from '../cqrs/document-graph-runtime/index.js';
+import type { RequestAuthority } from '@collab/app-admin/inbound';
+import { BoardAuthorizationService } from './security/board-authorization.service.js';
+import type { BoardSecurityHttpRequest } from './security/board-http-authority.js';
 
 function requireAdapter(adapter: unknown): WorkspaceStorageAdapter {
   if (adapter !== 'obsidian' && adapter !== 'notion') {
@@ -118,10 +122,14 @@ export class AdminController {
     private readonly commandBus: CommandBus,
     @Inject(QueryBus)
     private readonly queryBus: QueryBus,
+    @Inject(BoardAuthorizationService)
+    private readonly authorization: BoardAuthorizationService,
   ) {}
 
   @Get('storage')
-  getStorage(): Promise<StorageEndpointStatusDto> {
+  async getStorage(@Req() request?: BoardSecurityHttpRequest): Promise<StorageEndpointStatusDto> {
+    const authority = await this.readAuthority(request);
+    this.authorization.requireStorageManager(authority);
     return this.queryBus.execute<ReadWorkspaceStorageStatusQuery, StorageEndpointStatusDto>(
       new ReadWorkspaceStorageStatusQuery(),
     );
@@ -131,7 +139,10 @@ export class AdminController {
   @HttpCode(200)
   async setStorage(
     @Body() body: { adapter?: WorkspaceStorageAdapter },
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<StorageEndpointStatusDto> {
+    const authority = await this.mutationAuthority(request);
+    this.authorization.requireStorageManager(authority);
     const adapter = requireAdapter(body?.adapter);
     return this.commandBus.execute<SetWorkspaceStorageCommand, StorageEndpointStatusDto>(
       new SetWorkspaceStorageCommand(adapter),
@@ -140,7 +151,12 @@ export class AdminController {
 
   @Post('storage/configure')
   @HttpCode(200)
-  async configureStorage(@Body() body: ConfigureStorageBody): Promise<StorageEndpointStatusDto> {
+  async configureStorage(
+    @Body() body: ConfigureStorageBody,
+    @Req() request?: BoardSecurityHttpRequest,
+  ): Promise<StorageEndpointStatusDto> {
+    const authority = await this.mutationAuthority(request);
+    this.authorization.requireStorageManager(authority);
     requireAdapter(body?.adapter);
     return this.commandBus.execute<ConfigureWorkspaceStorageCommand, StorageEndpointStatusDto>(
       new ConfigureWorkspaceStorageCommand(body),
@@ -149,7 +165,12 @@ export class AdminController {
 
   @Post('storage/test')
   @HttpCode(200)
-  async testStorage(@Body() body: TestStorageBody): Promise<StorageTestResultDto> {
+  async testStorage(
+    @Body() body: TestStorageBody,
+    @Req() request?: BoardSecurityHttpRequest,
+  ): Promise<StorageTestResultDto> {
+    const authority = await this.mutationAuthority(request);
+    this.authorization.requireStorageManager(authority);
     const adapter = requireAdapter(body?.adapter);
     const { notionToken, notionDocumentsDbId, obsidianApiUrl, obsidianApiKey, areaIds } =
       body ?? {};
@@ -167,17 +188,24 @@ export class AdminController {
 
   @Post('storage/reload')
   @HttpCode(200)
-  async reloadStorage(): Promise<
+  async reloadStorage(@Req() request?: BoardSecurityHttpRequest): Promise<
     StorageEndpointStatusDto & {
       manifestSync?: { synced: number; skipped: number; errors: number };
     }
   > {
+    const authority = await this.mutationAuthority(request);
+    this.authorization.requireStorageManager(authority);
     return this.commandBus.execute(new ReloadWorkspaceStorageCommand());
   }
 
   @Post('graph')
   @HttpCode(200)
-  setGraph(@Body() body: WorkspacePreparedGraph): Promise<{ ok: boolean }> {
+  async setGraph(
+    @Body() body: WorkspacePreparedGraph,
+    @Req() request?: BoardSecurityHttpRequest,
+  ): Promise<{ ok: boolean }> {
+    const authority = await this.mutationAuthority(request);
+    this.authorization.requireGraphScope(authority, body, 'write');
     if (!body || typeof body !== 'object') {
       throw new HttpException('Valid PreparedDocumentGraph body required', HttpStatus.BAD_REQUEST);
     }
@@ -188,7 +216,9 @@ export class AdminController {
 
   @Delete('graph')
   @HttpCode(200)
-  clearGraph(): Promise<{ ok: boolean }> {
+  async clearGraph(@Req() request?: BoardSecurityHttpRequest): Promise<{ ok: boolean }> {
+    const authority = await this.mutationAuthority(request);
+    this.authorization.requireCurrentGraphScope(authority, 'write');
     return this.commandBus.execute<ClearPreparedGraphCommand, { ok: boolean }>(
       new ClearPreparedGraphCommand(),
     );
@@ -198,9 +228,24 @@ export class AdminController {
 
   @Post('mission/assign')
   @HttpCode(200)
-  assignMission(@Body() body: AssignMissionBody): Promise<{ ok: boolean }> {
+  async assignMission(
+    @Body() body: AssignMissionBody,
+    @Req() request?: BoardSecurityHttpRequest,
+  ): Promise<{ ok: boolean }> {
+    const authority = await this.mutationAuthority(request);
     if (!body?.goalId || !body?.assigneeId) {
       throw new HttpException('goalId and assigneeId are required', HttpStatus.BAD_REQUEST);
+    }
+    const access = await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'goal', goalId: body.goalId },
+      'write',
+    );
+    if (body.missionId) {
+      await this.authorization.requireGoalMission(body.goalId, body.missionId);
+    }
+    if (body.assigneeId !== access.principalId) {
+      throw new HttpException({ code: 'resource.not-found' }, HttpStatus.NOT_FOUND);
     }
     return this.commandBus.execute<AssignMissionCommand, { ok: boolean }>(
       new AssignMissionCommand({ goalId: body.goalId, assigneeId: body.assigneeId }),
@@ -209,9 +254,21 @@ export class AdminController {
 
   @Post('mission/unassign')
   @HttpCode(200)
-  unassignMission(@Body() body: UnassignMissionBody): Promise<{ ok: boolean }> {
+  async unassignMission(
+    @Body() body: UnassignMissionBody,
+    @Req() request?: BoardSecurityHttpRequest,
+  ): Promise<{ ok: boolean }> {
+    const authority = await this.mutationAuthority(request);
     if (!body?.goalId) {
       throw new HttpException('goalId is required', HttpStatus.BAD_REQUEST);
+    }
+    await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'goal', goalId: body.goalId },
+      'write',
+    );
+    if (body.missionId) {
+      await this.authorization.requireGoalMission(body.goalId, body.missionId);
     }
     return this.commandBus.execute<UnassignMissionCommand, { ok: boolean }>(
       new UnassignMissionCommand({ goalId: body.goalId }),
@@ -220,9 +277,21 @@ export class AdminController {
 
   @Patch('mission/goal')
   @HttpCode(200)
-  updateMissionGoal(@Body() body: UpdateMissionGoalBody): Promise<{ ok: boolean }> {
+  async updateMissionGoal(
+    @Body() body: UpdateMissionGoalBody,
+    @Req() request?: BoardSecurityHttpRequest,
+  ): Promise<{ ok: boolean }> {
+    const authority = await this.mutationAuthority(request);
     if (!body?.goalId) {
       throw new HttpException('goalId is required', HttpStatus.BAD_REQUEST);
+    }
+    await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'goal', goalId: body.goalId },
+      'write',
+    );
+    if (body.missionId) {
+      await this.authorization.requireGoalMission(body.goalId, body.missionId);
     }
     return this.commandBus.execute<UpdateMissionGoalCommand, { ok: boolean }>(
       new UpdateMissionGoalCommand({
@@ -237,7 +306,16 @@ export class AdminController {
   @HttpCode(200)
   extractMissions(
     @Body() body: ExtractMissionsBody,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<{ ok: boolean; extracted: string[]; skipped: string[] }> {
+    return this.authorizedExtraction(body, request);
+  }
+
+  private async authorizedExtraction(
+    body: ExtractMissionsBody,
+    request?: BoardSecurityHttpRequest,
+  ): Promise<{ ok: boolean; extracted: string[]; skipped: string[] }> {
+    const authority = await this.mutationAuthority(request);
     if (
       !body?.documentId ||
       !Array.isArray(body?.sourceAnchorIds) ||
@@ -247,6 +325,14 @@ export class AdminController {
         'documentId and sourceAnchorIds are required',
         HttpStatus.BAD_REQUEST,
       );
+    }
+    const access = await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'document', documentId: body.documentId },
+      'write',
+    );
+    if (body.projectId && body.projectId !== access.scope.projectId) {
+      throw new HttpException({ code: 'resource.not-found' }, HttpStatus.NOT_FOUND);
     }
     return this.commandBus.execute(
       new ExtractMissionsCommand({
@@ -260,9 +346,30 @@ export class AdminController {
   @HttpCode(200)
   async setMissionActive(
     @Body() body: { missionId: string; documentId?: string },
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<{ ok: boolean }> {
+    const authority = await this.mutationAuthority(request);
     if (!body?.missionId) {
       throw new HttpException('missionId is required', HttpStatus.BAD_REQUEST);
+    }
+    const mission = await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'mission', missionId: body.missionId },
+      'write',
+    );
+    if (body.documentId) {
+      const document = await this.authorization.requireResolvedScope(
+        authority,
+        { kind: 'document', documentId: body.documentId },
+        'write',
+      );
+      if (
+        mission.scope.teamId !== document.scope.teamId ||
+        mission.scope.projectId !== document.scope.projectId
+      ) {
+        throw new HttpException({ code: 'resource.not-found' }, HttpStatus.NOT_FOUND);
+      }
+      await this.authorization.requireMissionDocument(body.missionId, body.documentId);
     }
     return this.commandBus.execute<SetMissionActiveCommand, { ok: boolean }>(
       new SetMissionActiveCommand({
@@ -276,13 +383,49 @@ export class AdminController {
   @HttpCode(200)
   async confirmMissionDeploy(
     @Body() body: ConfirmMissionDeployBody,
+    @Req() request?: BoardSecurityHttpRequest,
   ): Promise<{ ok: boolean; confirmedAt: string }> {
+    const authority = await this.mutationAuthority(request);
     if (!body?.missionId) {
       throw new HttpException('missionId is required', HttpStatus.BAD_REQUEST);
+    }
+    const mission = await this.authorization.requireResolvedScope(
+      authority,
+      { kind: 'mission', missionId: body.missionId },
+      'write',
+    );
+    if (body.metadata?.mission?.id !== body.missionId) {
+      throw new HttpException({ code: 'resource.not-found' }, HttpStatus.NOT_FOUND);
+    }
+    if (body.metadata.document) {
+      await this.authorization.requireMissionDocument(body.missionId, body.metadata.document.id);
+    }
+    for (const goal of body.metadata?.goals ?? []) {
+      const goalAccess = await this.authorization.requireResolvedScope(
+        authority,
+        { kind: 'goal', goalId: goal.id },
+        'write',
+      );
+      if (
+        mission.scope.teamId !== goalAccess.scope.teamId ||
+        mission.scope.projectId !== goalAccess.scope.projectId
+      ) {
+        throw new HttpException({ code: 'resource.not-found' }, HttpStatus.NOT_FOUND);
+      }
+      await this.authorization.requireGoalMission(goal.id, body.missionId);
     }
     return this.commandBus.execute<
       ConfirmMissionDeployCommand,
       { ok: boolean; confirmedAt: string }
     >(new ConfirmMissionDeployCommand(body));
+  }
+
+  private readAuthority(request?: BoardSecurityHttpRequest): Promise<RequestAuthority> {
+    return this.authorization.resolve(request ?? { headers: {} });
+  }
+
+  private async mutationAuthority(request?: BoardSecurityHttpRequest): Promise<RequestAuthority> {
+    const securityRequest = request ?? { headers: {} };
+    return this.authorization.resolveMutation(securityRequest);
   }
 }

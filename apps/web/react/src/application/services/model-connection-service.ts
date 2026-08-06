@@ -1,11 +1,7 @@
 import { errorMessage } from '@/application/errors/app-error.js';
 import { httpJson, httpVoid } from '@/application/http/http-client.js';
 
-export type ConnectionStatus =
-  | 'disconnected'
-  | 'detecting'
-  | 'connected'
-  | 'error';
+export type ConnectionStatus = 'disconnected' | 'detecting' | 'connected' | 'error';
 
 export type ConnMethod = 'cli' | 'local' | 'signin';
 
@@ -15,6 +11,11 @@ export interface CliInfo {
   authenticated: boolean;
   user?: string;
   loginInProgress?: boolean;
+  modelCatalog?: {
+    availableModels: string[];
+    selectedModel: string;
+    revision: string;
+  };
 }
 
 export interface ProviderConnection {
@@ -23,6 +24,7 @@ export interface ProviderConnection {
   cliInfo?: CliInfo;
   selectedModel: string;
   availableModels: string[];
+  modelCatalogRevision?: string;
   error?: string;
   /** Auth URL captured from the CLI's stdout while a login is in progress. */
   authUrl?: string;
@@ -47,13 +49,13 @@ export const MODEL_CONNECTION_PROVIDER_IDS = ['claude', 'codex', 'ollama'] as co
 
 export const DEFAULT_MODELS: Record<string, string[]> = {
   claude: ['claude-sonnet-4-6', 'claude-opus-4-8', 'claude-haiku-4-5-20251001'],
-  codex:  ['codex-mini-latest', 'o3', 'o4-mini'],
+  codex: ['codex-mini-latest', 'o3', 'o4-mini'],
   ollama: ['gemma4:31b-cloud'],
 };
 
 export const DEFAULT_CONN_METHOD: Record<string, ConnMethod> = {
   claude: 'cli',
-  codex:  'cli',
+  codex: 'cli',
   ollama: 'signin',
 };
 
@@ -75,10 +77,27 @@ export function ollamaModelPatch(
   models: string[],
 ): Partial<ProviderConnection> {
   if (models.length === 0) return { availableModels: DEFAULT_MODELS.ollama };
-  const selectedModel = current?.selectedModel && models.includes(current.selectedModel)
-    ? current.selectedModel
-    : models[0];
+  const selectedModel =
+    current?.selectedModel && models.includes(current.selectedModel)
+      ? current.selectedModel
+      : models[0];
   return { availableModels: models, selectedModel };
+}
+
+export function cliModelCatalogPatch(
+  providerId: string,
+  current: ProviderConnection | undefined,
+  cliInfo: CliInfo,
+): Partial<ProviderConnection> {
+  if (providerId !== 'codex' || !cliInfo.modelCatalog) return {};
+  const { availableModels, selectedModel, revision } = cliInfo.modelCatalog;
+  const currentModel = current?.selectedModel?.trim();
+  return {
+    availableModels,
+    selectedModel:
+      currentModel && availableModels.includes(currentModel) ? currentModel : selectedModel,
+    modelCatalogRevision: revision,
+  };
 }
 
 export function sleep(ms: number): Promise<void> {
@@ -86,10 +105,10 @@ export function sleep(ms: number): Promise<void> {
 }
 
 export async function readCliStatus(providerId: string): Promise<CliInfo> {
-  return httpJson<CliInfo>(
-    `/local-tools/cli/${providerId}/status`,
-    { cache: 'no-store', errorMessage: 'CLI 상태를 감지하지 못했습니다.' },
-  );
+  return httpJson<CliInfo>(`/local-tools/cli/${providerId}/status`, {
+    cache: 'no-store',
+    errorMessage: 'CLI 상태를 감지하지 못했습니다.',
+  });
 }
 
 export async function readOllamaCloudModels(): Promise<string[]> {
@@ -102,33 +121,30 @@ export async function readOllamaCloudModels(): Promise<string[]> {
 }
 
 export async function startCliLogin(providerId: string): Promise<void> {
-  await httpVoid(
-    `/local-tools/cli/${providerId}/login`,
-    { method: 'POST', errorMessage: 'CLI 로그인을 시작하지 못했습니다.' },
-  );
+  await httpVoid(`/local-tools/cli/${providerId}/login`, {
+    method: 'POST',
+    errorMessage: 'CLI 로그인을 시작하지 못했습니다.',
+  });
 }
 
 export async function readCliLoginInfo(providerId: string): Promise<CliLoginInfo | undefined> {
   try {
-    return await httpJson<CliLoginInfo>(
-      `/local-tools/cli/${providerId}/login-info`,
-      { cache: 'no-store', errorMessage: 'CLI 로그인 정보를 읽지 못했습니다.' },
-    );
+    return await httpJson<CliLoginInfo>(`/local-tools/cli/${providerId}/login-info`, {
+      cache: 'no-store',
+      errorMessage: 'CLI 로그인 정보를 읽지 못했습니다.',
+    });
   } catch {
     return undefined;
   }
 }
 
 export async function submitCliCode(providerId: string, code: string): Promise<void> {
-  await httpVoid(
-    `/local-tools/cli/${providerId}/submit-code`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code.trim() }),
-      errorMessage: '인증 코드를 제출하지 못했습니다.',
-    },
-  );
+  await httpVoid(`/local-tools/cli/${providerId}/submit-code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: code.trim() }),
+    errorMessage: '인증 코드를 제출하지 못했습니다.',
+  });
 }
 
 export function openAuthPopup(authUrl: string): Window | null {

@@ -1,0 +1,1375 @@
+{
+  "schemaVersion": 1,
+  "contract": {
+    "source": "../20260727-phase3-reconciliation-phase4a/30-phase5-design-readiness.md",
+    "acceptedRows": [
+      "VP-01",
+      "VP-02",
+      "VP-03",
+      "VP-04",
+      "VP-05",
+      "VP-06",
+      "VP-07",
+      "VP-08",
+      "VP-09",
+      "VP-10",
+      "VP-11",
+      "VP-12",
+      "VP-13",
+      "VP-14",
+      "VP-15",
+      "VP-16",
+      "VP-17",
+      "VP-18"
+    ],
+    "taskDependency": "task_066ef18afa70",
+    "notes": "Initial invitation rows are local pre-completion drafts reached from a prepared setup operation; named public invitation aliases cover the separate redemption state slice.",
+    "selectorSupersession": {
+      "source": "../20260727-phase4c-provider-orchestration/40-react-onboarding-implementation.md",
+      "preservedBy": "../20260728-phase6-invitations/20-web-invitation-contract.md",
+      "replacements": {
+        "startup-router": "onboarding-shell",
+        "welcome-shell": "onboarding-welcome",
+        "primary-action@welcome": "welcome-primary-action"
+      },
+      "scope": ["VP-01", "VP-02", "VP-14"]
+    }
+  },
+  "fixture": {
+    "script": "75-browser-fixture.mjs",
+    "defaultOrigin": "http://127.0.0.1:3399",
+    "bindHost": "127.0.0.1",
+    "defaultPort": 3399,
+    "workspacePort": 3400,
+    "isolatedDevelopmentPorts": {
+      "web": 5174,
+      "teamHttp": 3399,
+      "workspaceHttp": 3400,
+      "chatRsc": 3401,
+      "workspaceRsc": 3402,
+      "teamRsc": 3403,
+      "reportRsc": 3404,
+      "reportHttp": 3405,
+      "chatHttp": 3406
+    },
+    "allowedBrowserOrigins": ["http://localhost:5174", "http://127.0.0.1:5174"],
+    "scenarioSelector": {
+      "priority": ["request-query", "x-collab-fixture", "referrer-query", "collab_fixture-cookie"],
+      "parameter": "fixture",
+      "header": "x-collab-fixture",
+      "cookie": "collab_fixture",
+      "default": "vp-01"
+    },
+    "requestBodyPolicy": {
+      "maximumBytes": 65536,
+      "handling": "discard-unparsed",
+      "logging": "none",
+      "sensitiveFields": ["bootstrapToken", "credential", "code", "recoveryCode"],
+      "rule": "Request bodies are never used to select a response and are never logged, echoed, cached, or written."
+    },
+    "responsePolicy": {
+      "cacheControl": "no-store, max-age=0",
+      "externalCalls": false,
+      "providerSdks": false,
+      "secrets": false,
+      "plaintextInvitationOrRecoveryMaterial": false
+    }
+  },
+  "deterministicPlaceholders": {
+    "teamId": "team-fixture-alpha",
+    "projectId": "project-fixture-launch",
+    "ownerUserId": "user-fixture-owner",
+    "memberUserId": "user-fixture-member",
+    "observerUserId": "user-fixture-observer",
+    "storageAdminUserId": "user-fixture-storage-admin",
+    "operationId": "operation-fixture-0001",
+    "correlationId": "corr-fixture-0001",
+    "resourceId": "resource-fixture-primary",
+    "endpointOrigin": "https://fixture.invalid",
+    "timestamp": "2030-01-01T00:00:00.000Z",
+    "visualOnlyInputCanary": "fixture-input-only",
+    "classification": "All values are synthetic, nonsecret, stable, and invalid outside this loopback fixture."
+  },
+  "initialInvitationStateRoutes": [
+    {
+      "state": "idle",
+      "browserPath": "/?fixture=invitation-idle",
+      "scenario": "invitation-idle"
+    },
+    {
+      "state": "pending",
+      "browserPath": "/?fixture=invitation-pending",
+      "scenario": "invitation-pending",
+      "interaction": "Choose 시작하기, enter only the visualOnlyInputCanary, and submit once."
+    },
+    {
+      "state": "retryable-error",
+      "browserPath": "/?fixture=invitation-failure",
+      "scenario": "invitation-failure",
+      "interaction": "Submit once and wait for the generic bounded rejection; assert the field is empty."
+    },
+    {
+      "state": "success",
+      "browserPath": "/?fixture=invitation-accepted",
+      "scenario": "invitation-accepted",
+      "interaction": "Submit once; the fixture records only an accepted boolean and the next session read becomes an invited member."
+    },
+    {
+      "state": "ambiguous-session-check",
+      "browserPath": "/?fixture=invitation-ambiguous",
+      "scenario": "invitation-ambiguous",
+      "interaction": "Submit once; the delayed generic response permits the UI to capture its non-resubmitting session-check branch."
+    }
+  ],
+  "fixturePayloadCatalog": {
+    "bootstrap.uninitialized": { "status": 200, "body": { "state": "uninitialized" } },
+    "bootstrap.configuring": {
+      "status": 200,
+      "body": { "state": "configuring", "resumable": true }
+    },
+    "bootstrap.ready-invitation": {
+      "status": 200,
+      "body": { "state": "ready", "accessMode": "invitation" }
+    },
+    "bootstrap.ready-dev-picker": {
+      "status": 200,
+      "body": { "state": "ready", "accessMode": "dev-picker" }
+    },
+    "bootstrap.storage-error": {
+      "status": 200,
+      "body": { "state": "storage-error", "retryable": true }
+    },
+    "session.anonymous": { "status": 200, "body": { "authenticated": false } },
+    "session.owner": {
+      "status": 200,
+      "body": {
+        "authenticated": true,
+        "user": {
+          "userId": "user-fixture-owner",
+          "displayName": "Fixture Owner",
+          "activeTeamIds": ["team-fixture-alpha"]
+        },
+        "memberships": [
+          {
+            "teamId": "team-fixture-alpha",
+            "role": "owner",
+            "projectIds": ["project-fixture-launch"]
+          }
+        ],
+        "capabilities": {
+          "system": [],
+          "teams": [
+            {
+              "teamId": "team-fixture-alpha",
+              "values": ["team:members:manage", "team:invitations:manage"]
+            }
+          ]
+        },
+        "expiresAt": "2030-01-01T00:00:00.000Z"
+      }
+    },
+    "session.owner-storage": {
+      "status": 200,
+      "body": {
+        "authenticated": true,
+        "user": {
+          "userId": "user-fixture-owner",
+          "displayName": "Fixture Owner",
+          "activeTeamIds": ["team-fixture-alpha"]
+        },
+        "memberships": [
+          {
+            "teamId": "team-fixture-alpha",
+            "role": "owner",
+            "projectIds": ["project-fixture-launch"]
+          }
+        ],
+        "capabilities": {
+          "system": ["storage:manage"],
+          "teams": [
+            {
+              "teamId": "team-fixture-alpha",
+              "values": ["team:members:manage", "team:invitations:manage"]
+            }
+          ]
+        },
+        "expiresAt": "2030-01-01T00:00:00.000Z"
+      }
+    },
+    "session.member": {
+      "status": 200,
+      "body": {
+        "authenticated": true,
+        "user": {
+          "userId": "user-fixture-member",
+          "displayName": "Fixture Member",
+          "activeTeamIds": ["team-fixture-alpha"]
+        },
+        "memberships": [
+          {
+            "teamId": "team-fixture-alpha",
+            "role": "member",
+            "projectIds": ["project-fixture-launch"]
+          }
+        ],
+        "capabilities": { "system": [], "teams": [] },
+        "expiresAt": "2030-01-01T00:00:00.000Z"
+      }
+    },
+    "session.invited-member": {
+      "status": 200,
+      "body": {
+        "authenticated": true,
+        "user": {
+          "userId": "user-fixture-invited",
+          "displayName": "Fixture Invited Member",
+          "activeTeamIds": ["team-fixture-alpha"]
+        },
+        "memberships": [
+          {
+            "teamId": "team-fixture-alpha",
+            "role": "member",
+            "projectIds": ["project-fixture-launch"]
+          }
+        ],
+        "capabilities": { "system": [], "teams": [] },
+        "expiresAt": "2030-01-01T00:00:00.000Z"
+      }
+    },
+    "session.observer": {
+      "status": 200,
+      "body": {
+        "authenticated": true,
+        "user": {
+          "userId": "user-fixture-observer",
+          "displayName": "Fixture Observer",
+          "activeTeamIds": ["team-fixture-alpha"]
+        },
+        "memberships": [
+          {
+            "teamId": "team-fixture-alpha",
+            "role": "observer",
+            "projectIds": ["project-fixture-launch"]
+          }
+        ],
+        "capabilities": { "system": [], "teams": [] },
+        "expiresAt": "2030-01-01T00:00:00.000Z"
+      }
+    },
+    "session.storage-admin": {
+      "status": 200,
+      "body": {
+        "authenticated": true,
+        "user": {
+          "userId": "user-fixture-storage-admin",
+          "displayName": "Fixture Storage Admin",
+          "activeTeamIds": ["team-fixture-alpha"]
+        },
+        "memberships": [
+          {
+            "teamId": "team-fixture-alpha",
+            "role": "member",
+            "projectIds": ["project-fixture-launch"]
+          }
+        ],
+        "capabilities": { "system": ["storage:manage"], "teams": [] },
+        "expiresAt": "2030-01-01T00:00:00.000Z"
+      }
+    },
+    "setup.storage-default": {
+      "status": 200,
+      "body": {
+        "state": "configuring",
+        "route": "storage",
+        "storage": {
+          "configured": false,
+          "test": "not-started",
+          "provision": "not-started",
+          "phase": "provider-choice"
+        }
+      }
+    },
+    "setup.storage-selected": {
+      "status": 200,
+      "body": {
+        "state": "configuring",
+        "route": "storage",
+        "storage": {
+          "provider": "notion",
+          "configured": false,
+          "test": "not-started",
+          "provision": "not-started",
+          "phase": "credential-entry"
+        }
+      }
+    },
+    "setup.schema-review": {
+      "status": 200,
+      "body": {
+        "state": "configuring",
+        "route": "storage",
+        "storage": {
+          "provider": "notion",
+          "configured": true,
+          "test": "succeeded",
+          "provision": "not-started",
+          "phase": "schema-review"
+        },
+        "schema": {
+          "state": "terminal-conflict",
+          "resources": [
+            { "kind": "team-directory", "state": "compatible" },
+            { "kind": "project-workspace", "state": "missing" },
+            { "kind": "document-store", "state": "conflict" }
+          ],
+          "retryable": false,
+          "correlationId": "corr-fixture-0001"
+        }
+      }
+    },
+    "setup.team-ready": {
+      "status": 200,
+      "body": {
+        "state": "configuring",
+        "route": "team",
+        "storage": {
+          "provider": "notion",
+          "configured": true,
+          "test": "succeeded",
+          "provision": "succeeded"
+        }
+      }
+    },
+    "setup.review-ready": {
+      "status": 200,
+      "body": {
+        "state": "configuring",
+        "route": "review",
+        "storage": {
+          "provider": "notion",
+          "configured": true,
+          "test": "succeeded",
+          "provision": "succeeded"
+        },
+        "operation": {
+          "operationId": "operation-fixture-0001",
+          "revision": 3,
+          "state": "prepared",
+          "steps": {
+            "teamStorage": "succeeded",
+            "workspaceStorage": "succeeded",
+            "firstDirectory": "succeeded"
+          },
+          "summary": {
+            "principalDisplayName": "Fixture Owner",
+            "teamName": "Fixture Alpha",
+            "projectName": "Fixture Launch"
+          }
+        },
+        "review": {
+          "provider": "notion",
+          "resourceState": "configured",
+          "teamName": "Fixture Alpha",
+          "projectName": "Fixture Launch",
+          "invitationCount": 2
+        }
+      }
+    },
+    "setup.expired": {
+      "status": 401,
+      "body": {
+        "code": "bootstrap.setup-expired",
+        "retryable": true,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "storage.test-succeeded": {
+      "status": 200,
+      "body": {
+        "state": "healthy",
+        "provider": "notion",
+        "configured": true,
+        "configurationRevision": 1,
+        "resource": { "kind": "notion-parent", "resourceId": "resource-fixture-primary" },
+        "credentialStored": true,
+        "test": "succeeded"
+      }
+    },
+    "schema.compatible": {
+      "status": 200,
+      "body": {
+        "state": "terminal-conflict",
+        "resources": [
+          { "kind": "team-directory", "state": "compatible" },
+          { "kind": "project-workspace", "state": "missing" },
+          { "kind": "document-store", "state": "conflict" }
+        ],
+        "retryable": false,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "operation.prepared": {
+      "status": 200,
+      "body": {
+        "operationId": "operation-fixture-0001",
+        "revision": 3,
+        "state": "prepared",
+        "steps": {
+          "teamStorage": "succeeded",
+          "workspaceStorage": "succeeded",
+          "firstDirectory": "succeeded"
+        },
+        "summary": {
+          "principalDisplayName": "Fixture Owner",
+          "teamName": "Fixture Alpha",
+          "projectName": "Fixture Launch"
+        }
+      }
+    },
+    "invitation.accepted": { "status": 200, "body": { "outcome": "accepted" } },
+    "auth-users.fixture": {
+      "status": 200,
+      "body": {
+        "users": [
+          {
+            "userId": "user-fixture-member",
+            "displayName": "Fixture Member",
+            "activeTeamIds": ["team-fixture-alpha"]
+          }
+        ]
+      }
+    },
+    "personal-settings.not-found": {
+      "status": 404,
+      "body": {
+        "code": "resource.not-found",
+        "retryable": false,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "personal-settings.member": {
+      "status": 200,
+      "body": {
+        "userId": "user-fixture-member",
+        "activeTeamId": "team-fixture-alpha",
+        "activeProjectId": "project-fixture-launch",
+        "assignedWorkAreaIds": [],
+        "role": "member",
+        "slotPluginMap": {}
+      }
+    },
+    "personal-settings.owner": {
+      "status": 200,
+      "body": {
+        "userId": "user-fixture-owner",
+        "activeTeamId": "team-fixture-alpha",
+        "activeProjectId": "project-fixture-launch",
+        "assignedWorkAreaIds": [],
+        "role": "owner",
+        "slotPluginMap": {}
+      }
+    },
+    "personal-settings.observer": {
+      "status": 200,
+      "body": {
+        "userId": "user-fixture-observer",
+        "activeTeamId": "team-fixture-alpha",
+        "activeProjectId": "project-fixture-launch",
+        "assignedWorkAreaIds": [],
+        "role": "observer",
+        "slotPluginMap": {}
+      }
+    },
+    "personal-settings.storage-admin": {
+      "status": 200,
+      "body": {
+        "userId": "user-fixture-storage-admin",
+        "activeTeamId": "team-fixture-alpha",
+        "activeProjectId": "project-fixture-launch",
+        "assignedWorkAreaIds": [],
+        "role": "member",
+        "slotPluginMap": {}
+      }
+    },
+    "navigation.allowed": {
+      "status": 200,
+      "body": {
+        "activeTeamId": "team-fixture-alpha",
+        "teams": [
+          {
+            "id": "team-fixture-alpha",
+            "name": "Fixture Alpha",
+            "short": "FA",
+            "accent": "var(--primary)",
+            "language": "ko",
+            "role": "member"
+          }
+        ],
+        "members": []
+      }
+    },
+    "navigation.empty": {
+      "status": 200,
+      "body": { "activeTeamId": "", "teams": [], "members": [] }
+    },
+    "dashboard.allowed": {
+      "status": 200,
+      "body": {
+        "teamId": "team-fixture-alpha",
+        "members": [],
+        "projects": [
+          {
+            "id": "project-fixture-launch",
+            "name": "Fixture Launch",
+            "description": "Deterministic local visual fixture",
+            "status": "active",
+            "repositoryCount": 1,
+            "activeAgentCount": 0,
+            "activeWorkAreaCount": 1
+          }
+        ]
+      }
+    },
+    "dashboard.empty": {
+      "status": 200,
+      "body": { "teamId": "team-fixture-alpha", "members": [], "projects": [] }
+    },
+    "workspace.member": {
+      "status": 200,
+      "body": {
+        "revision": "fixture-revision-1",
+        "source": "notion",
+        "syncedAt": "2030-01-01T00:00:00.000Z",
+        "documents": [],
+        "missions": [],
+        "users": [
+          { "userId": "user-fixture-owner", "displayName": "Fixture Owner" },
+          { "userId": "user-fixture-member", "displayName": "Fixture Member" }
+        ],
+        "teams": [
+          {
+            "teamId": "team-fixture-alpha",
+            "name": "Fixture Alpha",
+            "short": "FA",
+            "accent": "var(--primary)",
+            "language": "ko",
+            "status": "active"
+          }
+        ],
+        "memberships": [
+          { "teamId": "team-fixture-alpha", "userId": "user-fixture-owner", "role": "owner" },
+          { "teamId": "team-fixture-alpha", "userId": "user-fixture-member", "role": "member" }
+        ],
+        "projects": [
+          {
+            "projectId": "project-fixture-launch",
+            "teamId": "team-fixture-alpha",
+            "name": "Fixture Launch",
+            "status": "active",
+            "activeWorkAreaIds": []
+          }
+        ],
+        "workAreas": [],
+        "personalContext": {
+          "userId": "user-fixture-member",
+          "activeTeamId": "team-fixture-alpha",
+          "activeProjectId": "project-fixture-launch",
+          "assignedWorkAreaIds": [],
+          "role": "member",
+          "slotPluginMap": {}
+        }
+      }
+    },
+    "workspace.revision": {
+      "status": 200,
+      "body": { "revision": "fixture-revision-1", "syncedAt": "2030-01-01T00:00:00.000Z" }
+    },
+    "storage.health": {
+      "status": 200,
+      "body": { "state": "degraded", "provider": "notion", "configured": true, "retryable": true }
+    },
+    "storage.endpoint-team": {
+      "status": 200,
+      "body": {
+        "service": "team",
+        "current": "notion",
+        "available": ["notion", "obsidian"],
+        "configured": { "notion": true, "obsidian": false },
+        "revision": "fixture-storage-2",
+        "itemCount": 1,
+        "details": {}
+      }
+    },
+    "storage.endpoint-workspace": {
+      "status": 200,
+      "body": {
+        "service": "workspace",
+        "current": "notion",
+        "available": ["notion", "obsidian"],
+        "configured": { "notion": true, "obsidian": false },
+        "revision": "fixture-storage-2",
+        "lastSyncedAt": "2030-01-01T00:00:00.000Z",
+        "itemCount": 0,
+        "details": {}
+      }
+    },
+    "storage.administration": {
+      "status": 200,
+      "body": {
+        "state": "degraded",
+        "provider": "notion",
+        "configured": true,
+        "retryable": true,
+        "configurationRevision": 2,
+        "resource": { "kind": "notion-parent", "resourceId": "resource-fixture-primary" },
+        "credentialStored": true
+      }
+    },
+    "storage.safe-operation": {
+      "status": 200,
+      "body": {
+        "outcome": "accepted",
+        "state": "healthy",
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "team.members": {
+      "status": 200,
+      "body": {
+        "teamId": "team-fixture-alpha",
+        "members": [
+          {
+            "userId": "user-fixture-owner",
+            "displayName": "Fixture Owner",
+            "title": "Owner",
+            "role": "owner",
+            "allowedRoleTransitions": [],
+            "canRemove": false
+          },
+          {
+            "userId": "user-fixture-member",
+            "displayName": "Fixture Member",
+            "title": "Collaborator",
+            "role": "member",
+            "allowedRoleTransitions": ["observer"],
+            "canRemove": true
+          }
+        ]
+      }
+    },
+    "team.invitations": {
+      "status": 200,
+      "body": {
+        "teamId": "team-fixture-alpha",
+        "evaluatedAt": "2030-01-01T00:00:00.000Z",
+        "items": [
+          {
+            "inviteId": "invite-fixture-pending",
+            "prospectiveUserId": "user-fixture-observer",
+            "displayName": "Fixture Observer",
+            "title": "Reviewer",
+            "role": "observer",
+            "status": "pending",
+            "expiresAt": "2030-01-01T00:00:00.000Z",
+            "createdAt": "2029-12-01T00:00:00.000Z",
+            "revision": 1,
+            "allowedActions": ["rotate", "revoke"]
+          },
+          {
+            "inviteId": "invite-fixture-expired",
+            "prospectiveUserId": "user-fixture-expired",
+            "displayName": "Fixture Expired",
+            "role": "member",
+            "status": "expired",
+            "expiresAt": "2025-01-01T00:00:00.000Z",
+            "createdAt": "2024-12-01T00:00:00.000Z",
+            "revision": 4,
+            "allowedActions": ["reissue"]
+          }
+        ]
+      }
+    },
+    "team.invitation-operation-safe": {
+      "status": 409,
+      "body": {
+        "code": "invitation.conflict",
+        "retryable": true,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "error.bootstrap-status": {
+      "status": 503,
+      "body": {
+        "code": "internal.unavailable",
+        "retryable": true,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "error.invitation-generic": {
+      "status": 400,
+      "body": {
+        "code": "invitation.redeem-failed",
+        "retryable": true,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "error.completion-ambiguous": {
+      "status": 503,
+      "body": {
+        "code": "internal.unavailable",
+        "retryable": true,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "error.validation": {
+      "status": 400,
+      "body": {
+        "code": "request.invalid",
+        "retryable": true,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "error.forbidden": {
+      "status": 403,
+      "body": {
+        "code": "auth.forbidden",
+        "retryable": false,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "error.not-found": {
+      "status": 404,
+      "body": {
+        "code": "resource.not-found",
+        "retryable": false,
+        "correlationId": "corr-fixture-0001"
+      }
+    },
+    "error.request-too-large": {
+      "status": 413,
+      "body": {
+        "code": "request.invalid",
+        "retryable": false,
+        "correlationId": "corr-fixture-0001"
+      }
+    }
+  },
+  "scenarioCatalog": {
+    "vp-01": { "bootstrapStatusRef": "bootstrap.uninitialized", "sessionRef": "session.anonymous" },
+    "vp-02": {
+      "bootstrapStatusRef": "bootstrap.uninitialized",
+      "sessionRef": "session.anonymous",
+      "unlockRef": "setup.storage-default",
+      "delayBootstrapStatus": true,
+      "delayUnlock": true
+    },
+    "vp-03": {
+      "bootstrapStatusRef": "bootstrap.uninitialized",
+      "sessionRef": "session.anonymous",
+      "unlockRef": "setup.expired"
+    },
+    "vp-04": {
+      "bootstrapStatusRef": "bootstrap.uninitialized",
+      "sessionRef": "session.anonymous",
+      "unlockRef": "setup.storage-selected"
+    },
+    "vp-05": {
+      "bootstrapStatusRef": "bootstrap.uninitialized",
+      "sessionRef": "session.anonymous",
+      "unlockRef": "setup.storage-selected",
+      "storageTestRef": "storage.test-succeeded",
+      "delayStorageTest": true
+    },
+    "vp-06": {
+      "bootstrapStatusRef": "bootstrap.configuring",
+      "sessionRef": "session.anonymous",
+      "setupRef": "setup.schema-review",
+      "schemaRef": "schema.compatible"
+    },
+    "vp-07": {
+      "bootstrapStatusRef": "bootstrap.configuring",
+      "sessionRef": "session.anonymous",
+      "setupRef": "setup.team-ready",
+      "teamSubmitRef": "error.validation"
+    },
+    "vp-08": {
+      "bootstrapStatusRef": "bootstrap.configuring",
+      "sessionRef": "session.anonymous",
+      "setupRef": "setup.review-ready"
+    },
+    "vp-08-empty": {
+      "bootstrapStatusRef": "bootstrap.configuring",
+      "sessionRef": "session.anonymous",
+      "setupRef": "setup.review-ready"
+    },
+    "vp-08-populated": {
+      "bootstrapStatusRef": "bootstrap.configuring",
+      "sessionRef": "session.anonymous",
+      "setupRef": "setup.review-ready"
+    },
+    "vp-09": {
+      "bootstrapStatusRef": "bootstrap.configuring",
+      "sessionRef": "session.anonymous",
+      "setupRef": "setup.review-ready",
+      "completeRef": "error.completion-ambiguous",
+      "delayComplete": true
+    },
+    "vp-10": { "bootstrapStatusRef": "bootstrap.storage-error", "sessionRef": "session.anonymous" },
+    "vp-11": {
+      "bootstrapStatusRef": "bootstrap.storage-error",
+      "sessionRef": "session.storage-admin",
+      "principal": "storage-admin",
+      "personalSettingsRef": "personal-settings.storage-admin"
+    },
+    "vp-12": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.anonymous",
+      "invitationOutcome": "rejected"
+    },
+    "vp-13": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.member",
+      "principal": "member",
+      "personalSettingsRef": "personal-settings.not-found",
+      "navigationRef": "navigation.allowed",
+      "dashboardRef": "dashboard.allowed"
+    },
+    "vp-13-loading": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.member",
+      "principal": "member",
+      "personalSettingsRef": "personal-settings.not-found",
+      "navigationRef": "navigation.allowed",
+      "delayNavigation": true
+    },
+    "vp-13-empty": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.member",
+      "principal": "member",
+      "personalSettingsRef": "personal-settings.not-found",
+      "navigationRef": "navigation.empty"
+    },
+    "vp-13-selection": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.member",
+      "principal": "member",
+      "personalSettingsRef": "personal-settings.not-found",
+      "navigationRef": "navigation.allowed",
+      "dashboardRef": "dashboard.allowed"
+    },
+    "vp-14": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.member",
+      "principal": "member",
+      "personalSettingsRef": "personal-settings.member",
+      "delayPersonalSettings": true,
+      "delayWorkspace": true
+    },
+    "vp-15": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.owner",
+      "principal": "owner",
+      "personalSettingsRef": "personal-settings.owner"
+    },
+    "vp-16": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.storage-admin",
+      "principal": "storage-admin",
+      "personalSettingsRef": "personal-settings.storage-admin"
+    },
+    "vp-17": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.observer",
+      "principal": "observer",
+      "personalSettingsRef": "personal-settings.observer"
+    },
+    "vp-18": {
+      "bootstrapStatusRef": "bootstrap.configuring",
+      "sessionRef": "session.anonymous",
+      "setupRef": "setup.expired"
+    },
+    "invitation-idle": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.anonymous",
+      "invitationOutcome": "rejected"
+    },
+    "invitation-pending": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.anonymous",
+      "invitationOutcome": "rejected",
+      "delayInvitation": true
+    },
+    "invitation-failure": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.anonymous",
+      "invitationOutcome": "rejected"
+    },
+    "invitation-accepted": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.anonymous",
+      "principal": "invited-member",
+      "invitationOutcome": "accepted",
+      "personalSettingsRef": "personal-settings.not-found"
+    },
+    "invitation-ambiguous": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.anonymous",
+      "invitationOutcome": "rejected",
+      "delayInvitation": true
+    },
+    "bootstrap-status-failure": {
+      "bootstrapStatusRef": "error.bootstrap-status",
+      "sessionRef": "session.anonymous"
+    },
+    "dev-picker": {
+      "bootstrapStatusRef": "bootstrap.ready-dev-picker",
+      "sessionRef": "session.anonymous",
+      "devPicker": true
+    },
+    "owner-storage": {
+      "bootstrapStatusRef": "bootstrap.ready-invitation",
+      "sessionRef": "session.owner-storage",
+      "principal": "owner-storage",
+      "personalSettingsRef": "personal-settings.owner"
+    }
+  },
+  "visualParity": [
+    {
+      "id": "VP-01",
+      "route": { "startupRoute": "welcome", "browserPath": "/?fixture=vp-01", "scenario": "vp-01" },
+      "viewport": { "width": 1440, "height": 900 },
+      "theme": { "mode": "light", "name": "Midnight" },
+      "font": "Pretendard",
+      "scale": "default",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": ["[data-component=\"onboarding-welcome\"]"],
+        "states": ["[data-component=\"onboarding-welcome\"][data-state=\"idle\"]"],
+        "slots": ["welcome-primary-action"]
+      },
+      "allowedFixturePayloadRefs": ["bootstrap.uninitialized", "session.anonymous"]
+    },
+    {
+      "id": "VP-02",
+      "route": { "startupRoute": "welcome", "browserPath": "/?fixture=vp-02", "scenario": "vp-02" },
+      "viewport": { "width": 390, "height": 844 },
+      "theme": { "mode": "light", "name": "Ivory" },
+      "font": "System UI",
+      "scale": "comfortable",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": [
+          "[data-component=\"onboarding-welcome\"]",
+          "[data-component=\"onboarding-shell\"]"
+        ],
+        "states": [
+          "[data-component=\"onboarding-welcome\"][data-state=\"idle\"]",
+          "[data-component=\"onboarding-shell\"][data-state=\"pending\"]"
+        ],
+        "slots": ["welcome-primary-action", "route", "status"]
+      },
+      "allowedFixturePayloadRefs": [
+        "bootstrap.uninitialized",
+        "session.anonymous",
+        "setup.storage-default"
+      ]
+    },
+    {
+      "id": "VP-03",
+      "route": {
+        "startupRoute": "setup-unlock",
+        "browserPath": "/?fixture=vp-03",
+        "scenario": "vp-03"
+      },
+      "viewport": { "width": 834, "height": 1112 },
+      "theme": { "mode": "dark", "name": "Midnight" },
+      "font": "SUIT",
+      "scale": "default",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": ["[data-component=\"setup-unlock-form\"]"],
+        "states": ["[data-state=\"retryable-error\"]"],
+        "slots": ["heading", "token-field", "field-help", "error-summary", "primary-action"]
+      },
+      "allowedFixturePayloadRefs": ["bootstrap.uninitialized", "session.anonymous", "setup.expired"]
+    },
+    {
+      "id": "VP-04",
+      "route": {
+        "startupRoute": "setup-storage",
+        "browserPath": "/?fixture=vp-04",
+        "scenario": "vp-04"
+      },
+      "viewport": { "width": 390, "height": 844 },
+      "theme": { "mode": "dark", "name": "Cobalt" },
+      "font": "Noto Sans KR",
+      "scale": "comfortable",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": ["[data-component=\"storage-provider-choice\"]"],
+        "states": ["[data-state=\"success\"]", "[aria-disabled=\"true\"]"],
+        "slots": [
+          "provider-list",
+          "provider-option",
+          "provider-name",
+          "provider-state",
+          "provider-details"
+        ]
+      },
+      "allowedFixturePayloadRefs": ["setup.storage-selected"]
+    },
+    {
+      "id": "VP-05",
+      "route": {
+        "startupRoute": "setup-storage",
+        "browserPath": "/?fixture=vp-05",
+        "scenario": "vp-05"
+      },
+      "viewport": { "width": 1440, "height": 900 },
+      "theme": { "mode": "light", "name": "Sage" },
+      "font": "Pretendard",
+      "scale": "compact",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": ["[data-component=\"credential-connection-form\"]"],
+        "states": ["[data-state=\"pending\"]", "[data-state=\"success\"]"],
+        "slots": [
+          "endpoint-field",
+          "secret-field",
+          "secret-visibility",
+          "test-action",
+          "test-status",
+          "error-summary"
+        ]
+      },
+      "sensitiveEmptySelectors": ["input[data-visual-sensitive=\"true\"]"],
+      "allowedFixturePayloadRefs": ["setup.storage-selected", "storage.test-succeeded"]
+    },
+    {
+      "id": "VP-06",
+      "route": {
+        "startupRoute": "setup-storage",
+        "browserPath": "/?fixture=vp-06",
+        "scenario": "vp-06"
+      },
+      "viewport": { "width": 834, "height": 1112 },
+      "theme": { "mode": "dark", "name": "Aurora" },
+      "font": "System UI",
+      "scale": "default",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": ["[data-component=\"schema-review-panel\"]"],
+        "states": ["[data-state=\"terminal-error\"]"],
+        "slots": ["resource-list", "resource-row", "resource-state", "confirm-action", "status"]
+      },
+      "allowedFixturePayloadRefs": ["setup.schema-review", "schema.compatible"]
+    },
+    {
+      "id": "VP-07",
+      "route": {
+        "startupRoute": "setup-team",
+        "browserPath": "/?fixture=vp-07",
+        "scenario": "vp-07"
+      },
+      "viewport": { "width": 390, "height": 844 },
+      "theme": { "mode": "light", "name": "Rose" },
+      "font": "SUIT",
+      "scale": "comfortable",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": ["[data-component=\"team-project-form\"]"],
+        "states": ["[data-state=\"retryable-error\"]"],
+        "slots": [
+          "administrator-fields",
+          "team-fields",
+          "project-fields",
+          "error-summary",
+          "primary-action"
+        ]
+      },
+      "allowedFixturePayloadRefs": ["setup.team-ready", "error.validation"]
+    },
+    {
+      "id": "VP-08",
+      "route": {
+        "startupRoute": "setup-members",
+        "browserPath": "/?fixture=vp-08",
+        "scenario": "vp-08",
+        "variants": [
+          {
+            "state": "empty",
+            "browserPath": "/?fixture=vp-08-empty",
+            "interaction": "Capture the initial local draft list before adding a row."
+          },
+          {
+            "state": "populated",
+            "browserPath": "/?fixture=vp-08-populated",
+            "interaction": "Add rows locally and use only deterministic placeholder identities; no invitation is issued before completion."
+          }
+        ]
+      },
+      "viewport": { "width": 1440, "height": 900 },
+      "theme": { "mode": "dark", "name": "Ember" },
+      "font": "Noto Sans KR",
+      "scale": "compact",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": ["[data-component=\"invitation-member-list\"]"],
+        "states": ["[data-state=\"empty\"]", "[data-state=\"success\"]"],
+        "slots": ["member-list", "member-row", "empty-state", "add-action", "remove-action"]
+      },
+      "dynamicSlotSelectors": ["[data-slot=\"member-row\"]"],
+      "allowedFixturePayloadRefs": ["setup.review-ready"]
+    },
+    {
+      "id": "VP-09",
+      "route": {
+        "startupRoute": "setup-review",
+        "browserPath": "/?fixture=vp-09",
+        "scenario": "vp-09"
+      },
+      "viewport": { "width": 834, "height": 1112 },
+      "theme": { "mode": "light", "name": "Midnight" },
+      "font": "Pretendard",
+      "scale": "default",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": ["[data-component=\"setup-review\"]"],
+        "states": ["[data-state=\"pending\"]"],
+        "slots": [
+          "storage-summary",
+          "team-summary",
+          "project-summary",
+          "invitation-summary",
+          "complete-action",
+          "status"
+        ]
+      },
+      "allowedFixturePayloadRefs": ["setup.review-ready", "error.completion-ambiguous"]
+    },
+    {
+      "id": "VP-10",
+      "route": {
+        "startupRoute": "recoverable-error",
+        "browserPath": "/?fixture=vp-10",
+        "scenario": "vp-10"
+      },
+      "viewport": { "width": 390, "height": 844 },
+      "theme": { "mode": "dark", "name": "Midnight" },
+      "font": "System UI",
+      "scale": "comfortable",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": ["[data-component=\"setup-recovery-state\"]"],
+        "states": ["[data-state=\"retryable-error\"]"],
+        "slots": ["severity", "heading", "description", "retry-action", "correlation-reference"]
+      },
+      "forbiddenSelectors": ["[data-slot=\"protected-action\"]"],
+      "allowedFixturePayloadRefs": ["bootstrap.storage-error", "session.anonymous"]
+    },
+    {
+      "id": "VP-11",
+      "route": {
+        "startupRoute": "recoverable-error",
+        "browserPath": "/?fixture=vp-11",
+        "scenario": "vp-11"
+      },
+      "viewport": { "width": 1440, "height": 900 },
+      "theme": { "mode": "dark", "name": "Cobalt" },
+      "font": "Pretendard",
+      "scale": "default",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": [
+          "[data-component=\"setup-recovery-state\"]",
+          "[data-component=\"storage-management-panel\"]"
+        ],
+        "states": ["[data-state=\"retryable-error\"]"],
+        "slots": ["protected-action", "diagnostics", "recovery-action", "status"]
+      },
+      "allowedFixturePayloadRefs": [
+        "bootstrap.storage-error",
+        "session.storage-admin",
+        "storage.administration",
+        "storage.safe-operation"
+      ]
+    },
+    {
+      "id": "VP-12",
+      "route": {
+        "startupRoute": "invitation-entry",
+        "browserPath": "/?fixture=vp-12",
+        "scenario": "vp-12"
+      },
+      "viewport": { "width": 834, "height": 1112 },
+      "theme": { "mode": "light", "name": "Ivory" },
+      "font": "Noto Sans KR",
+      "scale": "comfortable",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": ["[data-component=\"invitation-code-entry\"]"],
+        "states": ["[data-state=\"retryable-error\"]"],
+        "slots": ["code-field", "field-help", "error-summary", "primary-action", "status"]
+      },
+      "sensitiveEmptySelectors": ["input[data-visual-sensitive=\"true\"]"],
+      "allowedFixturePayloadRefs": [
+        "bootstrap.ready-invitation",
+        "session.anonymous",
+        "error.invitation-generic"
+      ]
+    },
+    {
+      "id": "VP-13",
+      "route": {
+        "startupRoute": "project-context",
+        "browserPath": "/?fixture=vp-13",
+        "scenario": "vp-13",
+        "variants": [
+          "/?fixture=vp-13-loading",
+          "/?fixture=vp-13-empty",
+          "/?fixture=vp-13-selection"
+        ]
+      },
+      "viewport": { "width": 1440, "height": 900 },
+      "theme": { "mode": "light", "name": "Midnight" },
+      "font": "System UI",
+      "scale": "compact",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": ["[data-component=\"project-context\"]"],
+        "states": [
+          "[data-state=\"loading\"]",
+          "[data-state=\"empty\"]",
+          "[data-state=\"success\"]"
+        ],
+        "slots": ["project-list", "empty-state", "primary-action", "status"]
+      },
+      "allowedFixturePayloadRefs": [
+        "session.member",
+        "personal-settings.not-found",
+        "navigation.allowed",
+        "navigation.empty",
+        "dashboard.allowed"
+      ]
+    },
+    {
+      "id": "VP-14",
+      "route": { "startupRoute": "ready", "browserPath": "/?fixture=vp-14", "scenario": "vp-14" },
+      "viewport": { "width": 390, "height": 844 },
+      "theme": { "mode": "dark", "name": "Aurora" },
+      "font": "SUIT",
+      "scale": "default",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": ["[data-component=\"onboarding-shell\"]"],
+        "states": ["[data-component=\"onboarding-shell\"][data-state=\"pending\"]"],
+        "slots": ["route", "status"]
+      },
+      "readyFrameSelectors": ["button[aria-label=\"메뉴 열기\"]"],
+      "allowedFixturePayloadRefs": [
+        "session.member",
+        "personal-settings.member",
+        "workspace.member",
+        "workspace.revision"
+      ]
+    },
+    {
+      "id": "VP-15",
+      "route": {
+        "startupRoute": "ready",
+        "browserPath": "/?fixture=vp-15&settings=team",
+        "scenario": "vp-15"
+      },
+      "viewport": { "width": 1440, "height": 900 },
+      "theme": { "mode": "light", "name": "Sage" },
+      "font": "Pretendard",
+      "scale": "default",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": [
+          "[data-component=\"team-administration\"]",
+          "[data-component=\"member-administration\"]",
+          "[data-component=\"invitation-administration\"]"
+        ],
+        "states": ["[data-state=\"success\"]"],
+        "slots": ["member-section", "invitation-section", "member-list", "invitation-list"]
+      },
+      "forbiddenSelectors": ["[data-component=\"storage-management-panel\"]"],
+      "allowedFixturePayloadRefs": [
+        "session.owner",
+        "team.members",
+        "team.invitations",
+        "error.forbidden"
+      ]
+    },
+    {
+      "id": "VP-16",
+      "route": {
+        "startupRoute": "ready",
+        "browserPath": "/?fixture=vp-16&settings=storage",
+        "scenario": "vp-16"
+      },
+      "viewport": { "width": 1440, "height": 900 },
+      "theme": { "mode": "dark", "name": "Ember" },
+      "font": "Pretendard",
+      "scale": "default",
+      "motion": "normal",
+      "expectedSelectors": {
+        "components": ["[data-component=\"storage-management-panel\"]"],
+        "states": ["[data-state=\"success\"]"],
+        "slots": ["diagnostics", "configured-state", "credential-form", "recovery-action", "status"]
+      },
+      "forbiddenSelectors": ["[data-component=\"team-administration\"][data-state=\"success\"]"],
+      "allowedFixturePayloadRefs": [
+        "session.storage-admin",
+        "storage.endpoint-team",
+        "storage.endpoint-workspace",
+        "storage.administration",
+        "storage.safe-operation",
+        "error.forbidden"
+      ]
+    },
+    {
+      "id": "VP-17",
+      "route": {
+        "startupRoute": "forbidden",
+        "browserPath": "/?fixture=vp-17&settings=team",
+        "scenario": "vp-17"
+      },
+      "viewport": { "width": 834, "height": 1112 },
+      "theme": { "mode": "light", "name": "Rose" },
+      "font": "System UI",
+      "scale": "comfortable",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": ["[data-component=\"forbidden-state\"]"],
+        "states": ["[data-state=\"forbidden\"]"],
+        "slots": ["heading", "description", "return-action"]
+      },
+      "allowedFixturePayloadRefs": ["session.observer", "error.forbidden"]
+    },
+    {
+      "id": "VP-18",
+      "route": {
+        "startupRoute": "setup-unlock",
+        "browserPath": "/?fixture=vp-18",
+        "scenario": "vp-18"
+      },
+      "viewport": { "width": 390, "height": 844 },
+      "theme": { "mode": "dark", "name": "Midnight" },
+      "font": "Noto Sans KR",
+      "scale": "compact",
+      "motion": "reduced",
+      "expectedSelectors": {
+        "components": [
+          "[data-component=\"setup-recovery-state\"]",
+          "[data-component=\"setup-unlock-form\"]"
+        ],
+        "states": ["[data-state=\"retryable-error\"]"],
+        "slots": ["severity", "heading", "description", "retry-action", "correlation-reference"]
+      },
+      "sensitiveEmptySelectors": ["input[data-visual-sensitive=\"true\"]"],
+      "allowedFixturePayloadRefs": ["bootstrap.configuring", "session.anonymous", "setup.expired"]
+    }
+  ]
+}

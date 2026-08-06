@@ -33,7 +33,7 @@ function loadState(key: string, fallback: BoardState): BoardState {
       const parsed: BoardState = JSON.parse(raw);
       // Validate: all original section/panel IDs must exist
       const allSections = new Set(fallback.sectionOrder);
-      const allPanels   = new Set(fallback.slots.map(s => s.panelId));
+      const allPanels = new Set(fallback.slots.map(s => s.panelId));
       const ok =
         parsed.sectionOrder.every(id => allSections.has(id)) &&
         parsed.slots.every(s => allPanels.has(s.panelId) && allSections.has(s.sectionId));
@@ -66,47 +66,53 @@ export function usePanelBoard(
   }, [initial, storageKey]);
 
   /** 섹션 순서 변경 */
-  const reorderSections = useCallback((fromId: string, toId: string) => {
-    setState(prev => {
-      const from = prev.sectionOrder.indexOf(fromId);
-      const to   = prev.sectionOrder.indexOf(toId);
-      if (from === -1 || to === -1) return prev;
-      const next = { ...prev, sectionOrder: arrayMove(prev.sectionOrder, from, to) };
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch (error) {
-        void error;
-      }
-      return next;
-    });
-  }, [storageKey]);
+  const reorderSections = useCallback(
+    (fromId: string, toId: string) => {
+      setState(prev => {
+        const from = prev.sectionOrder.indexOf(fromId);
+        const to = prev.sectionOrder.indexOf(toId);
+        if (from === -1 || to === -1) return prev;
+        const next = { ...prev, sectionOrder: arrayMove(prev.sectionOrder, from, to) };
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(next));
+        } catch (error) {
+          void error;
+        }
+        return next;
+      });
+    },
+    [storageKey],
+  );
 
   /**
    * 두 패널 교환.
    * - 같은 섹션: 순서(order)만 스왑
    * - 다른 섹션: sectionId + order 스왑 (행 간 이동)
    */
-  const swapPanels = useCallback((panelA: string, panelB: string) => {
-    setState(prev => {
-      const a = prev.slots.find(s => s.panelId === panelA);
-      const b = prev.slots.find(s => s.panelId === panelB);
-      if (!a || !b) return prev;
-      const next: BoardState = {
-        ...prev,
-        slots: prev.slots.map(s => {
-          if (s.panelId === panelA) return { ...s, sectionId: b.sectionId, order: b.order };
-          if (s.panelId === panelB) return { ...s, sectionId: a.sectionId, order: a.order };
-          return s;
-        }),
-      };
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch (error) {
-        void error;
-      }
-      return next;
-    });
-  }, [storageKey]);
+  const swapPanels = useCallback(
+    (panelA: string, panelB: string) => {
+      setState(prev => {
+        const a = prev.slots.find(s => s.panelId === panelA);
+        const b = prev.slots.find(s => s.panelId === panelB);
+        if (!a || !b) return prev;
+        const next: BoardState = {
+          ...prev,
+          slots: prev.slots.map(s => {
+            if (s.panelId === panelA) return { ...s, sectionId: b.sectionId, order: b.order };
+            if (s.panelId === panelB) return { ...s, sectionId: a.sectionId, order: a.order };
+            return s;
+          }),
+        };
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(next));
+        } catch (error) {
+          void error;
+        }
+        return next;
+      });
+    },
+    [storageKey],
+  );
 
   /** 특정 섹션에 속한 패널 ID 목록 (순서대로) */
   function getPanelsForSection(sectionId: string): string[] {

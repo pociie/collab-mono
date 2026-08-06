@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  ContinuablePromptRequests,
-} from '../context/context-evidence-continuation.js';
+import { ContinuablePromptRequests } from '../context/context-evidence-continuation.js';
 import {
   PromptRunPresence,
   PromptRunQualityView,
@@ -28,9 +26,15 @@ function collaboratorsInput(input?: {
 
   return {
     tracePublisher: clientPublisher,
+    closeRuntimeRouteSession: {} as never,
+    cancellationSessions: {} as never,
+    continuationTransfer: { claimForSubmission: vi.fn() } as never,
+    continuationReadiness: { deriveForContinuation: vi.fn() } as never,
     opening: {
       workspaceRootResolver: {} as never,
+      workspaceWriteAccessResolver: {} as never,
       routeInstructionRequest: {} as never,
+      shadowModeObserver: {} as never,
     },
     route: {
       agentRuntimeProfileReader: {} as never,
@@ -84,12 +88,12 @@ describe('PromptRunSubmissionCollaborations', () => {
     const pendingApprovals = vi.fn(() => [pendingApproval]);
     const statusSnapshot = vi.fn(() => ({ quality }));
 
-    const collaborators = PromptRunSubmissionCollaborations
-      .from(collaboratorsInput({
+    const collaborators = PromptRunSubmissionCollaborations.from(
+      collaboratorsInput({
         approvals: { pendingApprovals } as never,
         runs: { statusSnapshot } as never,
-      }))
-      .collaborators(new ContinuablePromptRequests());
+      }),
+    ).collaborators(new ContinuablePromptRequests());
 
     expect(collaborators.qualitySnapshot()).toBe(quality);
     expect(pendingApprovals).toHaveBeenCalledTimes(1);
@@ -128,5 +132,65 @@ describe('PromptRunSubmissionCollaborations', () => {
     expect(presence.hasOrchestratorRun('orch-2')).toBe(false);
     expect(presence.hasSubAgentRun('sub-1')).toBe(true);
     expect(presence.hasSubAgentRun('sub-2')).toBe(false);
+  });
+
+  it('builds ordinary and reserved openings from identical dependencies while omitting only the reserved seed stager', () => {
+    const input = collaboratorsInput();
+    const workspaceRootResolver = Object.freeze({ resolve: vi.fn() });
+    const workspaceWriteAccessResolver = Object.freeze({ resolve: vi.fn() });
+    const routeInstructionRequest = Object.freeze({ conduct: vi.fn() });
+    const shadowModeObserver = Object.freeze({ observe: vi.fn() });
+    const stageOpeningSeed = vi.fn();
+    const shadowModeOpeningSeedStager = Object.freeze({ stageOpeningSeed });
+    const continuationTransfer = Object.freeze({ claimForSubmission: vi.fn() });
+    const continuationReadiness = Object.freeze({ deriveForContinuation: vi.fn() });
+    const continuableRequests = new ContinuablePromptRequests();
+
+    const collaborators = PromptRunSubmissionCollaborations.from({
+      ...input,
+      continuationTransfer: continuationTransfer as never,
+      continuationReadiness: continuationReadiness as never,
+      opening: {
+        workspaceRootResolver,
+        workspaceWriteAccessResolver,
+        routeInstructionRequest,
+        shadowModeObserver,
+        shadowModeOpeningSeedStager,
+      } as never,
+    }).collaborators(continuableRequests);
+
+    const ordinaryReadiness = Reflect.get(
+      collaborators.openingReadiness as object,
+      'readiness',
+    ) as object;
+    const reservedReadiness = Reflect.get(
+      collaborators.reservedOpeningReadiness as object,
+      'readiness',
+    ) as object;
+    const ordinaryContext = Reflect.get(ordinaryReadiness, 'context') as Record<string, unknown>;
+    const reservedContext = Reflect.get(reservedReadiness, 'context') as Record<string, unknown>;
+
+    for (const [key, dependency] of [
+      ['workspaceRootResolver', workspaceRootResolver],
+      ['workspaceWriteAccessResolver', workspaceWriteAccessResolver],
+      ['routeInstructionRequest', routeInstructionRequest],
+      ['continuableRequests', continuableRequests],
+      ['shadowModeObserver', shadowModeObserver],
+    ] as const) {
+      expect(ordinaryContext[key]).toBe(dependency);
+      expect(reservedContext[key]).toBe(dependency);
+    }
+    expect(ordinaryContext.shadowModeOpeningSeedStager).toBe(shadowModeOpeningSeedStager);
+    expect(reservedContext.shadowModeOpeningSeedStager).not.toBe(shadowModeOpeningSeedStager);
+    expect(Object.isFrozen(reservedContext.shadowModeOpeningSeedStager)).toBe(true);
+    expect(collaborators.continuationTransfer).toBe(continuationTransfer);
+    expect(collaborators.continuationReadiness).toBe(continuationReadiness);
+
+    (
+      reservedContext.shadowModeOpeningSeedStager as {
+        stageOpeningSeed(input: unknown): void;
+      }
+    ).stageOpeningSeed({});
+    expect(stageOpeningSeed).not.toHaveBeenCalled();
   });
 });

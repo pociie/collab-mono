@@ -1,7 +1,4 @@
-import type {
-  PersonalAgentSettingsDto,
-  TeamAgentSettingsDto,
-} from '@collab/app-admin';
+import type { PersonalAgentSettingsDto, TeamAgentSettingsDto } from '@collab/app-admin';
 import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
 
@@ -37,11 +34,11 @@ export const personalAgentSettingsResource = defineResource<
 >({
   queryKey: ({ userId }) => ['agent-settings', 'personal', userId] as const,
 
-  load({ userId }) {
-    return httpJson<PersonalAgentSettingsDto>(
-      `/team/personal-agent-settings?userId=${encodeURIComponent(userId)}`,
-      { cache: 'no-store', errorMessage: '개인 에이전트 설정을 불러오지 못했습니다.' },
-    );
+  load(_scope) {
+    return httpJson<PersonalAgentSettingsDto>('/team/personal-agent-settings', {
+      cache: 'no-store',
+      errorMessage: '개인 에이전트 설정을 불러오지 못했습니다.',
+    });
   },
 
   apply(_snapshot, _scope) {},

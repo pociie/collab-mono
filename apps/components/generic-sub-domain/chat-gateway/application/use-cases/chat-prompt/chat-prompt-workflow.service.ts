@@ -1,25 +1,11 @@
-import type {
-  ContextEvidenceContinuationCommand,
-} from '../../../domain/coordination/index.js';
-import {
-  PromptRunContinuationRejectionResponse,
-} from './prompt-run/response/prompt-run-continuation-rejection-response.js';
+import type { ContextEvidenceContinuationCommand } from '../../../domain/coordination/index.js';
+import { PromptRunContinuationRejectionResponse } from './prompt-run/response/prompt-run-continuation-rejection-response.js';
 import type { PromptRunSubmissionWorkflows } from './prompt-run/submission/prompt-run-submission-workflows.service.js';
-import type {
-  SubmitPromptRequest,
-} from '../../ports/inbound/prompt-submission-use-case-ports.js';
-import {
-  ContinuablePromptRequests,
-} from './prompt-run/context/context-evidence-continuation.js';
-import type {
-  ReplyErrorPublisher,
-} from '../../ports/outbound/publisher/chat-prompt-client-publisher.js';
-import type {
-  ChatPromptClientConnectionPort,
-} from '../../ports/client/chat-client-port.js';
-import type {
-  SubmitPrompt,
-} from '../../ports/inbound/prompt-submission-use-case-ports.js';
+import type { SubmitPromptRequest } from '../../ports/inbound/prompt-submission-use-case-ports.js';
+import { ContinuablePromptRequests } from './prompt-run/context/context-evidence-continuation.js';
+import type { ReplyErrorPublisher } from '../../ports/outbound/publisher/chat-prompt-client-publisher.js';
+import type { ChatPromptClientConnectionPort } from '../../ports/client/chat-client-port.js';
+import type { SubmitPrompt } from '../../ports/inbound/prompt-submission-use-case-ports.js';
 
 export class ChatPromptWorkflowService implements SubmitPrompt {
   private readonly continuableRequests = new ContinuablePromptRequests();
@@ -62,5 +48,4 @@ export class ChatPromptWorkflowService implements SubmitPrompt {
   async send(client: ChatPromptClientConnectionPort, request: SubmitPromptRequest): Promise<void> {
     await this.submissions.create(this.continuableRequests).send(client, request);
   }
-
 }

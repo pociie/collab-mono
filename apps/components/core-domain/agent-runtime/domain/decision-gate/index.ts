@@ -8,5 +8,6 @@ export * from './gate-ref.js';
 export * from './policy-hook-dispatch.js';
 export * from './requirement.js';
 export * from './revision.js';
+export * from './runtime-enforcement-posture.js';
 export * from './score.js';
 export * from './signal.js';

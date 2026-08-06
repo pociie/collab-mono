@@ -76,18 +76,58 @@
           "operations": {
             "type": "array",
             "items": {
-              "type": "object",
-              "required": ["variable", "targetFile", "currentValue", "plannedValue", "direction", "changed"],
-              "additionalProperties": false,
-              "properties": {
-                "variable": { "type": "string" },
-                "targetFile": { "type": "string" },
-                "tokenPath": { "type": "string" },
-                "currentValue": { "type": "string" },
-                "plannedValue": { "type": "string" },
-                "direction": { "enum": ["apply", "revert"] },
-                "changed": { "type": "boolean" }
-              }
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "variable",
+                    "targetFile",
+                    "currentValue",
+                    "plannedValue",
+                    "direction",
+                    "changed"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "variable": { "type": "string" },
+                    "targetFile": { "type": "string" },
+                    "tokenPath": { "type": "string" },
+                    "currentValue": { "type": "string" },
+                    "plannedValue": { "type": "string" },
+                    "direction": { "enum": ["apply", "revert"] },
+                    "changed": { "type": "boolean" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "operationKind",
+                    "adapterId",
+                    "operationHash",
+                    "targetFile",
+                    "currentValue",
+                    "plannedValue",
+                    "direction",
+                    "changed"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "operationKind": {
+                      "const": "set-registered-component-recipe-default"
+                    },
+                    "adapterId": { "type": "string", "minLength": 1 },
+                    "operationHash": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    },
+                    "targetFile": { "type": "string", "minLength": 1 },
+                    "currentValue": { "$ref": "#/$defs/componentRecipeSourceValue" },
+                    "plannedValue": { "$ref": "#/$defs/componentRecipeSourceValue" },
+                    "direction": { "enum": ["apply", "revert"] },
+                    "changed": { "type": "boolean" }
+                  }
+                }
+              ]
             }
           }
         }
@@ -100,6 +140,7 @@
         "allPacketsReferenceSourcePatchPlan",
         "allPacketsReferenceApproval",
         "allPacketOperationsResolveCssVariables",
+        "allPacketOperationsResolveRegisteredAdapters",
         "selectedTargetGroupPacketCovered",
         "dynamicDataPreserved",
         "noSourceWriteWithoutApproval"
@@ -110,11 +151,33 @@
         "allPacketsReferenceSourcePatchPlan": { "type": "boolean" },
         "allPacketsReferenceApproval": { "type": "boolean" },
         "allPacketOperationsResolveCssVariables": { "type": "boolean" },
+        "allPacketOperationsResolveRegisteredAdapters": { "type": "boolean" },
         "selectedTargetGroupPacketCovered": { "type": "boolean" },
         "dynamicDataPreserved": { "type": "boolean" },
         "noSourceWriteWithoutApproval": { "type": "boolean" }
       }
     },
     "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "componentRecipeSourceValue": {
+      "type": "object",
+      "required": ["recipeId", "compiledProps"],
+      "additionalProperties": false,
+      "properties": {
+        "recipeId": { "type": "string", "minLength": 1 },
+        "compiledProps": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        }
+      }
+    }
   }
 }

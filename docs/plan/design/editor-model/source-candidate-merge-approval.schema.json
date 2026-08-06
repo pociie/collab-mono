@@ -15,6 +15,7 @@
     "decisionId",
     "status",
     "approvedMergePacketIds",
+    "approvedPacketIntegrity",
     "excludedPacketIds",
     "reviewer",
     "requiresExplicitApply",
@@ -26,21 +27,45 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": { "const": "design-editor/source-candidate-merge-approval/v1" },
-    "id": { "type": "string" },
-    "runId": { "type": "string" },
-    "generatedAt": { "type": "string" },
-    "sourceCandidateMergeProposalId": { "type": "string" },
-    "sourceCandidateWorkPacketsId": { "type": "string" },
-    "sourceApplyWorkPacketsId": { "type": "string" },
-    "sourceApprovalId": { "type": "string" },
+    "id": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "sourceCandidateMergeProposalId": { "type": "string", "minLength": 1 },
+    "sourceCandidateWorkPacketsId": { "type": "string", "minLength": 1 },
+    "sourceApplyWorkPacketsId": { "type": "string", "minLength": 1 },
+    "sourceApprovalId": { "type": "string", "minLength": 1 },
     "decisionId": { "enum": ["keep-pending", "approve-merge", "reject", "block"] },
     "status": { "enum": ["pending", "approved", "rejected", "blocked"] },
-    "approvedMergePacketIds": { "type": "array", "items": { "type": "string" } },
-    "excludedPacketIds": { "type": "array", "items": { "type": "string" } },
-    "reviewer": { "type": "string" },
-    "requiresExplicitApply": { "type": "boolean" },
-    "writesSource": { "type": "boolean" },
-    "writesSourceApplyWorkPackets": { "type": "boolean" },
+    "approvedMergePacketIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "approvedPacketIntegrity": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["sourceCandidateWorkPacketId", "integrityHash"],
+        "additionalProperties": false,
+        "properties": {
+          "sourceCandidateWorkPacketId": { "type": "string", "minLength": 1 },
+          "integrityHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "excludedPacketIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "reviewer": { "type": "string", "minLength": 1 },
+    "requiresExplicitApply": { "const": true },
+    "writesSource": { "const": false },
+    "writesSourceApplyWorkPackets": { "const": false },
     "assertions": {
       "type": "object",
       "required": [
@@ -55,16 +80,34 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "referencesMergeProposal": { "type": "boolean" },
-        "referencesSourceApplyWorkPackets": { "type": "boolean" },
-        "approvalDoesNotWriteSource": { "type": "boolean" },
-        "approvalDoesNotMutateSourceApplyWorkPackets": { "type": "boolean" },
-        "blockedPacketsExcluded": { "type": "boolean" },
-        "onlyReadyPacketsApproved": { "type": "boolean" },
-        "explicitApplyRequired": { "type": "boolean" },
-        "dynamicDataPreserved": { "type": "boolean" }
+        "referencesMergeProposal": { "const": true },
+        "referencesSourceApplyWorkPackets": { "const": true },
+        "approvalDoesNotWriteSource": { "const": true },
+        "approvalDoesNotMutateSourceApplyWorkPackets": { "const": true },
+        "blockedPacketsExcluded": { "const": true },
+        "onlyReadyPacketsApproved": { "const": true },
+        "explicitApplyRequired": { "const": true },
+        "dynamicDataPreserved": { "const": true }
       }
     },
     "notes": { "type": "array", "items": { "type": "string" } }
-  }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "approved" } } },
+      "then": { "properties": { "decisionId": { "const": "approve-merge" } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "pending" } } },
+      "then": { "properties": { "decisionId": { "const": "keep-pending" } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "rejected" } } },
+      "then": { "properties": { "decisionId": { "const": "reject" } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "blocked" } } },
+      "then": { "properties": { "decisionId": { "const": "block" } } }
+    }
+  ]
 }

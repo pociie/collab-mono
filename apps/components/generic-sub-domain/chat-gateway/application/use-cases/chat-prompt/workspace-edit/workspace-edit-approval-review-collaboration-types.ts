@@ -1,30 +1,11 @@
-import type {
-  ChatPromptClientConnectionPort,
-} from '../../../ports/client/chat-client-port.js';
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  CoordinationNegotiationSessionRecord,
-} from '../../../../domain/coordination/index.js';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  RuntimeManifestSnapshot,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  WorkspaceEditPlan,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  ConsensusReport,
-  WorkflowAIToolPolicy,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  RuntimeFilesystemSandboxPolicy,
-} from '../../../ports/outbound/runtime/index.js';
+import type { ChatPromptClientConnectionPort } from '../../../ports/client/chat-client-port.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
+import type { CoordinationNegotiationSessionRecord } from '../../../../domain/coordination/index.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
+import type { RuntimeManifestSnapshot } from '../../../../domain/prompt-run/index.js';
+import type { WorkspaceEditPlan } from '../../../../domain/prompt-run/index.js';
+import type { ConsensusReport, WorkflowAIToolPolicy } from '../../../../domain/prompt-run/index.js';
+import type { RuntimeFilesystemSandboxPolicy } from '../../../ports/outbound/runtime/index.js';
 import type {
   DynamicWorkflowConsensusMergeDecision,
   GenerateAgentReply,
@@ -34,43 +15,25 @@ import type {
   RunNegotiationSession,
   MaterializedDynamicWorkflowPlan,
 } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
-import type {
-  PromptRunContextRef,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  WorkspaceEditApprovalPublisher,
-} from '../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
+import type { WorkspaceEditApprovalPublisher } from '../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
 import type {
   RouteExecutionAuthorityAssessment,
   WorkspaceEditApprovalGateContext,
   WorkspaceEditApprovalNegotiation,
 } from '../../../../domain/prompt-run/index.js';
-import type {
-  ApprovalRequests,
-} from '../prompt-run/collaboration/prompt-run-approval-collaborations.js';
-import type {
-  NegotiationSessions,
-} from '../prompt-run/collaboration/prompt-run-negotiation-collaborations.js';
-import type {
-  WorkspaceEditApprovalReviewCollaboration,
-} from '../../../ports/outbound/run/workspace-edit-run-collaboration.js';
-import type {
-  WorkspaceEditConsensusGateResponseResult,
-} from './workspace-edit-consensus-gate-response.js';
-import type {
-  WorkspaceEditDynamicWorkflowReviewResult,
-} from './workspace-edit-dynamic-workflow-review.js';
-import type {
-  WorkspaceEditApprovalWaitingRequest,
-} from './workspace-edit-approval-waiting-response.js';
-import type {
-  PromptRouteControl,
-} from '../prompt-route/index.js';
+import type { ApprovalRequests } from '../prompt-run/collaboration/prompt-run-approval-collaborations.js';
+import type { NegotiationSessions } from '../prompt-run/collaboration/prompt-run-negotiation-collaborations.js';
+import type { WorkspaceEditApprovalReviewCollaboration } from '../../../ports/outbound/run/workspace-edit-run-collaboration.js';
+import type { WorkspaceEditConsensusGateResponseResult } from './workspace-edit-consensus-gate-response.js';
+import type { WorkspaceEditDynamicWorkflowReviewResult } from './workspace-edit-dynamic-workflow-review.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { WorkspaceEditApprovalWaitingRequest } from './workspace-edit-approval-waiting-response.js';
+import type { PromptRouteControl } from '../prompt-route/index.js';
 
 export interface WorkspaceEditApprovalGateDecision extends DynamicWorkflowConsensusMergeDecision {}
 
-export interface WorkspaceEditApprovalRequest
-  extends WorkspaceEditApprovalWaitingRequest<WorkspaceEditApprovalGateDecision> {
+export interface WorkspaceEditApprovalRequest extends WorkspaceEditApprovalWaitingRequest<WorkspaceEditApprovalGateDecision> {
   readonly orchestratorRun: OrchestratorRun;
   readonly subAgentRun: SubAgentRun;
 }
@@ -112,6 +75,7 @@ export interface WorkspaceEditDynamicWorkflowReviewer {
     readonly toolPolicy: WorkflowAIToolPolicy;
     readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
     readonly reasoningEffort?: 'low' | 'medium' | 'high';
+    readonly runtimeRouteSession: RuntimeRouteSession;
   }): Promise<WorkspaceEditDynamicWorkflowReviewResult>;
 }
 

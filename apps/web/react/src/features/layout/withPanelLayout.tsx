@@ -30,11 +30,11 @@ export function withPanelLayout(
     function WithPanelLayout(props: P & { slots: Slots }) {
       // LayoutBoard 안에 있으면 보드 상태를 읽고, 없으면 기본값 사용
       const boardPanelIds = useBoardSection(sectionId);
-      const boardDrag     = useBoardDrag();
+      const boardDrag = useBoardDrag();
 
-      const isInBoard      = boardPanelIds.length > 0;
-      const currentIds     = isInBoard ? boardPanelIds : layoutDef.panels.map(p => p.id);
-      const externalDrag   = isInBoard ? boardDrag : undefined;
+      const isInBoard = boardPanelIds.length > 0;
+      const currentIds = isInBoard ? boardPanelIds : layoutDef.panels.map(p => p.id);
+      const externalDrag = isInBoard ? boardDrag : undefined;
 
       // 현재 슬롯 순서에 맞게 PanelLayoutDef를 재구성
       // (cross-section 교환 후 다른 ID가 이 섹션에 들어올 수 있음)
@@ -61,8 +61,7 @@ export function withPanelLayout(
         />
       );
     }
-    WithPanelLayout.displayName =
-      `withPanelLayout(${sectionId}/${Component.displayName ?? Component.name ?? 'Component'})`;
+    WithPanelLayout.displayName = `withPanelLayout(${sectionId}/${Component.displayName ?? Component.name ?? 'Component'})`;
     return WithPanelLayout;
   };
 }

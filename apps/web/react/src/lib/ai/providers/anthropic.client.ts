@@ -1,4 +1,9 @@
-import type { WorkflowAIChatInput, WorkflowAIClient, WorkflowAIClientInput, WorkflowAIReasoningEffort } from '../workflow-ai-client';
+import type {
+  WorkflowAIChatInput,
+  WorkflowAIClient,
+  WorkflowAIClientInput,
+  WorkflowAIReasoningEffort,
+} from '../workflow-ai-client';
 
 // Extended-thinking token budgets per effort level (Claude 4.x thinking-capable models only).
 const THINKING_BUDGET_TOKENS: Record<WorkflowAIReasoningEffort, number> = {
@@ -20,8 +25,8 @@ export class AnthropicWorkflowAIClient implements WorkflowAIClient {
     const model = input.model ?? this.defaultModel;
 
     const headers: Record<string, string> = {
-      'Content-Type':        'application/json',
-      'anthropic-version':   '2023-06-01',
+      'Content-Type': 'application/json',
+      'anthropic-version': '2023-06-01',
     };
     if (this.useBearer) {
       headers['Authorization'] = `Bearer ${this.apiKey}`;
@@ -37,11 +42,13 @@ export class AnthropicWorkflowAIClient implements WorkflowAIClient {
         max_tokens: 4096,
         system: input.system,
         messages: [{ role: 'user', content: input.user }],
-        tools: [{
-          name: 'workflow_plan',
-          description: '워크플로 계획을 JSON 형식으로 반환합니다.',
-          input_schema: input.schema,
-        }],
+        tools: [
+          {
+            name: 'workflow_plan',
+            description: '워크플로 계획을 JSON 형식으로 반환합니다.',
+            input_schema: input.schema,
+          },
+        ],
         tool_choice: { type: 'tool', name: 'workflow_plan' },
       }),
     });
@@ -51,7 +58,7 @@ export class AnthropicWorkflowAIClient implements WorkflowAIClient {
       throw new Error(`Anthropic API error ${res.status}: ${text}`);
     }
 
-    const data = await res.json() as { content: Array<{ type: string; input: unknown }> };
+    const data = (await res.json()) as { content: Array<{ type: string; input: unknown }> };
     const toolUse = data.content.find(b => b.type === 'tool_use');
     if (!toolUse) throw new Error('Anthropic: tool_use 블록이 응답에 없습니다.');
     return toolUse.input as T;
@@ -61,8 +68,8 @@ export class AnthropicWorkflowAIClient implements WorkflowAIClient {
     const model = input.model ?? this.defaultModel;
 
     const headers: Record<string, string> = {
-      'Content-Type':        'application/json',
-      'anthropic-version':   '2023-06-01',
+      'Content-Type': 'application/json',
+      'anthropic-version': '2023-06-01',
     };
     if (this.useBearer) {
       headers['Authorization'] = `Bearer ${this.apiKey}`;
@@ -70,7 +77,9 @@ export class AnthropicWorkflowAIClient implements WorkflowAIClient {
       headers['x-api-key'] = this.apiKey;
     }
 
-    const budgetTokens = input.reasoningEffort ? THINKING_BUDGET_TOKENS[input.reasoningEffort] : undefined;
+    const budgetTokens = input.reasoningEffort
+      ? THINKING_BUDGET_TOKENS[input.reasoningEffort]
+      : undefined;
 
     const res = await fetch(`${this.baseUrl}/messages`, {
       method: 'POST',
@@ -89,7 +98,7 @@ export class AnthropicWorkflowAIClient implements WorkflowAIClient {
       throw new Error(`Anthropic API error ${res.status}: ${text}`);
     }
 
-    const data = await res.json() as { content: Array<{ type: string; text?: string }> };
+    const data = (await res.json()) as { content: Array<{ type: string; text?: string }> };
     const text = data.content.find(b => b.type === 'text')?.text;
     if (!text) throw new Error('Anthropic: text 블록이 응답에 없습니다.');
     return text;

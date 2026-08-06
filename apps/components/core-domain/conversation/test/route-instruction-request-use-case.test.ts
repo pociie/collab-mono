@@ -18,6 +18,7 @@ import {
   routeForLlmRouteJudgement,
 } from '../domain/execution/llm-route-judgement.domain-policy.js';
 import { createRouteInstructionRequestUseCase } from '../application/use-cases/route-instruction-request-use-case.js';
+import { instructionRoutingUseCases } from '../composition/instruction-routing.js';
 
 describe('RouteInstructionRequestUseCase', () => {
   const useCase = createRouteInstructionRequestUseCase();
@@ -607,5 +608,202 @@ describe('RouteInstructionRequestUseCase', () => {
       requestRefId: 'req-new',
       requestRef: { id: 'req-existing', label: '기존 요청', excerpt: '설명' },
     }).requestRef).toEqual({ id: 'req-existing', label: '기존 요청', excerpt: '설명' });
+  });
+
+  it('keeps the legacy operation compatible and defaults governed routing to enforced', () => {
+    const bundle = instructionRoutingUseCases();
+    const input = {
+      content: 'README 문서를 수정하기 전에 승인 받아줘',
+      requestRefId: 'req-governed-default',
+      workspacePath: '/workspace',
+      hasWriteAccess: true,
+      contextRefKinds: ['workspace_path'],
+      structuredJudgement: judgement({
+        primaryIntent: 'edit_workspace',
+        workflowTopology: 'orchestrator_worker',
+        actionAuthority: 'write_after_approval',
+        needsHumanDecision: false,
+        requiredContextKinds: ['workspace_path'],
+      }),
+    };
+    const legacy = bundle.routeInstructionRequest.conduct(input);
+    const governed = bundle.governedRouteInstructionRequest.conduct(input);
+
+    expect(governed.route).toEqual(legacy);
+    expect(Object.keys(legacy)).toEqual([
+      'intent',
+      'signalProfile',
+      'continuationSignal',
+      'route',
+      'routeContract',
+      'requestRef',
+    ]);
+    expect(governed.routeGovernance.posture).toEqual({ mode: 'enforced' });
+    expect(governed.routeGovernance.evaluatedDecision.disposition).toBe('require_approval');
+    expect(governed.routeGovernance.effectiveDecision).toEqual(
+      governed.routeGovernance.evaluatedDecision,
+    );
+    expect(governed.routeGovernance.wouldBlock).toBe(false);
+  });
+
+  it('makes development-open observable without relaxing ordinary workspace approval', () => {
+    const bundle = instructionRoutingUseCases({
+      routeGovernancePosture: { mode: 'development_open' },
+    });
+    const governed = bundle.governedRouteInstructionRequest.conduct({
+      content: 'README 문서를 수정하기 전에 승인 받아줘',
+      requestRefId: 'req-governed-open',
+      workspacePath: '/workspace',
+      hasWriteAccess: true,
+      contextRefKinds: ['workspace_path'],
+      structuredJudgement: judgement({
+        primaryIntent: 'edit_workspace',
+        workflowTopology: 'orchestrator_worker',
+        actionAuthority: 'write_after_approval',
+        needsHumanDecision: false,
+        requiredContextKinds: ['workspace_path'],
+      }),
+    });
+
+    expect(governed.routeGovernance.posture).toEqual({ mode: 'development_open' });
+    expect(governed.routeGovernance.evaluatedDecision.disposition).toBe('require_approval');
+    expect(governed.routeGovernance.effectiveDecision.disposition).toBe('require_approval');
+    expect(governed.routeGovernance.effectiveDecision.authority).toBe(
+      governed.routeGovernance.evaluatedDecision.authority,
+    );
+    expect(governed.routeGovernance.effectiveDecision.routeContract).toEqual(
+      governed.routeGovernance.evaluatedDecision.routeContract,
+    );
+    expect(governed.routeGovernance.effectiveDecision.routeContract.toolPolicy.workspaceEdit).toBe(
+      'approval_required',
+    );
+    expect(governed.routeGovernance.effectiveDecision.routeContract.approvalPolicy).toEqual(
+      expect.objectContaining({
+        required: true,
+        approvalKind: 'workspace_edit',
+      }),
+    );
+    expect(governed.routeGovernance.wouldBlock).toBe(false);
+    expect(governed.routeGovernance.ruleEvaluations).toContainEqual(
+      expect.objectContaining({
+        ruleId: 'ordinary-workspace-edit-approval',
+        hardSafety: false,
+        wouldBlock: false,
+      }),
+    );
+  });
+
+  it('keeps hard and non-ready routing identical in enforced and development-open modes', () => {
+    const cases = [
+      {
+        label: 'blocked write access',
+        input: {
+          content: 'README 문서를 수정해줘',
+          requestRefId: 'req-posture-blocked',
+          workspacePath: '/workspace',
+          hasWriteAccess: false,
+          structuredJudgement: judgement({
+            primaryIntent: 'edit_workspace',
+            actionAuthority: 'write_granted',
+          }),
+        },
+        disposition: 'block',
+      },
+      {
+        label: 'missing context',
+        input: {
+          content: 'README 문서를 수정해줘',
+          requestRefId: 'req-posture-context',
+          workspacePath: '/workspace',
+          hasWriteAccess: true,
+          structuredJudgement: judgement({
+            primaryIntent: 'edit_workspace',
+            actionAuthority: 'write_granted',
+            requiredContextKinds: ['workspace_path', 'target_files'],
+          }),
+        },
+        disposition: 'require_context',
+      },
+      {
+        label: 'high risk',
+        input: {
+          content: '인증 설정을 변경하고 배포해줘',
+          requestRefId: 'req-posture-risk',
+          workspacePath: '/workspace',
+          hasWriteAccess: true,
+          contextRefKinds: ['workspace_path'],
+          structuredJudgement: judgement({
+            primaryIntent: 'edit_workspace',
+            actionAuthority: 'write_granted',
+            risk: 'high',
+            requiredContextKinds: ['workspace_path'],
+          }),
+        },
+        disposition: 'require_approval',
+      },
+      {
+        label: 'agent configuration',
+        input: {
+          content: '에이전트 설정을 변경해줘',
+          requestRefId: 'req-posture-config',
+          workspacePath: '/workspace',
+          hasWriteAccess: true,
+          structuredJudgement: judgement({
+            primaryIntent: 'configure_agent',
+            workflowTopology: 'configuration_update',
+            actionAuthority: 'write_granted',
+          }),
+        },
+        disposition: 'require_approval',
+      },
+      {
+        label: 'failure review',
+        input: {
+          content: '실패한 실행을 복구해줘',
+          requestRefId: 'req-posture-review',
+          structuredJudgement: judgement({
+            primaryIntent: 'recover_failure',
+            actionAuthority: 'read_only',
+            needsHumanDecision: true,
+          }),
+        },
+        disposition: 'require_review',
+      },
+    ] as const;
+    const enforced = instructionRoutingUseCases({
+      routeGovernancePosture: { mode: 'enforced' },
+    });
+    const developmentOpen = instructionRoutingUseCases({
+      routeGovernancePosture: { mode: 'development_open' },
+    });
+
+    for (const routeCase of cases) {
+      const strict = enforced.governedRouteInstructionRequest.conduct(routeCase.input);
+      const observed = developmentOpen.governedRouteInstructionRequest.conduct(routeCase.input);
+      expect(strict.routeGovernance.evaluatedDecision.disposition, routeCase.label).toBe(
+        routeCase.disposition,
+      );
+      expect(strict.routeGovernance.effectiveDecision, routeCase.label).toEqual(
+        strict.routeGovernance.evaluatedDecision,
+      );
+      expect(observed.routeGovernance.evaluatedDecision, routeCase.label).toEqual(
+        strict.routeGovernance.evaluatedDecision,
+      );
+      expect(observed.routeGovernance.effectiveDecision, routeCase.label).toEqual(
+        strict.routeGovernance.effectiveDecision,
+      );
+      expect(observed.routeGovernance.ruleEvaluations, routeCase.label).toEqual(
+        strict.routeGovernance.ruleEvaluations,
+      );
+      expect(observed.routeGovernance.wouldBlock, routeCase.label).toBe(false);
+    }
+  });
+
+  it('rejects unknown posture at the owner composition boundary', () => {
+    expect(() =>
+      instructionRoutingUseCases({
+        routeGovernancePosture: { mode: 'warn' } as never,
+      }),
+    ).toThrow('conversation_route_governance_posture_invalid');
   });
 });

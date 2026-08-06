@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-  OrchestratorRun,
-} from '../../../../../domain/prompt-run/index.js';
-import {
-  PromptRunRuntimeClaimBinding,
-} from './prompt-run-runtime-claim-binding.js';
+import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js';
+import { PromptRunRuntimeClaimBinding } from './prompt-run-runtime-claim-binding.js';
 
 const orchestratorRun: OrchestratorRun = {
   id: 'orch-1',
@@ -23,9 +19,13 @@ describe('PromptRunRuntimeClaimBinding', () => {
       ...orchestratorRun,
       boundFlowIds: ['flow-1'],
     };
+    const persistedRun = {
+      ...updatedRun,
+      reasoning: ['Responder claimed this run.'],
+    };
     const runs = {
       updateOrchestratorRun: vi.fn(() => updatedRun),
-      appendOrchestratorReasoning: vi.fn(),
+      appendOrchestratorReasoning: vi.fn(() => persistedRun),
       emitRunTrace: vi.fn(),
     };
     const readiness = {
@@ -58,9 +58,10 @@ describe('PromptRunRuntimeClaimBinding', () => {
     });
 
     expect(result).toEqual({
-      orchestratorRun: updatedRun,
+      orchestratorRun: persistedRun,
       readiness,
     });
+    expect(result.orchestratorRun).toBe(persistedRun);
     expect(runs.updateOrchestratorRun).toHaveBeenCalledWith(client, orchestratorRun, {
       boundFlowIds: ['flow-1'],
     });

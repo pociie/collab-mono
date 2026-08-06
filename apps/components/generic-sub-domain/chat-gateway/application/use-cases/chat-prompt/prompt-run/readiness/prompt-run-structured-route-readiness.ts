@@ -1,6 +1,7 @@
 import type { PromptRunRequestRef } from '../../../../../domain/prompt-run/index.js';
 import type { GenerateStructuredOutput } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type { PromptRunRoutingContext } from '../../../../../domain/prompt-run/index.js';
+import type { WorkspaceWriteAccessEvidence } from '../../../../ports/outbound/workspace/workspace-write-access-resolver.js';
 import {
   createPromptRunStructuredRouteReadinessContext,
   type PromptRunStructuredRouteReadinessContext,
@@ -19,7 +20,7 @@ export interface PromptRunStructuredRouteReadinessInput {
   readonly generateStructuredOutput: GenerateStructuredOutput;
   readonly routingContext: PromptRunRoutingContext;
   readonly content: string;
-  readonly workspacePath?: string;
+  readonly workspaceWriteAccess: WorkspaceWriteAccessEvidence;
   readonly requestRef: PromptRunRequestRef;
   readonly model?: string;
   readonly providerId?: string;
@@ -43,7 +44,7 @@ export class PromptRunStructuredRouteReadiness {
       generateStructuredOutput: input.generateStructuredOutput,
       routingContext: input.routingContext,
       content: input.content,
-      workspacePath: input.workspacePath,
+      workspaceWriteAccess: input.workspaceWriteAccess,
       requestRef: input.requestRef,
       model: input.model,
       providerId: input.providerId,

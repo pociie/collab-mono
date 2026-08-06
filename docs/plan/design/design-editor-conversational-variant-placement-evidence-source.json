@@ -1,0 +1,254 @@
+{
+  "schemaVersion": "collab-evidence-source/v1",
+  "workspaceRoot": "../../..",
+  "sourceRevision": "resolved-at-run",
+  "planRevision": "design-editor-conversational-variant-placement-loop-plan/2026-08-06",
+  "validationScopeMapPath": "docs/plan/design/design-editor-conversational-variant-placement-validation-scope-map.json",
+  "sources": [
+    {
+      "id": "active-plan",
+      "path": "docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md",
+      "kind": "plan",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["plan", "phase-contract"]
+    },
+    {
+      "id": "execution-profile",
+      "path": "docs/plan/design/design-editor-conversational-variant-placement-loop-execution-profile.json",
+      "kind": "execution-profile",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["loop-selection", "report-only"]
+    },
+    {
+      "id": "validation-scope",
+      "path": "docs/plan/design/design-editor-conversational-variant-placement-validation-scope-map.json",
+      "kind": "validation-contract",
+      "owner": "validation-agent",
+      "shared": true,
+      "tags": ["impact-graph", "cache-policy"]
+    },
+    {
+      "id": "repository-agent-rules",
+      "path": "AGENTS.md",
+      "kind": "governance",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["repository", "guardrails"]
+    },
+    {
+      "id": "module-boundary-map",
+      "path": "config/project-structure/module-boundary-map.mjs",
+      "kind": "architecture",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["module-boundary"]
+    },
+    {
+      "id": "pre-route-governance",
+      "path": "artifacts/loop-architecture/core/pre-route-workflow-resolution.md",
+      "kind": "loop-governance",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["workflow", "report-only"]
+    },
+    {
+      "id": "evidence-loop-governance",
+      "path": "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md",
+      "kind": "loop-governance",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["baseline", "delta", "validation-cache"]
+    },
+    {
+      "id": "loop-profile-resolver",
+      "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.mjs",
+      "kind": "execution-support",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["loop-selection", "report-only"]
+    },
+    {
+      "id": "loop-run-preparer",
+      "path": "artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/prepare_loop_run.mjs",
+      "kind": "execution-support",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["baseline", "validation-plan", "report-only"]
+    },
+    {
+      "id": "design-editor-loop-governance",
+      "path": "artifacts/agent-loop/design/design-editor/design-editor-governance-structure.md",
+      "kind": "loop-governance",
+      "owner": "coordinator",
+      "shared": true,
+      "tags": ["design-editor", "source-approval"]
+    },
+    {
+      "id": "chat-port",
+      "path": "apps/tools/design-editor/src/chat/designConversationPort.ts",
+      "kind": "source",
+      "owner": "chat-workflow-agent",
+      "shared": false,
+      "tags": ["conversation", "adapter-port"]
+    },
+    {
+      "id": "chat-gateway-runtime",
+      "path": "apps/components/generic-sub-domain/chat-gateway/composition/runtime.providers.ts",
+      "kind": "source",
+      "owner": "chat-workflow-agent",
+      "shared": false,
+      "tags": ["chat-gateway", "composition"]
+    },
+    {
+      "id": "ideation-prompt-profile",
+      "path": "apps/agent/collab-agent-mcp/src/design-editor/design-ideation-prompt-profile.ts",
+      "kind": "source",
+      "owner": "prompt-strategy-agent",
+      "shared": false,
+      "tags": ["prompt", "ideation"]
+    },
+    {
+      "id": "image-prompt-profile",
+      "path": "apps/agent/collab-agent-mcp/src/design-editor/design-image-concept-prompt-profile.ts",
+      "kind": "source",
+      "owner": "prompt-strategy-agent",
+      "shared": false,
+      "tags": ["prompt", "image"]
+    },
+    {
+      "id": "gallery-modal",
+      "path": "apps/tools/design-editor/src/gallery/DesignConceptGalleryModal.tsx",
+      "kind": "source",
+      "owner": "variant-experience-agent",
+      "shared": false,
+      "tags": ["gallery", "modal"]
+    },
+    {
+      "id": "editor-visual-system",
+      "path": "apps/tools/design-editor/src/visual-system/designEditorConversationGallery.css",
+      "kind": "source",
+      "owner": "visual-system-agent",
+      "shared": false,
+      "tags": ["display-system", "responsive", "accessibility"]
+    },
+    {
+      "id": "placement-model",
+      "path": "apps/tools/design-editor/src/placement/variantPlacementModel.ts",
+      "kind": "source",
+      "owner": "preview-placement-agent",
+      "shared": false,
+      "tags": ["placement", "preview"]
+    },
+    {
+      "id": "preview-protocol",
+      "path": "apps/components/supporting-domain/design-preview/domain/preview-protocol/preview-protocol.ts",
+      "kind": "source",
+      "owner": "preview-placement-agent",
+      "shared": false,
+      "tags": ["preview", "public-contract"]
+    },
+    {
+      "id": "source-candidate-model",
+      "path": "apps/tools/design-editor/src/source/sourceCandidateModel.ts",
+      "kind": "source",
+      "owner": "source-safety-agent",
+      "shared": false,
+      "tags": ["source-candidate", "approval"]
+    },
+    {
+      "id": "source-mapper",
+      "path": "apps/agent/collab-agent-mcp/src/design-editor/runtime-correlation-source-mapper.ts",
+      "kind": "source",
+      "owner": "source-safety-agent",
+      "shared": false,
+      "tags": ["source-map", "correlation"]
+    },
+    {
+      "id": "design-editor-package",
+      "path": "apps/tools/design-editor/package.json",
+      "kind": "validation-config",
+      "owner": "validation-agent",
+      "shared": false,
+      "tags": ["commands", "package"]
+    },
+    {
+      "id": "mcp-package",
+      "path": "apps/agent/collab-agent-mcp/package.json",
+      "kind": "validation-config",
+      "owner": "validation-agent",
+      "shared": false,
+      "tags": ["commands", "package"]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "decision-primary-loop",
+      "revision": "1",
+      "status": "accepted",
+      "summary": "Design Editor is the primary downstream loop and retains readiness, approval, and completion ownership.",
+      "evidenceIds": ["active-plan", "execution-profile", "design-editor-loop-governance"]
+    },
+    {
+      "id": "decision-evidence-prerequisite",
+      "revision": "1",
+      "status": "accepted",
+      "summary": "Evidence and validation reuse runs before implementation and at phase boundaries without executing validations or deciding completion.",
+      "evidenceIds": ["active-plan", "execution-profile", "evidence-loop-governance"]
+    },
+    {
+      "id": "decision-conditional-design-loops",
+      "revision": "1",
+      "status": "accepted",
+      "summary": "Frontend design source and visual parity loops participate only from explicit source-contract or comparable-render signals.",
+      "evidenceIds": ["active-plan", "execution-profile"]
+    }
+  ],
+  "roles": [
+    {
+      "id": "coordinator",
+      "evidenceIds": [],
+      "decisionIds": [
+        "decision-primary-loop",
+        "decision-evidence-prerequisite",
+        "decision-conditional-design-loops"
+      ]
+    },
+    {
+      "id": "chat-workflow-agent",
+      "evidenceIds": ["chat-port", "chat-gateway-runtime"],
+      "decisionIds": ["decision-primary-loop"]
+    },
+    {
+      "id": "prompt-strategy-agent",
+      "evidenceIds": ["ideation-prompt-profile", "image-prompt-profile"],
+      "decisionIds": ["decision-primary-loop"]
+    },
+    {
+      "id": "variant-experience-agent",
+      "evidenceIds": ["gallery-modal"],
+      "decisionIds": ["decision-primary-loop", "decision-conditional-design-loops"]
+    },
+    {
+      "id": "visual-system-agent",
+      "evidenceIds": ["editor-visual-system"],
+      "decisionIds": ["decision-conditional-design-loops"]
+    },
+    {
+      "id": "preview-placement-agent",
+      "evidenceIds": ["placement-model", "preview-protocol"],
+      "decisionIds": ["decision-primary-loop"]
+    },
+    {
+      "id": "source-safety-agent",
+      "evidenceIds": ["source-candidate-model", "source-mapper"],
+      "decisionIds": ["decision-primary-loop"]
+    },
+    {
+      "id": "validation-agent",
+      "evidenceIds": ["design-editor-package", "mcp-package"],
+      "decisionIds": ["decision-evidence-prerequisite"]
+    }
+  ]
+}

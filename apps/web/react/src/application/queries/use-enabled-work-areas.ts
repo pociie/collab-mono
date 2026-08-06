@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-const storageKey = (teamId: string, adapter: string) =>
-  `collab:enabled-areas:${adapter}:${teamId}`;
+const storageKey = (teamId: string, adapter: string) => `collab:enabled-areas:${adapter}:${teamId}`;
 
 function readIds(teamId: string, adapter: string): string[] | null {
   try {

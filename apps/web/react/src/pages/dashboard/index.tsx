@@ -15,40 +15,36 @@ import {
 } from '@/pages/dashboard/components/workspace/document-panels.rsc';
 import { DeadlineSlot } from '@/pages/dashboard/components/workspace/deadline-panel.rsc';
 import { useTeamSelection } from '@/features/team/useTeamSelection';
-import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store';
 import type { Slots } from '@/features/layout';
 import styles from '@/pages/dashboard/dashboard.module.css';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 
 export default function DashboardPage() {
   const [documentEditorOpen, setDocumentEditorOpen] = useState(false);
   const { activeTeamId } = useTeamSelection();
-  const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
   const activeDocId = useWorkspaceDocumentUiStore(s => s.activeDocumentId);
 
   const slots: Slots = {
     'docs-board': <DocumentBoardSlot teamId={activeTeamId} />,
-    'doc-viewer': (
-      <DocumentViewerSlot
-        teamId={activeTeamId}
-        userId={currentUserId}
-        activeDocId={activeDocId}
-      />
-    ),
-    pool:     <MissionPoolBoard />,
-    mine:     <ActiveMissionBoard />,
-    others:   <PendingMissionBoard />,
+    'doc-viewer': <DocumentViewerSlot teamId={activeTeamId} activeDocId={activeDocId} />,
+    pool: <MissionPoolBoard />,
+    mine: <ActiveMissionBoard />,
+    others: <PendingMissionBoard />,
     workload: <WorkloadPanel />,
     deadline: <DeadlineSlot teamId={activeTeamId} />,
   };
 
   return (
     <div className={styles.page}>
-      <DashboardHeader onOpenDocumentEditor={() => setDocumentEditorOpen(true)} />
+      <DashboardHeader
+        onOpenDocumentEditor={authority.canWrite ? () => setDocumentEditorOpen(true) : undefined}
+      />
       <DashboardBoard slots={slots} />
       <MissionEditorModal />
       <DocumentEditorModal
-        open={documentEditorOpen}
+        open={documentEditorOpen && authority.canWrite}
         onClose={() => setDocumentEditorOpen(false)}
       />
     </div>

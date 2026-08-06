@@ -137,16 +137,16 @@ export const LayoutPlaceholder = ({
 }: LayoutPlaceholderProps) => (
   <section className={styles.panel}>
     <header className={styles.header}>
-      <span className={styles.icon}><Icon name={icon} size={14} /></span>
+      <span className={styles.icon}>
+        <Icon name={icon} size={14} />
+      </span>
       <div className={styles.heading}>
         <strong>{title}</strong>
         <span>{description}</span>
       </div>
       <code>{slotId}</code>
     </header>
-    <div className={styles.body}>
-      {children ?? <Preview variant={variant} rows={rows} />}
-    </div>
+    <div className={styles.body}>{children ?? <Preview variant={variant} rows={rows} />}</div>
   </section>
 );
 
@@ -157,12 +157,7 @@ interface PageHeaderProps {
   actions?: ReactNode;
 }
 
-export const PageHeader = ({
-  title,
-  description,
-  eyebrow,
-  actions,
-}: PageHeaderProps) => (
+export const PageHeader = ({ title, description, eyebrow, actions }: PageHeaderProps) => (
   <header className={styles.pageHeader}>
     <div>
       {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
@@ -179,11 +174,7 @@ interface LayoutTabsProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-export function LayoutTabs<T extends string>({
-  items,
-  value,
-  onChange,
-}: LayoutTabsProps<T>) {
+export function LayoutTabs<T extends string>({ items, value, onChange }: LayoutTabsProps<T>) {
   return (
     <div className={styles.tabs} role="tablist">
       {items.map(item => (

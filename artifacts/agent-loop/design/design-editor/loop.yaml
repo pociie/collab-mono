@@ -4,10 +4,12 @@ status: report_only
 
 planMatching:
   pathHints:
+    - docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md
     - resources/plan/design/design-editor
     - resources/plan/design/**/source-apply
     - resources/plan/design/**/editable-design-model
     - resources/plan/design/**/preview-host
+    - .collab.artifact/design-editor/conversational-variant-placement
   titleHints:
     - Design Editor
     - Source Apply
@@ -24,13 +26,90 @@ planMatching:
 
 frameworkRefs:
   - artifacts/loop-architecture
+  - artifacts/agent-loop/evidence-validation-reuse
   - artifacts/agent-loop/design/design-editor
   - artifacts/agent-loop/design/frontend-design-source
   - artifacts/agent-loop/design/visual-parity-remediation
 
+prerequisites:
+  - loopRef: artifacts/agent-loop/evidence-validation-reuse
+    when:
+      - evidence is shared across design-editor phases or roles
+      - validation receipts may be reused from exact inputs
+    outputs:
+      - shared evidence snapshot and run delta
+      - role-scoped evidence views
+      - validation impact and cache plan
+
 entrypoint:
   structure: artifacts/agent-loop/design/design-editor/design-editor-governance-structure.md
   skill: artifacts/agent-loop/design/design-editor/skill/functional-design-editor-ui/SKILL.md
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_and_integration
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: design-editor-orchestrator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_and_integration
+      outcomeContract: bounded-design-editor-run-coordinated
+      outputContract: design-editor-run-synthesis
+      decisionScopes: [workflow_dag, assignment_routing, bounded_fan_in]
+      nonAuthority: [product_direction, unapproved_source_apply, cross_module_contract_change]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      commitBoundary: integration
+      escalationTriggers: [product_direction_change, public_contract_break, source_apply_approval_required]
+    - agentId: context-curator
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: design-editor-context-bounded
+      outputContract: context-capsule
+      parentAgentId: design-editor-orchestrator
+      decisionScopes: [context_boundary, evidence_selection]
+      nonAuthority: [source_apply, product_direction, completion_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [evidence_scope_uncertain, context_budget_exceeded]
+    - agentId: source-evidence-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/source-evidence-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: source-apply-evidence-reviewed
+      outputContract: source-evidence-review-report
+      parentAgentId: design-editor-orchestrator
+      decisionScopes: [source_evidence_validation, preview_evidence_validation]
+      nonAuthority: [source_apply, implementation, product_direction]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [evidence_conflict, preview_validation_gap]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: editor-change-quality-validated
+      outputContract: quality-review-report
+      parentAgentId: design-editor-orchestrator
+      decisionScopes: [quality_gate, regression_classification]
+      nonAuthority: [implementation, source_apply_approval, threshold_change]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [quality_gate_failure, regression_budget_exceeded]
+  humanGates: [product_direction, public_contract_break]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 
 phaseInference:
   defaultCommunicationMode: local_phase_execution
@@ -71,6 +150,7 @@ workflowArchitecture:
 
 sourceEvidence:
   discoveredAtRuntime:
+    - .collab.artifact/design-editor/conversational-variant-placement
     - .collab.artifact/tools/design-editor/run-index.json
     - .collab.artifact/tools/design-editor/run-comparison-report.json
     - .collab.artifact/tools/design-editor/runs

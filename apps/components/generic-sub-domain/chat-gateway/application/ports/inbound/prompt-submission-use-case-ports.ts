@@ -1,6 +1,4 @@
-import type {
-  ChatPromptClientConnectionPort,
-} from '../client/chat-client-port.js';
+import type { ChatPromptClientConnectionPort } from '../client/chat-client-port.js';
 import type {
   PromptRunContextRef,
   PromptRunPromptFileAttachment,
@@ -25,6 +23,8 @@ export interface SubmitPromptRequest {
   readonly attachments?: readonly PromptSubmissionAttachment[];
   readonly contextRefs?: readonly PromptRunContextRef[];
   readonly workspacePath?: string;
+  /** Selects one of multiple runtime work sessions inside the workspace. */
+  readonly workSessionId?: string;
   readonly requestRef?: PromptRunRequestRef;
   readonly history: readonly PromptSubmissionHistoryEntry[];
   readonly taskRef?: PromptRunTaskRef;

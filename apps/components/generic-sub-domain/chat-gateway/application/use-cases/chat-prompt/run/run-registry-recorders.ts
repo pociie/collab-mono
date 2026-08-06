@@ -1,10 +1,5 @@
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunContextRef,
-} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
 import type {
   OrchestratorRun,
   OrchestratorRunPatch,
@@ -13,39 +8,18 @@ import type {
   SubAgentRunPatch,
   SubAgentRun,
 } from '../../../../domain/prompt-run/index.js';
-import type {
-  ChatRunClientPort,
-} from '../../../ports/client/chat-client-port.js';
-import type {
-  RunGatewayPublisher,
-} from '../../../ports/outbound/run/run-gateway-publisher.js';
-import type {
-  RunQualityObserver,
-} from '../../../ports/outbound/run/run-quality-observer.js';
-import type {
-  RunSessionPersistence,
-} from '../../../ports/outbound/run/run-session-persistence.js';
-import type {
-  RunStore,
-} from '../../../ports/outbound/run/run-store.js';
-import type {
-  SessionPersistence,
-} from '../../../ports/outbound/session/session-persistence.js';
-import {
-  PromptRunOpeningRecording,
-} from '../prompt-run/recording/prompt-run-opening-recording.js';
-import {
-  PromptRunReasoningRecording,
-} from '../prompt-run/recording/prompt-run-reasoning-recording.js';
-import {
-  PromptRunTraceRecording,
-} from '../prompt-run/recording/prompt-run-trace-recording.js';
-import {
-  PromptRunTransitionRecording,
-} from '../prompt-run/recording/prompt-run-transition-recording.js';
-import {
-  gatewayReferenceId,
-} from '../support/gateway-reference-id.js';
+import type { ChatRunClientPort } from '../../../ports/client/chat-client-port.js';
+import type { RunGatewayPublisher } from '../../../ports/outbound/run/run-gateway-publisher.js';
+import type { RunQualityObserver } from '../../../ports/outbound/run/run-quality-observer.js';
+import type { RunSessionPersistence } from '../../../ports/outbound/run/run-session-persistence.js';
+import type { RunStore } from '../../../ports/outbound/run/run-store.js';
+import type { SessionPersistence } from '../../../ports/outbound/session/session-persistence.js';
+import { PromptRunOpeningRecording } from '../prompt-run/recording/prompt-run-opening-recording.js';
+import { PromptRunReasoningRecording } from '../prompt-run/recording/prompt-run-reasoning-recording.js';
+import { PromptRunTraceRecording } from '../prompt-run/recording/prompt-run-trace-recording.js';
+import { PromptRunTransitionRecording } from '../prompt-run/recording/prompt-run-transition-recording.js';
+import type { PromptRunTerminalLifetimeNotifier } from '../prompt-run/lifetime/prompt-run-terminal-lifetime-notifier.js';
+import { gatewayReferenceId } from '../support/gateway-reference-id.js';
 
 export interface RunRegistryRunIdProvider {
   (prefix: string): string;
@@ -67,6 +41,7 @@ export interface RunRegistryRecorderPorts {
   readonly publisher: RunGatewayPublisher;
   readonly persistence: RunSessionPersistence;
   readonly qualityObserver: RunQualityObserver;
+  readonly terminalNotifier?: PromptRunTerminalLifetimeNotifier;
   readonly runId?: RunRegistryRunIdProvider;
   readonly clock?: RunRegistryClock;
 }
@@ -86,10 +61,7 @@ export class RunRegistryRecorders {
     );
   }
 
-  emitTrace(
-    client: ChatRunClientPort,
-    event: RunTraceEventDraft,
-  ): RunTraceEvent {
+  emitTrace(client: ChatRunClientPort, event: RunTraceEventDraft): RunTraceEvent {
     return PromptRunTraceRecording.from({
       store: this.ports.store,
       publisher: this.ports.publisher,
@@ -136,11 +108,7 @@ export class RunRegistryRecorders {
     return this.reasoning().appendOrchestrator(client, run, text);
   }
 
-  appendSubAgentReasoning(
-    client: ChatRunClientPort,
-    run: SubAgentRun,
-    text: string,
-  ): SubAgentRun {
+  appendSubAgentReasoning(client: ChatRunClientPort, run: SubAgentRun, text: string): SubAgentRun {
     return this.reasoning().appendSubAgent(client, run, text);
   }
 
@@ -166,6 +134,7 @@ export class RunRegistryRecorders {
       publisher: this.ports.publisher,
       persistence: this.ports.persistence,
       qualityObserver: this.ports.qualityObserver,
+      terminalNotifier: this.ports.terminalNotifier,
     });
   }
 

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "frameworkCatalogRef": "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
+  "profiles": [
+    {
+      "agentId": "context-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/context-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "context-selection-report"
+    },
+    {
+      "agentId": "plan-slicer",
+      "profileRef": "artifacts/agents/agent-operation/agents/plan-slicer.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "slice-plan-report"
+    },
+    {
+      "agentId": "skill-router",
+      "profileRef": "artifacts/agents/agent-operation/agents/skill-router.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "skill-routing-report"
+    },
+    {
+      "agentId": "migration-compatibility-reviewer",
+      "profileRef": "artifacts/agents/engineering/agents/migration-compatibility-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "migration-compatibility-report"
+    },
+    {
+      "agentId": "quality-reviewer",
+      "profileRef": "artifacts/agents/engineering/agents/quality-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "quality-review-report"
+    },
+    {
+      "agentId": "source-evidence-reviewer",
+      "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "source-evidence-review-report"
+    },
+    {
+      "agentId": "config-infra-reviewer",
+      "profileRef": "artifacts/agents/project-structure/agents/config-infra-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "05-config-infra-finding-packet.md"
+    },
+    {
+      "agentId": "dependency-ownership-reviewer",
+      "profileRef": "artifacts/agents/project-structure/agents/dependency-ownership-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "07-dependency-ownership-finding-packet.md"
+    },
+    {
+      "agentId": "feature-service-surface-reviewer",
+      "profileRef": "artifacts/agents/project-structure/agents/feature-service-surface-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "04-feature-service-surface-finding-packet.md"
+    },
+    {
+      "agentId": "governance-fitness-reviewer",
+      "profileRef": "artifacts/agents/project-structure/agents/governance-fitness-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "08-governance-fitness-finding-packet.md"
+    },
+    {
+      "agentId": "root-manifest-architect",
+      "profileRef": "artifacts/agents/project-structure/agents/root-manifest-architect.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "02-root-manifest-finding-packet.md"
+    },
+    {
+      "agentId": "runtime-app-surface-reviewer",
+      "profileRef": "artifacts/agents/project-structure/agents/runtime-app-surface-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "03-runtime-app-surface-finding-packet.md"
+    },
+    {
+      "agentId": "validation-coordinator",
+      "profileRef": "artifacts/agents/project-structure/agents/validation-coordinator.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "09-package-manifest-fan-in-report.md"
+    },
+    {
+      "agentId": "web-tool-e2e-reviewer",
+      "profileRef": "artifacts/agents/project-structure/agents/web-tool-e2e-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "06-web-tool-e2e-finding-packet.md"
+    },
+    {
+      "agentId": "workspace-inventory-reviewer",
+      "profileRef": "artifacts/agents/project-structure/agents/workspace-inventory-reviewer.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "01-shared-manifest-inventory.md"
+    }
+  ],
+  "runtimeRule": "loop_binding_then_explicit_session_assignment",
+  "userOverrideRule": "select_or_narrow_never_widen"
+}

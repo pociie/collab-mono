@@ -5,13 +5,8 @@ import { HARNESS_SECTIONS, HARNESS_GATE_COLORS, HARNESS_MOD_COLORS } from '../ty
 import { FlowCard } from './FlowCard';
 
 export function HarnessEngineeringSettings() {
-  const {
-    harnessFlows,
-    harnessSettings,
-    setHarnessSetting,
-    harnessMetrics,
-    toggleHarnessMetric,
-  } = usePresetStore();
+  const { harnessFlows, harnessSettings, setHarnessSetting, harnessMetrics, toggleHarnessMetric } =
+    usePresetStore();
 
   return (
     <>
@@ -20,7 +15,9 @@ export function HarnessEngineeringSettings() {
         description="에이전트 간 핸드오프와 리뷰 관계를 관리합니다."
       >
         <div className="eng-list">
-          {harnessFlows.map(flow => <FlowCard key={flow.id} flow={flow} />)}
+          {harnessFlows.map(flow => (
+            <FlowCard key={flow.id} flow={flow} />
+          ))}
         </div>
       </EngineeringSection>
 
@@ -57,7 +54,9 @@ export function HarnessEngineeringSettings() {
                       value={value as string}
                       onChange={event => setHarnessSetting(storeKey, event.target.value)}
                     >
-                      {(row.options ?? []).map(option => <option key={option}>{option}</option>)}
+                      {(row.options ?? []).map(option => (
+                        <option key={option}>{option}</option>
+                      ))}
                     </select>
                   )}
                 </div>
@@ -85,11 +84,16 @@ export function HarnessEngineeringSettings() {
               </button>
               <span className="eng-setting-row__copy">
                 <strong>{metric.label}</strong>
-                <span>{metric.gate} · {metric.mod} · 경고 {metric.warn}</span>
+                <span>
+                  {metric.gate} · {metric.mod} · 경고 {metric.warn}
+                </span>
               </span>
               <span
                 className="eng-metric-token"
-                style={{ color: HARNESS_GATE_COLORS[metric.gate], borderColor: HARNESS_MOD_COLORS[metric.mod] }}
+                style={{
+                  color: HARNESS_GATE_COLORS[metric.gate],
+                  borderColor: HARNESS_MOD_COLORS[metric.mod],
+                }}
               >
                 {metric.mod}
               </span>

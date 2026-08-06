@@ -5,6 +5,7 @@ import { useWorkAreaCatalogQuery } from '@/application/queries/use-work-area-cat
 import { useEnabledWorkAreas } from '@/application/queries/use-enabled-work-areas';
 import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 import { EngineeringEmpty, EngineeringListRow } from '../components/EngineeringList';
 import { SCOPE_META } from '../types';
 
@@ -15,12 +16,14 @@ interface WorkAreaListProps {
 export function WorkAreaList({ localAreas = [] }: WorkAreaListProps) {
   const { data: navigation } = useNavigationQuery();
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const workspaceSource = useProjectWorkspaceStore(s => s.source);
   const teamId = activeTeamId || navigation?.activeTeamId || navigation?.teams?.[0]?.id;
+  const authority = useTeamSessionAuthority(teamId);
   const { data: catalog, isLoading } = useWorkAreaCatalogQuery(teamId);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const { data: storageStatus } = useStorageStatusQuery();
-  const adapter = storageStatus?.current ?? 'default';
+  const { data: storageStatus } = useStorageStatusQuery(authority.canManageStorage);
+  const adapter = storageStatus?.current ?? workspaceSource ?? 'default';
 
   const serverAreas = catalog?.workAreas ?? [];
   const serverIds = new Set(serverAreas.map(a => a.workAreaId));
@@ -30,7 +33,7 @@ export function WorkAreaList({ localAreas = [] }: WorkAreaListProps) {
 
   const { isEnabled, toggle, hasCustomSelection } = useEnabledWorkAreas(teamId, adapter);
 
-  if (!storageStatus?.current) {
+  if (authority.canManageStorage && !storageStatus?.current) {
     return (
       <EngineeringEmpty>
         저장소가 연결되어 있지 않습니다. 저장소 탭에서 어댑터를 연결하면 작업 범주가 표시됩니다.
@@ -64,7 +67,7 @@ export function WorkAreaList({ localAreas = [] }: WorkAreaListProps) {
             description={area.description ?? ''}
             color={color}
             active={active}
-            onToggleActive={() => toggle(area.workAreaId, allIds)}
+            onToggleActive={authority.canWrite ? () => toggle(area.workAreaId, allIds) : undefined}
             expanded={expanded}
             onToggleExpanded={() =>
               setExpandedId(c => (c === area.workAreaId ? null : area.workAreaId))

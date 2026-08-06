@@ -19,6 +19,10 @@ These hooks keep loop plans repeatable and prevent one-off planning drift.
 
 - Use this hook when the plan needs agent architecture, parallel work,
   root-cause discovery, or token/speed/quality improvement.
+- Classify work purpose and high-level AI execution-mode candidates first;
+  derive capability requests and evidence requirements without treating the
+  mode, workstream, coordinator mode, pattern, or execution surface as
+  authority.
 - Extract phase candidates from evidence before assigning agents.
 - Select the primary architecture pattern from evidence signals: ordered
   handoff, independent review, capability branch, produce/validate/revise,
@@ -28,6 +32,29 @@ These hooks keep loop plans repeatable and prevent one-off planning drift.
 - State the improvement target for the architecture, such as root-cause
   discovery, token use, speed, quality, governance safety, or reusability.
 - Keep findings report-only unless lifecycle hardening promotes enforcement.
+
+## Post-Generation Plan Readiness Hook
+
+- Write or update the plan draft and run document-level validation first.
+- Hand off the materialized plan ref, document role, source evidence refs,
+  validation refs, and prior readiness review ref when applicable.
+- Run the report-only readiness analyzer for every generated plan.
+- Use a fast coordinator review for small, low-cost, single-owner work; use the
+  full readiness loop for multi-phase, cross-boundary, parallel, tool-heavy,
+  validation-heavy, baseline-uncertain, or repeatedly revised plans.
+- Separate durable roadmap content from one bounded active slice before
+  execution is activated.
+- Define baseline attribution, resource ownership, tool capability smoke and
+  fallback, role-specific context capsules, and advisory budgets.
+- Define a validation ladder and the smallest correction retry scope.
+- Use one canonical evidence ledger when several reports repeat lifecycle or
+  validation facts.
+- Record `ready`, `ready_with_warnings`, `rescope`, or `blocked` as a
+  coordinator decision; automated signals do not authorize execution.
+- Link the accepted readiness artifact from the plan or active work order.
+- For `rescope`, apply accepted findings, increment the review cycle, rerun
+  document validation and the analyzer, then review again.
+- For `blocked`, stop implementation until the recorded condition changes.
 
 ## Stop Condition Hook
 

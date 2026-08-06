@@ -85,7 +85,7 @@ body { overflow: hidden; }
 /* 모바일 메뉴 토글 버튼 (데스크톱에서는 숨김) */
 .frame__menu-toggle {
   display: none; /* 데스크톱에서 숨김 */
-  width: 32px; height: 32px;
+  width: 44px; height: 44px;
   align-items: center; justify-content: center;
   background: transparent; border: none;
   color: var(--fg-muted); cursor: pointer;
@@ -103,14 +103,14 @@ body { overflow: hidden; }
   .frame__menu-toggle {
     display: inline-flex;
     position: absolute;
-    left: 10px;
-    top: 12px; /* topbar height 56px 기준 중앙 */
+    left: 4px;
+    top: 6px; /* topbar height 56px 기준 중앙 + 44px 최소 터치 영역 */
     z-index: 1;
   }
 
   /* topbar: 왼쪽 여백 확보 (햄버거 버튼 영역) */
   .frame .topbar {
-    padding-left: 52px;
+    padding-left: 56px;
   }
 }
 

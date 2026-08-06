@@ -49,6 +49,7 @@ import {
   projectPromptRunInterruptionProjection,
   type PromptRunInterruptionProjection,
 } from './prompt-run-interruption-projection.js';
+import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export interface PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly client: ChatPromptClientConnectionPort;
@@ -75,6 +76,7 @@ export interface PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly routeWorkflowExpectation: PromptRunRouteWorkflowExpectation;
   readonly interruptionProjection: PromptRunInterruptionProjection;
   readonly evaluateSufficiency: EvaluateContextSufficiency;
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export class PromptRunRouteExecutionBaseHandoff {
@@ -113,6 +115,7 @@ export class PromptRunRouteExecutionBaseHandoff {
         routeWorkflowExpectation: this.input.routeWorkflowExpectation,
       }),
       evaluateSufficiency: this.input.evaluateSufficiency,
+      runtimeRouteSession: this.input.runtimeRouteSession,
     };
   }
 }

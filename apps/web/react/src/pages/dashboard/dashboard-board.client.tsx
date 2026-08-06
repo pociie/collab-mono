@@ -32,10 +32,10 @@ export function DashboardBoard({ slots }: DashboardBoardProps) {
             <div key={sectionId}>
               {sectionId === 'top' && <TopGrid slots={slots} />}
               {sectionId === 'missions' && (
-              <MissionDndSurface>
-                <MissionBoard slots={slots} />
-              </MissionDndSurface>
-            )}
+                <MissionDndSurface>
+                  <MissionBoard slots={slots} />
+                </MissionDndSurface>
+              )}
               {sectionId === 'bottom' && <BottomGrid slots={slots} />}
             </div>
           ))}
@@ -44,4 +44,3 @@ export function DashboardBoard({ slots }: DashboardBoardProps) {
     </LayoutBoard>
   );
 }
-

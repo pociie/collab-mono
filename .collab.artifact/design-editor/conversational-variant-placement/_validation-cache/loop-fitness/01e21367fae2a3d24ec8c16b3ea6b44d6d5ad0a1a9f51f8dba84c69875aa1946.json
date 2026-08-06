@@ -1,0 +1,15 @@
+{
+  "cacheKey": "01e21367fae2a3d24ec8c16b3ea6b44d6d5ad0a1a9f51f8dba84c69875aa1946",
+  "command": "python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/evidence-validation-reuse --strict",
+  "completedAt": "2026-08-06T00:23:40.686285Z",
+  "durationMs": 1,
+  "planHash": "d6d76f8435ae65b1f84dabe26db1e4d58ece96bf5109019f688143c93403cb48",
+  "result": "passed",
+  "schemaVersion": "collab-validation-receipt/v1",
+  "sourceRevision": "fae0583d9e93a710010789af83a86c8de6d71615+worktree.53aee03ebf7048f1",
+  "summary": "strict loop fitness passed with zero issues and warnings",
+  "upstreamCacheKeys": {
+    "evidence-loop-tests": "98c246a7c8200f78b081a91166c756337da9bd0df1a897c4ced279ede32d4e73"
+  },
+  "validationId": "loop-fitness"
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "source-apply-approval/v1",
+  "id": "phase14-source-approval",
+  "sourcePatchPlanId": "phase14-source-patch-plan",
+  "runId": "20260727-phase14-exact-structural-approval",
+  "status": "approved",
+  "approvedModes": ["apply"],
+  "reviewer": "phase14-validation-coordinator",
+  "reviewedAt": "2026-07-27T12:00:00.000Z",
+  "reviewArtifacts": [
+    "source-candidate-merge-proposal.json",
+    "source-candidate-merge-approval.json"
+  ],
+  "notes": ["Fixture approval used for dry-run only; no --apply flag was executed."]
+}

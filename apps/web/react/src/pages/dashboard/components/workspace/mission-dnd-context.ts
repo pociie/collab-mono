@@ -3,6 +3,8 @@ import { createContext, useContext } from 'react';
 export type MissionLaneId = 'pool' | 'mine' | 'others';
 
 export interface MissionDndState {
+  /** The active Team membership allows browser mutations. */
+  canWrite: boolean;
   /** Goal ID currently being dragged, null if nothing is dragging */
   draggingGoalId: string | null;
   /** Lane the drag originated from */
@@ -12,6 +14,7 @@ export interface MissionDndState {
 }
 
 export const MissionDndContext = createContext<MissionDndState>({
+  canWrite: false,
   draggingGoalId: null,
   draggingFromLane: null,
   overLaneId: null,

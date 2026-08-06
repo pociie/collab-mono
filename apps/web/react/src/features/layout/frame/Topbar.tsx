@@ -10,9 +10,8 @@ export const Topbar = ({ onOpenSettings: _ }: TopbarProps) => {
   const { view } = useNavigator();
   const [crumb] = TOPBAR_TITLES[view] ?? [''];
 
-  const missionContext = (view === 'workspace' || view === 'subagent')
-    ? 'M-1042 · 결제 모듈 PRD'
-    : null;
+  const missionContext =
+    view === 'workspace' || view === 'subagent' ? 'M-1042 · 결제 모듈 PRD' : null;
 
   return (
     <header className="topbar">
@@ -24,7 +23,9 @@ export const Topbar = ({ onOpenSettings: _ }: TopbarProps) => {
 
       {missionContext && (
         <div className="mission-chip" title="현재 미션">
-          <span className="glyph"><Icon name="sparkles" size={11} /></span>
+          <span className="glyph">
+            <Icon name="sparkles" size={11} />
+          </span>
           {missionContext}
         </div>
       )}

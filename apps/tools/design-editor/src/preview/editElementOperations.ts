@@ -34,7 +34,10 @@ export function buildElementMoveOperation(
     selector: target.selector,
     property: 'transform',
     value: `translate(${Math.round(move.x)}px, ${Math.round(move.y)}px)`,
-    editMetadata: editMetadataForTarget(target, selectMoveStrategy(target.layoutContext)),
+    // The host applies a CSS transform regardless of the surrounding layout.
+    // Keep that truth explicit so this cannot be mistaken for a source-safe
+    // flex/grid/position placement operation.
+    editMetadata: editMetadataForTarget(target, 'visual-offset-preview'),
   };
 }
 
@@ -152,20 +155,6 @@ export function buildElementComponentReplaceOperation(
     value: replacement.value,
     editMetadata: editMetadataForTarget(target, 'component-replace'),
   };
-}
-
-function selectMoveStrategy(layoutContext?: PreviewLayoutContext): EditMoveStrategy {
-  if (!layoutContext) return 'transform';
-  if (layoutContext.target.position === 'absolute' || layoutContext.target.position === 'fixed')
-    return 'position';
-  if (layoutContext.parent.display.includes('flex')) return 'flex-order';
-  if (layoutContext.parent.display.includes('grid')) return 'grid-placement';
-  if (
-    layoutContext.parent.display.includes('table') ||
-    layoutContext.target.display.includes('table')
-  )
-    return 'preview-only';
-  return 'transform';
 }
 
 function selectResizeStrategy(layoutContext?: PreviewLayoutContext): EditMoveStrategy {

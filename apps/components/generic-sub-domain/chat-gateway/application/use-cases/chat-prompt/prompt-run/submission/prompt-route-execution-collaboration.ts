@@ -1,33 +1,15 @@
-import type {
-  ChatPromptClientConnectionPort,
-} from '../../../../ports/client/chat-client-port.js';
-import type {
-  WorkspaceContextLoader,
-} from '../../../../ports/outbound/context/workspace-context-loader.js';
-import type {
-  PromptRunRouteExecutionRunAccess,
-} from '../../../../ports/outbound/run/run-state-collaboration.js';
-import type {
-  RuntimeExecutionEnvironment,
-} from '../../../../ports/outbound/runtime/runtime-execution-environment.js';
-import type {
-  HandoffReloadRequestStore,
-} from '../../../../ports/outbound/session/handoff-reload-request-store.js';
-import type {
-  SessionPersistenceResolver,
-} from '../../../../ports/outbound/session/session-persistence.js';
-import type {
-  WorkspaceDocumentReader,
-} from '../../../../ports/outbound/workspace/workspace-document-reader.js';
-import type {
-  WorkspaceEditApplier,
-} from '../../../../ports/outbound/workspace/workspace-edit-applier.js';
-import {
-  PromptRunRouteExecutionPreparation,
-} from '../route/prompt-run-route-execution-preparation.js';
-import {
-  PromptRunPresence,
-} from './prompt-run-presence.js';
+import type { ChatPromptClientConnectionPort } from '../../../../ports/client/chat-client-port.js';
+import type { WorkspaceContextLoader } from '../../../../ports/outbound/context/workspace-context-loader.js';
+import type { PromptRunRouteExecutionRunAccess } from '../../../../ports/outbound/run/run-state-collaboration.js';
+import type { PromptRunShadowLegacyAutoRouteObserver } from '../../../../ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
+import type { RuntimeExecutionEnvironment } from '../../../../ports/outbound/runtime/runtime-execution-environment.js';
+import type { HandoffReloadRequestStore } from '../../../../ports/outbound/session/handoff-reload-request-store.js';
+import type { SessionPersistenceResolver } from '../../../../ports/outbound/session/session-persistence.js';
+import type { WorkspaceDocumentReader } from '../../../../ports/outbound/workspace/workspace-document-reader.js';
+import type { WorkspaceEditApplier } from '../../../../ports/outbound/workspace/workspace-edit-applier.js';
+import { PromptRunRouteExecutionPreparation } from '../route/prompt-run-route-execution-preparation.js';
+import { PromptRunRuntimeClaimSelection } from '../runtime/prompt-run-runtime-claim-selection.js';
+import { PromptRunPresence } from './prompt-run-presence.js';
 
 export interface PromptRouteExecutionCollaborationInput {
   readonly sessionPersistenceResolver: SessionPersistenceResolver;
@@ -37,6 +19,7 @@ export interface PromptRouteExecutionCollaborationInput {
   readonly workspaceContextLoader: WorkspaceContextLoader;
   readonly runs: PromptRunRouteExecutionRunAccess;
   readonly runtimeExecutionEnvironment: RuntimeExecutionEnvironment;
+  readonly legacyAutoRouteObserver?: PromptRunShadowLegacyAutoRouteObserver;
 }
 
 export class PromptRouteExecutionCollaboration {
@@ -57,6 +40,13 @@ export class PromptRouteExecutionCollaboration {
       runs: this.input.runs,
       client,
       runtimeExecutionEnvironment: this.input.runtimeExecutionEnvironment,
+      runtimeClaimSelection: PromptRunRuntimeClaimSelection.from({
+        client,
+        runs: this.input.runs,
+        ...(this.input.legacyAutoRouteObserver === undefined
+          ? {}
+          : { legacyAutoRouteObserver: this.input.legacyAutoRouteObserver }),
+      }),
     });
   }
 }

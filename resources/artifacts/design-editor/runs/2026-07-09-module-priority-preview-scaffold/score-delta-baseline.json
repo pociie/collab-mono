@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "score-delta-baseline/v1",
+  "id": "score-delta-baseline-initial-preview-scaffold",
+  "runId": "2026-07-09-module-priority-preview-scaffold",
+  "capturedAt": "2026-07-09T06:56:52.253Z",
+  "sourceSummaryId": "score-delta-summary-initial-preview-scaffold",
+  "scorecardGeneratedAt": "2026-07-09T06:51:48.319Z",
+  "averageCurrentScore": 100,
+  "averageMaskedVisualSimilarity": 96.42,
+  "averageDiffPercent": 3.58,
+  "components": [
+    {
+      "id": "module-priority-table",
+      "currentScore": 100,
+      "maskedVisualSimilarity": 96.06,
+      "diffPercent": 3.94
+    },
+    {
+      "id": "runtime-static-correlation",
+      "currentScore": 100,
+      "maskedVisualSimilarity": 95.41,
+      "diffPercent": 4.59
+    },
+    {
+      "id": "selected-module-detail",
+      "currentScore": 100,
+      "maskedVisualSimilarity": 95.46,
+      "diffPercent": 4.54
+    },
+    {
+      "id": "evidence-timeline",
+      "currentScore": 100,
+      "maskedVisualSimilarity": 96,
+      "diffPercent": 4
+    },
+    {
+      "id": "runtime-risk-overview",
+      "currentScore": 100,
+      "maskedVisualSimilarity": 97.5,
+      "diffPercent": 2.5
+    },
+    {
+      "id": "system-status-strip",
+      "currentScore": 100,
+      "maskedVisualSimilarity": 98.09,
+      "diffPercent": 1.91
+    }
+  ],
+  "notes": [
+    "Baseline was initialized from the first available score delta summary.",
+    "Use this baseline to compare post-apply score movement in later design editor runs."
+  ]
+}

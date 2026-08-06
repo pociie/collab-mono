@@ -1,44 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/features/display/ui/Icon';
 import { MaskedTokenField } from './MaskedTokenField';
 import type { AdapterConnectionState, StorageCombinedTestResultDto } from './types';
+import styles from './storage-panel.module.css';
 
 export interface NotionCredentials {
-  notionToken:         string;
-  notionTeamsDbId:     string;
+  notionToken: string;
+  notionTeamsDbId: string;
   notionDocumentsDbId: string;
 }
 
 interface NotionSetupFormProps {
-  currentState:      AdapterConnectionState;
+  currentState: AdapterConnectionState;
   notionConfigured?: boolean;
-  verifiedToken?:    string;
-  onTest:  (token: string) => Promise<StorageCombinedTestResultDto>;
-  onSave:  (creds: NotionCredentials, activate: boolean) => Promise<void>;
+  onTest: (token: string) => Promise<StorageCombinedTestResultDto>;
+  onSave: (creds: NotionCredentials, activate: boolean) => Promise<void>;
   onCancel: () => void;
 }
 
 export function NotionSetupForm({
   currentState,
   notionConfigured,
-  verifiedToken,
   onTest,
   onSave,
   onCancel,
 }: NotionSetupFormProps) {
-  const [token,     setToken]     = useState('');
+  const [token, setToken] = useState('');
   const [resetting, setResetting] = useState(false);
-  const [testing,   setTesting]   = useState(false);
-  const [saving,    setSaving]    = useState(false);
-  const [result,    setResult]    = useState<StorageCombinedTestResultDto | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState<StorageCombinedTestResultDto | null>(null);
+  const tokenId = useId();
+  const resultRef = useRef<HTMLDivElement>(null);
 
-  // 세션 내 테스트 성공 키 또는 백엔드 저장 여부로 표시 분기
-  const alreadySaved = notionConfigured && !verifiedToken;
-  const showInput    = (!notionConfigured && !verifiedToken) || resetting;
-  const activeToken  = showInput ? token.trim() : (verifiedToken ?? '');
+  useEffect(() => {
+    if (result && !result.ok) resultRef.current?.focus();
+  }, [result]);
 
-  const canTest  = showInput ? !!activeToken : false;
-  const canSave  = result?.ok === true || (alreadySaved && !resetting);
+  // 자격증명은 이 폼의 수명보다 오래 보관하지 않는다.
+  const alreadySaved = notionConfigured === true;
+  const showInput = !alreadySaved || resetting;
+  const activeToken = token.trim();
+
+  const canTest = showInput && Boolean(activeToken);
+  const canSave = result?.ok === true || (alreadySaved && !resetting);
   const saveLabel = currentState === 'active' ? '업데이트' : '저장 및 활성화';
 
   async function handleTest() {
@@ -48,7 +53,7 @@ export function NotionSetupForm({
     try {
       const res = await onTest(activeToken);
       setResult(res);
-    } catch (e) {
+    } catch {
       setResult({
         ok: false,
         adapter: 'notion',
@@ -56,7 +61,7 @@ export function NotionSetupForm({
         counts: {},
         discovered: {},
         diagnostics: [],
-        error: e instanceof Error ? e.message : '연결 오류',
+        error: '저장소 연결을 확인하지 못했습니다.',
       });
     } finally {
       setTesting(false);
@@ -69,8 +74,8 @@ export function NotionSetupForm({
     try {
       await onSave(
         {
-          notionToken:         activeToken,
-          notionTeamsDbId:     result?.discovered.teamsDbId ?? '',
+          notionToken: activeToken,
+          notionTeamsDbId: result?.discovered.teamsDbId ?? '',
           notionDocumentsDbId: result?.discovered.documentsDbId ?? '',
         },
         currentState !== 'active',
@@ -81,9 +86,15 @@ export function NotionSetupForm({
   }
 
   return (
-    <div className="stm-setup-form">
+    <div
+      className={styles.form}
+      data-component="storage-credential-form"
+      data-state={
+        testing || saving ? 'pending' : result?.ok ? 'success' : result ? 'retryable-error' : 'idle'
+      }
+    >
       {notionConfigured && !resetting && (
-        <div className="stm-setup-status">
+        <div className={styles.setupStatus}>
           <Icon name={currentState === 'active' ? 'check' : 'circle'} size={12} />
           <span>
             {currentState === 'active'
@@ -93,32 +104,36 @@ export function NotionSetupForm({
         </div>
       )}
 
-      <div className="stm-setup-step">
-        <span className="stm-setup-step-num">1</span>
-        <div className="stm-setup-step-body">
-          <div className="stm-setup-step-label">Notion API 토큰</div>
-          <div className="stm-setup-step-hint">
+      <div className={styles.setupStep}>
+        <span className={styles.stepNumber}>1</span>
+        <div className={styles.stepBody}>
+          <label className={styles.stepLabel} htmlFor={tokenId}>
+            Notion API 토큰
+          </label>
+          <div className={styles.stepHint}>
             Notion → Settings → Connections → Develop or manage integrations → New integration
             <br />
-            <span style={{ color: 'var(--fg-subtle)' }}>
-              신규 형식 <code className="stm-inline-code">ntn_</code> 및 구형 <code className="stm-inline-code">secret_</code> 모두 지원합니다.
+            <span className={styles.subtleText}>
+              신규 형식 <code className={styles.inlineCode}>ntn_</code> 및 구형{' '}
+              <code className={styles.inlineCode}>secret_</code> 모두 지원합니다.
             </span>
           </div>
-          <div className="stm-setup-input-row">
+          <div className={styles.inputRow} data-visual-sensitive="true">
             {alreadySaved && !resetting ? (
               <MaskedTokenField
                 token="저장됨"
-                onReset={() => { setResetting(true); setResult(null); }}
-              />
-            ) : verifiedToken && !resetting ? (
-              <MaskedTokenField
-                token={verifiedToken}
-                onReset={() => { setResetting(true); setResult(null); }}
+                onReset={() => {
+                  setResetting(true);
+                  setResult(null);
+                }}
               />
             ) : (
               <input
                 type="password"
-                className="stm-setup-input stm-setup-input--mono"
+                id={tokenId}
+                data-slot="credential-field"
+                data-visual-sensitive="true"
+                className={`${styles.input} ${styles.monoInput}`}
                 placeholder="ntn_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
                 value={token}
                 onChange={e => setToken(e.target.value)}
@@ -131,34 +146,56 @@ export function NotionSetupForm({
       </div>
 
       {result && (
-        <div className={`stm-setup-result stm-setup-result--${result.ok ? 'ok' : 'error'}`}>
+        <div
+          ref={resultRef}
+          className={`${styles.result} ${result.ok ? styles.resultOk : styles.resultError}`}
+          role={result.ok ? 'status' : 'alert'}
+          aria-live="polite"
+          tabIndex={result.ok ? undefined : -1}
+          data-slot="status"
+        >
           <Icon name={result.ok ? 'check' : 'alert-triangle'} size={13} />
-          <div className="stm-setup-result-body">
+          <div className={styles.resultBody}>
             {result.ok ? (
-              <span>연결 성공 · 프로젝트 {result.counts.teams ?? 0}개, 문서 {result.counts.documents ?? 0}개</span>
+              <span>
+                연결 성공 · 프로젝트 {result.counts.teams ?? 0}개, 문서{' '}
+                {result.counts.documents ?? 0}개
+              </span>
             ) : (
-              <span>{result.error ?? result.diagnostics.find(item => item.severity === 'error')?.message ?? '연결 오류'}</span>
+              <span>저장소 연결을 확인하지 못했습니다.</span>
             )}
           </div>
         </div>
       )}
 
-      <div className="stm-setup-actions">
-        <button type="button" className="stm-setup-btn stm-setup-btn--secondary" onClick={onCancel}>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={`${styles.button} ${styles.secondaryButton}`}
+          onClick={onCancel}
+        >
           취소
         </button>
+        {(testing || saving) && (
+          <span className={styles.srOnly} role="status" aria-live="polite">
+            {testing ? '저장소 연결을 확인하고 있습니다.' : '저장소 설정을 저장하고 있습니다.'}
+          </span>
+        )}
         {alreadySaved && !resetting ? (
           <button
             type="button"
-            className="stm-setup-btn stm-setup-btn--secondary"
-            onClick={() => { setResetting(true); setResult(null); }}
+            className={`${styles.button} ${styles.secondaryButton}`}
+            onClick={() => {
+              setResetting(true);
+              setResult(null);
+            }}
           >
             자격증명 재설정
           </button>
         ) : (
           <button
             type="button"
-            className="stm-setup-btn stm-setup-btn--secondary"
+            className={`${styles.button} ${styles.secondaryButton}`}
             disabled={!canTest || testing}
             onClick={handleTest}
           >
@@ -167,7 +204,7 @@ export function NotionSetupForm({
         )}
         <button
           type="button"
-          className="stm-setup-btn stm-setup-btn--primary"
+          className={`${styles.button} ${styles.primaryButton}`}
           disabled={!canSave || saving}
           onClick={handleSave}
         >

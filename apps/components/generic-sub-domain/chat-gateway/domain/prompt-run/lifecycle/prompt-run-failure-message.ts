@@ -14,7 +14,7 @@ export class PromptRunFailureMessage {
         '현재 설치된 Ollama CLI가 추론 옵션을 지원하지 않습니다. Ollama를 업데이트하거나 다른 모델을 선택해 주세요.',
       );
     }
-    return new PromptRunFailureMessage(message || '응답 생성 실패');
+    return new PromptRunFailureMessage('응답 생성 실패');
   }
 
   text(): string {

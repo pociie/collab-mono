@@ -87,12 +87,17 @@ export function editOperationSourceIntentFromCandidate(
     });
   }
 
-  if (candidate.editStrategy === 'preview-only') {
+  if (
+    candidate.editStrategy === 'preview-only' ||
+    candidate.editStrategy === 'visual-offset-preview'
+  ) {
     return sourceIntent(candidate, {
       family: 'preview-only',
       requiredApproval: 'coordinator-structural-review',
       sourcePatchBoundary:
-        'Keep this edit as preview evidence until a surface-specific source contract is approved.',
+        candidate.editStrategy === 'visual-offset-preview'
+          ? 'Keep this transform as visual offset evidence only; derive a responsive layout placement contract before any source apply.'
+          : 'Keep this edit as preview evidence until a surface-specific source contract is approved.',
     });
   }
 

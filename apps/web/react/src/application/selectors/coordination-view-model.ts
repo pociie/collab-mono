@@ -108,10 +108,7 @@ function proposalViewModel(proposal: AgentCoordinationProposalDto): AgentProposa
     stanceLabel: STANCE_LABEL[proposal.stance],
     confidenceLabel: `${Math.round(proposal.confidence * 100)}%`,
     rationale: proposal.rationale,
-    chips: [
-      ...(proposal.requestedPermissions ?? []),
-      ...(proposal.risks ?? []),
-    ].slice(0, 5),
+    chips: [...(proposal.requestedPermissions ?? []), ...(proposal.risks ?? [])].slice(0, 5),
   };
 }
 

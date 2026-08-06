@@ -161,6 +161,12 @@ const checks = [
     command: ['node', 'governance/environment/vercel-env-ownership-fitness.mjs'],
   },
   {
+    id: 'GOV-ENV-003',
+    label: 'development webhook production isolation',
+    mode: 'strict',
+    command: ['node', 'governance/environment/development-webhook-production-fitness.mjs'],
+  },
+  {
     id: 'GOV-HARNESS-001',
     label: 'harness engineering',
     mode: 'strict',

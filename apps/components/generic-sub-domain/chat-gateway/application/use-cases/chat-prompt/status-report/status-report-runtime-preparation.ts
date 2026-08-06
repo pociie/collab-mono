@@ -1,23 +1,10 @@
-import type {
-  TeamModelSettings,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  ChatPromptClientPort,
-  } from '../../../ports/client/chat-client-port.js';
-import type {
-  SubAgentRun,
-  } from '../../../../domain/prompt-run/index.js';
-import type {
-  EvaluateContextSufficiency,
-  } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../domain/prompt-run/index.js';
+import type {} from '../../../../domain/prompt-run/index.js';
+import type { ChatPromptClientPort } from '../../../ports/client/chat-client-port.js';
+import type { SubAgentRun } from '../../../../domain/prompt-run/index.js';
+import type { EvaluateContextSufficiency } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -25,29 +12,19 @@ import type {
   RuntimeWorkflowKnowledgeEvidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
-  } from '../../../ports/outbound/runtime/index.js';
-import type {
-  HandoffReloadRequestStore,
-} from '../../../ports/outbound/session/handoff-reload-request-store.js';
-import type {
-  PrepareRuntimeExecution,
-} from '../../../ports/inbound/chat-runtime-use-case-ports.js';
-import type {
-  PromptRunContextRef,
-} from '../../../../domain/prompt-run/index.js';
+} from '../../../ports/outbound/runtime/index.js';
+import type { HandoffReloadRequestStore } from '../../../ports/outbound/session/handoff-reload-request-store.js';
+import type { PrepareRuntimeExecution } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
 
-import type {
-  ManifestPreparationResult,
-} from '../runtime-manifest/runtime-manifest-preparation.js';
-import type {
-  ManifestRecordingCollaboration,
-} from '../../../ports/outbound/run/run-state-collaboration.js';
+import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
+import type { ManifestRecordingCollaboration } from '../../../ports/outbound/run/run-state-collaboration.js';
 import {
   PromptRunRuntimePreparation,
   type PrepareRuntimeManifest,
   type PromptRunRuntimePreparer,
 } from '../prompt-run/runtime/prompt-run-runtime-preparation.js';
-
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export interface StatusReportRuntimePreparationInput {
   readonly subAgentRun: SubAgentRun;
@@ -66,6 +43,7 @@ export interface StatusReportRuntimePreparationInput {
   readonly requestRefId: string;
   readonly primaryFlowId: string;
   readonly userRequest: string;
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export class StatusReportRuntimePreparation {
@@ -79,14 +57,16 @@ export class StatusReportRuntimePreparation {
     readonly handoffReloadRequests?: HandoffReloadRequestStore;
     readonly prepareRuntimeManifest?: PrepareRuntimeManifest;
   }): StatusReportRuntimePreparation {
-    return new StatusReportRuntimePreparation(PromptRunRuntimePreparation.from({
-      client: input.client,
-      runs: input.runs,
-      prepareRuntimeExecution: input.prepareRuntimeExecution,
-      evaluateSufficiency: input.evaluateSufficiency,
-      handoffReloadRequests: input.handoffReloadRequests,
-      prepareRuntimeManifest: input.prepareRuntimeManifest,
-    }));
+    return new StatusReportRuntimePreparation(
+      PromptRunRuntimePreparation.from({
+        client: input.client,
+        runs: input.runs,
+        prepareRuntimeExecution: input.prepareRuntimeExecution,
+        evaluateSufficiency: input.evaluateSufficiency,
+        handoffReloadRequests: input.handoffReloadRequests,
+        prepareRuntimeManifest: input.prepareRuntimeManifest,
+      }),
+    );
   }
 
   prepare(input: StatusReportRuntimePreparationInput): ManifestPreparationResult {

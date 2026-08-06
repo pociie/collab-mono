@@ -17,6 +17,7 @@ const requireSession = (report: Report, sessionId: string): ReviewSession => {
 
 export const initializeReport = (input: {
   reportId: string;
+  teamId: string;
   missionId: string;
   title: string;
 }): ReportEvent[] => [{

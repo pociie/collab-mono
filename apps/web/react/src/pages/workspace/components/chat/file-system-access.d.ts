@@ -20,6 +20,11 @@ interface FileSystemDirectoryHandle extends FileSystemHandle {
 }
 
 interface Window {
-  showDirectoryPicker(options?: { mode?: 'read' | 'readwrite' }): Promise<FileSystemDirectoryHandle>;
-  showOpenFilePicker?(options?: { multiple?: boolean; types?: unknown[] }): Promise<FileSystemFileHandle[]>;
+  showDirectoryPicker(options?: {
+    mode?: 'read' | 'readwrite';
+  }): Promise<FileSystemDirectoryHandle>;
+  showOpenFilePicker?(options?: {
+    multiple?: boolean;
+    types?: unknown[];
+  }): Promise<FileSystemFileHandle[]>;
 }

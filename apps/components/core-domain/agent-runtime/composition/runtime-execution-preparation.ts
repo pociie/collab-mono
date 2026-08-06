@@ -17,6 +17,7 @@ import {
 import {
   DefaultRuntimeConfigurationPreparer,
   DefaultRuntimeConfigurationMaterialInputAssembler,
+  DefaultRuntimeAccessPreparer,
   DefaultRuntimeGatePreparer,
   DefaultRuntimeGateMaterialInputAssembler,
   DefaultRuntimeGrantSourcePreparer,
@@ -75,13 +76,39 @@ import {
 import type {
   PrepareRuntimeExecution,
 } from '../application/ports/inbound/prepare-runtime-execution.js';
+import type {
+  OpenRuntimeRouteSession,
+} from '../application/ports/inbound/open-runtime-route-session.js';
+import type {
+  CloseRuntimeRouteSession,
+} from '../application/ports/inbound/close-runtime-route-session.js';
+import {
+  InMemoryRuntimeExecutionCompatibilityAuthority,
+} from '../adapters/outbound/runtime-execution/in-memory-runtime-execution-compatibility-authority.js';
+import {
+  RuntimeExecutionCompatibilityPreflight,
+} from '../application/runtime-execution-compatibility-preflight.js';
+import {
+  runtimeModelAdaptersForComposition,
+  type RuntimeModelAdapterCollaborators,
+  type RuntimeModelAdapters,
+} from './runtime-model-adapters.js';
 
 export interface RuntimeExecutionPreparationUseCases {
   readonly prepareRuntimeExecution: PrepareRuntimeExecution;
+  readonly openRuntimeRouteSession: OpenRuntimeRouteSession;
+  readonly closeRuntimeRouteSession: CloseRuntimeRouteSession;
+  /** Shared adapters retain only the private preflight façade, never authority. */
+  readonly runtimeModelAdapters: RuntimeModelAdapters;
 }
 
 export interface RuntimeExecutionPreparationOptions {
   readonly prepareRuntimeExecution?: Partial<PrepareRuntimeExecutionDependencies>;
+  /**
+   * Private composition collaborators for deterministic test fakes. They are
+   * admitted through the composition-created preflight and cannot supply one.
+   */
+  readonly runtimeModelAdapterCollaborators?: RuntimeModelAdapterCollaborators;
 }
 
 export function createDefaultPrepareRuntimeExecutionDependencies(
@@ -133,6 +160,7 @@ export function createDefaultPrepareRuntimeExecutionDependencies(
       new DefaultRuntimeDynamicWorkflowReviewEscalationSourceProjector(),
       new DefaultRuntimeDynamicWorkflowRequestAssembler(),
     ),
+    runtimeAccessPreparer: overrides.runtimeAccessPreparer ?? new DefaultRuntimeAccessPreparer(),
     runtimePreparationPreparer: overrides.runtimePreparationPreparer ?? new DefaultRuntimePreparationLifecyclePreparer(
       new DefaultRuntimePreparationFactory(),
       new DefaultRuntimeConfigurationPreparer(
@@ -160,10 +188,45 @@ export function createDefaultPrepareRuntimeExecutionDependencies(
 export function runtimeExecutionPreparationUseCases(
   options: RuntimeExecutionPreparationOptions = {},
 ): RuntimeExecutionPreparationUseCases {
+  const compatibilityPreflight = new RuntimeExecutionCompatibilityPreflight(
+    new InMemoryRuntimeExecutionCompatibilityAuthority(),
+  );
   const prepareRuntimeExecution = createDefaultPrepareRuntimeExecutionDependencies(
     options.prepareRuntimeExecution,
   );
+  const runtimePreparationPreparer = options.prepareRuntimeExecution?.runtimePreparationPreparer
+    ?? new DefaultRuntimePreparationLifecyclePreparer(
+      new DefaultRuntimePreparationFactory(),
+      new DefaultRuntimeConfigurationPreparer(
+        new DefaultConfigurationFactory(),
+        new DefaultConfigurationMaterialPreparation(
+          new DefaultBoundaryPreparation(),
+          new DefaultContractPreparation(),
+          new DefaultCapabilityGrantPreparation(),
+          new DefaultApprovalRequirementPreparation(),
+        ),
+        new DefaultRuntimeGrantSourcePreparer(),
+        new DefaultRuntimeConfigurationMaterialInputAssembler(),
+      ),
+      new DefaultRuntimeGatePreparer(
+        new DefaultGateFactory(),
+        new DefaultGateMaterialPreparation(),
+        new DefaultRuntimeGateMaterialInputAssembler(),
+      ),
+      new DefaultRuntimePreparationMaterialPreparation(),
+      new DefaultRuntimePreparationMaterialPlanInputAssembler(),
+      compatibilityPreflight,
+    );
   return {
-    prepareRuntimeExecution: createPrepareRuntimeExecutionUseCase(prepareRuntimeExecution),
+    prepareRuntimeExecution: createPrepareRuntimeExecutionUseCase({
+      ...prepareRuntimeExecution,
+      runtimePreparationPreparer,
+    }),
+    openRuntimeRouteSession: compatibilityPreflight,
+    closeRuntimeRouteSession: compatibilityPreflight,
+    runtimeModelAdapters: runtimeModelAdaptersForComposition({
+      ...options.runtimeModelAdapterCollaborators,
+      compatibilityPreflight,
+    }),
   };
 }

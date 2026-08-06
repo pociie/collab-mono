@@ -2,7 +2,7 @@ import { createContext } from 'react';
 import type { RouteId } from '@shared/navigation/routes';
 
 export interface NavigatorState {
-  view:     RouteId;
+  view: RouteId;
   navigate: (view: RouteId) => void;
 }
 

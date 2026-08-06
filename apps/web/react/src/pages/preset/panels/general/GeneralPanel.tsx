@@ -16,7 +16,9 @@ export function GeneralPanel() {
         </div>
         <select className="sp-field" style={{ width: 120 }} defaultValue="ko">
           {LANG_OPTIONS.map(o => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
       </div>
@@ -28,7 +30,9 @@ export function GeneralPanel() {
         </div>
         <select className="sp-field" style={{ width: 120 }} defaultValue="ko">
           {LANG_OPTIONS.map(o => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
       </div>

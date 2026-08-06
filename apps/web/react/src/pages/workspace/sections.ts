@@ -2,7 +2,9 @@ import { withPanelLayout } from '@/features/layout';
 import type { Slots } from '@/features/layout';
 import { WORKSPACE_LAYOUTS } from '@/pages/workspace/layout-config';
 
-function WorkspaceSectionBase(_: { slots: Slots }) { return null; }
+function WorkspaceSectionBase(_: { slots: Slots }) {
+  return null;
+}
 
 export const WorkspaceExecutionSection = withPanelLayout(
   'workspace-execution',

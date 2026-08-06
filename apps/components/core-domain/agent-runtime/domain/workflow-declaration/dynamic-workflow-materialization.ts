@@ -383,7 +383,7 @@ export interface MaterializedWorkflowOverviewSnapshot {
 
 const DENIED_DYNAMIC_CAPABILITIES = [
   'workspace.edit',
-  'workspace.write',
+  'workspace_write',
   'shell.command',
   'mcp.write',
   'external.write',

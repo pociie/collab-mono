@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "source-apply-work-report/v1",
+  "id": "source-apply-work-report-initial-preview-scaffold",
+  "runId": "20260727-phase14-exact-structural-approval",
+  "mode": "dry-run",
+  "status": "pass",
+  "generatedAt": "2026-07-27T11:19:02.237Z",
+  "sourceApplyWorkPacketsId": "phase14-source-apply-work-packets",
+  "sourcePatchPlanId": "phase14-source-patch-plan",
+  "sourceApprovalId": "phase14-source-approval",
+  "approvalStatus": "approved",
+  "destructiveWriteRequested": false,
+  "destructiveWriteAllowed": true,
+  "packetCount": 1,
+  "blockedPacketCount": 0,
+  "readyPacketCount": 1,
+  "operationCount": 1,
+  "changedOperations": 1,
+  "targetFiles": [
+    "apps/tools/agent-runtime-observer/src/components/analysis/runtime-correlation/runtimeCorrelationSourceDefault.ts"
+  ],
+  "packets": [
+    {
+      "packetId": "phase14-source-apply-runtime-correlation",
+      "requestId": "phase14-request",
+      "taskId": "phase14-task",
+      "targetNodeId": "runtime-static-correlation",
+      "targetPropertyIds": [
+        "agent-runtime-observer/runtime-correlation/bubble/v1"
+      ],
+      "targetOverlayIds": [],
+      "status": "ready",
+      "operationCount": 1,
+      "changedOperations": 1,
+      "operations": [
+        {
+          "operationKind": "set-registered-component-recipe-default",
+          "adapterId": "agent-runtime-observer/runtime-correlation-default-recipe/v1",
+          "operationHash": "sha256:dd921525b85daa39e2b4dc9528dd15829700b6c20d14f47dc16d448b7f534d62",
+          "targetFile": "apps/tools/agent-runtime-observer/src/components/analysis/runtime-correlation/runtimeCorrelationSourceDefault.ts",
+          "currentValue": {
+            "recipeId": "agent-runtime-observer/runtime-correlation/scatter/v1",
+            "compiledProps": {
+              "annotationMode": "selected"
+            }
+          },
+          "plannedValue": {
+            "recipeId": "agent-runtime-observer/runtime-correlation/bubble/v1",
+            "compiledProps": {
+              "magnitude": "architectureDebtSignal"
+            }
+          },
+          "direction": "apply",
+          "changed": true
+        }
+      ]
+    }
+  ],
+  "assertions": {
+    "allPacketsReferenceWorkPacketBundle": true,
+    "allPacketsReferenceSourcePatchPlan": true,
+    "allPacketsReferenceApproval": true,
+    "allPacketOperationsResolveCssVariables": true,
+    "allPacketOperationsResolveRegisteredAdapters": true,
+    "selectedTargetGroupPacketCovered": false,
+    "dynamicDataPreserved": true,
+    "noSourceWriteWithoutApproval": true
+  },
+  "notes": [
+    "dry-run only. No source files were modified.",
+    "Runtime data, metric values, event text, chart points, workspace data, and alert counts remain excluded from packet execution."
+  ]
+}

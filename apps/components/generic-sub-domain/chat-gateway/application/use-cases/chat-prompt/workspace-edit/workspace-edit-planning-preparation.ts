@@ -24,6 +24,7 @@ import type { PromptRouteControl } from '../prompt-route/index.js';
 import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
 import type { WorkspaceEditPlanCreationInput } from './workspace-edit-plan-creation.js';
 import type { WorkspaceEditPreExecutionInterruptionInput } from '../pre-execution/workspace-edit-pre-execution-interruption-response.js';
+import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import {
   createWorkspaceEditPlanningPreparationContext,
   type WorkspaceEditPlanningPreparationContext,
@@ -84,6 +85,7 @@ export interface WorkspaceEditPlanningPreparationInput {
   readonly continuationState?: SessionContinuationState;
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
+  readonly runtimeRouteSession: RuntimeRouteSession;
 }
 
 export class WorkspaceEditPlanningPreparation {

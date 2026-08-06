@@ -3,14 +3,8 @@ import type {
   WorkflowAIClientInput,
   WorkflowAIStreamEvent,
 } from '../../../../application/ports/outbound/workflow-ai-client.js';
-import type {
-  RuntimeFilesystemSandboxPolicy,
-} from '../../../../application/runtime-filesystem-sandbox.js';
-import type {
-  CliCommand,
-  CliCommandResult,
-  CliCommandRunner,
-} from '../cli-command-runner.js';
+import type { RuntimeFilesystemSandboxPolicy } from '../../../../application/runtime-filesystem-sandbox.js';
+import type { CliCommand, CliCommandResult, CliCommandRunner } from '../cli-command-runner.js';
 
 export type CliModelTool = 'claude' | 'codex' | 'ollama';
 
@@ -30,10 +24,12 @@ export interface CliStructuredCommandInput {
 
 export interface CliStreamInput extends CliTextCommandInput {
   readonly runner: CliCommandRunner;
+  readonly cancellationSignal?: AbortSignal;
 }
 
 export interface CliModelAdapter {
   readonly tool: CliModelTool;
+  readonly executable: string;
 
   commandForText(input: CliTextCommandInput): CliCommand;
   commandForStructured(input: CliStructuredCommandInput): CliCommand;

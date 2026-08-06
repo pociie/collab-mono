@@ -1,11 +1,11 @@
-import { ModeControl }    from '@/features/display/design/mode';
-import { ThemeControl }   from '@/features/display/design/color-theme';
+import { ModeControl } from '@/features/display/design/mode';
+import { ThemeControl } from '@/features/display/design/color-theme';
 import { SidebarControl } from '@/features/display/design/side-control';
 import { FontControl } from '@/features/display/design/font';
 import type { DisplayPrefs } from '@collab/app-display-system/read-model';
 
 interface DesignPanelProps {
-  prefs:        DisplayPrefs;
+  prefs: DisplayPrefs;
   onPrefChange: <K extends keyof DisplayPrefs>(key: K, value: DisplayPrefs[K]) => void;
 }
 
@@ -19,10 +19,7 @@ export function DesignPanel({ prefs, onPrefChange }: DesignPanelProps) {
           <div className="stm-row-label">테마 모드</div>
           <div className="stm-row-desc">다크 모드 또는 라이트 모드를 선택합니다.</div>
         </div>
-        <ModeControl
-          value={prefs.theme}
-          onChange={v => onPrefChange('theme', v)}
-        />
+        <ModeControl value={prefs.theme} onChange={v => onPrefChange('theme', v)} />
       </div>
 
       <div className="stm-section">색상 테마</div>

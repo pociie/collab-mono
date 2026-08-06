@@ -8,6 +8,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client", "react"],
     "paths": {
+      "@collab/app-infra/development-webhook": ["../../../infra/development-webhook/index.ts"],
       "@collab/feature-agent-runtime": ["../../core-domain/agent-runtime/index.ts"],
       "@collab/feature-team-collaboration": ["../../core-domain/team-collaboration/index.ts"],
       "@collab/feature-team-collaboration/inbound": [
@@ -19,13 +20,16 @@
       "@collab/feature-team-collaboration/composition": [
         "../../core-domain/team-collaboration/composition/index.ts"
       ],
+      "@collab/app-tool-runtime": ["../../supporting-domain/tool-runtime/index.ts"],
       "@collab/service-plugin-catalog": ["../plugin-catalog/index.ts"],
       "@collab/service-plugin-catalog/engine": ["../plugin-catalog/engine.ts"]
     }
   },
   "references": [
+    { "path": "../../../infra" },
     { "path": "../../core-domain/agent-runtime" },
     { "path": "../../core-domain/team-collaboration" },
+    { "path": "../../supporting-domain/tool-runtime" },
     { "path": "../plugin-catalog" }
   ],
   "include": ["./**/*.ts", "./**/*.tsx"],

@@ -12,6 +12,8 @@ export type PromptRunLifecycleProjectionBucket =
   | 'recent_failed'
   | 'hidden';
 
+export type PromptRunWorkSessionState = 'initializing' | 'active' | 'paused' | 'blocked';
+
 export class PromptRunLifecycle {
   private constructor(private readonly status: PromptRunLifecycleStatus) {}
 
@@ -29,6 +31,15 @@ export class PromptRunLifecycle {
 
   cancellationState(): PromptRunLifecycleCancellationState {
     return PromptRunLifecycleCancellationState.fromStatus(this.status);
+  }
+
+  workSessionState(): PromptRunWorkSessionState | undefined {
+    if (this.status === 'queued') return 'initializing';
+    if (this.status === 'running') return 'active';
+    if (this.status === 'waiting_approval') return 'paused';
+    if (this.status === 'failed') return 'blocked';
+    // Run completion/cancellation is evidence, not a work-session close decision.
+    return undefined;
   }
 }
 
@@ -68,7 +79,11 @@ export class PromptRunLifecycleProjectionState {
   }
 
   bucket(): PromptRunLifecycleProjectionBucket {
-    if (this.status === 'queued' || this.status === 'running' || this.status === 'waiting_approval') {
+    if (
+      this.status === 'queued' ||
+      this.status === 'running' ||
+      this.status === 'waiting_approval'
+    ) {
       return 'active';
     }
     if (this.status === 'completed') return 'recent_completed';

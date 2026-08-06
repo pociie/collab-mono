@@ -105,14 +105,16 @@ function AdjustmentTemplate({
             <button
               key={`${item.id}-${option.id}`}
               type="button"
-              onClick={() => onSubmit?.(item.id, {
-                kind: 'option_selected',
-                optionId: option.id,
-                label: option.label,
-                artifact: imageArtifactFor(option),
-                controlSurfaceId: item.controlSurface?.id,
-                adjustmentRequestId: `${item.id}-adjustment`,
-              })}
+              onClick={() =>
+                onSubmit?.(item.id, {
+                  kind: 'option_selected',
+                  optionId: option.id,
+                  label: option.label,
+                  artifact: imageArtifactFor(option),
+                  controlSurfaceId: item.controlSurface?.id,
+                  adjustmentRequestId: `${item.id}-adjustment`,
+                })
+              }
               disabled={!onSubmit}
             >
               <span>{option.label}</span>
@@ -149,7 +151,9 @@ function AdjustmentTemplate({
                 >
                   <option value="">선택</option>
                   {(field.options ?? []).map(option => (
-                    <option key={option.id} value={option.id}>{option.label}</option>
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
                   ))}
                 </select>
               ) : (
@@ -163,12 +167,16 @@ function AdjustmentTemplate({
           ))}
           <button
             type="button"
-            onClick={() => onSubmit?.(item.id, {
-              kind: 'form_submitted',
-              answers: formValues,
-              adjustmentRequestId: `${item.id}-adjustment`,
-            })}
-            disabled={!onSubmit || fields.some(field => field.required && !formValues[field.id]?.trim())}
+            onClick={() =>
+              onSubmit?.(item.id, {
+                kind: 'form_submitted',
+                answers: formValues,
+                adjustmentRequestId: `${item.id}-adjustment`,
+              })
+            }
+            disabled={
+              !onSubmit || fields.some(field => field.required && !formValues[field.id]?.trim())
+            }
           >
             지침 제출
           </button>
@@ -202,7 +210,11 @@ function CoordinationCard({
   onSubmitResponse,
 }: {
   item: CoordinationViewModel;
-  onResolve?: (coordinationId: string, approved: boolean, action: CoordinationResolutionActionDto) => void;
+  onResolve?: (
+    coordinationId: string,
+    approved: boolean,
+    action: CoordinationResolutionActionDto,
+  ) => void;
   onSubmitResponse?: (coordinationId: string, response: unknown) => void;
 }) {
   return (
@@ -228,7 +240,9 @@ function CoordinationCard({
             <p>{proposal.rationale}</p>
             {proposal.chips.length > 0 && (
               <ul>
-                {proposal.chips.map(chip => <li key={`${proposal.id}-${chip}`}>{chip}</li>)}
+                {proposal.chips.map(chip => (
+                  <li key={`${proposal.id}-${chip}`}>{chip}</li>
+                ))}
               </ul>
             )}
           </div>
@@ -262,7 +276,11 @@ export function CoordinationQueue({
   onSubmitResponse,
 }: {
   coordinations: CoordinationRequestDto[];
-  onResolve?: (coordinationId: string, approved: boolean, action: CoordinationResolutionActionDto) => void;
+  onResolve?: (
+    coordinationId: string,
+    approved: boolean,
+    action: CoordinationResolutionActionDto,
+  ) => void;
   onSubmitResponse?: (coordinationId: string, response: unknown) => void;
 }) {
   const open = activeCoordinationViewModels(coordinations);

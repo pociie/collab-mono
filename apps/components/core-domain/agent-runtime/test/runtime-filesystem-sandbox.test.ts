@@ -16,15 +16,18 @@ describe('runtime filesystem sandbox', () => {
   const resolver = new RuntimeFilesystemSandboxPolicyResolver();
 
   it('uses a sandbox object as the policy decision boundary', () => {
-    const sandbox = RuntimeFilesystemSandbox.resolve({
-      workspaceRoot: '/workspace/project',
-      toolPolicy: {
-        workspaceEdit: 'allowed',
-        approvedRoots: ['/workspace/project'],
-        blockedPatterns: ['**/.env'],
+    const sandbox = RuntimeFilesystemSandbox.resolve(
+      {
+        workspaceRoot: '/workspace/project',
+        toolPolicy: {
+          workspaceEdit: 'allowed',
+          approvedRoots: ['/workspace/project'],
+          blockedPatterns: ['**/.env'],
+        },
+        surface: 'local_cli',
       },
-      surface: 'local_cli',
-    }, resolver);
+      resolver,
+    );
 
     expect(sandbox.snapshot().mode).toBe('workspace_write');
     expect(sandbox.decideRead('/workspace/project/src/index.ts')).toMatchObject({
@@ -40,22 +43,25 @@ describe('runtime filesystem sandbox', () => {
   });
 
   it('keeps sandbox policy snapshots isolated from caller mutation', () => {
-    const sandbox = RuntimeFilesystemSandbox.resolve({
-      workspaceRoot: '/workspace/project',
-      artifactRoot: '/workspace/project/.collab.artifact',
-      toolPolicy: {
-        workspaceEdit: 'allowed',
-        approvedRoots: ['/workspace/project'],
-        blockedPatterns: ['**/.env'],
+    const sandbox = RuntimeFilesystemSandbox.resolve(
+      {
+        workspaceRoot: '/workspace/project',
+        artifactRoot: '/workspace/project/.collab.artifact',
+        toolPolicy: {
+          workspaceEdit: 'allowed',
+          approvedRoots: ['/workspace/project'],
+          blockedPatterns: ['**/.env'],
+        },
+        surface: 'local_cli',
       },
-      surface: 'local_cli',
-    }, resolver);
+      resolver,
+    );
 
     const first = sandbox.snapshot();
     (first.readRoots as string[]).push('/mutated/read-root');
     (first.writeRoots as string[]).push('/mutated/write-root');
     (first.blockedPatterns as string[]).push('**/mutated/**');
-    (first.mounts as Array<typeof first.mounts[number]>).push({
+    (first.mounts as Array<(typeof first.mounts)[number]>).push({
       id: 'temp:mutated',
       kind: 'temp',
       root: '/mutated/mount',
@@ -68,22 +74,25 @@ describe('runtime filesystem sandbox', () => {
     expect(second.readRoots).not.toContain('/mutated/read-root');
     expect(second.writeRoots).not.toContain('/mutated/write-root');
     expect(second.blockedPatterns).toEqual(['**/.env']);
-    expect(second.mounts).not.toEqual(expect.arrayContaining([
-      expect.objectContaining({ root: '/mutated/mount' }),
-    ]));
+    expect(second.mounts).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ root: '/mutated/mount' })]),
+    );
     expect(second.execution.allowedExecutables).not.toContain('mutated-agent');
   });
 
   it('materializes workspace scope as the default read boundary', () => {
-    const sandbox = resolveRuntimeFilesystemSandboxPolicy({
-      workspaceRoot: '/workspace/project',
-      toolPolicy: {
-        fileRead: 'workspaceOnly',
-        workspaceEdit: 'proposalOnly',
-        approvedRoots: ['/workspace/project'],
+    const sandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        workspaceRoot: '/workspace/project',
+        toolPolicy: {
+          fileRead: 'workspaceOnly',
+          workspaceEdit: 'proposalOnly',
+          approvedRoots: ['/workspace/project'],
+        },
+        surface: 'local_cli',
       },
-      surface: 'local_cli',
-    }, resolver);
+      resolver,
+    );
 
     expect(sandbox.readRoots).toContain('/workspace/project');
     expect(decideSandboxRead(sandbox, '/workspace/project/src/index.ts')).toMatchObject({
@@ -97,41 +106,52 @@ describe('runtime filesystem sandbox', () => {
   });
 
   it('blocks sensitive patterns inside an otherwise approved root', () => {
-    const sandbox = resolveRuntimeFilesystemSandboxPolicy({
-      workspaceRoot: '/workspace/project',
-      toolPolicy: {
-        approvedRoots: ['/workspace/project'],
-        blockedPatterns: ['**/.env', '**/secrets/**'],
+    const sandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        workspaceRoot: '/workspace/project',
+        toolPolicy: {
+          approvedRoots: ['/workspace/project'],
+          blockedPatterns: ['**/.env', '**/secrets/**'],
+        },
       },
-    }, resolver);
+      resolver,
+    );
 
     expect(decideSandboxRead(sandbox, '/workspace/project/.env')).toMatchObject({
       decision: 'block',
     });
-    expect(decideSandboxRead(sandbox, '/workspace/project/config/secrets/token.txt')).toMatchObject({
-      decision: 'block',
-    });
+    expect(decideSandboxRead(sandbox, '/workspace/project/config/secrets/token.txt')).toMatchObject(
+      {
+        decision: 'block',
+      },
+    );
   });
 
   it('keeps writes proposal-only until workspace edit is explicitly allowed', () => {
-    const proposalSandbox = resolveRuntimeFilesystemSandboxPolicy({
-      workspaceRoot: '/workspace/project',
-      toolPolicy: {
-        workspaceEdit: 'proposalOnly',
-        approvedRoots: ['/workspace/project'],
+    const proposalSandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        workspaceRoot: '/workspace/project',
+        toolPolicy: {
+          workspaceEdit: 'proposalOnly',
+          approvedRoots: ['/workspace/project'],
+        },
       },
-    }, resolver);
+      resolver,
+    );
     expect(decideSandboxWrite(proposalSandbox, '/workspace/project/src/index.ts')).toMatchObject({
       decision: 'block',
     });
 
-    const writeSandbox = resolveRuntimeFilesystemSandboxPolicy({
-      workspaceRoot: '/workspace/project',
-      toolPolicy: {
-        workspaceEdit: 'allowed',
-        approvedRoots: ['/workspace/project'],
+    const writeSandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        workspaceRoot: '/workspace/project',
+        toolPolicy: {
+          workspaceEdit: 'allowed',
+          approvedRoots: ['/workspace/project'],
+        },
       },
-    }, resolver);
+      resolver,
+    );
     expect(decideSandboxWrite(writeSandbox, '/workspace/project/src/index.ts')).toMatchObject({
       decision: 'allow',
       root: '/workspace/project',
@@ -139,58 +159,89 @@ describe('runtime filesystem sandbox', () => {
   });
 
   it('allows only known local execution surfaces by command name', () => {
-    const sandbox = resolveRuntimeFilesystemSandboxPolicy({
-      workspaceRoot: '/workspace/project',
-      toolPolicy: { approvedRoots: ['/workspace/project'] },
-    }, resolver);
+    const sandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        workspaceRoot: '/workspace/project',
+        toolPolicy: { approvedRoots: ['/workspace/project'] },
+      },
+      resolver,
+    );
 
     expect(sandboxAllowsExecutable(sandbox, '/opt/homebrew/bin/codex')).toBe(true);
     expect(sandboxAllowsExecutable(sandbox, '/tmp/unknown-agent')).toBe(false);
   });
 
   it('materializes workspace, artifact, session, and temp as distinct runtime mounts', () => {
-    const sandbox = resolveRuntimeFilesystemSandboxPolicy({
-      workspaceRoot: '/workspace/project',
-      artifactRoot: '/workspace/project/.collab.artifact',
-      sessionRoot: '/workspace/project/.collab.artifact/session',
-      tempRoot: '/workspace/project/.collab.artifact/tmp',
-      toolPolicy: {
-        workspaceEdit: 'allowed',
-        approvedRoots: ['/workspace/project'],
-        providerNativeTools: 'allowed',
+    const sandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        workspaceRoot: '/workspace/project',
+        artifactRoot: '/workspace/project/.collab.artifact',
+        sessionRoot: '/workspace/project/.collab/memory',
+        tempRoot: '/workspace/project/.collab.artifact/tmp',
+        toolPolicy: {
+          workspaceEdit: 'allowed',
+          approvedRoots: ['/workspace/project'],
+          providerNativeTools: 'allowed',
+        },
+        surface: 'openai_agents_sdk',
       },
-      surface: 'openai_agents_sdk',
-    }, resolver);
+      resolver,
+    );
 
     expect(sandbox.execution.providerNativeTools).toBe('allowed');
-    expect(sandbox.mounts).toEqual(expect.arrayContaining([
-      expect.objectContaining({ kind: 'workspace', access: 'agent_write', root: '/workspace/project' }),
-      expect.objectContaining({ kind: 'artifact', access: 'read_only', root: '/workspace/project/.collab.artifact' }),
-      expect.objectContaining({ kind: 'session', access: 'runtime_write', root: '/workspace/project/.collab.artifact/session' }),
-      expect.objectContaining({ kind: 'temp', access: 'ephemeral_write', root: '/workspace/project/.collab.artifact/tmp' }),
-    ]));
+    expect(sandbox.mounts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'workspace',
+          access: 'agent_write',
+          root: '/workspace/project',
+        }),
+        expect.objectContaining({
+          kind: 'artifact',
+          access: 'read_only',
+          root: '/workspace/project/.collab.artifact',
+        }),
+        expect.objectContaining({
+          kind: 'session',
+          access: 'runtime_write',
+          root: '/workspace/project/.collab/memory',
+        }),
+        expect.objectContaining({
+          kind: 'temp',
+          access: 'ephemeral_write',
+          root: '/workspace/project/.collab.artifact/tmp',
+        }),
+      ]),
+    );
     expect(sandbox.readRoots).toContain('/workspace/project/.collab.artifact/tmp');
     expect(sandbox.writeRoots).toEqual(['/workspace/project']);
-    expect(runtimeFilesystemMountForPath(sandbox, '/workspace/project/.collab.artifact/session/handoff.json')).toMatchObject({
+    expect(
+      runtimeFilesystemMountForPath(sandbox, '/workspace/project/.collab/memory/handoff.json'),
+    ).toMatchObject({
       kind: 'session',
     });
   });
 
   it('describes provider-native SDK tools as mount-bound rather than disabled', () => {
-    const sandbox = resolveRuntimeFilesystemSandboxPolicy({
-      workspaceRoot: '/workspace/project',
-      artifactRoot: '/workspace/project/.collab.artifact',
-      sessionRoot: '/workspace/project/.collab.artifact/session',
-      toolPolicy: {
-        approvedRoots: ['/workspace/project'],
-        providerNativeTools: 'allowed',
+    const sandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        workspaceRoot: '/workspace/project',
+        artifactRoot: '/workspace/project/.collab.artifact',
+        sessionRoot: '/workspace/project/.collab/memory',
+        toolPolicy: {
+          approvedRoots: ['/workspace/project'],
+          providerNativeTools: 'allowed',
+        },
       },
-    }, resolver);
+      resolver,
+    );
 
     const instructions = runtimeFilesystemSandboxInstructions(sandbox);
 
     expect(instructions).toContain('Provider-native tools: allowed');
-    expect(instructions).toContain('When provider-native SDK file, patch, or shell tools are available');
+    expect(instructions).toContain(
+      'When provider-native SDK file, patch, or shell tools are available',
+    );
     expect(instructions).not.toContain('Do not request provider-native file tools');
   });
 
@@ -199,16 +250,19 @@ describe('runtime filesystem sandbox', () => {
     expect(RuntimeFilesystemMountInventory.fromPolicy().mounts()).toEqual([]);
     expect(RuntimeFilesystemMountInventory.fromPolicy().environmentValue()).toBe('[]');
 
-    const sandbox = resolveRuntimeFilesystemSandboxPolicy({
-      workspaceRoot: '/workspace/project',
-      artifactRoot: '/workspace/project/.collab.artifact',
-      toolPolicy: {
-        approvedRoots: ['/workspace/project'],
+    const sandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        workspaceRoot: '/workspace/project',
+        artifactRoot: '/workspace/project/.collab.artifact',
+        toolPolicy: {
+          approvedRoots: ['/workspace/project'],
+        },
       },
-    }, resolver);
+      resolver,
+    );
     const inventory = RuntimeFilesystemMountInventory.fromPolicy(sandbox);
     const firstRead = inventory.mounts();
-    (firstRead as Array<typeof firstRead[number]>).push({
+    (firstRead as Array<(typeof firstRead)[number]>).push({
       id: 'temp:mutated',
       kind: 'temp',
       root: '/tmp/mutated',
@@ -217,17 +271,21 @@ describe('runtime filesystem sandbox', () => {
     });
 
     expect(inventory.empty()).toBe(false);
-    expect(inventory.mounts()).toEqual(expect.arrayContaining([
-      expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
-      expect.objectContaining({ kind: 'artifact', root: '/workspace/project/.collab.artifact' }),
-    ]));
-    expect(inventory.mounts()).not.toEqual(expect.arrayContaining([
-      expect.objectContaining({ root: '/tmp/mutated' }),
-    ]));
-    expect(JSON.parse(inventory.environmentValue())).toEqual(expect.arrayContaining([
-      expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
-      expect.objectContaining({ kind: 'artifact', root: '/workspace/project/.collab.artifact' }),
-    ]));
+    expect(inventory.mounts()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
+        expect.objectContaining({ kind: 'artifact', root: '/workspace/project/.collab.artifact' }),
+      ]),
+    );
+    expect(inventory.mounts()).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ root: '/tmp/mutated' })]),
+    );
+    expect(JSON.parse(inventory.environmentValue())).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
+        expect.objectContaining({ kind: 'artifact', root: '/workspace/project/.collab.artifact' }),
+      ]),
+    );
   });
 
   it('describes path access decisions without exposing mutable decision internals', () => {

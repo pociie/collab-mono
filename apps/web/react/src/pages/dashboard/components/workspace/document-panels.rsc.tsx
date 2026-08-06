@@ -7,6 +7,7 @@ import { extractDocumentMissionsWorkflow } from '@/application/workflows/mission
 import { DocumentBoard } from './document-board.client.js';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 
 function DocumentBoardRscInner({ teamId }: { teamId: string }) {
   return (
@@ -18,26 +19,25 @@ function DocumentBoardRscInner({ teamId }: { teamId: string }) {
 
 function DocumentViewerRscInner({
   teamId,
-  userId,
   activeDocId,
 }: {
   teamId: string;
-  userId: string;
   activeDocId?: string | null;
 }) {
+  const authority = useTeamSessionAuthority(teamId || undefined);
   const setActiveDocument = useWorkspaceDocumentUiStore(s => s.setActiveDocument);
-  const activeDocumentId  = useWorkspaceDocumentUiStore(s => s.activeDocumentId);
-  const activeProjectId   = useProjectWorkspaceStore(s => s.activeProjectId);
-  const executor          = useMutationExecutor();
+  const activeDocumentId = useWorkspaceDocumentUiStore(s => s.activeDocumentId);
+  const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
+  const executor = useMutationExecutor();
 
-  const userParam = userId ? `&userId=${encodeURIComponent(userId)}` : '';
-  const docParam  = activeDocId ? `&docId=${encodeURIComponent(activeDocId)}` : '';
+  const docParam = activeDocId ? `&docId=${encodeURIComponent(activeDocId)}` : '';
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as Element;
     const extractButton = target.closest('[data-inline-extract-anchor-id]') as HTMLElement | null;
     const anchorId = extractButton?.dataset.inlineExtractAnchorId;
     if (anchorId) {
+      if (!authority.canWrite) return;
       const documentId = activeDocId ?? activeDocumentId;
       if (!documentId || !activeProjectId || extractButton.dataset.running === 'true') return;
 
@@ -62,7 +62,7 @@ function DocumentViewerRscInner({
       return;
     }
 
-    const span  = target.closest('[data-doc-id]');
+    const span = target.closest('[data-doc-id]');
     const docId = (span as HTMLElement | null)?.dataset?.docId;
     if (docId) setActiveDocument(docId);
   }
@@ -71,7 +71,7 @@ function DocumentViewerRscInner({
     <DashboardPanel label="Active DOCS" variant="bare">
       <div onClick={handleClick}>
         <RemoteSlot
-          endpoint={`/workspace.rsc?view=viewer&teamId=${encodeURIComponent(teamId)}${userParam}${docParam}`}
+          endpoint={`/workspace.rsc?view=viewer&teamId=${encodeURIComponent(teamId)}${docParam}`}
         />
       </div>
     </DashboardPanel>

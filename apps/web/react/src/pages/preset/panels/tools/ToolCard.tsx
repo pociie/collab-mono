@@ -8,6 +8,8 @@ import type {
 import { Icon } from '@/features/display/ui/Icon';
 import { DesignEditorIcon } from '../plugins/icons';
 import { LinkedApplications } from './LinkedApplications';
+import { DesignEditorImageRuntimeSettings } from './DesignEditorImageRuntimeSettings';
+import { DesignEditorTextRuntimeSettings } from './DesignEditorTextRuntimeSettings';
 
 export function ToolCard({
   card,
@@ -50,13 +52,23 @@ export function ToolCard({
           <code>{card.service}</code>
         </div>
         <LinkedApplications applications={card.linkedApplications} />
-        <ServiceDependencySummary dependencies={card.serviceDependencies} tone={card.serviceTone} summary={card.serviceSummary} />
+        <ServiceDependencySummary
+          dependencies={card.serviceDependencies}
+          tone={card.serviceTone}
+          summary={card.serviceSummary}
+        />
         {isInstalled && card.serviceDependencies.length > 0 ? (
           <ServiceDependencyConfigList
             dependencies={card.serviceDependencies}
             settings={settings}
             onSaveSettings={onSaveSettings}
           />
+        ) : null}
+        {isInstalled && card.id === 'design-editor' ? (
+          <>
+            <DesignEditorTextRuntimeSettings settings={settings} onSaveSettings={onSaveSettings} />
+            <DesignEditorImageRuntimeSettings settings={settings} onSaveSettings={onSaveSettings} />
+          </>
         ) : null}
       </div>
 
@@ -88,11 +100,7 @@ export function ToolCard({
               <Icon name="arrow-right" size={13} strokeWidth={2} />
               도구 열기
             </button>
-            <button
-              className="stm-plugin-action"
-              type="button"
-              onClick={onDisable}
-            >
+            <button className="stm-plugin-action" type="button" onClick={onDisable}>
               <Icon name="pause" size={13} strokeWidth={2} />
               비활성화
             </button>
@@ -148,7 +156,8 @@ function ServiceDependencyConfigList({
       </summary>
       <div className="stm-tool-service-config__list">
         {dependencies.map(dependency => {
-          const config = settings?.services?.[dependency.id] ?? serviceConfigFromDependency(dependency);
+          const config =
+            settings?.services?.[dependency.id] ?? serviceConfigFromDependency(dependency);
           const disabled = !settings;
           const save = (patch: Partial<ToolServiceConfig>) => {
             if (!settings) return;
@@ -169,7 +178,11 @@ function ServiceDependencyConfigList({
           };
 
           return (
-            <fieldset key={dependency.id} className="stm-tool-service-config__item" disabled={disabled}>
+            <fieldset
+              key={dependency.id}
+              className="stm-tool-service-config__item"
+              disabled={disabled}
+            >
               <legend>
                 {dependency.label}
                 <small>{dependency.required ? '필수' : '선택'}</small>

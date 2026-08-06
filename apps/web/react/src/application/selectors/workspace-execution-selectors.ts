@@ -1,8 +1,5 @@
 import { useMemo } from 'react';
-import type {
-  WorkspaceMissionSnapshotDto,
-  WorkspaceGoalSnapshotDto,
-} from '@collab/app-board';
+import type { WorkspaceMissionSnapshotDto, WorkspaceGoalSnapshotDto } from '@collab/app-board';
 import type { MissionWorkspaceSummaryDto } from '@collab/app-board';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
@@ -16,9 +13,7 @@ export interface GoalProgressSummary {
   label: string;
 }
 
-export function computeGoalProgress(
-  goals: WorkspaceGoalSnapshotDto[],
-): GoalProgressSummary {
+export function computeGoalProgress(goals: WorkspaceGoalSnapshotDto[]): GoalProgressSummary {
   const total = goals.length;
   const fulfilled = goals.filter(g => g.status === 'fulfilled').length;
   return { total, fulfilled, label: `${fulfilled} / ${total} Goals` };
@@ -94,16 +89,11 @@ export function useMissionExecutionSummary(): MissionExecutionSummary {
       outputCount: g.outputCount,
     }));
 
-    const totalPendingAdjustments = goals.reduce(
-      (sum, g) => sum + g.pendingAdjustmentCount,
-      0,
-    );
+    const totalPendingAdjustments = goals.reduce((sum, g) => sum + g.pendingAdjustmentCount, 0);
     const totalOutputCount = goals.reduce((sum, g) => sum + g.outputCount, 0);
 
     // decision_pending goals are blocking
-    const blockingAdjustmentCount = goals.filter(
-      g => g.status === 'decision_pending',
-    ).length;
+    const blockingAdjustmentCount = goals.filter(g => g.status === 'decision_pending').length;
 
     return {
       goals,

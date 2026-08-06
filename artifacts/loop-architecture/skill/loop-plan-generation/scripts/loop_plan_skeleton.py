@@ -43,6 +43,23 @@ Describe the desired collaboration, boundary, or structure.
 
 Classify the work by external capability, domain collaboration, application capability, governance concern, or validation loop.
 
+## AI Execution Policy Candidate
+
+Fill this section when execution needs tools, workspace effects, agents, loops, orchestration, or session control.
+
+- Work purpose: TODO
+- High-level AI execution mode: TODO
+- Capability requests and owner policy refs: TODO
+- Evidence tier and additive requirements: TODO
+- Coordinator mode: TODO
+- Architecture pattern stack: TODO
+- Execution surface: TODO
+- Human gates: TODO
+- Unresolved policy: TODO
+- Status: `report_only` until readiness and runtime parity accept enforcement
+
+These fields remain independent and do not grant authority.
+
 ## Refactor Rules
 
 - Preserve current public contracts unless this plan explicitly stops for a model change.
@@ -105,9 +122,25 @@ npm --prefix <package> test
 
 - TODO: import boundaries, public facade rules, directory rules, or fitness checks.
 
+## Plan Generation And Execution Readiness
+
+- Plan status: `draft_pending_readiness`
+- Document role: TODO (`roadmap`, `execution_plan`, `work_order`, `proposal`, `checklist`, or `other`)
+- Generation evidence refs: TODO
+- Document-validation refs: TODO
+- Readiness analyzer: `python3 artifacts/loop-architecture/scripts/review_plan_readiness.py <this-plan-path>`
+- Review path: TODO (`fast` or `full`)
+- Revision cycle: `0`
+- Prior readiness review ref: none
+- Latest readiness review ref: pending
+- Accepted active slice: pending
+- Warning owners and containment: none
+- Blocker or re-review trigger: pending readiness review
+
 ## Completion Criteria
 
 - TODO: evidence-based criteria, not just plan existence.
+- The latest accepted readiness review is linked before implementation starts.
 """
 
 

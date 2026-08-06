@@ -2,6 +2,124 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://collab-mono.local/schemas/editor-model/source-candidates.schema.json",
   "title": "Source Candidates",
+  "$defs": {
+    "componentRecipeApprovalPin": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "candidateId",
+        "candidateIdentityHash",
+        "writeScopeHash",
+        "recipeHash",
+        "manifestHash",
+        "sourceMappingRevision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": "design-editor/component-recipe-approval-pin/v1" },
+        "candidateId": { "type": "string", "minLength": 1 },
+        "candidateIdentityHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "writeScopeHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "recipeHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "manifestHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "sourceMappingRevision": { "type": "string", "minLength": 1 }
+      }
+    },
+    "componentRecipeSourceMapping": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "mapperId",
+        "sourceMappingRevision",
+        "operationHash",
+        "sourceAdapter",
+        "targetFile",
+        "writeScopes",
+        "operation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": "design-editor/component-recipe-source-mapping/v1" },
+        "mapperId": { "type": "string", "minLength": 1 },
+        "sourceMappingRevision": { "type": "string", "minLength": 1 },
+        "operationHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "sourceAdapter": { "type": "string", "minLength": 1 },
+        "targetFile": { "type": "string", "minLength": 1 },
+        "writeScopes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "operation": {
+          "type": "object",
+          "required": ["kind", "adapterId", "targetFile", "recipeId", "compiledProps"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "set-registered-component-recipe-default" },
+            "adapterId": { "type": "string", "minLength": 1 },
+            "targetFile": { "type": "string", "minLength": 1 },
+            "recipeId": { "type": "string", "minLength": 1 },
+            "compiledProps": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "editPatchIntent": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "candidateId",
+        "family",
+        "targetSelector",
+        "exactPatchRequired",
+        "sourceApplyAllowed",
+        "writesSource",
+        "requiredApproval",
+        "sourcePatchBoundary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": "design-editor/edit-operation-source-intent/v1" },
+        "candidateId": { "type": "string", "minLength": 1 },
+        "family": {
+          "enum": [
+            "css-layout",
+            "jsx-text",
+            "jsx-asset",
+            "jsx-icon",
+            "jsx-component",
+            "jsx-structure",
+            "preview-only"
+          ]
+        },
+        "strategy": { "type": "string" },
+        "targetFile": { "type": "string" },
+        "targetSelector": { "type": "string" },
+        "exactPatchRequired": { "const": true },
+        "sourceApplyAllowed": { "const": false },
+        "writesSource": { "const": false },
+        "requiredApproval": {
+          "enum": [
+            "responsive-source-contract",
+            "coordinator-structural-review",
+            "runtime-data-review"
+          ]
+        },
+        "sourcePatchBoundary": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
   "type": "object",
   "required": [
     "schemaVersion",
@@ -49,6 +167,11 @@
           "targetFile": { "type": "string" },
           "sourceAdapter": { "type": "string" },
           "tokenPath": { "type": "string" },
+          "editStrategy": { "type": "string" },
+          "layoutContextSummary": { "type": "string" },
+          "editPatchIntent": { "$ref": "#/$defs/editPatchIntent" },
+          "componentRecipeApprovalPin": { "$ref": "#/$defs/componentRecipeApprovalPin" },
+          "componentRecipeSourceMapping": { "$ref": "#/$defs/componentRecipeSourceMapping" },
           "guardrailLevel": {
             "enum": [
               "safe-css-variable",
@@ -66,7 +189,25 @@
           "status": { "enum": ["candidate", "blocked", "approval-required"] },
           "sourceApplyAllowed": { "const": false },
           "reason": { "type": "string" }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "operationKind": { "const": "component-recipe" } },
+              "required": ["operationKind"]
+            },
+            "then": {
+              "required": [
+                "property",
+                "value",
+                "targetFile",
+                "sourceAdapter",
+                "componentRecipeApprovalPin",
+                "componentRecipeSourceMapping"
+              ]
+            }
+          }
+        ]
       }
     },
     "summary": {
