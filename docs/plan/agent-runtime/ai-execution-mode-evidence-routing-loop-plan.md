@@ -9,8 +9,8 @@ mainline integration from `#44` is evidence, not proof that the roadmap is
 execution-ready. Phase 0R reconciled the mainline implementation, tool
 environment, public compatibility, agent composition, and dormant Gateway
 paths without changing runtime behavior. Its accepted readiness decision
-authorizes exactly the additive private Agent Runtime domain-contract slice
-`phase1a-routing-domain-contract`.
+authorized exactly the additive private Agent Runtime domain-contract slice
+`phase1a-routing-domain-contract`, which completed in revision `307f4d1`.
 
 Phase 1A does not authorize effective mode routing, binding seeds,
 continuation transfer, cancellation changes, runtime source or filesystem
@@ -40,7 +40,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1a_ready`
+- Plan status: `phase1a_completed_awaiting_next_readiness`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -65,8 +65,9 @@ The implementation must preserve these invariants:
   `d2ae8159f4d498a603603921abcf856861b46c42` through Task
   `task_13e07d54c8a8`, Dispatch `ctx_ef779461d312`, and message
   `msg_0e15e91c33c7`.
-- Accepted active slice: `phase1a-routing-domain-contract` only. The merged
-  contract/domain/shadow work and every other roadmap phase remain report-only.
+- Accepted active slice: none. `phase1a-routing-domain-contract` completed in
+  `307f4d1`; every remaining roadmap phase is report-only until a new readiness
+  decision accepts exactly one bounded successor.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -82,8 +83,9 @@ The implementation must preserve these invariants:
   Dispatch `ctx_1362e6dd34ef` and message `msg_819ad55bf8f3`. The initial TUI
   startup/capability race is retained as explicit provenance. Every worker was
   read-only and held no integration, commit, activation, or readiness authority.
-  The final independent readiness review accepted only Phase 1A; its source
-  assignments remain queued and hold no ownership claims.
+  The final independent readiness review accepted only Phase 1A. Its generator,
+  validator, and integration assignments completed; both write claims were
+  released after accepted fan-in.
 - Current toolchain preflight: repository-compatible Node `22.23.1` and npm
   `10.9.8` are selected and `npm ci` completed. Agent Runtime typecheck and
   1,090 tests pass; Chat Gateway dependency build, typecheck, and 1,160 tests
@@ -116,6 +118,7 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Runtime/Gateway Parity Fixtures](./ai-execution-mode-evidence-routing-loop/contracts/runtime-gateway-parity-fixtures-v1.json)
 - [Phase 1A Routing Domain Contract Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1a-routing-domain-contract.md)
 - [Phase 0R Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-0r-readiness.md)
+- [Phase 1A Routing Domain Contract Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1a-routing-domain-contract-delivery.md)
 
 ### Runtime evidence
 
@@ -655,10 +658,10 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Current work purpose: `implement` for the bounded private Phase 1A domain
-  contract only; readiness for all other source-writing slices is absent.
-- Current high-level mode: `loop`; Phase 1A uses an outer `pipeline` with a
-  nested `generator_validator` on the available Orca execution surface.
+- Current work purpose: `validate`/`deliver` the completed Phase 1A checkpoint
+  and plan a bounded successor; no source-writing successor has readiness.
+- Current high-level mode: `loop`; Phase 1A completed through an outer
+  `pipeline` with a nested `generator_validator` on the Orca execution surface.
 - High-level mode for later bounded migrations: `loop`.
 - Escalation mode: `orchestration` only for cross-module slices with distinct
   outputs and stable ownership claims.
@@ -1361,8 +1364,8 @@ npm run fitness
 
 ## Slice Rules
 
-- `phase1a-routing-domain-contract` is the only enabled slice at this revision.
-  Later phase headings are roadmap candidates, not dispatch authorization.
+- No source-writing slice is enabled at this revision. Phase 1A is complete;
+  later phase headings are roadmap candidates, not dispatch authorization.
 - One slice owns one contract or one compatibility edge.
 - Separate pure domain policy, schema migration, adapter wiring, public
   contracts, and UI into independently reviewable commits.

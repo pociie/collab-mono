@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `ready`
+- Status: `completed`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
 - Predecessor:
@@ -18,12 +18,17 @@
 - Schema effect: `none`
 - Public API effect: `none`
 - Activation effect: `none`
+- Delivery:
+  [Phase 1A Routing Domain Contract Delivery](../delivery/phase-1a-routing-domain-contract-delivery.md)
+- Implementation revision: `307f4d1e5b6cfa05caf6f654f73df1324be270e5`
+- Independent acceptance: Task `task_8b2198937c91`, Dispatch
+  `ctx_b557e2353097`, message `msg_bde023d8c47d`
 
-This is the only source-writing slice enabled by the accepted
-[Phase 0R readiness decision](../readiness/phase-0r-readiness.md). It is ready
-only under this bounded work order; dispatch and ownership-claim acquisition
-have not started. No later Phase 1, persistence, Gateway, manifest, provider,
-UI, or activation slice is implied by this work order.
+This was the only source-writing slice enabled by the accepted
+[Phase 0R readiness decision](../readiness/phase-0r-readiness.md). It completed
+under this bounded work order and does not authorize a successor. No later
+Phase 1, persistence, Gateway, manifest, provider, UI, or activation slice is
+implied by this work order.
 
 ## Outcome Contract
 
@@ -197,8 +202,9 @@ source edits. The validator receives read-only scope and no claim.
 - Test claim scope kind/ref: `file` /
   `apps/components/core-domain/agent-runtime/test/execution-routing-domain-contract.test.ts`
 - Both claim modes: `write`; acquire/release as one assignment-owned claim set
-- Current dispatch state: delivery assignments are queued after composition;
-  neither ownership claim has been acquired
+- Final dispatch state: generator, validator, and integration assignments
+  completed; both ownership claims were released after accepted fan-in and no
+  active Phase 1A write claim remains
 - Validation refs:
   - focused execution-routing test
   - Agent Runtime typecheck
