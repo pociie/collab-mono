@@ -9,6 +9,15 @@ import type {
   PromptRunSessionRunKind,
   PromptRunSessionRunRecallSnapshot,
 } from '../../../../domain/prompt-run/index.js';
+import type {
+  RuntimeSessionAgentBindingSnapshot,
+  RuntimeSessionAssignmentSnapshot,
+  RuntimeSessionCompositionSnapshot,
+  RuntimeSessionDecisionSnapshot,
+  RuntimeSessionEventSnapshot,
+  RuntimeSessionOwnershipClaimSnapshot,
+  RuntimeSessionState,
+} from '../runtime/agent-runtime-driver.js';
 
 export const RUN_SESSION_PERSISTENCE = Symbol('RUN_SESSION_PERSISTENCE');
 export const RUN_SESSION_PERSISTENCE_RESOLVER = Symbol('RUN_SESSION_PERSISTENCE_RESOLVER');
@@ -76,6 +85,22 @@ export interface ChatSessionRecallStore {
     readonly handoff?: RuntimeManifestSnapshot['handoff'] | ChatSessionManifestHandoff;
     readonly createdAt: number;
   }): Promise<void>;
+  appendComposition?(input: RuntimeSessionCompositionSnapshot): Promise<void>;
+  appendAgentBinding?(input: RuntimeSessionAgentBindingSnapshot): Promise<void>;
+  appendAssignment?(input: RuntimeSessionAssignmentSnapshot): Promise<void>;
+  updateAssignmentStatus?(
+    assignmentId: string,
+    status: PromptRunLifecycleStatus,
+    updatedAt: string,
+  ): Promise<void>;
+  appendOwnershipClaim?(input: RuntimeSessionOwnershipClaimSnapshot): Promise<void>;
+  appendDecision?(input: RuntimeSessionDecisionSnapshot): Promise<void>;
+  appendSessionEvent?(input: RuntimeSessionEventSnapshot): Promise<void>;
+  updateSessionState?(
+    sessionId: string,
+    state: RuntimeSessionState,
+    updatedAt: string,
+  ): Promise<void>;
   search(input: {
     readonly sessionId?: string;
     readonly query: string;
@@ -98,5 +123,7 @@ export interface SessionPersistenceResolver {
     readonly workspacePath: string | undefined;
     readonly teamId?: string;
     readonly projectId?: string;
+    /** Explicit work-session identity. Omit to retain workspace recall continuity. */
+    readonly workSessionId?: string;
   }): SessionPersistence | undefined;
 }

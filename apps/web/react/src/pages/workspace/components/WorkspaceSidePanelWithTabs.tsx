@@ -6,12 +6,12 @@ import styles from '@/pages/workspace/workspace.module.css';
 type SideView = 'workflow-agent' | 'active-agents';
 
 const SIDE_TABS: { id: SideView; label: string; icon: string }[] = [
-  { id: 'workflow-agent', label: 'Flow',   icon: '⎇' },
+  { id: 'workflow-agent', label: 'Flow', icon: '⎇' },
   { id: 'active-agents', label: 'Agents', icon: '👥' },
 ];
 
 export function WorkspaceSidePanelWithTabs() {
-  const sideView    = useWorkspaceSessionStore(s => s.sideView);
+  const sideView = useWorkspaceSessionStore(s => s.sideView);
   const setSideView = useWorkspaceSessionStore(s => s.setSideView);
 
   return (

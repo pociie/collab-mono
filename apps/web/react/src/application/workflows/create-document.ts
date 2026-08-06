@@ -35,11 +35,10 @@ export const createDocumentWorkflow = defineMutation<
         runtime.invalidateRscStorage();
 
         const team = encodeURIComponent(input.teamId);
-        const user = input.userId ? `&userId=${encodeURIComponent(input.userId)}` : '';
         const doc = encodeURIComponent(output.documentId);
 
-        runtime.invalidateRscGeneration(`/workspace.rsc?view=documents&teamId=${team}${user}`);
-        runtime.invalidateRscGeneration(`/workspace.rsc?view=viewer&teamId=${team}${user}&docId=${doc}`);
+        runtime.invalidateRscGeneration(`/workspace.rsc?view=documents&teamId=${team}`);
+        runtime.invalidateRscGeneration(`/workspace.rsc?view=viewer&teamId=${team}&docId=${doc}`);
       },
     },
   ],

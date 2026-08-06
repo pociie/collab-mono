@@ -62,41 +62,42 @@ export function PresetToolRuntimeProvider({ children }: { children: ReactNode })
     };
   }, [refreshTooling, runtime]);
 
-  const value = useMemo<PresetToolRuntimeContextValue>(() => ({
-    version,
-    displayRuntime: runtime,
-    refreshTooling,
-    installTool(input) {
-      presetTooling.installTool(input);
-      refreshTooling();
-      presetTooling.synchronizeDisplayPreferences({ displayRuntime: runtime });
-    },
-    openTool(input) {
-      presetTooling.openTool({
-        ...input,
-        displayRuntime: runtime,
-      });
-      refreshTooling();
-    },
-    disableTool(input) {
-      presetTooling.disableTool(input);
-      refreshTooling();
-    },
-    removeTool(input) {
-      presetTooling.removeTool(input);
-      refreshTooling();
-    },
-    saveToolSettings(snapshot) {
-      presetTooling.saveToolSettings(snapshot);
-      refreshTooling();
-      presetTooling.synchronizeDisplayPreferences({ displayRuntime: runtime });
-    },
-  }), [refreshTooling, runtime, version]);
+  const value = useMemo<PresetToolRuntimeContextValue>(
+    () => ({
+      version,
+      displayRuntime: runtime,
+      refreshTooling,
+      installTool(input) {
+        presetTooling.installTool(input);
+        refreshTooling();
+        presetTooling.synchronizeDisplayPreferences({ displayRuntime: runtime });
+      },
+      openTool(input) {
+        presetTooling.openTool({
+          ...input,
+          displayRuntime: runtime,
+        });
+        refreshTooling();
+      },
+      disableTool(input) {
+        presetTooling.disableTool(input);
+        refreshTooling();
+      },
+      removeTool(input) {
+        presetTooling.removeTool(input);
+        refreshTooling();
+      },
+      saveToolSettings(snapshot) {
+        presetTooling.saveToolSettings(snapshot);
+        refreshTooling();
+        presetTooling.synchronizeDisplayPreferences({ displayRuntime: runtime });
+      },
+    }),
+    [refreshTooling, runtime, version],
+  );
 
   return (
-    <PresetToolRuntimeContext.Provider value={value}>
-      {children}
-    </PresetToolRuntimeContext.Provider>
+    <PresetToolRuntimeContext.Provider value={value}>{children}</PresetToolRuntimeContext.Provider>
   );
 }
 

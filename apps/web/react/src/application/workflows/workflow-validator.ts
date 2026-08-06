@@ -1,8 +1,5 @@
 import type { WorkflowPlan } from '@collab/feature-agent-runtime/read-model';
-import type {
-  MergedWorkflowStep,
-  TeamAgentSettingsDto,
-} from '@collab/app-admin';
+import type { MergedWorkflowStep, TeamAgentSettingsDto } from '@collab/app-admin';
 
 export interface WorkflowWarning {
   kind: 'scope_gap' | 'no_harness_flow' | 'low_confidence' | 'cycle_detected';
@@ -22,9 +19,9 @@ export function validateWorkflowPlan(
   _team: TeamAgentSettingsDto,
 ): WorkflowValidationResult {
   const warnings: WorkflowWarning[] = plan.warnings.map(w => ({
-    kind:    w.kind,
+    kind: w.kind,
     message: w.message,
-    goalId:  w.goalId,
+    goalId: w.goalId,
   }));
   const blockedSteps: MergedWorkflowStep[] = [];
 

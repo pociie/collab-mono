@@ -1,5 +1,6 @@
 import type {
   ConfigureWorkspaceStorageInput,
+  ProvisionWorkspaceStorage,
   ReloadWorkspaceStorageResult,
   TestWorkspaceStorageInput,
   WorkspaceStorageAdapterKind,
@@ -14,6 +15,7 @@ export interface WorkspaceStorageOperationsPort {
   readonly readStorageStatus: {
     conduct(): WorkspaceStorageEndpointStatus;
   };
+  readonly provisionStorage: ProvisionWorkspaceStorage;
   readonly reloadStorage: {
     conduct(): Promise<ReloadWorkspaceStorageResult>;
   };

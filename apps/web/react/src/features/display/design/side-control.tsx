@@ -2,11 +2,11 @@ import { SettingsRadio } from '@/features/layout/frame/SettingsPanelPrimitives';
 
 interface SidebarControlProps {
   collapsed: boolean;
-  onChange:  (collapsed: boolean) => void;
+  onChange: (collapsed: boolean) => void;
 }
 
 const SIDEBAR_OPTIONS = [
-  { value: 'expanded',  label: '펼침' },
+  { value: 'expanded', label: '펼침' },
   { value: 'collapsed', label: '접힘' },
 ] as const;
 

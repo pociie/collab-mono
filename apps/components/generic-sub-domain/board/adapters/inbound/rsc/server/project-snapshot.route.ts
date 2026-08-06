@@ -1,23 +1,34 @@
 import type { TeamServiceClient } from '@collab/app-admin';
 import type { ProjectWorkspaceSnapshotDto } from '../../../../read-model.js';
 import type { WorkspaceServiceClient } from '../../../outbound/http-client/index.js';
+import { authorizeBoardResource } from '../../../../application/security-control/board-authorization.js';
+import type { BoardHttpAuthorityResolver } from '../../http/security/board-http-authority.js';
+import { safeBoardErrorResponse } from '../../http/security/safe-http-error.js';
 
 export interface ProjectSnapshotRouteOptions {
   workspaceClient: WorkspaceServiceClient;
   teamClient: TeamServiceClient;
+  authorityResolver: BoardHttpAuthorityResolver;
 }
 
 export async function handleProjectSnapshotRoute(
+  request: Request,
   url: URL,
   options: ProjectSnapshotRouteOptions,
 ): Promise<Response> {
   const teamId = url.searchParams.get('teamId') ?? '';
   const projectId = url.searchParams.get('projectId') ?? '';
-  const userId = url.searchParams.get('userId') ?? '';
+  const requestedUserId = url.searchParams.get('userId') ?? undefined;
 
-  if (!teamId || !projectId || !userId) {
-    return new Response('teamId, projectId, and userId are required', { status: 400 });
+  const authority = await options.authorityResolver.resolve({
+    headers: Object.fromEntries(request.headers.entries()),
+  });
+  const decision = authorizeBoardResource(authority, { teamId, projectId }, 'read');
+  if (!decision.allowed) return decisionResponse(decision.reason);
+  if (requestedUserId && requestedUserId !== decision.principalId) {
+    return safeBoardErrorResponse(404, 'resource.not-found');
   }
+  const userId = decision.principalId;
 
   const [workspaceData, teamCtx] = await Promise.all([
     options.workspaceClient.getWorkspaceData({ teamId, projectId }),
@@ -27,7 +38,7 @@ export async function handleProjectSnapshotRoute(
   const usersByName = new Map(teamCtx.users.map(user => [user.displayName, user.userId]));
 
   if (workspaceData.source === 'none') {
-    return new Response('workspace storage is not configured', { status: 503 });
+    return safeBoardErrorResponse(503, 'internal.unavailable', true);
   }
 
   const snapshot: ProjectWorkspaceSnapshotDto = {
@@ -72,6 +83,15 @@ export async function handleProjectSnapshotRoute(
   };
 
   return new Response(JSON.stringify(snapshot), {
-    headers: { 'content-type': 'application/json; charset=utf-8' },
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'private, no-store',
+    },
   });
+}
+
+function decisionResponse(reason: 'unauthenticated' | 'forbidden' | 'not-found'): Response {
+  if (reason === 'unauthenticated') return safeBoardErrorResponse(401, 'auth.unauthenticated');
+  if (reason === 'forbidden') return safeBoardErrorResponse(403, 'auth.forbidden');
+  return safeBoardErrorResponse(404, 'resource.not-found');
 }

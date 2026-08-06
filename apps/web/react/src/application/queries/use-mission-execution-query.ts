@@ -8,20 +8,17 @@ export function useMissionExecutionQuery() {
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
   const selectedMissionId = useWorkspaceMissionUiStore(s => s.selectedMissionId);
 
-  const scope = activeTeamId && activeProjectId && selectedMissionId
-    ? { teamId: activeTeamId, projectId: activeProjectId, missionId: selectedMissionId }
-    : undefined;
+  const scope =
+    activeTeamId && activeProjectId && selectedMissionId
+      ? { teamId: activeTeamId, projectId: activeProjectId, missionId: selectedMissionId }
+      : undefined;
 
-  return useResourceQuery(
-    missionExecutionResource,
-    scope,
-    {
-      disabledKey: missionExecutionResource.queryKey({
-        teamId: activeTeamId,
-        projectId: activeProjectId,
-        missionId: selectedMissionId ?? '',
-      }),
-      staleTime: 30_000,
-    },
-  );
+  return useResourceQuery(missionExecutionResource, scope, {
+    disabledKey: missionExecutionResource.queryKey({
+      teamId: activeTeamId,
+      projectId: activeProjectId,
+      missionId: selectedMissionId ?? '',
+    }),
+    staleTime: 30_000,
+  });
 }

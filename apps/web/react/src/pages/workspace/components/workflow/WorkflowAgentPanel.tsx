@@ -21,33 +21,33 @@ import styles from '@/pages/workspace/workspace.module.css';
 // ── Role / status metadata ─────────────────────────────────────────────────────
 
 const ROLE_META: Record<string, { label: string; mark: string; color: string }> = {
-  plan:   { label: 'Plan',   mark: 'PL', color: '#6366f1' },
+  plan: { label: 'Plan', mark: 'PL', color: '#6366f1' },
   design: { label: 'Design', mark: 'DS', color: '#B5489E' },
-  front:  { label: 'Front',  mark: 'FE', color: '#10b981' },
-  back:   { label: 'Back',   mark: 'BE', color: '#10b981' },
-  data:   { label: 'Data',   mark: 'DA', color: '#3BB371' },
+  front: { label: 'Front', mark: 'FE', color: '#10b981' },
+  back: { label: 'Back', mark: 'BE', color: '#10b981' },
+  data: { label: 'Data', mark: 'DA', color: '#3BB371' },
   devops: { label: 'DevOps', mark: 'DO', color: '#f59e0b' },
   review: { label: 'Review', mark: 'RV', color: '#f59e0b' },
-  doc:    { label: 'Doc',    mark: 'DC', color: '#6366f1' },
+  doc: { label: 'Doc', mark: 'DC', color: '#6366f1' },
 };
 
 const VALIDATION_META: Record<string, { label: string; color: string }> = {
-  approved:          { label: '실행 가능', color: 'var(--success)'  },
-  approval_required: { label: '승인 필요', color: 'var(--warn)'     },
-  blocked:           { label: '차단됨',    color: 'var(--danger)'   },
+  approved: { label: '실행 가능', color: 'var(--success)' },
+  approval_required: { label: '승인 필요', color: 'var(--warn)' },
+  blocked: { label: '차단됨', color: 'var(--danger)' },
 };
 
 const TRIGGER_LABEL: Record<string, string> = {
-  always:            '즉시',
+  always: '즉시',
   upstream_complete: '선행 완료 후',
   approval_required: '승인 후',
 };
 
 const GOAL_STATUS_META: Partial<Record<GoalStatus, { label: string; color: string }>> = {
-  executing:        { label: '실행 중',  color: 'var(--primary)' },
-  waiting_approval: { label: '승인 대기', color: 'var(--warn)'   },
-  fulfilled:        { label: '완료',     color: 'var(--success)' },
-  rejected:         { label: '거부',     color: 'var(--danger)'  },
+  executing: { label: '실행 중', color: 'var(--primary)' },
+  waiting_approval: { label: '승인 대기', color: 'var(--warn)' },
+  fulfilled: { label: '완료', color: 'var(--success)' },
+  rejected: { label: '거부', color: 'var(--danger)' },
 };
 
 function runtimeStatusMeta(status: string): { label: string; color: string } {
@@ -61,37 +61,97 @@ function runtimeStatusMeta(status: string): { label: string; color: string } {
 
 function WorkflowGeneratingBanner({ label, subLabel }: { label: string; subLabel?: string }) {
   return (
-    <div className={styles.flowPanel} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '48px 24px' }}>
-      <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: '0.08em', color: 'var(--fg-subtle)' }}>RUN</div>
+    <div
+      className={styles.flowPanel}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        padding: '48px 24px',
+      }}
+    >
+      <div
+        style={{
+          fontSize: 11,
+          fontWeight: 900,
+          letterSpacing: '0.08em',
+          color: 'var(--fg-subtle)',
+        }}
+      >
+        RUN
+      </div>
       <div style={{ fontWeight: 700, color: 'var(--fg)', fontSize: 14 }}>{label}</div>
       {subLabel && <div style={{ fontSize: 12, color: 'var(--fg-subtle)' }}>{subLabel}</div>}
     </div>
   );
 }
 
-function WorkflowErrorBanner({ message, onRetry }: { message: string | null; onRetry: () => void }) {
+function WorkflowErrorBanner({
+  message,
+  onRetry,
+}: {
+  message: string | null;
+  onRetry: () => void;
+}) {
   return (
     <div className={styles.flowPanel} style={{ padding: '24px' }}>
-      <div style={{ background: 'var(--bg-elev-2)', border: '1px solid var(--danger)', borderRadius: 10, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div
+        style={{
+          background: 'var(--bg-elev-2)',
+          border: '1px solid var(--danger)',
+          borderRadius: 10,
+          padding: '18px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+        }}
+      >
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
           <span style={{ fontSize: 11, fontWeight: 900, color: 'var(--danger)' }}>ERR</span>
           <div>
-            <div style={{ fontWeight: 700, color: 'var(--danger)', fontSize: 13 }}>워크플로를 생성하지 못했습니다.</div>
-            {message && <div style={{ fontSize: 12, color: 'var(--fg-subtle)', marginTop: 4 }}>{message}</div>}
+            <div style={{ fontWeight: 700, color: 'var(--danger)', fontSize: 13 }}>
+              워크플로를 생성하지 못했습니다.
+            </div>
+            {message && (
+              <div style={{ fontSize: 12, color: 'var(--fg-subtle)', marginTop: 4 }}>{message}</div>
+            )}
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
           <button
             type="button"
             onClick={onRetry}
-            style={{ flex: 1, padding: '6px 12px', borderRadius: 6, background: 'var(--primary)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
+            style={{
+              flex: 1,
+              padding: '6px 12px',
+              borderRadius: 6,
+              background: 'var(--primary)',
+              color: '#fff',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: 12,
+              fontWeight: 600,
+            }}
           >
             다시 시도
           </button>
           <button
             type="button"
-            onClick={() => { window.location.href = '/preset'; }}
-            style={{ flex: 1, padding: '6px 12px', borderRadius: 6, background: 'var(--bg-elev-1)', color: 'var(--fg)', border: '1px solid var(--border)', cursor: 'pointer', fontSize: 12 }}
+            onClick={() => {
+              window.location.href = '/preset';
+            }}
+            style={{
+              flex: 1,
+              padding: '6px 12px',
+              borderRadius: 6,
+              background: 'var(--bg-elev-1)',
+              color: 'var(--fg)',
+              border: '1px solid var(--border)',
+              cursor: 'pointer',
+              fontSize: 12,
+            }}
           >
             Preset 설정으로 이동
           </button>
@@ -103,31 +163,66 @@ function WorkflowErrorBanner({ message, onRetry }: { message: string | null; onR
 
 // ── WorkflowBlockedBanner ─────────────────────────────────────────────────────
 
-function WorkflowBlockedBanner({ validationResult }: { validationResult: WorkflowValidationResult }) {
+function WorkflowBlockedBanner({
+  validationResult,
+}: {
+  validationResult: WorkflowValidationResult;
+}) {
   return (
     <div className={styles.flowPanel} style={{ padding: '24px' }}>
-      <div style={{ background: 'var(--bg-elev-2)', border: '1px solid var(--danger)', borderRadius: 10, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div
+        style={{
+          background: 'var(--bg-elev-2)',
+          border: '1px solid var(--danger)',
+          borderRadius: 10,
+          padding: '18px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+        }}
+      >
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
           <span style={{ fontSize: 11, fontWeight: 900, color: 'var(--danger)' }}>BLOCK</span>
           <div>
-            <div style={{ fontWeight: 700, color: 'var(--danger)', fontSize: 13 }}>워크플로에 차단된 단계가 있습니다.</div>
-            <div style={{ fontSize: 12, color: 'var(--fg-subtle)', marginTop: 2 }}>Preset 설정을 확인한 뒤 다시 시도해 주세요.</div>
+            <div style={{ fontWeight: 700, color: 'var(--danger)', fontSize: 13 }}>
+              워크플로에 차단된 단계가 있습니다.
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--fg-subtle)', marginTop: 2 }}>
+              Preset 설정을 확인한 뒤 다시 시도해 주세요.
+            </div>
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {validationResult.blockedSteps.map(step => {
-            const meta = ROLE_META[step.agentRole] ?? { label: step.agentRole, mark: 'AG', color: 'var(--fg)' };
+            const meta = ROLE_META[step.agentRole] ?? {
+              label: step.agentRole,
+              mark: 'AG',
+              color: 'var(--fg)',
+            };
             return (
               <div
                 key={step.goalId}
-                style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '6px 0', borderTop: '1px solid var(--border)' }}
+                style={{
+                  display: 'flex',
+                  gap: 8,
+                  alignItems: 'flex-start',
+                  padding: '6px 0',
+                  borderTop: '1px solid var(--border)',
+                }}
               >
-                <span style={{ color: 'var(--danger)', fontSize: 12, flexShrink: 0, marginTop: 1 }}>✕</span>
+                <span style={{ color: 'var(--danger)', fontSize: 12, flexShrink: 0, marginTop: 1 }}>
+                  ✕
+                </span>
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fg)' }}>{step.goalTitle}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fg)' }}>
+                    {step.goalTitle}
+                  </div>
                   <div style={{ fontSize: 11, color: 'var(--fg-subtle)', marginTop: 1 }}>
-                    <span style={{ color: meta.color }}>{meta.mark} · {meta.label}</span>
-                    {' · '}{step.agentId}
+                    <span style={{ color: meta.color }}>
+                      {meta.mark} · {meta.label}
+                    </span>
+                    {' · '}
+                    {step.agentId}
                   </div>
                 </div>
               </div>
@@ -135,9 +230,19 @@ function WorkflowBlockedBanner({ validationResult }: { validationResult: Workflo
           })}
         </div>
         {validationResult.warnings.length > 0 && (
-          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <div
+            style={{
+              borderTop: '1px solid var(--border)',
+              paddingTop: 8,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 3,
+            }}
+          >
             {validationResult.warnings.map((w, i) => (
-              <div key={i} style={{ fontSize: 11, color: 'var(--warn)' }}>주의 · {w.message}</div>
+              <div key={i} style={{ fontSize: 11, color: 'var(--warn)' }}>
+                주의 · {w.message}
+              </div>
             ))}
           </div>
         )}
@@ -157,18 +262,22 @@ function MergedStepCard({
   stepIndex: number;
   goalStatus: GoalStatus | undefined;
 }) {
-  const meta       = ROLE_META[step.agentRole] ?? { label: step.agentRole, mark: 'AG', color: 'var(--primary)' };
+  const meta = ROLE_META[step.agentRole] ?? {
+    label: step.agentRole,
+    mark: 'AG',
+    color: 'var(--primary)',
+  };
   const validation = VALIDATION_META[step.validationStatus] ?? VALIDATION_META.approved;
-  const execMeta   = goalStatus ? GOAL_STATUS_META[goalStatus] : null;
+  const execMeta = goalStatus ? GOAL_STATUS_META[goalStatus] : null;
 
-  const isExecuting         = goalStatus === 'executing';
-  const isFulfilled         = goalStatus === 'fulfilled';
-  const isApprovalRequired  = step.validationStatus === 'approval_required';
-  const isBlocked           = step.validationStatus === 'blocked';
+  const isExecuting = goalStatus === 'executing';
+  const isFulfilled = goalStatus === 'fulfilled';
+  const isApprovalRequired = step.validationStatus === 'approval_required';
+  const isBlocked = step.validationStatus === 'blocked';
 
   let cardClass = styles.stepCard;
-  if (isExecuting)             cardClass += ' ' + styles.stepCardActive;
-  else if (isFulfilled)        cardClass += ' ' + styles.stepCardDone;
+  if (isExecuting) cardClass += ' ' + styles.stepCardActive;
+  else if (isFulfilled) cardClass += ' ' + styles.stepCardDone;
   else if (isApprovalRequired) cardClass += ' ' + styles.stepCardWarn;
 
   const badgeColor = execMeta?.color ?? (isBlocked ? 'var(--danger)' : validation.color);
@@ -177,32 +286,56 @@ function MergedStepCard({
   return (
     <div
       className={cardClass}
-      style={isBlocked ? { borderColor: 'var(--danger)', background: 'rgba(220,38,38,0.04)' } : undefined}
+      style={
+        isBlocked ? { borderColor: 'var(--danger)', background: 'rgba(220,38,38,0.04)' } : undefined
+      }
     >
       <div className={styles.stepCardTop}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-          <span style={{
-            width: 18, height: 18, borderRadius: 5,
-            background: meta.color + '22', color: meta.color,
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 10, fontWeight: 800, flexShrink: 0,
-          }}>
+          <span
+            style={{
+              width: 18,
+              height: 18,
+              borderRadius: 5,
+              background: meta.color + '22',
+              color: meta.color,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 10,
+              fontWeight: 800,
+              flexShrink: 0,
+            }}
+          >
             {stepIndex}
           </span>
           <span className={styles.stepCardLabel}>{step.goalTitle}</span>
         </div>
-        <span style={{
-          fontSize: 9.5, fontWeight: 800,
-          color: badgeColor,
-          background: badgeColor + '18',
-          borderRadius: 4, padding: '1px 5px', flexShrink: 0,
-          whiteSpace: 'nowrap',
-        }}>
+        <span
+          style={{
+            fontSize: 9.5,
+            fontWeight: 800,
+            color: badgeColor,
+            background: badgeColor + '18',
+            borderRadius: 4,
+            padding: '1px 5px',
+            flexShrink: 0,
+            whiteSpace: 'nowrap',
+          }}
+        >
           {badgeLabel}
         </span>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 10.5, color: 'var(--fg-subtle)' }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: 10,
+          flexWrap: 'wrap',
+          fontSize: 10.5,
+          color: 'var(--fg-subtle)',
+        }}
+      >
         <span style={{ color: meta.color, fontWeight: 700 }}>
           {meta.mark} · {meta.label}
         </span>
@@ -211,9 +344,7 @@ function MergedStepCard({
           {step.isModelOverridden && <span style={{ color: 'var(--warn)', marginLeft: 2 }}>✱</span>}
         </span>
         <span>{TRIGGER_LABEL[step.trigger] ?? step.trigger}</span>
-        {step.parallelWith.length > 0 && (
-          <span style={{ color: '#3b82f6' }}>∥ 병렬</span>
-        )}
+        {step.parallelWith.length > 0 && <span style={{ color: '#3b82f6' }}>∥ 병렬</span>}
         {step.requiresApproval && goalStatus !== 'fulfilled' && (
           <span style={{ color: 'var(--warn)' }}>승인 필요</span>
         )}
@@ -223,13 +354,13 @@ function MergedStepCard({
 }
 
 const TRACE_TYPE_META: Record<string, { label: string; isWorkspaceOp: boolean }> = {
-  file_plan:   { label: '편집 계획', isWorkspaceOp: true  },
-  file_edit:   { label: '파일 수정', isWorkspaceOp: true  },
-  tool_call:   { label: '도구 호출', isWorkspaceOp: false },
+  file_plan: { label: '편집 계획', isWorkspaceOp: true },
+  file_edit: { label: '파일 수정', isWorkspaceOp: true },
+  tool_call: { label: '도구 호출', isWorkspaceOp: false },
   tool_result: { label: '도구 결과', isWorkspaceOp: false },
-  web_fetch:   { label: '웹 요청',   isWorkspaceOp: false },
-  verification:{ label: '검증',      isWorkspaceOp: false },
-  handoff:     { label: '핸드오프',  isWorkspaceOp: false },
+  web_fetch: { label: '웹 요청', isWorkspaceOp: false },
+  verification: { label: '검증', isWorkspaceOp: false },
+  handoff: { label: '핸드오프', isWorkspaceOp: false },
   continuation_loaded: { label: '이어받기 상태', isWorkspaceOp: false },
   handoff_package_created: { label: '핸드오프 패키지', isWorkspaceOp: false },
   handoff_context_filtered: { label: '핸드오프 컨텍스트 필터', isWorkspaceOp: false },
@@ -249,8 +380,16 @@ const TRACE_TYPE_META: Record<string, { label: string; isWorkspaceOp: boolean }>
   routing_decision: { label: '라우팅 결정', isWorkspaceOp: false },
 };
 
-function traceToStepEvent(event: { type: string; status?: string; summary: string }): ChatTraceEventDto {
-  return { type: 'step', label: TRACE_TYPE_META[event.type]?.label ?? event.type, content: event.summary };
+function traceToStepEvent(event: {
+  type: string;
+  status?: string;
+  summary: string;
+}): ChatTraceEventDto {
+  return {
+    type: 'step',
+    label: TRACE_TYPE_META[event.type]?.label ?? event.type,
+    content: event.summary,
+  };
 }
 
 function trimText(value: string | undefined, max = 120): string {
@@ -264,7 +403,10 @@ function percentageLabel(value: number): string {
   return `${Math.round(normalized)}%`;
 }
 
-function flowLabel(flowId: string, flowsById: ReadonlyMap<string, { from: string; to: string; isDynamic?: boolean }>): string {
+function flowLabel(
+  flowId: string,
+  flowsById: ReadonlyMap<string, { from: string; to: string; isDynamic?: boolean }>,
+): string {
   const flow = flowsById.get(flowId);
   if (flow) return `${flow.isDynamic ? 'Dynamic · ' : ''}${flow.from} → ${flow.to}`;
   if (flowId === 'orchestrator-dynamic') return 'Dynamic · Orchestrator';
@@ -305,7 +447,8 @@ function confidenceDetailFromTrace(trace: RunTraceEventDto | undefined): {
     threshold: typeof detail.threshold === 'number' ? detail.threshold : undefined,
     decision: typeof detail.decision === 'string' ? detail.decision : undefined,
     spawnBudget: typeof detail.spawnBudget === 'number' ? detail.spawnBudget : undefined,
-    lowConfidenceAction: typeof detail.lowConfidenceAction === 'string' ? detail.lowConfidenceAction : undefined,
+    lowConfidenceAction:
+      typeof detail.lowConfidenceAction === 'string' ? detail.lowConfidenceAction : undefined,
     recommendedAgents: Array.isArray(detail.recommendedAgents)
       ? detail.recommendedAgents.filter((item): item is string => typeof item === 'string')
       : undefined,
@@ -354,19 +497,21 @@ function routingDecisionFromTrace(trace: RunTraceEventDto | undefined): {
     routeContract?: unknown;
     routingContextSummary?: unknown;
   };
-  const contract = detail.routeContract && typeof detail.routeContract === 'object'
-    ? detail.routeContract as AgentWorkflowRouteContractDto
-    : undefined;
-  const routingContextSummary = detail.routingContextSummary && typeof detail.routingContextSummary === 'object'
-    ? detail.routingContextSummary as {
-      agentCount: number;
-      topologyCount: number;
-      toolCount: number;
-      qualitySignalCount: number;
-      contextRefKinds: readonly string[];
-      activeTaskStatus?: string;
-    }
-    : undefined;
+  const contract =
+    detail.routeContract && typeof detail.routeContract === 'object'
+      ? (detail.routeContract as AgentWorkflowRouteContractDto)
+      : undefined;
+  const routingContextSummary =
+    detail.routingContextSummary && typeof detail.routingContextSummary === 'object'
+      ? (detail.routingContextSummary as {
+          agentCount: number;
+          topologyCount: number;
+          toolCount: number;
+          qualitySignalCount: number;
+          contextRefKinds: readonly string[];
+          activeTaskStatus?: string;
+        })
+      : undefined;
   return {
     route: typeof detail.route === 'string' ? detail.route : contract?.routeKind,
     runtimeRoute: typeof detail.runtimeRoute === 'string' ? detail.runtimeRoute : undefined,
@@ -376,11 +521,7 @@ function routingDecisionFromTrace(trace: RunTraceEventDto | undefined): {
   };
 }
 
-function RoutingDecisionInspector({
-  trace,
-}: {
-  trace?: RunTraceEventDto;
-}) {
+function RoutingDecisionInspector({ trace }: { trace?: RunTraceEventDto }) {
   const decision = routingDecisionFromTrace(trace);
   if (!decision) {
     return (
@@ -405,47 +546,64 @@ function RoutingDecisionInspector({
         {[
           contract?.trace.classifier,
           contract?.modelSelection.tier ? `model ${contract.modelSelection.tier}` : undefined,
-          decision.runtimeRoute && decision.runtimeRoute !== decision.route ? `runtime ${decision.runtimeRoute}` : undefined,
-        ].filter(Boolean).join(' · ')}
+          decision.runtimeRoute && decision.runtimeRoute !== decision.route
+            ? `runtime ${decision.runtimeRoute}`
+            : undefined,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </em>
       {contract?.trace.reasoning && <p>{trimText(contract.trace.reasoning, 180)}</p>}
       <div className={styles.runtimeFlowPills}>
-        {selectedAgents.length > 0
-          ? selectedAgents.map(agent => (
-            <span key={agent.agentId} title={agent.reason}>{agent.agentId}</span>
+        {selectedAgents.length > 0 ? (
+          selectedAgents.map(agent => (
+            <span key={agent.agentId} title={agent.reason}>
+              {agent.agentId}
+            </span>
           ))
-          : <span>runtime-dynamic</span>}
+        ) : (
+          <span>runtime-dynamic</span>
+        )}
       </div>
       <small>
         {[
           `context ${contract?.contextPlan.requiredKinds.length ?? 0}/${missingKinds.length} missing`,
           `policy ${policyRules.length}`,
-          decision.routingContextSummary ? `agents ${decision.routingContextSummary.agentCount}` : undefined,
-          decision.routingContextSummary ? `tools ${decision.routingContextSummary.toolCount}` : undefined,
-        ].filter(Boolean).join(' · ')}
+          decision.routingContextSummary
+            ? `agents ${decision.routingContextSummary.agentCount}`
+            : undefined,
+          decision.routingContextSummary
+            ? `tools ${decision.routingContextSummary.toolCount}`
+            : undefined,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </small>
     </div>
   );
 }
 
-function RoutingRecommendationSummary({
-  quality,
-}: {
-  quality?: RunStatusSnapshotDto['quality'];
-}) {
+function RoutingRecommendationSummary({ quality }: { quality?: RunStatusSnapshotDto['quality'] }) {
   const settleRoutingRecommendation = useChatRuntimeStore(s => s.settleRoutingRecommendation);
   const routeSummaries = (quality?.profiles ?? []).flatMap(profile => profile.routeSummaries);
-  const routeRecommendations = (quality?.profiles ?? []).flatMap(profile => profile.routeRecommendations);
+  const routeRecommendations = (quality?.profiles ?? []).flatMap(
+    profile => profile.routeRecommendations,
+  );
   const reloadRequests = quality?.handoffReloadRequests ?? [];
-  const proposals = (quality?.profiles ?? []).flatMap(profile => (
-    profile.pendingProposals.map(proposal => ({ ...proposal, declarationId: profile.declarationId }))
-  ));
-  if (!quality || (
-    routeSummaries.length === 0 &&
-    proposals.length === 0 &&
-    routeRecommendations.length === 0 &&
-    reloadRequests.length === 0
-  )) return null;
+  const proposals = (quality?.profiles ?? []).flatMap(profile =>
+    profile.pendingProposals.map(proposal => ({
+      ...proposal,
+      declarationId: profile.declarationId,
+    })),
+  );
+  if (
+    !quality ||
+    (routeSummaries.length === 0 &&
+      proposals.length === 0 &&
+      routeRecommendations.length === 0 &&
+      reloadRequests.length === 0)
+  )
+    return null;
   return (
     <div className={styles.runtimeFlowMiniSection}>
       <span>Routing Recommendations</span>
@@ -456,18 +614,28 @@ function RoutingRecommendationSummary({
           <p>{trimText(request.summary, 150)}</p>
           <small>
             {[
-              request.missingEvidence.length ? `missing ${request.missingEvidence.join(', ')}` : undefined,
-              request.reloadPlan.requiredContextKinds.length ? `reload ${request.reloadPlan.requiredContextKinds.join(', ')}` : undefined,
-              request.reloadPlan.excludeRefs.length ? `exclude ${request.reloadPlan.excludeRefs.length}` : undefined,
+              request.missingEvidence.length
+                ? `missing ${request.missingEvidence.join(', ')}`
+                : undefined,
+              request.reloadPlan.requiredContextKinds.length
+                ? `reload ${request.reloadPlan.requiredContextKinds.join(', ')}`
+                : undefined,
+              request.reloadPlan.excludeRefs.length
+                ? `exclude ${request.reloadPlan.excludeRefs.length}`
+                : undefined,
               request.reloadPlan.requireOperatorReview ? 'operator review' : undefined,
-            ].filter(Boolean).join(' · ')}
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </small>
         </div>
       ))}
       {routeRecommendations.slice(0, 3).map(recommendation => (
         <div key={recommendation.id} className={styles.runtimeFlowStackItem}>
           <span>{recommendation.targetKind}</span>
-          <strong>{percentageLabel(recommendation.confidence)} · {recommendation.scope}</strong>
+          <strong>
+            {percentageLabel(recommendation.confidence)} · {recommendation.scope}
+          </strong>
           <p>{trimText(recommendation.rationale, 150)}</p>
           {settleRoutingRecommendation && (
             <div className={styles.runtimeFlowInlineActions}>
@@ -488,30 +656,39 @@ function RoutingRecommendationSummary({
         </div>
       ))}
       {routeSummaries.slice(0, 3).map(summary => (
-        <div key={`${summary.routeKind}-${summary.topology ?? 'topology'}`} className={styles.runtimeFlowStackItem}>
+        <div
+          key={`${summary.routeKind}-${summary.topology ?? 'topology'}`}
+          className={styles.runtimeFlowStackItem}
+        >
           <span>{summary.routeKind}</span>
           <strong>
-            {[
-              summary.topology,
-              summary.classifier,
-              `${summary.observationCount} runs`,
-            ].filter(Boolean).join(' · ')}
+            {[summary.topology, summary.classifier, `${summary.observationCount} runs`]
+              .filter(Boolean)
+              .join(' · ')}
           </strong>
           <p>
             {[
               summary.completedCount ? `완료 ${summary.completedCount}` : undefined,
               summary.errorCount ? `오류 ${summary.errorCount}` : undefined,
               summary.approvalRequiredCount ? `승인 ${summary.approvalRequiredCount}` : undefined,
-              summary.missingContextCount ? `컨텍스트 부족 ${summary.missingContextCount}` : undefined,
-              summary.policyAdjustmentCount ? `정책 조정 ${summary.policyAdjustmentCount}` : undefined,
-            ].filter(Boolean).join(' · ') || 'route observation recorded'}
+              summary.missingContextCount
+                ? `컨텍스트 부족 ${summary.missingContextCount}`
+                : undefined,
+              summary.policyAdjustmentCount
+                ? `정책 조정 ${summary.policyAdjustmentCount}`
+                : undefined,
+            ]
+              .filter(Boolean)
+              .join(' · ') || 'route observation recorded'}
           </p>
         </div>
       ))}
       {proposals.slice(0, 3).map(proposal => (
         <div key={proposal.id} className={styles.runtimeFlowStackItem}>
           <span>{proposal.targetKind}</span>
-          <strong>{percentageLabel(proposal.confidence)} · {proposal.declarationId}</strong>
+          <strong>
+            {percentageLabel(proposal.confidence)} · {proposal.declarationId}
+          </strong>
           {proposal.rationale && <p>{trimText(proposal.rationale, 150)}</p>}
         </div>
       ))}
@@ -534,16 +711,23 @@ function RuntimeProfileSummary({
 }) {
   const status = node ? runtimeStatusMeta(node.status) : null;
   const contextCount = (manifest?.loadedContext?.length ?? 0) || (node?.instruction ? 1 : 0);
-  const confidence = confidenceDetailFromTrace([...traces].reverse().find(trace => trace.type === 'confidence'));
+  const confidence = confidenceDetailFromTrace(
+    [...traces].reverse().find(trace => trace.type === 'confidence'),
+  );
   return (
     <aside className={styles.runtimeFlowSide}>
       <div className={styles.runtimeFlowPanelTitle}>Agent Profile Summary</div>
       {!node ? (
-        <p className={styles.runtimeFlowMuted}>실행 중인 sub-agent를 선택하면 로드된 런타임 컨텍스트가 표시됩니다.</p>
+        <p className={styles.runtimeFlowMuted}>
+          실행 중인 sub-agent를 선택하면 로드된 런타임 컨텍스트가 표시됩니다.
+        </p>
       ) : (
         <>
           <RoutingDecisionInspector trace={routingTrace} />
-          <div className={styles.runtimeFlowAgentCard} data-running={node.isActive ? 'true' : 'false'}>
+          <div
+            className={styles.runtimeFlowAgentCard}
+            data-running={node.isActive ? 'true' : 'false'}
+          >
             <div className={styles.runtimeFlowAgentInitial}>
               {(node.label || 'AG').slice(0, 2).toUpperCase()}
             </div>
@@ -553,12 +737,20 @@ function RuntimeProfileSummary({
             </div>
           </div>
           <RuntimeMetaRow label="상태" value={status?.label} />
-          <RuntimeMetaRow label="모델" value={[node.providerId, node.model].filter(Boolean).join(' · ')} />
-          <RuntimeMetaRow label="팀/프로젝트" value={[
-            manifest?.agentProfile?.activeTeamId,
-            manifest?.agentProfile?.activeProjectId,
-          ].filter(Boolean).join(' / ')} />
-          <RuntimeMetaRow label="담당 범주" value={manifest?.agentProfile?.assignedWorkAreaIds.join(', ')} />
+          <RuntimeMetaRow
+            label="모델"
+            value={[node.providerId, node.model].filter(Boolean).join(' · ')}
+          />
+          <RuntimeMetaRow
+            label="팀/프로젝트"
+            value={[manifest?.agentProfile?.activeTeamId, manifest?.agentProfile?.activeProjectId]
+              .filter(Boolean)
+              .join(' / ')}
+          />
+          <RuntimeMetaRow
+            label="담당 범주"
+            value={manifest?.agentProfile?.assignedWorkAreaIds.join(', ')}
+          />
           <RuntimeMetaRow label="로드 컨텍스트" value={`${contextCount}개`} />
           <RuntimeMetaRow label="최근 이벤트" value={`${traces.length}개`} />
           {confidence?.score != null && (
@@ -566,16 +758,23 @@ function RuntimeProfileSummary({
               label="실행 신뢰도"
               value={[
                 `${Math.round(confidence.score * 100)}%`,
-                confidence.threshold != null ? `기준 ${Math.round(confidence.threshold * 100)}%` : '',
+                confidence.threshold != null
+                  ? `기준 ${Math.round(confidence.threshold * 100)}%`
+                  : '',
                 confidenceLabel(confidence.decision),
-              ].filter(Boolean).join(' · ')}
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             />
           )}
           {confidence?.spawnBudget != null && (
             <RuntimeMetaRow label="Spawn Budget" value={`${confidence.spawnBudget}개`} />
           )}
           {confidence?.lowConfidenceAction && (
-            <RuntimeMetaRow label="낮은 신뢰도 처리" value={lowConfidenceActionLabel(confidence.lowConfidenceAction)} />
+            <RuntimeMetaRow
+              label="낮은 신뢰도 처리"
+              value={lowConfidenceActionLabel(confidence.lowConfidenceAction)}
+            />
           )}
           {(confidence?.recommendedAgents?.length ?? 0) > 0 && (
             <RuntimeMetaRow label="추천 Agent" value={confidence!.recommendedAgents!.join(', ')} />
@@ -591,7 +790,10 @@ function RuntimeProfileSummary({
               <span>Skills</span>
               <div className={styles.runtimeFlowPills}>
                 {manifest!.skills.map(skill => (
-                  <span key={`${skill.source}-${skill.name}`} title={skill.description || skill.path}>
+                  <span
+                    key={`${skill.source}-${skill.name}`}
+                    title={skill.description || skill.path}
+                  >
                     {skill.name}
                   </span>
                 ))}
@@ -603,7 +805,10 @@ function RuntimeProfileSummary({
               <span>MCP</span>
               <div className={styles.runtimeFlowPills}>
                 {manifest!.mcps.map(mcp => (
-                  <span key={`${mcp.transport ?? 'mcp'}-${mcp.name}`} title={mcp.description || mcp.command}>
+                  <span
+                    key={`${mcp.transport ?? 'mcp'}-${mcp.name}`}
+                    title={mcp.description || mcp.command}
+                  >
                     {mcp.name}
                   </span>
                 ))}
@@ -629,13 +834,18 @@ function RuntimeContextStack({
     <aside className={styles.runtimeFlowContext}>
       <div className={styles.runtimeFlowPanelTitle}>Context Stack</div>
       {!node ? (
-        <p className={styles.runtimeFlowMuted}>노드를 선택하면 handoff 지침과 실제 로드된 컨텍스트가 표시됩니다.</p>
+        <p className={styles.runtimeFlowMuted}>
+          노드를 선택하면 handoff 지침과 실제 로드된 컨텍스트가 표시됩니다.
+        </p>
       ) : (
         <>
           {manifest?.handoff && (
             <div className={styles.runtimeFlowHandoffBox}>
               <span>Handoff</span>
-              <strong>{manifest.handoff.fromAgentId ?? 'agent'} → {manifest.handoff.toAgentId ?? node.label}</strong>
+              <strong>
+                {manifest.handoff.fromAgentId ?? 'agent'} →{' '}
+                {manifest.handoff.toAgentId ?? node.label}
+              </strong>
               {manifest.handoff.trigger && <em>trigger · {manifest.handoff.trigger}</em>}
               {manifest.handoff.context && <p>{manifest.handoff.context}</p>}
               {manifest.handoff.policy && (
@@ -666,7 +876,10 @@ function RuntimeContextStack({
 
           <div className={styles.runtimeFlowStackList}>
             {(manifest?.loadedContext ?? []).map((item, index) => (
-              <div key={`${item.kind}-${item.label}-${index}`} className={styles.runtimeFlowStackItem}>
+              <div
+                key={`${item.kind}-${item.label}-${index}`}
+                className={styles.runtimeFlowStackItem}
+              >
                 <span>{item.kind.replace(/_/g, ' ')}</span>
                 <strong title={item.path ?? item.label}>{item.label}</strong>
                 {item.path && <em>{item.path}</em>}
@@ -699,13 +912,13 @@ function RuntimeContextStack({
 // FLOW 탭은 AI 미션 워크플로와 동일한 selectDynamicWorkflow 데이터를 공유한다.
 // 기존 stepCard UI 포맷은 유지하고 데이터 소스만 통일한다.
 function RuntimeWorkflowNodes() {
-  const subAgentRuns     = useChatRuntimeStore(s => s.subAgentRuns);
+  const subAgentRuns = useChatRuntimeStore(s => s.subAgentRuns);
   const orchestratorRuns = useChatRuntimeStore(s => s.orchestratorRuns);
-  const fadingRunIds     = useChatRuntimeStore(s => s.fadingRunIds);
-  const runTraceEvents   = useChatRuntimeStore(s => s.runTraceEvents);
+  const fadingRunIds = useChatRuntimeStore(s => s.fadingRunIds);
+  const runTraceEvents = useChatRuntimeStore(s => s.runTraceEvents);
   const manifestSnapshots = useChatRuntimeStore(s => s.manifestSnapshots);
-  const qualitySnapshot  = useChatRuntimeStore(s => s.qualitySnapshot);
-  const harnessFlows     = usePresetStore(s => s.harnessFlows);
+  const qualitySnapshot = useChatRuntimeStore(s => s.qualitySnapshot);
+  const harnessFlows = usePresetStore(s => s.harnessFlows);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
 
   const flowsById = useMemo(
@@ -721,16 +934,18 @@ function RuntimeWorkflowNodes() {
   if (!dynamicWorkflow.hasActivity) return null;
 
   const selectedNode =
-    dynamicWorkflow.nodes.find(node => node.id === selectedRunId)
-    ?? dynamicWorkflow.nodes.find(node => node.isActive)
-    ?? dynamicWorkflow.nodes[0];
+    dynamicWorkflow.nodes.find(node => node.id === selectedRunId) ??
+    dynamicWorkflow.nodes.find(node => node.isActive) ??
+    dynamicWorkflow.nodes[0];
   const selectedRun = selectedNode ? subAgentRuns[selectedNode.id] : undefined;
   const selectedManifest = selectedRun?.manifestSnapshotId
     ? manifestSnapshots[selectedRun.manifestSnapshotId]
     : undefined;
   const selectedTraces = selectedNode ? (runTraceEvents[selectedNode.id] ?? []) : [];
   const selectedRoutingTrace = selectedNode
-    ? [...(runTraceEvents[selectedNode.orchestratorRunId] ?? [])].reverse().find(trace => trace.type === 'routing_decision')
+    ? [...(runTraceEvents[selectedNode.orchestratorRunId] ?? [])]
+        .reverse()
+        .find(trace => trace.type === 'routing_decision')
     : undefined;
 
   return (
@@ -786,7 +1001,9 @@ function RuntimeWorkflowNodes() {
                       <strong>{node.label}</strong>
                       <em style={{ color: meta.color }}>{meta.label}</em>
                     </span>
-                    <span className={styles.runtimeFlowNodePurpose}>{trimText(node.purpose, 116)}</span>
+                    <span className={styles.runtimeFlowNodePurpose}>
+                      {trimText(node.purpose, 116)}
+                    </span>
                     <span className={styles.runtimeFlowNodeMeta}>
                       {[node.providerId, node.model].filter(Boolean).join(' · ') || 'model pending'}
                       {traces.length > 0 ? ` · ${traces.length} events` : ''}
@@ -827,9 +1044,9 @@ export function WorkflowAgentPanel() {
 
   // Orchestrator 런타임 활동이 있으면 프리셋 워크플로 생성 상태와 무관하게
   // AI 미션 워크플로와 동일한 런타임 노드를 먼저 보여준다.
-  const subAgentRuns     = useChatRuntimeStore(s => s.subAgentRuns);
+  const subAgentRuns = useChatRuntimeStore(s => s.subAgentRuns);
   const orchestratorRuns = useChatRuntimeStore(s => s.orchestratorRuns);
-  const fadingRunIds     = useChatRuntimeStore(s => s.fadingRunIds);
+  const fadingRunIds = useChatRuntimeStore(s => s.fadingRunIds);
   const hasRuntimeActivity = useMemo(
     () => selectDynamicWorkflow({ subAgentRuns, orchestratorRuns, fadingRunIds }).hasActivity,
     [subAgentRuns, orchestratorRuns, fadingRunIds],
@@ -881,7 +1098,17 @@ export function WorkflowAgentPanel() {
 
   if (workflowSteps.length === 0) {
     return (
-      <div className={styles.flowPanel} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '48px 24px' }}>
+      <div
+        className={styles.flowPanel}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          padding: '48px 24px',
+        }}
+      >
         <RuntimeWorkflowNodes />
         <div style={{ fontSize: 13, color: 'var(--fg-subtle)' }}>워크플로 단계가 없습니다.</div>
       </div>
@@ -889,18 +1116,26 @@ export function WorkflowAgentPanel() {
   }
 
   const confidence = workflowPlan?.confidence;
-  const source     = workflowPlan?.source;
+  const source = workflowPlan?.source;
 
   return (
     <div className={styles.flowPanel}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 4,
+        }}
+      >
         <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--fg-subtle)' }}>
           {workflowSteps.length}개 단계
         </span>
         {confidence != null && (
-          <span style={{ fontSize: 10.5, color: confidence >= 0.8 ? 'var(--success)' : 'var(--warn)' }}>
-            신뢰도 {Math.round(confidence * 100)}%
-            {source === 'fallback' && ' · 폴백'}
+          <span
+            style={{ fontSize: 10.5, color: confidence >= 0.8 ? 'var(--success)' : 'var(--warn)' }}
+          >
+            신뢰도 {Math.round(confidence * 100)}%{source === 'fallback' && ' · 폴백'}
           </span>
         )}
       </div>
@@ -921,7 +1156,9 @@ export function WorkflowAgentPanel() {
       {validationResult && validationResult.warnings.length > 0 && (
         <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 3 }}>
           {validationResult.warnings.map((w, i) => (
-            <div key={i} style={{ fontSize: 11, color: 'var(--warn)' }}>주의 · {w.message}</div>
+            <div key={i} style={{ fontSize: 11, color: 'var(--warn)' }}>
+              주의 · {w.message}
+            </div>
           ))}
         </div>
       )}

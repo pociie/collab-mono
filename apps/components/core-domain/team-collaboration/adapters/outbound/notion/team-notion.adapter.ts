@@ -10,19 +10,24 @@ import type {
   CollabWorkArea,
 } from '../storage/team-contracts.js';
 import { computeAvatarColor, computeInitials } from '../storage/team-contracts.js';
+import {
+  queryAllTeamNotionPages,
+  resolveExactTeamNotionDataSource,
+  TEAM_NOTION_API_VERSION,
+} from './notion-data-source.js';
 
 // Notion select option colors → CSS hex values
 const NOTION_COLOR_HEX: Record<string, string> = {
   default: '#6B7280',
-  gray:    '#6B7280',
-  brown:   '#92400E',
-  orange:  '#EA580C',
-  yellow:  '#CA8A04',
-  green:   '#16A34A',
-  blue:    '#2563EB',
-  purple:  '#7C3AED',
-  pink:    '#DB2777',
-  red:     '#DC2626',
+  gray: '#6B7280',
+  brown: '#92400E',
+  orange: '#EA580C',
+  yellow: '#CA8A04',
+  green: '#16A34A',
+  blue: '#2563EB',
+  purple: '#7C3AED',
+  pink: '#DB2777',
+  red: '#DC2626',
 };
 
 interface NotionRichText {
@@ -40,20 +45,17 @@ interface NotionPageProperties {
   };
 }
 
-function titleOfDatabase(database: unknown): string {
-  const title = (database as { title?: NotionRichText[] }).title ?? [];
-  return title.map(t => t.plain_text).join('');
-}
-
 function pageProps(page: unknown): NotionPageProperties {
   return (page as { properties?: NotionPageProperties }).properties ?? {};
 }
 
 function text(props: NotionPageProperties, key: string): string {
   const prop = props[key];
-  return prop?.rich_text?.map(t => t.plain_text).join('') ??
+  return (
+    prop?.rich_text?.map(t => t.plain_text).join('') ??
     prop?.title?.map(t => t.plain_text).join('') ??
-    '';
+    ''
+  );
 }
 
 function select(props: NotionPageProperties, key: string): string {
@@ -87,69 +89,48 @@ function normalizeRole(value: string): CollabMemberRole {
 
 export class TeamNotionAdapter {
   private readonly notion: Client;
-  private readonly databaseId: string;
+  private readonly configuredResourceId: string;
   discoveredDatabaseId: string | undefined;
 
-  constructor(apiKey: string, databaseId: string) {
-    this.notion = new Client({ auth: apiKey });
-    this.databaseId = databaseId;
-  }
-
-  private async findDatabaseByTitle(title: string): Promise<string | undefined> {
-    try {
-      const response = await this.notion.search({
-        filter: { value: 'database', property: 'object' },
-        query: title,
-        page_size: 10,
+  constructor(apiKey: string, databaseId: string, notion?: Client) {
+    this.notion =
+      notion ??
+      new Client({
+        auth: apiKey,
+        notionVersion: TEAM_NOTION_API_VERSION,
       });
-      const database = response.results.find(result =>
-        result.object === 'database' && titleOfDatabase(result) === title,
-      );
-      return database?.id;
-    } catch {
-      return undefined;
-    }
-  }
-
-  private async queryAllPages(databaseId: string): Promise<unknown[]> {
-    const pages: unknown[] = [];
-    let cursor: string | undefined;
-
-    do {
-      const response = await this.notion.databases.query({
-        database_id: databaseId,
-        start_cursor: cursor,
-        page_size: 100,
-      });
-      pages.push(...response.results.filter(page => page.object === 'page'));
-      cursor = response.has_more ? (response.next_cursor ?? undefined) : undefined;
-    } while (cursor);
-
-    return pages;
+    this.configuredResourceId = databaseId;
   }
 
   private async tryNormalizedDatabases(): Promise<TeamStoreRecord[]> {
-    const [teamsDbId, usersDbId, membershipsDbId, projectsDbId, workAreasDbId] =
+    const [teamsBinding, usersBinding, membershipsBinding, projectsBinding, workAreasBinding] =
       await Promise.all([
-        this.databaseId ? Promise.resolve(this.databaseId) : this.findDatabaseByTitle('Collab Teams'),
-        this.findDatabaseByTitle('Collab Users'),
-        this.findDatabaseByTitle('Collab Memberships'),
-        this.findDatabaseByTitle('Collab Projects'),
-        this.findDatabaseByTitle('Collab Work Areas'),
+        resolveExactTeamNotionDataSource(this.notion, this.configuredResourceId, 'Collab Teams'),
+        resolveExactTeamNotionDataSource(this.notion, '', 'Collab Users'),
+        resolveExactTeamNotionDataSource(this.notion, '', 'Collab Memberships'),
+        resolveExactTeamNotionDataSource(this.notion, '', 'Collab Projects'),
+        resolveExactTeamNotionDataSource(this.notion, '', 'Collab Work Areas'),
       ]);
 
-    if (!teamsDbId || !usersDbId || !membershipsDbId || !projectsDbId) return [];
+    if (!teamsBinding || !usersBinding || !membershipsBinding || !projectsBinding) {
+      return [];
+    }
 
-    const [teamPages, userPages, membershipPages, projectPages, workAreaPages] =
-      await Promise.all([
-        this.queryAllPages(teamsDbId),
-        this.queryAllPages(usersDbId),
-        this.queryAllPages(membershipsDbId),
-        this.queryAllPages(projectsDbId),
-        workAreasDbId ? this.queryAllPages(workAreasDbId) : Promise.resolve([]),
-      ]);
+    const [teamPages, userPages, membershipPages, projectPages, workAreaPages] = await Promise.all([
+      queryAllTeamNotionPages(this.notion, teamsBinding.dataSourceId),
+      queryAllTeamNotionPages(this.notion, usersBinding.dataSourceId),
+      queryAllTeamNotionPages(this.notion, membershipsBinding.dataSourceId),
+      queryAllTeamNotionPages(this.notion, projectsBinding.dataSourceId),
+      workAreasBinding
+        ? queryAllTeamNotionPages(this.notion, workAreasBinding.dataSourceId)
+        : Promise.resolve([]),
+    ]);
 
-    this.discoveredDatabaseId = teamsDbId;
+    if (!teamPages || !userPages || !membershipPages || !projectPages || !workAreaPages) {
+      return [];
+    }
+
+    this.discoveredDatabaseId = teamsBinding.databaseId;
 
     const teams: CollabTeam[] = teamPages
       .map(page => {
@@ -232,10 +213,12 @@ export class TeamNotionAdapter {
       })
       .filter(isDefined);
 
-    const fallbackWorkAreas: CollabWorkArea[] = explicitWorkAreas.length > 0
-      ? explicitWorkAreas
-      : [...new Set(projects.flatMap(project => project.activeWorkAreaIds))]
-          .map((workAreaId, order) => ({ workAreaId, label: workAreaId, order }));
+    const fallbackWorkAreas: CollabWorkArea[] =
+      explicitWorkAreas.length > 0
+        ? explicitWorkAreas
+        : [...new Set(projects.flatMap(project => project.activeWorkAreaIds))].map(
+            (workAreaId, order) => ({ workAreaId, label: workAreaId, order }),
+          );
 
     return teams.map(team =>
       this.composeNormalizedTeam(team, users, memberships, projects, fallbackWorkAreas),
@@ -268,7 +251,9 @@ export class TeamNotionAdapter {
     const teamProjects = projects.filter(project => project.teamId === team.teamId);
     const activeWorkAreaSet = new Set(teamProjects.flatMap(project => project.activeWorkAreaIds));
     const teamWorkAreas: WorkAreaDto[] = workAreas
-      .filter(workArea => activeWorkAreaSet.size === 0 || activeWorkAreaSet.has(workArea.workAreaId))
+      .filter(
+        workArea => activeWorkAreaSet.size === 0 || activeWorkAreaSet.has(workArea.workAreaId),
+      )
       .map((workArea, index) => ({
         workAreaId: workArea.workAreaId,
         label: workArea.label,

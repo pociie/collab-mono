@@ -10,10 +10,12 @@ import { SCOPE_META } from '../types';
 import { AgentList } from '../team/AgentList';
 import { ModelConnectionPanel } from './ModelConnectionPanel';
 import { usePresetStore } from '../../../store/preset-store';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 
 export function PersonalEngineeringSettings() {
   const userId = useProjectWorkspaceStore(s => s.currentUserId);
   const teamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const authority = useTeamSessionAuthority(teamId || undefined);
 
   // role is not stored in the workspace snapshot — read from React Query cache
   const { data: settings } = usePersonalSettingsQuery(userId || undefined);
@@ -39,7 +41,7 @@ export function PersonalEngineeringSettings() {
   }
 
   function handleRoleBlur() {
-    if (!userId) return;
+    if (!userId || !authority.canWrite) return;
     const serverRole = settings?.role ?? '';
     if (localRole === serverRole) return;
     void executor.runSettled(updatePersonalSettingsWorkflow, {
@@ -50,7 +52,7 @@ export function PersonalEngineeringSettings() {
   }
 
   function handleToggleArea(workAreaId: string) {
-    if (!userId) return;
+    if (!userId || !authority.canWrite) return;
     const current = myAreaIds;
     const next = current.includes(workAreaId)
       ? current.filter(id => id !== workAreaId)
@@ -95,6 +97,7 @@ export function PersonalEngineeringSettings() {
               placeholder="예: 풀스택 개발자"
               onChange={event => setLocalRole(event.target.value)}
               onBlur={handleRoleBlur}
+              disabled={!authority.canWrite}
             />
           </label>
           <div className="eng-setting-row eng-setting-row--stacked">
@@ -114,6 +117,7 @@ export function PersonalEngineeringSettings() {
                     data-active={active ? 'true' : 'false'}
                     style={{ '--eng-row-color': color } as CSSProperties}
                     onClick={() => handleToggleArea(area.workAreaId)}
+                    disabled={!authority.canWrite}
                   >
                     <span />
                     {area.label}

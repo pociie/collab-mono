@@ -1,9 +1,7 @@
 export { Sidebar } from '@/features/layout/frame/Sidebar';
 export { Topbar } from '@/features/layout/frame/Topbar';
 export { MutationErrorToast } from '@/features/layout/frame/MutationErrorToast';
-export {
-  SettingsPanel,
-} from '@/features/layout/frame/SettingsPanel';
+export { SettingsPanel } from '@/features/layout/frame/SettingsPanel';
 export {
   SettingsSection,
   SettingsRow,

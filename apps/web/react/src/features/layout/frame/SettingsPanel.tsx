@@ -11,27 +11,33 @@ import type { ReactNode, CSSProperties } from 'react';
 // ─── SettingsPanel shell ──────────────────────────────────────────────────────
 
 interface SettingsPanelProps {
-  open:     boolean;
-  onClose:  () => void;
-  title?:   string;
+  open: boolean;
+  onClose: () => void;
+  title?: string;
   children: ReactNode;
 }
 
 const PAD = 16;
 
-export const SettingsPanel = ({ open, onClose, title = 'Settings', children }: SettingsPanelProps) => {
-  const dragRef   = useRef<HTMLDivElement>(null);
+export const SettingsPanel = ({
+  open,
+  onClose,
+  title = 'Settings',
+  children,
+}: SettingsPanelProps) => {
+  const dragRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef({ x: PAD, y: PAD });
 
   const clampToViewport = useCallback(() => {
     const panel = dragRef.current;
     if (!panel) return;
-    const w = panel.offsetWidth, h = panel.offsetHeight;
+    const w = panel.offsetWidth,
+      h = panel.offsetHeight;
     offsetRef.current = {
-      x: Math.min(Math.max(PAD, offsetRef.current.x), Math.max(PAD, window.innerWidth  - w - PAD)),
+      x: Math.min(Math.max(PAD, offsetRef.current.x), Math.max(PAD, window.innerWidth - w - PAD)),
       y: Math.min(Math.max(PAD, offsetRef.current.y), Math.max(PAD, window.innerHeight - h - PAD)),
     };
-    panel.style.right  = offsetRef.current.x + 'px';
+    panel.style.right = offsetRef.current.x + 'px';
     panel.style.bottom = offsetRef.current.y + 'px';
   }, []);
 
@@ -44,7 +50,9 @@ export const SettingsPanel = ({ open, onClose, title = 'Settings', children }: S
   }, [open, clampToViewport]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.ctrlKey && e.shiftKey && e.key === 'S') onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key === 'S') onClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
@@ -53,12 +61,13 @@ export const SettingsPanel = ({ open, onClose, title = 'Settings', children }: S
     const panel = dragRef.current;
     if (!panel) return;
     const r = panel.getBoundingClientRect();
-    const sx = e.clientX, sy = e.clientY;
-    const startRight  = window.innerWidth  - r.right;
+    const sx = e.clientX,
+      sy = e.clientY;
+    const startRight = window.innerWidth - r.right;
     const startBottom = window.innerHeight - r.bottom;
     const move = (ev: MouseEvent) => {
       offsetRef.current = {
-        x: startRight  - (ev.clientX - sx),
+        x: startRight - (ev.clientX - sx),
         y: startBottom - (ev.clientY - sy),
       };
       clampToViewport();

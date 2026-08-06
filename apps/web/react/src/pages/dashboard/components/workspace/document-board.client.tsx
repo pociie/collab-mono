@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { useDocumentGroups } from '@/application/selectors/document-selectors';
 import { useEnabledWorkAreas } from '@/application/queries/use-enabled-work-areas';
-import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
+import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import {
   useWorkspaceDocumentUiStore,
   type DocumentViewMode,
@@ -30,8 +30,7 @@ function DocumentBoardInner({ teamId }: DocumentBoardProps) {
   const setDocumentViewMode = useWorkspaceDocumentUiStore(s => s.setDocumentViewMode);
   const setActiveDocument = useWorkspaceDocumentUiStore(s => s.setActiveDocument);
 
-  const { data: storageStatus } = useStorageStatusQuery();
-  const adapter = storageStatus?.current ?? 'default';
+  const adapter = useProjectWorkspaceStore(state => state.source) ?? 'default';
   const { enabledIds } = useEnabledWorkAreas(teamId, adapter);
 
   const { groups, totalCount } = useDocumentGroups(enabledIds);

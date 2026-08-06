@@ -21,6 +21,9 @@ capabilities through WebSocket, CLI, RSC, and local NestJS composition.
 - Provide local evidence CLIs for prompt and socket parity workflows.
 - Keep runtime wiring close to the gateway without moving core conversation or
   agent logic into this package.
+- Authenticate browser WebSocket handshakes through Admin session discovery,
+  revalidate each event, and carry protected Admin/Board calls through a
+  request-scoped on-behalf-of context.
 
 ## Does Not Own
 
@@ -57,6 +60,23 @@ Gateway code may wire concrete adapters, but domain rules should remain in the
 core-domain packages. If another module needs a reusable contract, export it
 from the owning feature or service package instead of deep-importing gateway
 files.
+
+Browser sockets accept only exact `COLLAB_TRUSTED_ORIGINS` values and the
+`collab_session` Cookie header. Originless clients are not classified in this
+slice and therefore fail closed. Process-global status, inspection,
+cancellation, approval, coordination, negotiation, routing settlement, and
+session search remain unavailable until their records carry a verifiable
+principal/team owner.
+
+Protected service reads require exactly two least-privilege records in
+`COLLAB_CHAT_SERVICE_IDENTITIES_JSON`: one `admin` identity with only
+`team:read`, and one `board` identity with only `workspace:read`. Their IDs and
+tokens must exactly match records installed in Admin's
+`COLLAB_ADMIN_SERVICE_IDENTITIES_JSON` and Board's
+`COLLAB_BOARD_SERVICE_IDENTITIES_JSON`. Missing, duplicate, ambiguous, short,
+or over-privileged configuration prevents startup; the gateway never falls
+back to a browser cookie or a previous socket's authority. CLI execution is
+explicitly disabled until a dedicated OBO acquisition contract exists.
 
 ## Validation
 

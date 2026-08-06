@@ -1,4 +1,8 @@
-import type { WorkflowAIChatInput, WorkflowAIClient, WorkflowAIClientInput } from '../workflow-ai-client';
+import type {
+  WorkflowAIChatInput,
+  WorkflowAIClient,
+  WorkflowAIClientInput,
+} from '../workflow-ai-client';
 
 // o-series reasoning models (o3, o4-mini, ...) accept `reasoning_effort`; others reject/ignore it.
 function isReasoningModel(model: string): boolean {
@@ -19,22 +23,24 @@ export class OpenAIWorkflowAIClient implements WorkflowAIClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`,
+        Authorization: `Bearer ${this.apiKey}`,
       },
       body: JSON.stringify({
         model,
         messages: [
           { role: 'system', content: input.system },
-          { role: 'user',   content: input.user },
+          { role: 'user', content: input.user },
         ],
-        tools: [{
-          type: 'function',
-          function: {
-            name: 'workflow_plan',
-            description: '워크플로 계획을 JSON 형식으로 반환합니다.',
-            parameters: input.schema,
+        tools: [
+          {
+            type: 'function',
+            function: {
+              name: 'workflow_plan',
+              description: '워크플로 계획을 JSON 형식으로 반환합니다.',
+              parameters: input.schema,
+            },
           },
-        }],
+        ],
         tool_choice: { type: 'function', function: { name: 'workflow_plan' } },
       }),
     });
@@ -44,7 +50,7 @@ export class OpenAIWorkflowAIClient implements WorkflowAIClient {
       throw new Error(`OpenAI API error ${res.status}: ${text}`);
     }
 
-    const data = await res.json() as {
+    const data = (await res.json()) as {
       choices: Array<{ message: { tool_calls?: Array<{ function: { arguments: string } }> } }>;
     };
     const toolCall = data.choices[0]?.message?.tool_calls?.[0];
@@ -59,7 +65,7 @@ export class OpenAIWorkflowAIClient implements WorkflowAIClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`,
+        Authorization: `Bearer ${this.apiKey}`,
       },
       body: JSON.stringify({
         model,
@@ -67,7 +73,9 @@ export class OpenAIWorkflowAIClient implements WorkflowAIClient {
           ...(input.system ? [{ role: 'system', content: input.system }] : []),
           ...input.messages.map(m => ({ role: m.role, content: m.content })),
         ],
-        ...(input.reasoningEffort && isReasoningModel(model) ? { reasoning_effort: input.reasoningEffort } : {}),
+        ...(input.reasoningEffort && isReasoningModel(model)
+          ? { reasoning_effort: input.reasoningEffort }
+          : {}),
       }),
     });
 
@@ -76,7 +84,7 @@ export class OpenAIWorkflowAIClient implements WorkflowAIClient {
       throw new Error(`OpenAI API error ${res.status}: ${text}`);
     }
 
-    const data = await res.json() as { choices: Array<{ message: { content: string | null } }> };
+    const data = (await res.json()) as { choices: Array<{ message: { content: string | null } }> };
     const content = data.choices[0]?.message?.content;
     if (!content) throw new Error('OpenAI: 응답 content가 없습니다.');
     return content;

@@ -49,7 +49,7 @@ export function createMutationExecutor(runtime: MutationRuntime): MutationExecut
       }
       // Run onError effects
       for (const effect of mutation.onError ?? []) {
-        await effect.run({ input, error, runtime }).catch((effectError) => {
+        await effect.run({ input, error, runtime }).catch(effectError => {
           runtime.recordMutationFailure('onError', effectError);
         });
       }
@@ -59,7 +59,7 @@ export function createMutationExecutor(runtime: MutationRuntime): MutationExecut
 
     // 3. afterCommit effects (sequential, non-fatal per effect)
     for (const effect of mutation.afterCommit ?? []) {
-      await effect.run({ input, output, runtime }).catch((error) => {
+      await effect.run({ input, output, runtime }).catch(error => {
         runtime.recordMutationFailure('afterCommit', error);
       });
     }

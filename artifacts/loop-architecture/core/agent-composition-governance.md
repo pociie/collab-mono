@@ -9,6 +9,15 @@ Agent composition is the practice of selecting role profiles, local skills,
 evidence packets, and validation responsibilities for a loop run. It is not a
 runtime worker implementation by itself.
 
+Role discovery and profile promotion are distinct from configuration
+resolution. After selecting roles under this document, resolve framework,
+project, loop-local and user layers through
+[Agent Configuration Governance](agent-configuration-governance.md) and encode
+the result with the
+[Agent Composition Binding Contract](../package/agent-composition-binding-contract.md).
+A selected profile does not itself grant decision, write, validation, commit or
+integration authority.
+
 ## Composition Boundary
 
 Use this document when a loop package needs to explain:
@@ -55,7 +64,7 @@ local work.
 A role may be reported as `completed` only when:
 
 - the role output artifact exists;
-- the artifact records execution mode, executor, task or agent ref, files
+- the artifact records execution surface, executor, task or agent ref, files
   written, and provenance check;
 - the fan-in report synthesizes the artifact.
 
@@ -84,7 +93,7 @@ Before adding or using a role profile:
 When a fan-out/fan-in workflow is selected, also name the shared evidence packet,
 the required finding packets, and the fan-in report before implementation
 starts. This prevents role declarations from becoming decorative plan text.
-Also name the execution mode and provenance requirements before claiming that
+Also name the execution surface and provenance requirements before claiming that
 the role architecture operated.
 
 ## Role Responsibility Layers

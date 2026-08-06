@@ -43,10 +43,45 @@ Check local skills:
 python3 artifacts/loop-architecture/scripts/check_loop_skills.py <package-path>
 ```
 
+Check framework, project and loop-local agent composition bindings:
+
+```sh
+node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
+node artifacts/loop-architecture/scripts/test_check_agent_composition.cjs
+```
+
+The composition checker verifies complete project profile mapping, fixed and
+loop-local profile coverage, authority modes, delegation budgets, coordinator
+mode, project sources and human gates.
+
+Check report-only AI execution mode, capability, evidence, coordinator, and
+architecture-pattern references:
+
+```sh
+node artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs --json
+node artifacts/loop-architecture/scripts/test_check_ai_execution_contract.cjs
+```
+
+This checker validates catalog consistency only. It does not prove runtime
+support, grant capabilities, select agents, or promote report-only policy.
+
 Check Git operation readiness:
 
 ```sh
 python3 artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
+```
+
+Review one plan for execution-readiness and cost signals:
+
+```sh
+python3 artifacts/loop-architecture/scripts/review_plan_readiness.py <plan-path>
+python3 artifacts/loop-architecture/scripts/review_plan_readiness.py <plan-path> --format json
+```
+
+Smoke-test the analyzer:
+
+```sh
+python3 artifacts/loop-architecture/scripts/test_review_plan_readiness.py
 ```
 
 Run combined fitness:
@@ -60,5 +95,7 @@ python3 artifacts/loop-architecture/scripts/loop_fitness.py <package-path>
 - Scripts may report missing files, stale links, shape issues, and suspicious context leakage.
 - Scripts may report branch, worktree, dirty-checkout, remote-base, push, and pull request readiness signals.
 - Scripts must not choose architecture direction.
+- Readiness metrics and thresholds are advisory; a coordinator owns the active
+  slice and readiness decision.
 - Scripts must not hard-code one context package as the default rule.
 - Context-specific hard gates belong in the context package, not in common scripts.

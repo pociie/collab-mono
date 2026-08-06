@@ -21,7 +21,9 @@ export interface OptimisticPatch<Input> {
   restore(checkpoint: StoreUpdate, runtime: MutationRuntime): void;
 }
 
-export function optimistic<Input>(patch: OptimisticPatch<Input>): OptimisticMutation<Input, StoreUpdate> {
+export function optimistic<Input>(
+  patch: OptimisticPatch<Input>,
+): OptimisticMutation<Input, StoreUpdate> {
   return {
     apply(input, _runtime) {
       const update = patch.update(input);

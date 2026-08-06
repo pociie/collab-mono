@@ -185,6 +185,7 @@ export function PublicationSettingsPanel({
   confirming,
   confirmError,
   confirmSuccess,
+  canConfirm,
   onConfirm,
 }: {
   publication: OutputPublicationStatusView;
@@ -192,9 +193,11 @@ export function PublicationSettingsPanel({
   confirming: boolean;
   confirmError?: string;
   confirmSuccess?: string;
+  canConfirm: boolean;
   onConfirm: () => void;
 }) {
-  const confirmDisabled = confirming || !publication.ready || !selectedReport?.reportId;
+  const confirmDisabled =
+    !canConfirm || confirming || !publication.ready || !selectedReport?.reportId;
 
   return (
     <PanelShell

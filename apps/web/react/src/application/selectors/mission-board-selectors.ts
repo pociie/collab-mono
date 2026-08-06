@@ -35,17 +35,9 @@ import type {
 } from '@collab/app-board';
 import type { GoalStatusDto } from '@collab/app-board';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
-import {
-  useWorkspaceMissionUiStore,
-  type MissionSort,
-} from '@/stores/workspace-mission-ui-store';
+import { useWorkspaceMissionUiStore, type MissionSort } from '@/stores/workspace-mission-ui-store';
 
-export type GoalStatus =
-  | 'planned'
-  | 'executing'
-  | 'decision_pending'
-  | 'fulfilled'
-  | 'rejected';
+export type GoalStatus = 'planned' | 'executing' | 'decision_pending' | 'fulfilled' | 'rejected';
 
 export type GoalView = {
   id: string;
@@ -69,9 +61,7 @@ export type GoalView = {
 
 // ── Avatar helpers (shared with WorkloadPanel) ────────────────────────────────
 
-const AVATAR_COLORS = [
-  '#8E97E8', '#D070BC', '#5BA4FF', '#A78AF8', '#4DC8A0', '#F09060',
-];
+const AVATAR_COLORS = ['#8E97E8', '#D070BC', '#5BA4FF', '#A78AF8', '#4DC8A0', '#F09060'];
 
 function hashColor(userId: string): string {
   let h = 0;
@@ -150,8 +140,8 @@ function sortGoals(goals: GoalView[], sort: MissionSort): GoalView[] {
       break;
     case 'status': {
       const s = STATUS_ORDER;
-      out.sort((a, b) =>
-        (s[a.status as GoalStatusDto] ?? 99) - (s[b.status as GoalStatusDto] ?? 99),
+      out.sort(
+        (a, b) => (s[a.status as GoalStatusDto] ?? 99) - (s[b.status as GoalStatusDto] ?? 99),
       );
       break;
     }
@@ -188,9 +178,7 @@ export interface MissionBoardProjection {
   others: GoalView[];
 }
 
-export function computeMissionBoardProjection(
-  input: MissionBoardInput,
-): MissionBoardProjection {
+export function computeMissionBoardProjection(input: MissionBoardInput): MissionBoardProjection {
   const {
     revision,
     activeTeamId,
@@ -232,20 +220,20 @@ export function computeMissionBoardProjection(
       mission.workAreaId !== undefined &&
       effectiveWorkAreaIds.length > 0 &&
       !effectiveWorkAreaIds.includes(mission.workAreaId)
-    ) continue;
+    )
+      continue;
 
     // 4. selectedMissionWorkAreaIds tab filter
     if (
       selectedMissionWorkAreaIds.length > 0 &&
       mission.workAreaId !== undefined &&
       !selectedMissionWorkAreaIds.includes(mission.workAreaId)
-    ) continue;
+    )
+      continue;
 
     // 5. source filter
-    if (
-      selectedMissionSources.length > 0 &&
-      !selectedMissionSources.includes(mission.source)
-    ) continue;
+    if (selectedMissionSources.length > 0 && !selectedMissionSources.includes(mission.source))
+      continue;
 
     for (const goal of mission.goals) {
       // 7. Always exclude terminal statuses
@@ -259,7 +247,8 @@ export function computeMissionBoardProjection(
         searchLower &&
         !goal.title.toLowerCase().includes(searchLower) &&
         !mission.title.toLowerCase().includes(searchLower)
-      ) continue;
+      )
+        continue;
 
       const view = goalToView(goal, mission, usersById, documentsById);
 
@@ -287,21 +276,21 @@ export function computeMissionBoardProjection(
 // ── React hook ────────────────────────────────────────────────────────────────
 
 export function useMissionBoardProjection(): MissionBoardProjection {
-  const revision            = useProjectWorkspaceStore(s => s.revision);
-  const activeTeamId        = useProjectWorkspaceStore(s => s.activeTeamId);
-  const activeProjectId     = useProjectWorkspaceStore(s => s.activeProjectId);
-  const currentUserId       = useProjectWorkspaceStore(s => s.currentUserId);
-  const missionIds          = useProjectWorkspaceStore(s => s.missionIds);
-  const missionsById        = useProjectWorkspaceStore(s => s.missionsById);
-  const usersById           = useProjectWorkspaceStore(s => s.usersById);
-  const documentsById       = useProjectWorkspaceStore(s => s.documentsById);
-  const projectsById        = useProjectWorkspaceStore(s => s.projectsById);
+  const revision = useProjectWorkspaceStore(s => s.revision);
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
+  const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
+  const missionIds = useProjectWorkspaceStore(s => s.missionIds);
+  const missionsById = useProjectWorkspaceStore(s => s.missionsById);
+  const usersById = useProjectWorkspaceStore(s => s.usersById);
+  const documentsById = useProjectWorkspaceStore(s => s.documentsById);
+  const projectsById = useProjectWorkspaceStore(s => s.projectsById);
   const assignedWorkAreaIds = useProjectWorkspaceStore(s => s.assignedWorkAreaIds);
-  const missionSearch               = useWorkspaceMissionUiStore(s => s.missionSearch);
-  const missionStatusFilter         = useWorkspaceMissionUiStore(s => s.missionStatusFilter);
-  const selectedMissionWorkAreaIds  = useWorkspaceMissionUiStore(s => s.selectedMissionWorkAreaIds);
-  const selectedMissionSources      = useWorkspaceMissionUiStore(s => s.selectedMissionSources);
-  const missionSort                 = useWorkspaceMissionUiStore(s => s.missionSort);
+  const missionSearch = useWorkspaceMissionUiStore(s => s.missionSearch);
+  const missionStatusFilter = useWorkspaceMissionUiStore(s => s.missionStatusFilter);
+  const selectedMissionWorkAreaIds = useWorkspaceMissionUiStore(s => s.selectedMissionWorkAreaIds);
+  const selectedMissionSources = useWorkspaceMissionUiStore(s => s.selectedMissionSources);
+  const missionSort = useWorkspaceMissionUiStore(s => s.missionSort);
 
   const effectiveWorkAreaIds = useMemo(() => {
     const project = projectsById[activeProjectId];

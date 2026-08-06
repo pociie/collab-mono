@@ -78,18 +78,18 @@ export function usePanelLayout(
 
       // 리사이즈 시작 시점의 크기 스냅샷
       const sortedSnapshot = [...panels].sort((a, b) => a.order - b.order);
-      const leftDef  = stableDefs.find(d => d.id === sortedSnapshot[idx].id)!;
+      const leftDef = stableDefs.find(d => d.id === sortedSnapshot[idx].id)!;
       const rightDef = stableDefs.find(d => d.id === sortedSnapshot[idx + 1].id)!;
-      const leftSize0  = sortedSnapshot[idx].size;
+      const leftSize0 = sortedSnapshot[idx].size;
       const rightSize0 = sortedSnapshot[idx + 1].size;
-      const combined   = leftSize0 + rightSize0;
+      const combined = leftSize0 + rightSize0;
 
       const onMove = (ev: PointerEvent) => {
-        const pos   = direction === 'horizontal' ? ev.clientX : ev.clientY;
+        const pos = direction === 'horizontal' ? ev.clientX : ev.clientY;
         const deltaPct = ((pos - startPos) / totalPx) * 100;
-        const newLeft  = clamp(
+        const newLeft = clamp(
           leftSize0 + deltaPct,
-          leftDef.minSize  ?? 10,
+          leftDef.minSize ?? 10,
           Math.min(combined - (rightDef.minSize ?? 10), leftDef.maxSize ?? 90),
         );
         const newRight = combined - newLeft;
@@ -106,10 +106,10 @@ export function usePanelLayout(
 
       const onUp = () => {
         window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup',   onUp);
+        window.removeEventListener('pointerup', onUp);
       };
       window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup',   onUp);
+      window.addEventListener('pointerup', onUp);
     },
     [panels, stableDefs, direction],
   );
@@ -120,7 +120,7 @@ export function usePanelLayout(
     setPanels(prev => {
       const next = prev.map(p => ({ ...p }));
       const from = next.find(p => p.id === fromId)!;
-      const to   = next.find(p => p.id === toId)!;
+      const to = next.find(p => p.id === toId)!;
       [from.order, to.order] = [to.order, from.order];
       return next;
     });

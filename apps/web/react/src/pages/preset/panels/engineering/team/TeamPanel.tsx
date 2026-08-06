@@ -8,13 +8,8 @@ import { AgentList } from './AgentList';
 export function TeamEngineeringSettings() {
   const [addingArea, setAddingArea] = useState(false);
   const [localWorkAreas, setLocalWorkAreas] = useState<WorkAreaDto[]>([]);
-  const {
-    teamAgents,
-    updateTeamAgent,
-    addTeamAgent,
-    removeTeamAgent,
-    reorderTeamAgents,
-  } = usePresetStore();
+  const { teamAgents, updateTeamAgent, addTeamAgent, removeTeamAgent, reorderTeamAgents } =
+    usePresetStore();
 
   function handleAddLocalArea(area: WorkAreaDto) {
     setLocalWorkAreas(prev => [...prev, area]);
@@ -30,10 +25,7 @@ export function TeamEngineeringSettings() {
         onAction={() => setAddingArea(true)}
       >
         {addingArea && (
-          <WorkAreaAddForm
-            onAdd={handleAddLocalArea}
-            onClose={() => setAddingArea(false)}
-          />
+          <WorkAreaAddForm onAdd={handleAddLocalArea} onClose={() => setAddingArea(false)} />
         )}
         <WorkAreaList localAreas={localWorkAreas} />
       </EngineeringSection>

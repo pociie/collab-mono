@@ -1,21 +1,34 @@
 import 'reflect-metadata';
 import { Inject } from '@nestjs/common';
 import {
-  WebSocketGateway, WebSocketServer,
-  SubscribeMessage, MessageBody, ConnectedSocket,
-  type OnGatewayConnection, type OnGatewayDisconnect,
+  ConnectedSocket,
+  MessageBody,
+  SubscribeMessage,
+  WebSocketGateway,
+  WebSocketServer,
+  WsException,
+  type OnGatewayConnection,
+  type OnGatewayDisconnect,
+  type OnGatewayInit,
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import type {
-  OpenChatSession, PublishMessage, ReceiveInstruction,
-  HaltExecution, ConfirmExecutionPlan, SubmitAdjustment, CloseDiscussion,
-  OpenChatSessionInput, OpenedChatSession,
-  MessagePublication, PublishedMessage,
-  InstructionReception, InstructionOutcome,
-  ExecutionHaltRequest, ExecutionHaltSettlement,
-  ExecutionPlanConfirmation, ConfirmedExecutionPlan,
-  AdjustmentSubmission,
-  DiscussionClosure, ClosedDiscussion,
+  CloseDiscussion,
+  ConfirmExecutionPlan,
+  DiscussionClosure,
+  ExecutionHaltRequest,
+  ExecutionHaltSettlement,
+  ExecutionPlanConfirmation,
+  HaltExecution,
+  InstructionOutcome,
+  InstructionReception,
+  MessagePublication,
+  OpenChatSession,
+  OpenChatSessionInput,
+  OpenedChatSession,
+  PublishMessage,
+  PublishedMessage,
+  ReceiveInstruction,
 } from '../../../application/ports/inbound/chat-conversation-use-case-ports.js';
 import {
   CLOSE_DISCUSSION,
@@ -24,223 +37,442 @@ import {
   OPEN_CHAT_SESSION,
   PUBLISH_MESSAGE,
   RECEIVE_INSTRUCTION,
-  SUBMIT_ADJUSTMENT,
 } from '../../../application/ports/inbound/chat-conversation-use-case-ports.js';
-import {
-  RESOLVE_WORKSPACE_APPROVAL,
-  type ResolveWorkspaceApproval,
-  type WorkspaceApprovalResolutionRequest,
-} from '../../../application/ports/inbound/workspace-approval-use-case-ports.js';
-import {
-  RESOLVE_COORDINATION,
-  RESOLVE_NEGOTIATION,
-  SUBMIT_COORDINATION_RESPONSE,
-  type CoordinationResolutionCommandRequest,
-  type CoordinationResponseSubmissionCommandRequest,
-  type NegotiationResolutionCommandRequest,
-  type ResolveCoordination,
-  type ResolveNegotiation,
-  type SubmitCoordinationResponse,
-} from '../../../application/ports/inbound/coordination-use-case-ports.js';
 import {
   CHAT_CLIENT_REGISTRY,
   type ChatClientRegistry,
 } from '../../../application/ports/client/chat-client-registry.js';
 import {
-  CANCEL_PROMPT_RUN,
-  type CancelPromptRun,
-  type CancelPromptRunRequest,
-} from '../../../application/ports/inbound/prompt-run-cancellation-use-case-ports.js';
-import {
-  INSPECT_RUNTIME,
-  type InspectRuntime,
-} from '../../../application/ports/inbound/runtime-inspection-use-case-ports.js';
-import {
-  SETTLE_ROUTING_RECOMMENDATION,
-  type RoutingRecommendationSettlementRequest,
-  type SettleRoutingRecommendation,
-} from '../../../application/ports/inbound/routing-recommendation-use-case-ports.js';
-import {
-  SEARCH_SESSION_MEMORY,
-  type SearchSessionMemory,
-  type SessionMemorySearchQuery,
-} from '../../../application/ports/inbound/session-memory-use-case-ports.js';
+  SUBMIT_PROMPT,
+  type SubmitPrompt,
+  type SubmitPromptRequest,
+} from '../../../application/ports/inbound/prompt-submission-use-case-ports.js';
 import {
   PARSE_WORKFLOW_MODIFICATION,
   type ParseWorkflowModification,
   type WorkflowModificationParsingRequest,
 } from '../../../application/ports/inbound/workflow-modification-use-case-ports.js';
 import {
-  SUBMIT_PROMPT,
-  type SubmitPrompt,
-  type SubmitPromptRequest,
-} from '../../../application/ports/inbound/prompt-submission-use-case-ports.js';
+  createExactCorsOrigin,
+  isTrustedSocketOrigin,
+  resolveChatGatewayTrustedOrigins,
+} from '../../security/exact-origin-policy.js';
+import {
+  runWithSocketRequestAuthority,
+  type VerifiedSocketSubject,
+} from '../../security/socket-request-authority-context.js';
+import {
+  CHAT_GATEWAY_SECURITY_OPTIONS,
+  type ChatGatewaySecurityOptions,
+} from '../../security/chat-gateway-security-contract.js';
+import {
+  CHAT_SOCKET_SESSION_AUTHORITY,
+  readCollabSessionCookie,
+  type SocketSessionAuthorityResolver,
+} from './security/admin-session-authority-resolver.js';
 
-@WebSocketGateway({ namespace: '/chat', cors: { origin: '*' } })
-export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
+const decoratorTrustedOrigins = resolveChatGatewayTrustedOrigins();
+
+type SafeSocketFailureCode =
+  | 'auth.unauthenticated'
+  | 'auth.forbidden'
+  | 'resource.not-found'
+  | 'internal.unavailable';
+
+interface SocketAuthorityState {
+  readonly opaqueSession: string;
+  subject: VerifiedSocketSubject;
+}
+
+@WebSocketGateway({
+  namespace: '/chat',
+  cors: {
+    credentials: true,
+    origin: createExactCorsOrigin(decoratorTrustedOrigins),
+  },
+})
+export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;
 
+  private readonly socketAuthorities = new WeakMap<Socket, SocketAuthorityState>();
+  private readonly channelOwners = new Map<string, string>();
+  private readonly executionOwners = new Map<string, string>();
+
   constructor(
-    @Inject(OPEN_CHAT_SESSION)     private readonly openSession: OpenChatSession,
-    @Inject(PUBLISH_MESSAGE)       private readonly publishMessage: PublishMessage,
-    @Inject(RECEIVE_INSTRUCTION)   private readonly receiveInstruction: ReceiveInstruction,
-    @Inject(HALT_EXECUTION)        private readonly haltExecution: HaltExecution,
-    @Inject(CONFIRM_PLAN)          private readonly confirmPlan: ConfirmExecutionPlan,
-    @Inject(SUBMIT_ADJUSTMENT)     private readonly submitAdjustment: SubmitAdjustment,
-    @Inject(CLOSE_DISCUSSION)      private readonly closeDiscussion: CloseDiscussion,
-    @Inject(RESOLVE_NEGOTIATION) private readonly negotiationResolution: ResolveNegotiation,
-    @Inject(RESOLVE_COORDINATION) private readonly coordinationResolution: ResolveCoordination,
-    @Inject(SUBMIT_COORDINATION_RESPONSE) private readonly coordinationResponse: SubmitCoordinationResponse,
+    @Inject(OPEN_CHAT_SESSION) private readonly openSession: OpenChatSession,
+    @Inject(PUBLISH_MESSAGE) private readonly publishMessage: PublishMessage,
+    @Inject(RECEIVE_INSTRUCTION) private readonly receiveInstruction: ReceiveInstruction,
+    @Inject(HALT_EXECUTION) private readonly haltExecution: HaltExecution,
+    @Inject(CONFIRM_PLAN) private readonly confirmPlan: ConfirmExecutionPlan,
+    @Inject(CLOSE_DISCUSSION) private readonly closeDiscussion: CloseDiscussion,
     @Inject(CHAT_CLIENT_REGISTRY) private readonly sockets: ChatClientRegistry,
-    @Inject(RESOLVE_WORKSPACE_APPROVAL) private readonly workspaceApprovals: ResolveWorkspaceApproval,
-    @Inject(INSPECT_RUNTIME) private readonly runtimeInspection: InspectRuntime,
-    @Inject(CANCEL_PROMPT_RUN) private readonly runCancellation: CancelPromptRun,
-    @Inject(SETTLE_ROUTING_RECOMMENDATION) private readonly routingRecommendations: SettleRoutingRecommendation,
-    @Inject(SEARCH_SESSION_MEMORY) private readonly sessionSearch: SearchSessionMemory,
     @Inject(SUBMIT_PROMPT) private readonly promptSubmission: SubmitPrompt,
-    @Inject(PARSE_WORKFLOW_MODIFICATION) private readonly workflowModifications: ParseWorkflowModification,
+    @Inject(PARSE_WORKFLOW_MODIFICATION)
+    private readonly workflowModifications: ParseWorkflowModification,
+    @Inject(CHAT_SOCKET_SESSION_AUTHORITY)
+    private readonly sessionAuthority: SocketSessionAuthorityResolver,
+    @Inject(CHAT_GATEWAY_SECURITY_OPTIONS)
+    private readonly security: ChatGatewaySecurityOptions,
   ) {}
 
-  handleConnection(client: Socket) {
+  afterInit(server: Server): void {
+    server.use((client, next) => {
+      void this.authenticateHandshake(client)
+        .then(() => next())
+        .catch(error => next(handshakeFailure(error)));
+    });
+  }
+
+  handleConnection(client: Socket): void {
+    if (!this.socketAuthorities.has(client)) {
+      client.disconnect(true);
+      return;
+    }
     this.sockets.register(client);
   }
 
-  handleDisconnect(client: Socket) {
+  handleDisconnect(client: Socket): void {
+    this.socketAuthorities.delete(client);
     this.sockets.unregister(client.id);
   }
 
   @SubscribeMessage('open_session')
   handleOpenSession(
+    @ConnectedSocket() client: Socket,
     @MessageBody() request: OpenChatSessionInput,
-  ): OpenedChatSession {
-    return this.openSession.conduct(request);
+  ): Promise<OpenedChatSession> {
+    return this.authorizedEvent(client, subject => {
+      const channelId = safeIdentifier(request?.id);
+      this.requireOwnedOrUnclaimed(this.channelOwners, channelId, subject.principalId);
+      const opened = this.openSession.conduct({
+        ...request,
+        id: channelId,
+        participantIds: [subject.principalId],
+      });
+      this.channelOwners.set(channelId, subject.principalId);
+      return opened;
+    });
   }
 
   @SubscribeMessage('publish_message')
   handlePublishMessage(
+    @ConnectedSocket() client: Socket,
     @MessageBody() request: MessagePublication,
-  ): PublishedMessage {
-    return this.publishMessage.conduct(request);
+  ): Promise<PublishedMessage> {
+    return this.authorizedEvent(client, subject => {
+      this.requireOwner(this.channelOwners, request?.channelId, subject.principalId);
+      return this.publishMessage.conduct({ ...request, authorId: subject.principalId });
+    });
   }
 
   @SubscribeMessage('receive_instruction')
   handleReceiveInstruction(
-    @ConnectedSocket() _client: Socket,
+    @ConnectedSocket() client: Socket,
     @MessageBody() request: InstructionReception,
-  ): InstructionOutcome {
-    return this.receiveInstruction.conduct(request);
+  ): Promise<InstructionOutcome> {
+    return this.authorizedEvent(client, subject => {
+      this.requireOwner(this.channelOwners, request?.channelId, subject.principalId);
+      const outcome = this.receiveInstruction.conduct({
+        ...request,
+        authorId: subject.principalId,
+      });
+      this.executionOwners.set(outcome.executionId, subject.principalId);
+      return outcome;
+    });
   }
 
   @SubscribeMessage('halt_execution')
   handleHaltExecution(
+    @ConnectedSocket() client: Socket,
     @MessageBody() request: ExecutionHaltRequest,
-  ): ExecutionHaltSettlement {
-    return this.haltExecution.conduct(request);
+  ): Promise<ExecutionHaltSettlement> {
+    return this.authorizedEvent(client, subject => {
+      this.requireOwner(this.executionOwners, request?.executionId, subject.principalId);
+      return this.haltExecution.conduct({
+        executionId: request.executionId,
+        requestedBy: subject.principalId,
+      });
+    });
   }
 
   @SubscribeMessage('confirm_plan')
   handleConfirmPlan(
+    @ConnectedSocket() client: Socket,
     @MessageBody() request: ExecutionPlanConfirmation,
-  ): ConfirmedExecutionPlan {
-    return this.confirmPlan.conduct(request);
+  ) {
+    return this.authorizedEvent(client, subject => {
+      this.requireOwner(this.executionOwners, request?.executionId, subject.principalId);
+      return this.confirmPlan.conduct({
+        executionId: request.executionId,
+        confirmingUserId: subject.principalId,
+      });
+    });
   }
 
   @SubscribeMessage('submit_adjustment')
-  handleSubmitAdjustment(@MessageBody() request: AdjustmentSubmission) {
-    this.submitAdjustment.conduct(request);
-    return { ok: true };
+  handleSubmitAdjustment(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
   }
 
   @SubscribeMessage('close_discussion')
   handleCloseDiscussion(
+    @ConnectedSocket() client: Socket,
     @MessageBody() request: DiscussionClosure,
-  ): ClosedDiscussion {
-    return this.closeDiscussion.conduct(request);
-  }
-
-  // 재연결/새로고침 시 클라이언트가 현재 run registry를 복원할 수 있도록 스냅샷 제공.
-  @SubscribeMessage('request_run_status')
-  handleRequestRunStatus(@ConnectedSocket() client: Socket): void {
-    this.runtimeInspection.publishStatus(client);
-  }
-
-  @SubscribeMessage('settle_routing_recommendation')
-  handleRoutingRecommendationDecision(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() request: RoutingRecommendationSettlementRequest,
-  ): void {
-    this.routingRecommendations.settle(client, request);
-  }
-
-  @SubscribeMessage('inspect_runtime')
-  handleInspectRuntime(@ConnectedSocket() client: Socket): void {
-    this.runtimeInspection.publishInspection(client);
-  }
-
-  // @session 멘션 검색 — 로컬 세션 저장소(FTS)를 query로 검색해 hit를 돌려준다.
-  // FTS는 서버 측 per-workspace SQLite에 있으므로 클라이언트 멘션은 이 라운드트립으로 채운다.
-  @SubscribeMessage('search_session')
-  async handleSearchSession(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() request: SessionMemorySearchQuery,
-  ): Promise<void> {
-    await this.sessionSearch.publishResults(client, request);
-  }
-
-  @SubscribeMessage('resolve_approval')
-  async handleResolveApproval(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() request: WorkspaceApprovalResolutionRequest,
-  ): Promise<void> {
-    await this.workspaceApprovals.resolve(client, request);
-  }
-
-  @SubscribeMessage('resolve_negotiation')
-  handleResolveNegotiation(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() request: NegotiationResolutionCommandRequest,
-  ): void {
-    this.negotiationResolution.resolveNegotiation(client, request);
-  }
-
-  @SubscribeMessage('resolve_coordination')
-  handleResolveCoordination(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() request: CoordinationResolutionCommandRequest,
-  ): void {
-    this.coordinationResolution.resolveCoordination(client, request);
-  }
-
-  @SubscribeMessage('submit_coordination_response')
-  handleSubmitCoordinationResponse(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() request: CoordinationResponseSubmissionCommandRequest,
-  ): void {
-    this.coordinationResponse.submitResponse(client, request);
-  }
-
-  @SubscribeMessage('cancel_run')
-  handleCancelRun(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() request: CancelPromptRunRequest,
-  ): void {
-    this.runCancellation.cancel(client, request);
+  ) {
+    return this.authorizedEvent(client, subject => {
+      this.requireOwner(this.channelOwners, request?.channelId, subject.principalId);
+      return this.closeDiscussion.conduct(request);
+    });
   }
 
   @SubscribeMessage('parse_workflow_modification')
-  async handleParseWorkflowModification(
+  handleParseWorkflowModification(
     @ConnectedSocket() client: Socket,
     @MessageBody() request: WorkflowModificationParsingRequest,
   ): Promise<void> {
-    await this.workflowModifications.proposeForClient(client, request);
+    return this.authorizedEvent(client, async subject => {
+      const teamId = this.requireWritableTeam(subject, request?.teamId);
+      this.requireTenantSafeWorkflowModification(request);
+      await this.workflowModifications.proposeForClient(client, {
+        ...request,
+        teamId,
+        userId: subject.principalId,
+      });
+    });
   }
 
   @SubscribeMessage('send_chat_prompt')
-  async handleSendChatPrompt(
+  handleSendChatPrompt(
     @ConnectedSocket() client: Socket,
     @MessageBody() request: SubmitPromptRequest,
   ): Promise<void> {
-    await this.promptSubmission.send(client, request);
+    return this.authorizedEvent(client, async subject => {
+      const teamId = this.requireWritableTeam(subject, request?.teamId);
+      this.requireTenantSafePrompt(request);
+      await this.promptSubmission.send(client, {
+        ...request,
+        teamId,
+        userId: subject.principalId,
+      });
+    });
   }
+
+  @SubscribeMessage('request_run_status')
+  handleRequestRunStatus(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  @SubscribeMessage('settle_routing_recommendation')
+  handleRoutingRecommendationDecision(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  @SubscribeMessage('inspect_runtime')
+  handleInspectRuntime(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  @SubscribeMessage('search_session')
+  handleSearchSession(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  @SubscribeMessage('resolve_approval')
+  handleResolveApproval(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  @SubscribeMessage('resolve_negotiation')
+  handleResolveNegotiation(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  @SubscribeMessage('resolve_coordination')
+  handleResolveCoordination(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  @SubscribeMessage('submit_coordination_response')
+  handleSubmitCoordinationResponse(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  @SubscribeMessage('cancel_run')
+  handleCancelRun(@ConnectedSocket() client: Socket): Promise<never> {
+    return this.rejectUnownedEvent(client);
+  }
+
+  private async authenticateHandshake(client: Socket): Promise<void> {
+    if (!isTrustedSocketOrigin(client.handshake.headers.origin, this.security.trustedOrigins)) {
+      throw safeSocketException('auth.forbidden');
+    }
+    const opaqueSession = readCollabSessionCookie(client.handshake.headers.cookie);
+    if (!opaqueSession) throw safeSocketException('auth.unauthenticated');
+    const resolution = await this.sessionAuthority.resolve(opaqueSession);
+    if (resolution.outcome !== 'authenticated') {
+      throw safeSocketException('auth.unauthenticated');
+    }
+    this.socketAuthorities.set(client, {
+      opaqueSession,
+      subject: resolution.subject,
+    });
+  }
+
+  private async authorizedEvent<T>(
+    client: Socket,
+    work: (subject: VerifiedSocketSubject) => T | Promise<T>,
+  ): Promise<T> {
+    const current = this.socketAuthorities.get(client);
+    if (!current) return this.disconnectUnauthenticated(client);
+
+    let resolution;
+    try {
+      resolution = await this.sessionAuthority.resolve(current.opaqueSession);
+    } catch {
+      return this.disconnectUnauthenticated(client);
+    }
+    if (
+      resolution.outcome !== 'authenticated' ||
+      resolution.subject.principalId !== current.subject.principalId
+    ) {
+      return this.disconnectUnauthenticated(client);
+    }
+    current.subject = resolution.subject;
+    try {
+      return await runWithSocketRequestAuthority(
+        {
+          ...resolution.subject,
+          opaqueSession: current.opaqueSession,
+        },
+        () => work(resolution.subject),
+      );
+    } catch (error) {
+      const safeCode = safeSocketFailureCode(error);
+      if (safeCode) throw safeSocketException(safeCode);
+      throw safeSocketException('internal.unavailable');
+    }
+  }
+
+  private disconnectUnauthenticated(client: Socket): never {
+    this.socketAuthorities.delete(client);
+    if (typeof client.disconnect === 'function') client.disconnect(true);
+    throw safeSocketException('auth.unauthenticated');
+  }
+
+  private rejectUnownedEvent(client: Socket): Promise<never> {
+    return this.authorizedEvent(client, () => {
+      throw safeSocketException('resource.not-found');
+    });
+  }
+
+  private requireOwner(
+    owners: ReadonlyMap<string, string>,
+    resourceId: unknown,
+    principalId: string,
+  ): void {
+    const id = safeIdentifier(resourceId);
+    if (owners.get(id) !== principalId) throw safeSocketException('resource.not-found');
+  }
+
+  private requireOwnedOrUnclaimed(
+    owners: ReadonlyMap<string, string>,
+    resourceId: string,
+    principalId: string,
+  ): void {
+    const owner = owners.get(resourceId);
+    if (owner !== undefined && owner !== principalId) {
+      throw safeSocketException('resource.not-found');
+    }
+  }
+
+  private requireWritableTeam(subject: VerifiedSocketSubject, teamId: unknown): string {
+    const normalizedTeamId = safeIdentifier(teamId);
+    const membership = subject.memberships.find(candidate => candidate.teamId === normalizedTeamId);
+    if (!membership) throw safeSocketException('resource.not-found');
+    if (membership.role === 'observer') throw safeSocketException('auth.forbidden');
+    return normalizedTeamId;
+  }
+
+  private requireTenantSafePrompt(request: SubmitPromptRequest): void {
+    if (
+      !isRecord(request) ||
+      typeof request.content !== 'string' ||
+      request.content.length > 1024 * 1024 ||
+      !Array.isArray(request.history) ||
+      request.history.length > 500 ||
+      request.workspacePath !== undefined ||
+      (request.attachments !== undefined &&
+        (!Array.isArray(request.attachments) || request.attachments.length > 0))
+    ) {
+      throw safeSocketException('resource.not-found');
+    }
+    if (request.contextRefs === undefined) return;
+    if (
+      !Array.isArray(request.contextRefs) ||
+      request.contextRefs.length > 500 ||
+      request.contextRefs.some(
+        ref => !isRecord(ref) || (ref.kind !== 'chat_message' && ref.kind !== 'mission_doc'),
+      )
+    ) {
+      throw safeSocketException('resource.not-found');
+    }
+  }
+
+  private requireTenantSafeWorkflowModification(request: WorkflowModificationParsingRequest): void {
+    if (
+      !isRecord(request) ||
+      typeof request.text !== 'string' ||
+      request.text.length > 1024 * 1024 ||
+      !Array.isArray(request.stepContext) ||
+      request.stepContext.length > 1_000
+    ) {
+      throw safeSocketException('resource.not-found');
+    }
+  }
+}
+
+function safeIdentifier(value: unknown): string {
+  if (
+    typeof value !== 'string' ||
+    value.length < 1 ||
+    value.length > 200 ||
+    [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
+  ) {
+    throw safeSocketException('resource.not-found');
+  }
+  return value;
+}
+
+function safeSocketException(code: SafeSocketFailureCode): WsException {
+  return new WsException({
+    code,
+    message: code,
+  });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function safeSocketFailureCode(error: unknown): SafeSocketFailureCode | undefined {
+  if (!(error instanceof WsException)) return undefined;
+  const payload = error.getError();
+  if (!isRecord(payload)) return undefined;
+  if (payload.code === 'auth.unauthenticated') return payload.code;
+  if (payload.code === 'auth.forbidden') return payload.code;
+  if (payload.code === 'resource.not-found') return payload.code;
+  if (payload.code === 'internal.unavailable') return payload.code;
+  return undefined;
+}
+
+function handshakeFailure(error: unknown): Error {
+  const code =
+    error instanceof WsException
+      ? ((error.getError() as { code?: unknown }).code ?? 'auth.unauthenticated')
+      : 'auth.unauthenticated';
+  const safeCode = code === 'auth.forbidden' ? code : 'auth.unauthenticated';
+  const failure = new Error(safeCode);
+  Object.assign(failure, { data: { code: safeCode, message: safeCode } });
+  return failure;
 }

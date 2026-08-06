@@ -28,14 +28,16 @@ export const updatePersonalSettingsWorkflow = defineMutation<
   UpdatePersonalSettingsInput,
   PersonalSettingsDto
 >({
-  async execute({ userId, assignedWorkAreaIds, role }) {
-    return parsePersonalSettings(await httpJson<unknown>('/team/personal-settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, assignedWorkAreaIds, role }),
-      cache: 'no-store',
-      errorMessage: '개인 설정을 저장하지 못했습니다.',
-    }));
+  async execute({ userId: _compatibilityActorId, assignedWorkAreaIds, role }) {
+    return parsePersonalSettings(
+      await httpJson<unknown>('/team/personal-settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assignedWorkAreaIds, role }),
+        cache: 'no-store',
+        errorMessage: '개인 설정을 저장하지 못했습니다.',
+      }),
+    );
   },
 
   afterCommit: [

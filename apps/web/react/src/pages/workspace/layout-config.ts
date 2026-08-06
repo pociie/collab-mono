@@ -7,7 +7,14 @@ export const WORKSPACE_LAYOUTS: Record<WorkspaceLayoutMode, PanelLayoutDef> = {
     direction: 'horizontal',
     panels: [
       { id: 'orchestrator-chat', defaultSize: 60, minSize: 32, movable: true, resizable: true },
-      { id: 'workflow-agent', defaultSize: 40, minSize: 25, movable: true, resizable: true, collapsible: true },
+      {
+        id: 'workflow-agent',
+        defaultSize: 40,
+        minSize: 25,
+        movable: true,
+        resizable: true,
+        collapsible: true,
+      },
     ],
   },
 };

@@ -5,7 +5,7 @@ status: report_only
 roleRef: synthesizer
 
 purpose:
-  - Decide which downstream validation loop or tool owns measurement, preview, source apply, and completion evidence for promoted contracts.
+  - Own local promotion acceptance, subtree integration, and routing to the downstream loop or tool that owns measurement, preview, source apply, and completion evidence.
 
 fixedSkills:
   - frontend-design-source-loop-operation
@@ -17,6 +17,7 @@ capabilities:
     - visual_parity_handoff
     - editor_preview_handoff
     - promotion_audit
+    - subtree_integration
   forbidden:
     - marking_unmeasured_contracts_complete
     - hiding_contract_gaps_as_editor_limitations

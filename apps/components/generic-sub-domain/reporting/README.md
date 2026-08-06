@@ -15,6 +15,8 @@ and trace graph construction.
 ## Responsibilities
 
 - Start and evolve mission report streams from command use cases.
+- Persist the owning `teamId` in report initialization events so ownership is
+  restored with the aggregate during replay.
 - Capture workspace, goal, workflow, step, prompt, adjustment, evidence, review,
   and publication facts as report state.
 - Restore report state from event streams and calculate trace graph projections.
@@ -37,7 +39,7 @@ and trace graph construction.
 - Read Model: report, workspace snapshot, evidence, review, publication, and
   trace graph domain contracts.
 - Client Adapter: report gRPC client surface.
-- Runtime Adapter: gRPC adapter and UI dispatcher surfaces.
+- Runtime Adapter: authenticated HTTP, gRPC, RSC, and UI dispatcher surfaces.
 - Composition Bundle: in-memory and configurable report composition factories.
 
 ## Consumed Collaborations
@@ -48,6 +50,29 @@ and trace graph construction.
   modules.
 - Runtime Adapter: storage, transport, and UI bindings supplied by composition
   or app runtime packages.
+- Admin authority: `TEAM_SERVICE_URL/auth/session` resolves the only accepted
+  browser and OBO subject from the opaque `collab_session` value.
+
+## Authorization Boundary
+
+Reports are team resources. Owners and members may read and mutate them;
+observers may read only. HTTP reads and mutations derive their actor solely
+from the verified normal session, and browser mutations plus credentialed CORS
+use exact normalized entries from `COLLAB_TRUSTED_ORIGINS`.
+
+Every gRPC method requires exactly one `x-collab-service-id`,
+`x-collab-service-audience: reporting`, `x-collab-service-token`, and
+`x-collab-on-behalf-of-session`. Server identities and `report:read` or
+`report:write` capabilities come from
+`COLLAB_REPORTING_SERVICE_IDENTITIES_JSON`; request actor fields are absent and
+feedback authors are the verified OBO principal. The client takes the OBO
+session per call and never retains a user's session.
+
+The RSC process requires `REPORT_GRPC_URL`,
+`COLLAB_REPORTING_RSC_SERVICE_ID`, and
+`COLLAB_REPORTING_RSC_SERVICE_TOKEN`. It reads only the incoming
+`collab_session` cookie and fails construction closed when that identity is
+missing. Uncredentialed Dapr and Provenance calls are intentionally denied.
 
 ## Public Surfaces
 
@@ -72,7 +97,9 @@ remain adapter or composition concerns.
 
 ```sh
 npm --prefix apps/components/generic-sub-domain/reporting run typecheck
+npx tsc -p apps/components/generic-sub-domain/reporting/rsc/tsconfig.json --noEmit
 npm --prefix apps/components/generic-sub-domain/reporting run test
+npx vitest run apps/components/generic-sub-domain/reporting/test/report-rsc-security.test.ts
 npm --prefix apps/components/generic-sub-domain/reporting run lint
 npm run fitness:module-docs
 ```

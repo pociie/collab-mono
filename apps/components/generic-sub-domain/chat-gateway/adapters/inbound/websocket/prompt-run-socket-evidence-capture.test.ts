@@ -13,61 +13,67 @@ const conversationCapability = <TResult>(result: TResult) => ({
   conduct: vi.fn(() => result),
 });
 
-function gatewayWithPromptSubmission(
-  promptSubmission: { send: (client: { emit(event: string, payload: unknown): void }, request: unknown) => Promise<void> },
-) {
+function gatewayWithPromptSubmission(promptSubmission: {
+  send: (
+    client: { emit(event: string, payload: unknown): void },
+    request: unknown,
+  ) => Promise<void>;
+}) {
   return new ChatGateway(
     conversationCapability({ sessionId: 'session-1' }) as never,
     conversationCapability({ messageId: 'message-1' }) as never,
     conversationCapability({ instructionId: 'instruction-1' }) as never,
     conversationCapability({ halted: true }) as never,
     conversationCapability({ confirmed: true }) as never,
-    conversationCapability(undefined) as never,
     conversationCapability({ closed: true }) as never,
-    { resolveNegotiation: vi.fn() } as never,
-    { resolveCoordination: vi.fn() } as never,
-    { submitResponse: vi.fn() } as never,
     { register: vi.fn(), unregister: vi.fn() } as never,
-    { resolve: vi.fn(async () => undefined) } as never,
-    { publishStatus: vi.fn(), publishInspection: vi.fn() } as never,
-    { cancel: vi.fn() } as never,
-    { settle: vi.fn() } as never,
-    { publishResults: vi.fn(async () => undefined) } as never,
     promptSubmission as never,
     { proposeForClient: vi.fn(async () => undefined) } as never,
+    { resolve: vi.fn(async () => ({ outcome: 'unauthenticated' })) } as never,
+    {
+      trustedOrigins: ['http://localhost:5173'],
+      adminServiceUrl: 'http://localhost:3003',
+      boardServiceUrl: 'http://localhost:3002',
+      serviceAuthorities: {
+        admin: { serviceId: 'chat-admin', audience: 'admin', token: 'a'.repeat(48) },
+        board: { serviceId: 'chat-board', audience: 'board', token: 'b'.repeat(48) },
+      },
+    },
   );
 }
 
 describe('prompt run socket evidence capture', () => {
-  it('captures websocket prompt-run events as side-channel evidence through the existing gateway flow', async () => {
+  it('rejects synthetic socket evidence clients that have no verified handshake authority', async () => {
     const promptSubmission = {
-      send: vi.fn(async (client: { emit(event: string, payload: unknown): void }, request: unknown) => {
-        expect(request).toEqual({
-          content: 'work in this directory',
-          providerId: 'openai',
-          model: 'gpt-test',
-          workspacePath: '/repo',
-        });
-        client.emit('chat_trace_event', {
-          event: {
-            type: 'route_workflow_expectation',
-            routeKind: 'workspace_edit_plan',
-            routeWorkflowExpectation: { routeKind: 'workspace_edit_plan' },
-          },
-          requestRef: { id: 'request-1' },
-          taskRef: { id: 'task-1', status: 'running' },
-        });
-        client.emit('chat_reply_delta', {
-          delta: 'socket text',
-          requestRef: { id: 'request-1' },
-          taskRef: { id: 'task-1', status: 'running' },
-        });
-        client.emit('chat_reply', {
-          content: 'socket final',
-          requestRef: { id: 'request-1' },
-          taskRef: { id: 'task-1', status: 'completed' },
-        });
-      }),
+      send: vi.fn(
+        async (client: { emit(event: string, payload: unknown): void }, request: unknown) => {
+          expect(request).toEqual({
+            content: 'work in this directory',
+            providerId: 'openai',
+            model: 'gpt-test',
+            workspacePath: '/repo',
+          });
+          client.emit('chat_trace_event', {
+            event: {
+              type: 'route_workflow_expectation',
+              routeKind: 'workspace_edit_plan',
+              routeWorkflowExpectation: { routeKind: 'workspace_edit_plan' },
+            },
+            requestRef: { id: 'request-1' },
+            taskRef: { id: 'task-1', status: 'running' },
+          });
+          client.emit('chat_reply_delta', {
+            delta: 'socket text',
+            requestRef: { id: 'request-1' },
+            taskRef: { id: 'task-1', status: 'running' },
+          });
+          client.emit('chat_reply', {
+            content: 'socket final',
+            requestRef: { id: 'request-1' },
+            taskRef: { id: 'task-1', status: 'completed' },
+          });
+        },
+      ),
     };
     const gateway = gatewayWithPromptSubmission(promptSubmission);
     const capture = createPromptRunSocketEvidenceCapture({
@@ -79,20 +85,20 @@ describe('prompt run socket evidence capture', () => {
       plan: 'prompt://socket_work_directory_edit_smoke',
     });
 
-    await gateway.handleSendChatPrompt(capture.client as never, {
-      content: 'work in this directory',
-      providerId: 'openai',
-      model: 'gpt-test',
-      workspacePath: '/repo',
-    } as never);
+    await expect(
+      gateway.handleSendChatPrompt(
+        capture.client as never,
+        {
+          content: 'work in this directory',
+          providerId: 'openai',
+          model: 'gpt-test',
+          workspacePath: '/repo',
+        } as never,
+      ),
+    ).rejects.toThrow('auth.unauthenticated');
 
     const evidence = capture.evidence();
-    expect(promptSubmission.send).toHaveBeenCalledWith(capture.client, {
-      content: 'work in this directory',
-      providerId: 'openai',
-      model: 'gpt-test',
-      workspacePath: '/repo',
-    });
+    expect(promptSubmission.send).not.toHaveBeenCalled();
     expect(evidence).toMatchObject({
       runId: 'run-socket',
       scenarioId: 'socket_work_directory_edit_smoke',
@@ -103,37 +109,15 @@ describe('prompt run socket evidence capture', () => {
         provider: 'openai',
         model: 'gpt-test',
         workspacePath: '/repo',
-        finalEventKind: 'chat_reply',
+        finalEventKind: 'no_event',
       },
       capturedEvidence: {
-        chatTraceEventLabels: ['chat_trace_event', 'chat_reply_delta', 'chat_reply'],
-        runTraceEventCounts: {
-          chat_trace_event: 1,
-          chat_reply_delta: 1,
-          chat_reply: 1,
-        },
-        eventEnvelopeSummary: [
-          expect.objectContaining({
-            surface: 'socket',
-            label: 'chat_trace_event',
-            payloadKeys: ['event', 'requestRef', 'taskRef'],
-            nestedEventType: 'route_workflow_expectation',
-          }),
-          expect.objectContaining({
-            surface: 'socket',
-            label: 'chat_reply_delta',
-            payloadKeys: ['delta', 'requestRef', 'taskRef'],
-          }),
-          expect.objectContaining({
-            surface: 'socket',
-            label: 'chat_reply',
-            payloadKeys: ['content', 'requestRef', 'taskRef'],
-          }),
-        ],
+        chatTraceEventLabels: [],
+        runTraceEventCounts: {},
+        eventEnvelopeSummary: [],
+        missingOrMalformedEvidence: 'no_socket_events_captured',
       },
     });
-    expect(evidence.capturedEvidence.missingOrMalformedEvidence).toBeUndefined();
-    expect(JSON.stringify(evidence.capturedEvidence.eventEnvelopeSummary)).not.toContain('socket final');
   });
 
   it('can compare captured socket events with CLI evidence through the event-envelope rule', () => {
@@ -201,7 +185,9 @@ describe('prompt run socket evidence capture', () => {
 
     capture.client.emit('chat_reply', { content: 'done' });
 
-    expect(capture.evidence().capturedEvidence.missingOrMalformedEvidence).toBe('diagnostic_trace_not_emitted');
+    expect(capture.evidence().capturedEvidence.missingOrMalformedEvidence).toBe(
+      'diagnostic_trace_not_emitted',
+    );
   });
 
   it('writes socket evidence JSON for downstream comparison without raw payload values', async () => {
@@ -231,7 +217,9 @@ describe('prompt run socket evidence capture', () => {
       evidence: capture.evidence(),
     });
 
-    const written = JSON.parse(await readFile(writtenPath, 'utf8')) as ReturnType<typeof capture.evidence>;
+    const written = JSON.parse(await readFile(writtenPath, 'utf8')) as ReturnType<
+      typeof capture.evidence
+    >;
     expect(written).toMatchObject({
       runId: 'run-socket',
       scenarioId: 'workspace-parity',

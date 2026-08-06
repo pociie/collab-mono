@@ -1,6 +1,4 @@
-import type {
-  ChatRenderableComponentDescriptorDto,
-} from '@/lib/chat-client';
+import type { ChatRenderableComponentDescriptorDto } from '@/lib/chat-client';
 import { RemoteSlot, SlotBoundary } from '@/lib/rsc';
 
 const COMPONENT_ORDER: Record<string, number> = {
@@ -17,10 +15,11 @@ export function ChatGatewayRscPanel({
   components: Record<string, ChatRenderableComponentDescriptorDto>;
 }) {
   const slots = Object.values(components)
-    .sort((left, right) => (
-      (COMPONENT_ORDER[left.kind] ?? 99) - (COMPONENT_ORDER[right.kind] ?? 99)
-      || left.title.localeCompare(right.title)
-    ))
+    .sort(
+      (left, right) =>
+        (COMPONENT_ORDER[left.kind] ?? 99) - (COMPONENT_ORDER[right.kind] ?? 99) ||
+        left.title.localeCompare(right.title),
+    )
     .slice(0, 5);
 
   if (slots.length === 0) return null;

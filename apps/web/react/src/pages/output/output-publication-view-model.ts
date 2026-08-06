@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { ConfirmDeployInput } from '@/application/workflows/confirm-deploy-mission';
 import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 import type {
   WorkspaceDocumentSnapshotDto,
   WorkspaceGoalSnapshotDto,
@@ -116,10 +117,12 @@ function unique(values: Array<string | undefined>): string[] {
 export function useOutputPublicationViewModel(
   selectedReportId?: string,
 ): OutputPublicationViewModel {
-  const storage = useStorageStatusQuery();
-  const revision = useProjectWorkspaceStore(state => state.revision);
-  const currentUserId = useProjectWorkspaceStore(state => state.currentUserId);
   const activeTeamId = useProjectWorkspaceStore(state => state.activeTeamId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
+  const storage = useStorageStatusQuery(authority.canManageStorage);
+  const revision = useProjectWorkspaceStore(state => state.revision);
+  const workspaceSource = useProjectWorkspaceStore(state => state.source);
+  const currentUserId = useProjectWorkspaceStore(state => state.currentUserId);
   const activeProjectId = useProjectWorkspaceStore(state => state.activeProjectId);
   const teamsById = useProjectWorkspaceStore(state => state.teamsById);
   const documentsById = useProjectWorkspaceStore(state => state.documentsById);
@@ -161,9 +164,13 @@ export function useOutputPublicationViewModel(
       reports[0];
 
     const status = storage.data;
-    const currentAdapter = status?.current;
-    const adapterConfigured = currentAdapter ? status?.configured[currentAdapter] === true : false;
-    const storageErrors = status?.errors ?? [];
+    const currentAdapter = status?.current ?? workspaceSource ?? undefined;
+    const adapterConfigured = currentAdapter
+      ? status
+        ? status.configured[currentAdapter] === true
+        : Boolean(workspaceSource)
+      : false;
+    const storageErrors = authority.canManageStorage ? (status?.errors ?? []) : [];
     const guardReasons: string[] = [];
     if (!selectedReport?.reportId)
       guardReasons.push('reportId가 있는 mission output이 필요합니다.');
@@ -176,7 +183,7 @@ export function useOutputPublicationViewModel(
     const publication: OutputPublicationStatusView = {
       adapterLabel: currentAdapter ?? 'not configured',
       ready: guardReasons.length === 0,
-      loading: storage.isLoading,
+      loading: authority.canManageStorage && storage.isLoading,
       errors: storageErrors,
       teamItemCount: status?.counts.teams ?? 0,
       documentItemCount: status?.counts.documents ?? 0,
@@ -231,6 +238,7 @@ export function useOutputPublicationViewModel(
   }, [
     activeProjectId,
     activeTeamId,
+    authority.canManageStorage,
     currentUserId,
     documentsById,
     membershipsByKey,
@@ -242,6 +250,7 @@ export function useOutputPublicationViewModel(
     storage.isLoading,
     teamsById,
     usersById,
+    workspaceSource,
     workAreasById,
   ]);
 }

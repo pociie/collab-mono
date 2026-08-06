@@ -51,6 +51,16 @@ design-editor runtime evidence, CI/CD policy, security hardening policy, or
 performance optimization policy. Those belong in their context packages until
 their guidance proves common across unrelated loops.
 
+## Composition Binding
+
+Engineering profiles provide reusable evidence and output contracts. They gain
+no execution or commit authority until a consuming loop binds them through
+`agentComposition`, the common
+[binding contract](../../loop-architecture/package/agent-composition-binding-contract.md),
+and the project [authority map](../agent-authority-map.json). Runtime assignment
+claims may narrow that envelope but may not widen it. Reviewer labels do not
+grant implementation, self-approval or integration authority.
+
 ## Role Separation
 
 ### Governance

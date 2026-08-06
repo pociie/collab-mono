@@ -4,7 +4,7 @@ import { makeMcpFromName } from '../types';
 import type { AgentMcpConfig, McpTransport } from '../types';
 
 interface McpJsonEditorProps {
-  mcps:     AgentMcpConfig[];
+  mcps: AgentMcpConfig[];
   onChange: (mcps: AgentMcpConfig[]) => void;
 }
 
@@ -13,14 +13,28 @@ const CHIPS = ['transport', 'command', 'env', 'auth', 'tools'] as const;
 const TRANSPORTS: McpTransport[] = ['stdio', 'http', 'sse'];
 
 const TEMPLATES: Record<McpTransport, { name: string } & Record<string, unknown>> = {
-  stdio: { name: 'filesystem-server', transport: 'stdio', command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem'], env: { HOME: '/home/user' } },
-  http:  { name: 'remote-server', transport: 'http', url: 'https://mcp.example.com/v1', headers: { Authorization: 'Bearer ••••' } },
-  sse:   { name: 'remote-server', transport: 'sse', url: 'https://mcp.example.com/sse', headers: { Authorization: 'Bearer ••••' } },
+  stdio: {
+    name: 'filesystem-server',
+    transport: 'stdio',
+    command: 'npx',
+    args: ['-y', '@modelcontextprotocol/server-filesystem'],
+    env: { HOME: '/home/user' },
+  },
+  http: {
+    name: 'remote-server',
+    transport: 'http',
+    url: 'https://mcp.example.com/v1',
+    headers: { Authorization: 'Bearer ••••' },
+  },
+  sse: {
+    name: 'remote-server',
+    transport: 'sse',
+    url: 'https://mcp.example.com/sse',
+    headers: { Authorization: 'Bearer ••••' },
+  },
 };
 
-type ParsedRaw =
-  | { ok: true; data: Partial<AgentMcpConfig> }
-  | { ok: false; error: string };
+type ParsedRaw = { ok: true; data: Partial<AgentMcpConfig> } | { ok: false; error: string };
 
 function parseRaw(raw: string): ParsedRaw {
   try {
@@ -35,7 +49,7 @@ function McpCard({
   onUpdate,
   onRemove,
 }: {
-  mcp:      AgentMcpConfig;
+  mcp: AgentMcpConfig;
   onUpdate: (next: AgentMcpConfig) => void;
   onRemove: () => void;
 }) {
@@ -110,17 +124,32 @@ function McpCard({
       </div>
 
       <div className="eng-mcp-toolbar">
-        <button type="button" className="eng-btn eng-btn--ghost" onClick={() => applyTemplate(mcp.transport)}>
+        <button
+          type="button"
+          className="eng-btn eng-btn--ghost"
+          onClick={() => applyTemplate(mcp.transport)}
+        >
           예시 붙여오기
         </button>
         <button
           type="button"
           className="eng-btn eng-btn--ghost"
-          onClick={() => setTestResult(parsed.ok ? { ok: true, message: '유효한 JSON' } : { ok: false, message: parsed.error })}
+          onClick={() =>
+            setTestResult(
+              parsed.ok
+                ? { ok: true, message: '유효한 JSON' }
+                : { ok: false, message: parsed.error },
+            )
+          }
         >
           유효성 검사
         </button>
-        <button type="button" className="eng-btn eng-btn--ghost" disabled={!parsed.ok} onClick={formatRaw}>
+        <button
+          type="button"
+          className="eng-btn eng-btn--ghost"
+          disabled={!parsed.ok}
+          onClick={formatRaw}
+        >
           포맷 정리
         </button>
         <div className="eng-mcp-chips">
@@ -134,7 +163,9 @@ function McpCard({
 
       <div className="eng-mcp-editor">
         <div className="eng-mcp-gutter">
-          {Array.from({ length: lineCount }, (_, i) => <span key={i}>{i + 1}</span>)}
+          {Array.from({ length: lineCount }, (_, i) => (
+            <span key={i}>{i + 1}</span>
+          ))}
         </div>
         <textarea
           ref={textareaRef}
@@ -146,7 +177,12 @@ function McpCard({
       </div>
 
       <div className="eng-mcp-footer">
-        <button type="button" className="eng-btn" disabled={testing} onClick={() => void runConnectionTest()}>
+        <button
+          type="button"
+          className="eng-btn"
+          disabled={testing}
+          onClick={() => void runConnectionTest()}
+        >
           {testing ? '연결 확인 중…' : '연결 테스트'}
         </button>
         {testResult && (
@@ -159,14 +195,26 @@ function McpCard({
 
       {parsed.ok && (
         <div className="eng-mcp-summary">
-          <div><span>서버 이름</span><strong>{parsed.data.name ?? mcp.name}</strong></div>
-          <div><span>transport</span><strong>{parsed.data.transport ?? mcp.transport}</strong></div>
+          <div>
+            <span>서버 이름</span>
+            <strong>{parsed.data.name ?? mcp.name}</strong>
+          </div>
+          <div>
+            <span>transport</span>
+            <strong>{parsed.data.transport ?? mcp.transport}</strong>
+          </div>
           <div>
             <span>endpoint / command</span>
-            <strong>{parsed.data.url ?? [parsed.data.command, ...(parsed.data.args ?? [])].filter(Boolean).join(' ')}</strong>
+            <strong>
+              {parsed.data.url ??
+                [parsed.data.command, ...(parsed.data.args ?? [])].filter(Boolean).join(' ')}
+            </strong>
           </div>
           {mcp.tools && mcp.tools.length > 0 && (
-            <div><span>tools</span><strong>{mcp.tools.join(', ')}</strong></div>
+            <div>
+              <span>tools</span>
+              <strong>{mcp.tools.join(', ')}</strong>
+            </div>
           )}
         </div>
       )}
@@ -176,7 +224,7 @@ function McpCard({
 
 export function McpJsonEditor({ mcps, onChange }: McpJsonEditorProps) {
   function update(index: number, next: AgentMcpConfig) {
-    onChange(mcps.map((m, i) => i === index ? next : m));
+    onChange(mcps.map((m, i) => (i === index ? next : m)));
   }
   function remove(index: number) {
     onChange(mcps.filter((_, i) => i !== index));
@@ -187,7 +235,11 @@ export function McpJsonEditor({ mcps, onChange }: McpJsonEditorProps) {
       {mcps.map((mcp, i) => (
         <McpCard key={i} mcp={mcp} onUpdate={next => update(i, next)} onRemove={() => remove(i)} />
       ))}
-      <button type="button" className="eng-add-btn" onClick={() => onChange([...mcps, makeMcpFromName('new-server')])}>
+      <button
+        type="button"
+        className="eng-add-btn"
+        onClick={() => onChange([...mcps, makeMcpFromName('new-server')])}
+      >
         <Icon name="plus" size={13} />
         MCP 추가
       </button>

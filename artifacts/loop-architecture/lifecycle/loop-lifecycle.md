@@ -85,3 +85,63 @@ Retire a loop package when:
 
 Retired packages should be removed or marked in the loop artifact index.
 
+## Generated Plan Execution Readiness
+
+The lifecycle above describes reusable loop packages. Generated plan artifacts
+use a separate execution-readiness lifecycle before implementation begins:
+
+```text
+draft_written
+  -> document_validated
+  -> readiness_review
+       -> ready
+       -> ready_with_warnings
+       -> rescope -> draft_written
+       -> blocked -> stop
+  -> active_slice_enabled
+  -> execution
+```
+
+The plan-generation owner must hand off the materialized plan path, document
+role, source evidence refs, and plan-validation refs. The readiness reviewer
+must return a review artifact ref and one readiness decision.
+
+- `ready` enables the accepted active slice.
+- `ready_with_warnings` enables it only with warning owners and containment.
+- `rescope` returns the plan to generation or revision and requires another
+  readiness review.
+- `blocked` stops execution until the missing authority, contract, baseline,
+  environment, or tool capability changes.
+
+Do not treat plan creation, formatting success, or analyzer output alone as
+execution readiness. The accepted readiness review must be referenced from the
+plan or its active work-order record before implementation starts.
+
+## Runtime Work Session Lifecycle
+
+After readiness acceptance, bind the active slice to a newly created or
+explicitly resumed work session under `.collab/memory`.
+
+```text
+ready or ready_with_warnings
+  -> session initializing
+  -> assignment and workspace ownership audit
+  -> active
+       -> paused -> recovery review -> active
+       -> blocked -> condition changed -> readiness-sensitive review -> active
+       -> rescope -> plan revision -> readiness review -> new or revised slice
+       -> completed -> claims released -> archived
+```
+
+Several sessions may be active in one workspace. Their histories and
+projections are isolated by session id, while write and mutable-resource
+conflicts are checked across the workspace. Use
+[Runtime Work Session Governance](../core/runtime-work-session-governance.md)
+and the [Session Checkpoint Hook](../hooks/session-checkpoint.md) for activation,
+handoff, recovery, and close rules.
+
+Before a completed slice advances this lifecycle, apply the
+[Slice Delivery Checkpoint](../hooks/slice-delivery-checkpoint.md). A worker,
+branch, revision, subtree, or quorum result becomes session completion evidence
+only after its architecture adapter accepts it, validation and ownership pass,
+and the commit set or `no_commit` decision is recorded.

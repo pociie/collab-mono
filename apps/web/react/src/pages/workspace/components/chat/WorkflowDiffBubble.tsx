@@ -6,44 +6,65 @@ import styles from '@/pages/workspace/workspace.module.css';
 
 function describeModification(mod: WorkflowModification): string {
   switch (mod.kind) {
-    case 'reorder':            return `"${mod.goalId}" 단계를 ${mod.newIndex + 1}번째 위치로 이동`;
-    case 'set_parallel':       return `"${mod.goalId1}"와 "${mod.goalId2}" 단계를 병렬 실행으로 변경`;
-    case 'unset_parallel':     return `"${mod.goalId}" 단계의 병렬 실행 해제`;
-    case 'toggle_approval':    return mod.requiresApproval
-                                 ? `"${mod.goalId}" 단계에 승인 요구 추가`
-                                 : `"${mod.goalId}" 단계의 승인 요구 제거`;
-    case 'change_agent':       return `"${mod.goalId}" 단계의 담당 에이전트를 "${mod.newAgentId}"로 변경`;
-    case 'append_instruction': return `"${mod.goalId}" 단계에 지시 추가: ${mod.text.slice(0, 60)}${mod.text.length > 60 ? '…' : ''}`;
-    case 'change_model':       return `"${mod.goalId}" 단계의 모델을 "${mod.model}"로 변경`;
-    case 'remove_step':        return `"${mod.goalId}" 단계 제거`;
+    case 'reorder':
+      return `"${mod.goalId}" 단계를 ${mod.newIndex + 1}번째 위치로 이동`;
+    case 'set_parallel':
+      return `"${mod.goalId1}"와 "${mod.goalId2}" 단계를 병렬 실행으로 변경`;
+    case 'unset_parallel':
+      return `"${mod.goalId}" 단계의 병렬 실행 해제`;
+    case 'toggle_approval':
+      return mod.requiresApproval
+        ? `"${mod.goalId}" 단계에 승인 요구 추가`
+        : `"${mod.goalId}" 단계의 승인 요구 제거`;
+    case 'change_agent':
+      return `"${mod.goalId}" 단계의 담당 에이전트를 "${mod.newAgentId}"로 변경`;
+    case 'append_instruction':
+      return `"${mod.goalId}" 단계에 지시 추가: ${mod.text.slice(0, 60)}${mod.text.length > 60 ? '…' : ''}`;
+    case 'change_model':
+      return `"${mod.goalId}" 단계의 모델을 "${mod.model}"로 변경`;
+    case 'remove_step':
+      return `"${mod.goalId}" 단계 제거`;
   }
 }
 
 // ── Compact step list (before/after) ─────────────────────────────────────────
 
 interface StepRowProps {
-  step:      MergedWorkflowStep;
+  step: MergedWorkflowStep;
   highlight: 'changed' | 'removed' | 'added' | 'none';
 }
 
 function StepRow({ step, highlight }: StepRowProps) {
   const color =
-    highlight === 'changed' ? 'var(--warn)'    :
-    highlight === 'removed' ? 'var(--danger)'  :
-    highlight === 'added'   ? 'var(--success)' :
-    'var(--fg-subtle)';
+    highlight === 'changed'
+      ? 'var(--warn)'
+      : highlight === 'removed'
+        ? 'var(--danger)'
+        : highlight === 'added'
+          ? 'var(--success)'
+          : 'var(--fg-subtle)';
 
   const prefix =
-    highlight === 'removed' ? '−' :
-    highlight === 'added'   ? '+' :
-    highlight === 'changed' ? '~' :
-    ' ';
+    highlight === 'removed'
+      ? '−'
+      : highlight === 'added'
+        ? '+'
+        : highlight === 'changed'
+          ? '~'
+          : ' ';
 
   return (
     <div style={{ display: 'flex', gap: 6, alignItems: 'baseline', fontSize: 12, color }}>
       <span style={{ fontFamily: 'monospace', width: 10, flexShrink: 0 }}>{prefix}</span>
       <span style={{ fontWeight: 600 }}>{step.agentRole}</span>
-      <span style={{ color: 'var(--fg-subtle)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      <span
+        style={{
+          color: 'var(--fg-subtle)',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
         {step.goalTitle}
       </span>
       {step.model && (
@@ -57,8 +78,8 @@ function StepRow({ step, highlight }: StepRowProps) {
 
 function computeHighlights(
   before: MergedWorkflowStep[],
-  after:  MergedWorkflowStep[],
-  mod:    WorkflowModification,
+  after: MergedWorkflowStep[],
+  mod: WorkflowModification,
 ): Map<string, 'changed' | 'removed' | 'added' | 'none'> {
   const map = new Map<string, 'changed' | 'removed' | 'added' | 'none'>();
 
@@ -67,10 +88,10 @@ function computeHighlights(
     if (!prev) {
       map.set(s.goalId, 'added');
     } else if (
-      prev.agentId       !== s.agentId  ||
-      prev.model         !== s.model    ||
+      prev.agentId !== s.agentId ||
+      prev.model !== s.model ||
       prev.requiresApproval !== s.requiresApproval ||
-      prev.systemPrompt  !== s.systemPrompt ||
+      prev.systemPrompt !== s.systemPrompt ||
       JSON.stringify(prev.parallelWith) !== JSON.stringify(s.parallelWith) ||
       before.indexOf(prev) !== after.indexOf(s)
     ) {
@@ -96,11 +117,11 @@ function computeHighlights(
 // ── Main component ────────────────────────────────────────────────────────────
 
 export interface WorkflowDiffBubbleProps {
-  modification:  WorkflowModification;
-  beforeSteps:   MergedWorkflowStep[];
-  previewSteps:  MergedWorkflowStep[];
-  onConfirm:     () => void;
-  onReject:      () => void;
+  modification: WorkflowModification;
+  beforeSteps: MergedWorkflowStep[];
+  previewSteps: MergedWorkflowStep[];
+  onConfirm: () => void;
+  onReject: () => void;
 }
 
 export function WorkflowDiffBubble({
@@ -135,7 +156,12 @@ export function WorkflowDiffBubble({
     <div className={styles.chatMsgRow} style={{ alignItems: 'flex-start' }}>
       <div
         className={styles.chatAvatarSmall}
-        style={{ background: 'var(--warn-soft, #fef3c7)', color: 'var(--warn)', border: '1.5px solid var(--warn)', marginTop: 2 }}
+        style={{
+          background: 'var(--warn-soft, #fef3c7)',
+          color: 'var(--warn)',
+          border: '1.5px solid var(--warn)',
+          marginTop: 2,
+        }}
       >
         ⎇
       </div>
@@ -151,16 +177,18 @@ export function WorkflowDiffBubble({
         <p style={{ marginBottom: 8 }}>{describeModification(modification)}</p>
 
         {/* Step diff */}
-        <div style={{
-          background: 'var(--bg-elev-2, var(--bg-elev-1))',
-          border: '1px solid var(--border)',
-          borderRadius: 8,
-          padding: '8px 10px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 5,
-          marginBottom: 10,
-        }}>
+        <div
+          style={{
+            background: 'var(--bg-elev-2, var(--bg-elev-1))',
+            border: '1px solid var(--border)',
+            borderRadius: 8,
+            padding: '8px 10px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 5,
+            marginBottom: 10,
+          }}
+        >
           {displaySteps.map(step => (
             <StepRow
               key={step.goalId}

@@ -9,9 +9,7 @@ export interface SlotBoundaryOptions {
 }
 
 export function withSlotBoundary(options: SlotBoundaryOptions) {
-  return function wrapSlot<P extends object>(
-    Component: ComponentType<P>,
-  ): ComponentType<P> {
+  return function wrapSlot<P extends object>(Component: ComponentType<P>): ComponentType<P> {
     function WrappedSlot(props: P) {
       return (
         <SlotBoundary {...options} resetKeys={Object.values(props)}>

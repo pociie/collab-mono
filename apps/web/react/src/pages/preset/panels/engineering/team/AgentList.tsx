@@ -72,19 +72,36 @@ function AgentDetail({
     <div className="eng-detail-form">
       <label className="eng-detail-field">
         <span>이름</span>
-        <input className="eng-input" value={agent.name} onChange={event => patch('name', event.target.value)} />
+        <input
+          className="eng-input"
+          value={agent.name}
+          onChange={event => patch('name', event.target.value)}
+        />
       </label>
       <label className="eng-detail-field">
         <span>역할</span>
-        <input className="eng-input" value={agent.role} onChange={event => patch('role', event.target.value)} />
+        <input
+          className="eng-input"
+          value={agent.role}
+          onChange={event => patch('role', event.target.value)}
+        />
       </label>
       <div className="eng-detail-field">
         <span>담당 범주</span>
-        <TagList values={agent.scope} onChange={value => patch('scope', value)} placeholder="범주 ID 추가" />
+        <TagList
+          values={agent.scope}
+          onChange={value => patch('scope', value)}
+          placeholder="범주 ID 추가"
+        />
       </div>
       <label className="eng-detail-field eng-detail-field--wide">
         <span>지침</span>
-        <textarea className="eng-textarea" rows={4} value={agent.instructions} onChange={event => patch('instructions', event.target.value)} />
+        <textarea
+          className="eng-textarea"
+          rows={4}
+          value={agent.instructions}
+          onChange={event => patch('instructions', event.target.value)}
+        />
       </label>
       <div className="eng-detail-field eng-detail-field--wide">
         <span>스킬 등록</span>
@@ -96,7 +113,12 @@ function AgentDetail({
       </div>
       <label className="eng-detail-field eng-detail-field--wide">
         <span>초기화 스크립트</span>
-        <textarea className="eng-textarea eng-textarea--mono" rows={3} value={agent.script} onChange={event => patch('script', event.target.value)} />
+        <textarea
+          className="eng-textarea eng-textarea--mono"
+          rows={3}
+          value={agent.script}
+          onChange={event => patch('script', event.target.value)}
+        />
       </label>
       <div className="eng-detail-actions eng-detail-field--wide">
         <button type="button" className="eng-btn eng-btn--danger" onClick={onRemove}>
@@ -128,7 +150,9 @@ export function AgentList({
     return (
       <EngineeringEmpty>
         등록된 에이전트가 없습니다.
-        <button type="button" className="eng-inline-link" onClick={onAdd}>에이전트 추가</button>
+        <button type="button" className="eng-inline-link" onClick={onAdd}>
+          에이전트 추가
+        </button>
       </EngineeringEmpty>
     );
   }
@@ -136,9 +160,7 @@ export function AgentList({
   return (
     <div className="eng-list">
       {agents.map(agent => {
-        const scope = agent.scope
-          .map(id => SCOPE_META[id]?.label ?? id)
-          .join(' · ');
+        const scope = agent.scope.map(id => SCOPE_META[id]?.label ?? id).join(' · ');
 
         return (
           <EngineeringListRow
@@ -151,7 +173,9 @@ export function AgentList({
             active={agent.enabled}
             onToggleActive={() => onUpdate({ ...agent, enabled: !agent.enabled })}
             expanded={expandedId === agent.id}
-            onToggleExpanded={() => setExpandedId(current => current === agent.id ? null : agent.id)}
+            onToggleExpanded={() =>
+              setExpandedId(current => (current === agent.id ? null : agent.id))
+            }
             draggable
             onDragStart={() => setDraggingId(agent.id)}
             onDrop={() => {

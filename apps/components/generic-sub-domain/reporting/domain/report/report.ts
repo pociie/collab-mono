@@ -14,6 +14,7 @@ export type ReportStatus =
 
 export type Report = {
   id: string;
+  teamId: string;
   missionId: string;
   title: string;
   status: ReportStatus;

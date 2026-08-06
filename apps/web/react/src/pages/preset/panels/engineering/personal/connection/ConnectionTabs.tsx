@@ -16,7 +16,15 @@ interface CliTabProps {
 }
 
 export function CliTab({
-  cliInfo, isPending, error, installCmd, loginLabel, authUrl, awaitingCode, onLogin, onSubmitCode,
+  cliInfo,
+  isPending,
+  error,
+  installCmd,
+  loginLabel,
+  authUrl,
+  awaitingCode,
+  onLogin,
+  onSubmitCode,
 }: CliTabProps) {
   const [codeInput, setCodeInput] = useState('');
 
@@ -26,8 +34,8 @@ export function CliTab({
         <div className="eng-conn-status-body eng-conn-status-body--wide">
           <strong>인증 코드 입력 대기 중</strong>
           <span>
-            열린 브라우저 창에서 로그인을 완료하면 인증 코드가 표시됩니다.
-            아래에 코드를 붙여넣어 주세요.
+            열린 브라우저 창에서 로그인을 완료하면 인증 코드가 표시됩니다. 아래에 코드를 붙여넣어
+            주세요.
           </span>
           {authUrl && (
             <a href={authUrl} target="_blank" rel="noreferrer" className="eng-conn-code">
@@ -98,11 +106,17 @@ export function CliTab({
     <>
       {error && (
         <div className="eng-conn-status-box eng-conn-status-box--error">
-          <div className="eng-conn-status-body"><span>{error}</span></div>
+          <div className="eng-conn-status-body">
+            <span>{error}</span>
+          </div>
         </div>
       )}
       <div className="eng-conn-oauth-box">
-        <button type="button" className="eng-btn eng-btn--primary eng-conn-oauth-btn" onClick={onLogin}>
+        <button
+          type="button"
+          className="eng-btn eng-btn--primary eng-conn-oauth-btn"
+          onClick={onLogin}
+        >
           {loginLabel}
         </button>
       </div>

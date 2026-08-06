@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutationExecutor } from '@/application/mutations/use-mutation-executor.js';
 import { useChatSession } from '@/lib/chat-client/use-chat-session.js';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority.js';
 import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store';
 import { createDocumentWorkflow } from '@/application/workflows/create-document.js';
 import styles from '@/pages/dashboard/dashboard.module.css';
@@ -98,7 +99,9 @@ function parsePreview(markdown: string): PreviewBlock[] {
 function MarkdownPreview({ markdown }: { markdown: string }) {
   const blocks = useMemo(() => parsePreview(markdown), [markdown]);
   if (blocks.length === 0) {
-    return <div className={styles.docEditorPreviewEmpty}>Markdown을 작성하면 미리보기가 표시됩니다.</div>;
+    return (
+      <div className={styles.docEditorPreviewEmpty}>Markdown을 작성하면 미리보기가 표시됩니다.</div>
+    );
   }
 
   return (
@@ -131,6 +134,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
 export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProps) {
   const executor = useMutationExecutor();
   const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
   const currentUserId = useProjectWorkspaceStore(s => s.currentUserId);
   const projectsById = useProjectWorkspaceStore(s => s.projectsById);
@@ -150,9 +154,10 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
 
   const workAreaOptions = useMemo(() => {
     const activeWorkAreaIds = projectsById[activeProjectId]?.activeWorkAreaIds ?? [];
-    const effectiveIds = assignedWorkAreaIds.length > 0
-      ? activeWorkAreaIds.filter(id => assignedWorkAreaIds.includes(id))
-      : activeWorkAreaIds;
+    const effectiveIds =
+      assignedWorkAreaIds.length > 0
+        ? activeWorkAreaIds.filter(id => assignedWorkAreaIds.includes(id))
+        : activeWorkAreaIds;
     const ids = effectiveIds.length > 0 ? effectiveIds : Object.keys(workAreasById);
 
     return ids
@@ -161,12 +166,23 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
   }, [activeProjectId, assignedWorkAreaIds, projectsById, workAreasById]);
 
   const chat = useChatSession(
-    open && currentUserId ? `document-editor:${activeTeamId}:${activeProjectId}` : undefined,
+    open && authority.canWrite && currentUserId
+      ? `document-editor:${activeTeamId}:${activeProjectId}`
+      : undefined,
     '/chat',
   );
 
   const selectedWorkArea = workAreasById[workAreaId];
-  const canSave = Boolean(activeTeamId && activeProjectId && currentUserId && workAreaId && title.trim() && dueDate && markdown.trim());
+  const canSave = Boolean(
+    authority.canWrite &&
+    activeTeamId &&
+    activeProjectId &&
+    currentUserId &&
+    workAreaId &&
+    title.trim() &&
+    dueDate &&
+    markdown.trim(),
+  );
   const isDrafting = draftRequestId ? Boolean(chat.pendingRequests[draftRequestId]) : false;
 
   useEffect(() => {
@@ -179,13 +195,18 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
     if (!draftRequestId) return;
     const message = [...chat.messages]
       .reverse()
-      .find(m => m.role === 'assistant' && m.requestRef?.id === draftRequestId && m.streamState === 'completed');
+      .find(
+        m =>
+          m.role === 'assistant' &&
+          m.requestRef?.id === draftRequestId &&
+          m.streamState === 'completed',
+      );
     if (!message || message.id === lastAppliedMessageId) return;
     setMarkdown(cleanGeneratedMarkdown(message.content));
     setLastAppliedMessageId(message.id);
   }, [chat.messages, draftRequestId, lastAppliedMessageId]);
 
-  if (!open) return null;
+  if (!open || !authority.canWrite) return null;
 
   function handleGenerateDraft() {
     const requestId = `doc-draft-${Date.now()}`;
@@ -260,7 +281,9 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
             <h2>문서 작성</h2>
             <p>Markdown 문서를 작성하고 저장소 메타데이터는 자동으로 생성합니다.</p>
           </div>
-          <button type="button" className={styles.docEditorClose} onClick={onClose}>×</button>
+          <button type="button" className={styles.docEditorClose} onClick={onClose}>
+            ×
+          </button>
         </header>
 
         <div className={styles.docEditorGrid}>
@@ -273,13 +296,19 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
               <span>작업 범주</span>
               <select value={workAreaId} onChange={event => setWorkAreaId(event.target.value)}>
                 {workAreaOptions.map(area => (
-                  <option key={area.workAreaId} value={area.workAreaId}>{area.label}</option>
+                  <option key={area.workAreaId} value={area.workAreaId}>
+                    {area.label}
+                  </option>
                 ))}
               </select>
             </label>
             <label className={styles.docEditorField}>
               <span>마감일</span>
-              <input type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} />
+              <input
+                type="date"
+                value={dueDate}
+                onChange={event => setDueDate(event.target.value)}
+              />
             </label>
 
             <div className={styles.docEditorPrompt}>
@@ -326,7 +355,9 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
         </div>
 
         <footer className={styles.docEditorFooter}>
-          <button type="button" className={styles.docEditorSecondary} onClick={onClose}>취소</button>
+          <button type="button" className={styles.docEditorSecondary} onClick={onClose}>
+            취소
+          </button>
           <button
             type="button"
             className={styles.docEditorPrimary}

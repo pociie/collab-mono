@@ -9,17 +9,30 @@ import {
   Inject,
   Param,
   Post,
+  Req,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import type { ReportRecord } from '@collab/service-reporting';
+import {
+  authorizeReportResource,
+  type ReportRecord,
+  type ReportSessionAuthorityReader,
+} from './index.js';
 import { DeployMissionReportCommand } from './cqrs/commands/deploy-mission-report.command.js';
 import { ReadReportQuery } from './cqrs/queries/read-report.query.js';
+import type { ReportingSecurityOptions } from './composition/security/reporting-security.options.js';
+import {
+  readNormalSession,
+  requireExactTrustedOrigin,
+  safeReportHttpException,
+  type ReportSecurityHttpRequest,
+} from './adapters/inbound/http/report-http-security.js';
+import { REPORT_SECURITY_OPTIONS, REPORT_SESSIONS } from './providers/report.tokens.js';
 
 interface DeployMissionBody {
   reportId: string;
+  teamId: string;
   missionId: string;
   title: string;
-  userId: string;
   sections: Array<{
     id: string;
     goalId: string;
@@ -43,6 +56,10 @@ export class ReportHttpController {
     private readonly commandBus: CommandBus,
     @Inject(QueryBus)
     private readonly queryBus: QueryBus,
+    @Inject(REPORT_SESSIONS)
+    private readonly sessions: ReportSessionAuthorityReader,
+    @Inject(REPORT_SECURITY_OPTIONS)
+    private readonly security: ReportingSecurityOptions,
   ) {}
 
   /**
@@ -51,23 +68,38 @@ export class ReportHttpController {
    */
   @Post('deploy')
   @HttpCode(201)
-  async deployMission(@Body() body: DeployMissionBody) {
-    if (!body?.reportId || !body?.missionId || !body?.title || !body?.userId) {
-      throw new HttpException(
-        'reportId, missionId, title, userId are required',
-        HttpStatus.BAD_REQUEST,
-      );
+  async deployMission(
+    @Body() body: DeployMissionBody,
+    @Req() request: ReportSecurityHttpRequest,
+  ) {
+    requireExactTrustedOrigin(request, this.security.trustedOrigins);
+    const subject = await this.requireSubject(request);
+    if (!body?.reportId || !body?.teamId || !body?.missionId || !body?.title) {
+      throw safeReportHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
     }
-
-    const record = await this.commandBus.execute<DeployMissionReportCommand, ReportRecord>(
-      new DeployMissionReportCommand(body),
-    );
-
-    return {
-      reportId: body.reportId,
-      missionId: body.missionId,
-      revision: record.revision,
-    };
+    const access = authorizeReportResource(subject, body.teamId, 'write');
+    this.requireAccess(access);
+    try {
+      const record = await this.commandBus.execute<DeployMissionReportCommand, ReportRecord>(
+        new DeployMissionReportCommand({
+          reportId: body.reportId,
+          teamId: body.teamId,
+          missionId: body.missionId,
+          title: body.title,
+          sections: body.sections,
+          documentSnapshot: body.documentSnapshot,
+          actor: { id: access.principalId, kind: 'user' },
+        }),
+      );
+      return {
+        reportId: body.reportId,
+        missionId: body.missionId,
+        revision: record.revision,
+      };
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      throw safeReportHttpException(HttpStatus.SERVICE_UNAVAILABLE, 'service.unavailable', true);
+    }
   }
 
   @Get('health')
@@ -77,16 +109,52 @@ export class ReportHttpController {
   }
 
   @Get(':reportId')
-  async getReport(@Param('reportId') reportId: string) {
+  async getReport(
+    @Param('reportId') reportId: string,
+    @Req() request: ReportSecurityHttpRequest,
+  ) {
+    const subject = await this.requireSubject(request);
     if (!reportId) {
-      throw new HttpException('reportId is required', HttpStatus.BAD_REQUEST);
+      throw safeReportHttpException(HttpStatus.NOT_FOUND, 'resource.not-found');
     }
-    const record = await this.queryBus.execute<ReadReportQuery, ReportRecord | undefined>(
-      new ReadReportQuery(reportId),
-    );
-    if (!record) {
-      throw new HttpException('report not found', HttpStatus.NOT_FOUND);
+    try {
+      const record = await this.queryBus.execute<ReadReportQuery, ReportRecord | undefined>(
+        new ReadReportQuery(reportId),
+      );
+      if (!record) this.throwNotFound();
+      const access = authorizeReportResource(subject, record.report.teamId, 'read');
+      this.requireAccess(access);
+      return record;
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      throw safeReportHttpException(HttpStatus.SERVICE_UNAVAILABLE, 'service.unavailable', true);
     }
-    return record;
+  }
+
+  private async requireSubject(request: ReportSecurityHttpRequest) {
+    const opaqueSession = readNormalSession(request);
+    if (!opaqueSession) {
+      throw safeReportHttpException(HttpStatus.UNAUTHORIZED, 'auth.unauthenticated');
+    }
+    const subject = await this.sessions.read(opaqueSession);
+    if (!subject) {
+      throw safeReportHttpException(HttpStatus.UNAUTHORIZED, 'auth.unauthenticated');
+    }
+    return subject;
+  }
+
+  private requireAccess(decision: ReturnType<typeof authorizeReportResource>): asserts decision is Extract<
+    ReturnType<typeof authorizeReportResource>,
+    { readonly allowed: true }
+  > {
+    if (decision.allowed) return;
+    if (decision.reason === 'forbidden') {
+      throw safeReportHttpException(HttpStatus.FORBIDDEN, 'auth.forbidden');
+    }
+    this.throwNotFound();
+  }
+
+  private throwNotFound(): never {
+    throw safeReportHttpException(HttpStatus.NOT_FOUND, 'resource.not-found');
   }
 }

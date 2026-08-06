@@ -4,6 +4,23 @@ interface HttpJsonOptions extends RequestInit {
   errorMessage?: string;
 }
 
+let unauthorizedHandler: (() => Promise<void>) | undefined;
+
+export function configureUnauthorizedHandler(handler: () => Promise<void>): void {
+  unauthorizedHandler = handler;
+}
+
+function isSessionIntrospectionRequest(input: RequestInfo | URL): boolean {
+  const value =
+    typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url;
+  return value.split('?')[0]?.endsWith('/auth/session') ?? false;
+}
+
+export async function recoverUnauthorizedResponse(input: RequestInfo | URL): Promise<void> {
+  if (!unauthorizedHandler || isSessionIntrospectionRequest(input)) return;
+  await unauthorizedHandler().catch(() => undefined);
+}
+
 async function readErrorBody(response: Response): Promise<string | undefined> {
   const text = await response.text().catch(() => '');
   if (!text) return undefined;
@@ -15,7 +32,10 @@ async function readErrorBody(response: Response): Promise<string | undefined> {
   }
 }
 
-export async function httpJson<T>(input: RequestInfo | URL, options: HttpJsonOptions = {}): Promise<T> {
+export async function httpJson<T>(
+  input: RequestInfo | URL,
+  options: HttpJsonOptions = {},
+): Promise<T> {
   const { errorMessage, ...init } = options;
   let response: Response;
 
@@ -31,10 +51,11 @@ export async function httpJson<T>(input: RequestInfo | URL, options: HttpJsonOpt
   }
 
   if (!response.ok) {
-    const bodyMessage = await readErrorBody(response);
+    const bodyMessage = errorMessage ? undefined : await readErrorBody(response);
+    if (response.status === 401) await recoverUnauthorizedResponse(input);
     throw new AppError({
       kind: response.status === 401 || response.status === 403 ? 'auth' : 'http',
-      message: bodyMessage ?? errorMessage ?? `요청이 실패했습니다. (${response.status})`,
+      message: errorMessage ?? bodyMessage ?? `요청이 실패했습니다. (${response.status})`,
       status: response.status,
       retryable: response.status >= 500 || response.status === 408 || response.status === 429,
     });
@@ -44,6 +65,9 @@ export async function httpJson<T>(input: RequestInfo | URL, options: HttpJsonOpt
   return response.json() as Promise<T>;
 }
 
-export async function httpVoid(input: RequestInfo | URL, options: HttpJsonOptions = {}): Promise<void> {
+export async function httpVoid(
+  input: RequestInfo | URL,
+  options: HttpJsonOptions = {},
+): Promise<void> {
   await httpJson<void>(input, options);
 }

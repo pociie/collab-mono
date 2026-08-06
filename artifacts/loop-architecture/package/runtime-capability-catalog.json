@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "status": "report_only",
+  "contractRef": "artifacts/loop-architecture/package/ai-execution-envelope-contract.md",
+  "decisions": ["allow", "allow_degraded", "require_context", "require_approval", "block"],
+  "hardSafetyFloors": [
+    "explicit_user_denial",
+    "secret_containment",
+    "sandbox_boundary",
+    "positive_workspace_authority",
+    "destructive_external_action",
+    "public_contract_change",
+    "production_release",
+    "cancellation_and_expiry",
+    "authority_non_replay"
+  ],
+  "capabilities": [
+    {
+      "id": "model_inference",
+      "effectClass": "model",
+      "authoritySource": "runtime_policy",
+      "minimumEvidenceKinds": ["classification", "policy", "execution"]
+    },
+    {
+      "id": "context_retrieval",
+      "effectClass": "read",
+      "authoritySource": "context_policy",
+      "minimumEvidenceKinds": ["context", "source"]
+    },
+    {
+      "id": "workspace_read",
+      "effectClass": "workspace_read",
+      "authoritySource": "workspace_policy",
+      "minimumEvidenceKinds": ["authority", "source", "execution"]
+    },
+    {
+      "id": "artifact_write",
+      "effectClass": "session_write",
+      "authoritySource": "artifact_policy",
+      "minimumEvidenceKinds": ["policy", "execution", "delivery"]
+    },
+    {
+      "id": "workspace_write",
+      "effectClass": "workspace_mutation",
+      "authoritySource": "workspace_policy",
+      "minimumEvidenceKinds": ["authority", "execution", "validation", "delivery"]
+    },
+    {
+      "id": "command_execute",
+      "effectClass": "process",
+      "authoritySource": "tool_policy",
+      "minimumEvidenceKinds": ["policy", "execution", "tool_result"]
+    },
+    {
+      "id": "network_access",
+      "effectClass": "network",
+      "authoritySource": "network_policy",
+      "minimumEvidenceKinds": ["policy", "execution", "tool_result"]
+    },
+    {
+      "id": "mcp_use",
+      "effectClass": "tool",
+      "authoritySource": "tool_policy",
+      "minimumEvidenceKinds": ["policy", "authority", "execution", "tool_result"]
+    },
+    {
+      "id": "agent_dispatch",
+      "effectClass": "orchestration",
+      "authoritySource": "composition_policy",
+      "minimumEvidenceKinds": ["policy", "decision", "execution", "worker_output"]
+    },
+    {
+      "id": "agent_delegate",
+      "effectClass": "orchestration",
+      "authoritySource": "delegation_policy",
+      "minimumEvidenceKinds": ["policy", "authority", "decision", "worker_output"]
+    },
+    {
+      "id": "validation_execute",
+      "effectClass": "validation",
+      "authoritySource": "validation_policy",
+      "minimumEvidenceKinds": ["execution", "validation"]
+    },
+    {
+      "id": "commit_create",
+      "effectClass": "source_control",
+      "authoritySource": "source_control_policy",
+      "minimumEvidenceKinds": ["authority", "validation", "decision", "delivery"]
+    },
+    {
+      "id": "pr_integrate",
+      "effectClass": "external_mutation",
+      "authoritySource": "integration_policy",
+      "minimumEvidenceKinds": ["authority", "validation", "decision", "delivery"]
+    },
+    {
+      "id": "external_action",
+      "effectClass": "external_mutation",
+      "authoritySource": "external_action_policy",
+      "minimumEvidenceKinds": ["authority", "policy", "validation", "decision", "delivery"]
+    },
+    {
+      "id": "session_observe",
+      "effectClass": "session_read",
+      "authoritySource": "session_policy",
+      "minimumEvidenceKinds": ["observation"]
+    },
+    {
+      "id": "session_control",
+      "effectClass": "session_mutation",
+      "authoritySource": "session_policy",
+      "minimumEvidenceKinds": ["authority", "decision", "observation", "recovery"]
+    }
+  ]
+}

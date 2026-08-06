@@ -2,22 +2,21 @@ import 'reflect-metadata';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Query,
-  Param,
-  HttpException,
-  HttpStatus,
-  Inject,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, Param, HttpStatus, Inject, Req } from '@nestjs/common';
 import {
   cliEnv,
   LocalCliAuthService,
   parseOllamaList,
 } from '../../outbound/personal-settings/local-cli-auth.service.js';
+import {
+  requireBrowserAuthority,
+  requireBrowserMutationOrigin,
+  resolveAuthorityOrThrow,
+} from './security/authorization-http.js';
+import type { SecurityHttpRequest } from './security/http-types.js';
+import { RequestAuthorityHttpResolver } from './security/request-authority-http-resolver.js';
+import { safeHttpException } from './security/safe-http-error.js';
+import { SecurityHttpPolicy } from './security/security-http-policy.js';
 
 const execAsync = promisify(exec);
 
@@ -126,20 +125,33 @@ const LOGIN_COMMANDS: Record<CliTool, string[]> = {
 
 @Controller('local-tools')
 export class LocalToolsController {
-  constructor(@Inject(LocalCliAuthService) private readonly cliAuth: LocalCliAuthService) {}
+  constructor(
+    @Inject(LocalCliAuthService) private readonly cliAuth: LocalCliAuthService,
+    @Inject(RequestAuthorityHttpResolver)
+    private readonly authorities: RequestAuthorityHttpResolver,
+    @Inject(SecurityHttpPolicy) private readonly policy: SecurityHttpPolicy,
+  ) {}
 
   // ── CLI: status check ─────────────────────────────────────────────────────
 
   @Get('cli/:tool/status')
-  async cliStatus(@Param('tool') tool: string): Promise<CliAuthStatus> {
+  async cliStatus(
+    @Param('tool') tool: string,
+    @Req() request: SecurityHttpRequest,
+  ): Promise<CliAuthStatus> {
+    const authority = requireBrowserAuthority(
+      await resolveAuthorityOrThrow(this.authorities, request),
+    );
     if (!CLI_TOOLS.includes(tool as CliTool)) {
-      throw new HttpException('Unknown tool', HttpStatus.BAD_REQUEST);
+      throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
     }
 
-    const loginInProgress = loginProcesses.has(tool);
-    const loginResult = loginResults.get(tool);
+    const key = processKey(authority.sessionId, tool);
+    const loginInProgress = loginProcesses.has(key);
+    const loginResult = loginResults.get(key);
     const withLoginResult = (status: Omit<CliAuthStatus, 'loginInProgress'>): CliAuthStatus => ({
-      ...status,
+      found: status.found,
+      ...(status.version ? { version: status.version } : {}),
       authenticated: status.authenticated || Boolean(loginResult?.authenticated),
       loginInProgress,
     });
@@ -157,8 +169,17 @@ export class LocalToolsController {
   // ── CLI: login progress (auth URL / waiting-for-pasted-code state) ────────
 
   @Get('cli/:tool/login-info')
-  cliLoginInfo(@Param('tool') tool: string): CliLoginInfo {
-    const entry = loginProcesses.get(tool);
+  async cliLoginInfo(
+    @Param('tool') tool: string,
+    @Req() request: SecurityHttpRequest,
+  ): Promise<CliLoginInfo> {
+    const authority = requireBrowserAuthority(
+      await resolveAuthorityOrThrow(this.authorities, request),
+    );
+    if (!CLI_TOOLS.includes(tool as CliTool)) {
+      throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
+    }
+    const entry = loginProcesses.get(processKey(authority.sessionId, tool));
     if (!entry) return { running: false, awaitingCode: false };
     return { running: true, authUrl: entry.authUrl, awaitingCode: entry.awaitingCode };
   }
@@ -166,12 +187,20 @@ export class LocalToolsController {
   // ── CLI: trigger browser login ────────────────────────────────────────────
 
   @Post('cli/:tool/login')
-  cliLogin(@Param('tool') tool: string): { started: boolean; alreadyRunning: boolean } {
+  async cliLogin(
+    @Param('tool') tool: string,
+    @Req() request: SecurityHttpRequest,
+  ): Promise<{ started: boolean; alreadyRunning: boolean }> {
+    const authority = requireBrowserAuthority(
+      await resolveAuthorityOrThrow(this.authorities, request),
+    );
+    requireBrowserMutationOrigin(authority, request, this.policy);
     if (!CLI_TOOLS.includes(tool as CliTool)) {
-      throw new HttpException('Unknown tool', HttpStatus.BAD_REQUEST);
+      throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
     }
 
-    if (loginProcesses.has(tool)) {
+    const key = processKey(authority.sessionId, tool);
+    if (loginProcesses.has(key)) {
       return { started: true, alreadyRunning: true };
     }
 
@@ -183,18 +212,18 @@ export class LocalToolsController {
     }) as ChildProcessWithoutNullStreams;
 
     const entry: LoginEntry = { child, startedAt: Date.now(), awaitingCode: false, output: '' };
-    loginProcesses.set(tool, entry);
+    loginProcesses.set(key, entry);
 
     child.stdout.on('data', (chunk: Buffer) => feedOutput(entry, chunk.toString()));
     child.stderr.on('data', (chunk: Buffer) => feedOutput(entry, chunk.toString()));
 
     child.on('exit', code => {
       if (code === 0) {
-        loginResults.set(tool, { authenticated: true, completedAt: Date.now() });
+        loginResults.set(key, { authenticated: true, completedAt: Date.now() });
       }
-      loginProcesses.delete(tool);
+      loginProcesses.delete(key);
     });
-    child.on('error', () => loginProcesses.delete(tool));
+    child.on('error', () => loginProcesses.delete(key));
 
     return { started: true, alreadyRunning: false };
   }
@@ -202,14 +231,25 @@ export class LocalToolsController {
   // ── CLI: submit a pasted authorization code (Claude's manual-paste flow) ──
 
   @Post('cli/:tool/submit-code')
-  submitCode(@Param('tool') tool: string, @Body() body: { code: string }): { ok: boolean } {
-    const entry = loginProcesses.get(tool);
+  async submitCode(
+    @Param('tool') tool: string,
+    @Body() body: { code: string },
+    @Req() request: SecurityHttpRequest,
+  ): Promise<{ ok: boolean }> {
+    const authority = requireBrowserAuthority(
+      await resolveAuthorityOrThrow(this.authorities, request),
+    );
+    requireBrowserMutationOrigin(authority, request, this.policy);
+    if (!CLI_TOOLS.includes(tool as CliTool)) {
+      throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
+    }
+    const entry = loginProcesses.get(processKey(authority.sessionId, tool));
     if (!entry) {
-      throw new HttpException('진행 중인 로그인이 없습니다.', HttpStatus.NOT_FOUND);
+      throw safeHttpException(HttpStatus.NOT_FOUND, 'resource.not-found');
     }
     const code = body?.code?.trim();
     if (!code) {
-      throw new HttpException('code가 필요합니다.', HttpStatus.BAD_REQUEST);
+      throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
     }
 
     entry.child.stdin.write(`${code}\n`);
@@ -220,8 +260,12 @@ export class LocalToolsController {
   // ── Ollama local probe ────────────────────────────────────────────────────
 
   @Get('ollama/probe')
-  async ollamaProbe(@Query('url') url?: string): Promise<OllamaProbeResult> {
-    const baseUrl = (url ?? 'http://localhost:11434').replace(/\/$/, '');
+  async ollamaProbe(
+    @Query('url') url: string | undefined,
+    @Req() request: SecurityHttpRequest,
+  ): Promise<OllamaProbeResult> {
+    requireBrowserAuthority(await resolveAuthorityOrThrow(this.authorities, request));
+    const baseUrl = loopbackOrigin(url ?? 'http://localhost:11434');
 
     try {
       const res = await fetch(`${baseUrl}/api/tags`, {
@@ -258,19 +302,52 @@ export class LocalToolsController {
       }
 
       return { ok: true, version, models };
-    } catch (err) {
-      return { ok: false, models: [], error: err instanceof Error ? err.message : String(err) };
+    } catch (_error) {
+      return { ok: false, models: [], error: 'probe unavailable' };
     }
   }
 
   @Get('ollama/models')
-  async ollamaCliModels(@Query('cloudOnly') cloudOnly?: string): Promise<OllamaCliModelsResult> {
+  async ollamaCliModels(
+    @Query('cloudOnly') cloudOnly: string | undefined,
+    @Req() request: SecurityHttpRequest,
+  ): Promise<OllamaCliModelsResult> {
+    requireBrowserAuthority(await resolveAuthorityOrThrow(this.authorities, request));
     const onlyCloud = cloudOnly !== 'false';
     try {
       const { stdout } = await execAsync('ollama list', { timeout: 5000, env: cliEnv() });
       return { ok: true, models: parseOllamaList(stdout, onlyCloud) };
-    } catch (err) {
-      return { ok: false, models: [], error: err instanceof Error ? err.message : String(err) };
+    } catch (_error) {
+      return { ok: false, models: [], error: 'model enumeration unavailable' };
     }
   }
+}
+
+function processKey(sessionId: string, tool: string): string {
+  return `${sessionId}:${tool}`;
+}
+
+function loopbackOrigin(value: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
+  }
+  const loopbackHost =
+    parsed.hostname === 'localhost' ||
+    parsed.hostname === '127.0.0.1' ||
+    parsed.hostname === '[::1]';
+  if (
+    parsed.protocol !== 'http:' ||
+    !loopbackHost ||
+    parsed.username ||
+    parsed.password ||
+    parsed.pathname !== '/' ||
+    parsed.search ||
+    parsed.hash
+  ) {
+    throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
+  }
+  return parsed.origin;
 }

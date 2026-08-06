@@ -13,6 +13,14 @@
     "./composition": {
       "import": "./dist/composition/index.js",
       "types": "./dist/composition/index.d.ts"
+    },
+    "./inbound": {
+      "import": "./dist/inbound.js",
+      "types": "./dist/inbound.d.ts"
+    },
+    "./read-model": {
+      "import": "./dist/read-model.js",
+      "types": "./dist/read-model.d.ts"
     }
   },
   "scripts": {

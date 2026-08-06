@@ -6,6 +6,14 @@ import path from 'path';
 const componentsRoot = path.resolve(__dirname, '../../components');
 const supportingDomainRoot = path.resolve(componentsRoot, 'supporting-domain');
 const genericSubDomainRoot = path.resolve(componentsRoot, 'generic-sub-domain');
+const teamHttpOrigin = process.env['COLLAB_TEAM_HTTP_ORIGIN'] ?? 'http://localhost:3003';
+const workspaceHttpOrigin = process.env['COLLAB_WORKSPACE_HTTP_ORIGIN'] ?? 'http://localhost:3002';
+const workspaceRscOrigin = process.env['COLLAB_WORKSPACE_RSC_ORIGIN'] ?? 'http://localhost:13002';
+const chatHttpOrigin = process.env['COLLAB_CHAT_HTTP_ORIGIN'] ?? 'http://localhost:3001';
+const chatRscOrigin = process.env['COLLAB_CHAT_RSC_ORIGIN'] ?? 'http://localhost:13001';
+const reportHttpOrigin = process.env['COLLAB_REPORT_HTTP_ORIGIN'] ?? 'http://localhost:3004';
+const reportRscOrigin = process.env['COLLAB_REPORT_RSC_ORIGIN'] ?? 'http://localhost:13004';
+const teamRscOrigin = process.env['COLLAB_TEAM_RSC_ORIGIN'] ?? 'http://localhost:13003';
 
 export default defineConfig({
   appType: 'spa',
@@ -58,38 +66,42 @@ export default defineConfig({
   server: {
     proxy: {
       // Specific paths first — avoids prefix collisions (/team-admin vs /team)
-      '/workspace/project-snapshot': { target: 'http://localhost:13002', changeOrigin: true },
-      '/workspace/documents': { target: 'http://localhost:3002', changeOrigin: true },
-      '/workspace/revision': { target: 'http://localhost:3002', changeOrigin: true },
-      '/workspace.rsc': { target: 'http://localhost:13002', changeOrigin: true },
-      '/chat.rsc': { target: 'http://localhost:13001', changeOrigin: true },
-      '/report.rsc': { target: 'http://localhost:13004', changeOrigin: true },
-      '/team.rsc': { target: 'http://localhost:13003', changeOrigin: true },
-      '/socket.io': { target: 'http://localhost:3001', changeOrigin: true, ws: true },
+      '/workspace/project-snapshot': { target: workspaceRscOrigin, changeOrigin: true },
+      '/workspace/documents': { target: workspaceHttpOrigin, changeOrigin: true },
+      '/workspace/revision': { target: workspaceHttpOrigin, changeOrigin: true },
+      '/workspace.rsc': { target: workspaceRscOrigin, changeOrigin: true },
+      '/chat.rsc': { target: chatRscOrigin, changeOrigin: true },
+      '/report.rsc': { target: reportRscOrigin, changeOrigin: true },
+      '/team.rsc': { target: teamRscOrigin, changeOrigin: true },
+      '/socket.io': { target: chatHttpOrigin, changeOrigin: true, ws: true },
       // Rewrite rules before their shorter-prefix siblings
       '/team-admin': {
-        target: 'http://localhost:3003',
+        target: teamHttpOrigin,
         changeOrigin: true,
         rewrite: requestPath => requestPath.replace(/^\/team-admin/, '/admin'),
       },
       '/workspace-admin': {
-        target: 'http://localhost:3002',
+        target: workspaceHttpOrigin,
         changeOrigin: true,
         rewrite: requestPath => requestPath.replace(/^\/workspace-admin/, '/admin'),
       },
       '/auth': {
-        target: 'http://localhost:3003',
+        target: teamHttpOrigin,
+        changeOrigin: true,
+      },
+      '/bootstrap': {
+        target: teamHttpOrigin,
         changeOrigin: true,
       },
       '/report-api': {
-        target: 'http://localhost:3004',
+        target: reportHttpOrigin,
         changeOrigin: true,
         rewrite: requestPath => requestPath.replace(/^\/report-api/, ''),
       },
       // Generic prefix routes last
-      '/local-tools': { target: 'http://localhost:3003', changeOrigin: true },
-      '/team': { target: 'http://localhost:3003', changeOrigin: true },
-      '/admin': { target: 'http://localhost:3003', changeOrigin: true },
+      '/local-tools': { target: teamHttpOrigin, changeOrigin: true },
+      '/team': { target: teamHttpOrigin, changeOrigin: true },
+      '/admin': { target: teamHttpOrigin, changeOrigin: true },
     },
   },
 });

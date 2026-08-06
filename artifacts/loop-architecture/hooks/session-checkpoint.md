@@ -1,0 +1,84 @@
+# Session Checkpoint Hook
+
+## Purpose
+
+Use this hook to bind an accepted execution slice to a durable work session and
+to keep multi-session, multi-agent execution recoverable and ownership-safe.
+
+The hook operates against the contract in
+[Runtime Work Session Governance](../core/runtime-work-session-governance.md).
+
+## Activation Checkpoint
+
+After readiness acceptance and before dispatch:
+
+1. Create or explicitly resume one work session under `.collab/memory`.
+2. Record the session id, plan ref, accepted readiness ref, active slice,
+   workspace or worktree ref, schema version, and coordinator.
+3. Record the resolved composition ref, each assignment's binding and profile
+   source chain, coordinator mode, authority envelope, user selection, narrowed
+   fields, integration owner and unresolved human gates.
+4. Confirm the workspace session index may contain multiple active sessions and
+   that the client selected the intended session explicitly.
+5. Freeze agent assignments with input refs, output contracts, write and
+   mutable-resource claims, validation, budgets, and stop conditions.
+6. Check ownership claims across all active sessions in the workspace.
+7. Reject overlapping writes; overlapping reads may continue.
+8. Record the canonical ledger and generated projection refs.
+9. Verify that worker output roots are isolated and peer roots are read-only.
+10. Start dispatch only after the activation event and ownership audit exist.
+
+## Running Checkpoints
+
+Checkpoint after meaningful output or validation, before and after fan-in,
+before context reset, and when review backpressure changes dispatch capacity.
+
+Record:
+
+- last canonical event offset and projection revision;
+- assignment state, worker ref, heartbeat, output, and validation refs;
+- active, stale, transferred, and conflicting ownership claims;
+- review queue and pending human decisions;
+- exact, estimated, and inferred metric classifications;
+- accepted decisions, blockers, next actions, and stop conditions.
+
+A worker completion signal does not release ownership or prove the output
+contract. Materialize and validate the output, accept the handoff, then release
+or transfer the claim.
+
+## Peer Reference And Transfer Checkpoint
+
+When an assignment needs another assignment's work:
+
+1. Reference only a published output or accepted handoff.
+2. Verify freshness and the current resource digest.
+3. Keep the reference read-only unless a transfer is approved.
+4. For a modification request, record the request, current-owner handoff,
+   coordinator decision, old lease release, and new lease acquisition.
+5. Stop if the expected digest changed before the new owner writes.
+
+## Pause, Recovery, And Close Checkpoint
+
+On pause, block, cancellation, crash recovery, session close, or archive:
+
+1. Preserve the original status and terminal or pause reason.
+2. Record a structured continuation with decisions, attempts, validation,
+   changed resources, blockers, next actions, and freshness.
+3. Mark expired claims stale; do not steal or reassign them automatically.
+4. Require a coordinator decision to resume, transfer, cancel, rescope, or stop.
+5. On resume, recheck readiness-sensitive assumptions, heartbeats, base digests,
+   and workspace-wide ownership.
+6. Close only after claims are released or explicitly transferred and the final
+   projection matches the canonical event offset.
+
+## Report
+
+The checkpoint report should contain:
+
+- work session and active-slice refs;
+- composition ref, coordinator mode, resolved bindings and integration owner;
+- assignment and ownership matrix;
+- projection freshness;
+- review and validation state;
+- pause, recovery, or close decision when applicable;
+- warnings, blockers, and next action.

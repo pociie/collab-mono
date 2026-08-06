@@ -28,6 +28,11 @@ artifacts/agents/<agent-context>/
     <supporting-skill>/
 ```
 
+Executable workflow packages belong under `artifacts/agent-loop/` and must
+include `loop.yaml`. Each such manifest declares `agentComposition`, including
+dynamic-only loops, and resolves profiles through the common
+[binding contract](agent-composition-binding-contract.md).
+
 The entry document may use a context-specific name when it helps humans find the package, but its sections should remain task-neutral.
 
 ## Required Package Elements
@@ -43,6 +48,22 @@ Each loop package should provide:
 - relationship to common loop architecture;
 - update rules;
 - reporting expectations.
+
+Each `artifacts/agent-loop/` package must additionally provide:
+
+- `loop.yaml` with an authority-bounded `agentComposition`;
+- references to the framework responsibility catalog and project authority
+  map;
+- explicit coordinator mode, output, delegation, validator, commit boundary,
+  escalation and human gates for every binding.
+
+An executable loop may also declare a report-only `executionPolicy` candidate
+that names allowed AI execution modes and purposes, requested capability ids,
+evidence-policy refs, and its unresolved policy. This declaration narrows what
+the loop can support; it does not grant tools, writes, delegation, commits,
+session control, external effects, or human-gate bypasses. Do not make this
+field mandatory or runtime-effective until the AI execution contract has
+completed lifecycle hardening and the runtime has accepted versioned parity.
 
 Each loop package may provide:
 

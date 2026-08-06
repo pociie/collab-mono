@@ -9,11 +9,12 @@ import { useResourceQuery } from './use-resource-query.js';
 const TEAM_BASE = '/team' as const;
 
 async function patchPersonalSettings(dto: UpdatePersonalSettingsDto): Promise<PersonalSettingsDto> {
+  const { userId: _compatibilityActorId, ...settings } = dto;
   return parsePersonalSettings(
     await httpJson<unknown>(`${TEAM_BASE}/personal-settings`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dto),
+      body: JSON.stringify(settings),
       cache: 'no-store',
       errorMessage: '개인 설정을 저장하지 못했습니다.',
     }),

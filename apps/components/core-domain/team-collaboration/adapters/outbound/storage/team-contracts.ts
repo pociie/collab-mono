@@ -7,6 +7,18 @@ import type {
   PersonalAgentOverride,
 } from '../../../read-model.js';
 
+export const COLLAB_TEAM_SCHEMA_VERSION = 1 as const;
+
+export const COLLAB_TEAM_CANONICAL_FILES = {
+  teams: 'collab/settings/teams.collab.yaml',
+  users: 'collab/settings/users.collab.yaml',
+  memberships: 'collab/settings/memberships.collab.yaml',
+  projects: 'collab/settings/projects.collab.yaml',
+  'work-areas': 'collab/settings/work-areas.collab.yaml',
+  'personal-settings': 'collab/settings/personal-settings.collab.yaml',
+  agents: 'collab/settings/agents.collab.yaml',
+} as const;
+
 /**
  * Minimal storage contracts — Section 4 (SSD-16, SSD-17, SSD-18, SSD-19)
  *
@@ -65,7 +77,7 @@ export interface CollabPersonalSettings {
 
 export interface CollabAgentsFile {
   kind: 'collab-agents';
-  version: number;
+  version: typeof COLLAB_TEAM_SCHEMA_VERSION;
   defaultModel: string;
   modelProviders: ModelProvider[];
   agents: CollabAgentEntry[];
@@ -85,46 +97,55 @@ export interface CollabWorkArea {
 
 export interface CollabUsersFile {
   kind: 'collab-users';
-  version: number;
+  version: typeof COLLAB_TEAM_SCHEMA_VERSION;
   users: CollabUser[];
 }
 
 export interface CollabTeamsFile {
   kind: 'collab-teams';
-  version: number;
+  version: typeof COLLAB_TEAM_SCHEMA_VERSION;
   teams: CollabTeam[];
 }
 
 export interface CollabMembershipsFile {
   kind: 'collab-memberships';
-  version: number;
+  version: typeof COLLAB_TEAM_SCHEMA_VERSION;
   memberships: CollabTeamMembership[];
 }
 
 export interface CollabProjectsFile {
   kind: 'collab-projects';
-  version: number;
+  version: typeof COLLAB_TEAM_SCHEMA_VERSION;
   projects: CollabProject[];
 }
 
 export interface CollabPersonalSettingsFile {
   kind: 'collab-personal-settings';
-  version: number;
+  version: typeof COLLAB_TEAM_SCHEMA_VERSION;
   settings: CollabPersonalSettings[];
 }
 
 export interface CollabWorkAreasFile {
   kind: 'collab-work-areas';
-  version: number;
+  version: typeof COLLAB_TEAM_SCHEMA_VERSION;
   workAreas: CollabWorkArea[];
 }
 
 // ── Display helpers (computed, not stored) ────────────────────────────────────
 
 const AVATAR_PALETTE = [
-  '#818cf8', '#a78bfa', '#c4b5fd', '#7c3aed',
-  '#34d399', '#6ee7b7', '#059669', '#047857',
-  '#fbbf24', '#fb923c', '#f87171', '#60a5fa',
+  '#818cf8',
+  '#a78bfa',
+  '#c4b5fd',
+  '#7c3aed',
+  '#34d399',
+  '#6ee7b7',
+  '#059669',
+  '#047857',
+  '#fbbf24',
+  '#fb923c',
+  '#f87171',
+  '#60a5fa',
 ];
 
 /** Derives initials from a display name (first char of each word, max 2). */

@@ -16,13 +16,8 @@
  */
 
 import { useMemo } from 'react';
-import type {
-  WorkspaceDocumentSnapshotDto,
-  WorkAreaSnapshotDto,
-} from '@collab/app-board';
-import {
-  useProjectWorkspaceStore,
-} from '@/stores/useProjectWorkspaceStore';
+import type { WorkspaceDocumentSnapshotDto, WorkAreaSnapshotDto } from '@collab/app-board';
+import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import {
   useWorkspaceDocumentUiStore,
   type DocumentViewMode,
@@ -105,9 +100,15 @@ function sourceAdapter(source: string): string {
 function sortDocuments(docs: DocumentCardDto[], sort: DocumentSort): DocumentCardDto[] {
   const sorted = [...docs];
   switch (sort) {
-    case 'due-asc': sorted.sort((a, b) => a.dueDate.localeCompare(b.dueDate)); break;
-    case 'due-desc': sorted.sort((a, b) => b.dueDate.localeCompare(a.dueDate)); break;
-    case 'title-asc': sorted.sort((a, b) => a.title.localeCompare(b.title)); break;
+    case 'due-asc':
+      sorted.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      break;
+    case 'due-desc':
+      sorted.sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+      break;
+    case 'title-asc':
+      sorted.sort((a, b) => a.title.localeCompare(b.title));
+      break;
   }
   return sorted;
 }
@@ -261,14 +262,12 @@ export function computeDocumentGroups(input: DocumentSelectionInput): DocumentSe
         const bucket = deadlineBucket(card.dueDate, today, weekEnd) as NonNullable<DeadlineRange>;
         buckets.get(bucket)!.push(card);
       }
-      groups = DEADLINE_ORDER
-        .filter(key => buckets.get(key)!.length > 0)
-        .map(key => ({
-          id: key,
-          label: DEADLINE_LABEL[key],
-          color: DEADLINE_COLOR[key],
-          documents: sortDocuments(buckets.get(key)!, documentSort),
-        }));
+      groups = DEADLINE_ORDER.filter(key => buckets.get(key)!.length > 0).map(key => ({
+        id: key,
+        label: DEADLINE_LABEL[key],
+        color: DEADLINE_COLOR[key],
+        documents: sortDocuments(buckets.get(key)!, documentSort),
+      }));
       break;
     }
 

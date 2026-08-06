@@ -18,7 +18,8 @@
   flex-shrink: 0;
 }
 
-.headerMeta {}
+.headerMeta {
+}
 
 .headerTitle {
   font-size: 22px;
@@ -509,7 +510,9 @@
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--fg-muted);
-  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .filterBtnActive {
@@ -566,7 +569,9 @@
   flex-direction: column;
   gap: 6px;
   cursor: grab;
-  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 .boardMissionCard:hover {
@@ -650,7 +655,9 @@
   color: var(--fg-muted);
   margin-bottom: -1px;
   white-space: nowrap;
-  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  transition:
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
 .tabActive {
@@ -918,7 +925,9 @@
   border: 1px dashed var(--border);
   border-radius: 12px;
   padding: 14px;
-  transition: border-color 150ms var(--ease), background 150ms var(--ease);
+  transition:
+    border-color 150ms var(--ease),
+    background 150ms var(--ease);
   overflow: hidden;
 }
 
@@ -1110,8 +1119,10 @@
   height: 100%;
   background: repeating-linear-gradient(
     45deg,
-    var(--danger),    var(--danger)    3px,
-    transparent       3px,             transparent 6px
+    var(--danger),
+    var(--danger) 3px,
+    transparent 3px,
+    transparent 6px
   );
   /* width injected inline */
 }
@@ -1166,8 +1177,12 @@
   transition: background var(--dur-fast) var(--ease);
 }
 
-.deadlineItem[data-urgency='warn']   { background: rgba(227, 165, 58, 0.08); }
-.deadlineItem[data-urgency='danger'] { background: rgba(226, 102, 102, 0.08); }
+.deadlineItem[data-urgency='warn'] {
+  background: rgba(227, 165, 58, 0.08);
+}
+.deadlineItem[data-urgency='danger'] {
+  background: rgba(226, 102, 102, 0.08);
+}
 
 .deadlineDueCol {
   text-align: center;

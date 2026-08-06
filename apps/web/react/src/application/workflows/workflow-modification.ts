@@ -1,14 +1,14 @@
 import type { MergedWorkflowStep } from '@collab/app-admin';
 
 export type WorkflowModification =
-  | { kind: 'reorder';             goalId: string; newIndex: number }
-  | { kind: 'set_parallel';        goalId1: string; goalId2: string }
-  | { kind: 'unset_parallel';      goalId: string }
-  | { kind: 'toggle_approval';     goalId: string; requiresApproval: boolean }
-  | { kind: 'change_agent';        goalId: string; newAgentId: string }
-  | { kind: 'append_instruction';  goalId: string; text: string }
-  | { kind: 'change_model';        goalId: string; model: string; provider?: string }
-  | { kind: 'remove_step';         goalId: string };
+  | { kind: 'reorder'; goalId: string; newIndex: number }
+  | { kind: 'set_parallel'; goalId1: string; goalId2: string }
+  | { kind: 'unset_parallel'; goalId: string }
+  | { kind: 'toggle_approval'; goalId: string; requiresApproval: boolean }
+  | { kind: 'change_agent'; goalId: string; newAgentId: string }
+  | { kind: 'append_instruction'; goalId: string; text: string }
+  | { kind: 'change_model'; goalId: string; model: string; provider?: string }
+  | { kind: 'remove_step'; goalId: string };
 
 export function applyModification(
   steps: MergedWorkflowStep[],
@@ -25,9 +25,11 @@ export function applyModification(
     }
     case 'set_parallel':
       return steps.map(s =>
-        s.goalId === mod.goalId1 ? { ...s, parallelWith: [...s.parallelWith, mod.goalId2] }
-        : s.goalId === mod.goalId2 ? { ...s, parallelWith: [...s.parallelWith, mod.goalId1] }
-        : s,
+        s.goalId === mod.goalId1
+          ? { ...s, parallelWith: [...s.parallelWith, mod.goalId2] }
+          : s.goalId === mod.goalId2
+            ? { ...s, parallelWith: [...s.parallelWith, mod.goalId1] }
+            : s,
       );
     case 'unset_parallel':
       return steps.map(s =>
@@ -38,25 +40,29 @@ export function applyModification(
     case 'toggle_approval':
       return steps.map(s =>
         s.goalId === mod.goalId
-          ? { ...s, requiresApproval: mod.requiresApproval,
-              validationStatus: mod.requiresApproval ? 'approval_required' : 'approved' }
+          ? {
+              ...s,
+              requiresApproval: mod.requiresApproval,
+              validationStatus: mod.requiresApproval ? 'approval_required' : 'approved',
+            }
           : s,
       );
     case 'change_agent':
-      return steps.map(s =>
-        s.goalId === mod.goalId ? { ...s, agentId: mod.newAgentId } : s,
-      );
+      return steps.map(s => (s.goalId === mod.goalId ? { ...s, agentId: mod.newAgentId } : s));
     case 'append_instruction':
       return steps.map(s =>
-        s.goalId === mod.goalId
-          ? { ...s, systemPrompt: s.systemPrompt + '\n' + mod.text }
-          : s,
+        s.goalId === mod.goalId ? { ...s, systemPrompt: s.systemPrompt + '\n' + mod.text } : s,
       );
     case 'change_model':
       return steps.map(s =>
         s.goalId === mod.goalId
-          ? { ...s, model: mod.model, provider: mod.provider ?? s.provider,
-              isModelOverridden: true, policySource: 'personal' }
+          ? {
+              ...s,
+              model: mod.model,
+              provider: mod.provider ?? s.provider,
+              isModelOverridden: true,
+              policySource: 'personal',
+            }
           : s,
       );
     case 'remove_step':

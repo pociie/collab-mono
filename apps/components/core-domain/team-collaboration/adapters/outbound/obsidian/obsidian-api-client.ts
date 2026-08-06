@@ -7,27 +7,41 @@
  * Obsidian generates for its local REST server.
  */
 
-import { request as httpsRequest, Agent as HttpsAgent } from 'node:https';
 import { request as httpRequest } from 'node:http';
 import type { IncomingMessage } from 'node:http';
+import { Agent as HttpsAgent, request as httpsRequest } from 'node:https';
 
 export interface ObsidianPingResult {
-  status:        string;
-  service:       string;
+  status: string;
+  service: string;
   authenticated: boolean;
   versions?: {
     obsidian?: string;
-    self?:     string;
+    self?: string;
   };
   manifest?: {
     version?: string;
-    [k: string]: unknown;
+    [key: string]: unknown;
   };
 }
 
 export interface ObsidianFileEntry {
   path: string;
   type: 'file' | 'directory';
+}
+
+export interface ObsidianApiResponse {
+  readonly ok: boolean;
+  readonly status: number;
+  text(): Promise<string>;
+  json(): Promise<unknown>;
+}
+
+export interface ObsidianApiRequest {
+  readonly method?: 'GET' | 'PUT' | 'PATCH' | 'DELETE';
+  readonly headers?: Readonly<Record<string, string>>;
+  readonly body?: string;
+  readonly query?: Readonly<Record<string, string>>;
 }
 
 // Allow self-signed certs for localhost — Obsidian generates its own CA.
@@ -38,117 +52,121 @@ function encodePath(vaultRelPath: string): string {
   return vaultRelPath.split('/').map(encodeURIComponent).join('/');
 }
 
-interface FetchLike {
-  ok:     boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<unknown>;
-}
-
 function nodeRequest(
   url: string,
   method: string,
-  headers: Record<string, string>,
+  headers: Readonly<Record<string, string>>,
   body?: string,
-): Promise<FetchLike> {
+): Promise<ObsidianApiResponse> {
   return new Promise((resolve, reject) => {
-    const parsed   = new URL(url);
-    const isHttps  = parsed.protocol === 'https:';
+    const parsed = new URL(url);
+    const isHttps = parsed.protocol === 'https:';
     const requester = isHttps ? httpsRequest : httpRequest;
 
-    const options = {
-      hostname: parsed.hostname,
-      port:     parsed.port !== '' ? Number(parsed.port) : (isHttps ? 443 : 80),
-      path:     parsed.pathname + parsed.search,
-      method,
-      headers,
-      ...(isHttps ? { agent: localHttpsAgent } : {}),
-    };
-
-    const req = requester(options, (res: IncomingMessage) => {
-      const chunks: Buffer[] = [];
-      res.on('data', (chunk: Buffer) => chunks.push(chunk));
-      res.on('end', () => {
-        const rawBody = Buffer.concat(chunks).toString('utf-8');
-        const status  = res.statusCode ?? 0;
-        resolve({
-          ok:     status >= 200 && status < 300,
-          status,
-          text:   () => Promise.resolve(rawBody),
-          json:   () => {
-            try { return Promise.resolve(JSON.parse(rawBody)); }
-            catch { return Promise.reject(new Error('JSON parse failed')); }
-          },
+    const request = requester(
+      {
+        hostname: parsed.hostname,
+        port: parsed.port !== '' ? Number(parsed.port) : isHttps ? 443 : 80,
+        path: parsed.pathname + parsed.search,
+        method,
+        headers,
+        ...(isHttps ? { agent: localHttpsAgent } : {}),
+      },
+      (response: IncomingMessage) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => {
+          const rawBody = Buffer.concat(chunks).toString('utf-8');
+          const status = response.statusCode ?? 0;
+          resolve({
+            ok: status >= 200 && status < 300,
+            status,
+            text: () => Promise.resolve(rawBody),
+            json: () => {
+              try {
+                return Promise.resolve(JSON.parse(rawBody) as unknown);
+              } catch {
+                return Promise.reject(new Error('Invalid JSON response'));
+              }
+            },
+          });
         });
-      });
-    });
+      },
+    );
 
-    req.on('error', reject);
-    if (body !== undefined) req.write(body);
-    req.end();
+    request.on('error', reject);
+    if (body !== undefined) request.write(body);
+    request.end();
   });
 }
 
 export class ObsidianApiClient {
   private readonly baseUrl: string;
-  private readonly headers: Record<string, string>;
+  private readonly authorization: string;
 
   constructor(apiUrl: string, apiKey: string) {
     this.baseUrl = apiUrl.replace(/\/$/, '');
-    const rawKey = apiKey.replace(/^Bearer\s+/i, '');
-    this.headers = {
-      'Authorization': `Bearer ${rawKey}`,
-      'Accept':        'application/json',
-    };
+    this.authorization = `Bearer ${apiKey.replace(/^Bearer\s+/i, '')}`;
   }
 
-  private get(path: string): Promise<FetchLike> {
-    return nodeRequest(`${this.baseUrl}${path}`, 'GET', this.headers);
-  }
-
-  private put(path: string, content: string): Promise<FetchLike> {
+  request(path: string, options: ObsidianApiRequest = {}): Promise<ObsidianApiResponse> {
+    const query = new URLSearchParams(options.query);
+    const suffix = query.size > 0 ? `?${query.toString()}` : '';
     return nodeRequest(
-      `${this.baseUrl}${path}`,
-      'PUT',
-      { ...this.headers, 'Content-Type': 'text/markdown' },
-      content,
+      `${this.baseUrl}${path}${suffix}`,
+      options.method ?? 'GET',
+      {
+        Accept: 'application/json',
+        ...options.headers,
+        Authorization: this.authorization,
+      },
+      options.body,
     );
+  }
+
+  requestVaultFile(
+    vaultRelPath: string,
+    options: ObsidianApiRequest = {},
+  ): Promise<ObsidianApiResponse> {
+    return this.request(`/vault/${encodePath(vaultRelPath)}`, options);
   }
 
   async ping(): Promise<ObsidianPingResult> {
-    const res = await this.get('/');
-    if (!res.ok) throw new Error(`Obsidian API unreachable: ${res.status}`);
-    return res.json() as Promise<ObsidianPingResult>;
+    const response = await this.request('/');
+    if (!response.ok) throw new Error(`Obsidian API unavailable (${response.status})`);
+    return response.json() as Promise<ObsidianPingResult>;
   }
 
   async readFile(vaultRelPath: string): Promise<string> {
-    const res = await nodeRequest(
-      `${this.baseUrl}/vault/${encodePath(vaultRelPath)}`,
-      'GET',
-      { ...this.headers, 'Accept': 'text/markdown' },
-    );
-    if (!res.ok) throw new Error(`File not found: ${vaultRelPath} (${res.status})`);
-    return res.text();
+    const response = await this.requestVaultFile(vaultRelPath, {
+      headers: { Accept: 'text/markdown' },
+    });
+    if (!response.ok) throw new Error(`Obsidian file read failed (${response.status})`);
+    return response.text();
   }
 
   async writeFile(vaultRelPath: string, content: string): Promise<void> {
-    const res = await this.put(`/vault/${encodePath(vaultRelPath)}`, content);
-    if (!res.ok) throw new Error(`Write failed: ${vaultRelPath} (${res.status})`);
+    const response = await this.requestVaultFile(vaultRelPath, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'text/markdown' },
+      body: content,
+    });
+    if (!response.ok) throw new Error(`Obsidian file write failed (${response.status})`);
   }
 
   async listDirectory(folderPath: string): Promise<ObsidianFileEntry[]> {
     const normalized = folderPath.replace(/\/$/, '');
-    const res = await this.get(`/vault/${encodePath(normalized)}/`);
-    if (!res.ok) return [];
+    const response = await this.request(`/vault/${encodePath(normalized)}/`);
+    if (!response.ok) return [];
     try {
       // Obsidian Local REST API returns { files: string[] } where directory
       // entries end with "/" and file entries do not.
-      const json = await res.json() as { files?: string[] };
+      const json = (await response.json()) as { files?: string[] };
       return (json.files ?? []).map(entry => {
-        const isDir = entry.endsWith('/');
+        const isDirectory = entry.endsWith('/');
         return {
-          path: isDir ? entry.slice(0, -1) : entry,
-          type: (isDir ? 'directory' : 'file') as 'file' | 'directory',
+          path: isDirectory ? entry.slice(0, -1) : entry,
+          type: isDirectory ? 'directory' : 'file',
         };
       });
     } catch {
@@ -159,18 +177,16 @@ export class ObsidianApiClient {
   async listSubdirectories(folderPath: string): Promise<string[]> {
     const entries = await this.listDirectory(folderPath);
     return entries
-      .filter(e => e.type === 'directory')
-      .map(e => e.path.split('/').filter(Boolean).pop() ?? e.path);
+      .filter(entry => entry.type === 'directory')
+      .map(entry => entry.path.split('/').filter(Boolean).pop() ?? entry.path);
   }
 
   async fileExists(vaultRelPath: string): Promise<boolean> {
     try {
-      const res = await nodeRequest(
-        `${this.baseUrl}/vault/${encodePath(vaultRelPath)}`,
-        'GET',
-        { ...this.headers, 'Accept': 'text/markdown' },
-      );
-      return res.ok;
+      const response = await this.requestVaultFile(vaultRelPath, {
+        headers: { Accept: 'text/markdown' },
+      });
+      return response.ok;
     } catch {
       return false;
     }

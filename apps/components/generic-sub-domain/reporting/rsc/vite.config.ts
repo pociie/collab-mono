@@ -62,7 +62,7 @@ function reportRscEndpoint(): Plugin {
 
 export default defineConfig({
   plugins: [reportRscEndpoint(), ...(rsc({ serverHandler: false }) as unknown as Plugin[])],
-  server: { port: RSC_PORT, cors: true },
+  server: { port: RSC_PORT, cors: false },
   environments: {
     rsc: {
       build: { rollupOptions: { input: { index: path.resolve(__dirname, './entry.rsc.tsx') } } },

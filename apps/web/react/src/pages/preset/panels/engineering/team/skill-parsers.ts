@@ -2,7 +2,7 @@ import type { AgentSkill, AgentSkillMeta, SkillFileFormat } from '../types';
 
 function formatFromFileName(fileName: string): SkillFileFormat {
   if (/\.ya?ml$/i.test(fileName)) return 'yaml';
-  if (/\.ts$/i.test(fileName))    return 'ts';
+  if (/\.ts$/i.test(fileName)) return 'ts';
   return 'json';
 }
 
@@ -23,7 +23,11 @@ function parseFlatFrontmatter(text: string): Record<string, string> {
 }
 
 function splitToolList(value: string): string[] {
-  return value.replace(/^\[|\]$/g, '').split(',').map(s => s.trim()).filter(Boolean);
+  return value
+    .replace(/^\[|\]$/g, '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
 }
 
 function parseJsonSkill(text: string): AgentSkillMeta {
@@ -65,13 +69,21 @@ export function parseSkillFile(fileName: string, raw: string): AgentSkill {
   const format = formatFromFileName(fileName);
   const id = slugFromFileName(fileName) || 'skill';
   try {
-    const parsed = format === 'json' ? parseJsonSkill(raw)
-      : format === 'yaml' ? parseYamlSkill(raw)
-      : parseTsSkill(raw);
+    const parsed =
+      format === 'json'
+        ? parseJsonSkill(raw)
+        : format === 'yaml'
+          ? parseYamlSkill(raw)
+          : parseTsSkill(raw);
     return { id, fileName, format, version: '1.0.0', enabled: true, raw, parsed };
   } catch (e) {
     return {
-      id, fileName, format, version: '1.0.0', enabled: true, raw,
+      id,
+      fileName,
+      format,
+      version: '1.0.0',
+      enabled: true,
+      raw,
       error: e instanceof Error ? e.message : '메타데이터를 해석할 수 없습니다',
     };
   }

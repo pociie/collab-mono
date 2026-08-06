@@ -39,9 +39,7 @@ export function SlotBoundary({
           }}
           resetKeys={resetKeys}
         >
-          <Suspense fallback={<SlotLoading label={loadingLabel} />}>
-            {children}
-          </Suspense>
+          <Suspense fallback={<SlotLoading label={loadingLabel} />}>{children}</Suspense>
         </ErrorBoundary>
       )}
     </QueryErrorResetBoundary>

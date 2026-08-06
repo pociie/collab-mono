@@ -509,7 +509,7 @@ export interface HandoffReloadRequest {
 ### HandoffReloadPlan
 
 `HandoffReloadRequest`는 observer가 발견한 문제 단위이고, `HandoffReloadPlan`은 다음 context assembly가 실제로
-소비할 실행 계획이다. chat-gateway는 `.collab.artifact/session/reload-requests/*.json`에서 open request를
+소비할 실행 계획이다. chat-gateway는 `.collab/memory/reload-requests/*.json`에서 open request를
 찾아 현재 request ref 또는 continuation state와 매칭하고, agent-runtime에는 병합된 reload plan만 넘긴다.
 
 ```ts

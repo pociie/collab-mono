@@ -6,10 +6,7 @@
  * in Phase 6 item 6.
  */
 
-import {
-  parseProjectWorkspaceSnapshot,
-  type ProjectWorkspaceSnapshotDto,
-} from '@collab/app-board';
+import { parseProjectWorkspaceSnapshot, type ProjectWorkspaceSnapshotDto } from '@collab/app-board';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
 import { httpJson } from '@/application/http/http-client.js';
 import { defineResource } from './refreshable-resource.js';
@@ -27,19 +24,21 @@ export const projectWorkspaceResource = defineResource<
   queryKey: ({ teamId, projectId, userId }) =>
     ['project-workspace', teamId, projectId, userId] as const,
 
-  async load({ teamId, projectId, userId }) {
-    const params = new URLSearchParams({ teamId, projectId, userId });
-    return parseProjectWorkspaceSnapshot(await httpJson<unknown>(
-      `/workspace/project-snapshot?${params.toString()}`,
-      { cache: 'no-store', errorMessage: '프로젝트 워크스페이스를 불러오지 못했습니다.' },
-    ));
+  async load({ teamId, projectId }) {
+    const params = new URLSearchParams({ teamId, projectId });
+    return parseProjectWorkspaceSnapshot(
+      await httpJson<unknown>(`/workspace/project-snapshot?${params.toString()}`, {
+        cache: 'no-store',
+        errorMessage: '프로젝트 워크스페이스를 불러오지 못했습니다.',
+      }),
+    );
   },
 
   apply(snapshot, _scope) {
     useProjectWorkspaceStore.getState().hydrateFromSnapshot(snapshot);
   },
 
-  revisionOf: (snapshot) => snapshot.revision,
+  revisionOf: snapshot => snapshot.revision,
 
   rscEndpoints: ({ teamId, projectId }) => [
     `/rsc/dashboard-overview?teamId=${teamId}&projectId=${projectId}`,

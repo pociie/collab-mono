@@ -32,6 +32,7 @@ export interface PromptRunContextRequest {
   readonly content: SubmitPromptRequest['content'];
   readonly contextRefs?: SubmitPromptRequest['contextRefs'];
   readonly attachments?: SubmitPromptRequest['attachments'];
+  readonly workSessionId?: SubmitPromptRequest['workSessionId'];
 }
 
 export interface PromptRunContinuationSignalSource {
@@ -74,6 +75,7 @@ export class PromptRunContextReadiness {
       signal: input.routedPrompt.continuationSignal(),
       workspacePath: input.workspacePath,
       teamId: input.request.teamId,
+      ...(input.request.workSessionId ? { workSessionId: input.request.workSessionId } : {}),
       requestRef: input.requestRef,
       instruction: input.request.content,
       routeContext: input.routeContext,

@@ -18,7 +18,7 @@ interface MutationStatusStore {
   clearFailures(): void;
 }
 
-export const useMutationStatusStore = create<MutationStatusStore>()((set) => ({
+export const useMutationStatusStore = create<MutationStatusStore>()(set => ({
   failures: [],
   lastFailure: undefined,
 

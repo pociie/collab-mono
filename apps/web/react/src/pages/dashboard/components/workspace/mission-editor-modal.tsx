@@ -8,14 +8,11 @@ import { useMutationExecutor } from '@/application/mutations/use-mutation-execut
 import { deployMissionWorkflow } from '@/application/workflows/deploy-mission';
 import { confirmDeployMissionWorkflow } from '@/application/workflows/confirm-deploy-mission';
 import { setMissionActiveWorkflow } from '@/application/workflows/mission-commands';
+import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
 import { LocalFileFinderModal } from '@/pages/workspace/components/chat/LocalFileFinderModal';
 import { resolveAbsolutePath } from '@/pages/workspace/components/chat/local-fs-store';
 import { MissionReportButton } from '../../../../../../../plugins/report-viewer/client/MissionReportButton';
-import type {
-  GoalStatusDto,
-  MissionStatusDto,
-  WorkspaceGoalSnapshotDto,
-} from '@collab/app-board';
+import type { GoalStatusDto, MissionStatusDto, WorkspaceGoalSnapshotDto } from '@collab/app-board';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -188,6 +185,8 @@ export function MissionEditorModal() {
   const workAreasById = useProjectWorkspaceStore(s => s.workAreasById);
   const projectsById = useProjectWorkspaceStore(s => s.projectsById);
   const activeProjectId = useProjectWorkspaceStore(s => s.activeProjectId);
+  const activeTeamId = useProjectWorkspaceStore(s => s.activeTeamId);
+  const authority = useTeamSessionAuthority(activeTeamId || undefined);
   const assignedWorkAreaIds = useProjectWorkspaceStore(s => s.assignedWorkAreaIds);
   const documentsById = useProjectWorkspaceStore(s => s.documentsById);
   const slotPluginMap = useProjectWorkspaceStore(s => s.slotPluginMap);
@@ -278,9 +277,10 @@ export function MissionEditorModal() {
   const allApproved = reviewers.length > 0 && reviewers.every(id => approvals[id]);
   const approvedCount = reviewers.filter(id => approvals[id]).length;
   const curPhaseIdx = LIFECYCLE_PHASES.findIndex(p => p.id === lcPhase);
-  const canDeploy = !(reviewers.length > 0 && !allApproved);
+  const canDeploy = authority.canWrite && !(reviewers.length > 0 && !allApproved);
   const isReportViewerActive = slotPluginMap['report-content']?.includes('report-viewer') ?? false;
-  const isLocked = lcPhase === 'deployed' || lcPhase === 'progress' || lcPhase === 'closed';
+  const isLocked =
+    !authority.canWrite || lcPhase === 'deployed' || lcPhase === 'progress' || lcPhase === 'closed';
   const availCollab = allUsers.filter(
     u =>
       u.userId !== assignee && !collaborators.includes(u.userId) && !reviewers.includes(u.userId),
@@ -380,12 +380,14 @@ export function MissionEditorModal() {
   function handleGoToWorkspace() {
     setLcPhase('progress');
     setReportModalOpen(false);
-    void executor.runSettled(setMissionActiveWorkflow, {
-      missionId: activeMission.id,
-      documentId: activeMission.fromDocId,
-    });
-    setMissionFromEditor(true);
-    setLaunchOrchestratorOnEnter(true);
+    if (authority.canWrite) {
+      void executor.runSettled(setMissionActiveWorkflow, {
+        missionId: activeMission.id,
+        documentId: activeMission.fromDocId,
+      });
+      setMissionFromEditor(true);
+      setLaunchOrchestratorOnEnter(true);
+    }
     setMissionEditorOpen(false);
     navigate('workspace');
   }
@@ -415,7 +417,7 @@ export function MissionEditorModal() {
   }
 
   async function handleConfirm() {
-    if (!deployedReportId || confirmingDeploy) return;
+    if (!authority.canWrite || !deployedReportId || confirmingDeploy) return;
     setConfirmingDeploy(true);
     setDeployError(null);
     try {
@@ -436,6 +438,7 @@ export function MissionEditorModal() {
     setDeployError(null);
     try {
       const result = await executor.run(deployMissionWorkflow, {
+        teamId: activeTeamId,
         missionId: mission.id,
         missionTitle: title,
         sections: steps.map((step, idx) => ({
@@ -448,7 +451,6 @@ export function MissionEditorModal() {
             GOAL_STATUS_LABEL[step.goalStatus ?? 'planned'],
           order: idx,
         })),
-        userId,
         sourceDocumentId: mission.fromDocId,
       });
       setDeployedReportId(result.reportId);
@@ -763,7 +765,7 @@ export function MissionEditorModal() {
                     cursor: 'pointer',
                   }}
                 >
-                  내 워크스페이스로 이동
+                  {authority.canWrite ? '내 워크스페이스로 이동' : '워크스페이스 보기'}
                 </button>
               ) : (
                 /* 논의 단계: 미션 배포 */

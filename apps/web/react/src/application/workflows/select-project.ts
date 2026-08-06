@@ -30,14 +30,16 @@ function scopeOf(input: SelectProjectInput): ProjectWorkspaceScope {
 }
 
 export const selectProjectWorkflow = defineMutation<SelectProjectInput, PersonalSettingsDto>({
-  async execute({ userId, activeTeamId, activeProjectId }) {
-    return parsePersonalSettings(await httpJson<unknown>('/team/personal-settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, activeTeamId, activeProjectId }),
-      cache: 'no-store',
-      errorMessage: '프로젝트 선택을 저장하지 못했습니다.',
-    }));
+  async execute({ userId: _compatibilityActorId, activeTeamId, activeProjectId }) {
+    return parsePersonalSettings(
+      await httpJson<unknown>('/team/personal-settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activeTeamId, activeProjectId }),
+        cache: 'no-store',
+        errorMessage: '프로젝트 선택을 저장하지 못했습니다.',
+      }),
+    );
   },
 
   afterCommit: [
@@ -55,34 +57,30 @@ export interface SelectTeamInput {
 }
 
 export const selectTeamWorkflow = defineMutation<SelectTeamInput, PersonalSettingsDto>({
-  async execute({ userId, activeTeamId }) {
-    return parsePersonalSettings(await httpJson<unknown>('/team/personal-settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, activeTeamId }),
-      cache: 'no-store',
-      errorMessage: '팀 선택을 저장하지 못했습니다.',
-    }));
+  async execute({ userId: _compatibilityActorId, activeTeamId }) {
+    return parsePersonalSettings(
+      await httpJson<unknown>('/team/personal-settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activeTeamId }),
+        cache: 'no-store',
+        errorMessage: '팀 선택을 저장하지 못했습니다.',
+      }),
+    );
   },
 
   afterCommit: [
     refresh(personalSettingsResource, ({ input }) => ({ userId: input.userId })),
     // Use server-resolved projectId (output) for the workspace scope.
-    refresh(
-      projectWorkspaceResource,
-      ({ input, output }) => ({
-        teamId: input.activeTeamId,
-        projectId: output.activeProjectId,
-        userId: input.userId,
-      }),
-    ),
-    revalidateRsc(
-      projectWorkspaceResource,
-      ({ input, output }) => ({
-        teamId: input.activeTeamId,
-        projectId: output.activeProjectId,
-        userId: input.userId,
-      }),
-    ),
+    refresh(projectWorkspaceResource, ({ input, output }) => ({
+      teamId: input.activeTeamId,
+      projectId: output.activeProjectId,
+      userId: input.userId,
+    })),
+    revalidateRsc(projectWorkspaceResource, ({ input, output }) => ({
+      teamId: input.activeTeamId,
+      projectId: output.activeProjectId,
+      userId: input.userId,
+    })),
   ],
 });

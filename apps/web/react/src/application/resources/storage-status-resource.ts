@@ -31,7 +31,9 @@ export async function fetchStorageStatus(): Promise<MergedStorageStatus> {
 
   return {
     current: teamEndpoint.current,
-    available: teamEndpoint.available.filter(adapter => workspaceEndpoint.available.includes(adapter)),
+    available: teamEndpoint.available.filter(adapter =>
+      workspaceEndpoint.available.includes(adapter),
+    ),
     endpoints: {
       team: teamEndpoint,
       workspace: workspaceEndpoint,
@@ -44,14 +46,13 @@ export async function fetchStorageStatus(): Promise<MergedStorageStatus> {
       teams: teamEndpoint.itemCount,
       documents: workspaceEndpoint.itemCount,
     },
-    errors: [teamEndpoint.error, workspaceEndpoint.error].filter((error): error is string => Boolean(error)),
+    errors: [teamEndpoint.error, workspaceEndpoint.error].filter((error): error is string =>
+      Boolean(error),
+    ),
   };
 }
 
-export const storageStatusResource = defineResource<
-  StorageStatusScope,
-  MergedStorageStatus
->({
+export const storageStatusResource = defineResource<StorageStatusScope, MergedStorageStatus>({
   queryKey: () => ['storage-status'] as const,
 
   load() {

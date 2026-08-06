@@ -11,15 +11,15 @@ interface BadgeMeta {
 
 const TONE_VAR: Record<BadgeTone, string> = {
   success: 'var(--success)',
-  warn:    'var(--warn)',
-  danger:  'var(--danger)',
-  info:    'var(--primary)',
-  muted:   'var(--fg-subtle)',
+  warn: 'var(--warn)',
+  danger: 'var(--danger)',
+  info: 'var(--primary)',
+  muted: 'var(--fg-subtle)',
 };
 
 function terminalBadge(event: Extract<ChatTraceEventDto, { type: 'terminal' }>): BadgeMeta {
   if (event.status === 'blocked') return { label: '차단됨', tone: 'danger' };
-  if (event.status === 'failed')  return { label: '실패',   tone: 'danger' };
+  if (event.status === 'failed') return { label: '실패', tone: 'danger' };
   if (event.status === 'running') return { label: '실행 중', tone: 'info' };
   if (event.policy === 'disabled') return { label: '사용 안함', tone: 'muted' };
   if (event.policy === 'readOnly') return { label: '읽기 전용', tone: 'warn' };
@@ -48,36 +48,55 @@ function statusBadge(event: ChatTraceEventDto): BadgeMeta | null {
   }
   if (event.type === 'git_diff') return { label: 'diff', tone: 'muted' };
   if (event.type === 'workspace_edit_plan') return { label: `${event.fileCount}개`, tone: 'info' };
-  if (event.type === 'web') return { label: event.status, tone: event.status === 'success' ? 'success' : 'muted' };
+  if (event.type === 'web')
+    return { label: event.status, tone: event.status === 'success' ? 'success' : 'muted' };
   if (event.type === 'file') return { label: `${event.count}`, tone: 'muted' };
   return null;
 }
 
 function eventTypeTag(event: ChatTraceEventDto): string {
   switch (event.type) {
-    case 'terminal':            return 'Shell';
-    case 'git_diff':            return 'Diff';
-    case 'workspace_edit_plan': return 'Plan';
-    case 'workspace_file_edit': return event.action === 'create' ? 'Create' : event.action === 'update' ? 'Edit' : 'Skip';
-    case 'verification':        return 'Verify';
-    case 'tool':                return 'Tool';
-    case 'file':                return event.action === 'explored' ? 'Read' : 'Write';
-    case 'web':                 return event.action === 'fetched' ? 'Fetch' : 'Browser';
-    case 'step':                return 'Step';
+    case 'terminal':
+      return 'Shell';
+    case 'git_diff':
+      return 'Diff';
+    case 'workspace_edit_plan':
+      return 'Plan';
+    case 'workspace_file_edit':
+      return event.action === 'create' ? 'Create' : event.action === 'update' ? 'Edit' : 'Skip';
+    case 'verification':
+      return 'Verify';
+    case 'tool':
+      return 'Tool';
+    case 'file':
+      return event.action === 'explored' ? 'Read' : 'Write';
+    case 'web':
+      return event.action === 'fetched' ? 'Fetch' : 'Browser';
+    case 'step':
+      return 'Step';
   }
 }
 
 function eventLabel(event: ChatTraceEventDto): string {
   switch (event.type) {
-    case 'terminal':            return `$ ${event.command}`;
-    case 'git_diff':            return event.summary;
-    case 'workspace_edit_plan': return `편집 계획 · ${event.fileCount}개 파일`;
-    case 'workspace_file_edit': return event.path;
-    case 'verification':        return `$ ${event.command}`;
-    case 'tool':                return event.summary ? `${event.toolName} · ${event.summary}` : event.toolName;
-    case 'file':                return event.paths?.length ? event.paths.join(', ') : `${event.action} ${event.count}`;
-    case 'web':                 return event.url;
-    case 'step':                return event.content ? `${event.label} · ${event.content}` : event.label;
+    case 'terminal':
+      return `$ ${event.command}`;
+    case 'git_diff':
+      return event.summary;
+    case 'workspace_edit_plan':
+      return `편집 계획 · ${event.fileCount}개 파일`;
+    case 'workspace_file_edit':
+      return event.path;
+    case 'verification':
+      return `$ ${event.command}`;
+    case 'tool':
+      return event.summary ? `${event.toolName} · ${event.summary}` : event.toolName;
+    case 'file':
+      return event.paths?.length ? event.paths.join(', ') : `${event.action} ${event.count}`;
+    case 'web':
+      return event.url;
+    case 'step':
+      return event.content ? `${event.label} · ${event.content}` : event.label;
   }
 }
 
@@ -135,12 +154,23 @@ export function DiffPatchView({ patch }: { patch: string }) {
     <pre className={styles.diffPatch}>
       {lines.map((line, index) => {
         const cls =
-          line.startsWith('+') && !line.startsWith('+++') ? styles.diffAdd :
-          line.startsWith('-') && !line.startsWith('---') ? styles.diffDel :
-          line.startsWith('@@') ? styles.diffHunk :
-          line.startsWith('diff ') || line.startsWith('index ') || line.startsWith('+++') || line.startsWith('---')
-            ? styles.diffMeta : undefined;
-        return <div key={index} className={cls}>{line || ' '}</div>;
+          line.startsWith('+') && !line.startsWith('+++')
+            ? styles.diffAdd
+            : line.startsWith('-') && !line.startsWith('---')
+              ? styles.diffDel
+              : line.startsWith('@@')
+                ? styles.diffHunk
+                : line.startsWith('diff ') ||
+                    line.startsWith('index ') ||
+                    line.startsWith('+++') ||
+                    line.startsWith('---')
+                  ? styles.diffMeta
+                  : undefined;
+        return (
+          <div key={index} className={cls}>
+            {line || ' '}
+          </div>
+        );
       })}
     </pre>
   );
@@ -173,8 +203,15 @@ function GitDiffBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'git
   );
 }
 
-function VerificationBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'verification' }> }) {
-  const content = [event.summary, hasStructuredDetail(event.detail) ? compactDetail(event.detail) : undefined]
+function VerificationBody({
+  event,
+}: {
+  event: Extract<ChatTraceEventDto, { type: 'verification' }>;
+}) {
+  const content = [
+    event.summary,
+    hasStructuredDetail(event.detail) ? compactDetail(event.detail) : undefined,
+  ]
     .filter(Boolean)
     .join('\n\n');
   if (!content) return null;
@@ -217,7 +254,11 @@ function WebBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'web' }>
   );
 }
 
-function WorkspaceEditPlanBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'workspace_edit_plan' }> }) {
+function WorkspaceEditPlanBody({
+  event,
+}: {
+  event: Extract<ChatTraceEventDto, { type: 'workspace_edit_plan' }>;
+}) {
   return (
     <>
       <FileListBody paths={event.paths} />
@@ -226,11 +267,17 @@ function WorkspaceEditPlanBody({ event }: { event: Extract<ChatTraceEventDto, { 
   );
 }
 
-function WorkspaceFileEditBody({ event }: { event: Extract<ChatTraceEventDto, { type: 'workspace_file_edit' }> }) {
+function WorkspaceFileEditBody({
+  event,
+}: {
+  event: Extract<ChatTraceEventDto, { type: 'workspace_file_edit' }>;
+}) {
   return (
     <>
       {event.patch && <DiffPatchView patch={event.patch} />}
-      {!event.patch && event.summary && <pre className={styles.chatTerminalOutput}>{event.summary}</pre>}
+      {!event.patch && event.summary && (
+        <pre className={styles.chatTerminalOutput}>{event.summary}</pre>
+      )}
       <DetailBody detail={event.detail} />
     </>
   );
@@ -254,16 +301,19 @@ export function RuntimeTraceItem({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const badge = statusBadge(event);
-  const hasBody = (
+  const hasBody =
     (event.type === 'terminal' && (event.stdout || event.stderr || event.cwd || event.policy)) ||
     (event.type === 'git_diff' && event.files.length > 0) ||
-    (event.type === 'verification' && (Boolean(event.summary) || hasStructuredDetail(event.detail))) ||
+    (event.type === 'verification' &&
+      (Boolean(event.summary) || hasStructuredDetail(event.detail))) ||
     (event.type === 'tool' && (Boolean(event.summary) || hasStructuredDetail(event.detail))) ||
     (event.type === 'web' && (Boolean(event.summary) || hasStructuredDetail(event.detail))) ||
-    (event.type === 'workspace_edit_plan' && (Boolean(event.paths?.length) || hasStructuredDetail(event.detail))) ||
-    (event.type === 'workspace_file_edit' && (Boolean(event.patch || event.summary) || hasStructuredDetail(event.detail))) ||
-    (event.type === 'file' && (Boolean(event.paths?.length || event.summary) || hasStructuredDetail(event.detail)))
-  );
+    (event.type === 'workspace_edit_plan' &&
+      (Boolean(event.paths?.length) || hasStructuredDetail(event.detail))) ||
+    (event.type === 'workspace_file_edit' &&
+      (Boolean(event.patch || event.summary) || hasStructuredDetail(event.detail))) ||
+    (event.type === 'file' &&
+      (Boolean(event.paths?.length || event.summary) || hasStructuredDetail(event.detail)));
 
   if (event.type === 'step') {
     return (

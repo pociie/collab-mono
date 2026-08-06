@@ -2,16 +2,19 @@ import { Inject } from '@nestjs/common';
 import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import {
   CONFIGURE_WORKSPACE_STORAGE,
+  PROVISION_WORKSPACE_STORAGE,
   RELOAD_WORKSPACE_STORAGE,
   SWITCH_WORKSPACE_STORAGE,
   TEST_WORKSPACE_STORAGE,
   type ConfigureWorkspaceStorage,
+  type ProvisionWorkspaceStorage,
   type ReloadWorkspaceStorage,
   type SwitchWorkspaceStorage,
   type TestWorkspaceStorage,
 } from '../../../../composition/workspace-storage/workspace-storage.tokens.js';
 import {
   ConfigureWorkspaceStorageCommand,
+  ProvisionWorkspaceStorageCommand,
   ReloadWorkspaceStorageCommand,
   SetWorkspaceStorageCommand,
   TestWorkspaceStorageCommand,
@@ -61,9 +64,21 @@ export class ReloadWorkspaceStorageHandler implements ICommandHandler<ReloadWork
   }
 }
 
+@CommandHandler(ProvisionWorkspaceStorageCommand)
+export class ProvisionWorkspaceStorageHandler implements ICommandHandler<ProvisionWorkspaceStorageCommand> {
+  constructor(
+    @Inject(PROVISION_WORKSPACE_STORAGE)
+    private readonly provisionWorkspaceStorage: ProvisionWorkspaceStorage,
+  ) {}
+  execute(command: ProvisionWorkspaceStorageCommand) {
+    return this.provisionWorkspaceStorage.conduct(command.input);
+  }
+}
+
 export const workspaceStorageCommandHandlers = [
   SetWorkspaceStorageHandler,
   ConfigureWorkspaceStorageHandler,
   TestWorkspaceStorageHandler,
   ReloadWorkspaceStorageHandler,
+  ProvisionWorkspaceStorageHandler,
 ];

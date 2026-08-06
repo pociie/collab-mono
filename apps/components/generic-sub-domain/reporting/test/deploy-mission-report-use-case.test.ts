@@ -7,9 +7,10 @@ describe('deploy mission report use case', () => {
 
     const deployed = await reporting.deployMission.execute({
       reportId: 'report-alpha',
+      teamId: 'team-alpha',
       missionId: 'mission-alpha',
       title: 'Alpha mission',
-      userId: 'user-alpha',
+      actor: { id: 'user-alpha', kind: 'user' },
       sections: [
         {
           id: 'section-goal-alpha',
@@ -33,6 +34,7 @@ describe('deploy mission report use case', () => {
     const reloaded = await reporting.reader.read('report-alpha');
 
     expect(deployed.revision).toBe(3);
+    expect(reloaded?.report.teamId).toBe('team-alpha');
     expect(reloaded?.report.documentSnapshot).toMatchObject({
       reportId: 'report-alpha',
       missionId: 'mission-alpha',

@@ -29,11 +29,6 @@ service ReportService {
 // 공통
 // ──────────────────────────────────────────────────────────────────────────────
 
-message Actor {
-  string id   = 1;
-  string kind = 2; // "user" | "system" | "agent"
-}
-
 message Evidence {
   string id                   = 1;
   string kind                 = 2; // EvidenceKind
@@ -63,7 +58,8 @@ message InitializeReportRequest {
   string report_id  = 1;
   string mission_id = 2;
   string title      = 3;
-  Actor  actor      = 4;
+  reserved 4;
+  string team_id    = 5;
 }
 
 message ReportSection {
@@ -81,24 +77,24 @@ message ReportSection {
 message CaptureOutlineRequest {
   string                  report_id = 1;
   repeated ReportSection  sections  = 2;
-  Actor                   actor     = 3;
+  reserved 3;
 }
 
 message CaptureWorkflowSnapshotRequest {
   string report_id      = 1;
   bytes  snapshot_json  = 2; // JSON-serialized WorkSnapshot
-  Actor  actor          = 3;
+  reserved 3;
 }
 
 message SubmitWorkspaceResultRequest {
   string report_id = 1;
-  Actor  actor     = 2;
+  reserved 2;
 }
 
 message OpenReviewSessionRequest {
   string report_id  = 1;
   string session_id = 2;
-  Actor  actor      = 3;
+  reserved 3;
 }
 
 message RecordFeedbackRequest {
@@ -108,10 +104,10 @@ message RecordFeedbackRequest {
   string          section_id             = 4;
   optional string goal_id                = 5;
   optional string adjustment_request_id  = 6;
-  string          author_id              = 7;
+  reserved 7;
   optional string quote                  = 8;
   string          body                   = 9;
-  Actor           actor                  = 10;
+  reserved 10;
 }
 
 message ResolveFeedbackRequest {
@@ -119,7 +115,7 @@ message ResolveFeedbackRequest {
   string          session_id  = 2;
   string          feedback_id = 3;
   optional string resolved_at = 4; // ISO-8601
-  Actor           actor       = 5;
+  reserved 5;
 }
 
 message AcceptDecisionRequest {
@@ -131,13 +127,13 @@ message AcceptDecisionRequest {
   optional string adjustment_request_id  = 6;
   repeated string selected_option_ids    = 7;
   optional string rationale              = 8;
-  Actor           actor                  = 9;
+  reserved 9;
 }
 
 message AttachEvidenceRequest {
   string   report_id = 1;
   Evidence evidence  = 2;
-  Actor    actor     = 3;
+  reserved 3;
 }
 
 message PreparePublicationRequest {
@@ -145,14 +141,14 @@ message PreparePublicationRequest {
   string          publication_id  = 2;
   string          target          = 3; // PublicationTarget
   repeated string evidence_ids    = 4;
-  Actor           actor           = 5;
+  reserved 5;
 }
 
 message CompletePublicationRequest {
   string          report_id       = 1;
   string          publication_id  = 2;
   optional string external_ref    = 3;
-  Actor           actor           = 4;
+  reserved 4;
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

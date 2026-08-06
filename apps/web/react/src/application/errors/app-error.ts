@@ -1,10 +1,4 @@
-export type AppErrorKind =
-  | 'network'
-  | 'http'
-  | 'validation'
-  | 'auth'
-  | 'sync'
-  | 'unknown';
+export type AppErrorKind = 'network' | 'http' | 'validation' | 'auth' | 'sync' | 'unknown';
 
 export interface AppErrorOptions {
   kind: AppErrorKind;

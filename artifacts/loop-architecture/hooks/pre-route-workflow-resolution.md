@@ -38,23 +38,36 @@ Do not use it to force agent architecture into a small one-step change.
 ## Steps
 
 1. Identify the loop or workflow boundary.
-2. Extract phase candidates from the source evidence.
-3. Detect the evidence signal for each phase.
-4. Select primary and nested patterns using
+2. Classify work purpose and high-level AI execution-mode candidates using
+   [AI Execution Governance](../core/ai-execution-governance.md). Keep this
+   separate from coordinator mode and execution surface.
+3. Derive capability requests and evidence-tier candidates without granting
+   them. Apply deterministic owner policy before treating any effect as usable.
+4. Extract phase candidates from the source evidence.
+5. Detect the evidence signal for each phase.
+6. Select primary and nested patterns using
    [Pre-Route Workflow Resolution](../core/pre-route-workflow-resolution.md).
-5. Assign roles only when each role has a distinct output contract.
-6. Select execution mode using
+7. Assign roles only when each role has a distinct output contract.
+8. Resolve framework defaults, project profiles, loop-local profiles and any
+   user runtime selection through
+   [Agent Configuration Governance](../core/agent-configuration-governance.md).
+   Freeze the composition ref, binding refs, coordinator mode, authority
+   envelopes, delegation limits, validators, integration owner and human gates.
+9. Select execution surface using
    [Execution Provenance Governance](../core/execution-provenance-governance.md)
    when the pattern needs workers, subagents, or coordinator-owned provenance.
-7. Define communication policies, including fan-out, aggregation, disagreement,
-   and final synthesis rules.
-8. Define dispatch waves and artifact materialization requirements when the
-   selected pattern uses role-based execution.
-9. Bind hooks, skills, and tool grants.
-10. Select improvement dimensions: root-cause discovery, token use, speed,
+10. Define communication policies, including fan-out, aggregation, disagreement,
+    and final synthesis rules.
+11. Define dispatch waves and artifact materialization requirements when the
+    selected pattern uses role-based execution.
+12. Resolve each primary, nested, or inferred pattern through a delivery adapter
+    and name aggregation, decision and commit authority, partial completion,
+    recovery, and metric aggregation.
+13. Bind hooks, skills, and owner-approved tool grants.
+14. Select improvement dimensions: root-cause discovery, token use, speed,
     quality, governance safety, or reusability.
-11. Add validation refs and stop conditions.
-12. Mark findings report-only unless lifecycle hardening already accepted a hard
+15. Add validation refs and stop conditions.
+16. Mark findings report-only unless lifecycle hardening already accepted a hard
     gate.
 
 ## Output Report
@@ -63,14 +76,19 @@ Record:
 
 - selected loop or plan;
 - source evidence consulted;
+- work purpose, AI execution-mode candidates, capability requests, evidence
+  tier, policy refs, and rejected candidates;
 - extracted phase refs;
 - pattern selection table;
 - roles and output contracts;
-- selected execution mode;
+- composition and binding refs, source layers, coordinator mode, authority
+  envelopes, delegation, validators, integration owner and human gates;
+- selected execution surface;
 - dispatch wave plan;
 - provenance requirements;
 - communication policy;
 - fan-out/fan-in gate;
+- delivery adapter stack and authority contract;
 - execution matrix contract;
 - improvement dimensions and measurement refs;
 - report-only findings;
@@ -85,7 +103,7 @@ Ask these before approving the plan shape:
 - Which role is responsible for identifying the root cause?
 - Which work can run in parallel without sharing mutable state?
 - What is the synthesis contract after parallel work?
-- Which execution mode proves the selected pattern actually ran?
+- Which execution surface proves the selected pattern actually ran?
 - Which dispatch waves can proceed in parallel?
 - Where will worker or subagent output be materialized?
 - Which fan-in report records the execution matrix?
@@ -99,8 +117,10 @@ Ask these before approving the plan shape:
 Report these warnings without blocking by default:
 
 - agent roles without distinct output contracts;
+- role labels that do not resolve to authority-bounded composition bindings;
+- a coordinator mode that conflicts with commit or integration ownership;
 - missing fan-in or aggregation policy;
-- missing execution mode for role-based execution;
+- missing execution surface for role-based execution;
 - missing provenance requirements for selected roles;
 - subagent or worker output without a materialized artifact;
 - phase pattern selected from a phase name instead of evidence signal;
@@ -108,6 +128,9 @@ Report these warnings without blocking by default:
 - validation that does not map finding to owner;
 - report-only finding treated as a hard gate;
 - tool grant broader than the phase output requires.
+- an AI execution mode, work purpose, workstream, coordinator mode, or
+  execution surface treated as permission evidence;
+- an evidence tier selected without additive capability requirements;
 
 ## Stop Conditions
 
@@ -119,5 +142,5 @@ Stop and request a model-change or governance proposal if:
 - a tool grant widens project or framework policy;
 - a phase depends on hidden memory instead of evidence refs;
 - fan-out work has no fan-in synthesis contract.
-- role-based execution has no execution mode, dispatch wave plan, or provenance
+- role-based execution has no execution surface, dispatch wave plan, or provenance
   requirement.

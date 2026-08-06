@@ -10,6 +10,7 @@
     "paths": {
       "@collab/app-board": ["./index.ts"],
       "@collab/app-admin": ["../admin/index.ts"],
+      "@collab/app-admin/inbound": ["../admin/inbound.ts"],
       "@collab/engine": ["../../../../shared/index.ts"],
       "@collab/feature-agent-runtime": ["../../core-domain/agent-runtime/index.ts"],
       "@collab/feature-workspace-model": ["../../core-domain/workspace/index.ts"],

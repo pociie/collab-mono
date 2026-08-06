@@ -21,6 +21,8 @@ import { teamNavigationResource } from '../resources/team-navigation-resource.js
 import { workAreaCatalogResource } from '../resources/work-area-catalog-resource.js';
 import { storageStatusResource } from '../resources/storage-status-resource.js';
 import { httpVoid } from '@/application/http/http-client.js';
+import { refreshAuthSessionContext } from '@/application/queries/use-session-query.js';
+import { personalSettingsResource } from '../resources/personal-settings-resource.js';
 
 // ── 공유 이펙트 ────────────────────────────────────────────────────────────────
 
@@ -28,18 +30,21 @@ import { httpVoid } from '@/application/http/http-client.js';
  * 저장소 설정 변경 후 team / workspace 관련 React Query 캐시를
  * 무효화하고 storage status query를 갱신한다.
  *
- * invalidateQueries prefix 범위:
- *   ['auth-session']       — 세션 쿠키 기반 사용자 컨텍스트 재확인
- *   ['team-navigation']    — useNavigationQuery 포함 모든 팀 내비 variant
- *   ['work-area-catalog']  — 팀 ID와 무관하게 모든 작업 범주 캐시
- *   ['workspace-revision'] — revision 폴러 리셋 → 즉시 재확인
+ * The authority projection is reread from the server, then only the selected
+ * principal/team/project resources are invalidated. If the projection itself
+ * changed, refreshAuthSessionContext clears all stale principal context first.
  */
 function invalidateStorageState<I, O>(): MutationEffect<I, O> {
   return {
-    async run({ runtime }) {
-      await runtime.queryClient.invalidateQueries({ queryKey: ['auth-session'] });
-      // Personal settings 캐시 무효화 → 어댑터 변경 후 신규 데이터 반영
-      await runtime.queryClient.invalidateQueries({ queryKey: ['personal-settings'] });
+    async run({ runtime, input }) {
+      const scopedInput = input as { scope?: ProjectWorkspaceScope };
+      const scope = scopedInput.scope;
+      await refreshAuthSessionContext(runtime.queryClient);
+      if (scope?.userId) {
+        await runtime.queryClient.invalidateQueries({
+          queryKey: personalSettingsResource.queryKey({ userId: scope.userId }),
+        });
+      }
       // storageGeneration 증가 → 모든 RemoteSlot이 새 query key로 재요청
       runtime.invalidateRscStorage();
       await runtime.queryClient.invalidateQueries({
@@ -75,15 +80,17 @@ export interface SaveObsidianInput {
 
 export const saveObsidianSettingsWorkflow = defineMutation<SaveObsidianInput, void>({
   async execute({ apiUrl, apiKey, activate }) {
-    const body = { adapter: 'obsidian', obsidianApiUrl: apiUrl, obsidianApiKey: apiKey };
-    await Promise.all([
-      postJson(`${TEAM_API}/storage/configure`, body, '팀 저장소 설정을 저장하지 못했습니다.'),
-      postJson(
-        `${WORKSPACE_API}/storage/configure`,
-        body,
-        '워크스페이스 저장소 설정을 저장하지 못했습니다.',
-      ),
-    ]);
+    if (apiKey) {
+      const body = { adapter: 'obsidian', obsidianApiUrl: apiUrl, obsidianApiKey: apiKey };
+      await Promise.all([
+        postJson(`${TEAM_API}/storage/configure`, body, '팀 저장소 설정을 저장하지 못했습니다.'),
+        postJson(
+          `${WORKSPACE_API}/storage/configure`,
+          body,
+          '워크스페이스 저장소 설정을 저장하지 못했습니다.',
+        ),
+      ]);
+    }
 
     if (activate) {
       await Promise.all([
@@ -126,27 +133,28 @@ export interface SaveNotionInput {
 
 export const saveNotionSettingsWorkflow = defineMutation<SaveNotionInput, void>({
   async execute({ notionToken, notionTeamsDbId, notionDocumentsDbId, activate }) {
-    await Promise.all([
-      postJson(
-        `${TEAM_API}/storage/configure`,
-        {
-          adapter: 'notion',
-          notionToken,
-          // 빈 문자열이면 전송하지 않아 기존 설정값(env 포함)을 보존
-          ...(notionTeamsDbId ? { notionTeamsDbId } : {}),
-        },
-        '팀 Notion 설정을 저장하지 못했습니다.',
-      ),
-      postJson(
-        `${WORKSPACE_API}/storage/configure`,
-        {
-          adapter: 'notion',
-          notionToken,
-          ...(notionDocumentsDbId ? { notionDocumentsDbId } : {}),
-        },
-        '워크스페이스 Notion 설정을 저장하지 못했습니다.',
-      ),
-    ]);
+    if (notionToken) {
+      await Promise.all([
+        postJson(
+          `${TEAM_API}/storage/configure`,
+          {
+            adapter: 'notion',
+            notionToken,
+            ...(notionTeamsDbId ? { notionTeamsDbId } : {}),
+          },
+          '팀 Notion 설정을 저장하지 못했습니다.',
+        ),
+        postJson(
+          `${WORKSPACE_API}/storage/configure`,
+          {
+            adapter: 'notion',
+            notionToken,
+            ...(notionDocumentsDbId ? { notionDocumentsDbId } : {}),
+          },
+          '워크스페이스 Notion 설정을 저장하지 못했습니다.',
+        ),
+      ]);
+    }
 
     if (activate) {
       await Promise.all([

@@ -1,0 +1,7 @@
+interface:
+  display_name: 'Plan Execution Readiness Review'
+  short_description: 'Bound plans before costly execution'
+  default_prompt: 'Use $plan-execution-readiness-review to review this plan before execution and derive a bounded, cost-proportional active slice.'
+
+policy:
+  allow_implicit_invocation: true

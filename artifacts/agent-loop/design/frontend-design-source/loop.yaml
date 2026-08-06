@@ -39,6 +39,92 @@ fixedAgents:
   - selector-modeler
   - validation-bridge
 
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder:
+    - framework_default
+    - project_profile
+    - loop_local
+    - user_runtime_selection
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/frontend-design-source/agents/coordinator.yaml
+      activation: fixed
+      authorityMode: coordination_only
+      outcomeContract: frontend-design-source-workflow-coordinated
+      outputContract: design-source-run-profile
+      decisionScopes: [workflow_dag, global_design_source_boundary, escalation]
+      nonAuthority: [delegated_contract_reimplementation, product_direction, source_apply]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [product_direction_change, cross_loop_contract_conflict, public_contract_break]
+    - agentId: archive-curator
+      responsibilityClass: specialist
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/frontend-design-source/agents/archive-curator.yaml
+      activation: fixed
+      authorityMode: advisory
+      outcomeContract: stable-design-intent-classified
+      outputContract: promoted-design-brief
+      parentAgentId: coordinator
+      decisionScopes: [archive_classification]
+      nonAuthority: [component_contract_acceptance, source_apply, product_direction]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [archive_conflict, product_intent_uncertain]
+    - agentId: contract-author
+      responsibilityClass: domain_lead
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/frontend-design-source/agents/contract-author.yaml
+      activation: fixed
+      authorityMode: bounded_owner
+      outcomeContract: bounded-component-contract-authored
+      outputContract: component-contract-set
+      parentAgentId: coordinator
+      validatorAgentId: selector-modeler
+      decisionScopes: [component_anatomy, information_slots, local_token_state_contract]
+      nonAuthority: [product_behavior_invention, global_design_system_change, source_apply]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      commitBoundary: assignment
+      escalationTriggers: [public_component_contract_change, selector_strategy_missing, product_behavior_change]
+    - agentId: selector-modeler
+      responsibilityClass: validator
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/frontend-design-source/agents/selector-modeler.yaml
+      activation: fixed
+      authorityMode: independent_validation
+      outcomeContract: component-contract-selector-mapping-validated
+      outputContract: selector-coverage-report
+      parentAgentId: validation-bridge
+      decisionScopes: [selector_stability, slot_mapping, editable_model_exposure]
+      nonAuthority: [contract_implementation, source_apply, threshold_change]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [unstable_selector, adapter_boundary_conflict]
+    - agentId: validation-bridge
+      responsibilityClass: integration_owner
+      sourceLayer: loop_local
+      profileRef: artifacts/agent-loop/design/frontend-design-source/agents/validation-bridge.yaml
+      activation: fixed
+      authorityMode: subtree_integration
+      outcomeContract: accepted-contracts-routed-to-validation-owner
+      outputContract: validation-handoff-packet
+      parentAgentId: coordinator
+      decisionScopes: [local_promotion, downstream_validation_routing, subtree_integration]
+      nonAuthority: [unmeasured_completion, product_direction, source_apply_approval]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [validation_owner_missing, unresolved_contract_gap, source_apply_approval_required]
+  humanGates: [product_direction, public_contract_break]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
 phaseInference:
   defaultCommunicationMode: local_phase_execution
   a2a: conditional

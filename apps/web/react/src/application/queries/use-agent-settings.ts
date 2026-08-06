@@ -1,8 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type {
-  TeamAgentSettingsDto,
-  PersonalAgentSettingsDto,
-} from '@collab/app-admin';
+import type { TeamAgentSettingsDto, PersonalAgentSettingsDto } from '@collab/app-admin';
 import { httpJson } from '@/application/http/http-client.js';
 import {
   personalAgentSettingsResource,
@@ -17,20 +14,23 @@ async function patchTeamAgentSettings(
   teamId: string,
   body: Partial<TeamAgentSettingsDto>,
 ): Promise<TeamAgentSettingsDto> {
-  return httpJson<TeamAgentSettingsDto>(`${TEAM_BASE}/agent-settings?teamId=${encodeURIComponent(teamId)}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    cache: 'no-store',
-    errorMessage: '팀 에이전트 설정을 저장하지 못했습니다.',
-  });
+  return httpJson<TeamAgentSettingsDto>(
+    `${TEAM_BASE}/agent-settings?teamId=${encodeURIComponent(teamId)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      errorMessage: '팀 에이전트 설정을 저장하지 못했습니다.',
+    },
+  );
 }
 
 async function patchPersonalAgentSettings(
-  userId: string,
+  _userId: string,
   body: Partial<PersonalAgentSettingsDto>,
 ): Promise<PersonalAgentSettingsDto> {
-  return httpJson<PersonalAgentSettingsDto>(`${TEAM_BASE}/personal-agent-settings?userId=${encodeURIComponent(userId)}`, {
+  return httpJson<PersonalAgentSettingsDto>(`${TEAM_BASE}/personal-agent-settings`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -48,31 +48,23 @@ export function personalAgentSettingsQueryKey(userId: string) {
 }
 
 export function useTeamAgentSettings(teamId: string | undefined) {
-  return useResourceQuery(
-    teamAgentSettingsResource,
-    teamId ? { teamId } : undefined,
-    {
-      disabledKey: teamAgentSettingsQueryKey(''),
-      enabled: Boolean(teamId),
-      staleTime: 0,
-      refetchInterval: AGENT_SETTINGS_POLL_MS,
-      refetchIntervalInBackground: true,
-    },
-  );
+  return useResourceQuery(teamAgentSettingsResource, teamId ? { teamId } : undefined, {
+    disabledKey: teamAgentSettingsQueryKey(''),
+    enabled: Boolean(teamId),
+    staleTime: 0,
+    refetchInterval: AGENT_SETTINGS_POLL_MS,
+    refetchIntervalInBackground: true,
+  });
 }
 
 export function usePersonalAgentSettings(userId: string | undefined) {
-  return useResourceQuery(
-    personalAgentSettingsResource,
-    userId ? { userId } : undefined,
-    {
-      disabledKey: personalAgentSettingsQueryKey(''),
-      enabled: Boolean(userId),
-      staleTime: 0,
-      refetchInterval: AGENT_SETTINGS_POLL_MS,
-      refetchIntervalInBackground: true,
-    },
-  );
+  return useResourceQuery(personalAgentSettingsResource, userId ? { userId } : undefined, {
+    disabledKey: personalAgentSettingsQueryKey(''),
+    enabled: Boolean(userId),
+    staleTime: 0,
+    refetchInterval: AGENT_SETTINGS_POLL_MS,
+    refetchIntervalInBackground: true,
+  });
 }
 
 export function useUpdateTeamAgentSettings(teamId: string) {
@@ -88,7 +80,8 @@ export function useUpdateTeamAgentSettings(teamId: string) {
 export function useUpdatePersonalAgentSettings(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: Partial<PersonalAgentSettingsDto>) => patchPersonalAgentSettings(userId, body),
+    mutationFn: (body: Partial<PersonalAgentSettingsDto>) =>
+      patchPersonalAgentSettings(userId, body),
     onSuccess: data => {
       queryClient.setQueryData(personalAgentSettingsQueryKey(userId), data);
     },

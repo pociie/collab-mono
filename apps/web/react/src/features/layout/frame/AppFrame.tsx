@@ -17,14 +17,15 @@
 import { useState } from 'react';
 import type { ReactNode, CSSProperties } from 'react';
 import { FRAME_CSS, FRAME_BLEED_STYLE } from '@shared/layout/frame';
+import styles from './app-frame.module.css';
 
 interface AppFrameProps {
-  sidebar:          ReactNode;
-  topbar:           ReactNode;
-  children:         ReactNode;
+  sidebar: ReactNode;
+  topbar: ReactNode;
+  children: ReactNode;
   /** position:fixed overlay (SettingsPanel 등) */
-  panel?:           ReactNode;
-  isFullBleed?:     boolean;
+  panel?: ReactNode;
+  isFullBleed?: boolean;
   sidebarCollapsed?: boolean;
 }
 
@@ -38,17 +39,14 @@ export const AppFrame = ({
 }: AppFrameProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const rootClass = [
-    FRAME_CSS.root,
-    sidebarOpen ? FRAME_CSS.sidebarOpen : '',
-  ].filter(Boolean).join(' ');
+  const rootClass = [FRAME_CSS.root, styles.root, sidebarOpen ? FRAME_CSS.sidebarOpen : '']
+    .filter(Boolean)
+    .join(' ');
 
-  const frameStyle = sidebarCollapsed
-    ? { '--sidebar-w': '56px' } as CSSProperties
-    : undefined;
+  const frameStyle = sidebarCollapsed ? ({ '--sidebar-w': '56px' } as CSSProperties) : undefined;
 
   return (
-    <div className={rootClass} style={frameStyle}>
+    <div className={rootClass} style={frameStyle} data-component="app-frame">
       {/* 열 1: 사이드바 (모바일에서는 fixed 드로어) */}
       {sidebar}
 
@@ -65,19 +63,16 @@ export const AppFrame = ({
 
         {topbar}
 
-        {isFullBleed
-          ? <div style={FRAME_BLEED_STYLE}>{children}</div>
-          : <div className={FRAME_CSS.contentBody}>{children}</div>
-        }
+        {isFullBleed ? (
+          <div style={FRAME_BLEED_STYLE}>{children}</div>
+        ) : (
+          <div className={FRAME_CSS.contentBody}>{children}</div>
+        )}
       </main>
 
       {/* 모바일 sidebar 백드롭 */}
       {sidebarOpen && (
-        <div
-          className={FRAME_CSS.backdrop}
-          onClick={() => setSidebarOpen(false)}
-          aria-hidden
-        />
+        <div className={FRAME_CSS.backdrop} onClick={() => setSidebarOpen(false)} aria-hidden />
       )}
 
       {/* position:fixed overlay 슬롯 (SettingsPanel 등) */}
@@ -89,9 +84,17 @@ export const AppFrame = ({
 // ─── 인라인 햄버거 아이콘 ──────────────────────────────────────────────────────
 
 const MenuIcon = () => (
-  <svg viewBox="0 0 16 16" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round">
-    <line x1="2" y1="4"  x2="14" y2="4"/>
-    <line x1="2" y1="8"  x2="14" y2="8"/>
-    <line x1="2" y1="12" x2="14" y2="12"/>
+  <svg
+    viewBox="0 0 16 16"
+    width={16}
+    height={16}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinecap="round"
+  >
+    <line x1="2" y1="4" x2="14" y2="4" />
+    <line x1="2" y1="8" x2="14" y2="8" />
+    <line x1="2" y1="12" x2="14" y2="12" />
   </svg>
 );

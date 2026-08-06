@@ -12,7 +12,11 @@ export function LinkedApplications({
       <strong>연동된 애플리케이션</strong>
       <div className="stm-tool-linked-apps__list">
         {applications.map(app => (
-          <div key={app.surfaceId} className="stm-tool-linked-app" data-disabled={app.enabled ? 'false' : 'true'}>
+          <div
+            key={app.surfaceId}
+            className="stm-tool-linked-app"
+            data-disabled={app.enabled ? 'false' : 'true'}
+          >
             <span>{app.label}</span>
           </div>
         ))}

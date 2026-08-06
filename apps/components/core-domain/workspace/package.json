@@ -45,7 +45,7 @@
   "dependencies": {
     "@collab/engine": "*",
     "@collab/feature-agent-runtime": "*",
-    "@notionhq/client": "^2.3.0",
+    "@notionhq/client": "^5.23.2",
     "yaml": "^2.9.0",
     "zod": "^4.4.3"
   },

@@ -44,8 +44,7 @@ export function getWorkspaceGoalSnapshot(
 ): WorkspaceGoalSnapshotDto | undefined {
   return useProjectWorkspaceStore
     .getState()
-    .missionsById[missionId]
-    ?.goals.find(goal => goal.id === goalId);
+    .missionsById[missionId]?.goals.find(goal => goal.id === goalId);
 }
 
 export function patchWorkspaceMissionGoal(

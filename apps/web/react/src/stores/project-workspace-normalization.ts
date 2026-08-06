@@ -37,10 +37,7 @@ interface ResolvedSnapshotSelection {
   selectedMissionId?: string;
 }
 
-function toRecord<T extends object>(
-  items: T[],
-  keyOf: (item: T) => string,
-): Record<string, T> {
+function toRecord<T extends object>(items: T[], keyOf: (item: T) => string): Record<string, T> {
   const out: Record<string, T> = {};
   for (const item of items) out[keyOf(item)] = item;
   return out;
@@ -71,9 +68,7 @@ export function firstValidProject(
   teamId: string,
   projectsById: Record<string, ProjectSnapshotDto>,
 ): string {
-  const match = Object.values(projectsById).find(
-    p => p.teamId === teamId && p.status === 'active',
-  );
+  const match = Object.values(projectsById).find(p => p.teamId === teamId && p.status === 'active');
   return match?.projectId ?? '';
 }
 
@@ -97,17 +92,11 @@ export function resolveSnapshotSelection({
   currentActiveDocumentId,
   currentSelectedMissionId,
 }: SnapshotSelectionInput): ResolvedSnapshotSelection {
-  const {
-    teamsById,
-    projectsById,
-    documentsById,
-    documentIds,
-    missionsById,
-  } = normalized;
+  const { teamsById, projectsById, documentsById, documentIds, missionsById } = normalized;
   const { activeTeamId, activeProjectId } = snapshot.personalContext;
 
   const validTeam = teamsById[activeTeamId] !== undefined;
-  const resolvedTeamId = validTeam ? activeTeamId : Object.keys(teamsById)[0] ?? '';
+  const resolvedTeamId = validTeam ? activeTeamId : (Object.keys(teamsById)[0] ?? '');
 
   const candidateProjectId = validTeam ? activeProjectId : '';
   const validProject =

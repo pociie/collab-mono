@@ -16,11 +16,20 @@ export interface WorkspaceProjectionStatus {
 export interface WorkspaceProjectionReaderPort {
   readonly status: WorkspaceProjectionStatus;
   ensureFresh(): Promise<void>;
-  findWorkspaceData(teamId: string, projectId?: string): WorkspaceDataDto;
+  findWorkspaceData(
+    teamId: string,
+    projectId?: string,
+    allowedProjectIds?: readonly string[],
+  ): WorkspaceDataDto;
   findDashboardOverview(
     teamId: string,
     activeDocId?: string,
+    allowedProjectIds?: readonly string[],
   ): WorkspaceDashboardOverviewDto | undefined;
   findMissionSummary(missionId: string): MissionWorkspaceSummaryDto | undefined;
   findDashboardDeadlines(teamId: string): WorkspaceDashboardDeadlinesDto | undefined;
+  findScopedRevision(
+    teamId: string,
+    allowedProjectIds: readonly string[],
+  ): { readonly revision: string; readonly syncedAt?: string };
 }

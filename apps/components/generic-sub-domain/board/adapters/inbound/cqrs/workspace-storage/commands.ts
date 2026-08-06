@@ -1,4 +1,7 @@
-import type { WorkspaceStorageAdapterKind as WorkspaceStorageAdapter } from '@collab/feature-workspace-model/inbound';
+import type {
+  ProvisionWorkspaceStorageInput,
+  WorkspaceStorageAdapterKind as WorkspaceStorageAdapter,
+} from '@collab/feature-workspace-model/inbound';
 
 export class SetWorkspaceStorageCommand {
   constructor(readonly adapter: WorkspaceStorageAdapter) {}
@@ -30,3 +33,7 @@ export class TestWorkspaceStorageCommand {
 }
 
 export class ReloadWorkspaceStorageCommand {}
+
+export class ProvisionWorkspaceStorageCommand {
+  constructor(readonly input: ProvisionWorkspaceStorageInput) {}
+}

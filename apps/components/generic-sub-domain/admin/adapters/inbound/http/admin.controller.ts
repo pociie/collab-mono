@@ -8,6 +8,7 @@ import {
   HttpStatus,
   Inject,
   Post,
+  Req,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import type { StorageAdapterType } from '../../outbound/storage/runtime-config/storage-config.service.js';
@@ -19,6 +20,13 @@ import {
   SwitchTeamStorageCommand,
   TestTeamStorageCommand,
 } from '../cqrs/team-storage/index.js';
+import { canManageStorage } from '../../../application/security-control/request-authority.js';
+import type { SecurityHttpRequest } from './security/http-types.js';
+import { resolveAuthorityOrThrow } from './security/authorization-http.js';
+import { RequestAuthorityHttpResolver } from './security/request-authority-http-resolver.js';
+import { safeHttpException } from './security/safe-http-error.js';
+import { SecurityHttpPolicy } from './security/security-http-policy.js';
+import { hasExactTrustedOrigin } from './security/trusted-origin.js';
 
 interface SetStorageBody {
   adapter: StorageAdapterType;
@@ -42,7 +50,7 @@ interface TestStorageBody {
 
 function requireAdapter(adapter: unknown): StorageAdapterType {
   if (adapter !== 'obsidian' && adapter !== 'notion') {
-    throw new HttpException('adapter must be one of: obsidian, notion', HttpStatus.BAD_REQUEST);
+    throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
   }
   return adapter;
 }
@@ -54,54 +62,117 @@ export class AdminController {
     private readonly commandBus: CommandBus,
     @Inject(QueryBus)
     private readonly queryBus: QueryBus,
+    @Inject(RequestAuthorityHttpResolver)
+    private readonly authorities: RequestAuthorityHttpResolver,
+    @Inject(SecurityHttpPolicy)
+    private readonly policy: SecurityHttpPolicy,
   ) {}
 
   @Get('storage')
-  getStorage(): Promise<StorageEndpointStatusDto> {
-    return this.queryBus.execute<ReadTeamStorageStatusQuery, StorageEndpointStatusDto>(
-      new ReadTeamStorageStatusQuery(),
+  async getStorage(@Req() request: SecurityHttpRequest): Promise<StorageEndpointStatusDto> {
+    await this.requireStorageAdministrator(request, false);
+    return safeStorageOperation(() =>
+      this.queryBus.execute<ReadTeamStorageStatusQuery, StorageEndpointStatusDto>(
+        new ReadTeamStorageStatusQuery(),
+      ),
     );
   }
 
   @Post('storage')
   @HttpCode(200)
-  async setStorage(@Body() body: SetStorageBody): Promise<StorageEndpointStatusDto> {
+  async setStorage(
+    @Body() body: SetStorageBody,
+    @Req() request: SecurityHttpRequest,
+  ): Promise<StorageEndpointStatusDto> {
+    await this.requireStorageAdministrator(request, true);
     const adapter = requireAdapter(body?.adapter);
-    return this.commandBus.execute<SwitchTeamStorageCommand, StorageEndpointStatusDto>(
-      new SwitchTeamStorageCommand(adapter),
+    return safeStorageOperation(() =>
+      this.commandBus.execute<SwitchTeamStorageCommand, StorageEndpointStatusDto>(
+        new SwitchTeamStorageCommand(adapter),
+      ),
     );
   }
 
   @Post('storage/configure')
   @HttpCode(200)
-  async configureStorage(@Body() body: ConfigureStorageBody): Promise<StorageEndpointStatusDto> {
+  async configureStorage(
+    @Body() body: ConfigureStorageBody,
+    @Req() request: SecurityHttpRequest,
+  ): Promise<StorageEndpointStatusDto> {
+    await this.requireStorageAdministrator(request, true);
     requireAdapter(body?.adapter);
-    return this.commandBus.execute<ConfigureTeamStorageCommand, StorageEndpointStatusDto>(
-      new ConfigureTeamStorageCommand(body),
+    return safeStorageOperation(() =>
+      this.commandBus.execute<ConfigureTeamStorageCommand, StorageEndpointStatusDto>(
+        new ConfigureTeamStorageCommand(body),
+      ),
     );
   }
 
   @Post('storage/test')
   @HttpCode(200)
-  async testStorage(@Body() body: TestStorageBody): Promise<StorageTestResultDto> {
+  async testStorage(
+    @Body() body: TestStorageBody,
+    @Req() request: SecurityHttpRequest,
+  ): Promise<StorageTestResultDto> {
+    await this.requireStorageAdministrator(request, true);
     const adapter = requireAdapter(body?.adapter);
     const { notionToken, notionTeamsDbId, obsidianApiUrl, obsidianApiKey } = body ?? {};
-    return this.commandBus.execute<TestTeamStorageCommand, StorageTestResultDto>(
-      new TestTeamStorageCommand({
-        adapter,
-        notionToken,
-        notionTeamsDbId,
-        obsidianApiUrl,
-        obsidianApiKey,
-      }),
+    return safeStorageOperation(() =>
+      this.commandBus.execute<TestTeamStorageCommand, StorageTestResultDto>(
+        new TestTeamStorageCommand({
+          adapter,
+          notionToken,
+          notionTeamsDbId,
+          obsidianApiUrl,
+          obsidianApiKey,
+        }),
+      ),
     );
   }
 
   @Post('storage/reload')
   @HttpCode(200)
-  async reloadStorage(): Promise<StorageEndpointStatusDto> {
-    return this.commandBus.execute<ReloadTeamStorageCommand, StorageEndpointStatusDto>(
-      new ReloadTeamStorageCommand(),
+  async reloadStorage(@Req() request: SecurityHttpRequest): Promise<StorageEndpointStatusDto> {
+    await this.requireStorageAdministrator(request, true);
+    return safeStorageOperation(() =>
+      this.commandBus.execute<ReloadTeamStorageCommand, StorageEndpointStatusDto>(
+        new ReloadTeamStorageCommand(),
+      ),
     );
+  }
+
+  private async requireStorageAdministrator(
+    request: SecurityHttpRequest,
+    mutation: boolean,
+  ): Promise<void> {
+    const authority = await resolveAuthorityOrThrow(this.authorities, request);
+    if (
+      mutation &&
+      authority.kind === 'browser' &&
+      !hasExactTrustedOrigin(request, this.policy.trustedOrigins)
+    ) {
+      throw safeHttpException(HttpStatus.FORBIDDEN, 'auth.forbidden');
+    }
+    if (authority.kind === 'public' || authority.kind === 'setup') {
+      throw safeHttpException(HttpStatus.UNAUTHORIZED, 'auth.unauthenticated');
+    }
+    if (authority.kind === 'service') {
+      if (!mutation && authority.capabilities.includes('storage:diagnostics')) return;
+      throw safeHttpException(HttpStatus.FORBIDDEN, 'auth.forbidden');
+    }
+    if (!canManageStorage(authority)) {
+      throw safeHttpException(HttpStatus.FORBIDDEN, 'auth.forbidden');
+    }
+  }
+}
+
+async function safeStorageOperation<T>(operation: () => Promise<T>): Promise<T> {
+  try {
+    return await operation();
+  } catch (error) {
+    if (error instanceof HttpException && error.getStatus() === HttpStatus.BAD_REQUEST) {
+      throw safeHttpException(HttpStatus.BAD_REQUEST, 'request.invalid');
+    }
+    throw safeHttpException(HttpStatus.SERVICE_UNAVAILABLE, 'internal.unavailable', true);
   }
 }

@@ -1,5 +1,9 @@
 import { io, type Socket } from 'socket.io-client';
-import type { ChatInboundCommand, ChatOutboundEvent, ChatConnectionStatus } from './chat-session-contract';
+import type {
+  ChatInboundCommand,
+  ChatOutboundEvent,
+  ChatConnectionStatus,
+} from './chat-session-contract';
 
 export type ChatEventHandler = (event: ChatOutboundEvent) => void;
 export type ChatStatusHandler = (status: ChatConnectionStatus, error?: string) => void;
@@ -44,31 +48,39 @@ function emitSocketCommand(
 ) {
   switch (command.kind) {
     case 'open_session':
-      socket.emit('open_session', {
-        id: command.channelId,
-        mode: 'sequential',
-        participantIds: [command.userId],
-        workflowRef: command.channelId,
-      }, (ack: SocketAck) => {
-        if (ack?.['id']) {
-          emitEvent({ kind: 'session_opened', channelId: String(ack['id']) });
-        }
-      });
+      socket.emit(
+        'open_session',
+        {
+          id: command.channelId,
+          mode: 'sequential',
+          participantIds: [command.userId],
+          workflowRef: command.channelId,
+        },
+        (ack: SocketAck) => {
+          if (ack?.['id']) {
+            emitEvent({ kind: 'session_opened', channelId: String(ack['id']) });
+          }
+        },
+      );
       return;
 
     case 'send_instruction':
-      socket.emit('receive_instruction', {
-        channelId: command.channelId,
-        content: command.content,
-        authorId: command.authorId,
-        ids: {
-          exchangeId: command.exchangeId,
-          executionId: command.executionId,
+      socket.emit(
+        'receive_instruction',
+        {
+          channelId: command.channelId,
+          content: command.content,
+          authorId: command.authorId,
+          ids: {
+            exchangeId: command.exchangeId,
+            executionId: command.executionId,
+          },
         },
-      }, (ack: SocketAck) => {
-        const event = instructionOutcomeEvent(ack);
-        if (event) emitEvent(event);
-      });
+        (ack: SocketAck) => {
+          const event = instructionOutcomeEvent(ack);
+          if (event) emitEvent(event);
+        },
+      );
       return;
 
     case 'halt_execution':
@@ -206,16 +218,20 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
       if (payload?.snapshot) emitEvent({ kind: 'run_status_snapshot', snapshot: payload.snapshot });
     });
     nextSocket.on('chat_component_ready', payload => {
-      if (payload?.component) emitEvent({ kind: 'chat_component_ready', component: payload.component });
+      if (payload?.component)
+        emitEvent({ kind: 'chat_component_ready', component: payload.component });
     });
     nextSocket.on('chat_component_updated', payload => {
-      if (payload?.component) emitEvent({ kind: 'chat_component_updated', component: payload.component });
+      if (payload?.component)
+        emitEvent({ kind: 'chat_component_updated', component: payload.component });
     });
     nextSocket.on('chat_component_removed', payload => {
-      if (payload?.component) emitEvent({ kind: 'chat_component_removed', component: payload.component });
+      if (payload?.component)
+        emitEvent({ kind: 'chat_component_removed', component: payload.component });
     });
     nextSocket.on('runtime_manifest_snapshot', payload => {
-      if (payload?.manifest) emitEvent({ kind: 'runtime_manifest_snapshot', manifest: payload.manifest });
+      if (payload?.manifest)
+        emitEvent({ kind: 'runtime_manifest_snapshot', manifest: payload.manifest });
     });
     nextSocket.on('session_search_results', payload => {
       emitEvent({
@@ -231,22 +247,30 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
       if (payload?.approval) emitEvent({ kind: 'approval_updated', approval: payload.approval });
     });
     nextSocket.on('coordination_requested', payload => {
-      if (payload?.coordination) emitEvent({ kind: 'coordination_requested', coordination: payload.coordination });
+      if (payload?.coordination)
+        emitEvent({ kind: 'coordination_requested', coordination: payload.coordination });
     });
     nextSocket.on('coordination_updated', payload => {
-      if (payload?.coordination) emitEvent({ kind: 'coordination_updated', coordination: payload.coordination });
+      if (payload?.coordination)
+        emitEvent({ kind: 'coordination_updated', coordination: payload.coordination });
     });
     nextSocket.on('coordination_resolved', payload => {
-      if (payload?.coordination) emitEvent({ kind: 'coordination_resolved', coordination: payload.coordination });
+      if (payload?.coordination)
+        emitEvent({ kind: 'coordination_resolved', coordination: payload.coordination });
     });
     nextSocket.on('negotiation_session_started', payload => {
-      if (payload?.session) emitEvent({ kind: 'negotiation_session_started', session: payload.session });
+      if (payload?.session)
+        emitEvent({ kind: 'negotiation_session_started', session: payload.session });
     });
     nextSocket.on('negotiation_session_updated', payload => {
-      if (payload?.session) emitEvent({ kind: 'negotiation_session_updated', session: payload.session });
+      if (payload?.session)
+        emitEvent({ kind: 'negotiation_session_updated', session: payload.session });
     });
     nextSocket.on('workflow_modification_proposed', payload => {
-      emitEvent({ kind: 'workflow_modification_proposed', modification: payload?.modification ?? null });
+      emitEvent({
+        kind: 'workflow_modification_proposed',
+        modification: payload?.modification ?? null,
+      });
     });
     nextSocket.on('chat_reply_started', payload => {
       emitEvent({
@@ -326,11 +350,15 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
 
       nextSocket.on('connect', () => {
         emitStatus('connected');
-        emitSocketCommand(nextSocket, {
-          kind: 'open_session',
-          channelId,
-          userId,
-        }, emitEvent);
+        emitSocketCommand(
+          nextSocket,
+          {
+            kind: 'open_session',
+            channelId,
+            userId,
+          },
+          emitEvent,
+        );
       });
 
       nextSocket.on('connect_error', err => {
@@ -345,7 +373,9 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
 
     send(command) {
       if (!socket || !socket.connected) {
-        emitEvent(errorEvent('채팅 서버에 연결되어 있지 않습니다. chat service 실행 상태를 확인해 주세요.'));
+        emitEvent(
+          errorEvent('채팅 서버에 연결되어 있지 않습니다. chat service 실행 상태를 확인해 주세요.'),
+        );
         return;
       }
       emitSocketCommand(socket, command, emitEvent);

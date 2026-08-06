@@ -41,26 +41,25 @@ export function LayoutBoard({
   getPanelsForSection,
 }: LayoutBoardProps) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [overId,     setOverId]     = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   const sectionSet = useMemo(() => new Set(sectionIds), [sectionIds]);
 
   // 섹션 drag → 섹션 대상만, 패널 drag → 패널 대상만
-  const collisionDetection: CollisionDetection = useCallback((args) => {
-    const isSection = sectionSet.has(args.active.id as string);
-    return closestCenter({
-      ...args,
-      droppableContainers: args.droppableContainers.filter(c =>
-        isSection
-          ? sectionSet.has(c.id as string)
-          : !sectionSet.has(c.id as string),
-      ),
-    });
-  }, [sectionSet]);
+  const collisionDetection: CollisionDetection = useCallback(
+    args => {
+      const isSection = sectionSet.has(args.active.id as string);
+      return closestCenter({
+        ...args,
+        droppableContainers: args.droppableContainers.filter(c =>
+          isSection ? sectionSet.has(c.id as string) : !sectionSet.has(c.id as string),
+        ),
+      });
+    },
+    [sectionSet],
+  );
 
   function handleDragStart({ active }: DragStartEvent) {
     setDraggingId(active.id as string);

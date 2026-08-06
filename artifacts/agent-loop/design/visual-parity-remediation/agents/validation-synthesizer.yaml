@@ -5,7 +5,7 @@ status: report_only
 roleRef: synthesizer
 
 purpose:
-  - Aggregate post-remediation validation evidence, score deltas, accepted deviations, and next-loop recommendations.
+  - Own validated subtree acceptance and integration while aggregating score deltas, accepted deviations, and next-loop recommendations.
 
 fixedSkills:
   - visual-parity-loop-operation
@@ -17,6 +17,7 @@ capabilities:
     - regression_budget_review
     - completion_audit
     - next_slice_recommendation
+    - subtree_integration
   forbidden:
     - marking_unvalidated_work_complete
     - hiding_regressions_as_polish
@@ -26,4 +27,3 @@ communication:
     - final_synthesis
     - audit_report
     - next_slice_handoff
-

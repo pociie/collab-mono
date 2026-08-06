@@ -14,7 +14,10 @@ export function MissionExtractionActions() {
   const [running, setRunning] = useState(false);
 
   const doc = activeDocumentId ? documentsById[activeDocumentId] : undefined;
-  const candidateAnchorIds = useMemo(() => doc?.candidateAnchorIds ?? [], [doc?.candidateAnchorIds]);
+  const candidateAnchorIds = useMemo(
+    () => doc?.candidateAnchorIds ?? [],
+    [doc?.candidateAnchorIds],
+  );
   const count = candidateAnchorIds.length;
 
   const handleExtract = useCallback(() => {

@@ -7,15 +7,13 @@ import { WorkspaceStorageConfigService } from './runtime-config/workspace-storag
 export interface WorkspaceStorageStatus {
   current?: WorkspaceStorageAdapter;
   available: WorkspaceStorageAdapter[];
-  obsidianApiUrl?: string;
   obsidianConfigured: boolean;
   notionConfigured: boolean;
-  notionDocumentsUrl?: string;
   revision: string;
   lastSyncedAt?: string;
   itemCount: number;
   refreshMs: number;
-  error?: string;
+  error?: 'storage.unavailable' | 'storage.unconfigured';
 }
 
 function emptySnapshot(source: WorkspaceStorageAdapter | 'none'): WorkspaceStoreSnapshot {
@@ -37,7 +35,7 @@ export class WorkspaceStorageSession {
   private currentSnapshot: WorkspaceStoreSnapshot;
   private loadedAt = 0;
   private reloadPromise?: Promise<void>;
-  private lastError?: string;
+  private lastError?: WorkspaceStorageStatus['error'];
 
   constructor(
     @Inject(WorkspaceStorageConfigService)
@@ -71,14 +69,11 @@ export class WorkspaceStorageSession {
   }
 
   get status(): WorkspaceStorageStatus {
-    const dbId = this.config.notionConfigured ? this.config.notionDocumentsDbId : undefined;
     return {
       current: this.config.adapter,
       available: this.config.available,
-      obsidianApiUrl: this.config.obsidianConfigured ? this.config.obsidianApiUrl : undefined,
       obsidianConfigured: this.config.obsidianConfigured,
       notionConfigured: this.config.notionConfigured,
-      notionDocumentsUrl: dbId ? `https://www.notion.so/${dbId.replace(/-/g, '')}` : undefined,
       revision: this.currentSnapshot.revision,
       lastSyncedAt: this.currentSnapshot.syncedAt || undefined,
       itemCount: this.currentSnapshot.documentCount,
@@ -98,9 +93,9 @@ export class WorkspaceStorageSession {
         const next = await this.adapters.createReader(adapter).loadSnapshot();
 
         this.currentSnapshot = next;
-        this.lastError = adapter ? undefined : '저장소 adapter가 설정되지 않았습니다.';
+        this.lastError = adapter ? undefined : 'storage.unconfigured';
       } catch (error) {
-        this.lastError = error instanceof Error ? error.message : String(error);
+        this.lastError = 'storage.unavailable';
         if (propagateError) throw error;
       } finally {
         this.loadedAt = Date.now();

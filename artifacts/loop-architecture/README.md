@@ -15,10 +15,15 @@ artifacts/loop-architecture/
   core/
     loop-governance.md
     loop-execution-guardrails.md
+    plan-execution-efficiency-governance.md
     loop-composition-guide.md
     pre-route-workflow-resolution.md
     agent-composition-governance.md
+    agent-configuration-governance.md
+    ai-execution-governance.md
     execution-provenance-governance.md
+    runtime-work-session-governance.md
+    slice-delivery-observability-governance.md
     source-control-governance.md
     branch-operation-governance.md
   package/
@@ -27,6 +32,12 @@ artifacts/loop-architecture/
     loop-fitness-checks.md
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
+    agent-composition-binding-contract.md
+    agent-responsibility-catalog.json
+    ai-execution-envelope-contract.md
+    ai-execution-mode-catalog.json
+    runtime-capability-catalog.json
+    runtime-evidence-policy-catalog.json
     context-documentation-governance.md
   lifecycle/
     loop-lifecycle.md
@@ -37,6 +48,9 @@ artifacts/loop-architecture/
     loop-start.md
     context-selection.md
     package-review.md
+    plan-readiness-review.md
+    session-checkpoint.md
+    slice-delivery-checkpoint.md
     pre-route-workflow-resolution.md
     slice-execution.md
     validation.md
@@ -50,7 +64,10 @@ artifacts/loop-architecture/
     check_loop_registry.py
     check_loop_skills.py
     check_git_operation.py
+    review_plan_readiness.py
     loop_fitness.py
+    check_ai_execution_contract.cjs
+    test_check_ai_execution_contract.cjs
   skill/
     loop-operation/
     loop-plan-generation/
@@ -65,20 +82,37 @@ For ordinary loop operation:
 1. [Loop Governance](./core/loop-governance.md)
 2. [Loop Execution Guardrails](./core/loop-execution-guardrails.md)
 3. [Loop Composition Guide](./core/loop-composition-guide.md)
-4. [Pre-Route Workflow Resolution](./core/pre-route-workflow-resolution.md)
+4. [Plan Execution Efficiency Governance](./core/plan-execution-efficiency-governance.md)
+   before a roadmap or plan becomes an executable slice, especially when
+   context, validation, evidence, orchestration, or tool cost is material.
+5. [Pre-Route Workflow Resolution](./core/pre-route-workflow-resolution.md)
    when a loop plan needs agent architecture, parallel review, root-cause
    discovery, or improvement metrics before execution.
-5. [Agent Composition Governance](./core/agent-composition-governance.md) when
+6. [Agent Composition Governance](./core/agent-composition-governance.md) when
    a loop needs reusable role profiles, skill binding, or role promotion rules.
-6. [Execution Provenance Governance](./core/execution-provenance-governance.md)
-   when a selected architecture pattern must be proven through execution mode,
+7. [Agent Configuration Governance](./core/agent-configuration-governance.md)
+   when framework defaults, project profiles, loop-local agents and user
+   runtime selection must resolve into one authority-bounded composition.
+8. [AI Execution Governance](./core/ai-execution-governance.md) when a request
+   needs a high-level participation mode, capability decisions, and an evidence
+   tier without confusing them with coordinator authority or execution surface.
+9. [Execution Provenance Governance](./core/execution-provenance-governance.md)
+   when a selected architecture pattern must be proven through execution surface,
    worker or subagent provenance, dispatch waves, fan-in matrices, and
    materialized artifacts.
-7. [Source Control Governance](./core/source-control-governance.md) when the
-   loop will edit files, create commits, push a branch, or open a pull request.
-8. [Branch Operation Governance](./core/branch-operation-governance.md) when
-   the loop needs a branch naming strategy, pull request readiness rules,
-   published-branch update policy, or post-merge delivery evidence.
+10. [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
+    when execution needs multiple resumable sessions, parallel agent assignment,
+    ownership isolation, durable observations, recovery, or pause and stop
+    decisions under `.collab/memory`.
+11. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
+    when any selected or inferred agent architecture must turn accepted outputs
+    into commits, slice summaries, checkpoints, and final metrics without losing
+    pattern-local evidence or authority.
+12. [Source Control Governance](./core/source-control-governance.md) when the
+    loop will edit files, create commits, push a branch, or open a pull request.
+13. [Branch Operation Governance](./core/branch-operation-governance.md) when
+    the loop needs a branch naming strategy, pull request readiness rules,
+    published-branch update policy, or post-merge delivery evidence.
 
 For creating or reviewing a context-specific loop package:
 
@@ -89,7 +123,13 @@ For creating or reviewing a context-specific loop package:
    when package phases need report-only workflow architecture evidence.
 5. [Agent Role Profile Contract](./package/agent-role-profile-contract.md)
    when a context package stores reusable role profiles in `agents/`.
-6. [Context Documentation Governance](./package/context-documentation-governance.md)
+6. [Agent Composition Binding Contract](./package/agent-composition-binding-contract.md)
+   when a loop resolves framework, project, local and user configuration into
+   provider-neutral responsibility and authority bindings.
+7. [AI Execution Envelope Contract](./package/ai-execution-envelope-contract.md)
+   and its mode, capability, and evidence catalogs when a loop declares which
+   execution-policy candidates it can support.
+8. [Context Documentation Governance](./package/context-documentation-governance.md)
    when a loop updates agent context files, architecture docs, module READMEs,
    or documentation fitness.
 
@@ -163,6 +203,11 @@ They should start as report-only and become hard gates only through lifecycle ha
 Scripts should not decide architecture direction.
 They make repeated structural checks visible so the worker can choose the next safe slice.
 
+Use the report-only plan readiness analyzer before expensive execution when a
+plan may contain an unbounded roadmap, repeated full-context reads, late
+baseline discovery, broad validation reruns, or unproven tool capabilities.
+The analyzer supplies signals; the coordinator owns the readiness decision.
+
 ## Agent Workflow Architecture
 
 When a plan asks for agent architecture, parallel execution, token or speed
@@ -174,6 +219,13 @@ extract phase candidates from evidence, select architecture patterns, bind
 roles, communication policies, hooks, skills, tools, validation, and improvement
 metrics, then keep the result report-only until lifecycle hardening promotes it.
 
+Use [AI Execution Governance](./core/ai-execution-governance.md) before binding
+tools or agents. Keep work purpose, AI execution mode, coordinator mode,
+architecture pattern, execution surface, capability decision, and evidence
+policy as independent axes. A mode may request capabilities and evidence; it
+never grants authority. The catalogs remain report-only until a follow-up
+runtime slice proves versioned document/runtime parity.
+
 Use [Agent Composition Governance](./core/agent-composition-governance.md) and
 [Agent Role Profile Contract](./package/agent-role-profile-contract.md) when a
 context package needs stable `agents/*.yaml` role profiles. Role profiles should
@@ -182,10 +234,25 @@ runtime workers or duplicate skills under role names.
 
 Use [Execution Provenance Governance](./core/execution-provenance-governance.md)
 when a selected pattern must be operated through `orca_orchestration`,
-`codex_subagent`, or `local_coordinator_only` execution modes. The execution
-mode does not replace role artifacts; worker output must be materialized into
+`codex_subagent`, or `local_coordinator_only` execution surfaces. The execution
+surface does not replace role artifacts; worker output must be materialized into
 the required evidence and synthesized through fan-in before completion is
 claimed.
+
+Use [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
+when a workspace must operate several work sessions or several agents safely.
+It binds accepted slices to opaque session ids, assignment-scoped outputs,
+workspace-wide ownership claims, durable facts and projections, explicit
+handoff transfer, review backpressure, and recovery decisions. Apply the
+[Session Checkpoint Hook](./hooks/session-checkpoint.md) before dispatch and at
+handoff, fan-in, validation, pause, recovery, and close boundaries.
+
+Use [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
+after architecture selection. It normalizes common, nested, context-specific,
+and newly inferred architectures through delivery adapters so pipeline,
+fan-out/fan-in, expert-pool, generator-validator, supervisor, hierarchy, quorum,
+review-only, and monitoring contributions reach Git and session reporting with
+the correct aggregation and authority.
 
 ## Context Documentation
 

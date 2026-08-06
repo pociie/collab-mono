@@ -47,7 +47,9 @@ export interface WorkspaceStorageWriterDependencies<
   readStatus(): WorkspaceStorageWriteStatus;
   readSnapshot(): WorkspaceStorageWriteSnapshot<TDocument>;
   reloadFrom(adapter: WorkspaceStorageAdapterKind, propagateError: boolean): Promise<void>;
-  createObsidianWriter(defaultTeamId?: string): WorkspaceObsidianDocumentWriter<TCreateInput, TCreateResult, TDocument>;
+  createObsidianWriter(
+    defaultTeamId?: string,
+  ): WorkspaceObsidianDocumentWriter<TCreateInput, TCreateResult, TDocument>;
   createNotionWriter(): WorkspaceNotionManifestWriter<TContext>;
 }
 
@@ -57,13 +59,22 @@ export function createSyncWorkspaceNotionManifestsUseCase<
   TContext,
   TDocument,
 >(
-  dependencies: WorkspaceStorageWriterDependencies<TCreateInput, TCreateResult, TContext, TDocument>,
+  dependencies: WorkspaceStorageWriterDependencies<
+    TCreateInput,
+    TCreateResult,
+    TContext,
+    TDocument
+  >,
 ) {
-  return async (context: TContext): Promise<{ synced: number; skipped: number; errors: number }> => {
+  return async (
+    context: TContext,
+  ): Promise<{ synced: number; skipped: number; errors: number }> => {
     if (!dependencies.readStatus().notionConfigured) {
       return { synced: 0, skipped: 0, errors: 0 };
     }
-    return dependencies.createNotionWriter().syncAllManifests(context);
+    const result = await dependencies.createNotionWriter().syncAllManifests(context);
+    await dependencies.reloadFrom('notion', true);
+    return result;
   };
 }
 
@@ -73,9 +84,16 @@ export function createWorkspaceDocumentWriteUseCase<
   TContext,
   TDocument,
 >(
-  dependencies: WorkspaceStorageWriterDependencies<TCreateInput, TCreateResult, TContext, TDocument>,
+  dependencies: WorkspaceStorageWriterDependencies<
+    TCreateInput,
+    TCreateResult,
+    TContext,
+    TDocument
+  >,
 ) {
-  return async (input: TCreateInput): Promise<{
+  return async (
+    input: TCreateInput,
+  ): Promise<{
     documentId: string;
     path: string;
     revision: string;
@@ -108,12 +126,18 @@ export function createWorkspaceMissionDeployRecordWriteUseCase<
   TContext,
   TDocument,
 >(
-  dependencies: WorkspaceStorageWriterDependencies<TCreateInput, TCreateResult, TContext, TDocument>,
+  dependencies: WorkspaceStorageWriterDependencies<
+    TCreateInput,
+    TCreateResult,
+    TContext,
+    TDocument
+  >,
 ) {
   return async (input: unknown): Promise<void> => {
     const status = dependencies.readStatus();
     if (status.adapter !== 'obsidian' || !status.obsidianConfigured) return;
     await dependencies.createObsidianWriter().writeMissionDeployRecord(input);
+    await dependencies.reloadFrom('obsidian', true);
   };
 }
 
@@ -123,17 +147,20 @@ export function createWorkspaceExtractionRecordWriteUseCase<
   TContext,
   TDocument,
 >(
-  dependencies: WorkspaceStorageWriterDependencies<TCreateInput, TCreateResult, TContext, TDocument>,
+  dependencies: WorkspaceStorageWriterDependencies<
+    TCreateInput,
+    TCreateResult,
+    TContext,
+    TDocument
+  >,
 ) {
-  return async (input: {
-    documentId: string;
-    extractedAnchorIds: string[];
-  }): Promise<void> => {
+  return async (input: { documentId: string; extractedAnchorIds: string[] }): Promise<void> => {
     const status = dependencies.readStatus();
     if (status.adapter !== 'obsidian' || !status.obsidianConfigured) return;
     await dependencies
       .createObsidianWriter()
       .writeExtractionRecord(input.documentId, input.extractedAnchorIds);
+    await dependencies.reloadFrom('obsidian', true);
   };
 }
 
@@ -143,7 +170,12 @@ export function createWorkspaceMissionStatusUpdateUseCase<
   TContext,
   TDocument,
 >(
-  dependencies: WorkspaceStorageWriterDependencies<TCreateInput, TCreateResult, TContext, TDocument>,
+  dependencies: WorkspaceStorageWriterDependencies<
+    TCreateInput,
+    TCreateResult,
+    TContext,
+    TDocument
+  >,
 ) {
   return async (input: {
     missionId: string;
@@ -155,25 +187,28 @@ export function createWorkspaceMissionStatusUpdateUseCase<
 
     const document = dependencies
       .readSnapshot()
-      .documents
-      .find((candidate): candidate is TDocument & WorkspaceStorageWriteSnapshotDocument =>
-        isWorkspaceStorageWriteSnapshotDocument(candidate) &&
-        candidate.doc.id === input.documentId,
+      .documents.find(
+        (candidate): candidate is TDocument & WorkspaceStorageWriteSnapshotDocument =>
+          isWorkspaceStorageWriteSnapshotDocument(candidate) &&
+          candidate.doc.id === input.documentId,
       );
     if (!document) return;
 
     await dependencies
       .createObsidianWriter()
       .updateSidecarMissionStatus(document, input.missionId, input.status);
+    await dependencies.reloadFrom('obsidian', true);
   };
 }
 
 function isWorkspaceStorageWriteSnapshotDocument(
   candidate: unknown,
 ): candidate is WorkspaceStorageWriteSnapshotDocument {
-  return !!candidate &&
+  return (
+    !!candidate &&
     typeof candidate === 'object' &&
     'doc' in candidate &&
     !!(candidate as { doc?: unknown }).doc &&
-    typeof (candidate as { doc: { id?: unknown } }).doc.id === 'string';
+    typeof (candidate as { doc: { id?: unknown } }).doc.id === 'string'
+  );
 }
