@@ -1,0 +1,226 @@
+# Phase 1A Routing Domain Contract Work Order
+
+## Status And Authority
+
+- Status: `candidate_pending_phase0r_readiness`
+- Governing plan:
+  [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
+- Predecessor:
+  [Phase 0R Reconciliation](./phase-0r-reconciliation.md)
+- Candidate active slice: `phase1a-routing-domain-contract`
+- Owner module: `@collab/feature-agent-runtime`
+- Mode candidate: `loop`
+- Coordinator mode: `coordination_and_integration`
+- Primary pattern: `generator_validator`
+- Nested pattern: `pipeline`
+- Runtime effect: `none`
+- Gateway effect: `none`
+- Schema effect: `none`
+- Public API effect: `none`
+- Activation effect: `none`
+
+This is the only candidate source-writing slice that Phase 0R may enable. It is
+not executable until an independent readiness decision changes the status to
+`ready`. No later Phase 1, persistence, Gateway, manifest, provider, UI, or
+activation slice is implied by this work order.
+
+## Outcome Contract
+
+Add the complete provider-neutral domain language needed to represent an
+engineering routing candidate, dependency-aware slice plan, and one effective
+execution envelope without reusing a mode as authority, topology, model,
+provider, workspace, workstream, composition, or completion policy.
+
+The slice is additive and private to the Agent Runtime module. It creates the
+stable target language against which the current coupled
+`RuntimeModePolicyCatalog` can be translated in a later separately accepted
+slice. It does not make the new contract effective.
+
+## Source Revision And Contract Refs
+
+- Expected start revision: the accepted Phase 0R delivery commit
+- Catalog refs:
+  - `ai-execution-mode-catalog-v1`
+  - `runtime-capability-catalog-v1`
+  - `runtime-evidence-policy-catalog-v1`
+  - `agent-composition-binding-contract`
+- Source-controlled refs:
+  - [routing acceptance corpus](../contracts/routing-acceptance-corpus-v1.json)
+  - [Runtime/Gateway parity fixtures](../contracts/runtime-gateway-parity-fixtures-v1.json)
+  - [memory ledger v4 design](../contracts/memory-ledger-v4-design.md)
+- Boundary refs:
+  - `config/project-structure/module-boundary-map.mjs#feature-agent-runtime`
+  - `docs/architecture/module-operating-model.md`
+
+## Owned Write Scope
+
+The source-writing assignment may create or update only:
+
+```text
+apps/components/core-domain/agent-runtime/domain/execution-routing/**
+apps/components/core-domain/agent-runtime/test/execution-routing-domain-contract.test.ts
+```
+
+If the implementation requires another path, a public export, an application
+port, an adapter, composition wiring, or a consumer change, stop and return to
+readiness. The integration owner alone may update this work order for delivery
+facts after validation.
+
+## Required Domain Contract
+
+### Independent axes
+
+The immutable contract must keep these fields independently addressable:
+
+- 12 work purposes and one or more purpose evidence refs;
+- one of the six execution-mode candidates plus alternatives and selection
+  evidence;
+- common or context-qualified workstreams with responsibility requirements;
+- normalized pattern graph, coordinator mode, and execution-surface candidate;
+- requested capabilities and separately owned capability decisions;
+- model/provider request hints without resolved model/provider authority;
+- evidence requirements, human gates, budgets, degradation, and unresolved
+  outcomes;
+- composition, binding, assignment, ownership-claim, session, slice, run, and
+  provenance refs;
+- candidate and effective contract versions.
+
+The effective envelope accepts only owner decisions and already-resolved refs.
+It never derives authority from mode, purpose, workstream, pattern, model,
+provider, prompt fields, or agent ids.
+
+### Workstream contract
+
+Freeze the 14 common workstreams used by the routing corpus. A qualified
+extension uses a value-safe namespace/id and may add responsibility/evidence
+requirements only. It cannot declare mode, topology, model/provider,
+capability grants, source-control authority, or completion.
+
+Unknown unqualified ids fail closed. Unknown qualified extensions remain an
+unresolved candidate until a later catalog-port slice verifies their registry
+and provenance.
+
+### Mixed-request routing plan
+
+A routing plan contains bounded slice candidates, stable slice ids,
+dependencies, requested outcomes, alternatives, and unresolved results.
+Dependencies must be acyclic and reference an existing slice. Each activated
+slice can have at most one effective envelope. Unresolved slices have no
+effective envelope and cannot claim dispatch, mutation, completion, or commit.
+
+### Value safety and immutability
+
+All ids and refs use bounded value-safe forms. Inputs are copied before deep
+freezing. Duplicate ids, empty evidence, contradictory requested/allowed
+effects, capability decisions without owner refs, unaccepted composition refs,
+and replayable authority material are rejected.
+
+## Compatibility Contract
+
+- Do not edit or delete `RuntimeModePolicyCatalog`, its six-mode compatibility
+  profile, transitions, public inbound ports, or composition bundle.
+- Do not make the new domain contract reachable from Chat Gateway or a public
+  package subpath in this slice.
+- The current mode-owned model tier, reasoning effort, workflow, workspace
+  requirement, supported capability, budget, and workstream restrictions remain
+  classified legacy shadow behavior. They are not copied into the new target
+  contract as owner decisions.
+- No static JSON catalog import is allowed in the domain.
+
+## Agent Composition And Delivery
+
+| Binding               | Responsibility and authority                                                            | Output                                         | Non-authority                                                              | Commit boundary |
+| --------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------- | --------------- |
+| `runtime-domain-lead` | bounded owner of the exact write scope and domain invariants                            | domain contract plus focused tests             | Gateway, persistence, adapters, public exports, readiness, self-validation | none            |
+| `contract-validator`  | independent validation of invariants, scope, compatibility, tests, and target alignment | accepted/narrowed/rejected validation evidence | implementation, source edits, integration, readiness, commit               | none            |
+| `integration-owner`   | fan-in accepted paths, run validation ladder, reconcile staged scope, create one commit | delivery checkpoint and commit ref             | rewriting rejected output, widening scope, self-validating domain behavior | integration     |
+| `orchestrator`        | dependency, budget, stop-condition, and escalation coordination                         | assignment and delivery provenance             | implementation write or validation acceptance                              | none            |
+
+Delivery is serialized:
+
+```text
+domain generator -> focused checks -> independent validator
+  -> accepted fan-in -> package checks -> integration-owner commit
+```
+
+No parallel source-writing lane is permitted. The source claim is acquired only
+when the domain assignment starts and is released only after accepted fan-in or
+rollback. The validator receives read-only scope and no claim.
+
+## Assignment And Claim Contract
+
+- Generator assignment id: `issue42.phase1a.assignment.runtime-domain-lead`
+- Validator assignment id: `issue42.phase1a.assignment.contract-validator`
+- Integration assignment id: `issue42.phase1a.assignment.integration-owner`
+- Write claim id: `issue42.phase1a.claim.execution-routing-domain`
+- Claim scope kind/ref: `directory` /
+  `apps/components/core-domain/agent-runtime/domain/execution-routing`
+- Claim mode: `write`
+- Validation refs:
+  - focused execution-routing test
+  - Agent Runtime typecheck
+  - Agent Runtime full tests
+  - AI execution contract check
+  - agent composition check
+  - module architecture fitness
+- Stop conditions:
+  - public surface or consumer change required;
+  - existing effective runtime behavior must change;
+  - filesystem, SQLite, React, SDK, transport, or provider import enters the
+    domain;
+  - a field collapses mode, authority, topology, model/provider, or workstream;
+  - validator independence or integration ownership cannot be proven.
+
+## Context Capsule And Budget
+
+The generator receives only this work order, the three linked contracts, the
+current execution-mode domain files/tests, the module operating model, and the
+boundary-map entry. Advisory context budget: 12 source documents and 18,000
+input tokens. It does not receive later roadmap phases, Gateway implementation
+details, schema migration implementation, or prior conversation history.
+
+## Verification Ladder
+
+Focused:
+
+```sh
+npm --prefix apps/components/core-domain/agent-runtime run test -- test/execution-routing-domain-contract.test.ts
+```
+
+Package:
+
+```sh
+npm --prefix apps/components/core-domain/agent-runtime run typecheck
+npm --prefix apps/components/core-domain/agent-runtime run test
+```
+
+Architecture and contract:
+
+```sh
+node artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs --json
+node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
+node governance/hexagonal-architecture/component-hexagonal-shape-fitness.mjs
+node governance/hexagonal-architecture/component-layer-dependency-fitness.mjs
+```
+
+## Acceptance And Commit Contract
+
+The slice is accepted only when:
+
+1. every required axis and all 12 purposes, 6 modes, 14 common workstreams, 6
+   patterns, 16 capabilities, 5 unresolved outcomes, and 5 evidence tiers are
+   representable without catalog imports;
+2. mixed-slice dependency, cycle, alternatives, unresolved, and one-effective-
+   envelope invariants pass focused tests;
+3. authority non-amplification and requested-versus-allowed effects pass
+   negative tests for every mode;
+4. no existing production consumer, public export, runtime behavior, schema,
+   Gateway path, model/provider selection, or projection changes;
+5. independent validation accepts the output and the integration owner stages
+   only claimed paths.
+
+Commit policy: exactly one integration commit after acceptance, with proposed
+title `feat(agent-runtime): add routing domain contract`. A failed or narrowed
+validation produces no implementation commit until corrections are accepted.
+Rollback is deletion/reversion of the additive private domain files and test;
+the existing compatibility runtime remains authoritative throughout.

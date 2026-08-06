@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `active`
+- Status: `contract_package_ready_for_commit`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
 - Active slice: `phase0r`
@@ -33,9 +33,9 @@ it does not grant runtime authority or replace the canonical session ledger.
 | 0R-6 Gateway parity             | duplicated vocabulary and mismatch inventory                                                 | complete                                                   | shadow and effective execution cannot be distinguished                              |
 | 0R-7 corpus and coverage        | versioned value-safe fixtures and coverage obligations                                       | complete as report-only contract                           | a registered purpose, mode, pattern, hard invariant, or unresolved result is absent |
 | 0R-8 dormant paths              | behavior-preserving reachability disposition                                                 | complete; retain explicitly unreachable compatibility code | current execution can reach seed/transfer/cancellation behavior                     |
-| 0R-9 memory design              | v4 identity, atomicity, migration, rebuild, rollback, redaction, failure, concurrency design | pending E4 acceptance                                      | design requires manual projections or silent persistence loss                       |
-| 0R-10 composition/delivery      | next-slice bindings, validator, claims, adapter, and commit contract                         | pending next-slice selection                               | integration or validation authority is unresolved                                   |
-| 0R-11 readiness                 | independent validation and exactly one next slice                                            | pending                                                    | any Phase 0R exit criterion remains incomplete                                      |
+| 0R-9 memory design              | v4 identity, atomicity, migration, rebuild, rollback, redaction, failure, concurrency design | complete; design v2 accepted by independent E4             | design requires manual projections or silent persistence loss                       |
+| 0R-10 composition/delivery      | next-slice bindings, validator, claims, adapter, and commit contract                         | complete for sole Phase 1A candidate; no claim acquired    | integration or validation authority is unresolved                                   |
+| 0R-11 readiness                 | independent validation and exactly one next slice                                            | pending source-controlled delivery commit and final review | any Phase 0R exit criterion remains incomplete                                      |
 
 Resume from the earliest invalidated stage. Do not fan out later roadmap phases
 or activate source-writing runtime behavior from this work order.
@@ -53,6 +53,9 @@ or activate source-writing runtime behavior from this work order.
 | Chat Gateway tests             | 293 files, 1160 tests pass                                                                                                               | focused baseline                                          |
 | AI execution catalog check     | 6 modes, 12 purposes, 16 capabilities, 13 evidence kinds, 5 tiers, 6 patterns; zero issues                                               | contract baseline                                         |
 | agent composition check        | 6 loops and 15 project profiles; pass                                                                                                    | composition baseline                                      |
+| routing corpus validator       | 31 fixtures; 12 purposes, 6 modes, 14 workstreams, 6 patterns, 5 unresolved outcomes; pass                                               | report-only routing baseline                              |
+| Runtime/Gateway parity         | 12 fixtures, 10 dimensions, and all 36 transition pairs classified; zero validator issues                                                | classified drift baseline; 10 activation blockers remain  |
+| dormant Gateway reachability   | focused opening/submission suites: 2 files and 7 tests pass                                                                              | behavior-preserving reachability baseline                 |
 | loop architecture strict check | zero issues and zero warnings                                                                                                            | architecture baseline                                     |
 | plan readiness analyzer        | `coordinator_required`; warnings are large plan context and phase count                                                                  | accepted report-only warning                              |
 | root typecheck                 | fails outside this documentation slice because Admin/Board package subpath outputs are unavailable and downstream React types cascade    | pre-existing root baseline; not a Phase 0R source finding |
@@ -201,22 +204,22 @@ V4 cannot be accepted until a design proves all of the following without code:
 
 ## Composition And Readiness
 
-The current local coordinator and documentation integration owner are explicit
-schema v3 bindings. The independent contract-validator binding is declared but
-unassigned. It has no implementation or commit authority. No delegated worker
-execution is claimed.
+The local coordinator and documentation integration owner are explicit schema
+v3 bindings. The independent contract-validator completed three read-only Orca
+assignments: two narrowed design revisions and accepted design v2 through Task
+`task_1431e27a8368`, Dispatch `ctx_1362e6dd34ef`, and message
+`msg_819ad55bf8f3`. Its validation result has no implementation, integration,
+commit, activation, readiness, or human authority.
 
 Readiness remains deferred until:
 
-1. the v4 design receives independent E4 validation;
-2. corpus coverage is generated and all hard invariants pass;
-3. the dormant-path disposition is covered by reachable-call tests;
-4. exactly one bounded next source-writing slice has owner, validator,
-   write-scope, claim, adapter, rollback, and commit contracts;
-5. source document validation and focused package baselines remain green.
+1. the integration owner commits this accepted report-only contract package;
+2. the post-commit readiness validator resolves the immutable delivery revision;
+3. source document validation and focused package baselines remain green;
+4. the readiness decision authorizes exactly Phase 1A and no later slice.
 
-The provisional next-slice candidate is pure Agent Runtime domain/application
-vocabulary and replaceable policy ports. It must not change Gateway execution,
-schema v3, public transport/UI, model/provider selection, or source-control
-behavior. This candidate is not enabled until the readiness decision is
-accepted by the independent validator and integration owner.
+The sole next-slice candidate is the additive private Agent Runtime domain
+contract in `phase-1a-routing-domain-contract.md`. It must not change Gateway
+execution, schema v3, public transport/UI, model/provider selection, or
+source-control behavior. It remains disabled until the post-commit readiness
+decision is accepted by the independent validator and integration owner.

@@ -68,15 +68,19 @@ runtime session must also reference their source-session evidence.
 
 ## Current Index
 
-| Role                                                            | Tracked document                                     | Status                                                                            |
-| --------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------- |
-| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md` | active; Phase 0R only                                                             |
-| runtime document management planning contract                   | `contracts/runtime-document-management.md`           | report-only; implementation deferred to the accepted persistence slice            |
-| routing acceptance corpus                                       | `contracts/routing-acceptance-corpus-v1.json`        | frozen Phase 0R candidate/coverage contract; report-only                          |
-| routing corpus validator                                        | `scripts/check-routing-acceptance-corpus.mjs`        | deterministic coverage and safety-contract check                                  |
-| active Phase 0R work order                                      | `work-orders/phase-0r-reconciliation.md`             | active; source-controlled execution capsule for session `issue42-phase0r-f93d8b5` |
-| runtime session documents                                       | `.collab/memory/sessions/<session-id>/`              | gitignored canonical runtime scope                                                |
-| promoted contracts, work orders, readiness, decisions, delivery | role directories above                               | create on first accepted promotion                                                |
+| Role                                                            | Tracked document                                     | Status                                                                             |
+| --------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md` | active; Phase 0R only                                                              |
+| runtime document management planning contract                   | `contracts/runtime-document-management.md`           | report-only; implementation deferred to the accepted persistence slice             |
+| memory ledger v4 design contract                                | `contracts/memory-ledger-v4-design.md`               | design v2 accepted by independent E4; implementation and migration remain disabled |
+| Agent Runtime/Gateway parity fixtures                           | `contracts/runtime-gateway-parity-fixtures-v1.json`  | classified Phase 0R drift baseline; activation blockers remain explicit            |
+| routing acceptance corpus                                       | `contracts/routing-acceptance-corpus-v1.json`        | frozen Phase 0R candidate/coverage contract; report-only                           |
+| routing corpus validator                                        | `scripts/check-routing-acceptance-corpus.mjs`        | deterministic coverage and safety-contract check                                   |
+| runtime/Gateway parity validator                                | `scripts/check-runtime-gateway-parity-fixtures.mjs`  | validates source snapshots, transitions, drift dimensions, and blocker ownership   |
+| active Phase 0R work order                                      | `work-orders/phase-0r-reconciliation.md`             | contract package ready for commit; post-commit readiness remains pending           |
+| candidate Phase 1A work order                                   | `work-orders/phase-1a-routing-domain-contract.md`    | sole next-slice candidate; disabled pending Phase 0R readiness                     |
+| runtime session documents                                       | `.collab/memory/sessions/<session-id>/`              | gitignored canonical runtime scope                                                 |
+| promoted contracts, work orders, readiness, decisions, delivery | role directories above                               | create on first accepted promotion                                                 |
 
 This index records source-controlled ownership only. Runtime status, assignment
 state, evidence acceptance, and projection freshness are read from the selected
