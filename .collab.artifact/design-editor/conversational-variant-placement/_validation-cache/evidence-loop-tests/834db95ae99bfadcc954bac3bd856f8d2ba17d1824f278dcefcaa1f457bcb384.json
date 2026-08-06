@@ -1,0 +1,13 @@
+{
+  "cacheKey": "834db95ae99bfadcc954bac3bd856f8d2ba17d1824f278dcefcaa1f457bcb384",
+  "command": "python3 -m unittest discover -s artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts -p 'test_*.py' -v && node --test artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.test.mjs",
+  "completedAt": "2026-08-06T00:25:50.950971Z",
+  "durationMs": 97,
+  "planHash": "23814e1964c8dc954512f057ba69a288605da7cbb13afb0e37c8a8a3eb2594ed",
+  "result": "passed",
+  "schemaVersion": "collab-validation-receipt/v1",
+  "sourceRevision": "fae0583d9e93a710010789af83a86c8de6d71615+worktree.8a00e989fa0df41e",
+  "summary": "12 Python tests and 3 Node resolver tests passed",
+  "upstreamCacheKeys": {},
+  "validationId": "evidence-loop-tests"
+}
