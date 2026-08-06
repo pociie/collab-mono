@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `contract_package_ready_for_commit`
+- Status: `completed`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
 - Active slice: `phase0r`
@@ -13,8 +13,12 @@
 - Pattern: `pipeline`
 - Execution surface: local coordinator with Orca read-only provenance
 - Coordinator mode: `coordination_and_integration`
-- Later slices enabled: none
-- Readiness: `deferred`
+- Later slices enabled: `phase1a-routing-domain-contract` only
+- Readiness: `accepted`
+- Readiness decision:
+  [Phase 0R Readiness Decision](../readiness/phase-0r-readiness.md)
+- Delivery revisions: `6c41e73`, `49ab023`, `d2ae815`, and the commit
+  containing the source-controlled readiness decision
 
 This is the compact source-controlled execution capsule for Phase 0R. Canonical
 run state, logical document facts, decisions, traces, and metrics remain in
@@ -35,7 +39,7 @@ it does not grant runtime authority or replace the canonical session ledger.
 | 0R-8 dormant paths              | behavior-preserving reachability disposition                                                 | complete; retain explicitly unreachable compatibility code | current execution can reach seed/transfer/cancellation behavior                     |
 | 0R-9 memory design              | v4 identity, atomicity, migration, rebuild, rollback, redaction, failure, concurrency design | complete; design v2 accepted by independent E4             | design requires manual projections or silent persistence loss                       |
 | 0R-10 composition/delivery      | next-slice bindings, validator, claims, adapter, and commit contract                         | complete for sole Phase 1A candidate; no claim acquired    | integration or validation authority is unresolved                                   |
-| 0R-11 readiness                 | independent validation and exactly one next slice                                            | pending source-controlled delivery commit and final review | any Phase 0R exit criterion remains incomplete                                      |
+| 0R-11 readiness                 | independent validation and exactly one next slice                                            | complete; accepted at `d2ae815` through `msg_0e15e91c33c7` | any Phase 0R exit criterion remains incomplete                                      |
 
 Resume from the earliest invalidated stage. Do not fan out later roadmap phases
 or activate source-writing runtime behavior from this work order.
@@ -211,15 +215,15 @@ assignments: two narrowed design revisions and accepted design v2 through Task
 `msg_819ad55bf8f3`. Its validation result has no implementation, integration,
 commit, activation, readiness, or human authority.
 
-Readiness remains deferred until:
+The independent post-commit validator accepted Phase 1A readiness at immutable
+revision `d2ae8159f4d498a603603921abcf856861b46c42` through Task
+`task_13e07d54c8a8`, Dispatch `ctx_ef779461d312`, and message
+`msg_0e15e91c33c7`. The integration owner promoted that result into
+[Phase 0R Readiness Decision](../readiness/phase-0r-readiness.md).
 
-1. the integration owner commits this accepted report-only contract package;
-2. the post-commit readiness validator resolves the immutable delivery revision;
-3. source document validation and focused package baselines remain green;
-4. the readiness decision authorizes exactly Phase 1A and no later slice.
-
-The sole next-slice candidate is the additive private Agent Runtime domain
+Exactly one next slice is enabled: the additive private Agent Runtime domain
 contract in `phase-1a-routing-domain-contract.md`. It must not change Gateway
-execution, schema v3, public transport/UI, model/provider selection, or
-source-control behavior. It remains disabled until the post-commit readiness
-decision is accepted by the independent validator and integration owner.
+execution, schema v3, public transport/UI, model/provider selection,
+projection, activation, or source-control behavior. Its composition and queued
+assignments do not grant source-write authority; the atomic claims named in the
+Phase 1A work order are acquired only when its domain assignment starts.

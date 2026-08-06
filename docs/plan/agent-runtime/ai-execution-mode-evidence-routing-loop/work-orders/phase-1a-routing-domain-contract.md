@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `candidate_pending_phase0r_readiness`
+- Status: `ready`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
 - Predecessor:
@@ -19,10 +19,11 @@
 - Public API effect: `none`
 - Activation effect: `none`
 
-This is the only candidate source-writing slice that Phase 0R may enable. It is
-not executable until an independent readiness decision changes the status to
-`ready`. No later Phase 1, persistence, Gateway, manifest, provider, UI, or
-activation slice is implied by this work order.
+This is the only source-writing slice enabled by the accepted
+[Phase 0R readiness decision](../readiness/phase-0r-readiness.md). It is ready
+only under this bounded work order; dispatch and ownership-claim acquisition
+have not started. No later Phase 1, persistence, Gateway, manifest, provider,
+UI, or activation slice is implied by this work order.
 
 ## Outcome Contract
 
@@ -38,7 +39,14 @@ slice. It does not make the new contract effective.
 
 ## Source Revision And Contract Refs
 
-- Expected start revision: the accepted Phase 0R delivery commit
+- Contract baseline revision: `d2ae8159f4d498a603603921abcf856861b46c42`
+- Expected start revision: the commit containing the accepted
+  source-controlled Phase 0R readiness decision, recorded in `.collab/memory`
+  before dispatch
+- Readiness refs:
+  - [Phase 0R Readiness Decision](../readiness/phase-0r-readiness.md)
+  - Task `task_13e07d54c8a8`, Dispatch `ctx_ef779461d312`, message
+    `msg_0e15e91c33c7`
 - Catalog refs:
   - `ai-execution-mode-catalog-v1`
   - `runtime-capability-catalog-v1`
@@ -189,6 +197,8 @@ source edits. The validator receives read-only scope and no claim.
 - Test claim scope kind/ref: `file` /
   `apps/components/core-domain/agent-runtime/test/execution-routing-domain-contract.test.ts`
 - Both claim modes: `write`; acquire/release as one assignment-owned claim set
+- Current dispatch state: delivery assignments are queued after composition;
+  neither ownership claim has been acquired
 - Validation refs:
   - focused execution-routing test
   - Agent Runtime typecheck
