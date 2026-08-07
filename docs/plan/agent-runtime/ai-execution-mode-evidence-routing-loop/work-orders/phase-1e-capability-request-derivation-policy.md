@@ -10,7 +10,7 @@
 - Execution profile:
   [Private Pure-Domain Policy V1](../profiles/private-pure-domain-policy-v1.md)
 - Profile digest:
-  `sha256:54d702f01059065c0c08796b620abcedaaa6d70e92d5f1308789b65e4b84d7d7`
+  `sha256:a97e8d2e1c0349829b250890dd21064f70e581bb1d66693dabd903958cd3ee22`
 - Candidate source base: `109050151b95f9390f65b58d8f437feb289e4ec0`
 - First candidate revision: `378d18c8b4fe66e49c6a25f18ff96bb478e4f6fe`
 - Narrowed E4: `task_8082f8d37b93` / `ctx_ac7cf10abf01` /
@@ -185,6 +185,15 @@ All binding sources, authority, delegation, budgets, exact A2A response fields,
 edge interruption contracts, handoff causality, claim state machine, delivery
 aggregation/recovery/metrics, checkpoint, backpressure, provenance, retry, and
 commit rules inherit the execution profile without restatement.
+
+If the accepted delivery output is promoted into the tracked `delivery/`
+document, bind `issue42.phase1e.binding.document-integration-owner` /
+`issue42.phase1e.assignment.document-integration-owner` from
+`artifacts/agents/agent-operation/agents/document-integration-owner.yaml`. It
+receives no source claim or content-edit authority and may acquire only the
+exact delivery-document target claim after the runtime revision and handoff are
+accepted. It then applies the common copy-to-sibling, digest, atomic-rename,
+validation, commit, and release contract.
 
 ## Validation Delta
 

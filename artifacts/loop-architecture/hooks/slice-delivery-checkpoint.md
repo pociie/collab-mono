@@ -20,11 +20,14 @@ summary, and observable continuation decision.
 6. Verify validation evidence and the smallest invalidated retry scope.
 7. Freeze commit policy, delivery owner, explicit stage paths, commit grouping,
    base revision, and expected digests.
-8. Record commit intent, create or reconcile the commit set, and record the
+8. For a shared-document contribution, verify accepted publication intent,
+   exact target claim, expected-base revalidation, temporary-sibling digest,
+   atomic replacement, and post-publication validation before staging.
+9. Record commit intent, create or reconcile the commit set, and record the
    actual commit refs. If policy is `no_commit`, record the reason instead.
-9. Publish the slice completion summary and metric snapshot.
-10. Reapply the session checkpoint with the next-slice, pause, rescope, block, or
-   final-completion candidate decision.
+10. Publish the slice completion summary and metric snapshot.
+11. Reapply the session checkpoint with the next-slice, pause, rescope, block, or
+    final-completion candidate decision.
 
 ## Architecture-Specific Checks
 
@@ -46,6 +49,8 @@ Stop before commit when:
 - commit authority is ambiguous;
 - the integration owner is missing or conflicts with coordinator mode;
 - stage paths exceed the active slice or ownership claims;
+- a shared document was copied directly onto its target, its expected base
+  drifted, or its publication event cannot reconcile with the published digest;
 - unrelated dirty changes cannot be isolated;
 - an existing commit cannot be reconciled with the intent and expected tree.
 

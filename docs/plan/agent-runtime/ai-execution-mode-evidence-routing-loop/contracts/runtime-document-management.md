@@ -22,6 +22,20 @@ The active plan stays at its current path for issue and consumer compatibility.
 Do not copy the whole plan into `.collab/memory`; a work session stores its
 `planRef`, accepted revision/digest, active slice, and compact context capsule.
 
+## Assignment-Private Draft Workspace
+
+An assignment that authors a source-controlled shared document writes its
+working revision under a runtime-selected private root such as
+`.collab/work/<session-id>/<assignment-id>/documents/<document-id>/`. That root
+is Git-ignored, writable only by the assignment, and is neither a canonical
+runtime record nor a generated `.collab/memory` projection.
+
+The canonical ledger stores the private draft ref, digest, owner, output
+contract, validation, handoff, target, expected base digest, and publication
+decision. A remote worker publishes an immutable artifact plus digest; the
+local publication owner materializes it into its own private root before
+source-controlled publication. Cross-host filesystem copy is not assumed.
+
 ## Canonical Record
 
 Each managed runtime document needs:
@@ -106,6 +120,24 @@ and records path/commit refs back in the ledger. Promotion never deletes or
 supersedes the runtime record and never turns `.collab/memory` into a Git input
 directory. Later changes require a new runtime revision and promotion decision.
 
+Promotion follows
+[Shared Document Publication Governance](../../../../../artifacts/loop-architecture/core/shared-document-publication-governance.md).
+The no-content-edit publication owner must accept the digest-bound handoff,
+acquire the exact target claim, revalidate `expectedBaseDigest`, copy the draft
+into a uniquely named temporary sibling in the target directory, verify the
+temporary digest, and use same-filesystem rename for atomic visibility. Direct
+`cp` onto the shared target and manual `.collab/memory` projection edits are
+forbidden.
+
+Use one compact publication intent instead of a full readiness packet when an
+existing document role and target have one known owner, no boundary or public
+contract change, no overlapping claim, and deterministic validation. Escalate
+to full readiness for a new role, competing authors, trust-boundary crossing,
+sensitive content, hard-gate change, or new runtime capability.
+
 Stop promotion when the target duplicates an existing managed document role,
 contains transient or sensitive runtime material, lacks validation or owner
-acceptance, or cannot be reconciled with an explicit commit set.
+acceptance, has base-digest or claim drift, or cannot be reconciled with an
+explicit commit set. Failure after rename but before ledger append is recovered
+by comparing the accepted draft and target digests and recording an idempotent
+reconciliation decision before retry.

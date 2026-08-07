@@ -24,6 +24,7 @@ artifacts/loop-architecture/
     execution-provenance-governance.md
     runtime-work-session-governance.md
     slice-delivery-observability-governance.md
+    shared-document-publication-governance.md
     source-control-governance.md
     branch-operation-governance.md
   package/
@@ -110,7 +111,10 @@ For ordinary loop operation:
     pattern-local evidence or authority.
 12. [Source Control Governance](./core/source-control-governance.md) when the
     loop will edit files, create commits, push a branch, or open a pull request.
-13. [Branch Operation Governance](./core/branch-operation-governance.md) when
+13. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+    when agents draft privately and a single integration owner must publish an
+    accepted revision into a shared source-controlled document.
+14. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
 
@@ -253,6 +257,13 @@ and newly inferred architectures through delivery adapters so pipeline,
 fan-out/fan-in, expert-pool, generator-validator, supervisor, hierarchy, quorum,
 review-only, and monitoring contributions reach Git and session reporting with
 the correct aggregation and authority.
+
+Use [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+when an agent-owned draft must update a shared tracked document. Authors remain
+inside assignment-private workspaces; a named publication owner accepts the
+handoff, acquires the exact target claim, copies into a target-directory
+temporary sibling, verifies digests, and performs the same-filesystem rename.
+This protocol never applies direct file edits to `.collab/memory` projections.
 
 ## Context Documentation
 

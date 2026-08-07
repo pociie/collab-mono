@@ -20,6 +20,8 @@ current rules are expressed only through local package files under
 artifacts/agents/engineering/
   engineering-loop-governance-structure.md
   agents/
+    bounded-integration-owner.yaml
+    bounded-source-implementer.yaml
     source-evidence-reviewer.yaml
     migration-compatibility-reviewer.yaml
     quality-reviewer.yaml
@@ -102,6 +104,9 @@ When this package is used:
    current operation must use this package's local skills and role profiles.
 6. Report the role used, source evidence inspected, skill loaded, and validation
    limitations.
+7. Bind `bounded-source-implementer` only to an exact accepted claim bundle and
+   a separate validator; bind `bounded-integration-owner` only after accepted
+   validation and atomic claim transfer, with no content-edit authority.
 
 ## Guardrails
 
@@ -159,6 +164,10 @@ current engineering loop behavior is represented by:
 - `skill/deprecation-and-migration/` and
   `agents/migration-compatibility-reviewer.yaml`;
 - `skill/code-review-and-quality/` and `agents/quality-reviewer.yaml`.
+- reusable source-writing and no-content-edit integration are represented by
+  `agents/bounded-source-implementer.yaml` and
+  `agents/bounded-integration-owner.yaml`; live paths and claims remain in the
+  consuming loop assignment.
 
 Other former code skill bundles were not promoted into this package because
 they require more specific owners such as CI/CD, security, performance,

@@ -2,7 +2,7 @@
 
 ## Decision Identity
 
-- Status: `narrowed_profile_compaction_pending_fresh_e4`
+- Status: `candidate_atomic_publication_pending_fresh_e4`
 - Readiness contract: `plan-execution-readiness/v2`
 - Candidate slice: `phase1e-capability-request-derivation-policy`
 - Work order:
@@ -11,9 +11,10 @@
   [Private Pure-Domain Policy V1](../profiles/private-pure-domain-policy-v1.md)
 - Candidate source base: `109050151b95f9390f65b58d8f437feb289e4ec0`
 - First candidate revision: `378d18c8b4fe66e49c6a25f18ff96bb478e4f6fe`
-- Corrected immutable revision: `pending_compaction_commit`
+- Compacted immutable revision: `e7ec5a52c764db345a333f5a2ddbf8c5d1fe32aa`
+- Current corrected revision: `pending_atomic_publication_commit`
 - Profile digest:
-  `sha256:54d702f01059065c0c08796b620abcedaaa6d70e92d5f1308789b65e4b84d7d7`
+  `sha256:a97e8d2e1c0349829b250890dd21064f70e581bb1d66693dabd903958cd3ee22`
 - Runtime session / Run: `issue42-phase0r-f93d8b5` /
   `run_d8cbdd0a34d7`
 - Required evidence tier: `E4`
@@ -38,7 +39,10 @@ partial/recovery/metric rules were repeated incompletely.
 
 The correction extracts those common fields into one reusable source-controlled
 profile and reduces the work order/readiness to profile ref plus slice delta.
-The narrowed verdict grants documentation correction only and no activation
+Registered bounded source and integration profiles now replace non-role skill
+UI and inline-profile refs. Shared tracked documents additionally use private
+drafts and the registered no-content-edit document publication owner. The
+narrowed verdict grants documentation correction only and no activation
 checkpoint.
 
 ## Requirement Decision
@@ -51,6 +55,7 @@ checkpoint.
 | exact private source boundary       | three paths only; barrel is the sole overlap risk                |
 | common context/A2A/handoff contract | resolved by `private-pure-domain-policy-v1`, not repeated here   |
 | delivery/recovery/metrics           | resolved by the same profile with exact leaf/root adapter rules  |
+| shared tracked document publication | private draft plus registered atomic publication owner           |
 | public/runtime/schema effects       | none                                                             |
 | later owner/pattern/evidence work   | deferred as separately accepted slices                           |
 | Issue #42 activation                | incomplete; ten parity blockers and all later phase gates remain |
@@ -107,8 +112,8 @@ It must verify:
 
 1. profile precedence and allowed overrides do not amplify authority;
 2. exact binding sources/outputs/delegation, A2A schemas/edge budgets, delivery
-   aggregation/recovery/metrics, and claim causality resolve through the
-   profile;
+   aggregation/recovery/metrics, shared-document publication, and claim
+   causality resolve through registered profiles;
 3. the work order contains only the Phase 1E domain and validation delta;
 4. all 10 effects, 16 capabilities, completion, required dominance, evidence,
    errors, bounds, immutability, unresolved output, and axis independence are

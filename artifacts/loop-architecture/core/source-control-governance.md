@@ -31,6 +31,10 @@ readiness, Woodpecker status expectations, and post-merge delivery evidence.
   validation/tooling support, or follow-up cleanup.
 - Bind role-based commit creation to the selected architecture's aggregation
   and delivery authority; worker completion alone never grants commit authority.
+- Publish an agent-owned draft into a shared tracked document only through
+  [Shared Document Publication Governance](shared-document-publication-governance.md):
+  accepted handoff, exact target claim, expected-base check,
+  copy-to-temporary-sibling, atomic rename, validation, and explicit staging.
 - Push the branch after validation evidence is recorded.
 - Open a pull request when the slice is ready for review, and include plan
   references, changed artifacts, validation evidence, and remaining risk.
@@ -77,12 +81,14 @@ After a slice passes its validation ladder:
    [Slice Delivery Checkpoint](../hooks/slice-delivery-checkpoint.md) to resolve
    pattern aggregation, delivery ownership, session claims, and explicit stage
    paths.
-2. Review the diff and separate unrelated changes.
-3. Create one or more commits with clear, bounded messages.
-4. Record the commit set and slice summary in the work session.
-5. Push the branch to the remote.
-6. Open a pull request against the selected base branch.
-7. Record the pull request link or creation blocker in the loop report.
+2. Reconcile any shared-document publication intent, accepted draft digest,
+   atomic replacement, and post-publication validation.
+3. Review the diff and separate unrelated changes.
+4. Create one or more commits with clear, bounded messages.
+5. Record the commit set and slice summary in the work session.
+6. Push the branch to the remote.
+7. Open a pull request against the selected base branch.
+8. Record the pull request link or creation blocker in the loop report.
 
 Pull request text should include:
 

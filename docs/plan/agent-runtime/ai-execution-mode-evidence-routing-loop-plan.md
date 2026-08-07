@@ -86,6 +86,10 @@ The implementation must preserve these invariants:
 - reusable plans, loop contracts, catalogs, manifests, and agent profiles
   remain source-controlled and enter the repository only through an explicit
   promotion and commit decision;
+- an agent authors a shared tracked document only in its assignment-private
+  workspace; one no-content-edit publication owner accepts the digest-bound
+  handoff, acquires the exact target claim, copies to a target-directory
+  temporary sibling, and atomically renames it after base/digest validation;
 - public conversation, runtime, socket, and UI contracts do not change without
   an explicit model-change gate.
 - A2A messages, handoff publication, target acceptance, ownership transfer,
@@ -94,7 +98,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1e_narrowed_profile_compaction_pending_fresh_e4`
+- Plan status: `phase1e_candidate_atomic_document_publication_pending_fresh_e4`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -793,6 +797,17 @@ the selected `.collab/memory` session. Reusable accepted revisions may be
 promoted into the loop workspace only by the named integration owner. No
 projection file or promoted copy becomes a second runtime ledger.
 
+Source-controlled shared-document changes use
+[Shared Document Publication Governance](../../../artifacts/loop-architecture/core/shared-document-publication-governance.md).
+The author writes only in an assignment-private `.collab/work` draft root and
+publishes an immutable ref/digest. The selected
+`artifacts/agents/agent-operation/agents/document-integration-owner.yaml`
+binding owns the accepted target claim, expected-base check,
+copy-to-temporary-sibling, atomic rename, post-publication validation, explicit
+staging, commit, and release. It has no authority to edit rejected content.
+Runtime document revisions and projections continue through the ledger ports;
+this source-controlled publication path does not mutate `.collab/memory`.
+
 Reusable per-slice operations resolve through source-controlled execution
 profiles in the loop workspace. A profile freezes shared binding sources,
 context budgets, A2A response and interruption schemas, handoff/claim causality,
@@ -808,6 +823,22 @@ each for readiness and delivery. Exceeding a budget triggers profile extraction
 or an explicit reviewed exception. It never justifies repeating a shared
 contract. The first reusable profile is
 [Private Pure-Domain Policy V1](./ai-execution-mode-evidence-routing-loop/profiles/private-pure-domain-policy-v1.md).
+
+For one existing document role and target with known ownership, no boundary or
+public change, no claim overlap, and existing deterministic checks, freeze only
+a compact publication intent: document role, private draft owner, publication
+owner, draft/target refs and digests, exact target claim, validation, stop
+conditions, and commit policy. Inherit the common A2A, handoff, recovery, and
+publication rules by reference. New roles, competing authors, trust-boundary or
+sensitive material, hard-gate changes, and new runtime capabilities require
+full readiness.
+
+When a slice needs a tracked document update, compose the compact publication
+path as a nested delivery adapter: private document author, read-only validator,
+and `document-integration-owner`. It does not add another source-code writer or
+widen the implementation composition. Distinct target claims may publish in
+parallel; competing drafts for one target remain private until one accepted
+author revision is handed to the single publication owner.
 
 ## Policy Precedence
 
@@ -1058,6 +1089,14 @@ records accepting binding and accepted digests. Transfer records the claim,
 decision, old release, and new acquisition. Mailbox delivery, worker completion,
 validator acceptance, lease expiry, and shared-worktree access imply none of
 these transitions.
+
+For a shared tracked document, the handoff additionally freezes document role,
+private draft ref/digest, target path, expected base digest, publication owner,
+validation refs, and commit policy. Its causal chain is draft validation,
+handoff acceptance, target-claim acquisition, base revalidation, temporary
+sibling materialization, atomic replacement, post-validation, commit, and
+claim release. A2A delivery and `cp` are material movement only and grant none
+of those decisions.
 
 ### Checkpoint, backpressure, and provenance
 
@@ -1702,6 +1741,10 @@ npm run fitness
   `docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/` or the
   owning reusable artifact package; record the source digest and resulting
   commit in the session ledger.
+- Never copy a private document draft directly onto a shared target. The
+  publication owner must hold the exact target claim, compare the expected base
+  digest, copy into a same-directory temporary sibling, verify its digest, and
+  atomically rename it before target validation and staging.
 - Commit after each accepted implementation slice, not after each worker. A
   documentation-only readiness slice may have one documentation commit. Failed,
   rejected, or superseded contributions remain evidence and do not enter the
@@ -1719,6 +1762,9 @@ Stop and return to plan/readiness review when:
   targets an alternate directory, or can become canonical by direct file edit;
 - a source-controlled loop document is created without an accepted promotion
   decision or duplicates an existing managed document role;
+- a shared tracked document lacks a private draft ref, expected base digest,
+  exact target claim, accepted publication owner, or atomic-replacement
+  evidence;
 - a prompt judgement, route intent, topology hint, selected agent, model hint,
   or personal setting is treated as an effective decision;
 - a mixed request is forced into one purpose/mode without bounded dependency
@@ -1786,6 +1832,10 @@ inside a broad aggregate command.
 - Runtime-document policy: never stage `.collab/memory`; stage only an accepted
   promoted revision in the source-controlled loop workspace or its owning
   reusable artifact package, with explicit source refs/digest and target paths
+- Shared-document policy: authors write only private drafts; the accepted
+  document integration owner uses exact target claims, expected-base digests,
+  copy-to-sibling plus same-filesystem rename, post-publication validation, and
+  explicit stage paths before commit
 - Commit report policy: after every accepted slice, provide SHA/title, named
   delivery owner, explicit staged paths, validation, public/runtime/schema
   effect, rollback state, residual risk, and the next readiness gate

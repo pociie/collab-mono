@@ -62,10 +62,19 @@ are true:
 3. Sensitive or value-bearing runtime material is removed or replaced by safe
    refs and digests.
 4. The promotion decision names the target path, source digest, reason,
-   integration-owner binding, and expected commit policy.
+   expected base digest, exact target claim, integration-owner binding, and
+   expected commit policy.
 5. The target role does not duplicate an existing managed document.
 6. The integration owner stages only the accepted target paths and records the
    resulting commit ref back in the runtime ledger.
+
+Authors prepare source-controlled document revisions only in their
+assignment-private `.collab/work/<session>/<assignment>/documents/` root. The
+accepted publication owner follows
+[Shared Document Publication Governance](../../../../artifacts/loop-architecture/core/shared-document-publication-governance.md):
+copy to a temporary sibling of the target, verify draft/base/temporary digests,
+then use same-filesystem rename. Direct copy onto a shared target and direct
+editing of `.collab/memory` projections are forbidden.
 
 Promotion copies an accepted revision into source control; it does not delete
 or replace the canonical runtime record. Later changes require a new runtime
@@ -79,7 +88,7 @@ runtime session must also reference their source-session evidence.
 | --------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`                 | active; Phase 1E compacted candidate awaits fresh independent E4                    |
 | private pure-domain execution profile                           | `profiles/private-pure-domain-policy-v1.md`                          | shared candidate; exact context/A2A/handoff/delivery contract, no runtime authority |
-| runtime document management planning contract                   | `contracts/runtime-document-management.md`                           | report-only; implementation deferred to the accepted persistence slice              |
+| runtime document management planning contract                   | `contracts/runtime-document-management.md`                           | report-only; private draft and atomic shared-publication selection included         |
 | memory ledger v4 design contract                                | `contracts/memory-ledger-v4-design.md`                               | design v2 accepted by independent E4; implementation and migration remain disabled  |
 | Agent Runtime/Gateway parity fixtures                           | `contracts/runtime-gateway-parity-fixtures-v1.json`                  | classified Phase 0R drift baseline; activation blockers remain explicit             |
 | routing acceptance corpus                                       | `contracts/routing-acceptance-corpus-v1.json`                        | frozen Phase 0R candidate/coverage contract; report-only                            |

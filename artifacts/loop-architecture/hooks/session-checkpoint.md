@@ -28,7 +28,11 @@ After readiness acceptance and before dispatch:
 9. Verify that worker output roots are isolated and peer roots are read-only.
 10. Freeze each context-capsule requirement, communication-policy,
     handoff-policy, and checkpoint-policy ref before assignment activation.
-11. Start dispatch only after the activation event and ownership audit exist.
+11. For shared tracked documents, freeze the private draft root, publication
+    intent, expected base digest, exact target claim, publication owner, and
+    recovery policy from
+    [Shared Document Publication Governance](../core/shared-document-publication-governance.md).
+12. Start dispatch only after the activation event and ownership audit exist.
 
 ## Running Checkpoints
 
@@ -63,6 +67,12 @@ editing the projection.
 A worker completion signal does not release ownership or prove the output
 contract. Materialize and validate the output, accept the handoff, then release
 or transfer the claim.
+
+For shared-document publication, checkpoint draft validation, handoff
+acceptance, target-claim acquisition, base revalidation, sibling
+materialization, atomic replacement, post-publication validation, commit, and
+release as separate causal events. A private draft or A2A message never becomes
+the shared target by implication.
 
 ## Peer Reference And Transfer Checkpoint
 

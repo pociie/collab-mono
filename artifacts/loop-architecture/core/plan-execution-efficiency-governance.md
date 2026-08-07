@@ -225,6 +225,27 @@ plan draft -> document validation -> analyzer -> fast or full review
   -> blocked -> stop until the blocking condition changes
 ```
 
+## Compact Shared-Document Preparation
+
+Do not require a full readiness packet for a bounded update to one existing
+shared document role. Use the compact publication path from
+[Shared Document Publication Governance](shared-document-publication-governance.md)
+when the target and owner already exist, the change does not alter a boundary
+or public contract, claims do not overlap, and deterministic checks already
+cover the target.
+
+Freeze only the publication id, document role, private draft owner, publication
+owner, draft and target refs, draft and expected-base digests, exact target
+claim, validation, stop conditions, and commit policy. Inherit common role,
+A2A, handoff, recovery, and delivery rules by reference instead of repeating
+them in every work order or readiness document.
+
+Escalate to full readiness for a new document role, architecture-boundary
+change, competing authors, sensitive content, cross-host materialization, a new
+hard gate, or a new runtime capability. Compact preparation narrows ceremony;
+it never weakens ownership, validation, source-control, or canonical-ledger
+requirements.
+
 The plan or active work order must reference the latest accepted readiness
 artifact before implementation. Analyzer success alone is not acceptance.
 
