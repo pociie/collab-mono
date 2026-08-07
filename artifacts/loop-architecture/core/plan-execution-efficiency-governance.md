@@ -186,6 +186,38 @@ At a budget boundary, the coordinator must choose one action: continue with an
 explicit reason, narrow the slice, change the tool strategy, or stop. A budget
 is an observability and decision aid, not permission to skip safety validation.
 
+### Preparation Exit And Anti-Recursion
+
+Preparation is complete when one bounded slice, its reusable profile and
+digest, exact delta, validation ladder, owner bindings, and stop conditions are
+reviewable. Readiness must then route to activation or to one bounded
+correction; it must not keep expanding tracked prose to restate an accepted
+shared contract.
+
+- Give a preparation candidate at most one document-correction cycle before a
+  new readiness decision.
+- Normalize each narrowing finding to a stable fingerprint such as
+  `missing_shared_a2a_resume_contract` or `slice_boundary_ambiguous`.
+- When the same fingerprint recurs, or a second slice needs the same omitted
+  operational field, update the reusable profile or deterministic checker and
+  re-scope the affected delta. Do not add another copy to the slice work order.
+- Review a profile-backed slice as the accepted profile digest plus its explicit
+  slice delta. Load the full roadmap or shared protocol only when the profile
+  itself, its precedence, or an allowed override changed.
+- After `ready` or `ready_with_warnings`, the next causal checkpoint is slice
+  activation and implementation. Additional preparation requires a new
+  material risk, changed source boundary, or failed preflight—not a desire for
+  more narrative completeness.
+- Keep live task, dispatch, message, claim, queue, and projection state in the
+  canonical runtime ledger. Update tracked readiness or delivery documents only
+  at stable decisions; never place a future commit SHA or live status placeholder
+  in a source-controlled contract.
+
+Track preparation revision count, repeated-finding fingerprints, profile reuse,
+time to first implementation change, and preparation-to-delivery elapsed time.
+These metrics reveal ceremony growth; they do not authorize skipping an E4 or
+another required safety gate.
+
 ## Readiness Decisions
 
 A pre-execution review records one coordinator-owned decision:

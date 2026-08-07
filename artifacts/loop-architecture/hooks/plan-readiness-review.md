@@ -42,7 +42,10 @@ must be recorded as a warning or blocker before execution begins.
 11. Smoke-test required tool and completion capabilities before dispatch.
 12. Set advisory worker, revision, context, and evidence budgets when the slice
     is expensive.
-13. Record `ready`, `ready_with_warnings`, `rescope`, or `blocked` as a human or
+13. Compare normalized narrowing fingerprints with the prior cycle. Move a
+    repeated shared-contract finding to its reusable profile or checker instead
+    of expanding the active-slice packet.
+14. Record `ready`, `ready_with_warnings`, `rescope`, or `blocked` as a human or
     coordinator decision.
 
 ## Outcome Routing
@@ -82,6 +85,14 @@ slice, select architecture, authorize tools, or make the readiness decision.
   contract before execution.
 - Do not repeatedly run the full review when a revision affects only a bounded
   warning; use the fast path if the full-review triggers are no longer present.
+- Permit one bounded document-correction cycle. A repeated finding or second
+  common-contract omission triggers profile/checker extraction or re-scope, not
+  another larger work order.
+- After readiness acceptance, route directly to the activation checkpoint.
+  Require more tracked preparation only for a newly observed material risk or
+  boundary change.
+- Keep live lifecycle state in the canonical ledger and source-controlled
+  readiness at stable decisions; do not record pending future revision ids.
 
 ## Report
 
@@ -95,4 +106,6 @@ Record:
 - evidence ledger and generated views;
 - tool capability result and fallback;
 - budgets;
+- preparation revision count, normalized finding fingerprints, and any
+  profile/checker extraction;
 - readiness decision, owner, warnings, and blockers.

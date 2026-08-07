@@ -150,6 +150,8 @@ ContextCapsuleResponse {
   evidenceRefs: string[]
   correlationId: string
   causationId: string
+  interruptionRef?: string
+  resumeContract: { requiredRefs: string[], resumeAt: context_curator_output }
 }
 
 HandoffReadinessResponse {
@@ -162,7 +164,7 @@ HandoffReadinessResponse {
   correlationId: string
   causationId: string
   interruptionRef?: string
-  resumeContract?: { requiredRefs: string[], resumeAt: string }
+  resumeContract: { requiredRefs: string[], resumeAt: generator_activation }
 }
 
 ValidationRequestResponse {
@@ -177,6 +179,8 @@ ValidationRequestResponse {
   evidenceRefs: string[]
   correlationId: string
   causationId: string
+  interruptionRef?: string
+  resumeContract: { requiredRefs: string[], resumeAt: validator_activation }
 }
 
 CorrectionResponse {
@@ -204,6 +208,8 @@ AcceptedValidationResponse {
   claimRefs: string[]
   correlationId: string
   causationId: string
+  interruptionRef?: string
+  resumeContract: { requiredRefs: string[], resumeAt: integration_claim_transfer }
 }
 
 ContextRequestResponse {
@@ -235,20 +241,29 @@ DeliveryResponse {
   nextGate: string
   correlationId: string
   causationId: string
+  interruptionRef?: string
+  resumeContract: { requiredRefs: string[], resumeAt: delivery_checkpoint }
 }
 ```
 
 ## A2A Edge And Interruption Contract
 
-| Edge key                | Source -> target                  | Method                    | Response                     | Edge budget / interruption                                 | Stop condition                                                        |
-| ----------------------- | --------------------------------- | ------------------------- | ---------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| `curate`                | orchestrator -> curator           | `orchestrator_delegation` | `ContextCapsuleResponse`     | curator budget; interrupt on stale/projection/budget       | anything except `ready`                                               |
-| `curator-generator`     | curator -> generator              | `direct_handoff`          | `HandoffReadinessResponse`   | no extra discovery; resume only with named refs            | stale digest, rejected ref, or non-ready status                       |
-| `generator-validator`   | generator -> validator            | `direct_handoff`          | `ValidationRequestResponse`  | initial revision plus one correction; validator budget     | missing digest/evidence, open failure, scope/claim mismatch           |
-| `validator-correction`  | validator -> generator            | `evaluator_feedback`      | `CorrectionResponse`         | correction number exactly 1; review depth at most 1        | second correction, widened path, or unsupported invalidation          |
-| `validator-integration` | validator -> integration owner    | `direct_handoff`          | `AcceptedValidationResponse` | no discovery; interrupt on any digest or claim drift       | non-accepted verdict, open defect, stale digest, partial claim bundle |
-| `context-request`       | assignment -> curator/coordinator | `context_request`         | `ContextRequestResponse`     | caller's remaining ref/token budget; one request maximum   | budget overflow, denied required ref, or silent widening              |
-| `delivery`              | integration owner -> phase output | `final_synthesis`         | `DeliveryResponse`           | no discovery/content edits; commit/delivery causation only | failed check, missing release, stage pollution, or digest drift       |
+Every response carries `resumeContract`. A ready, accepted, supplied, or
+delivered response uses an empty `requiredRefs` array and names the next causal
+checkpoint. An interrupted response includes `interruptionRef` and the exact
+fresh refs required to retry that same checkpoint. `blocked` cannot resume
+without a new causal event; a stale accepted response is discarded rather than
+patched in place.
+
+| Edge key                | Source -> target                  | Method                    | Response                     | Budget and interrupt trigger                                   | Required resume material -> point                                            | Stop condition                                                        |
+| ----------------------- | --------------------------------- | ------------------------- | ---------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `curate`                | orchestrator -> curator           | `orchestrator_delegation` | `ContextCapsuleResponse`     | curator budget; stale source/projection or budget overflow     | fresh source/projection/budget refs -> `context_curator_output`              | anything except `ready`                                               |
+| `curator-generator`     | curator -> generator              | `direct_handoff`          | `HandoffReadinessResponse`   | zero discovery; stale capsule/digest or rejected accepted refs | fresh capsule/digest/accepted refs -> `generator_activation`                 | stale digest, rejected ref, or non-ready status                       |
+| `generator-validator`   | generator -> validator            | `direct_handoff`          | `ValidationRequestResponse`  | one initial plus one correction; missing output/check evidence | immutable output/file/check/claim refs -> `validator_activation`             | missing digest/evidence, open failure, scope/claim mismatch           |
+| `validator-correction`  | validator -> generator            | `evaluator_feedback`      | `CorrectionResponse`         | correction exactly 1; rejected criterion or invalidated check  | failure ids/scope/invalidated checks -> `generator`                          | second correction, widened path, or unsupported invalidation          |
+| `validator-integration` | validator -> integration owner    | `direct_handoff`          | `AcceptedValidationResponse` | zero discovery; digest, claim, or defect drift                 | accepted verdict/digests/complete claim refs -> `integration_claim_transfer` | non-accepted verdict, open defect, stale digest, partial claim bundle |
+| `context-request`       | assignment -> curator/coordinator | `context_request`         | `ContextRequestResponse`     | one request in remaining budget; missing/denied/stale ref      | supplied refs plus freshness -> named interrupted checkpoint                 | budget overflow, denied required ref, or silent widening              |
+| `delivery`              | integration owner -> phase output | `final_synthesis`         | `DeliveryResponse`           | zero discovery/edits; stage/check/release/digest/commit drift  | accepted digest/check/claim/commit refs -> `delivery_checkpoint`             | failed check, missing release, stage pollution, or digest drift       |
 
 Every work order prefixes these edge keys with its slice instance id. Message
 delivery, worker completion, handoff publication, target acceptance,

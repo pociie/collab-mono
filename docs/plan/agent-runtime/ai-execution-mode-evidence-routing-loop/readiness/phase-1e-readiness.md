@@ -2,7 +2,7 @@
 
 ## Decision Identity
 
-- Status: `candidate_atomic_publication_pending_fresh_e4`
+- Status: `candidate_pending_fresh_e4`
 - Readiness contract: `plan-execution-readiness/v2`
 - Candidate slice: `phase1e-capability-request-derivation-policy`
 - Work order:
@@ -12,9 +12,10 @@
 - Candidate source base: `109050151b95f9390f65b58d8f437feb289e4ec0`
 - First candidate revision: `378d18c8b4fe66e49c6a25f18ff96bb478e4f6fe`
 - Compacted immutable revision: `e7ec5a52c764db345a333f5a2ddbf8c5d1fe32aa`
-- Current corrected revision: `pending_atomic_publication_commit`
+- Fresh review revision: supplied as the exact immutable Git `HEAD` by the E4
+  dispatch and context capsule; no future revision placeholder is canonical
 - Profile digest:
-  `sha256:a97e8d2e1c0349829b250890dd21064f70e581bb1d66693dabd903958cd3ee22`
+  `sha256:55bbe077c23e1f16855cb58624c6be010045a610e51dfc0163c5cfb2c5466147`
 - Runtime session / Run: `issue42-phase0r-f93d8b5` /
   `run_d8cbdd0a34d7`
 - Required evidence tier: `E4`
@@ -44,6 +45,13 @@ UI and inline-profile refs. Shared tracked documents additionally use private
 drafts and the registered no-content-edit document publication owner. The
 narrowed verdict grants documentation correction only and no activation
 checkpoint.
+
+Fresh E4 `task_a72b59d42a52` / `ctx_8b014113f05c` reviewed compacted immutable
+`e7ec5a52c764db345a333f5a2ddbf8c5d1fe32aa` and returned `NARROWED` in
+`msg_9220328c4cf8`. It confirmed the compact budgets and validation ladder, then
+identified registered generator/integration bindings and explicit resume
+material on every A2A edge as the remaining shared-profile gaps. The registered
+bindings are now present; this revision closes the edge-level resume gap.
 
 ## Requirement Decision
 

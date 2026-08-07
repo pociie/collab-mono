@@ -176,6 +176,15 @@ The implementation must preserve these invariants:
   `issue42.phase1e.readiness.decision.e4-narrowed-378d18c`. It accepts the
   domain semantics and three-path boundary but authorizes documentation-only
   reusable-profile extraction and fresh E4 re-review.
+- Compacted Phase 1E E4 ref: immutable revision
+  `e7ec5a52c764db345a333f5a2ddbf8c5d1fe32aa`; fresh Task
+  `task_a72b59d42a52`, Dispatch `ctx_8b014113f05c`, and verdict
+  `msg_9220328c4cf8` returned `NARROWED`. It confirmed compact document budgets
+  and the validation ladder, then limited correction to registered bounded
+  generator/integration bindings and explicit interruption/resume material for
+  all seven A2A edges. Commit `e24809e` supplied the registered bindings and
+  atomic shared-document publication contract; the next documentation candidate
+  closes the remaining edge-level resume gap without enlarging the slice delta.
 - Successor audit ref: read-only Tasks `task_8588b6d2448a` and
   `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
@@ -823,6 +832,25 @@ each for readiness and delivery. Exceeding a budget triggers profile extraction
 or an explicit reviewed exception. It never justifies repeating a shared
 contract. The first reusable profile is
 [Private Pure-Domain Policy V1](./ai-execution-mode-evidence-routing-loop/profiles/private-pure-domain-policy-v1.md).
+
+Preparation has one bounded document-correction cycle per immutable candidate.
+Readiness fingerprints every narrowing reason. A repeated shared-operational
+fingerprint or the same omission in a second slice updates the reusable profile
+or a deterministic checker; it never adds another copy to a work order,
+readiness decision, or new preparation layer. Slice E4 reviews the accepted
+profile digest plus explicit domain/validation delta. It reloads the full
+roadmap or shared protocol only when profile precedence, the profile itself, or
+an allowed override changed.
+
+After `ready` or `ready_with_warnings`, the next causal step is the explicit
+session/capsule/tool/base/projection/claim activation checkpoint followed by
+implementation. Further tracked preparation requires a newly observed material
+risk, changed boundary, or failed preflight. Live tasks, dispatches, messages,
+claims, queues, and projection cursors remain in `.collab/memory`; tracked
+readiness records stable decisions and exact reviewed revisions only, never
+pending future commit placeholders. Runtime observability records preparation
+revision count, normalized finding fingerprints, profile reuse, time to first
+source change, and preparation-to-delivery latency.
 
 For one existing document role and target with known ownership, no boundary or
 public change, no claim overlap, and existing deterministic checks, freeze only
@@ -1732,6 +1760,10 @@ npm run fitness
 - Do not activate an assignment until its context capsule, permitted A2A edges,
   expected responses, handoff gates, checkpoint policy, and queue-drain/resume
   conditions resolve from the accepted readiness revision.
+- Do not extend a profile-backed slice packet for a repeated shared-contract E4
+  finding. Correct the reusable profile or checker once, then either activate
+  the accepted slice or re-scope it; a second preparation layer is not a valid
+  next action.
 - Give every run-local output a logical document id and canonical session ref.
   Do not write generated reports to `docs/**`, `artifacts/generated/**`, `tmp/**`,
   or another runtime root.
