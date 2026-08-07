@@ -63,7 +63,12 @@ pattern-graph, additive-evidence, effective-envelope, compatibility, and Phase
 2 policies all require requested capabilities or later decisions. Their
 fan-in authorizes only the source-controlled Phase 1E work-order/readiness
 candidate. Fresh immutable E4 acceptance and a separate activation checkpoint
-remain mandatory before any Phase 1E source claim or implementation.
+remain mandatory before any Phase 1E source claim or implementation. The first
+candidate `378d18c` was independently narrowed: its domain semantics and source
+scope are coherent, but repeating shared readiness-v2 operations inside every
+slice made the package both long and incomplete. The correction therefore
+extracts one reusable source-controlled private-domain execution profile and
+keeps Phase 1E as a bounded domain delta.
 
 The implementation must preserve these invariants:
 
@@ -89,7 +94,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1e_candidate_pending_independent_e4`
+- Plan status: `phase1e_narrowed_profile_compaction_pending_fresh_e4`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -159,6 +164,14 @@ The implementation must preserve these invariants:
   capability-request derivation. The original startup-race reports remain
   non-authorizing degradation evidence. Canonical fan-in decision:
   `issue42.post1d.readiness.decision.phase1e-successor-candidate-v1`.
+- Narrowed Phase 1E E4 ref: immutable revision
+  `378d18c8b4fe66e49c6a25f18ff96bb478e4f6fe`; Task
+  `task_8082f8d37b93`, Dispatch `ctx_ac7cf10abf01`, capability-valid heartbeat
+  `msg_a1c9c96305c5`, and verdict `msg_84e274b4431c` returned `NARROWED`.
+  Canonical decision:
+  `issue42.phase1e.readiness.decision.e4-narrowed-378d18c`. It accepts the
+  domain semantics and three-path boundary but authorizes documentation-only
+  reusable-profile extraction and fresh E4 re-review.
 - Successor audit ref: read-only Tasks `task_8588b6d2448a` and
   `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
@@ -172,9 +185,11 @@ The implementation must preserve these invariants:
   integration, and release checkpoints are reconciled; active Phase 1D claims
   are zero and no successor source-writing slice is active.
 - Candidate next slice: `phase1e-capability-request-derivation-policy` is a
-  documentation candidate only. Its exact work order and readiness document
-  require a new immutable documentation commit and fresh independent E4 review;
-  no implementation claim or activation checkpoint exists yet.
+  compacted documentation candidate only. Its work order resolves shared
+  operational fields through `private-pure-domain-policy-v1` and retains only
+  its domain delta and instance ids. A new immutable documentation commit and
+  fresh independent E4 review are required; no implementation claim or
+  activation checkpoint exists yet.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -778,6 +793,22 @@ the selected `.collab/memory` session. Reusable accepted revisions may be
 promoted into the loop workspace only by the named integration owner. No
 projection file or promoted copy becomes a second runtime ledger.
 
+Reusable per-slice operations resolve through source-controlled execution
+profiles in the loop workspace. A profile freezes shared binding sources,
+context budgets, A2A response and interruption schemas, handoff/claim causality,
+delivery adapter aggregation/recovery/metrics, checkpoint, backpressure,
+provenance, retry, and commit rules once. A work order supplies only its domain
+delta, exact instance ids and paths, validation delta, and explicit overrides;
+readiness validates the immutable profile digest plus that delta. Runtime IDs,
+messages, heartbeats, event timelines, claim state, and projection cursors stay
+canonical in `.collab/memory` rather than being copied into tracked prose.
+
+Default advisory document budgets are 250 lines for a work order and 150 lines
+each for readiness and delivery. Exceeding a budget triggers profile extraction
+or an explicit reviewed exception. It never justifies repeating a shared
+contract. The first reusable profile is
+[Private Pure-Domain Policy V1](./ai-execution-mode-evidence-routing-loop/profiles/private-pure-domain-policy-v1.md).
+
 ## Policy Precedence
 
 Resolve from strongest constraint to narrowest candidate:
@@ -842,6 +873,21 @@ supervisor, or hierarchical execution unless a new readiness decision and
 provenance prove that those roles actually ran.
 
 ### Pattern selection
+
+Use the least expensive architecture that preserves independent ownership:
+
+- one planning owner plus one independent validator for a clear private,
+  single-module, bounded slice;
+- `fan_out_fan_in` only when dependency order or two or more module boundaries
+  are genuinely independent and uncertain;
+- an adjudicator only when lifecycle-valid audit results conflict;
+- `pipeline` plus `generator_validator` for implementation requiring ordered
+  context, independent acceptance, integration, and delivery;
+- `expert_pool`, `supervisor`, or `hierarchical_delegation` only when their
+  normalized runtime proofs and distinct responsibility outputs are required.
+
+Agent count and A2A traffic are evidence costs, not progress signals. Do not
+dispatch another lane merely to repeat an accepted source or contract audit.
 
 | Phase shape                                     | Pattern                                        | Evidence signal                                      | Aggregation owner             |
 | ----------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------- | ----------------------------- |
