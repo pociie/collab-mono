@@ -50,7 +50,13 @@ selected slice and source boundary remain stable while the documentation
 freezes the missing semantic and readiness-v2 fields for a new review. A
 different fresh validator accepted the full corrected contract at immutable
 `cae21ab`; that acceptance permits only the explicit activation checkpoint and
-does not start implementation implicitly.
+does not start implementation implicitly. That checkpoint subsequently passed,
+and the accepted context-curator, generator, independent-validator, atomic
+claim-transfer, no-content-edit integration, commit, and release sequence
+completed the private Phase 1D policy in revision
+`2767db44836484a6b2047c184263d7dacd19c003`. No production consumer, runtime
+activation, schema change, public contract, or successor slice is authorized
+by that delivery.
 
 The implementation must preserve these invariants:
 
@@ -76,7 +82,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1d_readiness_accepted_activation_checkpoint_required`
+- Plan status: `phase1d_completed_successor_readiness_required`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -145,12 +151,11 @@ The implementation must preserve these invariants:
   selection. This is candidate-order evidence, not E4 readiness acceptance.
 - Accepted active slice: none. `phase1a-routing-domain-contract` completed in
   `307f4d1`, `phase1b-operating-shape-selection-policy` completed in `62c65de`,
-  and `phase1c-purpose-workstream-derivation-policy` completed in `eb21c45`.
-  Its context, A2A, handoff, validator, atomic claim-transfer, integration, and
-  release checkpoints are reconciled; active Phase 1C claims are zero and no
-  successor source-writing slice is active. Phase 1D readiness is accepted,
-  but its exact source-writing slice remains checkpoint-gated until explicit
-  session/capsule/projection/tool/base-digest/claim preflight passes.
+  `phase1c-purpose-workstream-derivation-policy` completed in `eb21c45`, and
+  `phase1d-request-slice-decomposition-policy` completed in `2767db4`. Phase
+  1D context, A2A, handoff, independent validation, atomic claim transfer,
+  integration, and release checkpoints are reconciled; active Phase 1D claims
+  are zero and no successor source-writing slice is active.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -178,10 +183,11 @@ The implementation must preserve these invariants:
   reports remain non-authorizing evidence and both lifecycle assignments are
   recorded failed rather than completed.
 - Current toolchain preflight: repository-compatible Node `22.23.1` and npm
-  `10.9.8` are selected and `npm ci` completed. Agent Runtime typecheck and
-  1,184 tests pass; Chat Gateway dependency build, typecheck, and 1,160 tests
-  retain the accepted baseline. Root typecheck and governance fitness pass at
-  the Phase 1C implementation revision.
+  `10.9.8` are selected and `npm ci` completed. The 113-test focused Phase
+  1A-through-1D suite, Agent Runtime typecheck and full package suite, root
+  typecheck, governance fitness, readiness, corpus, parity, and architecture
+  checks pass at the Phase 1D implementation revision. Chat Gateway retains
+  the accepted prior baseline.
 
 The full review path is required because the roadmap crosses domain,
 application, persistence, gateway composition, observation, and agent-loop
@@ -216,8 +222,9 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Phase 1C Purpose And Workstream Derivation Policy](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1c-purpose-workstream-derivation-policy.md)
 - [Phase 1C Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-1c-readiness.md)
 - [Phase 1C Purpose And Workstream Derivation Policy Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1c-purpose-workstream-derivation-policy-delivery.md)
-- [Phase 1D Request-Slice Decomposition Policy Candidate](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1d-request-slice-decomposition-policy.md)
-- [Phase 1D Readiness Candidate](./ai-execution-mode-evidence-routing-loop/readiness/phase-1d-readiness.md)
+- [Phase 1D Request-Slice Decomposition Policy Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1d-request-slice-decomposition-policy.md)
+- [Phase 1D Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-1d-readiness.md)
+- [Phase 1D Request-Slice Decomposition Policy Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1d-request-slice-decomposition-policy-delivery.md)
 
 ### Runtime evidence
 
@@ -768,9 +775,9 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Current work purpose: promote accepted Phase 1D readiness evidence and stop
-  before the explicit activation checkpoint. No Phase 1D source-writing
-  assignment or claim has been materialized by this documentation-only work.
+- Current work purpose: record the completed bounded Phase 1D checkpoint and
+  audit the remaining roadmap. No successor source-writing assignment has
+  readiness or an active claim.
 - Completed high-level mode: `orchestration`. Phase 1B used a two-lane
   `fan_out_fan_in` readiness audit followed by an outer `pipeline` with a nested
   `generator_validator`. One bounded correction round closed an adversarial
@@ -781,12 +788,13 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
   `generator_validator` then ran a context-curator, bounded generator,
   independent validator, atomic handoff/claim transfer, and named integration
   owner through accepted commit and release.
-- Current Phase 1D readiness mode: `orchestration`. A read-only
-  `fan_out_fan_in` converged without ordering adjudication, but both worker
-  lifecycle completions were rejected and are retained as degraded
-  provenance. The next permitted pattern is one independent validate-only E4
-  review of the immutable documentation candidate; implementation remains
-  disabled.
+- Completed Phase 1D mode: `orchestration`. The accepted outer `pipeline` with
+  nested `generator_validator` used a read-only context curator, bounded
+  generator, fresh independent validator, atomic validator-to-integration
+  handoff, and no-content-edit integration owner. One validator startup
+  capability failure was fenced and replaced before validation; the fresh
+  validator accepted exact digests, and `2767db4` committed only the three
+  claimed paths before all claims were released.
 - High-level mode for later bounded migrations: `loop`.
 - Escalation mode: `orchestration` only for cross-module slices with distinct
   outputs and stable ownership claims.
@@ -1567,11 +1575,13 @@ npm run fitness
 
 ## Slice Rules
 
-- Phase 1A, Phase 1B, and Phase 1C are complete. Phase 1C delivered in
-  `eb21c45` after its explicit session-resume, capsule, A2A, handoff,
-  validation, atomic claim-transfer, integration, and release checkpoints. The
-  pre-change `616db76` verdict remains historical only. Later phase headings
-  remain roadmap candidates, not dispatch authorization.
+- Phase 1A, Phase 1B, Phase 1C, and Phase 1D are complete. Phase 1D delivered
+  in `2767db4` after explicit session-resume, fresh capsule, A2A, handoff,
+  independent validation, atomic claim transfer, no-content-edit integration,
+  and release checkpoints. The narrowed `aae4870` readiness verdict and the
+  capability-invalid validator startup attempt remain historical evidence
+  only. Later phase headings remain roadmap candidates, not dispatch
+  authorization.
 - One slice owns one contract or one compatibility edge.
 - Separate pure domain policy, schema migration, adapter wiring, public
   contracts, and UI into independently reviewable commits.

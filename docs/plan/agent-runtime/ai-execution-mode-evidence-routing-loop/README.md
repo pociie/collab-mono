@@ -76,7 +76,7 @@ runtime session must also reference their source-session evidence.
 
 | Role                                                            | Tracked document                                                     | Status                                                                             |
 | --------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`                 | active; Phase 1D readiness accepted and explicit activation checkpoint required    |
+| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`                 | active; Phase 1D complete and successor readiness required                         |
 | runtime document management planning contract                   | `contracts/runtime-document-management.md`                           | report-only; implementation deferred to the accepted persistence slice             |
 | memory ledger v4 design contract                                | `contracts/memory-ledger-v4-design.md`                               | design v2 accepted by independent E4; implementation and migration remain disabled |
 | Agent Runtime/Gateway parity fixtures                           | `contracts/runtime-gateway-parity-fixtures-v1.json`                  | classified Phase 0R drift baseline; activation blockers remain explicit            |
@@ -93,8 +93,9 @@ runtime session must also reference their source-session evidence.
 | completed Phase 1C work order                                   | `work-orders/phase-1c-purpose-workstream-derivation-policy.md`       | completed in `eb21c45`; assignments complete and claims released                   |
 | accepted Phase 1C readiness decision                            | `readiness/phase-1c-readiness.md`                                    | immutable E4 gate satisfied before the completed activation sequence               |
 | accepted Phase 1C delivery                                      | `delivery/phase-1c-purpose-workstream-derivation-policy-delivery.md` | three-file private policy plus operational context/A2A/handoff checkpoint          |
-| accepted Phase 1D work order                                    | `work-orders/phase-1d-request-slice-decomposition-policy.md`         | immutable E4 accepted; exact three-path implementation remains checkpoint-gated    |
-| accepted Phase 1D readiness decision                            | `readiness/phase-1d-readiness.md`                                    | `cae21ab` accepted; no binding, assignment, claim, or source write exists yet      |
+| completed Phase 1D work order                                   | `work-orders/phase-1d-request-slice-decomposition-policy.md`         | completed in `2767db4`; assignments complete and claims released                   |
+| accepted Phase 1D readiness decision                            | `readiness/phase-1d-readiness.md`                                    | immutable `cae21ab` E4 gate satisfied before the completed activation sequence     |
+| accepted Phase 1D delivery                                      | `delivery/phase-1d-request-slice-decomposition-policy-delivery.md`   | three-file private policy plus operational context/A2A/handoff checkpoint          |
 | runtime session documents                                       | `.collab/memory/sessions/<session-id>/`                              | gitignored canonical runtime scope                                                 |
 | promoted contracts, work orders, readiness, decisions, delivery | role directories above                                               | create on first accepted promotion                                                 |
 

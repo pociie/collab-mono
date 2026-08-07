@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `accepted_awaiting_activation_checkpoint`
+- Status: `completed`
 - Candidate slice: `phase1d-request-slice-decomposition-policy`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
@@ -20,6 +20,10 @@
   `ctx_06b742d3452c`, verdict `msg_42ff1d2b0bff`
 - Accepted immutable candidate revision:
   `cae21ab641a356526428903f303644bc010dfb80`
+- Promoted execution base:
+  `a5e375a9b0f5f4b25d7a5de96036d77db0d524ea`
+- Implementation revision:
+  `2767db44836484a6b2047c184263d7dacd19c003`
 - Fresh accepted E4 evidence: Task `task_dac27e5f535a`, Dispatch
   `ctx_9480328744da`, heartbeats `msg_d400ef0f7cbb` and
   `msg_16f4fee1114b`, verdict `msg_809d33118d3f`
@@ -31,11 +35,11 @@
   capability heartbeat, base-digest, workspace claim-audit, and atomic
   three-claim acquisition checks
 
-Fresh independent E4 accepted this exact contract at immutable `cae21ab`.
-Acceptance permits only the explicit activation checkpoint defined below; no
-implementation binding, assignment, claim, source write, integration, commit,
-runtime activation, capability, or human authority is materialized by the
-document or verdict alone.
+Fresh independent E4 accepted this exact contract at immutable `cae21ab`, and
+the bounded activation sequence completed in implementation revision
+`2767db4`. The named assignments are settled, the accepted digest matrix is
+committed, all transferred source claims are released, and no successor or
+runtime-activation authority follows from this completed status.
 
 ## Outcome Contract
 
@@ -54,10 +58,10 @@ the completed Phase 1B and Phase 1C policies.
 
 ## Selected Execution Slice And Preflight Baseline
 
-The selected execution slice candidate is exactly
-`phase1d-request-slice-decomposition-policy`; it is not active until fresh E4
-acceptance and the explicit activation checkpoint. No later Phase 1 item is
-part of this work order.
+The selected execution slice was exactly
+`phase1d-request-slice-decomposition-policy`. Fresh E4 acceptance and the
+explicit activation checkpoint preceded all source work, and the slice is now
+complete in `2767db4`. No later Phase 1 item was part of this work order.
 
 The immutable `aae4870` preflight baseline proved a clean four-document
 candidate, 94 unchanged focused Phase 1A/1B/1C tests, Agent Runtime typecheck
@@ -459,17 +463,16 @@ the frozen digest set before commit.
 
 ## E4 And Commit Contract
 
-A fresh independent validate-only E4 reviewer must inspect one clean immutable
-candidate revision. `accepted` permits only the explicit resume/capsule/claim
-activation checkpoint. `narrowed` or `rejected` grants no implementation
-authority and requires a corrected source-controlled candidate plus fresh
-review.
+A fresh independent validate-only E4 reviewer inspected the immutable
+documentation candidate. Its `accepted` verdict permitted only the explicit
+resume/capsule/claim activation checkpoint; that verdict did not itself grant
+implementation authority.
 
-After accepted implementation validation, the generator publishes exact
-digests and the whole claim bundle transfers atomically to the named
-integration owner. Only that owner may stage the three accepted paths and
-create one implementation commit. A content change returns the complete bundle
-to the generator. Release the bundle after accepted delivery or rollback.
+After accepted implementation validation, the generator published exact
+digests and the whole claim bundle transferred atomically to the named
+integration owner. That owner staged the three accepted paths without content
+edits, created `2767db4`, published the delivery handoff, and all three linked
+integration claims were released together after the accepted checkpoint.
 
 ## Completion Criteria
 
