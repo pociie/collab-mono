@@ -56,7 +56,14 @@ claim-transfer, no-content-edit integration, commit, and release sequence
 completed the private Phase 1D policy in revision
 `2767db44836484a6b2047c184263d7dacd19c003`. No production consumer, runtime
 activation, schema change, public contract, or successor slice is authorized
-by that delivery.
+by that delivery. Two fresh lifecycle-valid post-Phase-1D audit lanes then
+converged on `phase1e-capability-request-derivation-policy` as the earliest
+remaining dependency: bounded slices now exist, while capability-owner,
+pattern-graph, additive-evidence, effective-envelope, compatibility, and Phase
+2 policies all require requested capabilities or later decisions. Their
+fan-in authorizes only the source-controlled Phase 1E work-order/readiness
+candidate. Fresh immutable E4 acceptance and a separate activation checkpoint
+remain mandatory before any Phase 1E source claim or implementation.
 
 The implementation must preserve these invariants:
 
@@ -82,7 +89,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1d_completed_successor_readiness_required`
+- Plan status: `phase1e_candidate_pending_independent_e4`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -144,6 +151,14 @@ The implementation must preserve these invariants:
   heartbeats `msg_d400ef0f7cbb` and `msg_16f4fee1114b`, and verdict
   `msg_809d33118d3f` returned `ACCEPTED`. Canonical decision:
   `issue42.phase1d.readiness.decision.e4-accepted-cae21ab`.
+- Phase 1E successor-audit refs: lifecycle-valid read-only Tasks
+  `task_02ecbc870494` and `task_b30e8ba97fbb`, fresh Dispatches
+  `ctx_7f11b5bb4910` and `ctx_fe1d0fa71d89`, detailed reports
+  `msg_1addae114fba` and `msg_89cc79eb49cd`, and completion reports
+  `msg_6628cd652e41` and `msg_4a4981329188` converged on private
+  capability-request derivation. The original startup-race reports remain
+  non-authorizing degradation evidence. Canonical fan-in decision:
+  `issue42.post1d.readiness.decision.phase1e-successor-candidate-v1`.
 - Successor audit ref: read-only Tasks `task_8588b6d2448a` and
   `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
@@ -156,6 +171,10 @@ The implementation must preserve these invariants:
   1D context, A2A, handoff, independent validation, atomic claim transfer,
   integration, and release checkpoints are reconciled; active Phase 1D claims
   are zero and no successor source-writing slice is active.
+- Candidate next slice: `phase1e-capability-request-derivation-policy` is a
+  documentation candidate only. Its exact work order and readiness document
+  require a new immutable documentation commit and fresh independent E4 review;
+  no implementation claim or activation checkpoint exists yet.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -182,6 +201,10 @@ The implementation must preserve these invariants:
   reports to be rejected at `worker_done`. Their exact terminals were stopped;
   reports remain non-authorizing evidence and both lifecycle assignments are
   recorded failed rather than completed.
+  The post-Phase-1D audit recovered this failure mode by waiting for fresh
+  terminals to reach `tui-idle` before capability-bearing dispatch. Both retry
+  assignments completed normally and their valid reports converged; the
+  earlier rejected messages remain visible and grant no authority.
 - Current toolchain preflight: repository-compatible Node `22.23.1` and npm
   `10.9.8` are selected and `npm ci` completed. The 113-test focused Phase
   1A-through-1D suite, Agent Runtime typecheck and full package suite, root
@@ -1210,6 +1233,30 @@ Work:
    independent axes, and legacy projection parity.
 7. Keep adapters and public entrypoints stable unless the Phase 0R consumer
    inventory approved a compatibility wrapper or explicit subpath.
+
+Current bounded successor order:
+
+1. `phase1e-capability-request-derivation-policy` derives zero-grant
+   required/optional requests from bounded-slice effect facts and explicit
+   capability hints. It does not consume owner decisions because it creates
+   their input; it cannot use mode-owned `supportedCapabilities` as authority.
+2. capability-owner and hard-safety decisions consume those requests in a
+   separate policy.
+3. pattern graph, responsibility/coordinator, additive evidence, surface,
+   gates/budgets, and effective-envelope resolution follow their declared
+   dependencies and remain separate decisions.
+4. legacy compatibility projection and Phase 2 catalog ports begin only after
+   the private target decisions needed for shadow comparison are complete.
+
+The Phase 1E effect-to-request table is exhaustive and non-authorizing:
+`workspace_read -> workspace_read`, `artifact_write -> artifact_write`,
+`mutation -> workspace_write`, `command_execution -> command_execute`,
+`external_action -> external_action`, `dispatch -> agent_dispatch`,
+`commit -> commit_create`, `session_observation -> session_observe`, and
+`session_control -> session_control`. `completion` creates no capability
+request and remains an effect-owner decision. Any other canonical capability
+must arrive as an explicit request hint; mode, purpose, workstream, pattern,
+provider/model, prompt text, or personal profile cannot grant or filter it.
 
 Risk:
 
