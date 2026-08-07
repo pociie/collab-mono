@@ -61,14 +61,19 @@ converged on `phase1e-capability-request-derivation-policy` as the earliest
 remaining dependency: bounded slices now exist, while capability-owner,
 pattern-graph, additive-evidence, effective-envelope, compatibility, and Phase
 2 policies all require requested capabilities or later decisions. Their
-fan-in authorizes only the source-controlled Phase 1E work-order/readiness
-candidate. Fresh immutable E4 acceptance and a separate activation checkpoint
-remain mandatory before any Phase 1E source claim or implementation. The first
-candidate `378d18c` was independently narrowed: its domain semantics and source
-scope are coherent, but repeating shared readiness-v2 operations inside every
-slice made the package both long and incomplete. The correction therefore
-extracts one reusable source-controlled private-domain execution profile and
-keeps Phase 1E as a bounded domain delta.
+fan-in authorized only the source-controlled Phase 1E work-order/readiness
+candidate. After two narrowing cycles extracted and completed the reusable
+private-domain execution profile, fresh immutable E4 decision
+`issue42.phase1e.readiness.decision.lifecycle-e4-accepted-1a292f6` accepted the
+profile-backed delta at event `195` against historical profile digest
+`55bbe077c23e1f16855cb58624c6be010045a610e51dfc0163c5cfb2c5466147`.
+Capsule capture began at offset `197`; the bounded profile sequence then
+completed validation, transfer, no-content-edit integration, commit
+`69141091e0e83eb9c276f98e3455e8531903e7bd`, release, and projection
+reconciliation at `209`, all with zero runtime effect. Successor fan-out `210`,
+lanes `211`/`212`, and documentation-only fan-in `213` selected
+`phase1f-capability-owner-hard-safety-decision-policy` as the next candidate
+only. Phase 1F authority remains none pending fresh immutable E4.
 
 The implementation must preserve these invariants:
 
@@ -98,7 +103,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1e_candidate_atomic_document_publication_pending_fresh_e4`
+- Plan status: `phase1e_delivered_phase1f_candidate_pending_fresh_e4`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -185,6 +190,17 @@ The implementation must preserve these invariants:
   all seven A2A edges. Commit `e24809e` supplied the registered bindings and
   atomic shared-document publication contract; the next documentation candidate
   closes the remaining edge-level resume gap without enlarging the slice delta.
+- Accepted and delivered Phase 1E ref: canonical decision
+  `issue42.phase1e.readiness.decision.lifecycle-e4-accepted-1a292f6` at E4
+  event `195`, historical profile digest `55bbe077c23e1f16855cb58624c6be010045a610e51dfc0163c5cfb2c5466147`,
+  validator messages `msg_9dd9545764c7` and
+  `msg_accf861d5537`, integration messages `msg_33e17f963760` and
+  `msg_f29fb01ecf0b`, commit
+  `69141091e0e83eb9c276f98e3455e8531903e7bd`, and zero active claims. Exact
+  offsets are capsule base/curator dispatch `197`, capsule accepted `199`,
+  claims acquired `200`, validation `204`, transfer `205`, commit delivery
+  `207`, release `208`, projection reconciliation `209`, fan-out `210`, lanes
+  `211`/`212`, and documentation-only fan-in `213`.
 - Successor audit ref: read-only Tasks `task_8588b6d2448a` and
   `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
@@ -193,16 +209,18 @@ The implementation must preserve these invariants:
 - Accepted active slice: none. `phase1a-routing-domain-contract` completed in
   `307f4d1`, `phase1b-operating-shape-selection-policy` completed in `62c65de`,
   `phase1c-purpose-workstream-derivation-policy` completed in `eb21c45`, and
-  `phase1d-request-slice-decomposition-policy` completed in `2767db4`. Phase
-  1D context, A2A, handoff, independent validation, atomic claim transfer,
-  integration, and release checkpoints are reconciled; active Phase 1D claims
-  are zero and no successor source-writing slice is active.
-- Candidate next slice: `phase1e-capability-request-derivation-policy` is a
-  compacted documentation candidate only. Its work order resolves shared
-  operational fields through `private-pure-domain-policy-v1` and retains only
-  its domain delta and instance ids. A new immutable documentation commit and
-  fresh independent E4 review are required; no implementation claim or
-  activation checkpoint exists yet.
+  `phase1d-request-slice-decomposition-policy` completed in `2767db4`.
+  `phase1e-capability-request-derivation-policy` completed in `6914109`; its
+  context, validation, transfer, integration, delivery, and release facts are
+  reconciled and active claims are zero.
+- Candidate next slice:
+  `phase1f-capability-owner-hard-safety-decision-policy` is a compact
+  documentation candidate only. It references accepted/exercised
+  `private-pure-domain-policy-v1` at current document digest
+  `c0104282b45aa802d9dbea9407de03ceeaab58e628919feaaaa776021f20ceec`
+  and retains only the owner/safety domain and validation delta. A new immutable
+  documentation commit and fresh independent E4 review are required; no
+  implementation claim or activation checkpoint exists.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -233,12 +251,11 @@ The implementation must preserve these invariants:
   terminals to reach `tui-idle` before capability-bearing dispatch. Both retry
   assignments completed normally and their valid reports converged; the
   earlier rejected messages remain visible and grant no authority.
-- Current toolchain preflight: repository-compatible Node `22.23.1` and npm
-  `10.9.8` are selected and `npm ci` completed. The 113-test focused Phase
-  1A-through-1D suite, Agent Runtime typecheck and full package suite, root
-  typecheck, governance fitness, readiness, corpus, parity, and architecture
-  checks pass at the Phase 1D implementation revision. Chat Gateway retains
-  the accepted prior baseline.
+- Current toolchain evidence: the delivered Phase 1E ladder passed 141 focused
+  Phase 1A–1E tests, Agent Runtime typecheck and 1,231 tests, Chat Gateway
+  1,160 tests, corpus 31, parity 12 with zero issues and ten retained blockers,
+  root typecheck, and governance fitness. The catalog and parity fixture remain
+  report-only and runtime activation stays disabled.
 
 The full review path is required because the roadmap crosses domain,
 application, persistence, gateway composition, observation, and agent-loop
@@ -276,6 +293,12 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Phase 1D Request-Slice Decomposition Policy Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1d-request-slice-decomposition-policy.md)
 - [Phase 1D Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-1d-readiness.md)
 - [Phase 1D Request-Slice Decomposition Policy Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1d-request-slice-decomposition-policy-delivery.md)
+- [Phase 1E Capability-Request Derivation Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1e-capability-request-derivation-policy.md)
+- [Phase 1E Readiness Decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-1e-readiness.md)
+- [Phase 1E Capability-Request Derivation Delivery](./ai-execution-mode-evidence-routing-loop/delivery/phase-1e-capability-request-derivation-policy-delivery.md)
+- [Private Pure-Domain Policy V1](./ai-execution-mode-evidence-routing-loop/profiles/private-pure-domain-policy-v1.md)
+- [Phase 1F Capability-Owner And Hard-Safety Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1f-capability-owner-hard-safety-decision-policy.md)
+- [Phase 1F Readiness Candidate](./ai-execution-mode-evidence-routing-loop/readiness/phase-1f-readiness.md)
 
 ### Runtime evidence
 
@@ -1349,12 +1372,14 @@ Work:
 
 Current bounded successor order:
 
-1. `phase1e-capability-request-derivation-policy` derives zero-grant
+1. Delivered `phase1e-capability-request-derivation-policy` derives zero-grant
    required/optional requests from bounded-slice effect facts and explicit
    capability hints. It does not consume owner decisions because it creates
    their input; it cannot use mode-owned `supportedCapabilities` as authority.
-2. capability-owner and hard-safety decisions consume those requests in a
-   separate policy.
+2. Candidate `phase1f-capability-owner-hard-safety-decision-policy` consumes
+   normalized requests, owner decisions, and nine hard-safety floor facts in a
+   separate five-outcome, zero-runtime-effect policy. It awaits fresh immutable
+   E4 and has no implementation authority.
 3. pattern graph, responsibility/coordinator, additive evidence, surface,
    gates/budgets, and effective-envelope resolution follow their declared
    dependencies and remain separate decisions.

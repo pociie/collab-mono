@@ -3,7 +3,7 @@
 ## Identity And Scope
 
 - Profile id: `private-pure-domain-policy-v1`
-- Status: `source_controlled_candidate`
+- Status: `accepted_exercised`
 - Contract role: `reusable_execution_profile`
 - Applies to: one private, pure TypeScript domain policy with no public,
   runtime-consumer, schema, persistence, Gateway, Conversation, provider/model,
@@ -18,6 +18,10 @@ domain-policy slices. A work order references this profile and supplies only
 its slice id, exact owned paths, domain semantics, validation delta, stable
 instance ids, and explicit overrides. Repeating this profile in a work order or
 readiness decision is contract drift, not extra assurance.
+
+Phase 1E accepted and exercised this profile without an override; see the
+[Phase 1E delivery](../delivery/phase-1e-capability-request-derivation-policy-delivery.md).
+Its lifecycle status changed, while the operational contract below did not.
 
 The governing source chain, in precedence order, is:
 
