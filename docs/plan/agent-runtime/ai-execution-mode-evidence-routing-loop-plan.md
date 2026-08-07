@@ -47,7 +47,10 @@ runtime ledger retains that degradation explicitly. A source-controlled Phase
 implementation is authorized before fresh immutable E4 acceptance. The first
 immutable candidate `aae4870` was independently narrowed, not accepted; its
 selected slice and source boundary remain stable while the documentation
-freezes the missing semantic and readiness-v2 fields for a new review.
+freezes the missing semantic and readiness-v2 fields for a new review. A
+different fresh validator accepted the full corrected contract at immutable
+`cae21ab`; that acceptance permits only the explicit activation checkpoint and
+does not start implementation implicitly.
 
 The implementation must preserve these invariants:
 
@@ -73,7 +76,7 @@ The implementation must preserve these invariants:
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1d_corrected_readiness_candidate_e4_required`
+- Plan status: `phase1d_readiness_accepted_activation_checkpoint_required`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`
@@ -129,6 +132,12 @@ The implementation must preserve these invariants:
   `issue42.phase1d.readiness.decision.e4-narrowed-aae4870`. It grants no
   implementation, readiness-promotion, integration, commit, activation,
   capability, or human authority.
+- Accepted Phase 1D E4 ref: exact immutable revision
+  `cae21ab641a356526428903f303644bc010dfb80`; fresh Task
+  `task_dac27e5f535a`, Dispatch `ctx_9480328744da`, capability-valid
+  heartbeats `msg_d400ef0f7cbb` and `msg_16f4fee1114b`, and verdict
+  `msg_809d33118d3f` returned `ACCEPTED`. Canonical decision:
+  `issue42.phase1d.readiness.decision.e4-accepted-cae21ab`.
 - Successor audit ref: read-only Tasks `task_8588b6d2448a` and
   `task_8765ba5d07cb` proposed different Phase 1C orderings. Independent Task
   `task_5a4445ff584e`, Dispatch `ctx_4cd1c99d2162`, and message
@@ -139,8 +148,9 @@ The implementation must preserve these invariants:
   and `phase1c-purpose-workstream-derivation-policy` completed in `eb21c45`.
   Its context, A2A, handoff, validator, atomic claim-transfer, integration, and
   release checkpoints are reconciled; active Phase 1C claims are zero and no
-  successor source-writing slice is authorized. Phase 1D is a
-  source-controlled readiness candidate with implementation authority `none`.
+  successor source-writing slice is active. Phase 1D readiness is accepted,
+  but its exact source-writing slice remains checkpoint-gated until explicit
+  session/capsule/projection/tool/base-digest/claim preflight passes.
 - Warning owners and containment: the coordinator owns Phase 0R fan-in; the
   runtime owner owns mode-axis and public-surface reconciliation; the Gateway
   owner owns duplicated selectors and dormant path disposition; the
@@ -758,10 +768,9 @@ Conflicts produce `require_context`, `allow_degraded`, `require_approval`,
 
 ### Execution-policy candidate
 
-- Current work purpose: correct only the bounded documentation findings from
-  the narrowed Phase 1D E4 verdict, commit a new immutable candidate, and run a
-  fresh independent review. No Phase 1D source-writing assignment, claim, or
-  activation has readiness.
+- Current work purpose: promote accepted Phase 1D readiness evidence and stop
+  before the explicit activation checkpoint. No Phase 1D source-writing
+  assignment or claim has been materialized by this documentation-only work.
 - Completed high-level mode: `orchestration`. Phase 1B used a two-lane
   `fan_out_fan_in` readiness audit followed by an outer `pipeline` with a nested
   `generator_validator`. One bounded correction round closed an adversarial

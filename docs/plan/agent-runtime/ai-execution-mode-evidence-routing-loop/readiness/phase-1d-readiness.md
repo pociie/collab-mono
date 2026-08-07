@@ -2,7 +2,7 @@
 
 ## Decision Identity
 
-- Status: `candidate_e4_required`
+- Status: `accepted_awaiting_activation_checkpoint`
 - Readiness contract: `plan-execution-readiness/v2`
 - Candidate slice: `phase1d-request-slice-decomposition-policy`
 - Candidate work order:
@@ -19,16 +19,24 @@
   `aae48704974d1855a043ab83b5b684f218c843ed`
 - Narrowed E4 evidence: Task `task_24ba443af910`, Dispatch
   `ctx_06b742d3452c`, verdict `msg_42ff1d2b0bff`
+- Accepted immutable candidate revision:
+  `cae21ab641a356526428903f303644bc010dfb80`
+- Fresh accepted E4 evidence: Task `task_dac27e5f535a`, Dispatch
+  `ctx_9480328744da`, heartbeats `msg_d400ef0f7cbb` and
+  `msg_16f4fee1114b`, verdict `msg_809d33118d3f`
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
 - Required evidence tier: `E4`
-- Implementation authorization: none
+- Implementation authorization: exact bounded Phase 1D only after explicit
+  session resume, capsule freshness, canonical projection/event-offset,
+  capability heartbeat, base-digest, workspace claim-audit, and atomic
+  three-claim acquisition checks
 
-This document is a readiness candidate, not an acceptance. It freezes the
-bounded scope that a fresh independent E4 reviewer may accept, narrow, or
-reject. Until that verdict is recorded against one clean immutable revision,
-no Phase 1D implementation binding, assignment, claim, source write,
-integration, commit, or activation may be materialized.
+This document promotes the fresh independent E4 acceptance of exact immutable
+revision `cae21ab`. Promotion authorizes only the explicit activation
+checkpoint. It does not itself materialize a Phase 1D implementation binding,
+assignment, claim, source write, integration, commit, runtime activation,
+capability, or human authority.
 
 ## Read-Only Audit And Fan-In Evidence
 
@@ -72,6 +80,27 @@ assignment, A2A, delivery, session, ownership, capacity, checkpoint, tool, and
 projection fields. Decision
 `issue42.phase1d.readiness.decision.e4-narrowed-aae4870` grants no
 implementation or readiness-promotion authority.
+
+## Fresh E4 Acceptance
+
+A different fresh validator accepted the full corrected candidate, not merely
+the correction diff:
+
+- immutable revision: `cae21ab641a356526428903f303644bc010dfb80`;
+- Task `task_dac27e5f535a`;
+- Dispatch `ctx_9480328744da`;
+- capability-valid heartbeats `msg_d400ef0f7cbb` and
+  `msg_16f4fee1114b`;
+- accepted verdict `msg_809d33118d3f`;
+- canonical decision
+  `issue42.phase1d.readiness.decision.e4-accepted-cae21ab`.
+
+The validator reproduced the clean four-document revision, every prior
+correction, complete semantic and readiness-v2 criteria, 94 focused tests,
+Agent Runtime typecheck and 1,184 tests, corpus/parity, loop, link, checker,
+formatting, analyzer, and fitness evidence. It found no blocking correction.
+Its only permitted next action is coordinator recording followed by the
+explicit activation checkpoint; implementation does not begin implicitly.
 
 ## Requirement-To-Evidence Decision
 
@@ -267,8 +296,8 @@ The independent validator must verify:
 9. validation commands resolve and residual activation blockers remain
    explicit.
 
-The verdict is exactly `accepted`, `narrowed`, or `rejected`. Only `accepted`
-may promote this readiness candidate to the explicit activation checkpoint.
+The fresh verdict is `accepted` for exact `cae21ab`. It promotes only the
+explicit activation checkpoint and no broader phase or effect.
 
 ## E4 Stop Or Narrow
 

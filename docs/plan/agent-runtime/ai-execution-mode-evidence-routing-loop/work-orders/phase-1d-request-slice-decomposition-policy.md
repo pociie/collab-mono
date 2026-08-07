@@ -2,7 +2,7 @@
 
 ## Status And Authority
 
-- Status: `candidate_e4_required`
+- Status: `accepted_awaiting_activation_checkpoint`
 - Candidate slice: `phase1d-request-slice-decomposition-policy`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)
@@ -18,17 +18,24 @@
   `aae48704974d1855a043ab83b5b684f218c843ed`
 - Narrowed E4 evidence: Task `task_24ba443af910`, Dispatch
   `ctx_06b742d3452c`, verdict `msg_42ff1d2b0bff`
+- Accepted immutable candidate revision:
+  `cae21ab641a356526428903f303644bc010dfb80`
+- Fresh accepted E4 evidence: Task `task_dac27e5f535a`, Dispatch
+  `ctx_9480328744da`, heartbeats `msg_d400ef0f7cbb` and
+  `msg_16f4fee1114b`, verdict `msg_809d33118d3f`
 - Runtime session: `issue42-phase0r-f93d8b5`
 - Readiness Run: `run_d8cbdd0a34d7`
 - Required evidence tier: `E4`
-- Implementation authorization: none
+- Implementation authorization: exact bounded Phase 1D only after explicit
+  session-resume, capsule-freshness, canonical projection/event-offset,
+  capability heartbeat, base-digest, workspace claim-audit, and atomic
+  three-claim acquisition checks
 
-This is a source-controlled candidate contract only. It may be implemented
-only after a fresh independent E4 validator accepts one clean immutable
-candidate revision and the accepted activation checkpoint materializes the
-bounded context, assignments, claims, and handoffs defined below. Candidate
-authoring, audit fan-in, or a mode label grants no source-write, integration,
-commit, runtime, capability, or human authority.
+Fresh independent E4 accepted this exact contract at immutable `cae21ab`.
+Acceptance permits only the explicit activation checkpoint defined below; no
+implementation binding, assignment, claim, source write, integration, commit,
+runtime activation, capability, or human authority is materialized by the
+document or verdict alone.
 
 ## Outcome Contract
 
