@@ -129,4 +129,25 @@ assert.equal(
   'authority grant requires owner decision refs',
 );
 
+const actionOutsideScope = structuredClone(valid);
+actionOutsideScope.decisionPackets[0].selectedAction = 'transfer_owner';
+assert.equal(validate(actionOutsideScope), false, 'action must match the decision scope');
+
+const incompleteInvalidationContract = structuredClone(valid);
+incompleteInvalidationContract.decisionPackets[0].invalidationConditions = [
+  'snapshot_digest_changed',
+  'target_head_changed',
+  'assignment_set_changed',
+  'owner_changed',
+];
+assert.equal(
+  validate(incompleteInvalidationContract),
+  false,
+  'all mandatory invalidation conditions are required',
+);
+
+const unsupportedAction = structuredClone(valid);
+unsupportedAction.decisionPackets[0].selectedAction = 'continue';
+assert.equal(validate(unsupportedAction), false, 'unused action vocabulary must be rejected');
+
 console.log('execution supervision schemas: valid and adversarial fixtures passed');

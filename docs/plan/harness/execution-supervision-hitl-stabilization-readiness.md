@@ -121,8 +121,15 @@ Implemented inside the declared new-file-only child:
 - operation governance, loop manifest and local operating skill;
 - strict supervision snapshot and HITL decision packet schemas;
 - standard-library-only report evaluator;
-- 18 Python policy, precedence and CLI tests;
+- 20 Python policy, precedence and CLI tests;
 - strict AJV valid and adversarial schema fixtures.
+
+An author-side adversarial re-review before independent acceptance also aligned
+the schema and evaluator on scope-specific HITL actions and mandatory
+invalidation conditions. It removed two unreachable decision actions and made
+only repeated Dispatch capability failures without an environment change
+escalate to a safe checkpoint; a single failure now remains an observable
+warning. This is candidate hardening, not independent acceptance.
 
 Validation passed:
 

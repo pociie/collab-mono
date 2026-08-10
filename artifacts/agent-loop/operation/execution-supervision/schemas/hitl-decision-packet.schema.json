@@ -43,9 +43,7 @@
     },
     "selectedAction": {
       "enum": [
-        "continue",
         "checkpoint_then_pause",
-        "stop_worker",
         "replan",
         "transfer_owner",
         "select_integration_base",
@@ -113,10 +111,92 @@
           "owner_changed",
           "write_scope_changed"
         ]
-      }
+      },
+      "allOf": [
+        { "contains": { "const": "snapshot_digest_changed" } },
+        { "contains": { "const": "target_head_changed" } },
+        { "contains": { "const": "assignment_set_changed" } },
+        { "contains": { "const": "governing_contract_changed" } }
+      ]
     }
   },
   "allOf": [
+    {
+      "if": {
+        "properties": { "decisionScope": { "const": "material_replan" } },
+        "required": ["decisionScope"]
+      },
+      "then": {
+        "properties": {
+          "selectedAction": {
+            "enum": ["checkpoint_then_pause", "replan", "defer", "reject"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "decisionScope": { "const": "ownership_transfer" } },
+        "required": ["decisionScope"]
+      },
+      "then": {
+        "properties": {
+          "selectedAction": { "enum": ["transfer_owner", "defer", "reject"] }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "decisionScope": { "const": "integration_base" } },
+        "required": ["decisionScope"]
+      },
+      "then": {
+        "properties": {
+          "selectedAction": {
+            "enum": ["select_integration_base", "defer", "reject"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "decisionScope": { "const": "policy_values" } },
+        "required": ["decisionScope"]
+      },
+      "then": {
+        "properties": {
+          "selectedAction": {
+            "enum": ["resolve_policy_values", "defer", "reject"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "decisionScope": { "const": "destructive_action" } },
+        "required": ["decisionScope"]
+      },
+      "then": {
+        "properties": {
+          "selectedAction": {
+            "enum": ["authorize_destructive_action", "defer", "reject"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "decisionScope": { "const": "activation" } },
+        "required": ["decisionScope"]
+      },
+      "then": {
+        "properties": {
+          "selectedAction": {
+            "enum": ["authorize_activation", "defer", "reject"]
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": { "authorityEffect": { "const": "grant_declared" } },

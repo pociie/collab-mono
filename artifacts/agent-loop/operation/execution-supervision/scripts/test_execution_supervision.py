@@ -231,6 +231,17 @@ class ExecutionSupervisionTests(unittest.TestCase):
         self.assertEqual("require_safe_checkpoint", result.decision)
         self.assertIn("dispatch_capability_failure_without_environment_change", result.reasons)
 
+    def test_warns_for_single_capability_failure(self) -> None:
+        data = base_input()
+        data["snapshot"]["runtime"]["dispatchCapabilityFailureCount"] = 1  # type: ignore[index]
+        rebind(data)
+        result = MODULE.evaluate(data)
+        self.assertEqual("continue_with_warning", result.decision)
+        self.assertIn("dispatch_capability_failure_observed", result.reasons)
+        self.assertNotIn(
+            "dispatch_capability_failure_without_environment_change", result.reasons
+        )
+
     def test_stops_overlapping_writer_paths(self) -> None:
         data = base_input()
         assignments = data["snapshot"]["assignments"]  # type: ignore[index]
@@ -311,6 +322,13 @@ class ExecutionSupervisionTests(unittest.TestCase):
         result = MODULE.evaluate(data)
         self.assertEqual("require_hitl", result.decision)
         self.assertIn("hitl_allowed_write_outside_current_claims", result.reasons)
+
+    def test_rejects_action_outside_decision_scope(self) -> None:
+        data = base_input()
+        add_resolved_gate(data)
+        data["decisionPackets"][0]["selectedAction"] = "continue"  # type: ignore[index]
+        with self.assertRaisesRegex(ValueError, "selectedAction"):
+            MODULE.evaluate(data)
 
     def test_safety_precedes_hitl(self) -> None:
         data = base_input()

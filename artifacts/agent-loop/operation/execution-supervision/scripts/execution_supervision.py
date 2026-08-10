@@ -36,9 +36,7 @@ GATE_STATES = {"pending", "resolved"}
 AUTHORITY_EFFECTS = {"no_change", "narrow_existing", "grant_declared"}
 ACTIVATION_EFFECTS = {"none", "report_only", "shadow", "active"}
 SELECTED_ACTIONS = {
-    "continue",
     "checkpoint_then_pause",
-    "stop_worker",
     "replan",
     "transfer_owner",
     "select_integration_base",
@@ -620,9 +618,10 @@ def evaluate(data: Any) -> SupervisionResult:
     if runtime["pendingIntegrations"] >= runtime["integrationCapacity"]:
         checkpoint.add("integration_backpressure")
     if runtime["dispatchCapabilityFailureCount"] > 0:
+        warnings.add("dispatch_capability_failure_observed")
         if runtime["environmentFingerprintChanged"]:
             warnings.add("dispatch_capability_failure_environment_changed")
-        else:
+        elif runtime["dispatchCapabilityFailureCount"] >= 2:
             checkpoint.add("dispatch_capability_failure_without_environment_change")
 
     expected_toolchain = repository["expectedToolchain"]
