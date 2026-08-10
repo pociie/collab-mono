@@ -4,22 +4,72 @@ export const RUNTIME_LEDGER_SCHEMA_VERSION = 4 as const;
 export const RUNTIME_LEDGER_MIGRATION_ID = 'collab-memory-ledger-v4-design-2' as const;
 
 /**
- * Schema-3 Phase 0R stores registered these logical documents as trace facts.
- * Migration discovers their opaque ids from those facts; this ordered role
- * catalogue is the cardinality/coverage contract, not a source of invented ids.
+ * The Phase 0R plan fixes both the logical identity and the supported schema-3
+ * carrier families for each output. The migration may discover concrete refs
+ * inside a session, but it must never accept a caller-invented document id,
+ * role, or carrier-family mapping.
  */
-export const PHASE_0R_MANAGED_DOCUMENT_ROLES = [
-  'baseline and tool-readiness evidence',
-  'cross-module finding and fan-in report',
-  'candidate routing contract',
-  'value-safe routing fixture corpus',
-  'coverage, mismatch, and residual-risk report',
-  'compact active-slice context capsule',
-  'behavior-preserving dormant-path disposition',
-  'composition and delivery resolution',
-  'schema v4 and projection design',
-  'full readiness review',
+export const PHASE_0R_MANAGED_DOCUMENT_IDENTITIES = [
+  {
+    documentId: 'issue42.phase0r.baseline-preflight',
+    role: 'baseline and tool-readiness evidence',
+    schema3CarrierKinds: ['run', 'trace_event', 'session_event'],
+  },
+  {
+    documentId: 'issue42.phase0r.runtime-contract-drift',
+    role: 'cross-module finding/fan-in report',
+    schema3CarrierKinds: ['assignment', 'run', 'trace_event', 'decision_record'],
+  },
+  {
+    documentId: 'issue42.phase0r.engineering-routing-contract',
+    role: 'candidate routing contract',
+    schema3CarrierKinds: ['run', 'decision_record'],
+  },
+  {
+    documentId: 'issue42.phase0r.routing-acceptance-corpus',
+    role: 'value-safe routing fixture corpus',
+    schema3CarrierKinds: ['session_event'],
+  },
+  {
+    documentId: 'issue42.phase0r.routing-coverage',
+    role: 'coverage, mismatch, and residual-risk report',
+    schema3CarrierKinds: ['trace_event', 'run', 'session_event'],
+  },
+  {
+    documentId: 'issue42.phase0r.active-slice-context',
+    role: 'compact context capsule',
+    schema3CarrierKinds: ['manifest_snapshot', 'decision_record'],
+  },
+  {
+    documentId: 'issue42.phase0r.gateway-dormant-path',
+    role: 'behavior-preserving disposition',
+    schema3CarrierKinds: ['decision_record'],
+  },
+  {
+    documentId: 'issue42.phase0r.composition-delivery',
+    role: 'composition and delivery resolution',
+    schema3CarrierKinds: [
+      'composition_snapshot',
+      'agent_binding',
+      'assignment',
+      'ownership_claim',
+      'decision_record',
+    ],
+  },
+  {
+    documentId: 'issue42.phase0r.memory-ledger-design',
+    role: 'schema/projection design',
+    schema3CarrierKinds: ['run', 'decision_record'],
+  },
+  {
+    documentId: 'issue42.phase0r.readiness',
+    role: 'full readiness review',
+    schema3CarrierKinds: ['decision_record', 'session_event'],
+  },
 ] as const;
+
+export type Phase0RSchema3CarrierKind =
+  (typeof PHASE_0R_MANAGED_DOCUMENT_IDENTITIES)[number]['schema3CarrierKinds'][number];
 
 export const SCHEMA_3_APPLICATION_TABLES = [
   'agent_binding',

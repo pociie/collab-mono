@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { inspectRuntimeLedgerSchema } from '../adapters/outbound/work-history-ledger/sqlite-runtime-ledger-inspector.js';
 import {
+  PHASE_0R_MANAGED_DOCUMENT_IDENTITIES,
   RUNTIME_LEDGER_SCHEMA_4_APPLICATION_INDEXES,
   RUNTIME_LEDGER_SCHEMA_4_APPLICATION_TABLES,
 } from '../adapters/outbound/work-history-ledger/runtime-ledger-schema.js';
@@ -20,6 +21,68 @@ afterEach(() => {
 });
 
 describe('work history ledger schema inspection and migration', () => {
+  it('fixes the exact ten Phase 0R document identities and schema-3 carrier mappings', () => {
+    expect(PHASE_0R_MANAGED_DOCUMENT_IDENTITIES).toEqual([
+      {
+        documentId: 'issue42.phase0r.baseline-preflight',
+        role: 'baseline and tool-readiness evidence',
+        schema3CarrierKinds: ['run', 'trace_event', 'session_event'],
+      },
+      {
+        documentId: 'issue42.phase0r.runtime-contract-drift',
+        role: 'cross-module finding/fan-in report',
+        schema3CarrierKinds: ['assignment', 'run', 'trace_event', 'decision_record'],
+      },
+      {
+        documentId: 'issue42.phase0r.engineering-routing-contract',
+        role: 'candidate routing contract',
+        schema3CarrierKinds: ['run', 'decision_record'],
+      },
+      {
+        documentId: 'issue42.phase0r.routing-acceptance-corpus',
+        role: 'value-safe routing fixture corpus',
+        schema3CarrierKinds: ['session_event'],
+      },
+      {
+        documentId: 'issue42.phase0r.routing-coverage',
+        role: 'coverage, mismatch, and residual-risk report',
+        schema3CarrierKinds: ['trace_event', 'run', 'session_event'],
+      },
+      {
+        documentId: 'issue42.phase0r.active-slice-context',
+        role: 'compact context capsule',
+        schema3CarrierKinds: ['manifest_snapshot', 'decision_record'],
+      },
+      {
+        documentId: 'issue42.phase0r.gateway-dormant-path',
+        role: 'behavior-preserving disposition',
+        schema3CarrierKinds: ['decision_record'],
+      },
+      {
+        documentId: 'issue42.phase0r.composition-delivery',
+        role: 'composition and delivery resolution',
+        schema3CarrierKinds: [
+          'composition_snapshot',
+          'agent_binding',
+          'assignment',
+          'ownership_claim',
+          'decision_record',
+        ],
+      },
+      {
+        documentId: 'issue42.phase0r.memory-ledger-design',
+        role: 'schema/projection design',
+        schema3CarrierKinds: ['run', 'decision_record'],
+      },
+      {
+        documentId: 'issue42.phase0r.readiness',
+        role: 'full readiness review',
+        schema3CarrierKinds: ['decision_record', 'session_event'],
+      },
+    ]);
+    expect(PHASE_0R_MANAGED_DOCUMENT_IDENTITIES).toHaveLength(10);
+  });
+
   it('bootstraps a virgin schema 4 store only after read-only inspection', async () => {
     const fixture = temporaryLedgerPath();
     roots.push(fixture.root);
@@ -185,7 +248,7 @@ describe('work history ledger schema inspection and migration', () => {
       count: 1,
     });
     expect(db.prepare(`SELECT COUNT(*) AS count FROM assignment_revision`).get()).toEqual({
-      count: 1,
+      count: 2,
     });
     expect(db.prepare(`SELECT COUNT(*) AS count FROM ownership_claim_event`).get()).toEqual({
       count: 1,
@@ -195,18 +258,49 @@ describe('work history ledger schema inspection and migration', () => {
     });
     expect(
       db.prepare(`SELECT document_id FROM managed_document ORDER BY document_id`).all(),
-    ).toEqual([
-      { document_id: 'phase0r.active-slice-context' },
-      { document_id: 'phase0r.baseline-preflight' },
-      { document_id: 'phase0r.composition-delivery' },
-      { document_id: 'phase0r.engineering-routing-contract' },
-      { document_id: 'phase0r.gateway-dormant-path' },
-      { document_id: 'phase0r.memory-ledger-design' },
-      { document_id: 'phase0r.readiness' },
-      { document_id: 'phase0r.routing-acceptance-corpus' },
-      { document_id: 'phase0r.routing-coverage' },
-      { document_id: 'phase0r.runtime-contract-drift' },
-    ]);
+    ).toEqual(
+      PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.map(identity => ({
+        document_id: identity.documentId,
+      })).sort((left, right) => left.document_id.localeCompare(right.document_id)),
+    );
+    expect(
+      db.prepare(`SELECT document_id, role FROM managed_document ORDER BY document_id`).all(),
+    ).toEqual(
+      PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.map(identity => ({
+        document_id: identity.documentId,
+        role: identity.role,
+      })).sort((left, right) => left.document_id.localeCompare(right.document_id)),
+    );
+    for (const identity of PHASE_0R_MANAGED_DOCUMENT_IDENTITIES) {
+      const registration = db
+        .prepare(`SELECT detail_json FROM trace_event WHERE trace_id = ?`)
+        .get(identity.documentId) as { detail_json: string };
+      const detail = JSON.parse(registration.detail_json) as {
+        recordedContentDigest: string;
+        carrierRefs: Array<{ kind: string; ref: string }>;
+      };
+      expect(detail.carrierRefs.map(carrier => carrier.kind)).toEqual([
+        ...identity.schema3CarrierKinds,
+      ]);
+      expect(
+        db
+          .prepare(
+            `SELECT source_ref, content_digest, evidence_refs_json
+               FROM managed_document_revision
+              WHERE session_id = 'session-1' AND document_id = ?`,
+          )
+          .get(identity.documentId),
+      ).toEqual({
+        source_ref: `schema3:trace_event:${identity.documentId}`,
+        content_digest: detail.recordedContentDigest,
+        evidence_refs_json: JSON.stringify(
+          [
+            `schema3:trace_event:${identity.documentId}`,
+            ...detail.carrierRefs.map(carrier => `schema3:${carrier.kind}:${carrier.ref}`),
+          ].sort(),
+        ),
+      });
+    }
     expect(db.prepare(`SELECT COUNT(*) AS count FROM managed_document_revision`).get()).toEqual({
       count: 10,
     });
@@ -293,7 +387,7 @@ describe('work history ledger schema inspection and migration', () => {
         .get(),
     ).toEqual({ count: 0 });
     expect(legacyDb.prepare('SELECT COUNT(*) AS count FROM session_event').get()).toEqual({
-      count: 1,
+      count: 5,
     });
     legacyDb.close();
   });
@@ -422,7 +516,7 @@ describe('work history ledger schema inspection and migration', () => {
     mkdirSync(fixture.memoryRoot, { recursive: true });
     createPopulatedSchema3Fixture(fixture.dbPath);
     const db = openDatabase(fixture.dbPath);
-    db.exec(`DELETE FROM trace_event WHERE trace_id = 'phase0r.readiness'`);
+    db.exec(`DELETE FROM trace_event WHERE trace_id = 'issue42.phase0r.readiness'`);
     db.close();
 
     const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath });
@@ -441,6 +535,78 @@ describe('work history ledger schema inspection and migration', () => {
         )
         .get(),
     ).toEqual({ count: 9 });
+    expect(
+      preserved
+        .prepare(`SELECT COUNT(*) AS count FROM sqlite_master WHERE name = 'managed_document'`)
+        .get(),
+    ).toEqual({ count: 0 });
+    preserved.close();
+  });
+
+  it('rejects arbitrary self-declared or ambiguously reused Phase 0R carrier identities', async () => {
+    const arbitrary = temporaryLedgerPath('collab-ledger-arbitrary-document-id-');
+    roots.push(arbitrary.root);
+    mkdirSync(arbitrary.memoryRoot, { recursive: true });
+    createPopulatedSchema3Fixture(arbitrary.dbPath);
+    const arbitraryDb = openDatabase(arbitrary.dbPath);
+    const arbitraryDetail = arbitraryDb
+      .prepare(`SELECT detail_json FROM trace_event WHERE trace_id = ?`)
+      .get('issue42.phase0r.readiness') as { detail_json: string };
+    const arbitraryRegistration = JSON.parse(arbitraryDetail.detail_json) as Record<
+      string,
+      unknown
+    >;
+    arbitraryRegistration['documentId'] = 'caller.phase0r.readiness';
+    arbitraryDb
+      .prepare(`UPDATE trace_event SET trace_id = ?, detail_json = ? WHERE trace_id = ?`)
+      .run(
+        'caller.phase0r.readiness',
+        JSON.stringify(arbitraryRegistration),
+        'issue42.phase0r.readiness',
+      );
+    arbitraryDb.close();
+    const arbitraryLedger = createSqliteWorkHistoryLedger({ dbPath: arbitrary.dbPath });
+    expect(await arbitraryLedger.initialize()).toMatchObject({
+      status: 'migration_failed',
+      reason: 'migration_phase0r_logical_document_identity_mismatch',
+    });
+    expect(inspectRuntimeLedgerSchema({ dbPath: arbitrary.dbPath })).toMatchObject({
+      kind: 'supported_schema_3',
+    });
+
+    const ambiguous = temporaryLedgerPath('collab-ledger-ambiguous-document-carrier-');
+    roots.push(ambiguous.root);
+    mkdirSync(ambiguous.memoryRoot, { recursive: true });
+    createPopulatedSchema3Fixture(ambiguous.dbPath);
+    const ambiguousDb = openDatabase(ambiguous.dbPath);
+    const baseline = JSON.parse(
+      (
+        ambiguousDb
+          .prepare(`SELECT detail_json FROM trace_event WHERE trace_id = ?`)
+          .get('issue42.phase0r.baseline-preflight') as { detail_json: string }
+      ).detail_json,
+    ) as { carrierRefs: Array<{ kind: string; ref: string }> };
+    const engineeringRow = ambiguousDb
+      .prepare(`SELECT detail_json FROM trace_event WHERE trace_id = ?`)
+      .get('issue42.phase0r.engineering-routing-contract') as { detail_json: string };
+    const engineering = JSON.parse(engineeringRow.detail_json) as {
+      carrierRefs: Array<{ kind: string; ref: string }>;
+    };
+    engineering.carrierRefs.find(carrier => carrier.kind === 'run')!.ref =
+      baseline.carrierRefs.find(carrier => carrier.kind === 'run')!.ref;
+    ambiguousDb
+      .prepare(`UPDATE trace_event SET detail_json = ? WHERE trace_id = ?`)
+      .run(JSON.stringify(engineering), 'issue42.phase0r.engineering-routing-contract');
+    ambiguousDb.close();
+    const ambiguousLedger = createSqliteWorkHistoryLedger({ dbPath: ambiguous.dbPath });
+    expect(await ambiguousLedger.initialize()).toMatchObject({
+      status: 'migration_failed',
+      reason: 'migration_phase0r_logical_document_carrier_reused',
+    });
+    const preserved = openDatabase(ambiguous.dbPath);
+    expect(preserved.prepare(`SELECT COUNT(*) AS count FROM runtime_schema_version`).get()).toEqual(
+      { count: 1 },
+    );
     expect(
       preserved
         .prepare(`SELECT COUNT(*) AS count FROM sqlite_master WHERE name = 'managed_document'`)

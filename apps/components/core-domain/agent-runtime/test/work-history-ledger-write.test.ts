@@ -76,6 +76,70 @@ function event(
   };
 }
 
+function insertCurrentClaim(
+  dbPath: string,
+  input: {
+    readonly claimEventId?: string;
+    readonly claimId?: string;
+    readonly scopeRef: string;
+    readonly createdAt?: string;
+  },
+): void {
+  const db = openDatabase(dbPath);
+  db.exec(`PRAGMA foreign_keys = ON`);
+  db.prepare(
+    `INSERT OR IGNORE INTO composition_revision
+       (revision_id, session_id, composition_logical_id, source_composition_id,
+        source_digest, snapshot_json, created_at)
+     VALUES ('composition-revision:1', 'session-1', 'composition:1', 'composition:1',
+             ?, '{}', ?)`,
+  ).run(sha256('composition'), occurredAt);
+  db.prepare(
+    `INSERT OR IGNORE INTO binding_revision
+       (revision_id, session_id, binding_logical_id, source_binding_id,
+        composition_revision_id, authority_contract_json, output_contract, snapshot_json, created_at)
+     VALUES ('binding-revision:1', 'session-1', 'binding:1', 'binding:1',
+             'composition-revision:1', '{}', 'output:1', '{}', ?)`,
+  ).run(occurredAt);
+  db.prepare(
+    `INSERT OR IGNORE INTO assignment_revision
+       (revision_id, session_id, assignment_logical_id, source_assignment_id,
+        binding_revision_id, run_id, worker_ref, output_contract, scope_json, status,
+        snapshot_json, created_at)
+     VALUES ('assignment-revision:1', 'session-1', 'assignment:1', 'assignment:1',
+             'binding-revision:1', 'run:1', 'worker:1', 'output:1', '{}', 'active', '{}', ?)`,
+  ).run(occurredAt);
+  db.prepare(
+    `INSERT INTO ownership_claim_event
+       (claim_event_id, session_id, claim_logical_id, source_claim_id,
+        assignment_revision_id, scope_kind, scope_ref, mode, transition, snapshot_json, created_at)
+     VALUES (?, 'session-1', ?, ?, 'assignment-revision:1', 'path', ?, 'exclusive',
+             'acquired', '{}', ?)`,
+  ).run(
+    input.claimEventId ?? 'claim-event:1',
+    input.claimId ?? 'claim:1',
+    input.claimId ?? 'claim:1',
+    input.scopeRef,
+    input.createdAt ?? occurredAt,
+  );
+  db.close();
+}
+
+function releaseCurrentClaim(
+  dbPath: string,
+  input: { readonly claimEventId: string; readonly claimId: string; readonly scopeRef: string },
+): void {
+  const db = openDatabase(dbPath);
+  db.prepare(
+    `INSERT INTO ownership_claim_event
+       (claim_event_id, session_id, claim_logical_id, source_claim_id,
+        assignment_revision_id, scope_kind, scope_ref, mode, transition, snapshot_json, created_at)
+     VALUES (?, 'session-1', ?, ?, 'assignment-revision:1', 'path', ?, 'exclusive',
+             'released', '{}', '2026-08-10T01:00:45.000Z')`,
+  ).run(input.claimEventId, input.claimId, input.claimId, input.scopeRef);
+  db.close();
+}
+
 describe('work history ledger writes', () => {
   it('persists typed receipts, converges replays, and rejects operation-id and revision conflicts', async () => {
     const fixture = temporaryLedgerPath();
@@ -184,6 +248,7 @@ describe('work history ledger writes', () => {
       activeSliceRef: 'slice:1',
       occurredAt,
     });
+    insertCurrentClaim(fixture.dbPath, { scopeRef: 'src/file.ts' });
     const first = event('event:1', 1);
     await ledger.appendEvent({ ...identity('operation:event:1', 1), event: first });
     const generationIds = ['checkpoint-generation-1', 'checkpoint-generation-2'];
@@ -240,6 +305,30 @@ describe('work history ledger writes', () => {
       ...checkpointWithoutDigest,
       stateDigest: reconciledWorkCheckpointStateDigest(checkpointWithoutDigest),
     };
+    const unknownClaimCheckpointWithoutDigest = {
+      ...checkpointWithoutDigest,
+      checkpointId: 'checkpoint:unknown-claim',
+      resourceSnapshots: checkpointWithoutDigest.resourceSnapshots.map(resource => ({
+        ...resource,
+        ownershipClaimRef: 'claim:missing',
+      })),
+    };
+    const unknownClaimCommand = {
+      ...identity('operation:checkpoint:unknown-claim', 2),
+      checkpoint: {
+        ...unknownClaimCheckpointWithoutDigest,
+        stateDigest: reconciledWorkCheckpointStateDigest(unknownClaimCheckpointWithoutDigest),
+      },
+    };
+    expect(await ledger.appendCheckpoint(unknownClaimCommand)).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'checkpoint_selected_claim_ref_missing_or_inactive',
+    });
+    expect(await ledger.appendCheckpoint(unknownClaimCommand)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'rejected',
+      failureCode: 'checkpoint_selected_claim_ref_missing_or_inactive',
+    });
     swapArtifactAfterCheckpointRow = join(
       fixture.memoryRoot,
       'objects',
@@ -336,6 +425,7 @@ describe('work history ledger writes', () => {
       activeSliceRef: 'slice:1',
       occurredAt,
     });
+    insertCurrentClaim(fixture.dbPath, { scopeRef: 'src/reference-only.ts' });
     await ledger.appendEvent({
       ...identity('operation:event:1', 1),
       event: event('event:1', 1),
@@ -390,6 +480,31 @@ describe('work history ledger writes', () => {
       generationId: () => 'checkpoint-atomic-generation',
     });
     await projection.rebuild('session-1');
+    insertCurrentClaim(fixture.dbPath, {
+      claimEventId: 'claim-event:overlap',
+      claimId: 'claim:overlap',
+      scopeRef: 'src',
+      createdAt: '2026-08-10T01:00:30.000Z',
+    });
+    const overlappingClaimCommand = {
+      ...command,
+      operationId: 'operation:checkpoint:active-overlap',
+      requestDigest: sha256('request:checkpoint:active-overlap'),
+    };
+    expect(await ledger.appendCheckpoint(overlappingClaimCommand)).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'checkpoint_active_claim_overlap',
+    });
+    expect(await ledger.appendCheckpoint(overlappingClaimCommand)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'rejected',
+      failureCode: 'checkpoint_active_claim_overlap',
+    });
+    releaseCurrentClaim(fixture.dbPath, {
+      claimEventId: 'claim-event:overlap:released',
+      claimId: 'claim:overlap',
+      scopeRef: 'src',
+    });
     for (const pointToFail of [
       'checkpoint:after_row',
       'checkpoint:after_resources',
@@ -703,6 +818,107 @@ describe('work history ledger writes', () => {
       failureCode: 'pre_dispatch_state_digest_mismatch',
     });
 
+    const missingClaimFacts = {
+      ...facts,
+      ownershipClaimEventRefs: ['claim-event:missing'],
+    };
+    const missingClaimStateDigest = acceptedPreDispatchCheckpointStateDigest({
+      checkpoint: {
+        ...checkpointWithoutDigest,
+        checkpointId: 'checkpoint:pre-dispatch-missing-claim-ref',
+        canonicalEventOffset: 2,
+        sessionSequence: 2,
+        sessionRevision: 2,
+        projectionRevision: 2,
+      },
+      activeSliceRef: 'slice:1',
+      facts: missingClaimFacts,
+    });
+    const missingClaimCommand = {
+      ...identity('operation:pre-dispatch-missing-claim-ref', 2),
+      checkpoint: {
+        ...checkpointWithoutDigest,
+        checkpointId: 'checkpoint:pre-dispatch-missing-claim-ref',
+        canonicalEventOffset: 2,
+        sessionSequence: 2,
+        sessionRevision: 2,
+        projectionRevision: 2,
+        stateDigest: missingClaimStateDigest,
+      },
+      checkpointEvent: {
+        ...event(
+          'event:pre-dispatch-missing-claim-ref',
+          2,
+          sha256(stableJson(command.checkpointEvent)),
+        ),
+        eventType: 'pre_dispatch_checkpoint_accepted',
+        causationId: 'root' as const,
+        payloadDigest: missingClaimStateDigest,
+      },
+      facts: missingClaimFacts,
+    };
+    expect(await ledger.commitAcceptedPreDispatchCheckpoint(missingClaimCommand)).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'pre_dispatch_selected_claim_ref_missing_or_inactive',
+    });
+    expect(await ledger.commitAcceptedPreDispatchCheckpoint(missingClaimCommand)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'rejected',
+      failureCode: 'pre_dispatch_selected_claim_ref_missing_or_inactive',
+    });
+
+    insertCurrentClaim(fixture.dbPath, {
+      claimEventId: 'claim-event:omitted',
+      claimId: 'claim:omitted',
+      scopeRef: 'src/other.ts',
+      createdAt: '2026-08-10T01:00:30.000Z',
+    });
+    const omittedClaimCheckpointWithoutDigest = {
+      ...checkpointWithoutDigest,
+      checkpointId: 'checkpoint:pre-dispatch-omitted-claim',
+      canonicalEventOffset: 2,
+      sessionSequence: 2,
+      sessionRevision: 2,
+      projectionRevision: 2,
+      resourceSnapshots: checkpointWithoutDigest.resourceSnapshots.map(resource => ({
+        ...resource,
+        resourceRef: 'src',
+      })),
+    };
+    const omittedClaimStateDigest = acceptedPreDispatchCheckpointStateDigest({
+      checkpoint: omittedClaimCheckpointWithoutDigest,
+      activeSliceRef: 'slice:1',
+      facts,
+    });
+    expect(
+      await ledger.commitAcceptedPreDispatchCheckpoint({
+        ...identity('operation:pre-dispatch-omitted-claim', 2),
+        checkpoint: {
+          ...omittedClaimCheckpointWithoutDigest,
+          stateDigest: omittedClaimStateDigest,
+        },
+        checkpointEvent: {
+          ...event(
+            'event:pre-dispatch-omitted-claim',
+            2,
+            sha256(stableJson(command.checkpointEvent)),
+          ),
+          eventType: 'pre_dispatch_checkpoint_accepted',
+          causationId: 'root',
+          payloadDigest: omittedClaimStateDigest,
+        },
+        facts,
+      }),
+    ).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'pre_dispatch_active_claim_omitted',
+    });
+    releaseCurrentClaim(fixture.dbPath, {
+      claimEventId: 'claim-event:omitted:released',
+      claimId: 'claim:omitted',
+      scopeRef: 'src/other.ts',
+    });
+
     const released = openDatabase(fixture.dbPath);
     released.exec(
       `INSERT INTO ownership_claim_event
@@ -747,7 +963,7 @@ describe('work history ledger writes', () => {
       }),
     ).toMatchObject({
       outcome: 'rejected',
-      failureCode: 'pre_dispatch_claim_set_is_not_latest_active_state',
+      failureCode: 'pre_dispatch_selected_claim_ref_missing_or_inactive',
     });
     ledger.close();
   });

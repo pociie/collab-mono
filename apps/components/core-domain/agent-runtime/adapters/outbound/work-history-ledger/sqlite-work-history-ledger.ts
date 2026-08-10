@@ -30,19 +30,23 @@ import {
   runtimeLedgerSchemaMatchesExpectedShape,
 } from './sqlite-runtime-ledger-inspector.js';
 import {
-  PHASE_0R_MANAGED_DOCUMENT_ROLES,
+  PHASE_0R_MANAGED_DOCUMENT_IDENTITIES,
   RUNTIME_LEDGER_MIGRATION_ID,
   RUNTIME_LEDGER_SCHEMA_DIGEST_INPUT,
   SCHEMA_3_APPLICATION_INDEXES,
   SCHEMA_3_APPLICATION_TABLES,
   RUNTIME_LEDGER_V4_DDL,
   SCHEMA_3_COMPATIBILITY_DDL,
+  type Phase0RSchema3CarrierKind,
 } from './runtime-ledger-schema.js';
 
 const require = createRequire(import.meta.url);
 const SHA256 = /^[a-f0-9]{64}$/;
 const MIGRATION_OPERATION_ID = 'migration:schema-3-to-4';
 const MIGRATION_ID = RUNTIME_LEDGER_MIGRATION_ID;
+const PHASE_0R_SCHEMA_3_CARRIER_KINDS = new Set<string>(
+  PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.flatMap(identity => [...identity.schema3CarrierKinds]),
+);
 
 interface SqliteModule {
   readonly DatabaseSync: new (path: string) => DatabaseSyncInstance;
@@ -123,6 +127,22 @@ interface LegacyTopology {
   readonly claims: readonly Record<string, unknown>[];
 }
 
+interface LegacyDocumentCarrier {
+  readonly kind: Phase0RSchema3CarrierKind;
+  readonly sourceId: string;
+  readonly sessionId: string;
+  readonly row: Readonly<Record<string, unknown>>;
+}
+
+interface CurrentOwnershipClaimRow {
+  readonly claim_event_id: string;
+  readonly claim_logical_id: string;
+  readonly assignment_revision_id: string;
+  readonly scope_kind: string;
+  readonly scope_ref: string;
+  readonly transition: 'acquired' | 'transferred';
+}
+
 function loadSqlite(): SqliteModule | null {
   try {
     return require('node:sqlite') as SqliteModule;
@@ -196,6 +216,54 @@ function parseStringArray(value: string): readonly string[] {
 
 function nullableString(value: unknown): string | null {
   return value == null ? null : String(value);
+}
+
+function objectRecord(value: unknown): Readonly<Record<string, unknown>> | undefined {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Readonly<Record<string, unknown>>)
+    : undefined;
+}
+
+function phase0rDocumentIdentity(documentId: string) {
+  return PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.find(value => value.documentId === documentId);
+}
+
+function phase0rCarrierRefs(
+  value: unknown,
+): readonly { readonly kind: Phase0RSchema3CarrierKind; readonly ref: string }[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const refs: Array<{ kind: Phase0RSchema3CarrierKind; ref: string }> = [];
+  for (const item of value) {
+    const record = objectRecord(item);
+    const kind = record?.['kind'];
+    const ref = record?.['ref'];
+    if (typeof kind !== 'string' || typeof ref !== 'string' || !ref.trim()) return undefined;
+    if (!PHASE_0R_SCHEMA_3_CARRIER_KINDS.has(kind)) {
+      return undefined;
+    }
+    refs.push({ kind: kind as Phase0RSchema3CarrierKind, ref });
+  }
+  return refs;
+}
+
+function pathLikeScope(kind: string): boolean {
+  return kind === 'file' || kind === 'directory' || kind === 'path';
+}
+
+function scopeRefsOverlap(
+  left: Pick<CurrentOwnershipClaimRow, 'scope_kind' | 'scope_ref'>,
+  right: Pick<CurrentOwnershipClaimRow, 'scope_kind' | 'scope_ref'>,
+): boolean {
+  if (pathLikeScope(left.scope_kind) && pathLikeScope(right.scope_kind)) {
+    const leftRef = left.scope_ref.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/$/, '');
+    const rightRef = right.scope_ref.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/$/, '');
+    return (
+      leftRef === rightRef ||
+      leftRef.startsWith(`${rightRef}/`) ||
+      rightRef.startsWith(`${leftRef}/`)
+    );
+  }
+  return left.scope_kind === right.scope_kind && left.scope_ref === right.scope_ref;
 }
 
 function sameSortedNames(actual: readonly string[], expected: readonly string[]): boolean {
@@ -555,6 +623,16 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       }
       const session = this.requireExpectedSession(db, command, 'append_work_checkpoint');
       if ('outcome' in session) return session;
+      const claimFailure = this.verifyCheckpointClaimSelection(
+        db,
+        command.sessionId,
+        checkpoint.resourceSnapshots,
+        checkpoint.resourceSnapshots.map(resource => resource.ownershipClaimRef),
+        'checkpoint',
+      );
+      if (claimFailure) {
+        return this.rejected(db, command, 'append_work_checkpoint', claimFailure);
+      }
       const lastEventRow = db
         .prepare(
           `SELECT * FROM work_history_event
@@ -1496,20 +1574,24 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
           `migration:unresolved:${String(row['session_id'])}`,
       ]),
     );
-    const carriers = [
-      { table: 'run', id: 'run_id' },
-      { table: 'trace_event', id: 'trace_id' },
-      { table: 'manifest_snapshot', id: 'manifest_snapshot_id' },
-      { table: 'decision_record', id: 'decision_id' },
-      { table: 'session_event', id: 'event_id' },
+    const carrierTables = [
+      { kind: 'run', id: 'run_id' },
+      { kind: 'trace_event', id: 'trace_id' },
+      { kind: 'manifest_snapshot', id: 'manifest_snapshot_id' },
+      { kind: 'decision_record', id: 'decision_id' },
+      { kind: 'session_event', id: 'event_id' },
+      { kind: 'composition_snapshot', id: 'composition_id' },
+      { kind: 'agent_binding', id: 'binding_id' },
+      { kind: 'assignment', id: 'assignment_id' },
+      { kind: 'ownership_claim', id: 'claim_id' },
     ] as const;
-    const carrierRows = carriers.flatMap(carrier =>
+    const carrierRows: readonly LegacyDocumentCarrier[] = carrierTables.flatMap(carrier =>
       (
         db
-          .prepare(`SELECT * FROM ${carrier.table} ORDER BY session_id, ${carrier.id}`)
+          .prepare(`SELECT * FROM ${carrier.kind} ORDER BY session_id, ${carrier.id}`)
           .all() as Array<Record<string, unknown>>
       ).map(row => ({
-        table: carrier.table,
+        kind: carrier.kind,
         sourceId: String(row[carrier.id]),
         sessionId: String(row['session_id']),
         row,
@@ -1517,16 +1599,28 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     );
     const registrations = carrierRows.filter(
       carrier =>
-        carrier.table === 'trace_event' && carrier.row['type'] === 'logical_document_registered',
+        carrier.kind === 'trace_event' && carrier.row['type'] === 'logical_document_registered',
+    );
+    const expectedDocumentIds = PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.map(
+      identity => identity.documentId,
     );
     for (const sessionId of sessionIds) {
       const sessionRegistrations = registrations.filter(value => value.sessionId === sessionId);
-      if (
-        sessionRegistrations.length !== 0 &&
-        sessionRegistrations.length !== PHASE_0R_MANAGED_DOCUMENT_ROLES.length
-      ) {
+      if (sessionRegistrations.length === 0) continue;
+      if (sessionRegistrations.length !== PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.length) {
         throw new Error('migration_phase0r_logical_document_cardinality_mismatch');
       }
+      if (
+        !sameSortedNames(
+          sessionRegistrations.map(value => value.sourceId),
+          expectedDocumentIds,
+        )
+      ) {
+        throw new Error('migration_phase0r_logical_document_identity_mismatch');
+      }
+    }
+    if (registrations.some(registration => !sessionIds.has(registration.sessionId))) {
+      throw new Error('legacy_document_dangling_session');
     }
     const insertDocument = db.prepare(
       `INSERT INTO managed_document
@@ -1547,67 +1641,70 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
          (link_id, from_revision_id, relation, target_kind, target_ref, created_at)
        VALUES (?, ?, 'evidence', 'schema_3_record', ?, ?)`,
     );
+    const mappedCarrierKeys = new Set<string>();
     for (const registration of registrations) {
       const { row, sessionId, sourceId: documentId } = registration;
-      if (!sessionIds.has(sessionId)) throw new Error('legacy_document_dangling_session');
-      const detail = parseLegacyJson(row['detail_json']);
-      if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
+      const identity = phase0rDocumentIdentity(documentId);
+      const registrationDetail = objectRecord(parseLegacyJson(row['detail_json']));
+      const carrierRefs = phase0rCarrierRefs(registrationDetail?.['carrierRefs']);
+      const recordedContentDigest = registrationDetail?.['recordedContentDigest'];
+      if (!identity || !registrationDetail || !carrierRefs) {
         throw new Error('migration_phase0r_logical_document_registration_invalid');
       }
-      const registrationDetail = detail as Record<string, unknown>;
-      const role = nullableString(registrationDetail['role']);
       if (
         registrationDetail['documentId'] !== documentId ||
+        registrationDetail['role'] !== identity.role ||
         registrationDetail['schemaVersion'] !== 3 ||
         registrationDetail['canonicalCarrier'] !== 'trace_event' ||
         registrationDetail['projectionStatus'] !== 'projection_pending_schema_migration' ||
         row['status'] !== 'projection_pending_schema_migration' ||
-        !role ||
-        !PHASE_0R_MANAGED_DOCUMENT_ROLES.includes(
-          role as (typeof PHASE_0R_MANAGED_DOCUMENT_ROLES)[number],
-        )
+        typeof recordedContentDigest !== 'string' ||
+        !SHA256.test(recordedContentDigest)
       ) {
         throw new Error('migration_phase0r_logical_document_registration_invalid');
       }
-      const sameSessionRegistrations = registrations.filter(value => value.sessionId === sessionId);
-      const registeredRoles = sameSessionRegistrations.map(value => {
-        const valueDetail = parseLegacyJson(value.row['detail_json']);
-        return valueDetail && typeof valueDetail === 'object' && !Array.isArray(valueDetail)
-          ? nullableString((valueDetail as Record<string, unknown>)['role'])
-          : null;
-      });
       if (
-        new Set(registeredRoles).size !== PHASE_0R_MANAGED_DOCUMENT_ROLES.length ||
-        PHASE_0R_MANAGED_DOCUMENT_ROLES.some(value => !registeredRoles.includes(value))
+        carrierRefs.length !== identity.schema3CarrierKinds.length ||
+        new Set(carrierRefs.map(carrier => carrier.kind)).size !== carrierRefs.length ||
+        new Set(carrierRefs.map(carrier => `${carrier.kind}:${carrier.ref}`)).size !==
+          carrierRefs.length ||
+        !sameSortedNames(
+          carrierRefs.map(carrier => carrier.kind),
+          identity.schema3CarrierKinds,
+        )
       ) {
-        throw new Error('migration_phase0r_logical_document_role_coverage_mismatch');
+        throw new Error('migration_phase0r_logical_document_carrier_mapping_mismatch');
       }
-
-      const suffix = documentId.includes('.phase0r.')
-        ? documentId.slice(documentId.indexOf('.phase0r.') + '.phase0r.'.length)
-        : documentId;
-      const relatedCarriers = carrierRows.filter(
-        carrier =>
-          carrier.sessionId === sessionId &&
-          (carrier.sourceId === documentId ||
-            carrier.sourceId === `event:${documentId}` ||
-            carrier.sourceId.startsWith(`${documentId}.`) ||
-            (suffix.length >= 4 && carrier.sourceId.includes(suffix))),
-      );
+      const relatedCarriers = carrierRefs.map(carrierRef => {
+        const matches = carrierRows.filter(
+          carrier =>
+            carrier.kind === carrierRef.kind &&
+            carrier.sourceId === carrierRef.ref &&
+            carrier.sessionId === sessionId &&
+            carrier.row['type'] !== 'logical_document_registered',
+        );
+        if (matches.length !== 1) {
+          throw new Error('migration_phase0r_logical_document_carrier_missing_or_ambiguous');
+        }
+        const carrierKey = `${sessionId}:${carrierRef.kind}:${carrierRef.ref}`;
+        if (mappedCarrierKeys.has(carrierKey)) {
+          throw new Error('migration_phase0r_logical_document_carrier_reused');
+        }
+        mappedCarrierKeys.add(carrierKey);
+        return matches[0]!;
+      });
       const evidenceRefs = [
-        ...new Set(relatedCarriers.map(carrier => `schema3:${carrier.table}:${carrier.sourceId}`)),
+        `schema3:trace_event:${documentId}`,
+        ...relatedCarriers.map(carrier => `schema3:${carrier.kind}:${carrier.sourceId}`),
       ].sort();
       const sourceRef = `schema3:trace_event:${documentId}`;
-      if (!evidenceRefs.includes(sourceRef)) {
-        throw new Error('migration_phase0r_registration_evidence_missing');
-      }
       const revisionId = migrationRevisionId('document', sessionId, documentId);
       const createdAt = legacyCreatedAt(row);
       insertDocument.run(
         sessionId,
         documentId,
         sliceBySession.get(sessionId)!,
-        role,
+        identity.role,
         revisionId,
         createdAt,
         createdAt,
@@ -1617,7 +1714,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         sessionId,
         documentId,
         sourceRef,
-        sha256(stableJson({ documentId, role, evidenceRefs })),
+        recordedContentDigest,
         JSON.stringify(evidenceRefs),
         `migration:${documentId}`,
         createdAt,
@@ -1930,6 +2027,85 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     return undefined;
   }
 
+  private currentActiveOwnershipClaims(
+    db: DatabaseSyncInstance,
+    sessionId: string,
+  ): readonly CurrentOwnershipClaimRow[] {
+    return db
+      .prepare(
+        `SELECT current.claim_event_id, current.claim_logical_id,
+                current.assignment_revision_id, current.scope_kind, current.scope_ref,
+                current.transition
+           FROM ownership_claim_event current
+          WHERE current.session_id = ?
+            AND current.transition IN ('acquired', 'transferred')
+            AND NOT EXISTS (
+              SELECT 1
+                FROM ownership_claim_event later
+               WHERE later.session_id = current.session_id
+                 AND later.claim_logical_id = current.claim_logical_id
+                 AND (
+                   later.created_at > current.created_at OR
+                   (later.created_at = current.created_at AND
+                    later.claim_event_id > current.claim_event_id)
+                 )
+            )
+          ORDER BY current.scope_ref, current.claim_logical_id, current.claim_event_id`,
+      )
+      .all(sessionId) as unknown as CurrentOwnershipClaimRow[];
+  }
+
+  private verifyCheckpointClaimSelection(
+    db: DatabaseSyncInstance,
+    sessionId: string,
+    resources: readonly WorkCheckpointResourceSnapshot[],
+    selectedRefs: readonly string[],
+    prefix: 'checkpoint' | 'pre_dispatch',
+  ): string | undefined {
+    const activeClaims = this.currentActiveOwnershipClaims(db, sessionId);
+    for (let leftIndex = 0; leftIndex < activeClaims.length; leftIndex += 1) {
+      for (let rightIndex = leftIndex + 1; rightIndex < activeClaims.length; rightIndex += 1) {
+        if (scopeRefsOverlap(activeClaims[leftIndex]!, activeClaims[rightIndex]!)) {
+          return `${prefix}_active_claim_overlap`;
+        }
+      }
+    }
+    const selectedClaims = new Map<string, CurrentOwnershipClaimRow>();
+    for (const selectedRef of selectedRefs) {
+      const matches = activeClaims.filter(
+        claim => claim.claim_event_id === selectedRef || claim.claim_logical_id === selectedRef,
+      );
+      if (matches.length === 0) return `${prefix}_selected_claim_ref_missing_or_inactive`;
+      if (matches.length > 1) return `${prefix}_selected_claim_ref_ambiguous`;
+      selectedClaims.set(matches[0]!.claim_event_id, matches[0]!);
+    }
+    for (const resource of resources) {
+      const selectedForResource = activeClaims.filter(
+        claim =>
+          claim.claim_event_id === resource.ownershipClaimRef ||
+          claim.claim_logical_id === resource.ownershipClaimRef,
+      );
+      if (
+        selectedForResource.length !== 1 ||
+        !scopeRefsOverlap(selectedForResource[0]!, {
+          scope_kind: 'path',
+          scope_ref: resource.resourceRef,
+        })
+      ) {
+        return `${prefix}_resource_claim_not_active`;
+      }
+    }
+    const omittedOverlappingClaim = activeClaims.some(
+      claim =>
+        !selectedClaims.has(claim.claim_event_id) &&
+        resources.some(resource =>
+          scopeRefsOverlap(claim, { scope_kind: 'path', scope_ref: resource.resourceRef }),
+        ),
+    );
+    if (omittedOverlappingClaim) return `${prefix}_active_claim_omitted`;
+    return undefined;
+  }
+
   private verifyAcceptedPreDispatchFacts(
     db: DatabaseSyncInstance,
     command: CommitAcceptedPreDispatchCheckpointCommand,
@@ -1973,6 +2149,14 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       if (stableJson(checkpointEffects) !== stableJson([...allowedEffects].sort())) {
         return 'pre_dispatch_checkpoint_effects_mismatch';
       }
+      const claimSelectionFailure = this.verifyCheckpointClaimSelection(
+        db,
+        command.sessionId,
+        command.checkpoint.resourceSnapshots,
+        claimRefs,
+        'pre_dispatch',
+      );
+      if (claimSelectionFailure) return claimSelectionFailure;
       if (
         !this.referencesBelongToSession(
           db,
@@ -2060,52 +2244,6 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         )
       ) {
         return 'pre_dispatch_fact_graph_is_not_closed';
-      }
-      const selectedClaimIds = new Set(claims.map(claim => claim.claim_event_id));
-      const latestClaimRows = db
-        .prepare(
-          `SELECT current.claim_logical_id, current.claim_event_id, current.transition
-             FROM ownership_claim_event current
-            WHERE current.session_id = ?
-              AND NOT EXISTS (
-                SELECT 1
-                  FROM ownership_claim_event later
-                 WHERE later.session_id = current.session_id
-                   AND later.claim_logical_id = current.claim_logical_id
-                   AND (
-                     later.created_at > current.created_at OR
-                     (later.created_at = current.created_at AND later.claim_event_id > current.claim_event_id)
-                   )
-              )`,
-        )
-        .all(command.sessionId) as Array<{
-        claim_logical_id: string;
-        claim_event_id: string;
-        transition: string;
-      }>;
-      if (
-        claims.some(claim => {
-          const latest = latestClaimRows.find(
-            value => value.claim_logical_id === claim.claim_logical_id,
-          );
-          return (
-            !latest ||
-            !selectedClaimIds.has(latest.claim_event_id) ||
-            (latest.transition !== 'acquired' && latest.transition !== 'transferred')
-          );
-        })
-      ) {
-        return 'pre_dispatch_claim_set_is_not_latest_active_state';
-      }
-      const activeExclusiveScopes = claims
-        .filter(
-          claim =>
-            (claim.transition === 'acquired' || claim.transition === 'transferred') &&
-            claim.mode === 'exclusive',
-        )
-        .map(claim => claim.scope_ref);
-      if (new Set(activeExclusiveScopes).size !== activeExclusiveScopes.length) {
-        return 'pre_dispatch_ownership_claim_overlap';
       }
       const acceptedClaimRefs = new Set(
         claims
