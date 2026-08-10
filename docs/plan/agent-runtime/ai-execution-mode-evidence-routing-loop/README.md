@@ -111,7 +111,10 @@ runtime session must also reference their source-session evidence.
 | accepted Phase 1E readiness decision                            | `readiness/phase-1e-readiness.md`                                      | lifecycle E4 accepted and consumed by the delivered bounded slice                  |
 | accepted Phase 1E delivery                                      | `delivery/phase-1e-capability-request-derivation-policy-delivery.md`   | three-file private policy; 141 focused tests; zero runtime effect                  |
 | candidate Phase 1F work order                                   | `work-orders/phase-1f-capability-owner-hard-safety-decision-policy.md` | profile-ref owner/safety delta; implementation authority remains none              |
-| candidate Phase 1F readiness decision                           | `readiness/phase-1f-readiness.md`                                      | documentation candidate pending fresh immutable E4                                 |
+| candidate Phase 1F readiness decision                           | `readiness/phase-1f-readiness.md`                                      | exact-shape candidate; authority none; clean child and fresh immutable E4 pending  |
+| six-mode consistency restart decision                           | `decisions/six-mode-consistent-escalation-restart.md`                  | user-selected restart; R1/R2 remain zero-effect and require bounded readiness      |
+| candidate Phase 1G work order                                   | `work-orders/phase-1g-execution-mode-reassessment-policy.md`           | profile-backed initial/direct versus active/adjacent decision; authority none      |
+| candidate Phase 1G readiness decision                           | `readiness/phase-1g-readiness.md`                                      | clean child follows Phase 1F delivery; fresh immutable E4 remains required         |
 | runtime session documents                                       | `.collab/memory/sessions/<session-id>/`                                | gitignored canonical runtime scope                                                 |
 | promoted contracts, work orders, readiness, decisions, delivery | role directories above                                                 | create on first accepted promotion                                                 |
 

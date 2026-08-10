@@ -11,11 +11,17 @@
   [Phase 1E Capability-Request Derivation Delivery](../delivery/phase-1e-capability-request-derivation-policy-delivery.md)
 - Execution profile:
   [Private Pure-Domain Policy V1](../profiles/private-pure-domain-policy-v1.md)
-- Current accepted/exercised profile-document digest:
+- Execution profile digest (current accepted/exercised profile document):
   `sha256:c0104282b45aa802d9dbea9407de03ceeaab58e628919feaaaa776021f20ceec`
 - Historical Phase 1E accepted profile digest:
   `sha256:55bbe077c23e1f16855cb58624c6be010045a610e51dfc0163c5cfb2c5466147`
 - Candidate source base: `69141091e0e83eb9c276f98e3455e8531903e7bd`
+- Clean child implementation base: none; after publication and fresh E4, create
+  a child worktree at the exact accepted documentation commit with unrelated
+  `runtime-context-discovery` changes absent
+- Restart decision digest: none; record from that immutable publication
+- Phase 1F work-order/readiness digest: none; record from that immutable
+  publication
 - Fresh immutable candidate revision: none; publication and commit must precede
   review
 - Required evidence tier: `E4`
@@ -32,20 +38,44 @@ capsule acceptance `199`; claim acquisition `200`; validation `204`; transfer
 successor fan-out `210`; lanes `211`/`212`; documentation-only fan-in `213`.
 The fan-in orders Phase 1F only and grants no implementation authority.
 
-| Requirement                   | Candidate decision                                                          |
-| ----------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------- |
-| normalized request identity   | retain `sliceRef`, `boundedOutcomeRef`, request ref, and capability         |
-| owner bijection and causality | exact compound identity plus request/derivation causal refs                 |
-| authority requirement         | exact `not_required                                                         | required`; positive ref only for required allow paths |
-| hard-safety coverage          | owner-required subset exactly; all nine ids supported overall               |
-| safety assessment             | satisfied, not applicable, violated, or explicitly unresolved               |
-| deterministic precedence      | block, approval, context, degraded, allow; safety never widens owner policy |
-| decision vocabulary           | exactly five outcomes                                                       |
-| three-state compatibility     | allow→allowed, degraded→degraded, block→denied only                         |
-| unresolved preservation       | context/approval never project to `RoutingCapabilityDecision`               |
-| evidence and result safety    | request/owner/safety attribution; deep frozen; zero runtime effect          |
-| catalog boundary              | report-only/read-only JSON; no domain import or runtime loading             |
-| implementation boundary       | private policy, private barrel, focused test only                           |
+| Requirement                   | Candidate decision                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| normalized request identity   | retain `sliceRef`, `boundedOutcomeRef`, request ref, and capability              |
+| owner bijection and causality | exact compound identity plus request/derivation causal refs                      |
+| authority requirement         | exactly `not_required` or `required`; positive ref only for required allow paths |
+| hard-safety coverage          | owner-required subset exactly; all nine ids supported overall                    |
+| safety assessment             | satisfied, not applicable, violated, or explicitly unresolved                    |
+| deterministic precedence      | block, approval, context, degraded, allow; safety never widens owner policy      |
+| decision vocabulary           | exactly five outcomes                                                            |
+| three-state compatibility     | allow→allowed, degraded→degraded, block→denied only                              |
+| unresolved preservation       | context/approval never project to `RoutingCapabilityDecision`                    |
+| evidence and result safety    | request/owner/safety attribution; deep frozen; zero runtime effect               |
+| catalog boundary              | report-only/read-only JSON; no domain import or runtime loading                  |
+| implementation boundary       | private policy, private barrel, focused test only                                |
+
+## Exact Shape And Privacy Narrowing
+
+This section is the authoritative bounded correction to the work order's
+shorthand field lists. The top-level input owns `sliceRef` and
+`boundedOutcomeRef`. Each dense
+`requestFacts` item has exactly `requestRef`, `derivationRef`, and `request`,
+where `request` is one unchanged `RoutingCapabilityRequest`; the wrapper does
+not repeat or flatten the nested request fields.
+
+Owner `requiredActionRefs` is an optional property that is present and
+non-empty only for `allow_degraded`, `require_context`, or `require_approval`;
+it is absent for `allow` and `block`. Safety `unresolvedOutcome` and
+`requiredActionRefs` are optional properties that appear together, with a
+non-empty action list, only when `assessment` is `unresolved`; both are absent
+for `satisfied`, `not_applicable`, and `violated`. An empty array never stands
+in for a forbidden optional property.
+
+Exact input/output validation also rejects additional properties named
+`reason`, `reasons`, `rationale`, `analysis`, `thinking`, `chainOfThought`,
+`prompt`, `promptExcerpt`, `modelOutput`, `rawEvidence`, or `content`. Typed
+errors expose only a closed error code, never echo rejected values, and no
+Phase 1F policy result, test receipt, log, trace, or validation report persists
+raw or private-reasoning material.
 
 ## Exact Proposed Scope
 
@@ -97,6 +127,18 @@ No binding, assignment, claim, checkpoint, source write, acceptance,
 integration, commit, delivery, release, runtime activation, capability, or
 human authority exists. E4 may authorize only the explicit activation
 checkpoint; implementation never starts implicitly.
+
+The 2026-08-10 pre-publication restart review returned `NARROWED`. It is
+planning evidence only because it reviewed an uncommitted mixed working tree;
+it grants no authority and cannot replace the required review of a clean exact
+revision. That review requires the separate restart decision, Phase 1F
+work-order/readiness, and execution-profile digests, dedicated implementation
+base, and fresh immutable candidate revision above.
+
+The complete commands are frozen in the restart decision's
+`Validation And Acceptance` section. Phase 1F may run them only from the clean
+child base after fresh E4 and explicit activation; the present mixed worktree
+is documentation evidence only.
 
 ## Stop Or Narrow
 

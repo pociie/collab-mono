@@ -101,6 +101,47 @@ The implementation must preserve these invariants:
   validation acceptance, integration, commit, and completion remain separate
   causal facts; none grants another implicitly.
 
+## 2026-08-10 Six-Mode Consistency Restart
+
+The user selected a bounded restart that keeps delivered Phase 1A-1E pure
+domain work, completes the Phase 1F capability-owner and hard-safety dependency,
+then adds a private mode-reassessment policy before any application, Gateway,
+or runtime activation. The accepted target semantics and removal/deprecation
+map are maintained in
+[Six-Mode Consistent Escalation Restart](./ai-execution-mode-evidence-routing-loop/decisions/six-mode-consistent-escalation-restart.md).
+
+This restart removes subjective false/missing-escalation, predicted completion
+time, latency, and evidence-cost comparison from the six-mode feature contract.
+It also forbids the current compatibility coupling of mode to model tier,
+reasoning effort, workflow, workspace requirement, or supported capabilities
+from becoming canonical. Those compatibility fields remain isolated until an
+explicit consumer inventory, replacement parity, and rollback authorize their
+removal.
+
+The primary active-run promotion ladder is `communication -> investigation ->
+single_task -> loop -> orchestration`. `session_control` is an explicit
+existing-session branch, not the highest rank. Initial classification may
+select the smallest sufficient mode directly; active-run promotion returns one
+adjacent next mode per accepted checkpoint.
+
+The exact private reassessment candidate is frozen in
+[Phase 1G Execution-Mode Reassessment Policy](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1g-execution-mode-reassessment-policy.md)
+and its
+[readiness decision](./ai-execution-mode-evidence-routing-loop/readiness/phase-1g-readiness.md).
+Both retain implementation authority `none` until a clean immutable
+publication and fresh independent E4 acceptance. Catalog v1 direct-transition
+parity remains an explicit activation blocker rather than being silently
+reinterpreted as adjacent active promotion.
+
+The current mixed worktree is never an implementation base. After the six
+restart documents are published, independently accepted, and committed, Phase
+1F starts only in a clean child worktree at that exact immutable commit. Phase
+1G starts in a later clean child at the exact immutable Phase 1F delivery
+commit, only after Phase 1F validation, integration, delivery, and claim
+release are complete. The shared private barrel is
+therefore sequentially claimed, and neither phase inherits unrelated
+`runtime-context-discovery` changes.
+
 ## Plan Generation And Execution Readiness
 
 - Plan status: `phase1e_delivered_phase1f_candidate_pending_fresh_e4`
@@ -299,6 +340,8 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Private Pure-Domain Policy V1](./ai-execution-mode-evidence-routing-loop/profiles/private-pure-domain-policy-v1.md)
 - [Phase 1F Capability-Owner And Hard-Safety Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1f-capability-owner-hard-safety-decision-policy.md)
 - [Phase 1F Readiness Candidate](./ai-execution-mode-evidence-routing-loop/readiness/phase-1f-readiness.md)
+- [Phase 1G Execution-Mode Reassessment Work Order](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1g-execution-mode-reassessment-policy.md)
+- [Phase 1G Readiness Candidate](./ai-execution-mode-evidence-routing-loop/readiness/phase-1g-readiness.md)
 
 ### Runtime evidence
 
