@@ -52,7 +52,7 @@ describe('CheckpointRecoveryPolicy', () => {
     expect(plan).toMatchObject({
       mode: 'resume',
       decision: 'ready',
-      requiresSafetyCheckpoint: false,
+      requiresSafetyCheckpoint: true,
       nextRecoveryEpoch: 2,
       invalidatedValidationRefs: ['validation:focused'],
     });
@@ -61,7 +61,18 @@ describe('CheckpointRecoveryPolicy', () => {
   it('requires approval before restoring digest-bound owned resources', () => {
     const plan = CheckpointRecoveryPolicy.plan({
       requestId: 'request-2',
-      checkpoint: checkpoint(),
+      checkpoint: {
+        ...checkpoint(),
+        resourceSnapshots: [
+          {
+            resourceRef: 'source:alpha',
+            ownershipClaimRef: 'claim:alpha',
+            contentDigest: digest('d'),
+            artifactRef: 'object:alpha',
+            recovery: 'restorable',
+          },
+        ],
+      },
       current: {
         ...current(),
         resourceDrift: [
@@ -84,11 +95,13 @@ describe('CheckpointRecoveryPolicy', () => {
       restoreResourceRefs: ['source:alpha'],
       approvalReasons: ['tracked_or_untracked_source_restore'],
     });
-    expect(plan.operations).toContainEqual({
-      kind: 'restore_resource',
-      targetRef: 'source:alpha',
-      requiresApproval: true,
-    });
+    expect(plan.operations).toContainEqual(
+      expect.objectContaining({
+        kind: 'restore_resource',
+        targetRef: 'source:alpha',
+        requiresApproval: true,
+      }),
+    );
   });
 
   it('preserves unrelated drift by selecting a checkpoint fork', () => {
@@ -112,7 +125,8 @@ describe('CheckpointRecoveryPolicy', () => {
 
     expect(plan).toMatchObject({
       mode: 'fork_from_checkpoint',
-      decision: 'ready',
+      decision: 'blocked',
+      blockerReasons: ['projection_not_fresh'],
       preservedResourceRefs: ['source:unrelated'],
     });
     expect(plan.operations.map(operation => operation.kind)).toContain('rebuild_projection');

@@ -1,5 +1,15 @@
-import type { WorkspaceRecoveryStateSnapshot } from '../../../domain/work-history/index.js';
+import type {
+  WorkCheckpointSnapshot,
+  WorkspaceRecoveryStateSnapshot,
+} from '../../../domain/work-history/index.js';
+
+export interface InspectWorkspaceRecoveryStateInput {
+  readonly sessionRef: string;
+  readonly checkpoint: WorkCheckpointSnapshot;
+}
 
 export interface WorkspaceRecoveryStateReader {
-  inspectRecoveryState(sessionRef: string): Promise<WorkspaceRecoveryStateSnapshot>;
+  inspectRecoveryState(
+    input: InspectWorkspaceRecoveryStateInput,
+  ): Promise<WorkspaceRecoveryStateSnapshot>;
 }

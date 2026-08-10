@@ -1,0 +1,615 @@
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { FilesystemRuntimeLedgerArtifactStore } from '../adapters/outbound/work-history-ledger/filesystem-runtime-ledger-artifact-store.js';
+import { AtomicRuntimeSessionProjection } from '../adapters/outbound/work-history-ledger/atomic-runtime-session-projection.js';
+import {
+  acceptedPreDispatchCheckpointStateDigest,
+  createSqliteWorkHistoryLedger,
+} from '../adapters/outbound/work-history-ledger/sqlite-work-history-ledger.js';
+import {
+  validateRuntimeLedgerRecoveryFinalizationCommand,
+  type FinalizeRuntimeLedgerRecoveryCommand,
+  type RuntimeLedgerMutationIdentity,
+} from '../application/ports/outbound/runtime-ledger-session-port.js';
+import type { WorkHistoryEventSnapshot } from '../domain/work-history/index.js';
+import {
+  openDatabase,
+  sha256,
+  stableJson,
+  temporaryLedgerPath,
+} from './work-history-ledger-test-helpers.js';
+
+const roots: string[] = [];
+const occurredAt = '2026-08-10T01:00:00.000Z';
+
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+function identity(
+  operationId: string,
+  expectedSessionRevision: number,
+  extra: Partial<RuntimeLedgerMutationIdentity> = {},
+): RuntimeLedgerMutationIdentity {
+  return {
+    operationId,
+    requestDigest: sha256(`request:${operationId}`),
+    sessionId: 'session-1',
+    expectedSessionRevision,
+    sliceRef: 'slice:1',
+    runId: 'run:1',
+    assignmentId: 'assignment:1',
+    principalRef: 'principal:1',
+    authorityRef: 'authority:1',
+    correlationId: 'correlation:1',
+    causationId: 'root',
+    ...extra,
+  };
+}
+
+function event(
+  eventId: string,
+  sessionSequence: number,
+  previousEventDigest?: string,
+): WorkHistoryEventSnapshot {
+  return {
+    schemaVersion: 'collab-work-history-event/v1',
+    eventId,
+    eventType: 'work_progressed',
+    sessionRef: 'session-1',
+    sliceRef: 'slice:1',
+    runRef: 'run:1',
+    assignmentRef: 'assignment:1',
+    sessionSequence,
+    recoveryEpoch: 0,
+    correlationId: 'correlation:1',
+    causationId: sessionSequence === 1 ? 'root' : `event:${sessionSequence - 1}`,
+    actorRef: 'worker:1',
+    authorityRef: 'authority:1',
+    classification: 'internal',
+    occurredAt,
+    evidenceRefs: [`evidence:${sessionSequence}`],
+    payloadDigest: sha256(`payload:${sessionSequence}`),
+    previousEventDigest,
+  };
+}
+
+describe('work history ledger writes', () => {
+  it('persists typed receipts, converges replays, and rejects operation-id and revision conflicts', async () => {
+    const fixture = temporaryLedgerPath();
+    roots.push(fixture.root);
+    const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath, now: () => occurredAt });
+    await ledger.initialize();
+    const create = {
+      ...identity('operation:create', 0),
+      activeSliceRef: 'slice:1',
+      planRef: 'plan:1',
+      readinessRef: 'ready:1',
+      occurredAt,
+    };
+
+    expect(await ledger.createOrResumeSession(create)).toMatchObject({
+      outcome: 'committed',
+      durable: true,
+      sessionRevision: 1,
+    });
+    expect(await ledger.createOrResumeSession(create)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'committed',
+      sessionRevision: 1,
+    });
+    expect(
+      await ledger.createOrResumeSession({
+        ...create,
+        requestDigest: sha256('different-request'),
+      }),
+    ).toMatchObject({ outcome: 'operation_conflict', durable: true });
+
+    expect(
+      await ledger.updateSessionRefs({
+        ...identity('operation:stale-update', 0),
+        planRef: 'plan:2',
+        occurredAt,
+      }),
+    ).toMatchObject({
+      outcome: 'revision_conflict',
+      durable: true,
+      failureCode: 'expected_session_revision_mismatch',
+    });
+    expect(await ledger.findOperationReceipt('operation:stale-update')).toMatchObject({
+      outcome: 'revision_conflict',
+      durable: true,
+    });
+    ledger.close();
+  });
+
+  it('enforces session-local ordering and digest chaining for append-only events', async () => {
+    const fixture = temporaryLedgerPath();
+    roots.push(fixture.root);
+    const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath, now: () => occurredAt });
+    await ledger.initialize();
+    await ledger.createOrResumeSession({
+      ...identity('operation:create', 0),
+      activeSliceRef: 'slice:1',
+      occurredAt,
+    });
+
+    const first = event('event:1', 1);
+    expect(
+      await ledger.appendEvent({ ...identity('operation:event:1', 1), event: first }),
+    ).toMatchObject({ outcome: 'committed', eventOffset: 1, sessionRevision: 2 });
+    const firstDigest = sha256(stableJson(first));
+    const second = event('event:2', 2, firstDigest);
+    expect(
+      await ledger.appendEvent({ ...identity('operation:event:2', 2), event: second }),
+    ).toMatchObject({ outcome: 'committed', eventOffset: 2, sessionRevision: 3 });
+
+    expect(
+      await ledger.appendEvent({
+        ...identity('operation:event:out-of-order', 3),
+        event: event('event:4', 4, sha256('wrong-chain')),
+      }),
+    ).toMatchObject({
+      outcome: 'rejected',
+      durable: true,
+      failureCode: 'event_order_or_chain_mismatch',
+    });
+    expect(await ledger.readProjectionSnapshot('session-1')).toMatchObject({
+      sessionRevision: 3,
+      lastEventOffset: 2,
+      events: [first, second],
+    });
+    ledger.close();
+  });
+
+  it('accepts only digest-matched immutable artifacts in recoverable checkpoints', async () => {
+    const fixture = temporaryLedgerPath();
+    roots.push(fixture.root);
+    const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath, now: () => occurredAt });
+    const artifacts = new FilesystemRuntimeLedgerArtifactStore(fixture.memoryRoot);
+    await ledger.initialize();
+    await ledger.createOrResumeSession({
+      ...identity('operation:create', 0),
+      activeSliceRef: 'slice:1',
+      occurredAt,
+    });
+    const first = event('event:1', 1);
+    await ledger.appendEvent({ ...identity('operation:event:1', 1), event: first });
+
+    const artifactBytes = new TextEncoder().encode('owned file snapshot\n');
+    const stored = await artifacts.store({
+      bytes: artifactBytes,
+      mediaType: 'text/plain',
+      classification: 'internal',
+      safety: {
+        valueSafe: true,
+        containsSecret: false,
+        containsPrivateReasoning: false,
+        containsRawToolOutput: false,
+      },
+      createdAt: occurredAt,
+    });
+    expect(stored).toMatchObject({ outcome: 'stored', contentDigest: sha256(artifactBytes) });
+
+    const checkpoint = {
+      checkpointId: 'checkpoint:1',
+      checkpointKind: 'manual' as const,
+      sessionRef: 'session-1',
+      sliceRef: 'slice:1',
+      runRef: 'run:1',
+      recoveryEpoch: 0,
+      canonicalEventOffset: 1,
+      sessionSequence: 1,
+      sessionRevision: 2,
+      projectionRevision: 0,
+      stateDigest: sha256('checkpoint-state'),
+      resourceSnapshots: [
+        {
+          resourceRef: 'src/file.ts',
+          ownershipClaimRef: 'claim:1',
+          contentDigest: sha256(artifactBytes),
+          artifactRef: stored.artifactRef,
+          recovery: 'restorable' as const,
+        },
+      ],
+      validationRefs: ['validation:1'],
+      decisionRefs: ['decision:1'],
+      externalEffectRefs: [],
+      continuationRef: 'continuation:1',
+      createdAt: occurredAt,
+      createdBy: 'worker:1',
+    };
+    expect(
+      await ledger.appendCheckpoint({
+        ...identity('operation:checkpoint:1', 2),
+        checkpoint,
+      }),
+    ).toMatchObject({
+      outcome: 'committed',
+      sessionRevision: 3,
+      refs: { checkpointId: 'checkpoint:1' },
+    });
+    expect(await ledger.readProjectionSnapshot('session-1')).toMatchObject({
+      checkpoints: [checkpoint],
+    });
+
+    expect(
+      await ledger.appendCheckpoint({
+        ...identity('operation:checkpoint:missing', 3),
+        checkpoint: {
+          ...checkpoint,
+          checkpointId: 'checkpoint:missing',
+          sessionRevision: 3,
+          resourceSnapshots: [
+            {
+              ...checkpoint.resourceSnapshots[0],
+              contentDigest: sha256('missing'),
+              artifactRef: `sha256:${sha256('missing')}`,
+            },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'checkpoint_artifact_missing_or_corrupt',
+    });
+
+    expect(
+      await artifacts.store({
+        bytes: new TextEncoder().encode('not retained'),
+        mediaType: 'text/plain',
+        classification: 'internal',
+        safety: {
+          valueSafe: true,
+          containsSecret: true,
+          containsPrivateReasoning: false,
+          containsRawToolOutput: false,
+        } as never,
+        createdAt: occurredAt,
+      }),
+    ).toEqual({ outcome: 'rejected', failureCode: 'unsafe_payload_attestation' });
+    ledger.close();
+  });
+
+  it('returns outcome_unknown after an injected post-commit interruption and converges through lookup', async () => {
+    const fixture = temporaryLedgerPath();
+    roots.push(fixture.root);
+    let interrupt = true;
+    const ledger = createSqliteWorkHistoryLedger({
+      dbPath: fixture.dbPath,
+      now: () => occurredAt,
+      failpoint: point => {
+        if (point === 'operation:after_commit' && interrupt) {
+          interrupt = false;
+          throw new Error('simulated_process_interruption');
+        }
+      },
+    });
+    await ledger.initialize();
+    const command = {
+      ...identity('operation:create', 0),
+      activeSliceRef: 'slice:1',
+      occurredAt,
+    };
+    expect(await ledger.createOrResumeSession(command)).toMatchObject({
+      outcome: 'outcome_unknown',
+      durable: false,
+    });
+    expect(await ledger.findOperationReceipt(command.operationId)).toMatchObject({
+      outcome: 'committed',
+      durable: true,
+      sessionRevision: 1,
+    });
+    expect(await ledger.createOrResumeSession(command)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'committed',
+    });
+    ledger.close();
+  });
+
+  it('commits the accepted pre-dispatch event, reconciled checkpoint, fact set, and receipt atomically', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-pre-dispatch-');
+    roots.push(fixture.root);
+    let failAcceptedCommit = false;
+    const ledger = createSqliteWorkHistoryLedger({
+      dbPath: fixture.dbPath,
+      now: () => occurredAt,
+      failpoint: point => {
+        if (point === 'operation:before_commit' && failAcceptedCommit) {
+          throw new Error('injected_pre_dispatch_rollback');
+        }
+      },
+    });
+    await ledger.initialize();
+    await ledger.createOrResumeSession({
+      ...identity('operation:create', 0),
+      activeSliceRef: 'slice:1',
+      occurredAt,
+    });
+    const projection = new AtomicRuntimeSessionProjection({
+      memoryRoot: fixture.memoryRoot,
+      ledger,
+      generationId: () => 'generation-pre-dispatch',
+    });
+    expect(await projection.rebuild('session-1')).toMatchObject({ state: 'fresh' });
+
+    const db = openDatabase(fixture.dbPath);
+    db.exec(
+      `INSERT INTO composition_revision
+         (revision_id, session_id, composition_logical_id, source_composition_id,
+          source_digest, snapshot_json, created_at)
+       VALUES ('composition-revision:1', 'session-1', 'composition:1', 'composition:1',
+               '${sha256('composition')}', '{}', '${occurredAt}');
+       INSERT INTO binding_revision
+         (revision_id, session_id, binding_logical_id, source_binding_id,
+          composition_revision_id, authority_contract_json, output_contract, snapshot_json, created_at)
+       VALUES ('binding-revision:1', 'session-1', 'binding:1', 'binding:1',
+               'composition-revision:1', '{}', 'output:1', '{}', '${occurredAt}');
+       INSERT INTO assignment_revision
+         (revision_id, session_id, assignment_logical_id, source_assignment_id,
+          binding_revision_id, run_id, worker_ref, output_contract, scope_json, status,
+          snapshot_json, created_at)
+       VALUES ('assignment-revision:1', 'session-1', 'assignment:1', 'assignment:1',
+               'binding-revision:1', 'run:1', 'worker:1', 'output:1', '{}', 'active',
+               '{}', '${occurredAt}');
+       INSERT INTO ownership_claim_event
+         (claim_event_id, session_id, claim_logical_id, source_claim_id,
+          assignment_revision_id, scope_kind, scope_ref, mode, transition, snapshot_json, created_at)
+       VALUES ('claim-event:1', 'session-1', 'claim:1', 'claim:1', 'assignment-revision:1',
+               'path', 'src/file.ts', 'exclusive', 'acquired', '{}', '${occurredAt}');`,
+    );
+    db.close();
+
+    const facts = {
+      candidateEnvelopeRef: 'envelope:candidate',
+      effectiveEnvelopeRef: 'envelope:effective',
+      ownerDecisionRefs: ['decision:owner'],
+      compositionRevisionRef: 'composition-revision:1',
+      bindingRevisionRefs: ['binding-revision:1'],
+      assignmentRevisionRefs: ['assignment-revision:1'],
+      ownershipClaimEventRefs: ['claim-event:1'],
+      evidenceRequirementRefs: ['evidence-requirement:1'],
+      humanGateRefs: [],
+      requestedEffectRefs: ['effect:read'],
+      allowedEffectRefs: ['effect:read'],
+      degradedOutcomeRefs: [],
+      unresolvedOutcomeRefs: [],
+    };
+    const checkpointWithoutDigest = {
+      checkpointId: 'checkpoint:pre-dispatch',
+      checkpointKind: 'activation' as const,
+      sessionRef: 'session-1',
+      sliceRef: 'slice:1',
+      runRef: 'run:1',
+      recoveryEpoch: 0,
+      canonicalEventOffset: 1,
+      sessionSequence: 1,
+      sessionRevision: 1,
+      projectionRevision: 1,
+      resourceSnapshots: [
+        {
+          resourceRef: 'src/file.ts',
+          ownershipClaimRef: 'claim:1',
+          contentDigest: sha256('owned-current-state'),
+          recovery: 'reference_only' as const,
+        },
+      ],
+      validationRefs: ['validation:pre-dispatch'],
+      decisionRefs: ['decision:owner'],
+      externalEffectRefs: ['effect:read'],
+      continuationRef: 'continuation:dispatch',
+      createdAt: occurredAt,
+      createdBy: 'worker:1',
+    };
+    const stateDigest = acceptedPreDispatchCheckpointStateDigest({
+      checkpoint: checkpointWithoutDigest,
+      activeSliceRef: 'slice:1',
+      facts,
+    });
+    const command = {
+      ...identity('operation:pre-dispatch', 1),
+      checkpoint: { ...checkpointWithoutDigest, stateDigest },
+      checkpointEvent: {
+        ...event('event:pre-dispatch', 1),
+        eventType: 'pre_dispatch_checkpoint_accepted',
+        payloadDigest: stateDigest,
+      },
+      facts,
+    };
+    failAcceptedCommit = true;
+    expect(await ledger.commitAcceptedPreDispatchCheckpoint(command)).toMatchObject({
+      outcome: 'failed',
+      durable: false,
+      failureCode: 'injected_pre_dispatch_rollback',
+    });
+    failAcceptedCommit = false;
+    const rolledBack = openDatabase(fixture.dbPath);
+    expect(
+      rolledBack
+        .prepare(
+          `SELECT
+             (SELECT COUNT(*) FROM work_history_event) AS events,
+             (SELECT COUNT(*) FROM work_checkpoint) AS checkpoints,
+             (SELECT COUNT(*) FROM pre_dispatch_checkpoint_fact) AS facts,
+             (SELECT COUNT(*) FROM operation_receipt WHERE operation_id = 'operation:pre-dispatch') AS receipts`,
+        )
+        .get(),
+    ).toEqual({ events: 0, checkpoints: 0, facts: 0, receipts: 0 });
+    rolledBack.close();
+    expect(await ledger.commitAcceptedPreDispatchCheckpoint(command)).toMatchObject({
+      outcome: 'committed',
+      sessionRevision: 2,
+      eventOffset: 1,
+      refs: {
+        checkpointId: 'checkpoint:pre-dispatch',
+        checkpointEventId: 'event:pre-dispatch',
+      },
+    });
+    expect(await ledger.commitAcceptedPreDispatchCheckpoint(command)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'committed',
+    });
+    const verified = openDatabase(fixture.dbPath);
+    expect(verified.prepare(`SELECT COUNT(*) AS count FROM work_checkpoint`).get()).toEqual({
+      count: 1,
+    });
+    expect(
+      verified.prepare(`SELECT checkpoint_event_id FROM pre_dispatch_checkpoint_fact`).get(),
+    ).toEqual({ checkpoint_event_id: 'event:pre-dispatch' });
+    expect(verified.prepare(`SELECT revision FROM runtime_ledger_session`).get()).toEqual({
+      revision: 2,
+    });
+    expect(verified.prepare(`SELECT state FROM projection_cursor`).get()).toEqual({
+      state: 'stale',
+    });
+    verified.close();
+
+    expect(
+      await ledger.commitAcceptedPreDispatchCheckpoint({
+        ...command,
+        operationId: 'operation:pre-dispatch-missing-claims',
+        requestDigest: sha256('request:pre-dispatch-missing-claims'),
+        expectedSessionRevision: 2,
+        facts: { ...facts, ownershipClaimEventRefs: [] },
+      }),
+    ).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'pre_dispatch_required_fact_set_is_empty',
+    });
+
+    rmSync(
+      join(fixture.memoryRoot, 'sessions', 'session-1', 'generations', 'generation-pre-dispatch'),
+      { recursive: true, force: true },
+    );
+    const nextProjection = new AtomicRuntimeSessionProjection({
+      memoryRoot: fixture.memoryRoot,
+      ledger,
+      generationId: () => 'generation-pre-dispatch-2',
+    });
+    await nextProjection.rebuild('session-1');
+    const invalidCheckpoint = {
+      ...checkpointWithoutDigest,
+      checkpointId: 'checkpoint:pre-dispatch-invalid-state',
+      canonicalEventOffset: 2,
+      sessionSequence: 2,
+      sessionRevision: 2,
+      projectionRevision: 2,
+      stateDigest: '0'.repeat(64),
+    };
+    expect(
+      await ledger.commitAcceptedPreDispatchCheckpoint({
+        ...identity('operation:pre-dispatch-invalid-state', 2),
+        checkpoint: invalidCheckpoint,
+        checkpointEvent: {
+          ...event(
+            'event:pre-dispatch-invalid-state',
+            2,
+            sha256(stableJson(command.checkpointEvent)),
+          ),
+          eventType: 'pre_dispatch_checkpoint_accepted',
+          causationId: 'root',
+          payloadDigest: invalidCheckpoint.stateDigest,
+        },
+        facts,
+      }),
+    ).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'pre_dispatch_state_digest_mismatch',
+    });
+    ledger.close();
+  });
+
+  it('rejects unsafe recovery finalization contracts before any Phase-4 adapter can execute', () => {
+    const command: FinalizeRuntimeLedgerRecoveryCommand = {
+      ...identity('operation:recovery-finalize', 12),
+      planId: 'plan:recovery',
+      planRequestDigest: sha256('plan-request'),
+      targetCheckpointRef: 'checkpoint:target',
+      targetStateDigest: sha256('target-state'),
+      safetyCheckpointRef: 'checkpoint:safety',
+      recoveryOutcomeRef: 'outcome:recovered',
+      outcome: 'recovered',
+      expectedOldRecoveryEpoch: 3,
+      nextRecoveryEpoch: 4,
+      freshness: {
+        inspectedSessionRevision: 12,
+        inspectedCanonicalEventOffset: 22,
+        inspectedProjectionRevision: 12,
+        inspectedProjectionCursorRef: 'projection:12',
+        workspaceIdentityRef: 'workspace:canonical',
+        planExpiresAt: '2026-08-10T02:00:00.000Z',
+        currentClaimSetDigest: sha256('claims-before'),
+        externalEffectSetDigest: sha256('effects-current'),
+        authorityDecisionRef: 'decision:recovery-approved',
+        authorityScopeRef: 'scope:owned-resources',
+        authorityDecision: 'approved',
+      },
+      freshRun: {
+        runId: 'run:fresh',
+        linkedFromRunId: 'run:1',
+        linkedCheckpointRef: 'checkpoint:target',
+        linkedPlanId: 'plan:recovery',
+        linkedSafetyCheckpointRef: 'checkpoint:safety',
+      },
+      claimReaudit: {
+        beforeClaimSetDigest: sha256('claims-before'),
+        afterClaimSetDigest: sha256('claims-after'),
+        auditRef: 'claim-audit:1',
+        nonOverlapping: true,
+      },
+      projectionReconciliation: {
+        state: 'fresh',
+        sessionRevision: 13,
+        eventOffset: 22,
+        generationId: 'generation:13',
+        manifestDigest: sha256('manifest'),
+        pointerDigest: sha256('pointer'),
+      },
+      occurredAt,
+    };
+    expect(validateRuntimeLedgerRecoveryFinalizationCommand(command)).toEqual({ valid: true });
+    expect(
+      validateRuntimeLedgerRecoveryFinalizationCommand({
+        ...command,
+        nextRecoveryEpoch: 5,
+      }),
+    ).toEqual({
+      valid: false,
+      failureCode: 'recovery_finalization_epoch_or_revision_invalid',
+    });
+    expect(
+      validateRuntimeLedgerRecoveryFinalizationCommand({
+        ...command,
+        claimReaudit: { ...command.claimReaudit, nonOverlapping: false },
+      }),
+    ).toEqual({
+      valid: false,
+      failureCode: 'recovery_finalization_claim_reaudit_failed',
+    });
+    expect(
+      validateRuntimeLedgerRecoveryFinalizationCommand({
+        ...command,
+        projectionReconciliation: {
+          ...command.projectionReconciliation,
+          sessionRevision: 12,
+        },
+      }),
+    ).toEqual({
+      valid: false,
+      failureCode: 'recovery_finalization_projection_not_reconciled',
+    });
+    expect(
+      validateRuntimeLedgerRecoveryFinalizationCommand({
+        ...command,
+        freshness: {
+          ...command.freshness,
+          planExpiresAt: occurredAt,
+        },
+      }),
+    ).toEqual({
+      valid: false,
+      failureCode: 'recovery_finalization_freshness_or_authority_invalid',
+    });
+  });
+});

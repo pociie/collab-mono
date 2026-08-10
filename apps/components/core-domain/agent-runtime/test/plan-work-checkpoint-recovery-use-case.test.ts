@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { Sha256RecoveryPlanningIdentityProvider } from '../adapters/outbound/recovery-planning/sha256-recovery-planning-identity-provider.js';
 import type { WorkCheckpointReader } from '../application/ports/outbound/work-checkpoint-reader.js';
 import type { WorkspaceRecoveryStateReader } from '../application/ports/outbound/workspace-recovery-state-reader.js';
 import {
@@ -29,53 +30,92 @@ const checkpoint = {
   createdBy: 'agent:coordinator',
 };
 
+function currentState() {
+  return {
+    sessionRef: 'session-1',
+    recoveryEpoch: 0,
+    canonicalEventOffset: 6,
+    projectionCanonicalEventOffset: 6,
+    projectionRevision: 2,
+    projectionState: 'fresh' as const,
+    stateDigest: digest('b'),
+    resourceDrift: [],
+    checkpointArtifacts: [],
+    externalEffects: [],
+  };
+}
+
+function checkpointReader(value: typeof checkpoint | null = checkpoint): WorkCheckpointReader {
+  return {
+    listCheckpoints: vi.fn().mockResolvedValue(value ? [value] : []),
+    getCheckpoint: vi.fn().mockResolvedValue(value),
+  };
+}
+
 describe('PlanWorkCheckpointRecoveryUseCase', () => {
-  it('coordinates checkpoint and current-state readers without concrete adapters', async () => {
-    const getCheckpoint = vi
-      .fn<WorkCheckpointReader['getCheckpoint']>()
-      .mockResolvedValue(checkpoint);
-    const inspectRecoveryState = vi
-      .fn<WorkspaceRecoveryStateReader['inspectRecoveryState']>()
-      .mockResolvedValue({
-        sessionRef: 'session-1',
-        recoveryEpoch: 0,
-        canonicalEventOffset: 6,
-        projectionRevision: 2,
-        projectionState: 'fresh',
-        stateDigest: digest('b'),
-        resourceDrift: [],
-        externalEffects: [],
-      });
+  it('lists and inspects validated checkpoints without reading workspace state', async () => {
+    const inspectRecoveryState = vi.fn<WorkspaceRecoveryStateReader['inspectRecoveryState']>();
     const useCase = new PlanWorkCheckpointRecoveryUseCase(
-      { getCheckpoint },
+      checkpointReader(),
       { inspectRecoveryState },
+      new Sha256RecoveryPlanningIdentityProvider(),
     );
 
-    await expect(
-      useCase.plan({
-        requestId: 'request-1',
-        sessionRef: 'session-1',
+    await expect(useCase.listCheckpoints({ sessionRef: 'session-1' })).resolves.toEqual([
+      {
         checkpointRef: 'checkpoint-1',
-      }),
-    ).resolves.toMatchObject({ mode: 'resume', decision: 'ready' });
-    expect(getCheckpoint).toHaveBeenCalledWith('session-1', 'checkpoint-1');
-    expect(inspectRecoveryState).toHaveBeenCalledWith('session-1');
+        checkpointKind: 'validation',
+        recoveryEpoch: 0,
+        canonicalEventOffset: 5,
+        createdAt: '2026-08-10T00:00:00.000Z',
+        createdBy: 'agent:coordinator',
+      },
+    ]);
+    await expect(
+      useCase.inspectCheckpoint({ sessionRef: 'session-1', checkpointRef: 'checkpoint-1' }),
+    ).resolves.toEqual(checkpoint);
+    expect(inspectRecoveryState).not.toHaveBeenCalled();
   });
 
-  it('fails explicitly when the selected checkpoint does not exist', async () => {
-    const inspectRecoveryState = vi.fn().mockResolvedValue({
-      sessionRef: 'session-1',
-      recoveryEpoch: 0,
-      canonicalEventOffset: 0,
-      projectionRevision: 0,
-      projectionState: 'fresh',
-      stateDigest: digest('c'),
-      resourceDrift: [],
-      externalEffects: [],
-    });
+  it('coordinates injected readers and returns a stable material-bound plan identity', async () => {
+    const checkpoints = checkpointReader();
+    const inspectRecoveryState = vi
+      .fn<WorkspaceRecoveryStateReader['inspectRecoveryState']>()
+      .mockResolvedValue(currentState());
     const useCase = new PlanWorkCheckpointRecoveryUseCase(
-      { getCheckpoint: vi.fn().mockResolvedValue(null) },
+      checkpoints,
       { inspectRecoveryState },
+      new Sha256RecoveryPlanningIdentityProvider(),
+    );
+    const request = {
+      requestId: 'request-1',
+      sessionRef: 'session-1',
+      checkpointRef: 'checkpoint-1',
+    };
+
+    const first = await useCase.plan(request);
+    const replay = await useCase.plan(request);
+
+    expect(first).toMatchObject({
+      planId: expect.stringMatching(/^recovery-plan:[a-f0-9]{64}$/),
+      requestDigest: expect.stringMatching(/^[a-f0-9]{64}$/),
+      mode: 'resume',
+      decision: 'ready',
+      inspectedCanonicalEventOffset: 6,
+    });
+    expect(replay).toEqual(first);
+    expect(inspectRecoveryState).toHaveBeenCalledWith({
+      sessionRef: 'session-1',
+      checkpoint,
+    });
+  });
+
+  it('fails explicitly before workspace inspection when the checkpoint does not exist', async () => {
+    const inspectRecoveryState = vi.fn<WorkspaceRecoveryStateReader['inspectRecoveryState']>();
+    const useCase = new PlanWorkCheckpointRecoveryUseCase(
+      checkpointReader(null),
+      { inspectRecoveryState },
+      new Sha256RecoveryPlanningIdentityProvider(),
     );
 
     await expect(
