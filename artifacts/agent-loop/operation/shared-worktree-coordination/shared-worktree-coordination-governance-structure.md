@@ -1,0 +1,134 @@
+# Shared Worktree Coordination Governance Structure
+
+## Purpose
+
+This package routes multi-worker repository work away from unsafe shared writes
+and through isolated child worktrees, independent validation, and bounded
+integration. It is reusable operational governance, not a record of one branch
+or one incident.
+
+## Artifact Layout
+
+```text
+artifacts/agent-loop/operation/shared-worktree-coordination/
+  loop.yaml
+  shared-worktree-coordination-governance-structure.md
+  skill/shared-worktree-coordination-loop-operation/
+    SKILL.md
+    agents/openai.yaml
+    references/coordination-protocol.md
+```
+
+## Guaranteed Local References
+
+- [Shared Worktree Coordination Contract](../../../loop-architecture/package/shared-worktree-coordination-contract.md)
+- [Shared Worktree Preflight](../../../loop-architecture/hooks/shared-worktree-preflight.md)
+- [Source Control Governance](../../../loop-architecture/core/source-control-governance.md)
+- [Runtime Work Session Governance](../../../loop-architecture/core/runtime-work-session-governance.md)
+- [Coordination Protocol](skill/shared-worktree-coordination-loop-operation/references/coordination-protocol.md)
+
+## Discovered Evidence
+
+Each run discovers the current Git branch and status, worktree inventory,
+runtime run and dispatch state, active terminals, ownership claims, task DAG,
+retry fingerprints, validation evidence, and accepted commits. None of those
+run-specific values belong in this reusable package.
+
+## Role Separation
+
+| Role | Owns | Must not own |
+| --- | --- | --- |
+| coordinator | baseline, dispatch DAG, backpressure, lifecycle consumer | worker implementation or independent acceptance |
+| bounded source worker | one child worktree and exact write set | target-branch integration or DAG mutation |
+| independent reviewer | contract and commit validation | repair, staging, or commit creation |
+| integration owner | accepted commit verification and scoped integration | accepting unvalidated content or broad dirty-tree cleanup |
+
+## Governance And Guardrails
+
+Governance selects collaboration mode, ownership, retry budget, dependency
+gates, and integration authority. Guardrails reject dirty-path overlap, shared
+writer ambiguity, stale baselines, consumer conflicts, capability-invalid
+lifecycle events, and unbounded correction loops.
+
+The default is one source-writing worker per child worktree. Shared worktree
+operation is limited to read-only review or a small coordinator-owned single
+writer slice. Parallel capacity follows reviewer and integration throughput.
+
+## Phase Workflow
+
+### Phase 0 — Freeze And Baseline
+
+Capture HEAD, porcelain status, worktree and branch ids, active run consumer,
+dispatch inventory, terminal states, task dependencies, and unresolved terminal
+events. Assign every existing dirty path to an owner or mark it unresolved.
+
+Exit only when the baseline is immutable and no new writer can enter the shared
+checkout during classification.
+
+### Phase 1 — Classify And Isolate
+
+Classify each lane as read-only, coordinator single-writer, or isolated child.
+Create child assignments for all source writers affected by mandatory isolation
+triggers. Define exact path claims, validation, reviewer, commit policy, retry
+budget, and stop conditions.
+
+Exit only when write sets and integration ownership are disjoint and explicit.
+
+### Phase 2 — Implement In Child Worktrees
+
+Dispatch bounded workers through the canonical run. Each worker implements and
+validates one slice, commits only claimed paths, and publishes one structured
+handoff. The coordinator does not repeatedly rescan the parent dirty tree while
+the worker is running.
+
+Exit on a bounded commit, a normalized rejection fingerprint, or a terminal
+blocked/escalated result.
+
+### Phase 3 — Independently Validate And Integrate
+
+A read-only reviewer evaluates the child commit and all declared rejection
+reasons. If accepted, the integration owner verifies exact paths and target
+drift, integrates the commit, and runs widened validation. A correction may
+repeat only within the fingerprint retry budget.
+
+Exit only on accepted scoped integration or a settled blocked/escalated result.
+
+### Phase 4 — Continue The Product Loop
+
+The next product phase becomes ready only from the Phase 3 acceptance and
+integration records. Worker completion alone cannot unblock it. Release settled
+workers and claims, retire completed children through the runtime, checkpoint
+history, and dispatch the next bounded slice.
+
+## Handoff Contract
+
+Every source-worker handoff contains baseline and result commit ids, child
+worktree and branch ids, exact changed paths, validation commands and results,
+contract decisions, remaining risks, and the normalized failure fingerprint
+when rejected. It contains conclusions and evidence, not private reasoning.
+
+## Governance Fitness
+
+- Framework layer: common loop, source-control, runtime-session, and delivery
+  governance.
+- Context layer: this package's collaboration-mode and phase workflow.
+- Run layer: current worktree ids, claims, dispatches, commits, and evidence.
+- Initial control strength: report-only preflight and strict human-readable
+  ownership rules.
+- Promotion: fixture-complete checker, two successful isolated runs, and an
+  explicit hard-gate decision.
+- Waivers: named owner, bounded duration, exact paths, reason, and compensating
+  validation; never an implicit shared-write exception.
+
+## Update Rules
+
+Update common contracts for provider-neutral invariants. Update this package for
+shared-worktree routing behavior. Keep runtime ids, incident status, and active
+branch plans in session or plan evidence. Do not copy mutable source trees
+between workers as a handoff mechanism.
+
+## Reporting Expectations
+
+Report collaboration mode, baseline identity, active and queued writer counts,
+write-set collisions, lifecycle divergence, retry fingerprints, child commits,
+review decisions, integration commits, validation, and residual risk.

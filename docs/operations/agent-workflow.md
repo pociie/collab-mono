@@ -103,6 +103,18 @@ single-owner.
 - Do not let parallel lanes create competing plan documents.
 - If two lanes need the same file, stop and merge the work into one owner.
 
+Before parallel repository work, use the
+[shared-worktree coordination package](../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
+Source-writing workers default to isolated child worktrees. A dirty integration
+worktree may host read-only review and scoped integration, but it must not host
+new parallel writers. Limit active writers to work that the independent reviewer
+and integration owner can actually settle.
+
+The coordinator is the only run consumer. Workers publish through their
+assigned dispatch capability and must not bind or acknowledge the coordinator
+run. Continue to the next phase only after independent revalidation and scoped
+commit integration, not after worker completion alone.
+
 ## Repeated Confusion Rule
 
 If a workflow repeats the same no-progress state, stop broad discovery and write
