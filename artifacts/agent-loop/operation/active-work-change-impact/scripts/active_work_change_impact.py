@@ -38,6 +38,15 @@ MATERIAL_FIELDS = (
     "contractChanged",
     "contributionValidityChanged",
 )
+REQUIRED_DECISION_FIELDS = {
+    "decision",
+    "decisionRef",
+    "reviewedImpactPacketDigest",
+    "reviewedRequestDigest",
+    "reviewedTargetHead",
+    "reviewedAssignmentSetDigest",
+    "reviewedGoverningContractDigest",
+}
 APPROVED_DECISIONS = {
     "approve_as_successor",
     "approve_pause_and_replan",
@@ -81,6 +90,29 @@ def canonical_digest(value: Any) -> str:
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
+def normalize_assignment_set(assignments: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the canonical, order-independent active-assignment representation."""
+    normalized = []
+    for assignment in assignments:
+        item = {
+            "id": assignment["id"],
+            "tracking": assignment["tracking"],
+            "access": assignment["access"],
+            "state": assignment["state"],
+            "worktreeId": assignment["worktreeId"],
+            "writePaths": sorted(assignment["writePaths"]),
+            "conflictDomains": sorted(assignment["conflictDomains"]),
+        }
+        if "ownerRef" in assignment:
+            item["ownerRef"] = assignment["ownerRef"]
+        normalized.append(item)
+    return sorted(normalized, key=lambda assignment: assignment["id"])
+
+
+def assignment_set_digest(assignments: list[dict[str, Any]]) -> str:
+    return canonical_digest(normalize_assignment_set(assignments))
+
+
 def require_object(value: Any, name: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise ValueError(f"{name} must be an object")
@@ -102,6 +134,12 @@ def require_string(value: Any, name: str) -> str:
 def require_bool(value: Any, name: str) -> bool:
     if not isinstance(value, bool):
         raise ValueError(f"{name} must be a boolean")
+    return value
+
+
+def require_integer(value: Any, name: str) -> int:
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError(f"{name} must be an integer")
     return value
 
 
@@ -172,7 +210,7 @@ def validate_input(data: Any) -> dict[str, Any]:
         {"schemaVersion", "review", "impactPacketDigest", "humanDecision"},
         {"schemaVersion", "review", "impactPacketDigest", "humanDecision"},
     )
-    if root["schemaVersion"] != 1:
+    if require_integer(root["schemaVersion"], "schemaVersion") != 1:
         raise ValueError("schemaVersion must equal 1")
     require_digest(root["impactPacketDigest"], "impactPacketDigest")
 
@@ -320,6 +358,12 @@ def validate_input(data: Any) -> dict[str, Any]:
             require_choice(decision[field], f"humanDecision.{field}", HUMAN_DECISIONS)
         else:
             require_digest(decision[field], f"humanDecision.{field}")
+    if decision["required"] and not REQUIRED_DECISION_FIELDS <= decision.keys():
+        missing_decision_fields = sorted(REQUIRED_DECISION_FIELDS - decision.keys())
+        raise ValueError(
+            "humanDecision is missing required fields when required is true: "
+            + ", ".join(missing_decision_fields)
+        )
 
     return root
 
@@ -365,6 +409,18 @@ def evaluate(data: Any) -> ImpactResult:
             missing,
             unresolved,
             "rebuild the canonical review packet and recompute its digest",
+        )
+
+    current_assignment_set_digest = assignment_set_digest(review["activeAssignments"])
+    if baseline["assignmentSetDigest"] != current_assignment_set_digest:
+        return ImpactResult(
+            "require_revalidation",
+            supplied_packet_digest,
+            ("assignment_set_digest_mismatch",),
+            affected,
+            missing,
+            unresolved,
+            "capture the current active assignments and recompute the canonical assignment-set digest",
         )
 
     if baseline["expectedTargetHead"] != baseline["observedTargetHead"]:
@@ -442,26 +498,6 @@ def evaluate(data: Any) -> ImpactResult:
             "create one decision gate over this impact packet",
         )
 
-    required_decision_fields = {
-        "decision",
-        "decisionRef",
-        "reviewedImpactPacketDigest",
-        "reviewedRequestDigest",
-        "reviewedTargetHead",
-        "reviewedAssignmentSetDigest",
-        "reviewedGoverningContractDigest",
-    }
-    if not required_decision_fields <= decision.keys():
-        return ImpactResult(
-            "require_hitl_replan",
-            supplied_packet_digest,
-            ("human_decision_incomplete",),
-            affected,
-            missing,
-            unresolved,
-            "obtain a complete decision bound to the current packet and baseline",
-        )
-
     baseline_binding_matches = (
         decision["reviewedRequestDigest"] == review["changeRequest"]["digest"]
         and decision["reviewedTargetHead"] == baseline["observedTargetHead"]
@@ -500,6 +536,16 @@ def evaluate(data: Any) -> ImpactResult:
             missing,
             unresolved,
             "preserve the current plan and record the deferred or rejected request",
+        )
+    if selected == "approve_as_successor":
+        return ImpactResult(
+            "require_hitl_replan",
+            supplied_packet_digest,
+            ("human_decision_scope_exceeded_approve_as_successor",),
+            affected,
+            missing,
+            unresolved,
+            "obtain a decision whose declared scope authorizes the material active-slice delta",
         )
     if selected in APPROVED_DECISIONS:
         return ImpactResult(

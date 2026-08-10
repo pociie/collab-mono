@@ -12,7 +12,9 @@ orca orchestration worker-show --dispatch <dispatch-id> --json
 ```
 
 Pair this with one Git HEAD and porcelain snapshot. Do not infer a writer from
-terminal count alone.
+terminal count alone. Canonicalize active assignments by id and sort each
+assignment's paths and conflict domains before deriving the assignment-set
+digest; reject a baseline that does not match that current digest.
 
 ## Consultation
 
@@ -38,6 +40,8 @@ Show the human:
 
 Use an Orca Task decision gate for supervised DAG approval. Worker `ask/reply`
 is for blocking worker questions and does not replace the replan gate.
+`approve_as_successor` is limited to a non-material independent successor; a
+material active-slice delta needs a scope-appropriate replan decision.
 
 ## Settlement
 

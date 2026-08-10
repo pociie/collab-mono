@@ -15,6 +15,7 @@ from typing import Any
 
 
 SCRIPT = Path(__file__).with_name("active_work_change_impact.py")
+SCHEMA = SCRIPT.parent.parent / "schemas" / "active-work-change-impact.schema.json"
 SPEC = importlib.util.spec_from_file_location("active_work_change_impact", SCRIPT)
 if SPEC is None or SPEC.loader is None:
     raise RuntimeError(f"cannot load {SCRIPT}")
@@ -25,7 +26,6 @@ SPEC.loader.exec_module(CHECKER)
 
 REQUEST_DIGEST = "1" * 64
 DIRTY_DIGEST = "2" * 64
-ASSIGNMENT_DIGEST = "3" * 64
 CONTRACT_DIGEST = "4" * 64
 HEAD = "a" * 40
 
@@ -43,7 +43,7 @@ def make_packet(*, material: bool = False, with_report: bool = True) -> dict[str
             "expectedTargetHead": HEAD,
             "observedTargetHead": HEAD,
             "dirtyStateDigest": DIRTY_DIGEST,
-            "assignmentSetDigest": ASSIGNMENT_DIGEST,
+            "assignmentSetDigest": "0" * 64,
             "governingContractDigest": CONTRACT_DIGEST,
         },
         "planDelta": {
@@ -75,13 +75,17 @@ def make_packet(*, material: bool = False, with_report: bool = True) -> dict[str
             {
                 "assignmentId": "lane-1",
                 "requestDigest": REQUEST_DIGEST,
-                "assignmentSetDigest": ASSIGNMENT_DIGEST,
+                "assignmentSetDigest": "0" * 64,
                 "acknowledgementRef": "orca:message-1",
                 "overlapKinds": ["contract"] if material else [],
                 "recommendedDisposition": "checkpoint_then_pause" if material else "append_successor",
                 "invalidatedEvidenceRefs": [],
             }
         )
+    assignment_digest = CHECKER.assignment_set_digest(review["activeAssignments"])
+    review["baseline"]["assignmentSetDigest"] = assignment_digest
+    for report in review["impactReports"]:
+        report["assignmentSetDigest"] = assignment_digest
     packet = {
         "schemaVersion": 1,
         "review": review,
@@ -94,6 +98,14 @@ def make_packet(*, material: bool = False, with_report: bool = True) -> dict[str
 def seal(packet: dict[str, Any]) -> dict[str, Any]:
     packet["impactPacketDigest"] = CHECKER.canonical_digest(packet["review"])
     return packet
+
+
+def bind_assignment_set(packet: dict[str, Any]) -> dict[str, Any]:
+    assignment_digest = CHECKER.assignment_set_digest(packet["review"]["activeAssignments"])
+    packet["review"]["baseline"]["assignmentSetDigest"] = assignment_digest
+    for report in packet["review"]["impactReports"]:
+        report["assignmentSetDigest"] = assignment_digest
+    return seal(packet)
 
 
 def decide(packet: dict[str, Any], decision: str) -> dict[str, Any]:
@@ -121,6 +133,40 @@ class ActiveWorkChangeImpactTests(unittest.TestCase):
     def test_non_material_change_is_an_independent_successor(self) -> None:
         self.assert_decision(make_packet(), "allow_successor")
 
+    def test_assignment_set_digest_is_order_independent(self) -> None:
+        assignments = copy.deepcopy(make_packet()["review"]["activeAssignments"])
+        second = copy.deepcopy(assignments[0])
+        second.update(
+            {
+                "id": "lane-2",
+                "ownerRef": "orca:term-2",
+                "writePaths": ["artifacts/zeta", "artifacts/alpha"],
+                "conflictDomains": ["agent-loop:zeta", "agent-loop:alpha"],
+            }
+        )
+        assignments.append(second)
+        reordered = list(reversed(copy.deepcopy(assignments)))
+        reordered[0]["writePaths"].reverse()
+        reordered[0]["conflictDomains"].reverse()
+        self.assertEqual(
+            CHECKER.assignment_set_digest(assignments),
+            CHECKER.assignment_set_digest(reordered),
+        )
+
+    def test_assignment_claim_path_and_domain_mutations_require_revalidation(self) -> None:
+        mutations = {
+            "claim": lambda assignment: assignment.update(ownerRef="orca:term-2"),
+            "path": lambda assignment: assignment["writePaths"].append("artifacts/other"),
+            "domain": lambda assignment: assignment["conflictDomains"].append("agent-loop:other"),
+        }
+        for mutation_name, mutate in mutations.items():
+            with self.subTest(mutation=mutation_name):
+                packet = make_packet()
+                mutate(packet["review"]["activeAssignments"][0])
+                seal(packet)
+                result = self.assert_decision(packet, "require_revalidation")
+                self.assertEqual(("assignment_set_digest_mismatch",), result.reasons)
+
     def test_missing_affected_owner_report_stops_dispatch(self) -> None:
         result = self.assert_decision(
             make_packet(material=True, with_report=False),
@@ -133,7 +179,7 @@ class ActiveWorkChangeImpactTests(unittest.TestCase):
         assignment = packet["review"]["activeAssignments"][0]
         assignment["tracking"] = "untracked"
         assignment.pop("ownerRef")
-        seal(packet)
+        bind_assignment_set(packet)
         result = self.assert_decision(packet, "require_ownership_resolution")
         self.assertEqual(("lane-1",), result.unresolved_owner_ids)
 
@@ -153,6 +199,22 @@ class ActiveWorkChangeImpactTests(unittest.TestCase):
 
     def test_current_approval_allows_replan(self) -> None:
         packet = decide(make_packet(material=True), "approve_pause_and_replan")
+        self.assert_decision(packet, "allow_approved_replan")
+
+    def test_successor_approval_cannot_authorize_material_active_slice_delta(self) -> None:
+        packet = decide(make_packet(material=True), "approve_as_successor")
+        result = self.assert_decision(packet, "require_hitl_replan")
+        self.assertEqual(
+            ("human_decision_scope_exceeded_approve_as_successor",),
+            result.reasons,
+        )
+
+    def test_owner_transfer_approval_remains_explicitly_authorized(self) -> None:
+        packet = make_packet(material=True)
+        packet["review"]["planDelta"]["scopeChanged"] = False
+        packet["review"]["planDelta"]["ownerChanged"] = True
+        seal(packet)
+        decide(packet, "approve_owner_transfer")
         self.assert_decision(packet, "allow_approved_replan")
 
     def test_defer_preserves_current_plan(self) -> None:
@@ -189,6 +251,28 @@ class ActiveWorkChangeImpactTests(unittest.TestCase):
         seal(packet)
         with self.assertRaisesRegex(ValueError, "repository-relative path"):
             CHECKER.evaluate(packet)
+
+    def test_boolean_schema_version_is_rejected_by_python_validation(self) -> None:
+        packet = make_packet()
+        packet["schemaVersion"] = True
+        with self.assertRaisesRegex(ValueError, "schemaVersion must be an integer"):
+            CHECKER.evaluate(packet)
+
+    def test_required_human_decision_must_be_complete_at_validation(self) -> None:
+        packet = make_packet(material=True)
+        packet["humanDecision"] = {"required": True}
+        with self.assertRaisesRegex(ValueError, "missing required fields when required is true"):
+            CHECKER.evaluate(packet)
+
+    def test_schema_declares_the_same_validation_constraints(self) -> None:
+        schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+        self.assertEqual(
+            {"type": "integer", "const": 1},
+            schema["properties"]["schemaVersion"],
+        )
+        conditional = schema["$defs"]["humanDecision"]["allOf"][0]
+        self.assertEqual({"const": True}, conditional["if"]["properties"]["required"])
+        self.assertEqual(CHECKER.REQUIRED_DECISION_FIELDS, set(conditional["then"]["required"]))
 
     def test_cli_returns_decision_specific_exit_status(self) -> None:
         cases = ((make_packet(), 0, "allow_successor"), (make_packet(with_report=False), 1, "require_impact_acknowledgement"))

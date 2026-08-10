@@ -22,7 +22,9 @@ governing-contract digest or prior decision changed.
 
 ## Procedure
 
-1. Capture one immutable baseline and compute the assignment-set digest.
+1. Capture one immutable baseline and compute the assignment-set digest from
+   assignments sorted by id with each assignment's paths and conflict domains
+   sorted. Recompute and compare it before trusting the baseline.
 2. Classify every active session as tracked or untracked and read-only or
    writer. Unknown write intent is unresolved ownership, not read-only.
 3. Determine candidate affected assignments using exact paths, semantic
@@ -38,7 +40,9 @@ governing-contract digest or prior decision changed.
    packet. While it is pending, do not dispatch a new affected writer or mutate
    ownership and dependencies.
 9. If safety blockers exist, stop independently of ordinary approval.
-10. After a fresh approval, checkpoint affected lanes, preserve contributions,
+10. Reject `approve_as_successor` when any material active-slice flag is set;
+    require a scope-appropriate HITL replan decision instead.
+11. After a fresh approval, checkpoint affected lanes, preserve contributions,
     apply the accepted plan generation, renew readiness and rerun shared
     worktree preflight before execution.
 

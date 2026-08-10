@@ -2,7 +2,7 @@
 
 ## Status
 
-`candidate_complete`
+`candidate_corrected`
 
 The report-only Phase 1 slice is implemented in the isolated
 `judangs/issue42-active-work-change-impact` branch. It is a candidate for
@@ -31,8 +31,9 @@ This slice did not message, pause, rebind or claim those workers.
   human-decision evidence;
 - a standard-library-only deterministic report-only checker;
 - a local operating skill and bounded Orca coordination protocol;
-- fourteen tests covering allow, hold, ownership, acknowledgement, freshness,
-  HITL, safety, path-validation and CLI exit-status behavior;
+- twenty-one tests covering allow, hold, ownership, acknowledgement,
+  assignment-set canonicalization and mutation, freshness, scoped HITL,
+  Schema/Python parity, safety, path validation and CLI exit-status behavior;
 - the active plan and guarded readiness decision.
 
 ## Decision Semantics
@@ -48,20 +49,42 @@ The checker emits exactly one primary decision:
 - `require_revalidation`
 - `block_safety`
 
-Its canonical digest binds the review packet. A material decision must also
-bind the request, observed target head, assignment set and governing contract.
-Safety blockers take precedence over ordinary approval.
+Its canonical digest binds the review packet. A separately derived canonical
+digest binds every active assignment, including owner claims, paths and
+conflict domains. A material decision must also bind the request, observed
+target head, assignment set and governing contract. `approve_as_successor`
+cannot authorize a material active-slice delta. Safety blockers take precedence
+over ordinary approval.
+
+## Independent Validation Corrections
+
+The bounded correction resolves exactly these normalized findings from the
+first independent review:
+
+- `ASSIGNMENT_SET_DIGEST_NOT_BOUND_TO_ACTIVE_ASSIGNMENTS`: the checker now
+  derives and verifies the canonical assignment-set digest, with adversarial
+  claim, path and conflict-domain mutation fixtures;
+- `HITL_DECISION_SCOPE_NOT_ENFORCED`: material deltas paired with
+  `approve_as_successor` now return `require_hitl_replan` with the stable
+  `human_decision_scope_exceeded_approve_as_successor` reason, while pause and
+  owner-transfer approvals remain explicit;
+- `SCHEMA_PYTHON_VALIDATION_PARITY_DRIFT`: Python validation now rejects a
+  boolean `schemaVersion` and a `required: true` incomplete human decision, as
+  strict JSON Schema validation does.
 
 ## Validation Evidence
 
 The candidate passed:
 
-- 14 Python contract and CLI tests;
-- Python bytecode compilation;
+- 21 Python contract and CLI tests;
+- in-memory compilation of both Python files;
+- strict AJV 8.17.1 fixtures covering a valid packet plus boolean-version and
+  incomplete-decision rejection;
 - strict loop-package shape validation with zero issues and warnings;
 - skill-shape validation with zero issues and warnings;
 - package-local link validation with zero issues and warnings;
 - repository loop-architecture validation with zero issues and warnings;
+- strict package loop fitness with zero issues and warnings;
 - plan-readiness analysis with complete contract coverage and no advisory
   findings;
 - JSON parsing, changed-file Prettier checks and `git diff --check`.

@@ -21,13 +21,16 @@ active.
 ## Procedure
 
 1. Read the common contract and hook.
-2. Capture one baseline; do not repeatedly rediscover a changing checkout.
+2. Capture one baseline; derive its assignment-set digest from assignments
+   sorted by id with sorted path and conflict-domain claims. Do not repeatedly
+   rediscover a changing checkout.
 3. Classify tracked/untracked and read-only/writer sessions.
 4. Collect one bounded report from every affected current owner.
 5. Materialize one canonical review object and compute its digest.
 6. Run the report-only checker.
 7. If HITL is required, present one consolidated decision packet. Do not
-   resolve it without explicit human input.
+   resolve it without explicit human input, and do not treat successor-only
+   approval as authority for a material active-slice delta.
 8. Route an approved result to plan readiness and shared-worktree preflight.
 
 ## Guardrails
@@ -38,6 +41,7 @@ active.
 - Do not bind or consume another coordinator's Run.
 - Do not let a current owner approve the global replan.
 - Do not transfer ownership or mutate dependencies from checker output.
+- Do not let `approve_as_successor` authorize material active-slice changes.
 - Do not let ordinary approval override a safety blocker.
 - Preserve existing user changes and immutable contributions.
 

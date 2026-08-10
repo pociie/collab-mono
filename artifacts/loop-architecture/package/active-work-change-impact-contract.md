@@ -78,8 +78,13 @@ interface ActiveWorkChangeReview {
 ```
 
 The canonical impact packet digest is the SHA-256 digest of the normalized
-`review` object. A human decision references that digest, the request digest,
-target HEAD, assignment-set digest and governing-contract digest.
+`review` object. The assignment-set digest is separately derived from every
+active-assignment field after sorting assignments by `id` and sorting each
+assignment's `writePaths` and `conflictDomains`; list order alone is not a
+change, while an owner claim, path, domain or lifecycle-field change is. The
+checker compares that derived digest with the captured baseline before trusting
+owner acknowledgements. A human decision references the packet digest, request
+digest, target HEAD, assignment-set digest and governing-contract digest.
 
 ## Impact Classes
 
@@ -137,7 +142,12 @@ Allowed decisions are:
 
 The decision is fresh only when all reviewed digests and the observed target
 still match. `defer` and `reject` preserve the current plan and return
-`hold_current_plan`. Approval does not override a non-empty safety blocker set.
+`hold_current_plan`. `approve_as_successor` authorizes only an independent
+successor with no material active-slice delta; it cannot approve changed active
+scope, ownership, dependencies, acceptance, contracts or contribution
+validity. `approve_pause_and_replan` and `approve_owner_transfer` remain the
+explicit material-replan choices. Approval does not override a non-empty safety
+blocker set.
 
 ## Plan And Assignment Effects
 

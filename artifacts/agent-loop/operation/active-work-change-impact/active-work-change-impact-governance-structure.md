@@ -61,7 +61,9 @@ an allowed decision.
 ### Phase 0 — Freeze Baseline
 
 Capture request, target, dirty state, assignment set and governing-contract
-digests once. Classify tracked and untracked sessions.
+digests once. Derive the assignment-set digest from the canonical sorted active
+assignments rather than accepting a caller-supplied claim. Classify tracked and
+untracked sessions.
 
 ### Phase 1 — Collect Impact
 
@@ -71,7 +73,8 @@ each current owner. Read-only collection may run in parallel.
 ### Phase 2 — Fan In And Decide
 
 Build one canonical review packet, compute its digest and run the report-only
-checker. Material changes without fresh approval remain closed.
+checker. Material changes without fresh, scope-appropriate approval remain
+closed; successor-only approval cannot authorize an active-slice delta.
 
 ### Phase 3 — Replan Outside The Checker
 
