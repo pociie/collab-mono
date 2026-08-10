@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reasoning-evidence-audit-event.schema.json",
+  "title": "Reasoning Evidence Audit Event",
+  "description": "Content-free audit fact for access, retention, hold, deletion, export, and key decisions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "auditEventId",
+    "evidenceRef",
+    "tenantRef",
+    "workspaceRef",
+    "sessionId",
+    "eventType",
+    "principalRef",
+    "purposeCode",
+    "policyVersion",
+    "decisionCode",
+    "correlationRef",
+    "occurredAt"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "auditEventId": { "$ref": "#/$defs/ref" },
+    "evidenceRef": { "$ref": "#/$defs/ref" },
+    "tenantRef": { "$ref": "#/$defs/ref" },
+    "workspaceRef": { "$ref": "#/$defs/ref" },
+    "sessionId": { "$ref": "#/$defs/ref" },
+    "eventType": {
+      "enum": [
+        "metadata_read",
+        "content_decrypt",
+        "content_export",
+        "retention_evaluation",
+        "legal_hold_transition",
+        "deletion_transition",
+        "key_destruction"
+      ]
+    },
+    "principalRef": { "$ref": "#/$defs/ref" },
+    "purposeCode": { "$ref": "#/$defs/ref" },
+    "policyVersion": { "$ref": "#/$defs/ref" },
+    "decisionCode": {
+      "enum": [
+        "allowed",
+        "denied",
+        "requested",
+        "approved",
+        "rejected",
+        "executed",
+        "deferred",
+        "failed"
+      ]
+    },
+    "reasonCode": {
+      "enum": [
+        "content_kind_not_allowed",
+        "hidden_reasoning_payload_forbidden",
+        "provider_exposure_unverified",
+        "authorship_unverified",
+        "availability_content_conflict",
+        "classification_required",
+        "access_denied",
+        "purpose_not_allowed",
+        "retention_policy_missing",
+        "legal_hold_active",
+        "content_expired",
+        "content_deleted",
+        "payload_ref_missing",
+        "digest_mismatch",
+        "decrypt_failed",
+        "key_unavailable",
+        "capture_not_supported",
+        "migration_quarantine_required"
+      ]
+    },
+    "retryable": { "type": "boolean" },
+    "correlationRef": { "$ref": "#/$defs/ref" },
+    "causationRef": { "$ref": "#/$defs/ref" },
+    "occurredAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 }
+  }
+}

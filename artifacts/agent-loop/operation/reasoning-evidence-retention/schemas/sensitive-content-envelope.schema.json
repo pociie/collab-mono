@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sensitive-content-envelope.schema.json",
+  "title": "Sensitive Content Envelope",
+  "description": "Encrypted content-store object. Content bytes and plaintext integrity material exist only inside ciphertext.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "envelopeId",
+    "evidenceId",
+    "tenantRef",
+    "workspaceRef",
+    "sessionId",
+    "contentKind",
+    "policyVersion",
+    "accessPolicyRef",
+    "retentionPolicyRef",
+    "encryptionAlgorithm",
+    "encryptionKeyRef",
+    "encryptionKeyVersionRef",
+    "wrappedDataKey",
+    "ciphertext",
+    "nonce",
+    "authenticationTag",
+    "aad",
+    "createdAt"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "envelopeId": { "$ref": "#/$defs/ref" },
+    "evidenceId": { "$ref": "#/$defs/ref" },
+    "tenantRef": { "$ref": "#/$defs/ref" },
+    "workspaceRef": { "$ref": "#/$defs/ref" },
+    "sessionId": { "$ref": "#/$defs/ref" },
+    "contentKind": { "$ref": "#/$defs/contentKind" },
+    "policyVersion": { "$ref": "#/$defs/ref" },
+    "accessPolicyRef": { "$ref": "#/$defs/ref" },
+    "retentionPolicyRef": { "$ref": "#/$defs/ref" },
+    "processingBasisRef": { "$ref": "#/$defs/ref" },
+    "consentRef": { "$ref": "#/$defs/ref" },
+    "encryptionAlgorithm": { "$ref": "#/$defs/ref" },
+    "encryptionKeyRef": { "$ref": "#/$defs/ref" },
+    "encryptionKeyVersionRef": { "$ref": "#/$defs/ref" },
+    "wrappedDataKey": { "$ref": "#/$defs/base64" },
+    "ciphertext": { "$ref": "#/$defs/base64" },
+    "nonce": { "$ref": "#/$defs/base64" },
+    "authenticationTag": { "$ref": "#/$defs/base64" },
+    "aad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantRef",
+        "workspaceRef",
+        "sessionId",
+        "evidenceId",
+        "contentKind",
+        "policyVersion"
+      ],
+      "properties": {
+        "tenantRef": { "$ref": "#/$defs/ref" },
+        "workspaceRef": { "$ref": "#/$defs/ref" },
+        "sessionId": { "$ref": "#/$defs/ref" },
+        "evidenceId": { "$ref": "#/$defs/ref" },
+        "contentKind": { "$ref": "#/$defs/contentKind" },
+        "policyVersion": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "anyOf": [{ "required": ["processingBasisRef"] }, { "required": ["consentRef"] }],
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "base64": {
+      "type": "string",
+      "minLength": 1,
+      "contentEncoding": "base64",
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+    },
+    "contentKind": {
+      "enum": [
+        "free_form_reason",
+        "natural_language_rationale",
+        "provider_reasoning_summary",
+        "provider_exposed_reasoning_trace",
+        "raw_prompt",
+        "model_decision_narrative",
+        "lifecycle_narrative"
+      ]
+    }
+  }
+}
