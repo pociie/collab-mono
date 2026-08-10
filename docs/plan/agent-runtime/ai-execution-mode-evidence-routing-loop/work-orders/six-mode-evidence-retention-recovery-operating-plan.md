@@ -58,13 +58,14 @@ reviews its exact commit and the coordinator records `ready` or
 
 The dirty integration checkout is
 `/Users/judangs/orca/workspaces/collab-mono/implement-issue-42` at commit
-`1bebc43764f9e2dbc555a046002bd700792ff1b3`. Audit A expanded its porcelain
-state to 38 tracked modifications plus 52 untracked files and recorded:
-
-- normalized status manifest SHA-256:
-  `2c22011526d69643df072816b198d1ede7e25a0c9ce668745bb34bf8f1b7e4d6`;
-- dirty-content manifest SHA-256:
-  `35f72d34305ac43f85ab635fb607859b2d7dd08c037b6a21082afa71850376dc`.
+`418ff0dda6cb16708e0d782da8874fb805fee25b`, tree
+`a91ac7829c9ab83a92ee20358697db934aae995c`. The read-only overlay snapshot at
+`2026-08-10T07:08:02Z` contains 38 tracked modifications plus 38 untracked
+paths according to `git status --porcelain=v1 --untracked-files=all`. Its
+NUL-delimited status manifest was hashed byte-for-byte with
+`git status --porcelain=v1 -z --untracked-files=all | shasum -a 256`; the
+manifest SHA-256 is
+`9c42de3f8067ef00f13d8fbeda69bc2f7cc57769051d28398bcfaa6591494a74`.
 
 The overlay ownership inventory is:
 
@@ -142,21 +143,25 @@ sensitive-content boundary below.
 Hidden provider reasoning is never requested, inferred, reconstructed,
 summarized into a captured kind, or renamed as a trace. A provider adapter may
 retain only bytes that the provider actually exposed and that the adapter can
-attest to as a summary or trace. A model explanation is retainable only when
-explicitly produced for disclosure; agent and human rationale are retainable
-only when explicitly authored for disclosure.
+attest to as a summary or trace. A short-form reason, natural-language
+rationale, or model decision narrative is retainable only when explicitly
+produced for disclosure. `producerType`, `sourceSystemRef`, `providerRef`,
+`modelRef`, `providerExposureRef`, `sourceEventRef`, and
+`createdByPrincipalRef` preserve origin and provenance: they distinguish human
+from agent rationale and an explicit model explanation without subdividing the
+content-kind vocabulary.
 
 ### Closed vocabularies
 
 `contentKind` has exactly seven values:
 
 ```text
-input_prompt
-provider_exposed_reasoning_summary
+free_form_reason
+natural_language_rationale
+provider_reasoning_summary
 provider_exposed_reasoning_trace
-explicit_model_explanation
-agent_rationale
-human_rationale
+raw_prompt
+model_decision_narrative
 lifecycle_narrative
 ```
 
