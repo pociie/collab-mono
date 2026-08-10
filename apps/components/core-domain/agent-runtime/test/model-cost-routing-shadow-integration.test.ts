@@ -229,6 +229,50 @@ describe('model cost routing shadow integration', () => {
     });
   });
 
+  it('keeps caller-supplied shadow and rollout-shaped data report-only', () => {
+    const events: string[] = [];
+    const resolved: unknown[] = [];
+    const shadowUseCase = createModelCostRoutingShadowSelectionForComposition({
+      observer: { observe() {} },
+    });
+    const shadow: ShadowModelCostSelectionRunner = {
+      conduct: input => shadowUseCase.conduct(input),
+    };
+    const creation = createAgentRuntimeDriverForModel(
+      {
+        providers: [],
+        credentials: [],
+        shadowModelCostSelectionInput: shadowInput,
+        // Deliberate spoof probe: this field is no longer part of the input
+        // contract and must have no effective-selection authority at runtime.
+        phase6CanaryAdmission: {
+          rolloutValue: 'communication',
+          cohort: 'communication',
+          risk: 'low',
+          activationRef: 'decision:phase6:activation-approved',
+          estimatedCallCostMicrousd: 1,
+          actualAssignmentCostMicrousd: 0,
+          actualPhaseCostMicrousd: 0,
+          priorAttemptFingerprints: [],
+          automaticEscalations: 0,
+        },
+      } as unknown as Parameters<typeof createAgentRuntimeDriverForModel>[0],
+      {
+        ...dependencies(events, shadow),
+        modelResolver: {
+          resolve(input) {
+            resolved.push(input);
+            return { ok: false, reason: 'blocked', message: 'blocked' };
+          },
+        },
+      },
+    );
+    expect(creation.ok).toBe(false);
+    expect(resolved[0]).not.toHaveProperty('preferredProviderId');
+    expect(resolved[0]).not.toHaveProperty('preferredModel');
+    expect(resolved[0]).not.toHaveProperty('preferredReasoningEffort');
+  });
+
   it('preserves the legacy resolver failure byte-for-byte when shadow is absent', () => {
     const events: string[] = [];
     const creation = createAgentRuntimeDriverForModel(

@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   Agent,
+  MaxTurnsExceededError,
   RunAgentUpdatedStreamEvent,
   RunItemStreamEvent,
   RunToolCallItem,
   Runner,
+  Usage,
+  type ModelResponse,
 } from '@openai/agents';
 import { Agent as StrandsAgent } from '@strands-agents/sdk';
 import { contextAssemblyManifestProjection } from '../application/chat-runtime-assembly.js';
@@ -65,6 +68,7 @@ import { LocalCliAgentRuntimeDriver } from '../adapters/outbound/model-execution
 import {
   projectOpenAIAgentsOwnedStreamEvent,
   OpenAIAgentsRuntimeDriver,
+  takeOpenAIAgentsTerminalEvidence,
 } from '../adapters/outbound/model-execution/openai-agents-runtime-driver.js';
 import { StrandsAgentsRuntimeDriver } from '../adapters/outbound/model-execution/strands-agents-runtime-driver.js';
 import { runtimeModelAdapters } from '../composition/runtime-model-adapters.js';
@@ -112,6 +116,73 @@ const runtimeDriverExecutionFixture = (id: string): AgentRuntimeDriverExecutionI
     },
   };
 };
+
+function openAiModelResponse(
+  input: {
+    readonly model?: string;
+    readonly inputTokens?: number;
+    readonly cachedInputTokens?: number;
+    readonly outputTokens?: number;
+    readonly responseId?: string;
+    readonly includeUsage?: boolean;
+  } = {},
+): ModelResponse {
+  const inputTokens = input.inputTokens ?? 100;
+  const cachedInputTokens = input.cachedInputTokens ?? 20;
+  const outputTokens = input.outputTokens ?? 10;
+  const usage = {
+    input_tokens: inputTokens + cachedInputTokens,
+    input_tokens_details: { cached_tokens: cachedInputTokens },
+    output_tokens: outputTokens,
+    output_tokens_details: { reasoning_tokens: 2 },
+  };
+  return {
+    usage: new Usage({
+      inputTokens: inputTokens + cachedInputTokens,
+      outputTokens,
+      totalTokens: inputTokens + cachedInputTokens + outputTokens,
+      inputTokensDetails: { cached_tokens: cachedInputTokens },
+      outputTokensDetails: { reasoning_tokens: 2 },
+    }),
+    output: [],
+    responseId: input.responseId ?? 'response-1',
+    providerData: {
+      id: input.responseId ?? 'response-1',
+      model: input.model ?? 'gpt-5.6-terra',
+      service_tier: 'default',
+      ...(input.includeUsage === false ? {} : { usage }),
+    },
+  };
+}
+
+function openAiDriverFixture(): OpenAIAgentsRuntimeDriver {
+  return new OpenAIAgentsRuntimeDriver({
+    providerHostAttestation: {
+      attestCli: vi.fn(),
+      attestOpenAIAgents: () => providerHostReady('openai_agents_sdk'),
+      attestStrandsAgents: () => providerHostReady('strands_agents_sdk'),
+    } as never,
+  });
+}
+
+function openAiExecutionFixture(
+  id: string,
+  outputContract: AgentRuntimeDriverExecutionInput['outputContract'] = { kind: 'text' },
+): AgentRuntimeDriverExecutionInput {
+  const fixture = runtimeDriverExecutionFixture(id);
+  return {
+    ...fixture,
+    outputContract,
+    selection: {
+      ...fixture.selection,
+      surface: 'openai_agents_sdk',
+      framework: 'openai_agents',
+      modelProviderId: 'openai',
+      model: 'gpt-5.6-terra',
+      reasoningEffort: 'medium',
+    },
+  };
+}
 
 async function* emptyRuntimeDriverEvents() {}
 
@@ -744,6 +815,193 @@ describe('agent runtime driver', () => {
         }),
       );
     }
+  });
+
+  it('publishes frozen sanitized structured-run usage before output delivery', async () => {
+    const response = openAiModelResponse();
+    const run = vi.spyOn(Runner.prototype, 'run').mockResolvedValue({
+      finalOutput: '{"answer":"ok"}',
+      rawResponses: [response],
+    } as never);
+    const input = openAiExecutionFixture('openai-structured-evidence', {
+      kind: 'structured',
+      schemaName: 'answer',
+      schema: { type: 'object' },
+    });
+    let evidenceAtOutput: ReturnType<typeof takeOpenAIAgentsTerminalEvidence>;
+
+    for await (const event of openAiDriverFixture().stream(input)) {
+      if (event.type === 'output_created') {
+        evidenceAtOutput = takeOpenAIAgentsTerminalEvidence(input);
+      }
+    }
+
+    expect(evidenceAtOutput).toMatchObject({
+      contractVersion: 'openai-agents-terminal-evidence/v1',
+      outcome: 'succeeded',
+      paidAttempt: true,
+      normalizedUsage: {
+        requestedModelId: 'gpt-5.6-terra',
+        returnedModelId: 'gpt-5.6-terra',
+        usage: { inputTokens: 100, cachedInputTokens: 20, outputTokens: 10 },
+      },
+    });
+    expect(Object.isFrozen(evidenceAtOutput)).toBe(true);
+    expect(Object.isFrozen(evidenceAtOutput?.normalizedUsage)).toBe(true);
+    expect(takeOpenAIAgentsTerminalEvidence(input)).toBeUndefined();
+    run.mockRestore();
+  });
+
+  it('aggregates multiple provider responses and rejects mixed returned identity', async () => {
+    const responses = [
+      openAiModelResponse({ responseId: 'response-1', inputTokens: 100, outputTokens: 10 }),
+      openAiModelResponse({ responseId: 'response-2', inputTokens: 50, outputTokens: 5 }),
+    ];
+    const run = vi.spyOn(Runner.prototype, 'run').mockResolvedValue({
+      finalOutput: '{"answer":"ok"}',
+      rawResponses: responses,
+    } as never);
+    const input = openAiExecutionFixture('openai-multi-response', {
+      kind: 'structured',
+      schema: { type: 'object' },
+    });
+    for await (const _event of openAiDriverFixture().stream(input)) {
+      // Consume the complete provider run before taking terminal evidence.
+    }
+    expect(takeOpenAIAgentsTerminalEvidence(input)?.normalizedUsage).toMatchObject({
+      returnedModelId: 'gpt-5.6-terra',
+      usage: { inputTokens: 150, cachedInputTokens: 40, outputTokens: 15 },
+    });
+
+    run.mockResolvedValue({
+      finalOutput: '{"answer":"ok"}',
+      rawResponses: [responses[0], openAiModelResponse({ model: 'gpt-5.6-sol' })],
+    } as never);
+    const mixed = openAiExecutionFixture('openai-mixed-response', {
+      kind: 'structured',
+      schema: { type: 'object' },
+    });
+    for await (const _event of openAiDriverFixture().stream(mixed)) {
+      // Consume the complete provider run before taking terminal evidence.
+    }
+    const mixedEvidence = takeOpenAIAgentsTerminalEvidence(mixed);
+    expect(mixedEvidence?.normalizedUsage).not.toHaveProperty('returnedModelId');
+    expect(mixedEvidence?.normalizedUsage?.unknownFields).toContain('returnedModelId');
+    run.mockRestore();
+  });
+
+  it('captures attributable paid failure without serializing raw provider material', async () => {
+    const syntheticProviderSecret = `${syntheticDriverSecret}-provider-body`;
+    const response = openAiModelResponse();
+    response.providerData = { ...response.providerData, raw_secret: syntheticProviderSecret };
+    const failure = new MaxTurnsExceededError('bounded failure', {
+      _modelResponses: [response],
+    } as never);
+    const run = vi.spyOn(Runner.prototype, 'run').mockRejectedValue(failure);
+    const input = openAiExecutionFixture('openai-paid-failure', {
+      kind: 'structured',
+      schema: { type: 'object' },
+    });
+
+    await expect(async () => {
+      for await (const _event of openAiDriverFixture().stream(input)) {
+        // The provider fails after returning a billable response.
+      }
+    }).rejects.toBe(failure);
+    const evidence = takeOpenAIAgentsTerminalEvidence(input);
+    expect(evidence).toMatchObject({
+      outcome: 'failed',
+      paidAttempt: true,
+      normalizedUsage: { returnedModelId: 'gpt-5.6-terra' },
+    });
+    expect(JSON.stringify(evidence)).not.toContain(syntheticProviderSecret);
+    expect(JSON.stringify(evidence)).not.toContain('raw_secret');
+    run.mockRestore();
+  });
+
+  it('keeps missing provider usage unknown instead of converting it to zero', async () => {
+    const run = vi.spyOn(Runner.prototype, 'run').mockResolvedValue({
+      finalOutput: '{"answer":"ok"}',
+      rawResponses: [openAiModelResponse({ includeUsage: false })],
+    } as never);
+    const input = openAiExecutionFixture('openai-missing-usage', {
+      kind: 'structured',
+      schema: { type: 'object' },
+    });
+    for await (const _event of openAiDriverFixture().stream(input)) {
+      // Consume the provider run.
+    }
+    const evidence = takeOpenAIAgentsTerminalEvidence(input);
+    expect(evidence?.normalizedUsage?.usage).toEqual({});
+    expect(evidence?.normalizedUsage?.unknownFields).toEqual(
+      expect.arrayContaining(['uncachedInputTokens', 'outputTokens']),
+    );
+    run.mockRestore();
+  });
+
+  it('uses the terminal streamed response for authoritative usage before iterator completion', async () => {
+    const rawResponse = openAiModelResponse();
+    const terminalResponse = rawResponse.providerData!;
+    const streamedResponse = { ...rawResponse, providerData: { model: 'gpt-5.6-terra' } };
+    const stream = {
+      rawResponses: [streamedResponse],
+      finalOutput: Promise.resolve('streamed output'),
+      async *[Symbol.asyncIterator]() {
+        yield {
+          type: 'raw_model_stream_event',
+          data: { type: 'response.completed', response: terminalResponse },
+        };
+      },
+    };
+    const run = vi.spyOn(Runner.prototype, 'run').mockResolvedValue(stream as never);
+    const input = openAiExecutionFixture('openai-stream-evidence');
+    let evidenceAtOutput: ReturnType<typeof takeOpenAIAgentsTerminalEvidence>;
+
+    for await (const event of openAiDriverFixture().stream(input)) {
+      if (event.type === 'output_created') {
+        evidenceAtOutput = takeOpenAIAgentsTerminalEvidence(input);
+      }
+    }
+
+    expect(evidenceAtOutput).toMatchObject({
+      outcome: 'succeeded',
+      normalizedUsage: {
+        returnedModelId: 'gpt-5.6-terra',
+        usage: { inputTokens: 100, cachedInputTokens: 20, outputTokens: 10 },
+      },
+    });
+    run.mockRestore();
+  });
+
+  it('publishes failed terminal evidence when a paid stream consumer closes early', async () => {
+    const rawResponse = openAiModelResponse();
+    const stream = {
+      rawResponses: [rawResponse],
+      finalOutput: Promise.resolve('unreached output'),
+      async *[Symbol.asyncIterator]() {
+        yield {
+          type: 'raw_model_stream_event',
+          data: { type: 'response.output_text.delta', delta: 'partial' },
+        };
+      },
+    };
+    const run = vi.spyOn(Runner.prototype, 'run').mockResolvedValue(stream as never);
+    const input = openAiExecutionFixture('openai-stream-consumer-close');
+    const iterator = openAiDriverFixture().stream(input)[Symbol.asyncIterator]();
+    let current = await iterator.next();
+    while (!current.done && current.value.type !== 'text_delta') current = await iterator.next();
+    expect(current).toMatchObject({ value: { type: 'text_delta', text: 'partial' } });
+    await iterator.return?.();
+
+    expect(takeOpenAIAgentsTerminalEvidence(input)).toMatchObject({
+      outcome: 'failed',
+      paidAttempt: true,
+      normalizedUsage: {
+        returnedModelId: 'gpt-5.6-terra',
+        usage: { inputTokens: 100, cachedInputTokens: 20, outputTokens: 10 },
+      },
+    });
+    run.mockRestore();
   });
 
   it('emits fixed value-free prompt-injection evidence', () => {

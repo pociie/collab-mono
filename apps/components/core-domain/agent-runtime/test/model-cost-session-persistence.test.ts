@@ -291,6 +291,105 @@ describe('strict model-cost canonical store and projections', () => {
     store.close();
   });
 
+  it('enforces one assignment cap across sessions for actual costs and outstanding reservations', async () => {
+    const { dbPath } = paths();
+    const store = createSqliteModelCostSessionStore({ dbPath });
+    const first = decisionRecord({
+      recordId: 'reservation-request-1',
+      sessionId: 'request-1',
+      runId: 'run-request-1',
+      assignmentId: 'assignment-shared',
+      phaseRef: 'phase-6',
+      scopeRef: 'assignment-shared',
+      correlationId: 'correlation-request-1',
+      estimatedCostMicrousd: 20_000,
+    });
+    await expect(
+      store.reserve({
+        decision: first,
+        maxActualAssignmentCostMicrousd: 40_000,
+        maxActualPhaseCostMicrousd: 5_000_000,
+      }),
+    ).resolves.toMatchObject({ status: 'reserved' });
+    await store.append(
+      usageRecord({
+        recordId: 'usage-request-1',
+        sessionId: 'request-1',
+        runId: 'run-request-1',
+        assignmentId: 'assignment-shared',
+        phaseRef: 'phase-6',
+        scopeRef: 'assignment-shared',
+        correlationId: 'correlation-request-1',
+        causationId: first.recordId,
+        actualCostMicrousd: 30_000,
+      }),
+    );
+
+    const restarted = createSqliteModelCostSessionStore({ dbPath });
+    const second = decisionRecord({
+      recordId: 'reservation-request-2',
+      sessionId: 'request-2',
+      runId: 'run-request-2',
+      assignmentId: 'assignment-shared',
+      phaseRef: 'phase-6',
+      scopeRef: 'assignment-shared',
+      correlationId: 'correlation-request-2',
+      estimatedCostMicrousd: 20_000,
+    });
+    await expect(
+      restarted.reserve({
+        decision: second,
+        maxActualAssignmentCostMicrousd: 40_000,
+        maxActualPhaseCostMicrousd: 5_000_000,
+      }),
+    ).resolves.toEqual({ status: 'rejected', reason: 'ASSIGNMENT_CAP_EXCEEDED' });
+
+    const differentAssignment = decisionRecord({
+      ...second,
+      recordId: 'reservation-different-assignment',
+      assignmentId: 'assignment-other',
+      scopeRef: 'assignment-other',
+    });
+    await expect(
+      restarted.reserve({
+        decision: differentAssignment,
+        maxActualAssignmentCostMicrousd: 40_000,
+        maxActualPhaseCostMicrousd: 5_000_000,
+      }),
+    ).resolves.toMatchObject({ status: 'reserved' });
+    restarted.close();
+    store.close();
+
+    const outstandingPaths = paths();
+    const outstanding = createSqliteModelCostSessionStore({ dbPath: outstandingPaths.dbPath });
+    const reserve = (recordId: string, sessionId: string) =>
+      outstanding.reserve({
+        decision: decisionRecord({
+          recordId,
+          sessionId,
+          runId: `run-${sessionId}`,
+          assignmentId: 'assignment-concurrent',
+          phaseRef: 'phase-6',
+          scopeRef: 'assignment-concurrent',
+          correlationId: `correlation-${sessionId}`,
+          estimatedCostMicrousd: 20_000,
+        }),
+        maxActualAssignmentCostMicrousd: 40_000,
+        maxActualPhaseCostMicrousd: 5_000_000,
+      });
+    await expect(reserve('reservation-a', 'request-a')).resolves.toMatchObject({
+      status: 'reserved',
+    });
+    await expect(reserve('reservation-b', 'request-b')).resolves.toMatchObject({
+      status: 'reserved',
+    });
+    await expect(reserve('reservation-c', 'request-c')).resolves.toEqual({
+      status: 'rejected',
+      reason: 'ASSIGNMENT_CAP_EXCEEDED',
+    });
+    outstanding.close();
+  });
+
   it('preserves unknown cost as null rather than fabricating zero', async () => {
     const { dbPath } = paths();
     const store = createSqliteModelCostSessionStore({ dbPath });
@@ -527,9 +626,11 @@ function envelopeRecord(): ModelCostEnvelopeRecord {
   };
 }
 
-function decisionRecord(): ModelPolicyDecisionRecord {
+function decisionRecord(
+  overrides: Partial<ModelPolicyDecisionRecord> = {},
+): ModelPolicyDecisionRecord {
   return {
-    ...identity({ recordId: 'decision-1' }),
+    ...identity({ recordId: overrides.recordId ?? 'decision-1' }),
     kind: 'model_policy_decision',
     classification: 'estimated',
     partial: true,
@@ -549,6 +650,7 @@ function decisionRecord(): ModelPolicyDecisionRecord {
       reasonCodes: ['QUALITY_BOUND'],
       authorityEffect: 'none',
     },
+    ...overrides,
   };
 }
 
