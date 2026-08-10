@@ -13,7 +13,12 @@
   ],
   "properties": {
     "schemaVersion": { "const": 1 },
-    "expectedHead": { "type": "string", "minLength": 7 },
+    "expectedHead": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]+$"
+    },
     "proposedAssignment": { "$ref": "#/$defs/proposedAssignment" },
     "activeAssignments": {
       "type": "array",

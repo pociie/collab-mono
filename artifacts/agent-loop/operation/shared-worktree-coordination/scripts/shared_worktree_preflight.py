@@ -186,6 +186,8 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
         expected_head = data.get("expectedHead")
         if expected_head is not None:
             expected = require_nonempty_string(expected_head, "expectedHead")
+            if len(expected) < 40 or any(character not in "0123456789abcdef" for character in expected):
+                raise ValueError("expectedHead must be a full lowercase hexadecimal commit id")
             if baseline.head != expected:
                 add(findings, "stale_baseline_head", f"expected {expected}, observed {baseline.head}")
                 decisions.add("require_isolated_child")

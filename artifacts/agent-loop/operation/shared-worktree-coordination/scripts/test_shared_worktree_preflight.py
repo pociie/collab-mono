@@ -106,6 +106,16 @@ class PreflightTests(unittest.TestCase):
         report = MODULE.evaluate(data, self.baseline)
         self.assertEqual("deny_lifecycle", report.decision)
 
+    def test_routes_stale_full_baseline_to_child(self) -> None:
+        data = input_for(expectedHead="0" * 40)
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("require_isolated_child", report.decision)
+
+    def test_rejects_abbreviated_baseline(self) -> None:
+        data = input_for(expectedHead=self.baseline.head[:7])
+        with self.assertRaisesRegex(ValueError, "full lowercase hexadecimal"):
+            MODULE.evaluate(data, self.baseline)
+
     def test_denies_review_backpressure(self) -> None:
         data = input_for()
         data["runtime"]["pendingReviews"] = 1  # type: ignore[index]
