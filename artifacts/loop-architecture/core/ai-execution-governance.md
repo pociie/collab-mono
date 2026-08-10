@@ -16,16 +16,17 @@ implements the same versioned contract.
 
 Do not flatten these axes into one route, mode, workstream, or agent label.
 
-| Axis                       | Question                                     | Owner                               |
-| -------------------------- | -------------------------------------------- | ----------------------------------- |
-| work purpose               | What outcome is requested?                   | request/purpose owner               |
-| AI execution mode          | How does AI participate over time?           | execution policy owner              |
-| workstream capability      | Which bounded specialty is needed?           | selected loop and capability policy |
-| coordinator mode           | Who may coordinate and integrate?            | resolved agent composition          |
-| architecture pattern stack | How are contributions ordered or aggregated? | pre-route workflow resolution       |
-| execution surface          | Where was the work actually executed?        | provenance owner                    |
-| capability decision        | Which concrete effect is allowed?            | capability owner policy             |
-| evidence policy            | What must be retained and verified?          | evidence and acceptance owners      |
+| Axis                       | Question                                                                    | Owner                               |
+| -------------------------- | --------------------------------------------------------------------------- | ----------------------------------- |
+| work purpose               | What outcome is requested?                                                  | request/purpose owner               |
+| AI execution mode          | How does AI participate over time?                                          | execution policy owner              |
+| workstream capability      | Which bounded specialty is needed?                                          | selected loop and capability policy |
+| coordinator mode           | Who may coordinate and integrate?                                           | resolved agent composition          |
+| architecture pattern stack | How are contributions ordered or aggregated?                                | pre-route workflow resolution       |
+| execution surface          | Where was the work actually executed?                                       | provenance owner                    |
+| capability decision        | Which concrete effect is allowed?                                           | capability owner policy             |
+| evidence policy            | What must be retained and verified?                                         | evidence and acceptance owners      |
+| model cost routing         | Which model, effort, and service tier meet the accepted quality and budget? | model policy and budget owners      |
 
 The structured cross-axis contract is defined by
 [AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md).
@@ -50,6 +51,10 @@ Use the following high-level modes:
 Mode selection does not determine model strength, provider, workspace
 authority, tool access, commit authority, or release permission. Those remain
 separate policy decisions.
+
+Resolve model strength, reasoning, service tier, estimates, and escalation
+through [Model Cost Routing Governance](model-cost-routing-governance.md).
+Mode and role may supply workload evidence but never a fixed effective model.
 
 ## Work Purposes And Workstreams
 
@@ -172,12 +177,16 @@ Resolve an execution envelope in this order:
 4. Apply deterministic owner policy and hard safety floors.
 5. Select coordinator mode, architecture pattern stack, bindings, validators,
    integration owner, budgets, and human gates.
-6. Derive the evidence policy from mode, capabilities, risk, and delivery
+6. Resolve a provider-compatible model, canonical reasoning effort, service
+   class, cost envelope, and bounded escalation policy without changing
+   authority.
+7. Derive the evidence policy from mode, capabilities, risk, and delivery
    boundary.
-7. Run plan execution readiness when the work is more than a trivial
+8. Run plan execution readiness when the work is more than a trivial
    communication or read-only inspection.
-8. Materialize the accepted envelope, composition, assignments, claims, and
-   evidence requirements in the selected work session.
+9. Materialize the accepted envelope, model decision, composition,
+   assignments, claims, and evidence requirements in the selected work
+   session.
 
 AI may recommend candidates and explain tradeoffs. It may not widen authority,
 remove a human gate, fabricate evidence, or convert low confidence into
@@ -236,6 +245,9 @@ Stop resolution or execution when:
 - evidence classification or retention is unknown for sensitive output;
 - a worker, tool, write, commit, control, or external effect lacks its owning
   policy decision;
+- a model, reasoning effort, role, or price tier is treated as authority;
+- a model-backed assignment has no compatible provider snapshot, explicit cost
+  envelope, usage observation policy, or bounded escalation;
 - the runtime cannot prove parity with the selected contract version;
 - a report-only recommendation is presented as effective execution;
 - degraded work would be reported as complete;

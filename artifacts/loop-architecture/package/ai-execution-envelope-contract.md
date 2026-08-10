@@ -61,6 +61,25 @@ interface RuntimeEvidenceRequirement {
   readonly requiredBefore: string;
 }
 
+interface ModelExecutionPolicyDecision {
+  readonly decisionRef: string;
+  readonly workloadRef: string;
+  readonly costEnvelopeRef: string;
+  readonly providerCatalogRef: string;
+  readonly pricingSnapshotRef: string;
+  readonly providerId: string;
+  readonly modelId: string;
+  readonly qualityClass: 'economy' | 'balanced' | 'frontier';
+  readonly canonicalReasoningEffort: 'none' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+  readonly surfaceReasoningPreset?: string;
+  readonly surfaceCapabilitySnapshotRef?: string;
+  readonly endpoint: string;
+  readonly serviceClass: 'standard' | 'batch' | 'flex' | 'fast';
+  readonly estimatedCost: number;
+  readonly escalationPolicyRef: string;
+  readonly authorityEffect: 'none';
+}
+
 interface EffectiveAIExecutionEnvelope {
   readonly schemaVersion: number;
   readonly catalogVersion: number;
@@ -81,6 +100,7 @@ interface EffectiveAIExecutionEnvelope {
   readonly ownershipClaimRefs: readonly string[];
   readonly validationPolicyRef: string;
   readonly budgetPolicyRef: string;
+  readonly modelExecutionDecisions: readonly ModelExecutionPolicyDecision[];
   readonly humanGates: readonly string[];
   readonly selectionEvidenceRefs: readonly string[];
   readonly rejectedCandidateRefs: readonly string[];
@@ -110,6 +130,12 @@ interface EffectiveAIExecutionEnvelope {
   authority and must never be reconstructed from another field;
 - evidence requirements are derived from the mode tier plus capability, risk,
   validation, aggregation, and delivery needs;
+- every model-backed assignment has one compatible model execution decision
+  whose `authorityEffect` is `none`;
+- model quality, reasoning, service class, execution surface, and capability
+  authority remain independent;
+- a surface-specific reasoning preset requires a capability snapshot and must
+  not replace the canonical effort;
 - user or personal runtime selection may only add `narrowedFields`;
 - `degraded: true` requires non-empty `requiredActions` and forbids a full
   completion claim;
@@ -139,6 +165,8 @@ assignment, and claim refs.
 - [AI Execution Mode Catalog](ai-execution-mode-catalog.json)
 - [Runtime Capability Catalog](runtime-capability-catalog.json)
 - [Runtime Evidence Policy Catalog](runtime-evidence-policy-catalog.json)
+- [Model Execution Cost Policy Contract](model-execution-cost-policy-contract.md)
+- [Model Execution Policy Catalog](model-execution-policy-catalog.json)
 - [Agent Composition Binding Contract](agent-composition-binding-contract.md)
 - [Loop Phase Workflow Candidate](loop-phase-workflow-candidate.md)
 
@@ -153,6 +181,8 @@ checked against this contract. Parity evidence must cover:
 - evidence tier derivation and additive capability requirements;
 - degraded, blocked, approval, and context-request outcomes;
 - session binding, lifecycle continuation, and control operations;
+- model/effort/provider independence, cost estimates, actual usage,
+  escalation, and cost-per-success observations;
 - value-safe observation without authority material.
 
 Until parity is accepted, the catalog remains report-only and the current

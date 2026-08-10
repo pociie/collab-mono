@@ -39,6 +39,7 @@ interface LoopPhaseWorkflowCandidate {
   readonly contextCapsuleRefs: readonly string[];
   readonly contextCapsuleRequirements: readonly PhaseContextCapsuleRequirement[];
   readonly executionBudget?: PhaseExecutionBudget;
+  readonly modelCostPolicy?: PhaseModelCostPolicy;
   readonly validationStrategy?: PhaseValidationStrategy;
   readonly toolReadinessRefs: readonly string[];
   readonly evidenceLedgerRef?: string;
@@ -68,35 +69,36 @@ provider classes, runtime drivers, adapter paths, or persisted execution state.
 
 ## Required Fields
 
-| Field                        | Requirement                                                                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `contractVersion`            | Selects the structured context, communication, handoff, checkpoint, and provenance contract.                                                     |
-| `loopRef`                    | Identifies the loop, plan, package, or prompt evidence boundary.                                                                                 |
-| `phaseRef`                   | Identifies the extracted phase inside that boundary.                                                                                             |
-| `owner`                      | Names the boundary owner responsible for synthesis or output contract.                                                                           |
-| `purpose`                    | States what problem the phase resolves.                                                                                                          |
-| `primaryPattern`             | Selects the dominant architecture pattern.                                                                                                       |
-| `nestedPatterns`             | Names supporting patterns used inside the phase.                                                                                                 |
-| `inputEvidenceKinds`         | Lists evidence the phase requires.                                                                                                               |
-| `outputContractKinds`        | Lists the concrete evidence or contract the phase must produce.                                                                                  |
-| `requiredArtifactRefs`       | Names the files, reports, packets, or generated evidence required before the phase can be considered executed.                                   |
-| `completionEvidenceRefs`     | Names the validation or synthesis evidence that proves the phase output contract has been satisfied.                                             |
-| `executionSurfaces`          | Names allowed execution surfaces for operating the selected pattern.                                                                             |
-| `dispatchPlan`               | Required when the phase uses waves, parallel workers, or supervised delegation.                                                                  |
-| `provenanceRequirements`     | Names the provenance fields and verification required for each execution surface.                                                                |
-| `contextCapsuleRefs`         | Compatibility index of bounded evidence packets; it does not replace the structured requirements.                                                |
-| `contextCapsuleRequirements` | Freezes capsule identity, assignment binding, freshness, discovery, budget, output, and stop rules.                                              |
-| `executionBudget`            | Names advisory worker, revision, context, time, or evidence limits for an expensive phase.                                                       |
-| `validationStrategy`         | Defines validation levels, local retry scope, and full-rerun triggers.                                                                           |
-| `toolReadinessRefs`          | Names capability smoke evidence and fallback contracts for required tools.                                                                       |
-| `evidenceLedgerRef`          | Names the canonical execution ledger when several reports project the same lifecycle facts.                                                      |
-| `workSessionBinding`         | Required for resumable or parallel runtime work; names session creation or resume, assignments, claims, checkpoints, and transfer policy.        |
-| `deliveryArchitecture`       | Required before commit or completion claims; projects primary, nested, context-defined, and inferred patterns into normalized delivery adapters. |
-| `fanInGate`                  | Required when the selected pattern synthesizes multiple role outputs.                                                                            |
-| `communicationPolicies`      | Defines the permitted A2A edges and response contracts by canonical vocabulary reference.                                                        |
-| `handoffPolicies`            | Separates output publication, target acceptance, and any later ownership transfer.                                                               |
-| `checkpointPolicy`           | Names the causal projection and the lifecycle boundaries at which it must be recorded.                                                           |
-| `reportOnly`                 | Must be true unless lifecycle hardening promoted enforcement.                                                                                    |
+| Field                        | Requirement                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contractVersion`            | Selects the structured context, communication, handoff, checkpoint, and provenance contract.                                                           |
+| `loopRef`                    | Identifies the loop, plan, package, or prompt evidence boundary.                                                                                       |
+| `phaseRef`                   | Identifies the extracted phase inside that boundary.                                                                                                   |
+| `owner`                      | Names the boundary owner responsible for synthesis or output contract.                                                                                 |
+| `purpose`                    | States what problem the phase resolves.                                                                                                                |
+| `primaryPattern`             | Selects the dominant architecture pattern.                                                                                                             |
+| `nestedPatterns`             | Names supporting patterns used inside the phase.                                                                                                       |
+| `inputEvidenceKinds`         | Lists evidence the phase requires.                                                                                                                     |
+| `outputContractKinds`        | Lists the concrete evidence or contract the phase must produce.                                                                                        |
+| `requiredArtifactRefs`       | Names the files, reports, packets, or generated evidence required before the phase can be considered executed.                                         |
+| `completionEvidenceRefs`     | Names the validation or synthesis evidence that proves the phase output contract has been satisfied.                                                   |
+| `executionSurfaces`          | Names allowed execution surfaces for operating the selected pattern.                                                                                   |
+| `dispatchPlan`               | Required when the phase uses waves, parallel workers, or supervised delegation.                                                                        |
+| `provenanceRequirements`     | Names the provenance fields and verification required for each execution surface.                                                                      |
+| `contextCapsuleRefs`         | Compatibility index of bounded evidence packets; it does not replace the structured requirements.                                                      |
+| `contextCapsuleRequirements` | Freezes capsule identity, assignment binding, freshness, discovery, budget, output, and stop rules.                                                    |
+| `executionBudget`            | Names advisory worker, revision, context, time, or evidence limits for an expensive phase.                                                             |
+| `modelCostPolicy`            | Required for model-backed execution; binds workload evidence, role bounds, provider/price snapshots, cost envelope, usage observation, and escalation. |
+| `validationStrategy`         | Defines validation levels, local retry scope, and full-rerun triggers.                                                                                 |
+| `toolReadinessRefs`          | Names capability smoke evidence and fallback contracts for required tools.                                                                             |
+| `evidenceLedgerRef`          | Names the canonical execution ledger when several reports project the same lifecycle facts.                                                            |
+| `workSessionBinding`         | Required for resumable or parallel runtime work; names session creation or resume, assignments, claims, checkpoints, and transfer policy.              |
+| `deliveryArchitecture`       | Required before commit or completion claims; projects primary, nested, context-defined, and inferred patterns into normalized delivery adapters.       |
+| `fanInGate`                  | Required when the selected pattern synthesizes multiple role outputs.                                                                                  |
+| `communicationPolicies`      | Defines the permitted A2A edges and response contracts by canonical vocabulary reference.                                                              |
+| `handoffPolicies`            | Separates output publication, target acceptance, and any later ownership transfer.                                                                     |
+| `checkpointPolicy`           | Names the causal projection and the lifecycle boundaries at which it must be recorded.                                                                 |
+| `reportOnly`                 | Must be true unless lifecycle hardening promoted enforcement.                                                                                          |
 
 ## Artifact Refs And Completion Evidence
 
@@ -256,6 +258,21 @@ interface PhaseExecutionBudget {
   readonly decisionAtBudget: 'continue_with_reason' | 'rescope' | 'change_strategy' | 'stop';
 }
 
+interface PhaseModelCostPolicy {
+  readonly policyRef: string;
+  readonly workloadFactRefs: readonly string[];
+  readonly assignmentRoleBoundRefs: readonly string[];
+  readonly providerCatalogRefs: readonly string[];
+  readonly pricingSnapshotRefs: readonly string[];
+  readonly costEnvelopeRef: string;
+  readonly selectionHookRef: string;
+  readonly usageObservationKinds: readonly string[];
+  readonly maxAutomaticEscalations: 0 | 1;
+  readonly repeatedFailurePolicy: 'change_strategy_or_ask_human';
+  readonly missingUserDecisionPolicy: 'ask_human';
+  readonly authorityEffect: 'none';
+}
+
 interface PhaseValidationStrategy {
   readonly levels: readonly string[];
   readonly correctionRetryScope: string;
@@ -267,6 +284,12 @@ Budgets do not authorize skipped safety checks. They force an observable
 decision when execution expands. A validation strategy should retry the
 smallest invalidated scope and reserve full acceptance runs for shared-contract,
 fixture, harness, or final integration boundaries.
+
+Model cost policy uses the common
+[Model Execution Cost Policy Contract](model-execution-cost-policy-contract.md).
+It must estimate the whole assignment and phase path, not one call, and record
+failed or rejected attempts in phase/session cost. Mode, pattern, role, or a
+more expensive model never grants authority.
 
 ## Fan-In Gate
 

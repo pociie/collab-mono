@@ -101,6 +101,13 @@ If the loop has its own vocabulary, use that vocabulary instead of generic label
 
 ## 8. Execute Behavior-Preservingly
 
+Before model-backed dispatch, resolve one provider-neutral model-cost decision
+for the accepted slice. Record workload facts, role bounds, quality class,
+reasoning effort, service class, price snapshot, and cost envelope separately
+from execution mode and authority. If a required fact or approval is missing,
+ask the user directly and stop the slice instead of launching another readiness
+or successor-slice inspection.
+
 When code changes are requested:
 
 1. Add the smallest concept that names the behavior.
@@ -160,6 +167,13 @@ rg "<public-contract-name>" <affected-path>
 
 If validation cannot run, record why and do not present the slice as fully complete.
 
+At existing session checkpoints, record uncached input, cached input, cache
+write, output, tool or container charges, estimated or actual cost, outcome,
+and escalation count. Optimize expected cost per successful task, not the
+headline model rate. Permit at most one bounded escalation for the same failure
+fingerprint; a second repetition must stop, change strategy, or request human
+input.
+
 ## 11. Update The Loop
 
 After a slice:
@@ -191,5 +205,7 @@ Summarize:
 - files changed;
 - public contract status;
 - validation result;
+- model-cost decision, price snapshot, usage completeness, escalation count,
+  and cost-per-success status when model-backed execution was used;
 - loop documents updated;
 - next slice or blocker.

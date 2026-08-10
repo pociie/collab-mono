@@ -26,6 +26,10 @@ Generate planning documents that can guide repeated implementation loops, not on
 - When a plan selects roles, include an authority-bounded agent composition:
   responsibility and profile sources, coordinator mode, output, delegation,
   validator, commit boundary, escalation and human gates.
+- For model-backed phases, define provider-neutral model quality bounds,
+  reasoning bounds, service class, pricing reference, cost envelope, usage
+  observations, and escalation/HITL rules. Do not hard-code a model from mode
+  or role alone.
 - When a plan selects primary, nested, context-defined, or inferred agent
   architectures, bind every layer to a delivery adapter and name aggregation,
   decision and commit authority, partial completion, recovery, and metric rules.
@@ -61,25 +65,28 @@ Generate planning documents that can guide repeated implementation loops, not on
 - fan-in execution matrix;
 - completion provenance criteria.
 
-11. Define phased slices, stop conditions, validation commands, and completion
+11. For model-backed phases, add one model-cost policy block using the common
+    contract and provider catalog. Keep it inside the phase contract rather
+    than creating a separate readiness document.
+12. Define phased slices, stop conditions, validation commands, and completion
     criteria.
-12. Create or update the draft plan under the repository-selected plan
+13. Create or update the draft plan under the repository-selected plan
     location.
-13. Run the available document-level validation and record its refs.
-14. Hand off the materialized plan ref, document role, source evidence refs,
+14. Run the available document-level validation and record its refs.
+15. Hand off the materialized plan ref, document role, source evidence refs,
     validation refs, and prior review ref to the Plan Readiness Review Hook.
-15. Run the readiness analyzer for every generated plan. Use the fast review
+16. Run the readiness analyzer for every generated plan. Use the fast review
     for small, low-cost, single-owner work and the full review for multi-phase,
     cross-boundary, parallel, tool-dependent, validation-heavy,
     baseline-uncertain, or repeatedly revised work.
-16. Apply the readiness decision:
+17. Apply the readiness decision:
     - `ready`: reference the review artifact and activate the accepted slice;
     - `ready_with_warnings`: record owners and containment, reference the review
       artifact, and activate the accepted slice;
     - `rescope`: revise the plan, rerun document validation and readiness, and
       do not activate execution;
     - `blocked`: stop and record the condition required for another review.
-17. Treat the plan as executable only after the latest accepted readiness
+18. Treat the plan as executable only after the latest accepted readiness
     artifact is linked from the plan or active work-order record.
 
 ## Scripts And Hooks
@@ -94,6 +101,10 @@ Generate planning documents that can guide repeated implementation loops, not on
 - Use
   [AI Execution Governance](../../core/ai-execution-governance.md) when a plan
   needs mode, capability, evidence, or session-control selection.
+- Use
+  [Model Cost Routing Governance](../../core/model-cost-routing-governance.md)
+  and the [Model Execution Cost Policy Contract](../../package/model-execution-cost-policy-contract.md)
+  for model-backed phases.
 - Use
   [Execution Provenance Governance](../../core/execution-provenance-governance.md)
   when a plan needs Codex subagents, Orca orchestration, dispatch waves,
@@ -118,6 +129,9 @@ Generate planning documents that can guide repeated implementation loops, not on
 - For role-based execution, include validation that maps execution surface,
   provenance refs, required artifacts, and fan-in execution matrix to completion
   criteria.
+- For model-backed execution, include policy-decision parity, price-snapshot
+  freshness, usage completeness, bounded escalation, rollback, and
+  cost-per-success checks.
 - State when validation was not run because only documentation changed.
 - Validate the plan artifact before readiness review, then record the readiness
   artifact and decision separately from document-format success.

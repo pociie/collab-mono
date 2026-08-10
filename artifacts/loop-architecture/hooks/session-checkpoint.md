@@ -22,17 +22,21 @@ After readiness acceptance and before dispatch:
    that the client selected the intended session explicitly.
 5. Freeze agent assignments with input refs, output contracts, write and
    mutable-resource claims, validation, budgets, and stop conditions.
-6. Check ownership claims across all active sessions in the workspace.
-7. Reject overlapping writes; overlapping reads may continue.
-8. Record the canonical ledger and generated projection refs.
-9. Verify that worker output roots are isolated and peer roots are read-only.
-10. Freeze each context-capsule requirement, communication-policy,
+6. For each model-backed assignment, record the workload, role-bound,
+   provider-catalog, pricing-snapshot, cost-envelope, selected model/effort,
+   usage-observation, and escalation-policy refs from the
+   [Model Cost Selection Hook](model-cost-selection.md).
+7. Check ownership claims across all active sessions in the workspace.
+8. Reject overlapping writes; overlapping reads may continue.
+9. Record the canonical ledger and generated projection refs.
+10. Verify that worker output roots are isolated and peer roots are read-only.
+11. Freeze each context-capsule requirement, communication-policy,
     handoff-policy, and checkpoint-policy ref before assignment activation.
-11. For shared tracked documents, freeze the private draft root, publication
+12. For shared tracked documents, freeze the private draft root, publication
     intent, expected base digest, exact target claim, publication owner, and
     recovery policy from
     [Shared Document Publication Governance](../core/shared-document-publication-governance.md).
-12. Start dispatch only after the activation event and ownership audit exist.
+13. Start dispatch only after the activation event and ownership audit exist.
 
 ## Running Checkpoints
 
@@ -46,6 +50,8 @@ Record:
 - active, stale, transferred, and conflicting ownership claims;
 - review queue and pending human decisions;
 - exact, estimated, and inferred metric classifications;
+- model selection, returned-model, pricing, usage, actual-cost, validation,
+  budget-remaining, and escalation refs;
 - accepted decisions, blockers, next actions, and stop conditions.
 
 Every checkpoint projection uses one structured shape:
@@ -58,6 +64,8 @@ Every checkpoint projection uses one structured shape:
 - `outputRefs`, `validationRefs`, `decisionRefs`, `blockerRefs`,
   `pendingHumanDecisionRefs`, `nextAction`, and `stopConditions`;
 - `reviewQueueDepth` and `oldestUnreviewedAgeMinutes` for backpressure.
+- `modelDecisionRefs`, `modelUsageObservationRefs`, `costEnvelopeRefs`,
+  `pricingSnapshotRefs`, and `modelCostOutcomeRefs` for model-backed work.
 
 The event offset and projection revision must reconcile before resume or close.
 Non-root checkpoint events retain the workflow correlation id and immediate

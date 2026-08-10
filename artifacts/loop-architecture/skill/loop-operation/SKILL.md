@@ -26,6 +26,9 @@ Operate a documented work loop from current markdown evidence so repeated iterat
   work purpose, high-level AI execution mode, capability decisions, evidence
   policy, coordinator mode, architecture pattern, and execution surface. None
   of these labels substitutes for an accepted capability-owner decision.
+- For model-backed work, resolve model quality class, reasoning effort, service
+  class, price snapshot, and cost envelope as an independent policy decision.
+  Mode and role are inputs, not fixed model assignments or spending authority.
 - Ignore diagrams such as `.svg` unless the user explicitly asks to use or update them.
 
 ## Workflow
@@ -45,13 +48,19 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 9. Resolve composition bindings with
    [references/agent-composition-resolution.md](references/agent-composition-resolution.md)
    and materialize selected bindings as session assignments before dispatch.
-10. Choose or update one slice that moves the loop toward its stated goal.
-11. For code work, implement only the smallest safe slice and keep compatibility
+10. For model-backed execution, run the
+    [Model Cost Selection Hook](../../hooks/model-cost-selection.md) once for the
+    accepted slice. Ask the user directly when required facts or an approved
+    cost envelope are missing; do not start another discovery/readiness loop.
+11. Choose or update one slice that moves the loop toward its stated goal.
+12. For code work, implement only the smallest safe slice and keep compatibility
     wrappers when behavior preservation requires them.
-12. Materialize subagent, worker, or coordinator findings into the required
+13. Materialize subagent, worker, or coordinator findings into the required
     evidence artifacts before fan-in uses them as completion evidence.
-13. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
-14. Run validation when code changed; for documentation-only work, state that code tests were not run.
+14. Persist usage and cost observations at existing session checkpoints; allow
+    at most one bounded escalation for the same failure fingerprint.
+15. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
+16. Run validation when code changed; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
@@ -62,6 +71,8 @@ Operate a documented work loop from current markdown evidence so repeated iterat
   before role-based execution or when a user selects a concrete agent runtime.
 - Use [AI Execution Governance](../../core/ai-execution-governance.md) before
   mode, capability, evidence, or session-control decisions.
+- Use [Model Cost Routing Governance](../../core/model-cost-routing-governance.md)
+  and the versioned provider catalog before model-backed dispatch.
 - Treat script output as planning evidence, not as automatic permission to edit; if it conflicts with user instructions or source files, inspect the source files.
 
 ## Validation
@@ -73,6 +84,9 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 - For role-based execution, validation should name selected execution surface,
   role artifacts, fan-in execution matrix, provenance checks, and missing or
   deferred roles.
+- For model-backed execution, report the selected policy decision, price
+  snapshot, usage completeness, escalation count, and estimated or actual cost
+  per successful task without exposing provider secrets.
 
 ## Avoid
 

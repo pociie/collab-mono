@@ -21,6 +21,7 @@ artifacts/loop-architecture/
     agent-composition-governance.md
     agent-configuration-governance.md
     ai-execution-governance.md
+    model-cost-routing-governance.md
     execution-provenance-governance.md
     runtime-work-session-governance.md
     slice-delivery-observability-governance.md
@@ -39,6 +40,9 @@ artifacts/loop-architecture/
     ai-execution-mode-catalog.json
     runtime-capability-catalog.json
     runtime-evidence-policy-catalog.json
+    model-execution-cost-policy-contract.md
+    model-execution-policy-catalog.json
+    openai-gpt-5-6-provider-catalog.json
     context-documentation-governance.md
   lifecycle/
     loop-lifecycle.md
@@ -50,6 +54,7 @@ artifacts/loop-architecture/
     context-selection.md
     package-review.md
     plan-readiness-review.md
+    model-cost-selection.md
     session-checkpoint.md
     slice-delivery-checkpoint.md
     pre-route-workflow-resolution.md
@@ -101,20 +106,23 @@ For ordinary loop operation:
    when a selected architecture pattern must be proven through execution surface,
    worker or subagent provenance, dispatch waves, fan-in matrices, and
    materialized artifacts.
-10. [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
+10. [Model Cost Routing Governance](./core/model-cost-routing-governance.md)
+    when model-backed work needs independent quality, reasoning, service-class,
+    pricing, cost-envelope, usage, escalation, and HITL decisions.
+11. [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
     when execution needs multiple resumable sessions, parallel agent assignment,
     ownership isolation, durable observations, recovery, or pause and stop
     decisions under `.collab/memory`.
-11. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
+12. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
     when any selected or inferred agent architecture must turn accepted outputs
     into commits, slice summaries, checkpoints, and final metrics without losing
     pattern-local evidence or authority.
-12. [Source Control Governance](./core/source-control-governance.md) when the
+13. [Source Control Governance](./core/source-control-governance.md) when the
     loop will edit files, create commits, push a branch, or open a pull request.
-13. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+14. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
     when agents draft privately and a single integration owner must publish an
     accepted revision into a shared source-controlled document.
-14. [Branch Operation Governance](./core/branch-operation-governance.md) when
+15. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
 
@@ -136,6 +144,9 @@ For creating or reviewing a context-specific loop package:
 8. [Context Documentation Governance](./package/context-documentation-governance.md)
    when a loop updates agent context files, architecture docs, module READMEs,
    or documentation fitness.
+9. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
+   and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
+   phase needs versioned selection, pricing, usage, and outcome fields.
 
 For managing loop packages over time:
 
@@ -229,6 +240,13 @@ architecture pattern, execution surface, capability decision, and evidence
 policy as independent axes. A mode may request capabilities and evidence; it
 never grants authority. The catalogs remain report-only until a follow-up
 runtime slice proves versioned document/runtime parity.
+
+Use [Model Cost Routing Governance](./core/model-cost-routing-governance.md)
+after execution-policy and role resolution but before model-backed dispatch.
+Select quality, reasoning, and service class from workload facts and role
+bounds; record the provider price snapshot and cost envelope separately. Apply
+the [Model Cost Selection Hook](./hooks/model-cost-selection.md) inside the
+accepted slice rather than creating another readiness document.
 
 Use [Agent Composition Governance](./core/agent-composition-governance.md) and
 [Agent Role Profile Contract](./package/agent-role-profile-contract.md) when a
