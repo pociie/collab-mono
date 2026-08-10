@@ -206,17 +206,46 @@ export function createSessionHandoffRuntime(
         value.handoffId,
         value.shadowModes ?? [],
       );
+      const acceptedTarget = handoff.acceptance?.target;
+      if (
+        !acceptedTarget ||
+        canonicalSessionHandoffJson(acceptedTarget) !== canonicalSessionHandoffJson(value.target)
+      ) {
+        const external = await observeExternal(
+          input.externalLifecycleEvidence,
+          handoff,
+          acceptedTarget ?? value.target,
+        );
+        const discrepancy = {
+          kind: 'accepted_target_binding_mismatch',
+          expected: acceptedTarget,
+          observed: value.target,
+        };
+        return {
+          status: 'human_gate_required',
+          humanGateRefs: [
+            `human-gate:session-handoff-drift:${sha256SessionHandoffDigest(
+              canonicalSessionHandoffJson(discrepancy),
+            )}`,
+          ],
+          evidenceRefs: external.evidenceRefs,
+          failureCode: 'accepted_target_binding_mismatch',
+          shadowDelivery,
+          externalObservation: external,
+          authorityEffect: 'none',
+        };
+      }
       const canonical = await input.targetRevalidation.revalidate({
         handoff,
-        target: value.target,
+        target: acceptedTarget,
         evaluatedAt: value.evaluatedAt,
       });
       const external = await observeExternal(
         input.externalLifecycleEvidence,
         handoff,
-        value.target,
+        acceptedTarget,
       );
-      const gates = reconciliationGates(canonical, external, handoff, value.target);
+      const gates = reconciliationGates(canonical, external, handoff, acceptedTarget);
       const resolved = new Set(value.resolvedDriftGateRefs ?? []);
       const unresolved = gates.humanGateRefs.filter(ref => !resolved.has(ref));
       if (unresolved.length > 0) {

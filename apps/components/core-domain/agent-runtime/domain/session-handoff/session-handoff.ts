@@ -50,6 +50,13 @@ function same(left: unknown, right: unknown): boolean {
   return stable(left) === stable(right);
 }
 
+function sameAcceptanceReplay(
+  left: AcceptSessionHandoffInput,
+  right: AcceptSessionHandoffInput,
+): boolean {
+  return same({ ...left, recordedAt: undefined }, { ...right, recordedAt: undefined });
+}
+
 export class SessionHandoff {
   private constructor(private value: SessionHandoffAggregateSnapshot) {}
 
@@ -110,8 +117,13 @@ export class SessionHandoff {
 
   accept(input: AcceptSessionHandoffInput): void {
     this.ensureExactDigest(input.capsuleDigest);
-    const normalized = this.validateAcceptance(input);
-    if (this.value.lifecycleState === 'accepted' && same(this.value.acceptance, normalized)) return;
+    const normalized = this.validateAcceptance(input, this.value.acceptance === undefined);
+    if (this.value.acceptance) {
+      if (sameAcceptanceReplay(this.value.acceptance, normalized)) return;
+      throw new SessionHandoffInvariantError(
+        'handoff id and capsule digest are already bound to conflicting acceptance evidence',
+      );
+    }
     if (this.value.lifecycleState !== 'offered') {
       throw new SessionHandoffInvariantError('only an offered handoff may be accepted');
     }
@@ -234,7 +246,10 @@ export class SessionHandoff {
     }
   }
 
-  private validateAcceptance(input: AcceptSessionHandoffInput): AcceptSessionHandoffInput {
+  private validateAcceptance(
+    input: AcceptSessionHandoffInput,
+    enforceFreshnessWindow: boolean,
+  ): AcceptSessionHandoffInput {
     const capsule = this.value.capsule;
     const target = {
       sessionRef: requiredText(input.target.sessionRef, 'target.sessionRef'),
@@ -291,9 +306,11 @@ export class SessionHandoff {
         'acceptance freshness must match the sealed checkpoint exactly',
       );
     }
+    const recordedAt = timestamp(input.recordedAt, 'recordedAt');
     if (
-      Date.parse(input.recordedAt) < Date.parse(capsule.freshness.sealedAt) ||
-      Date.parse(input.recordedAt) >= Date.parse(capsule.freshness.expiresAt)
+      enforceFreshnessWindow &&
+      (Date.parse(recordedAt) < Date.parse(capsule.freshness.sealedAt) ||
+        Date.parse(recordedAt) >= Date.parse(capsule.freshness.expiresAt))
     ) {
       throw new SessionHandoffInvariantError('expired handoff capsule cannot be accepted');
     }
@@ -316,7 +333,7 @@ export class SessionHandoff {
       observed,
       acceptedClaimRefs: [...acceptedClaimRefs].sort(),
       resolvedHumanGateRefs: [...resolvedHumanGateRefs].sort(),
-      recordedAt: timestamp(input.recordedAt, 'recordedAt'),
+      recordedAt,
     };
   }
 }

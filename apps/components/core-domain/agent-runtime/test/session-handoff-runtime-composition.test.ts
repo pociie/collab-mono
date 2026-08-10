@@ -171,6 +171,8 @@ describe('session handoff runtime composition', () => {
       },
     });
     const shadow: SessionHandoffModeShadowObservation[] = [];
+    let ownershipSettlementCalls = 0;
+    let retrySettlementCalls = 0;
     const runtime = createSessionHandoffRuntime({
       enabled: true,
       repository,
@@ -184,6 +186,7 @@ describe('session handoff runtime composition', () => {
       externalLifecycleEvidence: external,
       ownershipSettlement: {
         async settle() {
+          ownershipSettlementCalls += 1;
           return {
             outcome: 'settled',
             settlements: [
@@ -200,6 +203,7 @@ describe('session handoff runtime composition', () => {
       },
       retrySettlement: {
         async createNewSessionAttempts(input) {
+          retrySettlementCalls += 1;
           expect(input.settledTaskRefs).toEqual(['task:settled']);
           expect(input.pendingAttempts.map(attempt => attempt.taskRef)).toEqual([
             'task:unfinished',
@@ -336,6 +340,53 @@ describe('session handoff runtime composition', () => {
     expect(accepted.status).toBe('accepted');
 
     orcaStatus = 'dispatched';
+    const unacceptedTarget: SessionHandoffTargetBinding = {
+      ...targetBinding(),
+      sessionRef: 'session:unaccepted-target',
+      runRef: 'run:unaccepted-target',
+      recoveryEpoch: 5,
+      coordinatorRef: 'coordinator:unaccepted-target',
+    };
+    canonicalTarget = unacceptedTarget;
+    const rejectedTarget = await runtime.prepareResume({
+      handoffId: sealed.capsule.handoffId,
+      capsuleDigest: sealed.capsuleDigest!,
+      target: unacceptedTarget,
+      reportId: 'readiness:unaccepted-target',
+      evaluatedAt: '2026-08-10T08:19:00.000Z',
+    });
+    expect(rejectedTarget).toMatchObject({
+      status: 'human_gate_required',
+      failureCode: 'accepted_target_binding_mismatch',
+      authorityEffect: 'none',
+    });
+    if (rejectedTarget.status !== 'human_gate_required') {
+      throw new Error('expected accepted target binding mismatch');
+    }
+    const stillRejectedTarget = await runtime.prepareResume({
+      handoffId: sealed.capsule.handoffId,
+      capsuleDigest: sealed.capsuleDigest!,
+      target: unacceptedTarget,
+      reportId: 'readiness:unaccepted-target-replay',
+      evaluatedAt: '2026-08-10T08:19:30.000Z',
+      resolvedDriftGateRefs: rejectedTarget.humanGateRefs,
+    });
+    expect(stillRejectedTarget).toMatchObject({
+      status: 'human_gate_required',
+      failureCode: 'accepted_target_binding_mismatch',
+      authorityEffect: 'none',
+    });
+    expect(ownershipSettlementCalls).toBe(0);
+    expect(retrySettlementCalls).toBe(0);
+    expect(await repository.findById(sealed.capsule.handoffId)).toMatchObject({
+      version: 3,
+      lifecycleState: 'accepted',
+      acceptance: { target: targetBinding() },
+      transfer: undefined,
+    });
+
+    canonicalTarget = targetBinding();
+    shadow.length = 0;
     const prepared = await runtime.prepareResume({
       handoffId: sealed.capsule.handoffId,
       capsuleDigest: sealed.capsuleDigest!,
@@ -356,6 +407,8 @@ describe('session handoff runtime composition', () => {
       },
       authorityEffect: 'none',
     });
+    expect(ownershipSettlementCalls).toBe(1);
+    expect(retrySettlementCalls).toBe(1);
     expect(shadow.map(observation => observation.mode)).toEqual(HARNESS_EXECUTION_MODES);
     expect(shadow.every(observation => observation.reportOnly)).toBe(true);
     expect(

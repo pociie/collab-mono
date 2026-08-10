@@ -139,18 +139,43 @@ describe('ManageSessionHandoffUseCase', () => {
       resolvedHumanGateRefs: [],
       recordedAt: '2026-08-10T06:10:00.000Z',
     });
-    await useCase.accept({
+    const replayed = await useCase.accept({
       handoffId: 'handoff:application',
       ...accepted.acceptance!,
+      recordedAt: '2026-08-10T08:10:00.000Z',
     });
+    await expect(
+      useCase.accept({
+        handoffId: 'handoff:application',
+        ...accepted.acceptance!,
+        target: {
+          ...accepted.acceptance!.target,
+          sessionRef: 'session:conflicting-target',
+        },
+        recordedAt: '2026-08-10T08:11:00.000Z',
+      }),
+    ).rejects.toThrow('conflicting acceptance');
+    await expect(
+      useCase.accept({
+        handoffId: 'handoff:application',
+        ...accepted.acceptance!,
+        observed: {
+          ...accepted.acceptance!.observed,
+          sessionRevision: accepted.acceptance!.observed.sessionRevision + 1,
+        },
+        recordedAt: '2026-08-10T08:12:00.000Z',
+      }),
+    ).rejects.toThrow('acceptance freshness');
 
     expect(accepted.lifecycleState).toBe('accepted');
+    expect(replayed).toEqual(accepted);
+    expect(replayed.acceptance?.recordedAt).toBe('2026-08-10T06:10:00.000Z');
     expect(repository.writes.map(snapshot => snapshot.lifecycleState)).toEqual([
       'sealed',
       'offered',
       'accepted',
     ]);
-    expect(digester.inputs).toHaveLength(5);
+    expect(digester.inputs).toHaveLength(7);
   });
 
   it('returns readiness as a report without persisting or dispatching resume', async () => {
