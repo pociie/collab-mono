@@ -1,7 +1,7 @@
 # Phase 1: Phase Contract And Report-only Checker
 
 - Phase ID: `phase-1-phase-contract-and-checker`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/harness/phase-transition-stabilization/phase-transition-stabilization-roadmap.md`
 - Phase revision: `2`
 - Owner: `phase-transition-governance-owner`
@@ -23,6 +23,12 @@ report-only decision checkers.
 Phase 0 is complete, the isolated child is clean at the selected base, and no
 other writer owns the Phase 1 paths or semantic contract.
 
+## Inputs And Evidence
+
+Use the Phase 0 completion decision, selected base digest, clean-worktree
+preflight, and exact package/plan contents. Runtime records belong under the
+canonical state ref rather than this contract.
+
 ## Owned Scope
 
 - `AGENTS.md` routing rules.
@@ -38,6 +44,11 @@ other writer owns the Phase 1 paths or semantic contract.
 - Parent worktree session-supervision files.
 - Automatic worker stop, release, retry, or phase transition.
 
+## Allowed Task Kinds
+
+Allow `implementation`, `independent_validation`, one `bounded_correction` per
+distinct rejection fingerprint, and `transition_only` after acceptance.
+
 ## Execution Contract
 
 Extend the existing package rather than create a competing operation. Keep the
@@ -48,6 +59,12 @@ and revision with a stable fingerprint. Classify each observed worker by phase
 binding, ownership, terminal presence, release state, and explicit retention
 before producing settlement counts.
 
+## Observation
+
+Observe exact phase/revision Task bindings, attempt fingerprints, validation
+state, blocker digests, canonical consumer count, and per-resource terminal,
+ownership, retention, and release evidence.
+
 ## Completion Contract
 
 All phase plan files pass the document checker; snapshot and transition
@@ -57,6 +74,25 @@ validation, integration, completion, and successor activation; documentation
 states the report-only boundary. Runtime-projection tests must also prove that
 stale retention metadata, external terminals, and intentional retention do not
 create false checkpoints, while unknown release and live unbound resources do.
+
+## Stop Conditions
+
+Stop on contract drift, overlapping ownership, read-only mutation, multiple
+active attempts, unresolved lifecycle state, or exhausted fingerprint and
+phase-rejection limits.
+
+## HITL Conditions
+
+Require HITL for incompatible requirements, unsafe or irreversible work,
+unresolved ownership, conflicting completion evidence, or exhausted retry and
+rejection budgets. Bind any approval to the current plan, phase revision, and
+snapshot digest.
+
+## Worker Settlement
+
+Current-phase live, releasable, pending, unknown, or unbound resources must be
+settled or explicitly blocking. External terminals, explicit retention, other
+phases, and proven stale metadata remain visible but nonblocking.
 
 ## Validation
 
@@ -116,3 +152,9 @@ Sanitized regression observations in the harness package retain the reusable
 shape of three live findings: disconnected stale-retention rows, mixed-phase
 workers, and a `stop_unknown`/unknown-release resource. They intentionally omit
 current Run ids and do not claim canonical runtime status.
+
+## Outputs
+
+Produce the report-only protocol, schemas, template, examples, checkers,
+regression tests, exact candidate commit/tree, acceptance decision, worker
+projection, and completion transition.

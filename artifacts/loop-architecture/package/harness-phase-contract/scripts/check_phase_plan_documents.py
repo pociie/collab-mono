@@ -16,9 +16,12 @@ REQUIRED_FIELDS = (
     "Active attempt limit", "Same-fingerprint retry limit", "Phase rejection limit",
 )
 REQUIRED_HEADINGS = (
-    "Purpose", "Entry Gate", "Owned Scope", "Non-Scope", "Execution Contract",
-    "Completion Contract", "Validation", "Retry And Replan",
+    "Purpose", "Entry Gate", "Inputs And Evidence", "Owned Scope", "Non-Scope",
+    "Allowed Task Kinds", "Execution Contract", "Observation",
+    "Completion Contract", "Stop Conditions", "HITL Conditions",
+    "Worker Settlement", "Validation", "Retry And Replan",
     "Blocked External Policy", "Transition And Successor", "Rollback", "Evidence",
+    "Outputs",
 )
 SELECTED_STATUSES = {"selected"}
 KNOWN_STATUSES = SELECTED_STATUSES | {"planned", "completed", "superseded"}

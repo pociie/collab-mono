@@ -63,7 +63,8 @@ function validate(root, schema, value, location = '$') {
 }
 
 const snapshotSchema = load('phase-operation-snapshot.schema.json');
-const transitionSchema = load('phase-transition-record.schema.json');
+const legacyTransitionSchema = load('phase-transition-record.schema.json');
+const transitionSchema = load('phase-transition-record-v2.schema.json');
 const observationSchema = load('phase-runtime-observation.schema.json');
 
 const snapshot = {
@@ -137,7 +138,7 @@ const snapshot = {
 };
 
 const transition = {
-  schemaVersion: 'phase-transition-record/v1',
+  schemaVersion: 'phase-transition-record/v2',
   transitionRef: 'decision:phase-1-accepted',
   planRef: 'docs/plan/example-roadmap.md',
   planDigest: 'sha256:plan0000001',
@@ -149,6 +150,7 @@ const transition = {
   toState: 'accepted',
   expectedSnapshotDigest: 'sha256:snapshot0001',
   integrationDisposition: 'pending',
+  hitlDisposition: 'not_required',
   candidateCommit: 'git:commit000001',
   candidateTree: 'git:tree00000001',
   validationDecisionRef: 'decision:validation-1',
@@ -165,6 +167,9 @@ const transition = {
 
 validate(snapshotSchema, snapshotSchema, snapshot);
 validate(transitionSchema, transitionSchema, transition);
+const legacyTransition = { ...transition, schemaVersion: 'phase-transition-record/v1' };
+delete legacyTransition.hitlDisposition;
+validate(legacyTransitionSchema, legacyTransitionSchema, legacyTransition);
 for (const example of [
   'phase-runtime-stale-retention-observation.json',
   'phase-runtime-mixed-phase-observation.json',

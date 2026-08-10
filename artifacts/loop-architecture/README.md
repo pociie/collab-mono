@@ -199,6 +199,10 @@ For creating or reviewing a context-specific loop package:
 14. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
     when a package can reuse a current checkout, create children, recover
     interrupted work, or retire managed worktrees.
+12. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
+    multi-agent run needs independent phase plans, exact phase/revision
+    observation, retry-fingerprint suppression, HITL routing, worker
+    settlement, and digest-bound report-only transition evidence.
 
 For managing loop packages over time:
 

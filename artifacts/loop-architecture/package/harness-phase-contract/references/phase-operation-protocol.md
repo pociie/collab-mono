@@ -32,7 +32,12 @@ Every snapshot must bind the selected plan ref and digest, phase document ref
 and digest, phase revision, attempt set, worker settlement, integration state,
 predecessor decisions, and external blocker identity. Every transition record
 must compare against the exact snapshot digest and declare invalidation
-conditions.
+conditions. New records use `phase-transition-record/v2` and must also declare
+whether HITL was unnecessary, pending, approved, or rejected. Any non-default
+HITL disposition binds a decision or gate reference; superseding a
+`replan_required` revision requires an approved HITL decision. Immutable v1
+records remain valid historical evidence but must not be reused for a changed
+plan revision or snapshot.
 
 Build the attempt set and worker settlement through the
 [Phase Runtime Projection](./phase-runtime-projection.md). Run-wide Task totals

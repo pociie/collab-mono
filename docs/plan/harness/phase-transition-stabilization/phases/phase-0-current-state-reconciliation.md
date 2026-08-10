@@ -24,6 +24,11 @@ The Issue #42 workspace, current Orca run/task summaries, active child
 worktrees, and existing harness phase and worktree lifecycle contracts are
 available for read-only inspection.
 
+## Inputs And Evidence
+
+Use current Git/Orca identities, clean/dirty status, active task and worker
+summaries, contract digests, and existing ownership records.
+
 ## Owned Scope
 
 - Identify conflicting sources of phase truth.
@@ -38,16 +43,41 @@ available for read-only inspection.
 - Reimplementing session supervision or worktree settlement.
 - Claiming that report-only evidence is enforcement.
 
+## Allowed Task Kinds
+
+Allow read-only inspection and `transition_only`; no implementation or worker
+lifecycle mutation is permitted.
+
 ## Execution Contract
 
 Use read-only Git and Orca inspection. Run the shared-worktree preflight before
 source writes. Choose an isolated child when the parent is dirty or shared
 contracts are already claimed.
 
+## Observation
+
+Observe branch, HEAD, worktree dirtiness, run consumer, task ownership, worker
+lifecycle, governing-contract digests, and semantic conflict claims.
+
 ## Completion Contract
 
 This phase is complete when the failure mechanism, existing owner boundaries,
 selected predecessor base, exact write set, and successor phase are recorded.
+
+## Stop Conditions
+
+Stop when ownership, base, or evidence is ambiguous, a read-only action mutates
+state, or the selected evidence digest changes without reconciliation.
+
+## HITL Conditions
+
+Require HITL for conflicting owner claims, unsafe worktree recovery, or a base
+selection that would overwrite or absorb unrelated work.
+
+## Worker Settlement
+
+No worker is created for reconciliation. Any observed worker remains under its
+existing coordinator and cannot be counted as settled by this phase.
 
 ## Validation
 
@@ -85,3 +115,8 @@ remove worktrees, reset branches, or revert unrelated changes.
 - Semantic domain: `governance:phase-transition`.
 - Existing worktree-settlement and session-supervision ownership were treated
   as predecessors or adjacent scope, not duplicated.
+
+## Outputs
+
+Produce a selected base, child worktree, semantic ownership boundary, failure
+model, and Phase 1 readiness decision.

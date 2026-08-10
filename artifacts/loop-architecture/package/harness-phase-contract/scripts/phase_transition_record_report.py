@@ -59,8 +59,11 @@ def report(record: dict[str, Any]) -> dict[str, Any]:
     for field in REQUIRED_FIELDS:
         if record.get(field) in (None, "", []):
             add("missing_transition_field", f"missing required field: {field}")
-    if record.get("schemaVersion") != "phase-transition-record/v1":
-        add("unknown_schema_version", "schemaVersion must be phase-transition-record/v1")
+    schema_version = record.get("schemaVersion")
+    if schema_version not in {"phase-transition-record/v1", "phase-transition-record/v2"}:
+        add("unknown_schema_version", "schemaVersion must be phase-transition-record/v1 or v2")
+    if schema_version == "phase-transition-record/v2" and not record.get("hitlDisposition"):
+        add("missing_transition_field", "missing required field: hitlDisposition")
 
     from_state = record.get("fromState")
     to_state = record.get("toState")
@@ -84,6 +87,15 @@ def report(record: dict[str, Any]) -> dict[str, Any]:
         add("invalid_integration_disposition", "accepted -> completed requires integrationDisposition not_required")
     if to_state == "completed" and effects.get("taskPolicy") != "no_new_task":
         add("completed_phase_task_policy", "completion transition must close predecessor Task creation")
+
+    hitl = record.get("hitlDisposition")
+    hitl_ref = record.get("hitlDecisionRef")
+    if schema_version == "phase-transition-record/v2" and hitl in {"pending", "approved", "rejected"} and not hitl_ref:
+        add("missing_hitl_decision", f"hitlDisposition {hitl} requires hitlDecisionRef")
+    if hitl == "not_required" and hitl_ref:
+        add("unexpected_hitl_decision", "hitlDecisionRef requires a non-default hitlDisposition")
+    if schema_version == "phase-transition-record/v2" and from_state == "replan_required" and to_state == "superseded" and hitl != "approved":
+        add("missing_replan_approval", "superseding a replan-required revision requires approved HITL")
 
     successor_activation = effects.get("successorActivation")
     successor_id = record.get("successorPhaseId")

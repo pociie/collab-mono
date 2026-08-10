@@ -22,8 +22,8 @@ not in this file.
 | Order | Phase                                           | Contract                                                                                    | Selected status |
 | ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------- |
 | 0     | current-state reconciliation                    | [phase-0-current-state-reconciliation.md](./phases/phase-0-current-state-reconciliation.md) | completed       |
-| 1     | contract and report-only checker                | [phase-1-phase-contract-and-checker.md](./phases/phase-1-phase-contract-and-checker.md)     | selected        |
-| 2     | workflow publication and independent acceptance | [phase-2-workflow-publication.md](./phases/phase-2-workflow-publication.md)                 | planned         |
+| 1     | contract and report-only checker                | [phase-1-phase-contract-and-checker.md](./phases/phase-1-phase-contract-and-checker.md)     | completed       |
+| 2     | workflow publication and independent acceptance | [phase-2-workflow-publication.md](./phases/phase-2-workflow-publication.md)                 | selected        |
 | 3     | shadow adoption and promotion decision          | [phase-3-shadow-adoption.md](./phases/phase-3-shadow-adoption.md)                           | planned         |
 
 ## Plan-wide Invariants
@@ -49,6 +49,14 @@ revision closes `phase.raw_retained_count_false_checkpoint` and
 projection and sanitized regression observations. This correction remains
 inside Phase 1 because it repairs the selected contract before its acceptance;
 it does not activate Phase 2.
+
+## Current Selection
+
+Phase 1 revision 2 completed against candidate commit
+`8429c4318c65297e6fe1a96d6a3907789a940cbf` and tree
+`53d6d1e070fd0b266fc4128d83e14925b3484f3a` after independent validation.
+Phase 2 revision 1 is now the only selected execution contract. Mutable
+attempt, worker, and decision state remains in the canonical state namespace.
 
 ## Publication Boundary
 

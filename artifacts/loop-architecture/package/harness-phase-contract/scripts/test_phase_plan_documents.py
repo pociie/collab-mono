@@ -18,7 +18,7 @@ class PhasePlanDocumentsTest(unittest.TestCase):
     def test_selected_plan_is_consistent(self) -> None:
         report = validate_plan(SELECTED_PLAN)
         self.assertTrue(report["acceptedAsEvidence"], report["findings"])
-        self.assertEqual(report["selectedPhaseIds"], ["phase-1-phase-contract-and-checker"])
+        self.assertEqual(report["selectedPhaseIds"], ["phase-2-workflow-publication"])
         self.assertEqual(report["phaseCount"], 4)
 
     def test_competing_selected_phases_are_rejected(self) -> None:
@@ -48,16 +48,41 @@ class PhasePlanDocumentsTest(unittest.TestCase):
                     f"- {key}: `{value}`\n" for key, value in fields.items()
                 ) + "\n" + "\n\n".join(
                     f"## {heading}\n\nBounded contract." for heading in (
-                        "Purpose", "Entry Gate", "Owned Scope", "Non-Scope",
-                        "Execution Contract", "Completion Contract", "Validation",
+                        "Purpose", "Entry Gate", "Inputs And Evidence", "Owned Scope",
+                        "Non-Scope", "Allowed Task Kinds", "Execution Contract",
+                        "Observation", "Completion Contract", "Stop Conditions",
+                        "HITL Conditions", "Worker Settlement", "Validation",
                         "Retry And Replan", "Blocked External Policy",
-                        "Transition And Successor", "Rollback", "Evidence",
+                        "Transition And Successor", "Rollback", "Evidence", "Outputs",
                     )
                 )
                 (target / "phases" / f"{phase_id}.md").write_text(text, encoding="utf-8")
             report = validate_plan(target)
             self.assertFalse(report["acceptedAsEvidence"])
             self.assertIn("selected_phase_count", {item["id"] for item in report["findings"]})
+
+    def test_missing_operational_heading_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            (target / "phases").mkdir()
+            (target / "sample-roadmap.md").write_text(
+                "# Roadmap\n\n- Plan status: `active`\n\nphase-a.md\n",
+                encoding="utf-8",
+            )
+            source = (SELECTED_PLAN / "phases" / "phase-2-workflow-publication.md").read_text(
+                encoding="utf-8"
+            )
+            source = source.replace("## HITL Conditions\n", "## Missing HITL Conditions\n")
+            source = source.replace(
+                "phase-1-phase-contract-and-checker", "none"
+            ).replace("phase-3-shadow-adoption", "none")
+            (target / "phases" / "phase-a.md").write_text(
+                source.replace("phase-2-workflow-publication", "phase-a"),
+                encoding="utf-8",
+            )
+            report = validate_plan(target)
+            self.assertFalse(report["acceptedAsEvidence"])
+            self.assertIn("missing_phase_heading", {item["id"] for item in report["findings"]})
 
 
 if __name__ == "__main__":
