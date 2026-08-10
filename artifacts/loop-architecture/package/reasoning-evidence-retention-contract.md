@@ -23,11 +23,11 @@ no-content-edit integration owner may publish it.
 
 ## Governing Sources
 
-- [accepted recovery work order](../../../docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/work-orders/six-mode-evidence-retention-recovery-operating-plan.md)
+- accepted recovery work order
 - [runtime evidence policy catalog](./runtime-evidence-policy-catalog.json)
 - [module operating model](../../../docs/architecture/module-operating-model.md)
 - [reasoning evidence operation package](../../agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md)
-- [migration plan](../../../docs/plan/agent-runtime/reasoning-evidence-retention-migration-plan.md)
+- reasoning-evidence retention migration plan
 
 The gate resolution controls any conflict in classifications or policy
 defaults. It authorizes schema presence and fail-closed semantics for opaque
