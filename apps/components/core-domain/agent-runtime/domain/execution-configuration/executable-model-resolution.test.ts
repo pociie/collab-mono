@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ExecutableModelSelection,
-} from './executable-model-resolution.js';
+import { ExecutableModelSelection } from './executable-model-resolution.js';
 
 describe('ExecutableModelSelection', () => {
   it('selects the first executable provider without exposing mutable connection material', () => {
@@ -93,37 +91,174 @@ describe('ExecutableModelSelection', () => {
     });
   });
 
+  it('keeps an executable preferred provider narrow instead of falling back to another provider', () => {
+    const selection = ExecutableModelSelection.from({
+      providers: [
+        {
+          id: 'anthropic-main',
+          kind: 'anthropic',
+          models: ['claude-opus-4-8'],
+        },
+        {
+          id: 'openai-main',
+          kind: 'openai',
+          models: ['gpt-5.5'],
+        },
+      ],
+      credentials: [
+        {
+          providerId: 'anthropic',
+          apiKey: 'anthropic-key',
+        },
+      ],
+      preferredProviderId: 'openai',
+      defaultLocalBaseUrl: 'http://localhost:11434/v1',
+    });
+
+    expect(selection.snapshot()).toEqual({
+      accepted: false,
+      reason: 'model_connection_unavailable',
+      message: 'openai-main 모델 연결이 인증되지 않았습니다.',
+    });
+  });
+
+  it('keeps configured provider order when the preferred provider is unknown', () => {
+    const selection = ExecutableModelSelection.from({
+      providers: [
+        {
+          id: 'anthropic-main',
+          kind: 'anthropic',
+          models: ['claude-opus-4-8'],
+        },
+        {
+          id: 'openai-main',
+          kind: 'openai',
+          models: ['gpt-5.5'],
+        },
+      ],
+      credentials: [
+        {
+          providerId: 'anthropic',
+          apiKey: 'anthropic-key',
+        },
+        {
+          providerId: 'openai',
+          apiKey: 'openai-key',
+        },
+      ],
+      preferredProviderId: 'unknown-provider',
+      defaultLocalBaseUrl: 'http://localhost:11434/v1',
+    });
+
+    expect(selection.snapshot()).toMatchObject({
+      accepted: true,
+      providerId: 'anthropic-main',
+      model: 'claude-opus-4-8',
+    });
+  });
+
+  it('uses the first matching credential in configured order', () => {
+    const selection = ExecutableModelSelection.from({
+      providers: [
+        {
+          id: 'openai-main',
+          kind: 'openai',
+          models: ['o3', 'gpt-5.5'],
+        },
+      ],
+      credentials: [
+        {
+          providerId: 'openai',
+          apiKey: 'first-key',
+          selectedModel: 'o3',
+          reasoningEffort: 'low',
+        },
+        {
+          providerId: 'openai-main',
+          apiKey: 'later-exact-key',
+          selectedModel: 'gpt-5.5',
+          reasoningEffort: 'high',
+        },
+      ],
+      defaultLocalBaseUrl: 'http://localhost:11434/v1',
+    });
+
+    expect(selection.snapshot()).toEqual({
+      accepted: true,
+      providerId: 'openai-main',
+      providerKind: 'openai',
+      model: 'o3',
+      connection: {
+        method: 'apiKey',
+        apiKey: 'first-key',
+        baseUrl: undefined,
+        organization: undefined,
+      },
+      reasoningEffort: 'low',
+    });
+  });
+
+  it('falls back to the first roster model when a requested model is unavailable', () => {
+    const selection = ExecutableModelSelection.from({
+      providers: [
+        {
+          id: 'openai-main',
+          kind: 'openai',
+          models: ['o3', 'gpt-5.5'],
+        },
+      ],
+      credentials: [
+        {
+          providerId: 'codex',
+          authenticated: true,
+          selectedModel: 'gpt-5.5',
+        },
+      ],
+      preferredModel: 'unavailable-model',
+      defaultLocalBaseUrl: 'http://localhost:11434/v1',
+    });
+
+    expect(selection.snapshot()).toMatchObject({
+      accepted: true,
+      model: 'o3',
+    });
+  });
+
   it('selects accepted and rejected executable model paths without exposing flag branching to callers', () => {
     type SelectionPath =
       | {
-        readonly path: 'accepted';
-        readonly providerId: string;
-        readonly model?: string;
-      }
+          readonly path: 'accepted';
+          readonly providerId: string;
+          readonly model?: string;
+        }
       | {
-        readonly path: 'rejected';
-        readonly reason: string;
-        readonly message?: string;
-      };
+          readonly path: 'rejected';
+          readonly reason: string;
+          readonly message?: string;
+        };
 
     const accepted = ExecutableModelSelection.from({
-      providers: [{
-        id: 'openai-main',
-        kind: 'openai',
-        models: ['gpt-5.5'],
-      }],
-      credentials: [{
-        providerId: 'codex',
-        authenticated: true,
-      }],
+      providers: [
+        {
+          id: 'openai-main',
+          kind: 'openai',
+          models: ['gpt-5.5'],
+        },
+      ],
+      credentials: [
+        {
+          providerId: 'codex',
+          authenticated: true,
+        },
+      ],
       defaultLocalBaseUrl: 'http://localhost:11434/v1',
     }).select<SelectionPath>({
-      accepted: (snapshot) => ({
+      accepted: snapshot => ({
         path: 'accepted' as const,
         providerId: snapshot.providerId,
         model: snapshot.model,
       }),
-      rejected: (snapshot) => ({
+      rejected: snapshot => ({
         path: 'rejected' as const,
         reason: snapshot.reason,
       }),
@@ -134,11 +269,11 @@ describe('ExecutableModelSelection', () => {
       credentials: [],
       defaultLocalBaseUrl: 'http://localhost:11434/v1',
     }).select<SelectionPath>({
-      accepted: (snapshot) => ({
+      accepted: snapshot => ({
         path: 'accepted' as const,
         providerId: snapshot.providerId,
       }),
-      rejected: (snapshot) => ({
+      rejected: snapshot => ({
         path: 'rejected' as const,
         reason: snapshot.reason,
         message: snapshot.message,
