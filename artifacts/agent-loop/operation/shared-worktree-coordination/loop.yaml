@@ -110,3 +110,7 @@ outputs:
     - independent validation report
     - accepted child commit and scoped integration evidence
     - lifecycle settlement and residual risk
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py

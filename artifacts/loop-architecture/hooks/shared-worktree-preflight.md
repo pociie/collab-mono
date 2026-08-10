@@ -34,6 +34,8 @@ target branch.
 
 - `allow_read_only`: worktree inspection may proceed without writes.
 - `allow_single_writer`: a bounded coordinator-owned write may proceed.
+- `allow_isolated_writer`: the current checkout is the clean, claimed child
+  worktree for this assignment.
 - `require_isolated_child`: create a child worktree before dispatch.
 - `deny_overlap`: write or dirty-path ownership intersects.
 - `deny_lifecycle`: coordinator, capability, or settlement state is invalid.
@@ -46,3 +48,6 @@ Record the decision, reason codes, baseline commit and dirty digest, write-set
 claims, active consumer, reviewer, integration owner, and required next action.
 Do not mutate Git, create a worktree, stop a worker, acknowledge an event, or
 change a task from this report-only hook.
+
+The reference implementation is
+[`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).

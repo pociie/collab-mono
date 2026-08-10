@@ -13,6 +13,9 @@ or one incident.
 artifacts/agent-loop/operation/shared-worktree-coordination/
   loop.yaml
   shared-worktree-coordination-governance-structure.md
+  schemas/shared-worktree-preflight.schema.json
+  scripts/shared_worktree_preflight.py
+  scripts/test_shared_worktree_preflight.py
   skill/shared-worktree-coordination-loop-operation/
     SKILL.md
     agents/openai.yaml
@@ -26,6 +29,7 @@ artifacts/agent-loop/operation/shared-worktree-coordination/
 - [Source Control Governance](../../../loop-architecture/core/source-control-governance.md)
 - [Runtime Work Session Governance](../../../loop-architecture/core/runtime-work-session-governance.md)
 - [Coordination Protocol](skill/shared-worktree-coordination-loop-operation/references/coordination-protocol.md)
+- [Preflight Schema](schemas/shared-worktree-preflight.schema.json)
 
 ## Discovered Evidence
 
@@ -132,3 +136,10 @@ between workers as a handoff mechanism.
 Report collaboration mode, baseline identity, active and queued writer counts,
 write-set collisions, lifecycle divergence, retry fingerprints, child commits,
 review decisions, integration commits, validation, and residual risk.
+
+Run the report-only checker before dispatch:
+
+```sh
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py \
+  --repo-root . --input <preflight-input.json> --format markdown
+```

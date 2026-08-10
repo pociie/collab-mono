@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "shared-worktree-preflight.schema.json",
+  "title": "Shared Worktree Preflight Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "proposedAssignment",
+    "activeAssignments",
+    "runtime",
+    "gates"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "expectedHead": { "type": "string", "minLength": 7 },
+    "proposedAssignment": { "$ref": "#/$defs/proposedAssignment" },
+    "activeAssignments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/activeAssignment" }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalConsumerCount",
+        "unresolvedLifecycleEvents",
+        "pendingReviews",
+        "reviewCapacity",
+        "pendingIntegrations",
+        "integrationCapacity"
+      ],
+      "properties": {
+        "canonicalConsumerCount": { "type": "integer", "minimum": 0 },
+        "unresolvedLifecycleEvents": { "type": "integer", "minimum": 0 },
+        "pendingReviews": { "type": "integer", "minimum": 0 },
+        "reviewCapacity": { "type": "integer", "minimum": 1 },
+        "pendingIntegrations": { "type": "integer", "minimum": 0 },
+        "integrationCapacity": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["independentReviewerId", "integrationOwnerId", "nextPhaseDependsOn"],
+      "properties": {
+        "independentReviewerId": { "type": "string", "minLength": 1 },
+        "integrationOwnerId": { "type": "string", "minLength": 1 },
+        "nextPhaseDependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["accepted_revalidation", "scoped_integration"]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "activeAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "access", "worktreeId", "writePaths"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "access": { "enum": ["read_only", "writer"] },
+        "worktreeId": { "type": "string", "minLength": 1 },
+        "writePaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        }
+      }
+    },
+    "proposedAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "access",
+        "worktreeId",
+        "writePaths",
+        "collaborationMode",
+        "executionSurface",
+        "retryCount",
+        "retryLimit"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "access": { "enum": ["read_only", "writer"] },
+        "worktreeId": { "type": "string", "minLength": 1 },
+        "writePaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "collaborationMode": {
+          "enum": [
+            "isolated_child_required",
+            "shared_read_only",
+            "shared_single_writer",
+            "shared_disjoint_writers"
+          ]
+        },
+        "executionSurface": { "enum": ["current_worktree", "new_child"] },
+        "retryFingerprint": { "type": ["string", "null"] },
+        "retryCount": { "type": "integer", "minimum": 0 },
+        "retryLimit": { "type": "integer", "minimum": 1, "maximum": 2 }
+      }
+    }
+  }
+}
