@@ -14,22 +14,31 @@ artifacts/agent-loop/operation/shared-worktree-coordination/
   loop.yaml
   shared-worktree-coordination-governance-structure.md
   schemas/shared-worktree-preflight.schema.json
+  schemas/worktree-settlement.schema.json
   scripts/shared_worktree_preflight.py
   scripts/test_shared_worktree_preflight.py
+  scripts/worktree_settlement.py
+  scripts/test_worktree_settlement.py
   skill/shared-worktree-coordination-loop-operation/
     SKILL.md
     agents/openai.yaml
     references/coordination-protocol.md
+    references/worktree-lifecycle-and-settlement.md
 ```
 
 ## Guaranteed Local References
 
 - [Shared Worktree Coordination Contract](../../../loop-architecture/package/shared-worktree-coordination-contract.md)
 - [Shared Worktree Preflight](../../../loop-architecture/hooks/shared-worktree-preflight.md)
+- [Worktree Lifecycle Governance](../../../loop-architecture/core/worktree-lifecycle-governance.md)
+- [Worktree Lifecycle And Recovery Contract](../../../loop-architecture/package/worktree-lifecycle-recovery-contract.md)
+- [Worktree Settlement Hook](../../../loop-architecture/hooks/worktree-settlement.md)
 - [Source Control Governance](../../../loop-architecture/core/source-control-governance.md)
 - [Runtime Work Session Governance](../../../loop-architecture/core/runtime-work-session-governance.md)
 - [Coordination Protocol](skill/shared-worktree-coordination-loop-operation/references/coordination-protocol.md)
 - [Preflight Schema](schemas/shared-worktree-preflight.schema.json)
+- [Worktree Settlement Schema](schemas/worktree-settlement.schema.json)
+- [Worktree Lifecycle And Settlement Protocol](skill/shared-worktree-coordination-loop-operation/references/worktree-lifecycle-and-settlement.md)
 
 ## Discovered Evidence
 
@@ -38,6 +47,11 @@ target, worktree inventory, runtime run and dispatch state, active terminals,
 workspace-wide path and semantic-domain claims, governing-contract digests,
 task DAG, retry fingerprints, validation evidence, and accepted commits. None
 of those run-specific values belong in this reusable package.
+
+Settlement additionally discovers actual Git dirty state, workspace-manager
+lineage, comments and card state, session/checkpoint freshness, contribution
+reachability, task-owned resources, and external-effect outcomes. Provider
+metadata remains evidence and does not replace canonical lifecycle facts.
 
 ## Role Separation
 
@@ -60,6 +74,11 @@ The default is one source-writing worker per child worktree. Shared worktree
 operation is limited to read-only review or a small coordinator-owned single
 writer slice. Parallel capacity follows reviewer and integration throughput.
 
+Distinct chat sessions never use the exceptional disjoint-writer mode in one
+checkout. A new chat is read-only until the prior writer checkpoints and
+releases or transfers claims. A known disjoint writer routes to a child;
+unknown ownership fences mutation before routing.
+
 ## Phase Workflow
 
 ### Phase 0 — Freeze And Baseline
@@ -70,6 +89,10 @@ inventory, workspace-wide claims, terminal states, task dependencies, and
 unresolved terminal events. Assign every existing dirty path and semantic
 conflict domain to an owner or mark it unresolved.
 
+Run Worktree Settlement to compare actual Git state with worktree comments,
+session/checkpoint state, contribution state, external effects, and active
+writers. Record improvement fingerprints for any mismatch.
+
 Exit only when the baseline is immutable and no new writer can enter the shared
 checkout during classification.
 
@@ -79,6 +102,10 @@ Classify each lane as read-only, coordinator single-writer, or isolated child.
 Create child assignments for all source writers affected by mandatory isolation
 triggers. Define exact path claims, validation, reviewer, commit policy, retry
 budget, and stop conditions.
+
+Allow the current checkout only when it has one writer, same-slice dirty
+ownership, a fresh checkpoint, and settled lifecycle/effects. Record both the
+workspace parent and actual Git base for every child.
 
 Exit only when physical write sets, semantic conflict domains, governing
 contracts, and integration ordering are explicit.
@@ -152,4 +179,12 @@ Run the report-only checker before dispatch:
 ```sh
 python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py \
   --repo-root . --input <preflight-input.json> --format markdown
+```
+
+Run settlement before current-checkout reuse, interruption recovery,
+abandonment, integration, or retirement:
+
+```sh
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py \
+  --repo-root . --input <worktree-settlement-input.json> --format markdown
 ```

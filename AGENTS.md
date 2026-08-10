@@ -17,6 +17,8 @@ short: it is a routing and safety protocol, not a generated codebase tour.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
 - Before parallel source-writing work, run the shared-worktree preflight and
   use isolated child worktrees when the integration checkout is dirty.
+- Before reusing, recovering, abandoning, or retiring a worktree, run the
+  worktree settlement check; unresolved ownership permits read-only review only.
 
 ## Current Reorg Caution
 

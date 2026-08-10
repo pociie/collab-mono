@@ -104,6 +104,25 @@ retained branch, tag, or remote ref. Verify the contribution commit exists and
 is an ancestor of that retained ref; do not accept a self-attested reachability
 boolean. Worktree removal must not be used to discard unresolved source changes.
 
+### Worktree Lifecycle Selection
+
+Use [Worktree Lifecycle Governance](./worktree-lifecycle-governance.md) and the
+[Worktree Settlement Hook](../hooks/worktree-settlement.md) before starting or
+resuming a writer, settling interruption, abandoning a contribution, or
+retiring a child.
+
+The current checkout is eligible for one writer only when every dirty path is
+owned by the same accepted slice, the worktree checkpoint is fresh, lifecycle
+and external effects are settled, and the task is bounded or already in its
+dedicated child. Route a known second writer or unrelated slice to a verified
+child. Unknown dirty ownership is not a child-routing decision; fence mutation
+and resolve the owner first.
+
+Distinct chat sessions may inspect one worktree, but write authority transfers
+through an explicit checkpoint and claim transition. A terminal start, card
+status, comment, provider continuation, or worker completion never creates or
+releases source authority.
+
 ## Dirty Checkout Policy
 
 Before editing source, inspect the current checkout:

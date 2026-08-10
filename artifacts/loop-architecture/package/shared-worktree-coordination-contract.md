@@ -27,6 +27,16 @@ Worktree isolation prevents uncommitted filesystem contamination. It does not
 prevent two branches from changing the same schema, public contract, generated
 resource, migration order, or integration target.
 
+Use the
+[Worktree Lifecycle And Recovery Contract](./worktree-lifecycle-recovery-contract.md)
+to decide whether an observed checkout remains eligible for its current writer
+and to settle interruption, abandonment, or retirement. Different chat
+sessions may observe one checkout, but they do not use
+`shared_disjoint_writers`; a new chat remains read-only until the prior writer
+checkpoints and transfers or releases its claims. The exceptional
+`shared_disjoint_writers` mode is limited to coordinator-owned mechanical work
+whose mutation surfaces are enforced independently of chat-session intent.
+
 ## Collaboration Modes
 
 | Mode                      |       Writers | Required conditions                                                                          | Intended use                         |
@@ -64,6 +74,12 @@ Dirty integration branches may receive accepted commits, but they must not host
 new parallel source-writing workers. Use `scoped_integration` only after
 independent acceptance. Unrelated dirty paths may remain, but any overlap with
 the accepted commit denies integration.
+
+Before selecting a mode, run Worktree Settlement against the observed HEAD,
+raw dirty-manifest digest, dirty ownership, session/lifecycle state, external
+effects, and active writer inventory. A known disjoint second writer routes to
+an isolated child. An unknown or untracked writer stops mutation for ownership
+resolution; isolation must not hide the unresolved claim.
 
 ## Required Dispatch Record
 

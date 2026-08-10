@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worktree-settlement.schema.json",
+  "title": "Worktree Settlement Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operation",
+    "expectedHead",
+    "expectedDirtyDigest",
+    "repository",
+    "worktree",
+    "proposedAssignment",
+    "dirtyOwnership",
+    "activeAssignments",
+    "checkpoint",
+    "lifecycle",
+    "contribution",
+    "resources",
+    "approvals",
+    "observations"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "operation": {
+      "enum": [
+        "assess_writer",
+        "resume",
+        "settle_interruption",
+        "integrate",
+        "retire",
+        "abandon"
+      ]
+    },
+    "expectedHead": { "$ref": "#/$defs/commitId" },
+    "expectedDirtyDigest": { "$ref": "#/$defs/digest" },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "integrationTargetRef",
+        "expectedTargetHead",
+        "observedTargetHead"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "integrationTargetRef": { "type": "string", "minLength": 1 },
+        "expectedTargetHead": { "$ref": "#/$defs/commitId" },
+        "observedTargetHead": { "$ref": "#/$defs/commitId" }
+      }
+    },
+    "worktree": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "isDedicatedChild", "workspaceStatus", "commentState"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "isDedicatedChild": { "type": "boolean" },
+        "workspaceStatus": {
+          "enum": ["todo", "in-progress", "in-review", "completed", "unknown"]
+        },
+        "commentState": { "enum": ["fresh", "stale", "unknown"] }
+      }
+    },
+    "proposedAssignment": { "$ref": "#/$defs/proposedAssignment" },
+    "dirtyOwnership": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dirtyOwnership" }
+    },
+    "activeAssignments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/activeAssignment" }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "ref", "head", "dirtyDigest"],
+      "properties": {
+        "state": { "enum": ["none", "fresh", "stale", "rejected"] },
+        "ref": { "type": ["string", "null"] },
+        "head": {
+          "anyOf": [{ "$ref": "#/$defs/commitId" }, { "type": "null" }]
+        },
+        "dirtyDigest": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalState",
+        "externalState",
+        "projectionState",
+        "unresolvedEvents",
+        "ownerResolved",
+        "activeClaims"
+      ],
+      "properties": {
+        "canonicalState": {
+          "enum": [
+            "active",
+            "paused",
+            "blocked",
+            "completed",
+            "superseded",
+            "abandoned",
+            "missing",
+            "unknown"
+          ]
+        },
+        "externalState": {
+          "enum": ["active", "completed", "interrupted", "missing", "unknown"]
+        },
+        "projectionState": {
+          "enum": ["fresh", "stale", "diverged", "unknown"]
+        },
+        "unresolvedEvents": { "type": "integer", "minimum": 0 },
+        "ownerResolved": { "type": "boolean" },
+        "activeClaims": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "commit",
+        "reachable",
+        "reviewAccepted",
+        "integrated",
+        "retainedRef"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "none",
+            "working",
+            "committed_unreviewed",
+            "review_accepted",
+            "integration_ready",
+            "integrated",
+            "superseded",
+            "orphaned_contribution",
+            "abandoned_preserved"
+          ]
+        },
+        "commit": {
+          "anyOf": [{ "$ref": "#/$defs/commitId" }, { "type": "null" }]
+        },
+        "reachable": { "type": "boolean" },
+        "reviewAccepted": { "type": "boolean" },
+        "integrated": { "type": "boolean" },
+        "retainedRef": { "type": ["string", "null"] }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "externalEffectsState",
+        "activeTaskOwnedResources",
+        "activeTerminals"
+      ],
+      "properties": {
+        "externalEffectsState": {
+          "enum": ["none", "settled", "pending", "unknown"]
+        },
+        "activeTaskOwnedResources": { "type": "integer", "minimum": 0 },
+        "activeTerminals": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["abandon"],
+      "properties": {
+        "abandon": { "type": "boolean" }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/problemFingerprint" }
+    }
+  },
+  "$defs": {
+    "commitId": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]+$"
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "conflictDomain": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "proposedAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sessionRef",
+        "access",
+        "writePaths",
+        "conflictDomains",
+        "sameAcceptedSlice",
+        "longRunning",
+        "crossModule",
+        "commitExpected"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "sessionRef": { "type": "string", "minLength": 1 },
+        "access": { "enum": ["read_only", "writer"] },
+        "writePaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "conflictDomains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/conflictDomain" }
+        },
+        "sameAcceptedSlice": { "type": "boolean" },
+        "longRunning": { "type": "boolean" },
+        "crossModule": { "type": "boolean" },
+        "commitExpected": { "type": "boolean" }
+      }
+    },
+    "dirtyOwnership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "ownerAssignmentId"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "ownerAssignmentId": { "type": ["string", "null"] }
+      }
+    },
+    "activeAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sessionRef",
+        "worktreeId",
+        "access",
+        "tracking",
+        "state",
+        "writePaths",
+        "conflictDomains"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "sessionRef": { "type": ["string", "null"] },
+        "worktreeId": { "type": "string", "minLength": 1 },
+        "access": { "enum": ["read_only", "writer"] },
+        "tracking": { "enum": ["tracked", "untracked"] },
+        "state": {
+          "enum": ["active", "paused", "interrupted", "completed", "unknown"]
+        },
+        "writePaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "conflictDomains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/conflictDomain" }
+        }
+      }
+    },
+    "problemFingerprint": {
+      "enum": [
+        "worktree.comment_git_state_drift",
+        "worktree.read_only_mutation_detected",
+        "worktree.terminal_lifecycle_divergence",
+        "worktree.unknown_dirty_owner",
+        "worktree.stale_checkpoint",
+        "worktree.target_drift",
+        "worktree.duplicate_retained_contribution",
+        "worktree.task_resource_leak"
+      ]
+    }
+  }
+}

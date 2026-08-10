@@ -1,6 +1,6 @@
 ---
 name: shared-worktree-coordination-loop-operation
-description: Use when multiple agents may inspect or change one repository and source-writing workers must be routed to isolated child worktrees with bounded validation and integration.
+description: Use when deciding whether repository work may continue in the current worktree, must move to an isolated child, or needs interruption, integration, or retirement settlement.
 ---
 
 # Shared Worktree Coordination Loop Operation
@@ -16,6 +16,8 @@ Run a bounded baseline, route, isolate, validate, integrate, and settle loop.
   contract digests, and integration predecessors;
 - integration owner, independent reviewer, validation, commit policy, and retry
   budget.
+- worktree checkpoint, dirty ownership, contribution reachability, external
+  effects, task-owned resources, and observed workspace-manager state.
 
 Stop when ownership, baseline identity, coordinator consumer, or integration
 authority cannot be resolved.
@@ -25,21 +27,28 @@ authority cannot be resolved.
 1. Freeze new shared-worktree writers and capture one immutable baseline.
 2. Map existing dirty paths and workspace-wide path and semantic-domain claims
    to owners across worktrees that share the integration target.
-3. Run the shared-worktree preflight and select one collaboration mode.
-4. Route source writers affected by an isolation trigger to new child
+3. Run Worktree Settlement to choose current writer, read-only inspection,
+   isolated child, ownership resolution, recovery, or retirement disposition.
+4. Run the shared-worktree preflight and select one collaboration mode across
+   every worktree with the same repository and integration target.
+5. Route source writers affected by an isolation trigger to new child
    worktrees. Verify the child's actual Git HEAD because worktree lineage alone
    does not select its Git base. Keep reviewers read-only.
-5. Dispatch one bounded assignment with exact paths and a structured handoff.
-6. Independently validate the child commit against every declared contract
+6. Dispatch one bounded assignment with exact paths and a structured handoff.
+7. Independently validate the child commit against every declared contract
    rejection reason and the recorded governing-contract digests.
-7. Integrate only an accepted commit with explicit paths and widened
+8. Integrate only an accepted commit with explicit paths and widened
    validation.
-8. Settle terminal events, release claims, checkpoint progress, and unblock the
+9. Settle terminal events, release claims, checkpoint progress, and unblock the
    next phase only from accepted revalidation plus scoped integration.
+10. Retire only after clean Git state, reachable contribution evidence,
+    lifecycle settlement, and zero task-owned resources or retained terminals.
 
 ## Fail Closed
 
 - Do not add a source writer to an unrelated dirty checkout.
+- Do not add a second chat-session writer to the same checkout; route a known
+  disjoint writer to a child and stop for unresolved ownership.
 - Do not allow overlapping or unresolved write claims.
 - Do not infer non-conflict from different worktree ids when repository,
   integration target, paths, or semantic domains intersect.
@@ -50,15 +59,20 @@ authority cannot be resolved.
 - Do not let worker completion bypass independent validation.
 - Do not retry the same failure fingerprint more than twice.
 - Do not stage, revert, or reformat unrelated user changes.
+- Do not remove a worktree to implement rollback or discard interruption
+  evidence.
 
 ## Output
 
 Return the baseline digest, collaboration-mode decision, claims, child
 worktree and commit refs, validation decision, failure fingerprint and retry
 state, governing-contract and contribution-fence state, integration evidence,
-lifecycle settlement, and residual risk.
+lifecycle settlement, interruption/retirement disposition, improvement
+fingerprints, and residual risk.
 
 ## Reference
 
 Read [Coordination Protocol](references/coordination-protocol.md) for the phase
 gates, handoff fields, and recovery decisions.
+Read [Worktree Lifecycle And Settlement Protocol](references/worktree-lifecycle-and-settlement.md)
+for current-versus-child selection, interruption recovery, and retirement.

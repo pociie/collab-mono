@@ -24,32 +24,38 @@ Use this order unless the latest user request narrows the work:
    profiles, skill binding, or report-only role selection.
 7. [Model Cost Selection](./model-cost-selection.md) for every model-backed
    assignment after role bounds resolve and before activation.
-8. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
+8. [Active Work Change Impact Review](./active-work-change-impact-review.md)
+   when a new or materially revised requirement arrives while writers,
+   contributions, review, or integration remain active.
+9. [Worktree Settlement](./worktree-settlement.md) before selecting the current
+   checkout for a writer, recovering interruption, integrating, abandoning, or
+   retiring a worktree.
+10. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
    before dispatch when execution uses `.collab/memory`, multiple work
    sessions, resumable work, or parallel agent assignments. Reapply it at
    handoff, fan-in, pause, recovery, and close boundaries.
-9. [Session Execution Supervision](./session-execution-supervision.md) after
+11. [Session Execution Supervision](./session-execution-supervision.md) after
    dispatch and throughout rolling waits, worker completion, settlement, and
    close so progress, liveness, stalls, and orphaned state remain distinct.
-10. [Session Handoff](./session-handoff.md) when the current session must seal
+12. [Session Handoff](./session-handoff.md) when the current session must seal
     and offer unfinished work to a distinct new chat or runtime session.
-11. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
+13. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
     session before it accepts ownership, creates successor attempts, or resumes
     dispatch.
-12. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
+14. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
     must resume, restore owned resources, or fork from a recovery anchor.
-13. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
+15. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
     when an external task, worker, terminal, or commit reports completion but
     the canonical runtime lifecycle ledger is stale, missing, or contradictory.
-14. [Slice Execution](./slice-execution.md)
-15. [Validation](./validation.md)
-16. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+16. [Slice Execution](./slice-execution.md)
+17. [Validation](./validation.md)
+18. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-17. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
+19. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
     and before the declared successor can become dispatchable.
-18. [Lifecycle Transition](./lifecycle-transition.md)
-19. [Skill Improvement](./skill-improvement.md)
+20. [Lifecycle Transition](./lifecycle-transition.md)
+21. [Skill Improvement](./skill-improvement.md)
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:
@@ -80,6 +86,9 @@ before agent composition, dispatch, or implementation.
 - Define fan-in and aggregation before parallel work starts.
 - Bind parallel execution to an explicit work session, agent assignments,
   workspace-wide ownership claims, and a coordinator-owned transfer policy.
+- Decide current-worktree eligibility from actual Git, writer, checkpoint,
+  lifecycle, and effect evidence. Route a known second writer to a child and
+  stop for owner resolution when the writer or dirty state is untracked.
 - Treat peer outputs as read-only references until a handoff and ownership
   transfer are accepted.
 - Resolve every selected, nested, or inferred architecture through a delivery
@@ -119,6 +128,8 @@ When a hook is applied, record:
 - warnings or blockers found;
 - work session, assignment, claim, checkpoint, or recovery refs when runtime
   session governance was applied;
+- worktree snapshot, current-versus-child decision, interruption disposition,
+  retirement evidence, and improvement fingerprints when settlement was applied;
 - supervision classification, progress and liveness clocks, declared wait,
   repeated fingerprint, and worker disposition refs when execution supervision
   was applied;

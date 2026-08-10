@@ -110,6 +110,15 @@ worktree may host read-only review and scoped integration, but it must not host
 new parallel writers. Limit active writers to work that the independent reviewer
 and integration owner can actually settle.
 
+Before continuing in the current checkout, resuming an interrupted chat, or
+retiring a child, apply the
+[worktree settlement hook](../../artifacts/loop-architecture/hooks/worktree-settlement.md).
+The current checkout remains eligible only when one writer owns every dirty
+path in the accepted slice and the worktree checkpoint is fresh. Route a known
+disjoint writer to a child; quarantine writes and resolve ownership when the
+writer or dirty state is untracked. Orca lineage and the selected Git base are
+separate facts and both must be recorded.
+
 Different child worktrees isolate local edits but may still conflict when they
 target the same integration branch, exact paths, schema, public contract,
 generated registry, boundary map, or shared plan. Record a semantic conflict
@@ -126,6 +135,12 @@ The coordinator is the only run consumer. Workers publish through their
 assigned dispatch capability and must not bind or acknowledge the coordinator
 run. Continue to the next phase only after independent revalidation and scoped
 commit integration, not after worker completion alone.
+
+When a new requirement changes active work, checkpoint affected owners before
+rebinding the plan. Preserve interrupted dirty work, orphaned commits, and
+superseded contributions; do not use worktree removal or broad Git cleanup as
+rollback. Repeated operational problems should add a closed fingerprint and a
+report-only regression fixture before governance is strengthened.
 
 ## Repeated Confusion Rule
 

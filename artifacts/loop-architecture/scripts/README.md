@@ -71,6 +71,21 @@ Check Git operation readiness:
 python3 artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
 ```
 
+Decide whether a writer may use the current worktree and report interruption
+or retirement settlement:
+
+```sh
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py \
+  --repo-root . \
+  --input <worktree-settlement-input.json> \
+  --format markdown
+```
+
+The settlement checker reads actual Git state and captured provider-neutral
+Orca/runtime evidence. It reports routing and recovery decisions but does not
+create children, transfer claims, close terminals, integrate commits, or remove
+worktrees.
+
 Check worktree, Run, canonical session, worker, gate, projection, delivery, and
 activation convergence from a normalized public snapshot:
 

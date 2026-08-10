@@ -10,6 +10,9 @@ planMatching:
     - Shared Worktree
     - Parallel Worker Isolation
     - Child Worktree Integration
+    - Worktree Settlement
+    - Interrupted Worktree Recovery
+    - Current Or Child Worktree
     - 공유 워크트리
   sourceSectionHints:
     - Worktree
@@ -17,6 +20,9 @@ planMatching:
     - Worker
     - Validation
     - Integration
+    - Checkpoint
+    - Recovery
+    - Retirement
 
 frameworkRefs:
   - artifacts/loop-architecture
@@ -31,7 +37,8 @@ fixedAgents: []
 agentComposition:
   frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
   projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
-  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  contractMergeOrder:
+    [framework_default, project_profile, loop_local, user_runtime_selection]
   coordinatorMode: coordination_only
   projectSources:
     - artifacts/agents/engineering
@@ -47,14 +54,20 @@ agentComposition:
         [
           baseline,
           routing,
+          current_worktree_eligibility,
           cross_worktree_claims,
           contract_drift_fence,
           dependency_gate,
           backpressure,
+          interruption_settlement,
+          retirement_readiness,
+          improvement_fingerprints,
           lifecycle_settlement,
         ]
-      nonAuthority: [worker_implementation, independent_acceptance, integration_commit]
-      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
+      nonAuthority:
+        [worker_implementation, independent_acceptance, integration_commit]
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers:
         [
@@ -74,9 +87,12 @@ agentComposition:
       outputContract: bounded-source-change-report
       parentAgentId: shared-worktree-coordinator
       validatorAgentId: quality-reviewer
-      decisionScopes: [claimed_source_change, targeted_validation, assignment_commit]
-      nonAuthority: [target_integration, independent_acceptance, task_dag_mutation]
-      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      decisionScopes:
+        [claimed_source_change, targeted_validation, assignment_commit]
+      nonAuthority:
+        [target_integration, independent_acceptance, task_dag_mutation]
+      delegationPolicy:
+        { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: assignment
       escalationTriggers: [write_scope_collision, stale_baseline, contract_gap]
     - agentId: quality-reviewer
@@ -88,11 +104,14 @@ agentComposition:
       outcomeContract: isolated-contribution-independently-validated
       outputContract: quality-review-report
       parentAgentId: shared-worktree-coordinator
-      decisionScopes: [contract_acceptance, validation_evidence, failure_fingerprint]
+      decisionScopes:
+        [contract_acceptance, validation_evidence, failure_fingerprint]
       nonAuthority: [source_change, commit_creation, target_integration]
-      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      delegationPolicy:
+        { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
-      escalationTriggers: [validation_failure, retry_exhausted, evidence_missing]
+      escalationTriggers:
+        [validation_failure, retry_exhausted, evidence_missing]
     - agentId: bounded-integration-owner
       responsibilityClass: integration_owner
       sourceLayer: project_profile
@@ -102,11 +121,15 @@ agentComposition:
       outcomeContract: accepted-child-commit-integrated
       outputContract: bounded-source-integration-report
       parentAgentId: shared-worktree-coordinator
-      decisionScopes: [accepted_commit_verification, scoped_integration, widened_validation]
-      nonAuthority: [unvalidated_acceptance, worker_repair, unrelated_dirty_cleanup]
-      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      decisionScopes:
+        [accepted_commit_verification, scoped_integration, widened_validation]
+      nonAuthority:
+        [unvalidated_acceptance, worker_repair, unrelated_dirty_cleanup]
+      delegationPolicy:
+        { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: integration
-      escalationTriggers: [target_drift, stage_scope_conflict, widened_validation_failure]
+      escalationTriggers:
+        [target_drift, stage_scope_conflict, widened_validation_failure]
   humanGates: [destructive_operation, public_contract_break]
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 
@@ -121,6 +144,7 @@ collaborationModes:
       scoped_integration,
     ]
   sharedWriterLimit: 2
+  chatSessionWriterLimitPerWorktree: 1
   retryLimitPerFailureFingerprint: 2
   nextPhaseGate: accepted_revalidation_and_scoped_integration
 
@@ -134,7 +158,11 @@ outputs:
     - independent validation report
     - accepted child commit and scoped integration evidence
     - lifecycle settlement and residual risk
+    - current-versus-child worktree eligibility decision
+    - interruption recovery or preserved-abandonment disposition
+    - worktree retirement readiness and improvement fingerprints
 
 toolBindings:
   reportOnly:
     - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py
+    - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py

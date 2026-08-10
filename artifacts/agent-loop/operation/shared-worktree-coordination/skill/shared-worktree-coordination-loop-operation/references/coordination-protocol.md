@@ -17,6 +17,11 @@ Record:
 
 ## Routing Decision
 
+Run Worktree Settlement before choosing a collaboration mode. It decides
+whether the observed checkout may keep one writer, must route a known writer to
+a child, must stop for ownership resolution, or must settle interruption,
+lifecycle, effects, or retirement first.
+
 Choose `isolated_child_required` whenever the parent is dirty, another writer is
 active, paths are broad or overlapping, the task is long-running, or the result
 will be committed. Use `shared_read_only` for reviewers. Use
@@ -27,6 +32,10 @@ two short mechanical assignments.
 Apply path and semantic-domain claims across every active worktree with the
 same repository and integration target. A different worktree id is isolation
 evidence, not permission for unordered overlapping work.
+
+Different chat sessions may inspect one checkout, but a second chat does not
+use the disjoint-writer exception. It remains read-only until the prior writer
+checkpoints and claims are released or transferred.
 
 ## Dependency Gate
 
@@ -71,15 +80,19 @@ target. Only a new accepted review may move it to `integration_ready`.
 
 ## Recovery Matrix
 
-| Condition                               | Action                                                                  |
-| --------------------------------------- | ----------------------------------------------------------------------- |
-| valid accepted completion               | acknowledge, record, release                                            |
-| capability-invalid completion           | fence successor, reconcile, issue fresh dispatch if needed              |
-| worker gone, commit preserved           | treat as orphaned contribution and validate; do not invent completion   |
-| target dirty-path overlap               | stop integration and resolve ownership                                  |
-| active cross-worktree path overlap      | stop the later lane and record an integration predecessor               |
-| active semantic conflict-domain overlap | serialize the lanes even when their file paths differ                   |
-| governing contract changed after commit | preserve and fence the contribution; do not consume correction retry    |
-| stale child baseline without overlap    | revalidate or rebase in the child, then review a new commit             |
-| child retirement requested              | require clean status, settled lifecycle, and reachable contribution ref |
-| retry exhausted                         | settle blocked/escalated; do not recreate the same correction task      |
+| Condition                               | Action                                                                     |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| valid accepted completion               | acknowledge, record, release                                               |
+| capability-invalid completion           | fence successor, reconcile, issue fresh dispatch if needed                 |
+| worker gone, commit preserved           | treat as orphaned contribution and validate; do not invent completion      |
+| target dirty-path overlap               | stop integration and resolve ownership                                     |
+| active cross-worktree path overlap      | stop the later lane and record an integration predecessor                  |
+| active semantic conflict-domain overlap | serialize the lanes even when their file paths differ                      |
+| governing contract changed after commit | preserve and fence the contribution; do not consume correction retry       |
+| stale child baseline without overlap    | revalidate or rebase in the child, then review a new commit                |
+| child retirement requested              | require clean status, settled lifecycle, and reachable contribution ref    |
+| retry exhausted                         | settle blocked/escalated; do not recreate the same correction task         |
+| interrupted dirty work, owner known     | create a safety checkpoint, then plan resume, transfer, fork, or preserve  |
+| interrupted dirty work, owner unknown   | quarantine mutation and resolve ownership                                  |
+| clean orphaned commit                   | preserve and assign read-only independent review                           |
+| retirement requested                    | require clean state, settled lifecycle/effects/resources, reachable result |

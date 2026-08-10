@@ -72,6 +72,12 @@ When the loop action may edit files, follow
 - stop before editing when unrelated local changes would be mixed into the
   slice.
 
+Apply Worktree Settlement before reusing the current checkout, resuming an
+interrupted chat, or retiring a child. Keep workspace-manager lineage, Git
+ancestry, contribution state, and canonical session state separate. Route a
+known second writer to a child and stop for explicit ownership resolution when
+dirty work or writer identity is unknown.
+
 ## 6. Select One Slice
 
 Choose a slice that changes only one kind of thing:
@@ -221,6 +227,8 @@ Summarize:
 - request classification;
 - active loop state;
 - source-control mode, branch, and delivery status;
+- worktree settlement, checkpoint, recovery/retirement disposition, and any
+  operational improvement fingerprint;
 - slice selected or executed;
 - files changed;
 - public contract status;

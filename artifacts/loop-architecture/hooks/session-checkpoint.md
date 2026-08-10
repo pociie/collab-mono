@@ -15,28 +15,33 @@ After readiness acceptance and before dispatch:
 1. Create or explicitly resume one work session under `.collab/memory`.
 2. Record the session id, plan ref, accepted readiness ref, active slice,
    workspace or worktree ref, schema version, and coordinator.
-3. Record the resolved composition ref, each assignment's binding and profile
+3. Record the worktree's full HEAD, tree, selected base and target refs,
+   staged/unstaged/conflicted/untracked manifest digest, workspace-manager
+   lineage, and actual Git ancestry. Verify that at most one chat-session
+   writer is active in the checkout.
+4. Record the resolved composition ref, each assignment's binding and profile
    source chain, coordinator mode, authority envelope, user selection, narrowed
    fields, integration owner and unresolved human gates.
-4. Confirm the workspace session index may contain multiple active sessions and
+5. Confirm the workspace session index may contain multiple active sessions and
    that the client selected the intended session explicitly.
-5. Freeze agent assignments with input refs, output contracts, write and
+6. Freeze agent assignments with input refs, output contracts, write and
    mutable-resource claims, validation, budgets, and stop conditions.
-6. For each model-backed assignment, record the workload, role-bound,
+7. For each model-backed assignment, record the workload, role-bound,
    provider-catalog, pricing-snapshot, cost-envelope, selected model/effort,
    usage-observation, and escalation-policy refs from the
    [Model Cost Selection Hook](model-cost-selection.md).
-7. Check ownership claims across all active sessions in the workspace.
-8. Reject overlapping writes; overlapping reads may continue.
-9. Record the canonical ledger and generated projection refs.
-10. Verify that worker output roots are isolated and peer roots are read-only.
-11. Freeze each context-capsule requirement, communication-policy,
+8. Check ownership claims across all active sessions in the workspace.
+9. Reject overlapping writes; overlapping reads may continue.
+10. Record the canonical ledger and generated projection refs.
+11. Verify that worker output roots are isolated and peer roots are read-only.
+12. Freeze each context-capsule requirement, communication-policy,
     handoff-policy, and checkpoint-policy ref before assignment activation.
-12. For shared tracked documents, freeze the private draft root, publication
+13. For shared tracked documents, freeze the private draft root, publication
     intent, expected base digest, exact target claim, publication owner, and
     recovery policy from
     [Shared Document Publication Governance](../core/shared-document-publication-governance.md).
-13. Start dispatch only after the activation event and ownership audit exist.
+14. Start dispatch only after Worktree Settlement, the activation event, and
+    ownership audit agree.
 
 ## Running Checkpoints
 

@@ -58,6 +58,9 @@ A recovery anchor contains:
 - canonical event position, session revision, projection revision, and state
   digest;
 - workspace/source revision refs without requiring a Git implementation;
+- worktree identity, full HEAD and tree, selected base, integration target,
+  staged/unstaged/conflicted/untracked manifests, and dirty-state digest when
+  repository work is in scope;
 - owned-resource snapshot, patch, blob, and claim refs;
 - validation, decision, handoff, external-effect, and continuation refs;
 - creation actor, authority, and time.
@@ -74,12 +77,15 @@ external SHA review boundary selects another policy.
 ## Recovery Modes
 
 - `resume`: keep current source state, rebuild or refresh derived state, audit
-  claims, and start a fresh run when needed.
+  claims, apply Worktree Settlement, and start a fresh run when needed. Resume
+  in place only when the current checkout remains writer-eligible.
 - `restore_owned_paths`: restore only accepted, digest-bound resources after
   creating a safety checkpoint and obtaining required authority.
 - `fork_from_checkpoint`: preserve current state and begin a new isolated
   workspace/branch/session lineage from the recovery anchor. This is the
-  default when preservation is requested or unrelated drift exists.
+  default when preservation is requested or unrelated drift exists. Record
+  workspace-manager lineage and actual Git base separately, then verify the
+  child's full HEAD before mutation.
 
 External compensation is an operation within an accepted plan, not a fourth
 implicit mode. Missing compensators, ambiguous ownership, unverified digests,
@@ -109,12 +115,13 @@ Execute in this order:
 1. pause dispatch and freeze new mutation;
 2. verify plan freshness and authority;
 3. create and verify a safety checkpoint;
-4. apply one declared operation at a time with durable receipts;
-5. stop on the first uncontained failure;
-6. run the invalidated validation ladder;
-7. append the recovery outcome and projection state;
-8. increment the recovery epoch, create a fresh run, and re-audit ownership;
-9. resume only after canonical/projection reconciliation.
+4. apply Worktree Settlement and verify current-versus-child eligibility;
+5. apply one declared operation at a time with durable receipts;
+6. stop on the first uncontained failure;
+7. run the invalidated validation ladder;
+8. append the recovery outcome and projection state;
+9. increment the recovery epoch, create a fresh run, and re-audit ownership;
+10. resume only after canonical/projection and worktree reconciliation.
 
 Worker completion, a successful process exit, projection freshness, or an
 expired lease does not prove recovery success.

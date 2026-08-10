@@ -33,17 +33,17 @@ isolation, lifecycle, validation or safety gates.
 
 ```ts
 type ActiveWorkImpactDecision =
-  | 'allow_successor'
-  | 'allow_approved_replan'
-  | 'hold_current_plan'
-  | 'require_impact_acknowledgement'
-  | 'require_ownership_resolution'
-  | 'require_hitl_replan'
-  | 'require_revalidation'
-  | 'block_safety';
+  | "allow_successor"
+  | "allow_approved_replan"
+  | "hold_current_plan"
+  | "require_impact_acknowledgement"
+  | "require_ownership_resolution"
+  | "require_hitl_replan"
+  | "require_revalidation"
+  | "block_safety";
 
-type AssignmentTracking = 'tracked' | 'untracked';
-type AssignmentAccess = 'read_only' | 'writer';
+type AssignmentTracking = "tracked" | "untracked";
+type AssignmentAccess = "read_only" | "writer";
 
 interface ActiveWorkChangeReview {
   readonly changeRequest: {
@@ -156,12 +156,14 @@ After approval, and only within the approved delta:
 1. request safe checkpoints from affected writers;
 2. fence dependent successor dispatches;
 3. preserve commits and dirty-resource digests;
-4. release or transfer claims through the existing handoff protocol;
-5. increment plan generation and retain the previous plan digest;
-6. record invalidated validation and readiness refs;
-7. run minimal or guarded readiness as selected by materiality;
-8. rebind Task dependencies and assignments;
-9. resume isolated execution from the accepted baseline.
+4. apply Worktree Settlement to choose current checkout, isolated child,
+   recovery, or preserved abandonment for each affected lane;
+5. release or transfer claims through the existing handoff protocol;
+6. increment plan generation and retain the previous plan digest;
+7. record invalidated validation and readiness refs;
+8. run minimal or guarded readiness as selected by materiality;
+9. rebind Task dependencies and assignments;
+10. resume isolated execution from the accepted baseline.
 
 Requirement-driven pause or supersession is not a worker failure. Contract
 drift does not consume the correction retry budget.

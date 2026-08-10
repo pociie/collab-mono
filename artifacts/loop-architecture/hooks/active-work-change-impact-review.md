@@ -43,8 +43,9 @@ governing-contract digest or prior decision changed.
 10. Reject `approve_as_successor` when any material active-slice flag is set;
     require a scope-appropriate HITL replan decision instead.
 11. After a fresh approval, checkpoint affected lanes, preserve contributions,
-    apply the accepted plan generation, renew readiness and rerun shared
-    worktree preflight before execution.
+    apply Worktree Settlement for current-versus-child and interruption
+    dispositions, apply the accepted plan generation, renew readiness and
+    rerun shared worktree preflight before execution.
 
 ## Decisions
 
@@ -85,6 +86,7 @@ plan, assignments, claims or gates.
 new requirement
   -> Active Work Change Impact Review
   -> HITL decision when material
+  -> Worktree Settlement
   -> Plan Readiness Review
   -> Shared Worktree Preflight
   -> Session Checkpoint

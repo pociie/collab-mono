@@ -7,15 +7,21 @@ the result through Git.
 
 Choose one mode before editing:
 
-| Mode | Use When |
-|---|---|
-| `new_worktree_from_remote_base` | A new slice should start from the latest remote base or the current checkout is dirty. |
-| `continue_current_branch` | The request explicitly continues the current branch and its existing changes belong to the slice. |
+| Mode                                  | Use When                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `new_worktree_from_remote_base`       | A new slice should start from the latest remote base or the current checkout is dirty.                 |
+| `continue_current_branch`             | The request explicitly continues the current branch and its existing changes belong to the slice.      |
 | `documentation_only_current_checkout` | The user requested a small documentation update and the checkout has no conflicting unrelated changes. |
-| `blocked_needs_handoff` | The target branch or checkout state cannot be used safely. |
+| `blocked_needs_handoff`               | The target branch or checkout state cannot be used safely.                                             |
 
 Default to `new_worktree_from_remote_base` for parallel or long-running loop
 work.
+
+Before selecting `continue_current_branch`, apply the
+[Worktree Settlement Hook](../../../hooks/worktree-settlement.md). The current
+checkout is eligible only when one writer owns every dirty path in the accepted
+slice and the worktree checkpoint is fresh. A known second writer routes to an
+isolated child; an unknown writer or dirty owner stops for ownership resolution.
 
 Use
 [Branch Operation Governance](../../../core/branch-operation-governance.md) to
@@ -30,6 +36,13 @@ Run report-only inspection:
 git status --short --branch
 git worktree list
 python3 artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
+```
+
+For current-checkout reuse, interruption recovery, or retirement, also run:
+
+```sh
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py \
+  --repo-root . --input <worktree-settlement-input.json> --format markdown
 ```
 
 Use another base only when the active plan or repository workflow names it.
@@ -47,6 +60,11 @@ git fetch origin main
 git worktree add ../<repo>-<task-slug> -b agent/<task-slug> origin/main
 cd ../<repo>-<task-slug>
 ```
+
+When a workspace manager creates the child, record its full parent worktree id
+separately from the selected Git base and verify the child's actual full HEAD.
+If the base contains an accepted but not integrated contribution, record an
+explicit integration predecessor.
 
 Branch names should describe the slice, not the entire roadmap. Prefer short
 slugs such as `agent/source-control-governance` or
@@ -140,6 +158,7 @@ The final loop report should include:
 - source-control mode;
 - base branch or remote ref;
 - branch name and worktree path;
+- worktree settlement decision, checkpoint, parent lineage, and actual Git base;
 - commits created;
 - validation result;
 - push and pull request status;

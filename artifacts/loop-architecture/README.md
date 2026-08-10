@@ -24,6 +24,7 @@ artifacts/loop-architecture/
     model-cost-routing-governance.md
     execution-provenance-governance.md
     runtime-work-session-governance.md
+    worktree-lifecycle-governance.md
     slice-delivery-observability-governance.md
     shared-document-publication-governance.md
     source-control-governance.md
@@ -37,6 +38,7 @@ artifacts/loop-architecture/
     work-history-checkpoint-recovery-catalog.json
     session-handoff-resume-contract.md
     lifecycle-ledger-reconciliation-contract.md
+    worktree-lifecycle-recovery-contract.md
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
     agent-composition-binding-contract.md
@@ -60,6 +62,8 @@ artifacts/loop-architecture/
     package-review.md
     plan-readiness-review.md
     model-cost-selection.md
+    active-work-change-impact-review.md
+    worktree-settlement.md
     session-checkpoint.md
     session-execution-supervision.md
     session-handoff.md
@@ -125,29 +129,35 @@ For ordinary loop operation:
     when execution needs multiple resumable sessions, parallel agent assignment,
     ownership isolation, durable observations, recovery, or pause and stop
     decisions under `.collab/memory`.
-12. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
+12. [Worktree Lifecycle Governance](./core/worktree-lifecycle-governance.md)
+    when the loop must decide whether work may continue in the current checkout,
+    move to a child, recover an interrupted chat, or retire a worktree.
+13. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
+    when worktree snapshots, writer eligibility, interruption dispositions,
+    improvement fingerprints, or retirement evidence must be machine-readable.
+14. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
     when any selected or inferred agent architecture must turn accepted outputs
     into commits, slice summaries, checkpoints, and final metrics without losing
     pattern-local evidence or authority.
-13. [Source Control Governance](./core/source-control-governance.md) when the
+15. [Source Control Governance](./core/source-control-governance.md) when the
     loop will edit files, create commits, push a branch, or open a pull request.
-14. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+16. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
     when agents draft privately and a single integration owner must publish an
     accepted revision into a shared source-controlled document.
-15. [Branch Operation Governance](./core/branch-operation-governance.md) when
+17. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
-16. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+18. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
-17. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+19. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when the current session must seal and offer a Resume Capsule that a
     distinct new session explicitly accepts before ownership transfer and
     retry-safe resume.
-18. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
+20. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
     when an external task or worker reports completion but the canonical
     lifecycle ledger lacks delivery, ownership, release, or projection facts.
-19. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+21. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
     when long-running or multi-agent execution must distinguish meaningful
     progress, declared waits, settlement, stalls, and orphaned state.
 
@@ -186,6 +196,9 @@ For creating or reviewing a context-specific loop package:
     projections, typed no-echo failures, or a separately authorized encrypted
     sensitive-content boundary. Its policy refs do not activate capture,
     persistence, decryption, or production use.
+14. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
+    when a package can reuse a current checkout, create children, recover
+    interrupted work, or retire managed worktrees.
 
 For managing loop packages over time:
 
@@ -312,6 +325,13 @@ handoff transfer, review backpressure, and recovery decisions. Apply the
 [Session Checkpoint Hook](./hooks/session-checkpoint.md) before dispatch and at
 handoff, fan-in, validation, pause, recovery, and close boundaries.
 
+Use [Worktree Lifecycle Governance](./core/worktree-lifecycle-governance.md)
+and [Worktree Settlement](./hooks/worktree-settlement.md) before selecting the
+current checkout for a writer, starting a child, recovering an interrupted
+chat, or retiring a worktree. Keep Orca lineage, Git ancestry, contribution
+state, and canonical session state separate. Feed recurring operational gaps
+back as closed fingerprints and report-only fixtures.
+
 After dispatch, apply the
 [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
 at rolling waits and worker completion boundaries. Track meaningful progress
@@ -361,6 +381,11 @@ editing and during delivery. Start from the latest remote base when possible,
 prefer a dedicated worktree for parallel branches, keep unrelated dirty changes
 out of the slice, validate before delivery, and finish reviewable work with
 meaningful commits, a push, and a pull request.
+
+Before file edits, use Worktree Settlement to decide `allow_current_writer`,
+`require_isolated_child`, or `require_owner_resolution`. A child is the normal
+route for a known second writer or unrelated dirty checkout; it is not a way to
+bypass an unknown owner, stale checkpoint, or lifecycle divergence.
 
 Use [Branch Operation Governance](./core/branch-operation-governance.md) to bind
 that source-control safety to repository branch names, pull request rules,
