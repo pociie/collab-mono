@@ -28,15 +28,18 @@ Use this order unless the latest user request narrows the work:
    before dispatch when execution uses `.collab/memory`, multiple work
    sessions, resumable work, or parallel agent assignments. Reapply it at
    handoff, fan-in, pause, recovery, and close boundaries.
-9. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
-   must resume, restore owned resources, or fork from a recovery anchor.
-10. [Slice Execution](./slice-execution.md)
-11. [Validation](./validation.md)
-12. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+9. [Session Execution Supervision](./session-execution-supervision.md) after
+   dispatch and throughout rolling waits, worker completion, settlement, and
+   close so progress, liveness, stalls, and orphaned state remain distinct.
+10. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
+    must resume, restore owned resources, or fork from a recovery anchor.
+11. [Slice Execution](./slice-execution.md)
+12. [Validation](./validation.md)
+13. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-13. [Lifecycle Transition](./lifecycle-transition.md)
-14. [Skill Improvement](./skill-improvement.md)
+14. [Lifecycle Transition](./lifecycle-transition.md)
+15. [Skill Improvement](./skill-improvement.md)
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:
@@ -99,4 +102,7 @@ When a hook is applied, record:
 - warnings or blockers found;
 - work session, assignment, claim, checkpoint, or recovery refs when runtime
   session governance was applied;
+- supervision classification, progress and liveness clocks, declared wait,
+  repeated fingerprint, and worker disposition refs when execution supervision
+  was applied;
 - next slice or stop condition.

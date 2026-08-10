@@ -281,6 +281,13 @@ Each session projection should expose:
 Record exact facts separately from estimated or inferred metrics. Each metric
 needs a scope, unit, observation time, source refs, and quality label.
 
+Separate execution progress from runtime liveness. Progress requires a new
+accepted output, validation, transition, decision, or checkpoint ref. A
+heartbeat, connected terminal, recent output timestamp, provider turn duration,
+or terminal spinner redraw proves at most that an execution surface is alive.
+Maintain independent `lastMeaningfulProgressAt` and `lastLivenessAt` values so
+activity projections do not keep completed or stalled work falsely active.
+
 Minimum metric families:
 
 | Family       | Examples                                                                                    |
@@ -297,6 +304,18 @@ available workers. When unreviewed output, human decisions, fan-in wait, or
 ownership conflicts exceed the configured advisory limit, pause new dispatch
 and drain the existing review queue. Record the pause as a decision, not as a
 fabricated worker failure.
+
+Apply the
+[Session Execution Supervision Hook](../hooks/session-execution-supervision.md)
+after dispatch, at rolling wait checkpoints, after every worker completion, and
+before reporting a run or workspace as completed. The hook classifies
+assignments as `productive`, `declared_wait`, `settlement_pending`, `blocked`,
+`stalled`, or `orphaned`; duration alone never selects a state.
+
+Use event-driven blocking waits when the execution surface provides them.
+Repeated `sleep` plus status reads are liveness probes, not progress, and must
+not become the coordinator's normal supervision loop. Every declared wait names
+its dependency or gate, decision owner, wake condition, and bounded next check.
 
 ## Pause, Resume, Rescope, And Stop
 

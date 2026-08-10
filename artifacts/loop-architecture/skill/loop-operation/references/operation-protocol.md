@@ -123,7 +123,27 @@ When documentation changes are requested:
 2. Remove or mark stale guidance only when the new source of truth is clear.
 3. Keep examples as examples, not as mandatory implementation details for every future loop.
 
-## 9. Stop Conditions
+## 9. Supervise Running Work
+
+After dispatch, apply the
+[Session Execution Supervision Hook](../../../hooks/session-execution-supervision.md).
+
+- Read canonical task and dispatch state before terminal output or card state.
+- Record meaningful progress and liveness on separate clocks.
+- Represent dependency waits and human decisions explicitly; use a managed
+  gate rather than encoding `GATE` only in task prose.
+- Prefer the execution surface's bounded event wait to `sleep` plus repeated
+  status reads. A timeout is a checkpoint, not a worker failure.
+- When completion arrives, materialize and validate output, then reuse, retain,
+  or release the worker before waiting again.
+- When the same no-progress fingerprint repeats to the configured limit, stop
+  equivalent retries and pause, rescope, request a decision, or reconcile the
+  lifecycle.
+
+Turn duration, terminal connectivity, recent spinner output, and heartbeat age
+alone do not prove progress, completion, or failure.
+
+## 10. Stop Conditions
 
 Stop implementation and report the required model change if:
 
@@ -143,7 +163,7 @@ When stopped, write a concise proposal:
 - expected compatibility impact;
 - first safe implementation slice after approval.
 
-## 10. Validate
+## 11. Validate
 
 Use the loop's own commands first. If absent, propose a validation ladder:
 
@@ -174,7 +194,7 @@ headline model rate. Permit at most one bounded escalation for the same failure
 fingerprint; a second repetition must stop, change strategy, or request human
 input.
 
-## 11. Update The Loop
+## 12. Update The Loop
 
 After a slice:
 
@@ -188,13 +208,13 @@ After a slice:
 
 Avoid adding another plan file unless the new document has a distinct role that no existing managed document covers.
 
-## 12. Deliver Or Handoff
+## 13. Deliver Or Handoff
 
 When the slice is ready for review, follow the source-control protocol to create
 meaningful commits, push the branch, and open a pull request. If delivery cannot
 complete, record the blocker and leave the branch ready for handoff.
 
-## 13. Report Back
+## 14. Report Back
 
 Summarize:
 
@@ -207,5 +227,7 @@ Summarize:
 - validation result;
 - model-cost decision, price snapshot, usage completeness, escalation count,
   and cost-per-success status when model-backed execution was used;
+- supervision classification, last meaningful progress, last liveness,
+  declared wait or repeated fingerprint, and worker disposition;
 - loop documents updated;
 - next slice or blocker.

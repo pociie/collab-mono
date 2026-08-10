@@ -37,6 +37,7 @@ REQUIRED_PATHS = (
     "hooks/README.md",
     "hooks/plan-readiness-review.md",
     "hooks/session-checkpoint.md",
+    "hooks/session-execution-supervision.md",
     "hooks/checkpoint-recovery.md",
     "hooks/slice-delivery-checkpoint.md",
     "scripts/README.md",
@@ -67,6 +68,16 @@ REQUIRED_CONTENT = {
         "workers/<assignment-id>/",
     ),
     "hooks/session-checkpoint.md": (".collab/memory",),
+    "hooks/session-execution-supervision.md": (
+        "Meaningful Progress",
+        "State Classification",
+        "lastMeaningfulProgressAt",
+        "declared_wait",
+        "settlement_pending",
+        "stalled",
+        "orphaned",
+        "Close And Hygiene Check",
+    ),
     "package/work-history-checkpoint-recovery-contract.md": (
         "Rollback never rewrites facts",
         "fork_from_checkpoint",
@@ -74,6 +85,7 @@ REQUIRED_CONTENT = {
     "package/loop-phase-workflow-candidate.md": (
         "readonly canonicalRoot: '.collab/memory'",
     ),
+    "skill/loop-operation/SKILL.md": ("Session Execution Supervision Hook",),
 }
 
 CONTEXT_SPECIFIC_PATTERNS = (

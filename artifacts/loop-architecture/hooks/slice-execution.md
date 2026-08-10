@@ -38,6 +38,10 @@ It keeps execution scoped and prevents broad redesign from being mixed with vali
 8. After `execute_now`, make the first productive source, test, or requested
    document change. Additional preparation requires a material-invalidation,
    stale-capsule, or failed-preflight ref.
+9. After dispatch, apply the
+   [Session Execution Supervision Hook](./session-execution-supervision.md) and
+   keep meaningful progress separate from liveness until every worker has a
+   terminal disposition.
 
 ## Guardrails
 
@@ -54,6 +58,9 @@ It keeps execution scoped and prevents broad redesign from being mixed with vali
 - Do not let worker completion, heartbeat expiry, or peer artifact access imply
   ownership release or transfer. Apply the
   [Session Checkpoint Hook](./session-checkpoint.md).
+- Do not use agent turn duration, terminal presence, spinner output, or repeated
+  status reads as progress evidence. Do not replace event waits with sleep/poll
+  loops when the execution surface provides a bounded blocking wait.
 - In `coordination_only` mode, do not let the orchestrator reimplement a
   delegated output, substitute for its validator, or create the integration
   commit.

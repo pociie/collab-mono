@@ -47,6 +47,8 @@ Record:
 
 - last canonical event offset and projection revision;
 - assignment state, worker ref, heartbeat, output, and validation refs;
+- supervision state, last meaningful progress, last liveness, declared wait,
+  and worker disposition refs;
 - active, stale, transferred, and conflicting ownership claims;
 - review queue and pending human decisions;
 - exact, estimated, and inferred metric classifications;
@@ -75,6 +77,12 @@ editing the projection.
 A worker completion signal does not release ownership or prove the output
 contract. Materialize and validate the output, accept the handoff, then release
 or transfer the claim.
+
+After dispatch and at every rolling wait or worker-completion boundary, apply
+the [Session Execution Supervision Hook](./session-execution-supervision.md).
+Do not use terminal duration, recent spinner output, or workspace-card state to
+infer progress. Before waiting again, record whether a completed worker is
+reused, explicitly retained, or released.
 
 For shared-document publication, checkpoint draft validation, handoff
 acceptance, target-claim acquisition, base revalidation, sibling

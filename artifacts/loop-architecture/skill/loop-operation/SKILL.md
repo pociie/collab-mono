@@ -16,6 +16,8 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 - Preserve public contracts and module ownership unless a model-change proposal is requested or accepted.
 - Stop implementation when the current model cannot satisfy the next slice safely; explain the model change before continuing.
 - Record validation evidence honestly; do not mark a slice complete merely because a plan was written.
+- Treat provider turn duration, terminal output, and workspace-card activity as
+  observations, not canonical progress or completion evidence.
 - For role-based loops, do not mark execution complete until required role
   artifacts, execution provenance, fan-in synthesis, and validation evidence are
   materialized.
@@ -57,10 +59,15 @@ Operate a documented work loop from current markdown evidence so repeated iterat
     wrappers when behavior preservation requires them.
 13. Materialize subagent, worker, or coordinator findings into the required
     evidence artifacts before fan-in uses them as completion evidence.
-14. Persist usage and cost observations at existing session checkpoints; allow
+14. After dispatch, apply the
+    [Session Execution Supervision Hook](../../hooks/session-execution-supervision.md)
+    at rolling waits and completion boundaries. Prefer event waits to
+    sleep/poll loops, and reuse, retain, or release each completed worker before
+    waiting again.
+15. Persist usage and cost observations at existing session checkpoints; allow
     at most one bounded escalation for the same failure fingerprint.
-15. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
-16. Run validation when code changed; for documentation-only work, state that code tests were not run.
+16. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
+17. Run validation when code changed; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
@@ -71,6 +78,10 @@ Operate a documented work loop from current markdown evidence so repeated iterat
   before role-based execution or when a user selects a concrete agent runtime.
 - Use [AI Execution Governance](../../core/ai-execution-governance.md) before
   mode, capability, evidence, or session-control decisions.
+- Use the
+  [Session Execution Supervision Hook](../../hooks/session-execution-supervision.md)
+  after dispatch to classify productive work, declared waits, settlement,
+  blocked work, stalls, and orphaned lifecycle state.
 - Use [Model Cost Routing Governance](../../core/model-cost-routing-governance.md)
   and the versioned provider catalog before model-backed dispatch.
 - Treat script output as planning evidence, not as automatic permission to edit; if it conflicts with user instructions or source files, inspect the source files.

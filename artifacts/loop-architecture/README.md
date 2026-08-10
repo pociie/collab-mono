@@ -58,6 +58,7 @@ artifacts/loop-architecture/
     plan-readiness-review.md
     model-cost-selection.md
     session-checkpoint.md
+    session-execution-supervision.md
     checkpoint-recovery.md
     slice-delivery-checkpoint.md
     pre-route-workflow-resolution.md
@@ -131,6 +132,9 @@ For ordinary loop operation:
 16. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
+17. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+    when long-running or multi-agent execution must distinguish meaningful
+    progress, declared waits, settlement, stalls, and orphaned state.
 
 For creating or reviewing a context-specific loop package:
 
@@ -277,6 +281,13 @@ workspace-wide ownership claims, durable facts and projections, explicit
 handoff transfer, review backpressure, and recovery decisions. Apply the
 [Session Checkpoint Hook](./hooks/session-checkpoint.md) before dispatch and at
 handoff, fan-in, validation, pause, recovery, and close boundaries.
+
+After dispatch, apply the
+[Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+at rolling waits and worker completion boundaries. Track meaningful progress
+separately from liveness, prefer event-driven waits over polling loops, and
+reuse, retain, or release every completed worker before waiting again. Turn
+duration, terminal presence, and spinner output do not determine task state.
 
 Use [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
 after architecture selection. It normalizes common, nested, context-specific,
