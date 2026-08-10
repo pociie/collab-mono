@@ -1,4 +1,5 @@
 import type {
+  PromptRunShadowComparisonAxisObservation,
   PromptRunShadowLegacyAutoRouteObserver,
   PromptRunShadowModeObservation,
   PromptRunShadowModeObservationRecorder,
@@ -33,6 +34,11 @@ export class InMemoryPromptRunShadowModeObservationRecorder
       workspaceStatus: input.workspaceStatus,
       authorityLookupExpected: input.authorityLookupExpected,
       enforcementPosture: input.enforcementPosture,
+      comparisonAxes: input.comparisonAxes.map(axis => ({
+        axis: axis.axis,
+        status: axis.status,
+        mismatches: [...axis.mismatches],
+      })),
       mismatches: [...input.mismatches],
       zeroGrant: input.zeroGrant,
       hardSafety: input.hardSafety,
@@ -52,13 +58,33 @@ export class InMemoryPromptRunShadowModeObservationRecorder
     const current = this.records.get(input.requestRefId);
     if (current === undefined) return;
     const legacyMismatch = this.mismatches.legacyAutoRoute(input.autoRouteSelected);
-    const retained = current.mismatches.filter(
-      mismatch => mismatch !== 'aligned' && mismatch !== 'legacy_auto_route_without_mode_authority',
-    );
-    const mismatches = legacyMismatch === undefined ? retained : [...retained, legacyMismatch];
+    const comparisonAxes = current.comparisonAxes.map(axis => {
+      if (axis.axis !== 'route') return axis;
+      const retained = axis.mismatches.filter(
+        mismatch => mismatch !== 'legacy_auto_route_without_mode_authority',
+      );
+      const mismatches = legacyMismatch === undefined ? retained : [...retained, legacyMismatch];
+      const derivationUnavailable = current.mismatches.includes(
+        'shadow_profile_derivation_unavailable',
+      );
+      return {
+        axis: axis.axis,
+        status:
+          mismatches.length > 0
+            ? ('mismatch' as const)
+            : axis.status === 'unknown' || derivationUnavailable
+              ? ('unknown' as const)
+              : ('aligned' as const),
+        mismatches,
+      };
+    });
     this.record({
       ...current,
-      mismatches: mismatches.length === 0 ? ['aligned'] : mismatches,
+      comparisonAxes,
+      mismatches: canonicalObservationMismatches(
+        comparisonAxes,
+        current.mismatches.includes('shadow_profile_derivation_unavailable'),
+      ),
     });
   }
 
@@ -117,11 +143,11 @@ function assertObservation(input: PromptRunShadowModeObservation): void {
     !ENFORCEMENT_POSTURES.includes(input.enforcementPosture) ||
     input.workstreams.some(value => !WORKSTREAMS.includes(value)) ||
     input.capabilityIds.some(value => !CAPABILITIES.includes(value)) ||
-    input.mismatches.length === 0 ||
     input.mismatches.some(value => !MISMATCHES.includes(value))
   ) {
     throw new Error('shadow observation vocabulary invalid');
   }
+  assertComparison(input.comparisonAxes, input.mismatches);
   if (
     !hasValidSafetyTuple(input) ||
     input.rollbackOwner !== 'chat-gateway-compatibility' ||
@@ -151,7 +177,80 @@ function assertExactObservationShape(input: PromptRunShadowModeObservation): voi
   }
   assertPlainArray(input.workstreams);
   assertPlainArray(input.capabilityIds);
+  assertPlainArray(input.comparisonAxes);
   assertPlainArray(input.mismatches);
+}
+
+function assertComparison(
+  axes: readonly PromptRunShadowComparisonAxisObservation[],
+  mismatches: PromptRunShadowModeObservation['mismatches'],
+): void {
+  if (axes.length !== COMPARISON_AXES.length || new Set(mismatches).size !== mismatches.length) {
+    throw new Error('shadow observation comparison invalid');
+  }
+  axes.forEach((axis, index) => {
+    if (
+      Object.getPrototypeOf(axis) !== Object.prototype ||
+      !hasExactOwnDataKeys(axis, ['axis', 'mismatches', 'status']) ||
+      axis.axis !== COMPARISON_AXES[index] ||
+      !COMPARISON_STATUSES.includes(axis.status)
+    ) {
+      throw new Error('shadow observation comparison invalid');
+    }
+    assertPlainArray(axis.mismatches);
+    const allowed = AXIS_MISMATCHES[axis.axis];
+    if (
+      new Set(axis.mismatches).size !== axis.mismatches.length ||
+      !isOrderedSubset(axis.mismatches, allowed) ||
+      (axis.status === 'mismatch' && axis.mismatches.length === 0) ||
+      (axis.status !== 'mismatch' && axis.mismatches.length !== 0)
+    ) {
+      throw new Error('shadow observation comparison invalid');
+    }
+  });
+  const derivationUnavailable = mismatches.includes('shadow_profile_derivation_unavailable');
+  const expected = canonicalObservationMismatches(axes, derivationUnavailable);
+  if (!sameValues(mismatches, expected)) {
+    throw new Error('shadow observation comparison invalid');
+  }
+  if (
+    derivationUnavailable &&
+    axes.some(
+      axis =>
+        (axis.axis !== 'route' && axis.status !== 'unknown') ||
+        (axis.axis === 'route' &&
+          (axis.status === 'aligned' ||
+            axis.mismatches.some(
+              mismatch => mismatch !== 'legacy_auto_route_without_mode_authority',
+            ))),
+    )
+  ) {
+    throw new Error('shadow observation comparison invalid');
+  }
+}
+
+function isOrderedSubset(values: readonly string[], canonical: readonly string[]): boolean {
+  let previous = -1;
+  return values.every(value => {
+    const index = canonical.indexOf(value);
+    if (index <= previous) return false;
+    previous = index;
+    return true;
+  });
+}
+
+function canonicalObservationMismatches(
+  axes: readonly PromptRunShadowComparisonAxisObservation[],
+  derivationUnavailable: boolean,
+): PromptRunShadowModeObservation['mismatches'] {
+  const attributed = axes.flatMap(axis => axis.mismatches);
+  if (derivationUnavailable) attributed.push('shadow_profile_derivation_unavailable');
+  if (attributed.length > 0) return attributed;
+  return axes.some(axis => axis.status === 'unknown') ? [] : ['aligned'];
+}
+
+function sameValues(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
 function assertPlainArray(value: unknown): asserts value is readonly unknown[] {
@@ -244,6 +343,30 @@ const CAPABILITIES = [
 ] as const;
 const WORKSPACE_STATUSES = ['not_requested', 'unavailable', 'present_untrusted'] as const;
 const ENFORCEMENT_POSTURES = ['enforced', 'development_open'] as const;
+const COMPARISON_AXES = [
+  'route',
+  'topology',
+  'tier',
+  'workstream_role',
+  'workspace',
+  'rejected_selection',
+] as const;
+const COMPARISON_STATUSES = ['aligned', 'mismatch', 'unknown'] as const;
+const AXIS_MISMATCHES = {
+  route: [
+    'legacy_status_planning_expansion',
+    'legacy_workspace_edit_front_back_expansion',
+    'legacy_auto_route_without_mode_authority',
+  ],
+  topology: ['legacy_topology_differs_from_shadow_workflow'],
+  tier: ['legacy_model_tier_differs_from_shadow_profile'],
+  workstream_role: [
+    'legacy_design_without_explicit_capability',
+    'legacy_specialist_claim_without_canonical_workstream',
+  ],
+  workspace: ['legacy_workspace_resolution_when_not_requested'],
+  rejected_selection: ['shadow_selection_rejected'],
+} as const;
 const MISMATCHES = [
   'aligned',
   'legacy_status_planning_expansion',
@@ -272,6 +395,7 @@ const OBSERVATION_KEYS = [
   'workspaceStatus',
   'authorityLookupExpected',
   'enforcementPosture',
+  'comparisonAxes',
   'mismatches',
   'zeroGrant',
   'hardSafety',

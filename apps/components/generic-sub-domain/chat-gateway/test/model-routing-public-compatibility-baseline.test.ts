@@ -7,6 +7,7 @@ import {
   type PromptRunPublicSubAgentView,
 } from '../domain/prompt-run/reply/prompt-run-public-status-view.js';
 import type { RuntimeManifestSnapshot } from '../domain/prompt-run/index.js';
+import { PromptRunShadowMismatchClassifier } from '../domain/prompt-run/shadow-mode/prompt-run-shadow-mismatch-classifier.js';
 
 type ModelCostPublicField =
   | 'cost'
@@ -56,6 +57,51 @@ function statusSnapshot(
 }
 
 describe('model routing public compatibility baseline', () => {
+  it('keeps public socket payload bytes identical after a private quality-class comparison', () => {
+    const publisher = new RunGatewayPublisherService();
+    const manifest: RuntimeManifestSnapshot = {
+      id: 'manifest-phase-4',
+      runId: 'run-phase-4',
+      providerId: 'openai',
+      model: 'gpt-5.5-mini',
+      skills: [],
+      mcps: [],
+      initScripts: [],
+    };
+    const before = vi.fn();
+    const after = vi.fn();
+    publisher.runtimeManifestSnapshotRecorded({ emit: before }, manifest);
+
+    new PromptRunShadowMismatchClassifier().compare({
+      selectionRejected: false,
+      modelDecisionEvidence: {
+        status: 'decision_created',
+        assignmentRef: 'assignment:phase-4',
+        contractRevision: 'model-cost-session-records-v1',
+        decisionRef: 'decision:phase-4',
+        qualityClass: 'frontier',
+        canonicalReasoningEffort: 'max',
+        narrowingOutcome: 'satisfied',
+        budgetOutcome: 'within_budget',
+        authorityEffect: 'none',
+      },
+      shadow: { workflow: 'direct', workstreams: [], workspaceStatus: 'not_requested' },
+      legacy: {
+        routeKind: 'model_response',
+        topology: 'direct',
+        modelTier: 'small',
+        selectedAgentRoles: [],
+        workspaceLookupPerformed: false,
+      },
+    });
+    publisher.runtimeManifestSnapshotRecorded({ emit: after }, manifest);
+
+    expect(JSON.stringify(after.mock.calls)).toBe(JSON.stringify(before.mock.calls));
+    expect(JSON.stringify(after.mock.calls)).toBe(
+      '[["runtime_manifest_snapshot",{"manifest":{"id":"manifest-phase-4","runId":"run-phase-4","providerId":"openai","model":"gpt-5.5-mini","skills":[],"mcps":[],"initScripts":[]}}]]',
+    );
+  });
+
   it('keeps the runtime manifest payload provider/model-only for model routing facts', () => {
     const emit = vi.fn();
     const publisher = new RunGatewayPublisherService();

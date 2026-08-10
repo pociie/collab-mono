@@ -20,6 +20,11 @@ import type {
   ShadowModelCostDecisionObservation,
   ShadowModelCostDecisionObserver,
 } from '../ports/outbound/model-cost-routing-ports.js';
+import {
+  correlateRuntimeModeModelCostAssignment,
+  type RuntimeModeModelCostParityObservation,
+  type RuntimeModeModelCostParityRequest,
+} from './runtime-mode-model-cost-parity.js';
 
 export interface ShadowModelCostSelectionInput {
   readonly decisionRef: string;
@@ -33,6 +38,8 @@ export interface ShadowModelCostSelectionInput {
   readonly evaluations?: readonly CandidateEvaluation[];
   readonly surfaceReasoningPreset?: string;
   readonly surfaceCapabilitySnapshotRef?: string;
+  /** Preloaded private evidence, correlated before executable resolution. */
+  readonly modeCostParity?: RuntimeModeModelCostParityRequest;
 }
 
 export type ShadowModelCostObservationDelivery =
@@ -45,6 +52,7 @@ export type ShadowModelCostSelectionResult =
       readonly decision: ModelExecutionPolicyDecision;
       readonly compatibility: readonly ProviderCandidateCompatibility[];
       readonly observation: ShadowModelCostDecisionObservation;
+      readonly modeCostParity?: RuntimeModeModelCostParityObservation;
       readonly observationDelivery: ShadowModelCostObservationDelivery;
       readonly currentExecutableSelectionEffect: 'none';
       readonly authorityEffect: 'none';
@@ -54,6 +62,7 @@ export type ShadowModelCostSelectionResult =
       readonly decision?: undefined;
       readonly compatibility: readonly ProviderCandidateCompatibility[];
       readonly observation: ShadowModelCostDecisionObservation;
+      readonly modeCostParity?: RuntimeModeModelCostParityObservation;
       readonly observationDelivery: ShadowModelCostObservationDelivery;
       readonly currentExecutableSelectionEffect: 'none';
       readonly authorityEffect: 'none';
@@ -113,11 +122,18 @@ export class ShadowModelCostSelectionUseCase {
         currentExecutableSelectionEffect: 'none',
         authorityEffect: 'none',
       });
+      const modeCostParity = input.modeCostParity
+        ? correlateRuntimeModeModelCostAssignment({
+            request: input.modeCostParity,
+            shadow: { status: 'unavailable', reason: 'no_compatible_candidate' },
+          })
+        : undefined;
       return deepFreeze({
         status: 'no_compatible_candidate',
         compatibility,
         observation,
         observationDelivery: this.deliver(observation),
+        ...(modeCostParity ? { modeCostParity } : {}),
         currentExecutableSelectionEffect: 'none',
         authorityEffect: 'none',
       });
@@ -157,6 +173,15 @@ export class ShadowModelCostSelectionUseCase {
       currentExecutableSelectionEffect: 'none',
       authorityEffect: 'none',
     });
+    const modeCostParity = input.modeCostParity
+      ? correlateRuntimeModeModelCostAssignment({
+          request: input.modeCostParity,
+          shadow: {
+            status: 'decision_created',
+            decision,
+          },
+        })
+      : undefined;
 
     return deepFreeze({
       status: 'decision_created',
@@ -164,6 +189,7 @@ export class ShadowModelCostSelectionUseCase {
       compatibility,
       observation,
       observationDelivery: this.deliver(observation),
+      ...(modeCostParity ? { modeCostParity } : {}),
       currentExecutableSelectionEffect: 'none',
       authorityEffect: 'none',
     });

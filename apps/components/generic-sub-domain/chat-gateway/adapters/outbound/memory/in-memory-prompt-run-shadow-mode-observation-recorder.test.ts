@@ -2,6 +2,17 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PromptRunShadowModeObservation } from '../../../application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.js';
 import { InMemoryPromptRunShadowModeObservationRecorder } from './in-memory-prompt-run-shadow-mode-observation-recorder.js';
 
+function alignedComparisonAxes(): PromptRunShadowModeObservation['comparisonAxes'] {
+  return [
+    { axis: 'route', status: 'aligned', mismatches: [] },
+    { axis: 'topology', status: 'aligned', mismatches: [] },
+    { axis: 'tier', status: 'aligned', mismatches: [] },
+    { axis: 'workstream_role', status: 'aligned', mismatches: [] },
+    { axis: 'workspace', status: 'aligned', mismatches: [] },
+    { axis: 'rejected_selection', status: 'aligned', mismatches: [] },
+  ];
+}
+
 function observation(requestRefId: string): PromptRunShadowModeObservation {
   return {
     schemaVersion: 1,
@@ -17,6 +28,7 @@ function observation(requestRefId: string): PromptRunShadowModeObservation {
     workspaceStatus: 'not_requested',
     authorityLookupExpected: false,
     enforcementPosture: 'enforced',
+    comparisonAxes: alignedComparisonAxes(),
     mismatches: ['aligned'],
     zeroGrant: true,
     hardSafety: 'preserved',
@@ -42,6 +54,11 @@ describe('InMemoryPromptRunShadowModeObservationRecorder', () => {
     expect(Object.isFrozen(retained)).toBe(true);
     expect(Object.isFrozen(retained?.workstreams)).toBe(true);
     expect(Object.isFrozen(retained?.capabilityIds)).toBe(true);
+    expect(Object.isFrozen(retained?.comparisonAxes)).toBe(true);
+    retained?.comparisonAxes.forEach(axis => {
+      expect(Object.isFrozen(axis)).toBe(true);
+      expect(Object.isFrozen(axis.mismatches)).toBe(true);
+    });
     expect(Object.isFrozen(retained?.mismatches)).toBe(true);
     expect(JSON.stringify(retained)).not.toMatch(
       /content|history|workspacePath|teamId|userId|providerId|modelId|authorityRef|reasoning/,
@@ -174,6 +191,14 @@ describe('InMemoryPromptRunShadowModeObservationRecorder', () => {
     ).records;
     expect(records.get('req-auto-route')).toEqual({
       ...observation('req-auto-route'),
+      comparisonAxes: [
+        {
+          axis: 'route',
+          status: 'mismatch',
+          mismatches: ['legacy_auto_route_without_mode_authority'],
+        },
+        ...alignedComparisonAxes().slice(1),
+      ],
       mismatches: ['legacy_auto_route_without_mode_authority'],
     });
 
@@ -214,5 +239,158 @@ describe('InMemoryPromptRunShadowModeObservationRecorder', () => {
     expect(() => recorder.observe(customPrototype as never)).toThrow(
       'legacy auto-route observation invalid',
     );
+  });
+
+  it('retains unknown axes without recording the comparison as aligned', () => {
+    const recorder = new InMemoryPromptRunShadowModeObservationRecorder();
+    const comparisonAxes = alignedComparisonAxes().map(axis =>
+      axis.axis === 'tier' || axis.axis === 'rejected_selection'
+        ? { ...axis, status: 'unknown' as const }
+        : axis,
+    );
+
+    recorder.record({ ...observation('req-unknown'), comparisonAxes, mismatches: [] });
+    expect(recorder.snapshot('req-unknown')?.comparisonAxes).toEqual(comparisonAxes);
+    expect(recorder.snapshot('req-unknown')?.mismatches).toEqual([]);
+    expect(() =>
+      recorder.record({
+        ...observation('req-unknown-aligned'),
+        comparisonAxes,
+        mismatches: ['aligned'],
+      }),
+    ).toThrow('shadow observation comparison invalid');
+  });
+
+  it('validates exact axis order, vocabulary, status, and mismatch attribution', () => {
+    const recorder = new InMemoryPromptRunShadowModeObservationRecorder();
+    const expectInvalid = (comparisonAxes: unknown, mismatches: unknown = ['aligned']) =>
+      expect(() =>
+        recorder.record({
+          ...observation('req-invalid-comparison'),
+          comparisonAxes,
+          mismatches,
+        } as never),
+      ).toThrow('shadow observation comparison invalid');
+
+    expectInvalid([...alignedComparisonAxes()].reverse());
+    expectInvalid(alignedComparisonAxes().slice(0, 5));
+    expectInvalid(
+      alignedComparisonAxes().map(axis =>
+        axis.axis === 'tier' ? { ...axis, status: 'unavailable' } : axis,
+      ),
+    );
+    expectInvalid(
+      alignedComparisonAxes().map(axis =>
+        axis.axis === 'tier'
+          ? {
+              ...axis,
+              status: 'unknown',
+              mismatches: ['legacy_model_tier_differs_from_shadow_profile'],
+            }
+          : axis,
+      ),
+      ['legacy_model_tier_differs_from_shadow_profile'],
+    );
+    expectInvalid(
+      alignedComparisonAxes().map(axis =>
+        axis.axis === 'tier' ? { ...axis, status: 'mismatch' } : axis,
+      ),
+    );
+    expectInvalid(
+      alignedComparisonAxes().map(axis =>
+        axis.axis === 'tier'
+          ? {
+              ...axis,
+              status: 'mismatch',
+              mismatches: ['legacy_status_planning_expansion'],
+            }
+          : axis,
+      ),
+      ['legacy_status_planning_expansion'],
+    );
+    const tierMismatch = alignedComparisonAxes().map(axis =>
+      axis.axis === 'tier'
+        ? {
+            ...axis,
+            status: 'mismatch',
+            mismatches: ['legacy_model_tier_differs_from_shadow_profile'],
+          }
+        : axis,
+    );
+    expectInvalid(tierMismatch, []);
+    expectInvalid(tierMismatch, [
+      'legacy_model_tier_differs_from_shadow_profile',
+      'legacy_model_tier_differs_from_shadow_profile',
+    ]);
+    expectInvalid(
+      alignedComparisonAxes().map(axis =>
+        axis.axis === 'tier' ? { ...axis, providerId: 'forbidden' } : axis,
+      ),
+    );
+    expectInvalid(
+      alignedComparisonAxes().map(axis =>
+        axis.axis === 'route'
+          ? {
+              ...axis,
+              status: 'mismatch',
+              mismatches: [
+                'legacy_auto_route_without_mode_authority',
+                'legacy_status_planning_expansion',
+              ],
+            }
+          : axis,
+      ),
+      ['legacy_auto_route_without_mode_authority', 'legacy_status_planning_expansion'],
+    );
+    expectInvalid(
+      alignedComparisonAxes().map(axis =>
+        axis.axis === 'route'
+          ? axis
+          : {
+              ...axis,
+              status: 'unknown',
+            },
+      ),
+      ['shadow_profile_derivation_unavailable'],
+    );
+  });
+
+  it('keeps legacy auto-route additive when the retained comparison is unavailable', () => {
+    const recorder = new InMemoryPromptRunShadowModeObservationRecorder();
+    const comparisonAxes = alignedComparisonAxes().map(axis => ({
+      ...axis,
+      status: 'unknown' as const,
+    }));
+    recorder.record({
+      ...observation('req-unavailable-auto-route'),
+      comparisonAxes,
+      mismatches: ['shadow_profile_derivation_unavailable'],
+      policyVersion: 'unavailable',
+      zeroGrant: 'unavailable',
+      hardSafety: 'unavailable',
+      finalEdgeEnforcement: 'unavailable',
+    });
+
+    recorder.observe({ requestRefId: 'req-unavailable-auto-route', autoRouteSelected: true });
+    expect(recorder.snapshot('req-unavailable-auto-route')).toMatchObject({
+      comparisonAxes: [
+        {
+          axis: 'route',
+          status: 'mismatch',
+          mismatches: ['legacy_auto_route_without_mode_authority'],
+        },
+        ...comparisonAxes.slice(1),
+      ],
+      mismatches: [
+        'legacy_auto_route_without_mode_authority',
+        'shadow_profile_derivation_unavailable',
+      ],
+    });
+
+    recorder.observe({ requestRefId: 'req-unavailable-auto-route', autoRouteSelected: false });
+    expect(recorder.snapshot('req-unavailable-auto-route')).toMatchObject({
+      comparisonAxes,
+      mismatches: ['shadow_profile_derivation_unavailable'],
+    });
   });
 });

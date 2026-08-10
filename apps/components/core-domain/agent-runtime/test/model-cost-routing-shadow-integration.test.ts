@@ -58,6 +58,28 @@ const shadowInput: ShadowModelCostSelectionInput = {
     warningThresholdRatio: 0.8,
     budgetOwner: 'budget-owner',
   },
+  modeCostParity: {
+    assignmentRef: 'assignment-1',
+    legacyMode: {
+      mode: 'communication',
+      modelTier: 'small',
+      reasoningEffort: 'low',
+    },
+    persistedEvidence: {
+      status: 'available',
+      assignmentRef: 'assignment-1',
+      decisionRef: 'shadow-decision-1',
+      classification: 'unknown',
+      totalPaidCostMicrousd: null,
+    },
+    userNarrowing: {
+      qualityClasses: ['balanced'],
+      reasoningEfforts: ['medium'],
+      serviceClasses: ['standard'],
+      endpoints: ['responses'],
+    },
+    budgetStatus: 'within_budget',
+  },
 };
 
 const fakeDriver: AgentRuntimeDriver = {
@@ -146,8 +168,17 @@ describe('model cost routing shadow integration', () => {
       selection: { modelProviderId: 'legacy-provider', model: 'legacy-model' },
       shadowModelCostEvidence: {
         status: 'observed',
-        result: { currentExecutableSelectionEffect: 'none', authorityEffect: 'none' },
         usageObservation: 'unavailable_before_execution',
+        result: {
+          currentExecutableSelectionEffect: 'none',
+          authorityEffect: 'none',
+          modeCostParity: {
+            status: 'matched',
+            legacyModeSelectionEffect: 'none',
+            currentExecutableSelectionEffect: 'none',
+            authorityEffect: 'none',
+          },
+        },
         currentExecutableSelectionEffect: 'none',
         authorityEffect: 'none',
       },

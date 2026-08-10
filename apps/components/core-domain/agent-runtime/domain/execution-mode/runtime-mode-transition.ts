@@ -140,7 +140,7 @@ export class RuntimeModeTransitionPolicy {
       workspace: input.workspace,
       decision: input.capabilityDecision,
     });
-    const budget = budgetFrom(input.budget, requestedMode);
+    const budget = budgetFrom(input.budget, priorMode, requestedMode);
     const checks = checksFrom(input.checks);
     const evidenceRefs = evidenceRefsFrom(input.evidenceRefs);
     const stopReason = stopReasonFor({
@@ -230,23 +230,26 @@ function stringRefsFrom(value: unknown, allowEmpty: boolean): readonly string[] 
 
 function budgetFrom(
   value: unknown,
+  priorMode: HarnessExecutionMode,
   requestedMode: HarnessExecutionMode,
 ): RuntimeModeBudgetSnapshot {
   if (!isPlainRecord(value) || !hasExactKeys(value, BUDGET_KEYS)) {
     throw new RuntimeModeContractError('budget_material_invalid');
   }
-  const maximum = RuntimeModePolicyCatalog.standard().derive({ mode: requestedMode }).execution
-    .budget;
+  const catalog = RuntimeModePolicyCatalog.standard();
+  const priorMaximum = catalog.derive({ mode: priorMode }).execution.budget;
+  const requestedMaximum = catalog.derive({ mode: requestedMode }).execution.budget;
   const budget = {} as Record<keyof RuntimeModeBudgetSnapshot, number>;
   for (const key of BUDGET_KEYS) {
     const candidate = ownValue(value, key);
     if (
       !Number.isSafeInteger(candidate) ||
       (candidate as number) < 0 ||
-      (candidate as number) > maximum[key]
+      (candidate as number) > Math.min(priorMaximum[key], requestedMaximum[key])
     ) {
       throw new RuntimeModeContractError(
-        Number.isSafeInteger(candidate) && (candidate as number) > maximum[key]
+        Number.isSafeInteger(candidate) &&
+          (candidate as number) > Math.min(priorMaximum[key], requestedMaximum[key])
           ? 'budget_widening_denied'
           : 'budget_material_invalid',
       );

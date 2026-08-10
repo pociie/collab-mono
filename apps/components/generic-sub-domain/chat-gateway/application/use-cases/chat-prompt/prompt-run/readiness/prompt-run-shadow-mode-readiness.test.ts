@@ -18,6 +18,7 @@ import {
   PromptRunShadowModeContinuationReadiness,
   PromptRunShadowModeReadiness,
 } from './prompt-run-shadow-mode-readiness.js';
+import type { PromptRunAgentRuntimeModelDecisionEvidence } from '../../../../../domain/prompt-run/shadow-mode/prompt-run-shadow-mismatch-classifier.js';
 
 type InvalidSafetyMarker =
   | 'zeroGrant'
@@ -27,6 +28,22 @@ type InvalidSafetyMarker =
   | 'execution.hardSafety'
   | 'execution.finalEdgeEnforcement'
   | 'capabilityDecision.zeroGrant';
+
+const COMPARISON_AXIS_ORDER = [
+  'route',
+  'topology',
+  'tier',
+  'workstream_role',
+  'workspace',
+  'rejected_selection',
+] as const;
+
+function axisStatus(
+  observation: PromptRunShadowModeObservation | undefined,
+  axis: PromptRunShadowModeObservation['comparisonAxes'][number]['axis'],
+) {
+  return observation?.comparisonAxes.find(item => item.axis === axis);
+}
 
 function legacy(routeKind = 'model_response') {
   return {
@@ -90,6 +107,8 @@ function dependencies(
       | 'decision-overlap'
       | 'budget-extra'
       | 'duplicate-evidence';
+    readonly modelDecisionEvidence?: PromptRunAgentRuntimeModelDecisionEvidence;
+    readonly modelDecisionEvidenceThrows?: boolean;
   } = {},
 ) {
   const records: PromptRunShadowModeObservation[] = [];
@@ -137,6 +156,23 @@ function dependencies(
       workstreamReader: { read: vi.fn(() => input.workstreams ?? []) },
       capabilityReader: { read: vi.fn(() => input.capabilities ?? []) },
       postureReader: { read: vi.fn(() => 'enforced' as const) },
+      modelDecisionEvidenceReader: {
+        read: vi.fn(() => {
+          if (input.modelDecisionEvidenceThrows) throw new Error('projection unavailable');
+          return (
+            input.modelDecisionEvidence ?? {
+              status: 'unavailable',
+              reason: 'missing_projection',
+              decisionRef: 'unknown',
+              qualityClass: 'unknown',
+              canonicalReasoningEffort: 'unknown',
+              narrowingOutcome: 'unknown',
+              budgetOutcome: 'unknown',
+              authorityEffect: 'none',
+            }
+          );
+        }),
+      },
       recorder: { record: vi.fn(record => records.push(record)) },
       seedIssuer: {
         issue: vi.fn(seed => {
@@ -738,6 +774,12 @@ describe('PromptRunShadowModeReadiness', () => {
         finalEdgeEnforcement: 'unavailable',
       }),
     ]);
+    expect(harness.records[0]?.comparisonAxes.map(axis => axis.axis)).toEqual(
+      COMPARISON_AXIS_ORDER,
+    );
+    expect(harness.records[0]?.comparisonAxes).toEqual(
+      COMPARISON_AXIS_ORDER.map(axis => ({ axis, status: 'unknown', mismatches: [] })),
+    );
   });
 
   it.each(['zeroGrant', 'hardSafety', 'finalEdgeEnforcement'] as const)(
@@ -787,6 +829,122 @@ describe('PromptRunShadowModeReadiness', () => {
         finalEdgeEnforcement: 'unavailable',
       }),
     ]);
+  });
+
+  it('uses only provider-neutral Agent Runtime decision evidence in the tier comparison', () => {
+    const harness = dependencies({
+      modelDecisionEvidence: {
+        status: 'decision_created',
+        assignmentRef: 'assignment:gateway-shadow',
+        contractRevision: 'model-cost-session-records-v1',
+        decisionRef: 'decision:gateway-shadow',
+        qualityClass: 'economy',
+        canonicalReasoningEffort: 'xhigh',
+        narrowingOutcome: 'satisfied',
+        budgetOutcome: 'within_budget',
+        authorityEffect: 'none',
+      },
+    });
+
+    new PromptRunShadowModeReadiness(harness.value).observe({
+      requestRefId: 'req-model-evidence',
+      taskRefId: 'task-model-evidence',
+      content: 'hello',
+      legacy: { ...legacy(), modelTier: 'strong' },
+    });
+
+    expect(harness.value.modelDecisionEvidenceReader.read).toHaveBeenCalledWith({
+      requestRefId: 'req-model-evidence',
+      taskRefId: 'task-model-evidence',
+    });
+    expect(harness.records[0]?.mismatches).toContain(
+      'legacy_model_tier_differs_from_shadow_profile',
+    );
+    expect(axisStatus(harness.records[0], 'tier')).toEqual({
+      axis: 'tier',
+      status: 'mismatch',
+      mismatches: ['legacy_model_tier_differs_from_shadow_profile'],
+    });
+    expect(axisStatus(harness.records[0], 'rejected_selection')?.status).toBe('aligned');
+    expect(JSON.stringify(harness.records[0])).not.toMatch(/providerId|modelId|pricing/);
+  });
+
+  it('isolates a failing model-decision reader and leaves its comparison unavailable', () => {
+    const harness = dependencies({ modelDecisionEvidenceThrows: true });
+
+    expect(() =>
+      new PromptRunShadowModeReadiness(harness.value).observe({
+        requestRefId: 'req-model-evidence-failure',
+        content: 'status',
+        legacy: { ...legacy('status_query'), workspaceLookupPerformed: false },
+      }),
+    ).not.toThrow();
+    expect(harness.records[0]).toMatchObject({
+      policyVersion: 'ai-execution-mode-catalog-v1',
+      mismatches: ['legacy_status_planning_expansion'],
+    });
+    expect(harness.records[0]?.mismatches).not.toContain(
+      'legacy_model_tier_differs_from_shadow_profile',
+    );
+    expect(harness.records[0]?.mismatches).not.toContain('shadow_profile_derivation_unavailable');
+    expect(axisStatus(harness.records[0], 'tier')?.status).toBe('unknown');
+    expect(axisStatus(harness.records[0], 'rejected_selection')?.status).toBe('unknown');
+    expect(harness.records[0]?.mismatches).not.toContain('aligned');
+  });
+
+  it.each([
+    {
+      label: 'provider-bearing',
+      evidence: {
+        status: 'unavailable',
+        reason: 'missing_projection',
+        decisionRef: 'unknown',
+        qualityClass: 'unknown',
+        canonicalReasoningEffort: 'unknown',
+        narrowingOutcome: 'unknown',
+        budgetOutcome: 'unknown',
+        authorityEffect: 'none',
+        providerId: 'forbidden',
+      },
+    },
+    {
+      label: 'incomplete',
+      evidence: {
+        status: 'unavailable',
+        reason: 'missing_projection',
+        decisionRef: 'unknown',
+        qualityClass: 'unknown',
+      },
+    },
+    {
+      label: 'malformed',
+      evidence: Object.assign(Object.create({ inherited: true }), {
+        status: 'unavailable',
+        reason: 'missing_projection',
+        decisionRef: 'unknown',
+        qualityClass: 'unknown',
+        canonicalReasoningEffort: 'unknown',
+        narrowingOutcome: 'unknown',
+        budgetOutcome: 'unknown',
+        authorityEffect: 'none',
+      }),
+    },
+  ])('rejects $label decision evidence fail-open with unknown axes', ({ evidence }) => {
+    const harness = dependencies({
+      modelDecisionEvidence: evidence as unknown as PromptRunAgentRuntimeModelDecisionEvidence,
+    });
+
+    expect(() =>
+      new PromptRunShadowModeReadiness(harness.value).observe({
+        requestRefId: `req-${evidence.status}-invalid-evidence`,
+        content: 'hello',
+        legacy: { ...legacy(), workspaceLookupPerformed: false },
+      }),
+    ).not.toThrow();
+    expect(axisStatus(harness.records[0], 'tier')?.status).toBe('unknown');
+    expect(axisStatus(harness.records[0], 'rejected_selection')?.status).toBe('unknown');
+    expect(harness.records[0]?.mismatches).toEqual([]);
+    expect(JSON.stringify(harness.records[0])).not.toMatch(/providerId|forbidden/);
   });
 
   it('swallows recorder failure to preserve the legacy path', () => {
