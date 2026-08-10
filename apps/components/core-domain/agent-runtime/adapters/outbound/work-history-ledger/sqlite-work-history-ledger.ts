@@ -266,6 +266,19 @@ function scopeRefsOverlap(
   return left.scope_kind === right.scope_kind && left.scope_ref === right.scope_ref;
 }
 
+function claimCoversResource(
+  claim: Pick<CurrentOwnershipClaimRow, 'scope_kind' | 'scope_ref'>,
+  resourceRef: string,
+): boolean {
+  if (!pathLikeScope(claim.scope_kind)) return false;
+  const claimRef = claim.scope_ref.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/$/, '');
+  const normalizedResourceRef = resourceRef
+    .replaceAll('\\', '/')
+    .replace(/^\.\//, '')
+    .replace(/\/$/, '');
+  return claimRef === normalizedResourceRef || normalizedResourceRef.startsWith(`${claimRef}/`);
+}
+
 function sameSortedNames(actual: readonly string[], expected: readonly string[]): boolean {
   const sortedActual = [...actual].sort();
   const sortedExpected = [...expected].sort();
@@ -2079,22 +2092,6 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       if (matches.length > 1) return `${prefix}_selected_claim_ref_ambiguous`;
       selectedClaims.set(matches[0]!.claim_event_id, matches[0]!);
     }
-    for (const resource of resources) {
-      const selectedForResource = activeClaims.filter(
-        claim =>
-          claim.claim_event_id === resource.ownershipClaimRef ||
-          claim.claim_logical_id === resource.ownershipClaimRef,
-      );
-      if (
-        selectedForResource.length !== 1 ||
-        !scopeRefsOverlap(selectedForResource[0]!, {
-          scope_kind: 'path',
-          scope_ref: resource.resourceRef,
-        })
-      ) {
-        return `${prefix}_resource_claim_not_active`;
-      }
-    }
     const omittedOverlappingClaim = activeClaims.some(
       claim =>
         !selectedClaims.has(claim.claim_event_id) &&
@@ -2103,6 +2100,19 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         ),
     );
     if (omittedOverlappingClaim) return `${prefix}_active_claim_omitted`;
+    for (const resource of resources) {
+      const selectedForResource = activeClaims.filter(
+        claim =>
+          claim.claim_event_id === resource.ownershipClaimRef ||
+          claim.claim_logical_id === resource.ownershipClaimRef,
+      );
+      if (
+        selectedForResource.length !== 1 ||
+        !claimCoversResource(selectedForResource[0]!, resource.resourceRef)
+      ) {
+        return `${prefix}_resource_claim_not_active`;
+      }
+    }
     return undefined;
   }
 

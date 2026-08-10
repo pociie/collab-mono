@@ -408,6 +408,193 @@ describe('work history ledger writes', () => {
     ledger.close();
   });
 
+  it('requires checkpoint claims to cover ordinary snapshots and restorable recovery anchors', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-checkpoint-claim-containment-');
+    roots.push(fixture.root);
+    const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath, now: () => occurredAt });
+    const artifacts = new FilesystemRuntimeLedgerArtifactStore(fixture.memoryRoot);
+    await ledger.initialize();
+    await ledger.createOrResumeSession({
+      ...identity('operation:create', 0),
+      activeSliceRef: 'slice:1',
+      occurredAt,
+    });
+    insertCurrentClaim(fixture.dbPath, { scopeRef: 'src/file.ts' });
+    await ledger.appendEvent({
+      ...identity('operation:event:1', 1),
+      event: event('event:1', 1),
+    });
+    const projection = new AtomicRuntimeSessionProjection({
+      memoryRoot: fixture.memoryRoot,
+      ledger,
+      generationId: () => 'checkpoint-claim-containment-generation',
+    });
+    await projection.rebuild('session-1');
+
+    const artifactBytes = new TextEncoder().encode('restorable recovery anchor\n');
+    const stored = await artifacts.store({
+      bytes: artifactBytes,
+      mediaType: 'text/plain',
+      classification: 'internal',
+      safety: {
+        valueSafe: true,
+        containsSecret: false,
+        containsPrivateReasoning: false,
+        containsRawToolOutput: false,
+      },
+      createdAt: occurredAt,
+    });
+    expect(stored).toMatchObject({ outcome: 'stored', contentDigest: sha256(artifactBytes) });
+
+    const checkpointBase = {
+      checkpointKind: 'manual' as const,
+      sessionRef: 'session-1',
+      sliceRef: 'slice:1',
+      runRef: 'run:1',
+      recoveryEpoch: 0,
+      canonicalEventOffset: 1,
+      sessionSequence: 1,
+      sessionRevision: 2,
+      projectionRevision: 2,
+      validationRefs: ['validation:claim-containment'],
+      decisionRefs: ['decision:claim-containment'],
+      externalEffectRefs: [],
+      continuationRef: 'continuation:claim-containment',
+      createdAt: occurredAt,
+      createdBy: 'worker:1',
+    };
+    const ordinaryReverseContainment = {
+      ...checkpointBase,
+      checkpointId: 'checkpoint:narrow-claim-broad-resource',
+      resourceSnapshots: [
+        {
+          resourceRef: 'src',
+          ownershipClaimRef: 'claim:1',
+          contentDigest: sha256('ordinary snapshot'),
+          recovery: 'reference_only' as const,
+        },
+      ],
+    };
+    const ordinaryCommand = {
+      ...identity('operation:checkpoint:narrow-claim-broad-resource', 2),
+      checkpoint: {
+        ...ordinaryReverseContainment,
+        stateDigest: reconciledWorkCheckpointStateDigest(ordinaryReverseContainment),
+      },
+    };
+    expect(await ledger.appendCheckpoint(ordinaryCommand)).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'checkpoint_resource_claim_not_active',
+    });
+    expect(await ledger.appendCheckpoint(ordinaryCommand)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'rejected',
+      failureCode: 'checkpoint_resource_claim_not_active',
+    });
+
+    const restorableReverseContainment = {
+      ...checkpointBase,
+      checkpointId: 'checkpoint:narrow-claim-broad-recovery-anchor',
+      resourceSnapshots: [
+        {
+          resourceRef: 'src',
+          ownershipClaimRef: 'claim:1',
+          contentDigest: sha256(artifactBytes),
+          artifactRef: stored.artifactRef,
+          recovery: 'restorable' as const,
+        },
+      ],
+    };
+    const restorableCommand = {
+      ...identity('operation:checkpoint:narrow-claim-broad-recovery-anchor', 2),
+      checkpoint: {
+        ...restorableReverseContainment,
+        stateDigest: reconciledWorkCheckpointStateDigest(restorableReverseContainment),
+      },
+    };
+    expect(await ledger.appendCheckpoint(restorableCommand)).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'checkpoint_resource_claim_not_active',
+    });
+    expect(await ledger.appendCheckpoint(restorableCommand)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'rejected',
+      failureCode: 'checkpoint_resource_claim_not_active',
+    });
+
+    const rejectedState = openDatabase(fixture.dbPath);
+    expect(
+      rejectedState
+        .prepare(
+          `SELECT
+             (SELECT COUNT(*) FROM work_checkpoint) AS checkpoints,
+             (SELECT COUNT(*) FROM work_checkpoint_resource) AS resources,
+             (SELECT COUNT(*) FROM operation_receipt
+               WHERE operation_id IN (
+                 'operation:checkpoint:narrow-claim-broad-resource',
+                 'operation:checkpoint:narrow-claim-broad-recovery-anchor'
+               )) AS receipts,
+             (SELECT revision FROM runtime_ledger_session WHERE session_id = 'session-1') AS revision,
+             (SELECT state FROM projection_cursor WHERE session_id = 'session-1') AS projection_state`,
+        )
+        .get(),
+    ).toEqual({
+      checkpoints: 0,
+      resources: 0,
+      receipts: 2,
+      revision: 2,
+      projection_state: 'fresh',
+    });
+    rejectedState.close();
+
+    releaseCurrentClaim(fixture.dbPath, {
+      claimEventId: 'claim-event:1:released',
+      claimId: 'claim:1',
+      scopeRef: 'src/file.ts',
+    });
+    insertCurrentClaim(fixture.dbPath, {
+      claimEventId: 'claim-event:broader',
+      claimId: 'claim:broader',
+      scopeRef: 'src',
+      createdAt: '2026-08-10T01:01:00.000Z',
+    });
+    const validContainment = {
+      ...checkpointBase,
+      checkpointId: 'checkpoint:equal-and-broader-claims',
+      resourceSnapshots: [
+        {
+          resourceRef: 'src',
+          ownershipClaimRef: 'claim:broader',
+          contentDigest: sha256('equal scope'),
+          recovery: 'reference_only' as const,
+        },
+        {
+          resourceRef: 'src/file.ts',
+          ownershipClaimRef: 'claim:broader',
+          contentDigest: sha256(artifactBytes),
+          artifactRef: stored.artifactRef,
+          recovery: 'restorable' as const,
+        },
+      ],
+    };
+    const validCommand = {
+      ...identity('operation:checkpoint:equal-and-broader-claims', 2),
+      checkpoint: {
+        ...validContainment,
+        stateDigest: reconciledWorkCheckpointStateDigest(validContainment),
+      },
+    };
+    expect(await ledger.appendCheckpoint(validCommand)).toMatchObject({
+      outcome: 'committed',
+      sessionRevision: 3,
+    });
+    expect(await ledger.appendCheckpoint(validCommand)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'committed',
+    });
+    ledger.close();
+  });
+
   it('reconciles generic checkpoints with the event chain and rolls back every checkpoint stage', async () => {
     const fixture = temporaryLedgerPath('collab-ledger-checkpoint-atomicity-');
     roots.push(fixture.root);
@@ -788,6 +975,77 @@ describe('work history ledger writes', () => {
       generationId: () => 'generation-pre-dispatch-2',
     });
     await nextProjection.rebuild('session-1');
+    const reverseContainmentCheckpointWithoutDigest = {
+      ...checkpointWithoutDigest,
+      checkpointId: 'checkpoint:pre-dispatch-narrow-claim-broad-resource',
+      canonicalEventOffset: 2,
+      sessionSequence: 2,
+      sessionRevision: 2,
+      projectionRevision: 2,
+      resourceSnapshots: checkpointWithoutDigest.resourceSnapshots.map(resource => ({
+        ...resource,
+        resourceRef: 'src',
+      })),
+    };
+    const reverseContainmentStateDigest = acceptedPreDispatchCheckpointStateDigest({
+      checkpoint: reverseContainmentCheckpointWithoutDigest,
+      activeSliceRef: 'slice:1',
+      facts,
+    });
+    const reverseContainmentCommand = {
+      ...identity('operation:pre-dispatch-narrow-claim-broad-resource', 2),
+      checkpoint: {
+        ...reverseContainmentCheckpointWithoutDigest,
+        stateDigest: reverseContainmentStateDigest,
+      },
+      checkpointEvent: {
+        ...event(
+          'event:pre-dispatch-narrow-claim-broad-resource',
+          2,
+          sha256(stableJson(command.checkpointEvent)),
+        ),
+        eventType: 'pre_dispatch_checkpoint_accepted' as const,
+        causationId: 'root',
+        payloadDigest: reverseContainmentStateDigest,
+      },
+      facts,
+    };
+    expect(
+      await ledger.commitAcceptedPreDispatchCheckpoint(reverseContainmentCommand),
+    ).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'pre_dispatch_resource_claim_not_active',
+    });
+    expect(
+      await ledger.commitAcceptedPreDispatchCheckpoint(reverseContainmentCommand),
+    ).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'rejected',
+      failureCode: 'pre_dispatch_resource_claim_not_active',
+    });
+    const reverseContainmentState = openDatabase(fixture.dbPath);
+    expect(
+      reverseContainmentState
+        .prepare(
+          `SELECT
+             (SELECT COUNT(*) FROM work_history_event) AS events,
+             (SELECT COUNT(*) FROM work_checkpoint) AS checkpoints,
+             (SELECT COUNT(*) FROM pre_dispatch_checkpoint_fact) AS facts,
+             (SELECT COUNT(*) FROM operation_receipt
+               WHERE operation_id = 'operation:pre-dispatch-narrow-claim-broad-resource') AS receipts,
+             (SELECT revision FROM runtime_ledger_session WHERE session_id = 'session-1') AS revision,
+             (SELECT state FROM projection_cursor WHERE session_id = 'session-1') AS projection_state`,
+        )
+        .get(),
+    ).toEqual({
+      events: 1,
+      checkpoints: 1,
+      facts: 1,
+      receipts: 1,
+      revision: 2,
+      projection_state: 'fresh',
+    });
+    reverseContainmentState.close();
     const invalidCheckpoint = {
       ...checkpointWithoutDigest,
       checkpointId: 'checkpoint:pre-dispatch-invalid-state',
@@ -964,6 +1222,62 @@ describe('work history ledger writes', () => {
     ).toMatchObject({
       outcome: 'rejected',
       failureCode: 'pre_dispatch_selected_claim_ref_missing_or_inactive',
+    });
+
+    insertCurrentClaim(fixture.dbPath, {
+      claimEventId: 'claim-event:broader',
+      claimId: 'claim:broader',
+      scopeRef: 'src',
+      createdAt: '2026-08-10T01:01:30.000Z',
+    });
+    const broaderClaimFacts = {
+      ...facts,
+      ownershipClaimEventRefs: ['claim-event:broader'],
+    };
+    const broaderClaimCheckpointWithoutDigest = {
+      ...checkpointWithoutDigest,
+      checkpointId: 'checkpoint:pre-dispatch-broader-claim',
+      canonicalEventOffset: 2,
+      sessionSequence: 2,
+      sessionRevision: 2,
+      projectionRevision: 2,
+      resourceSnapshots: checkpointWithoutDigest.resourceSnapshots.map(resource => ({
+        ...resource,
+        resourceRef: 'src/nested/file.ts',
+        ownershipClaimRef: 'claim:broader',
+      })),
+    };
+    const broaderClaimStateDigest = acceptedPreDispatchCheckpointStateDigest({
+      checkpoint: broaderClaimCheckpointWithoutDigest,
+      activeSliceRef: 'slice:1',
+      facts: broaderClaimFacts,
+    });
+    const broaderClaimCommand = {
+      ...identity('operation:pre-dispatch-broader-claim', 2),
+      checkpoint: {
+        ...broaderClaimCheckpointWithoutDigest,
+        stateDigest: broaderClaimStateDigest,
+      },
+      checkpointEvent: {
+        ...event(
+          'event:pre-dispatch-broader-claim',
+          2,
+          sha256(stableJson(command.checkpointEvent)),
+        ),
+        eventType: 'pre_dispatch_checkpoint_accepted' as const,
+        causationId: 'root',
+        payloadDigest: broaderClaimStateDigest,
+      },
+      facts: broaderClaimFacts,
+    };
+    expect(await ledger.commitAcceptedPreDispatchCheckpoint(broaderClaimCommand)).toMatchObject({
+      outcome: 'committed',
+      sessionRevision: 3,
+      eventOffset: 2,
+    });
+    expect(await ledger.commitAcceptedPreDispatchCheckpoint(broaderClaimCommand)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'committed',
     });
     ledger.close();
   });
