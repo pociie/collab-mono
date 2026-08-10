@@ -66,6 +66,11 @@ and displays:
 
 > 재검증 전 실행 금지 / Do not act before revalidation
 
+`FRESH` requires complete `target`, `assignments`, `request`, `contract`, and
+`source` coverage, with a current revision on every covering record. Target,
+assignment, request, and contract observations must equal their canonical
+packet binding even when observed and current values equal one another.
+
 ## Safe Projection
 
 Only normalized opaque ids, refs, repository-relative paths, conflict domains,
@@ -73,6 +78,16 @@ digests, commits, timestamps, enums, and fixed renderer text may appear. The
 envelope has no raw-content field. The renderer does not print change-request
 prose, terminal transcripts, secrets, private reasoning, or unchecked strings.
 Unsafe refs and paths fail closed without echoing their value.
+
+The same semantic policy is enforced manually and by the human-view schema.
+After case-folding and removing allowed separators, it rejects credential,
+secret, access-token, bearer, password, API-key, private-key, raw-prompt,
+prompt, content, and instruction markers in every rendered identifier,
+reference, path, domain, revision, collector, owner, worktree,
+acknowledgement, receipt, and history slot. Separator insertion, camel case,
+and lowercase concatenation do not bypass the policy. Ordinary Orca refs, Git
+refs, fixture refs, commits, digests, artifact paths, and source domains remain
+valid.
 
 Source records declare `sourceKind`, `authorityClass`, `observedAt`,
 `observedRevisionOrDigest`, optional `currentRevisionOrDigest`, invalidation
@@ -82,7 +97,12 @@ freshness-relevant source becomes `UNKNOWN_FRESHNESS`.
 Decision receipts must match the canonical decision, request, packet, target,
 assignment-set, and contract bindings. They declare expiry and invalidation,
 and list `effectsAuthorized` separately from `effectsNotAuthorized`. A receipt
-is evidence of human intent only; it never performs those effects.
+is evidence of human intent only; it never performs those effects. Eligible
+follow-up effects are bounded by the exact canonical decision: successor,
+pause-and-replan, and owner-transfer intent each have distinct allowlists;
+`defer` and `reject` have none. Owner-transfer approval never grants the
+`ownership_transfer` effect, and every non-authority effect remains explicit in
+`effectsNotAuthorized`.
 
 ## Rendering
 

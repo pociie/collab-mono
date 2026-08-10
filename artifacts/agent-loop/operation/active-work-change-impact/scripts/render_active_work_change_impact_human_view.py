@@ -26,6 +26,19 @@ SPEC.loader.exec_module(MACHINE)
 SAFE_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+\-]{0,255}$")
 SAFE_PATH = re.compile(r"^[A-Za-z0-9._@+\-]+(?:/[A-Za-z0-9._@+\-]+)*$")
 TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+SEMANTICALLY_UNSAFE = (
+    "credential",
+    "secret",
+    "accesstoken",
+    "bearer",
+    "password",
+    "apikey",
+    "privatekey",
+    "rawprompt",
+    "prompt",
+    "content",
+    "instruction",
+)
 
 LOCALES = {"ko-KR+en-US", "en-US+ko-KR"}
 SOURCE_KINDS = {
@@ -95,6 +108,26 @@ NON_AUTHORITY_EFFECTS = {
     "data_migration",
     "destructive_action",
     "production_activation",
+}
+DECISION_ELIGIBLE_EFFECTS = {
+    "approve_as_successor": {
+        "append_independent_successor",
+        "renew_plan_readiness",
+        "run_shared_worktree_preflight",
+    },
+    "approve_pause_and_replan": {
+        "request_safe_checkpoint",
+        "apply_approved_plan_delta",
+        "renew_plan_readiness",
+        "run_shared_worktree_preflight",
+    },
+    "approve_owner_transfer": {
+        "request_safe_checkpoint",
+        "renew_plan_readiness",
+        "run_shared_worktree_preflight",
+    },
+    "defer": set(),
+    "reject": set(),
 }
 HISTORY_KINDS = {
     "packet_created",
@@ -215,8 +248,49 @@ def _choice(value: Any, name: str, choices: set[str]) -> str:
     return value
 
 
+def _semantic_safe(value: str) -> bool:
+    compact = re.sub(r"[^A-Za-z0-9]", "", value).lower()
+    return not any(term in compact for term in SEMANTICALLY_UNSAFE)
+
+
+def _reject_unsafe_render_candidates(value: Any, field: str | None = None) -> None:
+    """Reject semantic payload markers before canonical validation can echo them."""
+    rendered_fields = {
+        "id",
+        "repositoryId",
+        "integrationTargetRef",
+        "affectedAssignmentIds",
+        "ownerRef",
+        "worktreeId",
+        "writePaths",
+        "conflictDomains",
+        "assignmentId",
+        "acknowledgementRef",
+        "invalidatedEvidenceRefs",
+        "decisionRef",
+        "reference",
+        "observedRevisionOrDigest",
+        "currentRevisionOrDigest",
+        "collectedBy",
+        "supersedesRefs",
+        "supersedesReceiptRefs",
+        "ref",
+        "supersededByRef",
+    }
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _reject_unsafe_render_candidates(item, key)
+        return
+    if isinstance(value, list):
+        for item in value:
+            _reject_unsafe_render_candidates(item, field)
+        return
+    if field in rendered_fields and isinstance(value, str) and not _semantic_safe(value):
+        raise ValueError("human view contains semantically unsafe rendered content")
+
+
 def _safe_ref(value: Any, name: str) -> str:
-    if not isinstance(value, str) or not SAFE_REF.fullmatch(value):
+    if not isinstance(value, str) or not SAFE_REF.fullmatch(value) or not _semantic_safe(value):
         raise ValueError(f"{name} must be a safe opaque reference")
     return value
 
@@ -247,20 +321,33 @@ def _unique_refs(value: Any, name: str) -> list[str]:
 def _validate_rendered_machine_values(packet: dict[str, Any]) -> None:
     review = packet["review"]
     _safe_ref(review["changeRequest"]["id"], "canonicalPacket.review.changeRequest.id")
+    _safe_ref(review["baseline"]["repositoryId"], "canonicalPacket.review.baseline.repositoryId")
+    _safe_ref(
+        review["baseline"]["integrationTargetRef"],
+        "canonicalPacket.review.baseline.integrationTargetRef",
+    )
     for index, assignment in enumerate(review["activeAssignments"]):
         _safe_ref(assignment["id"], f"canonicalPacket.review.activeAssignments[{index}].id")
         _safe_ref(assignment["worktreeId"], f"canonicalPacket.review.activeAssignments[{index}].worktreeId")
         if "ownerRef" in assignment:
             _safe_ref(assignment["ownerRef"], f"canonicalPacket.review.activeAssignments[{index}].ownerRef")
         for path in assignment["writePaths"]:
-            if not SAFE_PATH.fullmatch(path):
+            if not SAFE_PATH.fullmatch(path) or not _semantic_safe(path):
                 raise ValueError("canonical packet contains a path unsafe for Markdown projection")
+        for domain in assignment["conflictDomains"]:
+            _safe_ref(domain, f"canonicalPacket.review.activeAssignments[{index}].conflictDomains[]")
     for index, report in enumerate(review["impactReports"]):
         _safe_ref(report["acknowledgementRef"], f"canonicalPacket.review.impactReports[{index}].acknowledgementRef")
+        for reference in report["invalidatedEvidenceRefs"]:
+            _safe_ref(
+                reference,
+                f"canonicalPacket.review.impactReports[{index}].invalidatedEvidenceRefs[]",
+            )
 
 
 def validate_envelope(data: Any) -> dict[str, Any]:
     root = _object(data, "input")
+    _reject_unsafe_render_candidates(root)
     required = {"schemaVersion", "canonicalPacket", "generatedAt", "locale", "sourceRecords", "decisionReceipts", "history"}
     allowed = required | {"supersededByRef"}
     _keys(root, "input", required, allowed)
@@ -327,9 +414,17 @@ def validate_envelope(data: Any) -> dict[str, Any]:
         not_authorized = _unique_choices(receipt["effectsNotAuthorized"], f"decisionReceipts[{index}].effectsNotAuthorized", EFFECTS)
         if set(authorized) & set(not_authorized):
             raise ValueError("decision receipt effect sets must be disjoint")
+        if not set(authorized) <= DECISION_ELIGIBLE_EFFECTS[receipt["decision"]]:
+            raise ValueError("decision receipt exceeds the canonical decision effect scope")
         if not NON_AUTHORITY_EFFECTS <= set(not_authorized):
             raise ValueError("decision receipt must preserve every report-only non-authority")
-        _unique_choices(receipt["invalidationKeys"], f"decisionReceipts[{index}].invalidationKeys", INVALIDATION_KEYS)
+        receipt_invalidation_keys = _unique_choices(
+            receipt["invalidationKeys"],
+            f"decisionReceipts[{index}].invalidationKeys",
+            INVALIDATION_KEYS,
+        )
+        if set(receipt_invalidation_keys) != INVALIDATION_KEYS:
+            raise ValueError("decision receipt must fail closed on every invalidation dimension")
         _unique_refs(receipt["supersedesReceiptRefs"], f"decisionReceipts[{index}].supersedesReceiptRefs")
         bindings = {
             "decision": "decision",
@@ -369,7 +464,7 @@ def derive_freshness(envelope: dict[str, Any]) -> str:
         "contract": baseline["governingContractDigest"],
     }
     markers: set[str] = set()
-    observed_any = False
+    covered: set[str] = set()
     marker_for_key = {
         "target": "STALE_TARGET",
         "assignments": "STALE_ASSIGNMENTS",
@@ -381,7 +476,7 @@ def derive_freshness(envelope: dict[str, Any]) -> str:
         keys = record["invalidationKeys"]
         if not keys:
             continue
-        observed_any = True
+        covered.update(keys)
         current = record.get("currentRevisionOrDigest")
         if current is None:
             markers.add("UNKNOWN_FRESHNESS")
@@ -394,7 +489,7 @@ def derive_freshness(envelope: dict[str, Any]) -> str:
     for receipt in envelope["decisionReceipts"]:
         if receipt.get("expiresAt") and receipt["expiresAt"] <= envelope["generatedAt"]:
             markers.add("UNKNOWN_FRESHNESS")
-    if not observed_any:
+    if covered != INVALIDATION_KEYS:
         markers.add("UNKNOWN_FRESHNESS")
     for marker in FRESHNESS_PRECEDENCE:
         if marker in markers:
@@ -486,13 +581,13 @@ def render(envelope_data: Any) -> str:
         lines.append(f"- 정규 판단 / Canonical decision: **{_label(DECISION_LABELS, result.decision)}**")
     if envelope["decisionReceipts"]:
         for receipt in envelope["decisionReceipts"]:
-            eligible = "none-effective" if stale_or_blocking else ", ".join(receipt["effectsAuthorized"]) or "none"
+            eligible = "none" if stale_or_blocking else ", ".join(receipt["effectsAuthorized"]) or "none"
             lines.extend([
                 "",
                 f"### 결정 영수증 / Decision receipt `{receipt['id']}`",
                 "",
                 f"- 결정 및 참조 / Decision and ref: `{receipt['decision']}` / `{receipt['decisionRef']}`",
-                f"- 현재 적격 효과 / Currently eligible effects: `{eligible}`",
+                f"- 적격 후속 효과 / Eligible follow-up effects: `{eligible}`",
                 f"- 권한 없음 / Effects not authorized: `{', '.join(receipt['effectsNotAuthorized'])}`",
                 f"- 만료 / Expires: `{receipt.get('expiresAt', 'no-fixed-expiry')}`",
                 f"- 무효화 키 / Invalidation keys: `{', '.join(receipt['invalidationKeys']) or 'none'}`",

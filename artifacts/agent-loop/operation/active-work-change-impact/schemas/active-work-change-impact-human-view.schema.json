@@ -15,7 +15,12 @@
   ],
   "properties": {
     "schemaVersion": { "type": "integer", "const": 1 },
-    "canonicalPacket": { "$ref": "active-work-change-impact.schema.json" },
+    "canonicalPacket": {
+      "allOf": [
+        { "$ref": "active-work-change-impact.schema.json" },
+        { "$ref": "#/$defs/renderSafeCanonicalPacket" }
+      ]
+    },
     "generatedAt": { "$ref": "#/$defs/timestamp" },
     "locale": { "enum": ["ko-KR+en-US", "en-US+ko-KR"] },
     "sourceRecords": {
@@ -37,7 +42,84 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 256,
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-]{0,255}$"
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-]{0,255}$",
+      "allOf": [{ "$ref": "#/$defs/semanticSafeString" }]
+    },
+    "semanticSafeString": {
+      "type": "string",
+      "pattern": "^(?!.*(?:[Cc][._:/@+\\-]*[Rr][._:/@+\\-]*[Ee][._:/@+\\-]*[Dd][._:/@+\\-]*[Ee][._:/@+\\-]*[Nn][._:/@+\\-]*[Tt][._:/@+\\-]*[Ii][._:/@+\\-]*[Aa][._:/@+\\-]*[Ll]|[Ss][._:/@+\\-]*[Ee][._:/@+\\-]*[Cc][._:/@+\\-]*[Rr][._:/@+\\-]*[Ee][._:/@+\\-]*[Tt]|[Aa][._:/@+\\-]*[Cc][._:/@+\\-]*[Cc][._:/@+\\-]*[Ee][._:/@+\\-]*[Ss][._:/@+\\-]*[Ss][._:/@+\\-]*[Tt][._:/@+\\-]*[Oo][._:/@+\\-]*[Kk][._:/@+\\-]*[Ee][._:/@+\\-]*[Nn]|[Bb][._:/@+\\-]*[Ee][._:/@+\\-]*[Aa][._:/@+\\-]*[Rr][._:/@+\\-]*[Ee][._:/@+\\-]*[Rr]|[Pp][._:/@+\\-]*[Aa][._:/@+\\-]*[Ss][._:/@+\\-]*[Ss][._:/@+\\-]*[Ww][._:/@+\\-]*[Oo][._:/@+\\-]*[Rr][._:/@+\\-]*[Dd]|[Aa][._:/@+\\-]*[Pp][._:/@+\\-]*[Ii][._:/@+\\-]*[Kk][._:/@+\\-]*[Ee][._:/@+\\-]*[Yy]|[Pp][._:/@+\\-]*[Rr][._:/@+\\-]*[Ii][._:/@+\\-]*[Vv][._:/@+\\-]*[Aa][._:/@+\\-]*[Tt][._:/@+\\-]*[Ee][._:/@+\\-]*[Kk][._:/@+\\-]*[Ee][._:/@+\\-]*[Yy]|[Rr][._:/@+\\-]*[Aa][._:/@+\\-]*[Ww][._:/@+\\-]*[Pp][._:/@+\\-]*[Rr][._:/@+\\-]*[Oo][._:/@+\\-]*[Mm][._:/@+\\-]*[Pp][._:/@+\\-]*[Tt]|[Pp][._:/@+\\-]*[Rr][._:/@+\\-]*[Oo][._:/@+\\-]*[Mm][._:/@+\\-]*[Pp][._:/@+\\-]*[Tt]|[Cc][._:/@+\\-]*[Oo][._:/@+\\-]*[Nn][._:/@+\\-]*[Tt][._:/@+\\-]*[Ee][._:/@+\\-]*[Nn][._:/@+\\-]*[Tt]|[Ii][._:/@+\\-]*[Nn][._:/@+\\-]*[Ss][._:/@+\\-]*[Tt][._:/@+\\-]*[Rr][._:/@+\\-]*[Uu][._:/@+\\-]*[Cc][._:/@+\\-]*[Tt][._:/@+\\-]*[Ii][._:/@+\\-]*[Oo][._:/@+\\-]*[Nn])).*$"
+    },
+    "safePath": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._@+\\-]+(?:/[A-Za-z0-9._@+\\-]+)*$",
+      "allOf": [{ "$ref": "#/$defs/semanticSafeString" }]
+    },
+    "renderSafeCanonicalPacket": {
+      "type": "object",
+      "properties": {
+        "review": {
+          "type": "object",
+          "properties": {
+            "changeRequest": {
+              "type": "object",
+              "properties": { "id": { "$ref": "#/$defs/safeRef" } }
+            },
+            "baseline": {
+              "type": "object",
+              "properties": {
+                "repositoryId": { "$ref": "#/$defs/safeRef" },
+                "integrationTargetRef": { "$ref": "#/$defs/safeRef" }
+              }
+            },
+            "planDelta": {
+              "type": "object",
+              "properties": {
+                "affectedAssignmentIds": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/safeRef" }
+                }
+              }
+            },
+            "activeAssignments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": { "$ref": "#/$defs/safeRef" },
+                  "ownerRef": { "$ref": "#/$defs/safeRef" },
+                  "worktreeId": { "$ref": "#/$defs/safeRef" },
+                  "writePaths": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/safePath" }
+                  },
+                  "conflictDomains": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/safeRef" }
+                  }
+                }
+              }
+            },
+            "impactReports": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "assignmentId": { "$ref": "#/$defs/safeRef" },
+                  "acknowledgementRef": { "$ref": "#/$defs/safeRef" },
+                  "invalidatedEvidenceRefs": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/safeRef" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "humanDecision": {
+          "type": "object",
+          "properties": { "decisionRef": { "$ref": "#/$defs/safeRef" } }
+        }
+      }
     },
     "timestamp": {
       "type": "string",
@@ -174,7 +256,160 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/safeRef" }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "decision": { "const": "approve_as_successor" } } },
+          "then": {
+            "properties": {
+              "effectsAuthorized": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "append_independent_successor",
+                    "renew_plan_readiness",
+                    "run_shared_worktree_preflight"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "decision": { "const": "approve_pause_and_replan" } } },
+          "then": {
+            "properties": {
+              "effectsAuthorized": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "request_safe_checkpoint",
+                    "apply_approved_plan_delta",
+                    "renew_plan_readiness",
+                    "run_shared_worktree_preflight"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "decision": { "const": "approve_owner_transfer" } } },
+          "then": {
+            "properties": {
+              "effectsAuthorized": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "request_safe_checkpoint",
+                    "renew_plan_readiness",
+                    "run_shared_worktree_preflight"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "decision": { "enum": ["defer", "reject"] } } },
+          "then": {
+            "properties": { "effectsAuthorized": { "type": "array", "maxItems": 0 } }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": { "type": "array", "contains": { "const": "source_mutation" } }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": { "type": "array", "contains": { "const": "git_commit" } }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": { "type": "array", "contains": { "const": "integration" } }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": {
+              "type": "array",
+              "contains": { "const": "worker_lifecycle_mutation" }
+            }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": {
+              "type": "array",
+              "contains": { "const": "task_or_gate_mutation" }
+            }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": {
+              "type": "array",
+              "contains": { "const": "ownership_transfer" }
+            }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": {
+              "type": "array",
+              "contains": { "const": "security_override" }
+            }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": { "type": "array", "contains": { "const": "data_migration" } }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": {
+              "type": "array",
+              "contains": { "const": "destructive_action" }
+            }
+          }
+        },
+        {
+          "properties": {
+            "effectsNotAuthorized": {
+              "type": "array",
+              "contains": { "const": "production_activation" }
+            }
+          }
+        },
+        {
+          "properties": {
+            "invalidationKeys": { "type": "array", "contains": { "const": "target" } }
+          }
+        },
+        {
+          "properties": {
+            "invalidationKeys": { "type": "array", "contains": { "const": "assignments" } }
+          }
+        },
+        {
+          "properties": {
+            "invalidationKeys": { "type": "array", "contains": { "const": "request" } }
+          }
+        },
+        {
+          "properties": {
+            "invalidationKeys": { "type": "array", "contains": { "const": "contract" } }
+          }
+        },
+        {
+          "properties": {
+            "invalidationKeys": { "type": "array", "contains": { "const": "source" } }
+          }
+        }
+      ]
     },
     "historyRecord": {
       "type": "object",

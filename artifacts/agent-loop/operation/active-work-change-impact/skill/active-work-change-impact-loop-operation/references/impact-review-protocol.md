@@ -58,6 +58,18 @@ supersession. A decision receipt must match the packet, request, target,
 assignment-set, governing-contract, decision and decision-ref bindings and must
 list both eligible follow-up effects and retained non-authority.
 
+Freshness requires complete target, assignment, request, contract, and source
+coverage. Every covering source needs a current revision, and the observed
+target, assignment, request, and contract revisions must also equal the
+canonical packet bindings. Observed/current equality alone is insufficient.
+
+Apply the shared semantic safe-reference policy before canonical validation can
+echo a rejected candidate. It removes allowed separators and case distinctions
+before checking sensitive markers, and the JSON Schema must reject the same
+values. Decision receipts may list only effects eligible for their exact
+canonical decision; defer/reject list none, owner-transfer remains intent, and
+all report-only non-authority effects stay in `effectsNotAuthorized`.
+
 Render the fixed sections in this order: Current state, Why it matters,
 Decisions needed, Next actions, Ownership, Evidence, Sources, History. Source
 drift changes only freshness, banner, and derived status; it never mutates the

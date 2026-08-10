@@ -2,9 +2,10 @@
 
 ## Status And Role
 
-- Status: `active_bounded_slice`
+- Status: `active_bounded_correction`
 - Document role: `execution_plan`
-- Exact base: `d8ebc0505ada20b6d9bdbf7a4478076d250a5df8`
+- Exact correction base: `4d9875fd003db2d417285239951582d17f8891df`
+- Exact correction base tree: `27c7936047f621eb84c55cab88bf9cd38b534e27`
 - Control strength: `report_only`
 - Output relationship: deterministic one-way projection of the canonical
   active-work change-impact packet
@@ -12,6 +13,22 @@
 This plan is selected for the bounded human-view implementation task. After
 delivery it remains planning history; it never becomes current operational
 state.
+
+## Selected Safety Correction
+
+Independent validation rejected three invariants in the initial projection.
+This correction closes only semantic content smuggling through syntactically
+safe refs, incomplete freshness coverage appearing fresh, and decision-receipt
+effect-scope widening. The canonical machine schema, evaluator, and tests
+remain unchanged.
+
+Semantic validation and strict schema validation now share one case- and
+separator-independent deny policy across every rendered opaque slot, including
+separators inserted between letters. Freshness requires all five invalidation
+dimensions and binds the four canonical dimensions to packet values. Decision
+receipts use exact per-decision eligible-follow-up allowlists, preserve every
+non-authority effect, grant no effect for defer/reject, and keep owner transfer
+as intent only.
 
 ## Problem
 
@@ -55,16 +72,17 @@ other worktree are excluded.
 
 ## Active Slice, Non-Scope, Dependencies, And Baseline
 
-The selected active slice is the thirteen-path allowlist above. Its sole owner
-is this dispatched writer; synthesis, correction, validation evidence, and the
-single commit stay with that owner.
+The selected correction slice is the dispatched allowlist, with the smallest
+necessary renderer, schema, tests, fixture/golden, durable protocol, and paired
+plan/delivery subset. Its sole owner is this dispatched writer; synthesis,
+correction, validation evidence, and the single commit stay with that owner.
 
 Non-scope is explicit: no canonical machine-contract change, shared workflow
 integration, package registration, runtime activation, generated output commit,
-or mutation outside this worktree. Entry depends on accepted predecessor commit
-`d8ebc0505ada20b6d9bdbf7a4478076d250a5df8` and a clean exact baseline. The
-preflight confirmed that commit and tree
-`2e1dd28173b728606e234ad30a6f72291c5683c3` before implementation.
+or mutation outside this worktree. Entry depends on rejected candidate commit
+`4d9875fd003db2d417285239951582d17f8891df` and its clean exact tree
+`27c7936047f621eb84c55cab88bf9cd38b534e27`. Preflight confirmed both before
+correction.
 
 ## Context Budget And Evidence Strategy
 
@@ -161,7 +179,7 @@ the canonical machine contract and evaluator unchanged.
 
 ## Completion Criteria
 
-- all thirteen and only thirteen allowlisted paths are changed;
+- only the necessary paths inside the dispatched correction allowlist are changed;
 - the canonical schema, evaluator, tests, common contract/hook, shared paths,
   manifests, and runtime sources have no diff;
 - existing and new tests, compile, strict AJV, package, skill, link,

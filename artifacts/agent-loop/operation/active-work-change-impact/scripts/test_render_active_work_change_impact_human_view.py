@@ -17,6 +17,7 @@ from typing import Any
 SCRIPT = Path(__file__).with_name("render_active_work_change_impact_human_view.py")
 PACKAGE = SCRIPT.parent.parent
 SCHEMA = PACKAGE / "schemas" / "active-work-change-impact-human-view.schema.json"
+MACHINE_SCHEMA = PACKAGE / "schemas" / "active-work-change-impact.schema.json"
 README = PACKAGE / "human-view" / "README.md"
 FIXTURE = PACKAGE / "fixtures" / "human-view" / "phase2-blocked.input.json"
 GOLDEN = PACKAGE / "fixtures" / "human-view" / "phase2-blocked.expected.md"
@@ -172,11 +173,60 @@ def add_receipt(data: dict[str, Any]) -> None:
         "reviewedTargetHead": decision["reviewedTargetHead"],
         "reviewedAssignmentSetDigest": decision["reviewedAssignmentSetDigest"],
         "reviewedGoverningContractDigest": decision["reviewedGoverningContractDigest"],
-        "effectsAuthorized": ["request_safe_checkpoint", "apply_approved_plan_delta", "renew_plan_readiness"],
-        "effectsNotAuthorized": NON_AUTHORITY,
+        "effectsAuthorized": sorted(VIEW.DECISION_ELIGIBLE_EFFECTS[decision["decision"]]),
+        "effectsNotAuthorized": list(NON_AUTHORITY),
         "invalidationKeys": ["target", "assignments", "request", "contract", "source"],
         "supersedesReceiptRefs": [],
     }]
+
+
+def ajv_acceptance(cases: list[dict[str, Any]]) -> list[bool]:
+    program = """
+const fs = require('fs');
+const [ajvPath, humanPath, machinePath] = process.argv.slice(1);
+const Ajv2020 = require(ajvPath);
+const human = JSON.parse(fs.readFileSync(humanPath, 'utf8'));
+const machine = JSON.parse(fs.readFileSync(machinePath, 'utf8'));
+const inputs = JSON.parse(fs.readFileSync(0, 'utf8'));
+const ajv = new Ajv2020({strict: true, allErrors: true});
+ajv.addSchema(machine);
+const validate = ajv.compile(human);
+process.stdout.write(JSON.stringify(inputs.map((input) => Boolean(validate(input)))));
+"""
+    repository_root = next(parent for parent in PACKAGE.parents if (parent / "package-lock.json").exists())
+    candidates = [
+        repository_root / "node_modules" / "ajv" / "dist" / "2020.js",
+        *Path.home().glob(".npm/_npx/*/node_modules/ajv/dist/2020.js"),
+    ]
+    ajv_path = next(
+        (
+            candidate
+            for candidate in candidates
+            if candidate.exists()
+            if json.loads((candidate.parent.parent / "package.json").read_text(encoding="utf-8"))["version"]
+            == "8.17.1"
+        ),
+        None,
+    )
+    if ajv_path is None:
+        raise AssertionError("strict AJV 8.17.1 is unavailable")
+    completed = subprocess.run(
+        ["node", "-e", program, str(ajv_path), str(SCHEMA), str(MACHINE_SCHEMA)],
+        input=json.dumps(cases),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise AssertionError(completed.stderr)
+    return json.loads(completed.stdout)
+
+
+def set_path(data: dict[str, Any], path: tuple[str | int, ...], value: Any) -> None:
+    target: Any = data
+    for segment in path[:-1]:
+        target = target[segment]
+    target[path[-1]] = value
 
 
 class HumanViewTests(unittest.TestCase):
@@ -223,7 +273,10 @@ class HumanViewTests(unittest.TestCase):
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
         self.assertFalse(schema["additionalProperties"])
         self.assertEqual({"type": "integer", "const": 1}, schema["properties"]["schemaVersion"])
-        self.assertEqual("active-work-change-impact.schema.json", schema["properties"]["canonicalPacket"]["$ref"])
+        self.assertEqual(
+            "active-work-change-impact.schema.json",
+            schema["properties"]["canonicalPacket"]["allOf"][0]["$ref"],
+        )
         bad = envelope()
         bad["schemaVersion"] = True
         with self.assertRaisesRegex(ValueError, "integer 1"):
@@ -232,6 +285,113 @@ class HumanViewTests(unittest.TestCase):
         bad["extra"] = "forbidden"
         with self.assertRaisesRegex(ValueError, "unknown fields"):
             VIEW.validate_envelope(bad)
+
+    def test_semantic_policy_covers_every_rendered_slot_with_ajv_parity(self) -> None:
+        ordinary_paths: list[tuple[str | int, ...]] = [
+            ("canonicalPacket", "review", "changeRequest", "id"),
+            ("canonicalPacket", "review", "baseline", "repositoryId"),
+            ("canonicalPacket", "review", "baseline", "integrationTargetRef"),
+            ("canonicalPacket", "review", "planDelta", "affectedAssignmentIds", 0),
+            ("canonicalPacket", "review", "activeAssignments", 0, "id"),
+            ("canonicalPacket", "review", "activeAssignments", 0, "ownerRef"),
+            ("canonicalPacket", "review", "activeAssignments", 0, "worktreeId"),
+            ("canonicalPacket", "review", "activeAssignments", 0, "writePaths", 0),
+            ("canonicalPacket", "review", "activeAssignments", 0, "conflictDomains", 0),
+            ("canonicalPacket", "review", "impactReports", 0, "assignmentId"),
+            ("canonicalPacket", "review", "impactReports", 0, "acknowledgementRef"),
+            ("sourceRecords", 0, "id"),
+            ("sourceRecords", 0, "reference"),
+            ("sourceRecords", 0, "observedRevisionOrDigest"),
+            ("sourceRecords", 0, "currentRevisionOrDigest"),
+            ("sourceRecords", 0, "collectedBy"),
+            ("history", 0, "id"),
+            ("history", 0, "ref"),
+        ]
+        unsafe = "s-e-c-r-e-t"
+        cases: list[dict[str, Any]] = []
+        for path in ordinary_paths:
+            data = envelope()
+            set_path(data, path, unsafe)
+            cases.append(data)
+        list_slots = [
+            ("canonicalPacket", "review", "impactReports", 0, "invalidatedEvidenceRefs"),
+            ("sourceRecords", 0, "supersedesRefs"),
+            ("history", 0, "supersedesRefs"),
+        ]
+        for path in list_slots:
+            data = envelope()
+            set_path(data, path, [unsafe])
+            cases.append(data)
+        decided = envelope(decide(make_packet(material=True)))
+        decided["canonicalPacket"]["humanDecision"]["decisionRef"] = unsafe
+        cases.append(decided)
+        receipt_slots = [("id",), ("decisionRef",), ("supersedesReceiptRefs",)]
+        for slot in receipt_slots:
+            data = envelope(decide(make_packet(material=True)))
+            add_receipt(data)
+            data["decisionReceipts"][0][slot[0]] = [unsafe] if slot[0] == "supersedesReceiptRefs" else unsafe
+            cases.append(data)
+        superseded = envelope()
+        superseded["supersededByRef"] = unsafe
+        cases.append(superseded)
+
+        for data in cases:
+            with self.assertRaisesRegex(ValueError, "semantically unsafe"):
+                VIEW.validate_envelope(data)
+        self.assertEqual([False] * len(cases), ajv_acceptance(cases))
+
+    def test_semantic_separator_casing_and_concatenation_variants_never_echo(self) -> None:
+        variants = [
+            "credential",
+            "s-e-c-r-e-t",
+            "access_token",
+            "accessToken",
+            "accesstoken",
+            "BEARER",
+            "pass.word",
+            "apiKey",
+            "p-r-i-v-a-t-e-k-e-y",
+            "rawPrompt",
+            "p.r.o.m.p.t",
+            "contentPayload",
+            "instruction-payload",
+        ]
+        cases = []
+        for unsafe in variants:
+            data = envelope()
+            data["sourceRecords"][0]["reference"] = unsafe
+            cases.append(data)
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "input.json"
+                path.write_text(json.dumps(data), encoding="utf-8")
+                completed = subprocess.run(
+                    [sys.executable, str(SCRIPT), "--input", str(path)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+            self.assertEqual(2, completed.returncode)
+            self.assertNotIn(unsafe, completed.stderr)
+            self.assertEqual("", completed.stdout)
+        self.assertEqual([False] * len(cases), ajv_acceptance(cases))
+
+    def test_legitimate_refs_paths_digests_and_domains_remain_valid(self) -> None:
+        legitimate = [
+            "orca:owner-1",
+            "refs/heads/integration",
+            "fixture:phase2-blocked",
+            "a" * 40,
+            "b" * 64,
+            "artifacts/example/evidence.json",
+            "agent-loop:example",
+        ]
+        cases = []
+        for value in legitimate:
+            data = envelope()
+            data["sourceRecords"][0]["reference"] = value
+            VIEW.validate_envelope(data)
+            cases.append(data)
+        self.assertEqual([True] * len(cases), ajv_acceptance(cases))
 
     def test_receipt_must_bind_packet_and_preserve_non_authority(self) -> None:
         data = envelope(decide(make_packet(material=True)))
@@ -281,6 +441,52 @@ class HumanViewTests(unittest.TestCase):
                 data = envelope()
                 data["sourceRecords"][index]["currentRevisionOrDigest"] = current
                 self.assertEqual(expected, VIEW.derive_freshness(data))
+
+    def test_observed_dimensions_bind_to_the_canonical_packet(self) -> None:
+        cases = {
+            "target": (0, "b" * 40, "STALE_TARGET"),
+            "assignments": (1, "b" * 64, "STALE_ASSIGNMENTS"),
+            "request": (2, "c" * 64, "STALE_REQUEST"),
+            "contract": (3, "d" * 64, "STALE_CONTRACT"),
+        }
+        for name, (index, wrong, expected) in cases.items():
+            with self.subTest(name=name):
+                data = envelope()
+                data["sourceRecords"][index]["observedRevisionOrDigest"] = wrong
+                data["sourceRecords"][index]["currentRevisionOrDigest"] = wrong
+                self.assertEqual(expected, VIEW.derive_freshness(data))
+
+    def test_freshness_requires_complete_dimension_and_current_revision_coverage(self) -> None:
+        for key in sorted(VIEW.INVALIDATION_KEYS):
+            with self.subTest(missing_dimension=key):
+                data = envelope()
+                data["sourceRecords"] = [
+                    record for record in data["sourceRecords"] if key not in record["invalidationKeys"]
+                ]
+                self.assertEqual("UNKNOWN_FRESHNESS", VIEW.derive_freshness(data))
+            with self.subTest(missing_current=key):
+                data = envelope()
+                record = next(
+                    record for record in data["sourceRecords"] if key in record["invalidationKeys"]
+                )
+                record.pop("currentRevisionOrDigest")
+                self.assertEqual("UNKNOWN_FRESHNESS", VIEW.derive_freshness(data))
+
+    def test_freshness_duplicate_ordering_and_precedence_are_fail_closed(self) -> None:
+        data = envelope()
+        data["sourceRecords"].append(copy.deepcopy(data["sourceRecords"][0]))
+        data["sourceRecords"][-1]["id"] = "target-duplicate"
+        data["sourceRecords"][-1]["reference"] = "source:target-duplicate"
+        data["sourceRecords"].reverse()
+        self.assertEqual("FRESH", VIEW.derive_freshness(data))
+        data["sourceRecords"][0]["currentRevisionOrDigest"] = "b" * 40
+        self.assertEqual("STALE_TARGET", VIEW.derive_freshness(data))
+
+        precedence = envelope()
+        precedence["sourceRecords"][0]["currentRevisionOrDigest"] = "b" * 40
+        precedence["sourceRecords"][1]["currentRevisionOrDigest"] = "c" * 64
+        precedence["sourceRecords"][3].pop("currentRevisionOrDigest")
+        self.assertEqual("STALE_TARGET", VIEW.derive_freshness(precedence))
 
     def test_unknown_freshness(self) -> None:
         data = envelope()
@@ -340,6 +546,59 @@ class HumanViewTests(unittest.TestCase):
         add_receipt(data)
         data["decisionReceipts"][0]["expiresAt"] = NOW
         self.assertEqual("UNKNOWN_FRESHNESS", VIEW.derive_freshness(data))
+
+    def test_receipt_effect_scope_is_exact_and_schema_aligned(self) -> None:
+        valid_cases = []
+        for decision, allowed in VIEW.DECISION_ELIGIBLE_EFFECTS.items():
+            data = envelope(decide(make_packet(material=True), decision))
+            add_receipt(data)
+            data["decisionReceipts"][0]["effectsAuthorized"] = sorted(allowed)
+            VIEW.validate_envelope(data)
+            valid_cases.append(data)
+        self.assertEqual([True] * len(valid_cases), ajv_acceptance(valid_cases))
+
+        invalid_cases = []
+        for decision in VIEW.HUMAN_DECISIONS:
+            outside = sorted(VIEW.EFFECTS - VIEW.DECISION_ELIGIBLE_EFFECTS[decision])[0]
+            data = envelope(decide(make_packet(material=True), decision))
+            add_receipt(data)
+            data["decisionReceipts"][0]["effectsAuthorized"] = [outside]
+            if outside in data["decisionReceipts"][0]["effectsNotAuthorized"]:
+                data["decisionReceipts"][0]["effectsNotAuthorized"].remove(outside)
+            with self.assertRaisesRegex(ValueError, "effect scope"):
+                VIEW.validate_envelope(data)
+            invalid_cases.append(data)
+        self.assertEqual([False] * len(invalid_cases), ajv_acceptance(invalid_cases))
+
+    def test_receipt_requires_every_non_authority_effect(self) -> None:
+        cases = []
+        for effect in sorted(VIEW.NON_AUTHORITY_EFFECTS):
+            data = envelope(decide(make_packet(material=True)))
+            add_receipt(data)
+            data["decisionReceipts"][0]["effectsNotAuthorized"].remove(effect)
+            with self.assertRaisesRegex(ValueError, "report-only non-authority"):
+                VIEW.validate_envelope(data)
+            cases.append(data)
+        self.assertEqual([False] * len(cases), ajv_acceptance(cases))
+
+    def test_receipt_requires_every_invalidation_dimension(self) -> None:
+        cases = []
+        for key in sorted(VIEW.INVALIDATION_KEYS):
+            data = envelope(decide(make_packet(material=True)))
+            add_receipt(data)
+            data["decisionReceipts"][0]["invalidationKeys"].remove(key)
+            with self.assertRaisesRegex(ValueError, "every invalidation dimension"):
+                VIEW.validate_envelope(data)
+            cases.append(data)
+        self.assertEqual([False] * len(cases), ajv_acceptance(cases))
+
+    def test_receipt_rendering_names_eligible_follow_up_effects_only(self) -> None:
+        data = envelope(decide(make_packet(material=True)))
+        add_receipt(data)
+        rendered = VIEW.render(data)
+        self.assertIn("Eligible follow-up effects", rendered)
+        self.assertNotIn("Currently eligible effects", rendered)
+        self.assertNotIn("Currently authorized effects", rendered)
 
 
 if __name__ == "__main__":
