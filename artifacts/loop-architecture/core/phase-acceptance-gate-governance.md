@@ -61,6 +61,30 @@ successor or replace the stale successor task with one that depends on the
 acceptance decision. Do not rely on a manual hold or reinterpret `completed` as
 `accepted`.
 
+Gate resolution evidence contains:
+
+```text
+gateRef
+acceptanceDecisionRef
+candidateRevision
+candidateDigest
+successorRef
+resolvedBy
+resolvedAt
+```
+
+Before resolution, retrieve `acceptanceDecisionRef` through the public
+canonical-ledger read API and verify that it is an accepted
+`phase_acceptance/v1` decision for the same revision, digest, and declared
+direct successor. A gate reason string, validator prose, task status, or
+projection is insufficient authority.
+
+Acceptance append and gate resolution may be separate runtime transactions.
+Expose one idempotent coordinator operation that verifies the canonical
+decision before resolving the direct successor, and a reconciliation operation
+for partial failure. Reconciliation preserves both histories; it does not
+delete decisions, overwrite projections, or open later gates.
+
 ## Rejection And Correction
 
 `rejected` and `narrowed` keep the successor gate closed.
@@ -138,6 +162,8 @@ Stop successor activation when:
 - a correction branch is disconnected from the successor dependency graph;
 - repeated preparation is producing no phase output or focused test;
 - an existing evidence receipt cannot prove its revision or impacted scope.
+- a resolved gate has no exact acceptance decision ref, revision, digest, and
+  direct-successor evidence.
 
 ## Related Documents
 

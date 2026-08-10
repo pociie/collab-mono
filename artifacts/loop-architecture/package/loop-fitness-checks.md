@@ -123,6 +123,17 @@ Check local skills:
 python3 artifacts/loop-architecture/scripts/check_loop_skills.py <package-path>
 ```
 
+Check a normalized runtime operation snapshot before a completion claim:
+
+```sh
+python3 artifacts/loop-architecture/scripts/check_runtime_operation_convergence.py <snapshot.json>
+python3 artifacts/loop-architecture/scripts/test_check_runtime_operation_convergence.py
+```
+
+This check is report-only and consumes evidence assembled through public
+runtime read APIs. It does not inspect raw session databases, mutate
+projections, resolve gates, or change worktree state.
+
 Run combined report-only fitness:
 
 ```sh
@@ -141,4 +152,5 @@ A useful fitness report includes:
 - duplicate or stale documents;
 - context-specific rules found in common architecture;
 - common rules found in context package;
+- operation convergence findings when a runtime snapshot is supplied;
 - recommended next cleanup slice.

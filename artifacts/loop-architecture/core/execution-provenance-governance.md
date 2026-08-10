@@ -43,6 +43,47 @@ Common execution surfaces:
 Context packages may define narrower execution surfaces, but they should map back
 to one of these categories before completion is claimed.
 
+## Worker Startup Evidence
+
+Terminal creation and input transport are not worker readiness. Record startup
+as progressive evidence:
+
+```text
+terminal_created
+  -> agent_started
+  -> authenticated
+  -> runtime_ready
+  -> input_submitted
+  -> task_acknowledged
+  -> heartbeat_active
+  -> executing
+  -> settled
+```
+
+An `input_accepted` receipt proves only that the runtime accepted transport. A
+worker becomes execution-ready after a task acknowledgement or equivalent
+provider-attested event. Apply a bounded first-ack timeout and heartbeat policy.
+On timeout, recover or replace only that dispatch; do not reset the Run or infer
+that the task failed.
+
+## Independent Outcome Axes
+
+Record these axes separately:
+
+- execution outcome: whether the assigned procedure ran;
+- delivery or lifecycle outcome: whether completion evidence was accepted and
+  routed;
+- validation verdict: whether the candidate passed review;
+- phase acceptance: whether the authorized coordinator accepted the exact
+  revision and digest;
+- publication or integration outcome: whether accepted material was delivered.
+
+`blocked` means an external condition prevents meaningful progress. When
+execution succeeded but completion transport was rejected, retain the
+execution success and record `transport_failed` or `lifecycle_rejected`
+separately. Do not rewrite a successful contribution as a domain blocker or use
+transport recovery as acceptance evidence.
+
 ## Provenance Packet Fields
 
 Every completed role finding packet should include an `execution_provenance`
@@ -234,6 +275,9 @@ and which artifacts the coordinator produced directly.
 | `systemic_completion_retry`         | Switch to the predefined fallback after a bounded capability retry.                           |
 | `worker_completion_releases_claim`  | Materialize and validate output, then record an explicit coordinator release or transfer.     |
 | `peer_reference_used_as_ownership`  | Keep the peer artifact read-only until a recorded ownership transfer is accepted.             |
+| `input_transport_claimed_ready`     | Require task acknowledgement or equivalent attested startup evidence before execution-ready.  |
+| `transport_failure_as_blocker`      | Preserve execution outcome and record delivery/lifecycle failure on its own axis.             |
+| `acceptance_claimed_as_publication` | Keep phase acceptance separate from publication, integration, and session close.              |
 
 ## Relationship To Other Loop Documents
 

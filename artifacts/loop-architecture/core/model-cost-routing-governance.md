@@ -202,6 +202,18 @@ contract and catalog checks
   -> owner-accepted activation
 ```
 
+Record four independent activation states:
+
+- approval: the authorized owner accepted cohort, budget, and thresholds;
+- configuration: the runtime can recognize the versioned flag and cohort;
+- effective activation: the flag currently changes eligible routing;
+- observation: effective calls are being observed or have reached evaluation.
+
+Use `approved`, `configured`, `active`, and `observing` only for their own
+state. Approval plus configuration with an unset flag is not active. Observation
+cannot precede effective activation. Cohort expansion is a new owner decision,
+not a consequence of elapsed time or sample count.
+
 Rollback restores the prior effective selector while retaining decisions and
 observations. New model, cache, persisted-reasoning, pro, programmatic-tool, or
 multi-agent features are separate opt-in changes and do not enter baseline

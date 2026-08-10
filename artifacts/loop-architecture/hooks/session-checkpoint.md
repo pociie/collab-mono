@@ -122,8 +122,20 @@ On pause, block, cancellation, crash recovery, session close, or archive:
 4. Require a coordinator decision to resume, transfer, cancel, rescope, or stop.
 5. On resume, recheck readiness-sensitive assumptions, heartbeats, base digests,
    and workspace-wide ownership.
-6. Close only after claims are released or explicitly transferred and the final
-   projection matches the canonical event offset.
+6. Settle or explicitly block publication and integration work; phase
+   acceptance alone does not close delivery.
+7. Give every supervised worker an explicit release, retention, or transfer
+   disposition and settle every task outcome axis.
+8. Release or transfer all assignments and claims.
+9. Reconcile canonical and projection event offsets plus immutable decision
+   digests; never repair a mismatch by editing a projection.
+10. Record the final report and close checkpoint refs.
+11. Close the canonical session before marking the worktree completed.
+12. Produce a
+    [runtime operation convergence](../package/runtime-operation-convergence-contract.md)
+    snapshot from public read APIs and run the report-only checker. Findings
+    keep close unresolved until the coordinator records recovery or an accepted
+    waiver.
 
 ## Report
 
@@ -135,4 +147,6 @@ The checkpoint report should contain:
 - projection freshness;
 - review and validation state;
 - pause, recovery, or close decision when applicable;
+- worktree, Run, task, worker, gate, canonical-session, and projection
+  convergence summary;
 - warnings, blockers, and next action.

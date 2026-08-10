@@ -253,6 +253,15 @@ Every completed slice produces or references:
 A completed session additionally produces a final report that maps slices,
 commits, criteria, agent execution, metrics, decisions, and remaining risk.
 
+Phase acceptance does not close delivery. If publication, fan-in candidate
+creation, integration, push, or review remains, keep the session active and the
+worktree in an operating or review state. Close in this order: delivery task
+settlement, worker disposition, assignment and claim release, canonical and
+projection reconciliation, final report, close checkpoint, canonical session
+close, then worktree completion. Use the
+[Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md)
+to report mismatches before the close decision.
+
 ## Guardrails
 
 Stop delivery or keep it unresolved when:

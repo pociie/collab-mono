@@ -32,6 +32,7 @@ artifacts/loop-architecture/
     loop-package-standard.md
     loop-context-contract.md
     loop-fitness-checks.md
+    runtime-operation-convergence-contract.md
     work-history-checkpoint-recovery-contract.md
     work-history-checkpoint-recovery-catalog.json
     session-handoff-resume-contract.md
@@ -79,6 +80,8 @@ artifacts/loop-architecture/
     check_loop_registry.py
     check_loop_skills.py
     check_git_operation.py
+    check_runtime_operation_convergence.py
+    test_check_runtime_operation_convergence.py
     review_plan_readiness.py
     loop_fitness.py
     check_ai_execution_contract.cjs
@@ -169,13 +172,16 @@ For creating or reviewing a context-specific loop package:
 9. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
    and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
    phase needs versioned selection, pricing, usage, and outcome fields.
-10. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+10. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
+    when worktree, Run, session, worker, gate, projection, and activation views
+    must agree before completion.
+11. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
-11. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+12. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when a package transfers unfinished work and ownership to a distinct new
     session rather than restoring the same session in place.
-12. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
+13. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
     when a package needs provider-honest availability metadata, content-free
     projections, typed no-echo failures, or a separately authorized encrypted
     sensitive-content boundary. Its policy refs do not activate capture,
@@ -187,6 +193,10 @@ For managing loop packages over time:
 2. [Loop Artifact Index](./registry/loop-artifact-index.md)
 
 For reusable execution behavior, use the skills in [skill/](./skill/).
+These are repository-local skills. Agent bootstrap or project context must route
+to their `SKILL.md` paths when they are not installed in the runtime's global
+skill catalog. `check_loop_skills.py` proves local shape and references only; it
+does not prove runtime installation or discovery.
 
 For repeatable loop checkpoints and report-only validation:
 

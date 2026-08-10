@@ -58,6 +58,20 @@ These are checkpoint hooks for repeatable loop work. They are not runtime plugin
   any unresolved human gate; do not attribute delegated work to the coordinator.
 - Avoid creating a new plan when an existing loop document has the matching role.
 
+## Pre-Close Hook
+
+- Keep phase acceptance separate from publication, integration, session close,
+  and worktree completion.
+- Assemble `runtime-operation-convergence/v1` only through public read APIs or
+  CLI JSON; never inspect or edit raw canonical storage or projections.
+- Confirm all tasks and workers are settled or explicitly blocked, every worker
+  has a release/retention/transfer disposition, assignments and claims are
+  released or transferred, and canonical/projection offsets and decision
+  digests agree.
+- Require final report and close checkpoint refs before canonical session close.
+- Run the report-only convergence checker and route findings to bounded
+  recovery. The checker does not authorize mutations.
+
 ## Blocked Hook
 
 Stop implementation and report:

@@ -173,3 +173,23 @@ Before a completed slice advances this lifecycle, apply the
 branch, revision, subtree, or quorum result becomes session completion evidence
 only after its architecture adapter accepts it, validation and ownership pass,
 and the commit set or `no_commit` decision is recorded.
+
+Phase acceptance may enter a publication or integration delivery stage before
+session completion:
+
+```text
+phase accepted
+  -> publication or integration pending -> session remains active
+  -> delivery settled
+  -> worker disposition and claim release
+  -> canonical/projection convergence
+  -> final report and close checkpoint
+  -> session completed
+  -> worktree completed
+```
+
+Starting post-acceptance delivery after a worktree completion claim requires an
+explicit transition back to an operating or review state. Use the
+[Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md)
+to report inconsistent views before close; the report does not perform the
+transition itself.

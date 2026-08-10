@@ -71,6 +71,21 @@ Check Git operation readiness:
 python3 artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
 ```
 
+Check worktree, Run, canonical session, worker, gate, projection, delivery, and
+activation convergence from a normalized public snapshot:
+
+```sh
+python3 artifacts/loop-architecture/scripts/check_runtime_operation_convergence.py <snapshot.json>
+python3 artifacts/loop-architecture/scripts/check_runtime_operation_convergence.py <snapshot.json> --format json
+python3 artifacts/loop-architecture/scripts/test_check_runtime_operation_convergence.py
+```
+
+The snapshot contract is defined by
+[Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md).
+Adapters assemble it from public runtime read APIs and CLI JSON. The checker
+does not read raw SQLite, edit projections, settle tasks, release workers,
+resolve gates, close sessions, or change activation.
+
 Check the report-only work-history, checkpoint, and recovery vocabulary:
 
 ```sh
@@ -100,6 +115,9 @@ python3 artifacts/loop-architecture/scripts/loop_fitness.py <package-path>
 
 - Scripts may report missing files, stale links, shape issues, and suspicious context leakage.
 - Scripts may report branch, worktree, dirty-checkout, remote-base, push, and pull request readiness signals.
+- Scripts may report runtime-view convergence, stale startup evidence,
+  acceptance-gate binding, immutable decision projection parity, and activation
+  ordering from normalized public snapshots.
 - Scripts must not choose architecture direction.
 - Readiness metrics and thresholds are advisory; a coordinator owns the active
   slice and readiness decision.

@@ -65,6 +65,12 @@ The transactional store is canonical. JSON and Markdown files are generated
 or referenced projections. A worker must not edit `index.json` or
 `current.json` to change runtime state.
 
+Projection writes follow the result of the canonical mutation, not the caller's
+unaccepted input. When an append uses an immutable id that already exists, the
+store must either return the existing canonical record for projection, prove
+the payload is identical, or reject an immutable-id conflict. It must not ignore
+the canonical insert and then overwrite a projection with the rejected payload.
+
 ## Canonical Facts, Projections, And Decisions
 
 Separate three kinds of information:
@@ -125,6 +131,7 @@ Use separate state vocabularies for separate lifecycle layers.
 | Readiness         | `pending_readiness`, `ready`, `ready_with_warnings`, `rescope`, `blocked`                        |
 | Run or assignment | `queued`, `running`, `waiting_approval`, `paused`, `blocked`, `completed`, `failed`, `cancelled` |
 | Validation        | `pending`, `running`, `passed`, `failed`, `skipped`                                              |
+| Delivery stage    | `pending`, `publishing`, `integrating`, `settled`, `blocked`                                     |
 
 - `paused` is resumable and records resume conditions.
 - `blocked` names an external condition that must change.
@@ -133,6 +140,8 @@ Use separate state vocabularies for separate lifecycle layers.
 - `rescope` returns accepted findings to plan generation and readiness review.
 - `completed` requires the named output and validation contracts, not merely a
   worker completion signal.
+- Phase acceptance and delivery settlement are different facts. Keep the
+  session active while accepted work still has publication or integration work.
 
 ## Agent Assignment Contract
 
@@ -276,6 +285,35 @@ Each session projection should expose:
 - last event offset and projection generation time;
 - budget and review-backlog summaries.
 
+## Operation State Convergence
+
+Worktree metadata, task-manager or orchestration state, the canonical work
+session, worker resources, successor gates, and generated projections are
+different views of one operation. None is allowed to declare global completion
+by itself.
+
+Before a worktree or session is marked completed:
+
+1. settle or explicitly block every implementation, validation, publication,
+   and integration task;
+2. give every supervised worker an explicit release, retention, or transfer
+   disposition;
+3. release or transfer every active assignment and ownership claim;
+4. reconcile canonical and projection event offsets and immutable decision
+   digests;
+5. record the close checkpoint and final report;
+6. close the canonical session;
+7. only then mark the worktree completed.
+
+If publication or integration begins after phase acceptance, reopen the
+delivery stage and keep the worktree in an operating or review status. Do not
+attach new work to a completed lifecycle without an explicit transition.
+
+Normalize these views through the
+[Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md)
+and run its report-only checker before close. A finding recommends recovery; it
+does not mutate a task, gate, session, projection, worker, or worktree.
+
 ## Observability And Backpressure
 
 Record exact facts separately from estimated or inferred metrics. Each metric
@@ -399,3 +437,6 @@ recovery, handoff, fan-in, validation, pause, and close boundaries.
 Use [Slice Delivery And Observability Governance](slice-delivery-observability-governance.md)
 to keep these checkpoints compatible with every selected or inferred workflow
 architecture.
+Use the
+[Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md)
+to compare public runtime views before a completion claim.

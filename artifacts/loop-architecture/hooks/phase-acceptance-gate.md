@@ -14,13 +14,15 @@ or resolving readiness for the declared successor.
    `unavailable`.
 5. Verify validation evidence refs, finding fingerprints, and residual risks.
 6. Record `phase_acceptance/v1` in the canonical ledger.
-7. On `accepted`, verify the revision is still current and resolve only the
-   declared direct-successor gate.
-8. On `rejected` or `narrowed`, keep the successor closed and route one bounded
+7. On `accepted`, read the canonical decision back through the public ledger
+   API and verify its decision ref, revision, digest, and declared successor.
+8. Resolve only the declared direct-successor gate with the exact acceptance
+   decision ref, revision, digest, resolution owner, and resolution time.
+9. On `rejected` or `narrowed`, keep the successor closed and route one bounded
    correction back through this same gate.
-9. On `unavailable`, keep the successor closed and record the concrete condition
-   that must change.
-10. Classify any prematurely completed future-readiness report as historical,
+10. On `unavailable`, keep the successor closed and record the concrete condition
+    that must change.
+11. Classify any prematurely completed future-readiness report as historical,
     non-authorizing evidence.
 
 ## Orchestration Check
@@ -31,6 +33,8 @@ When Orca orchestration is the execution surface:
 - inspect the exact dispatch, candidate revision, and verdict before gate
   resolution;
 - use an explicit decision gate when task dependencies cannot express verdicts;
+- require resolved gate evidence to reference the canonical acceptance decision
+  and exact direct successor;
 - never release a successor because its dependency task completed with a
   rejected report;
 - keep later phase gates unresolved even when their task definitions already
@@ -44,6 +48,6 @@ Record:
 - validator task, dispatch, worker outcome, and verdict;
 - validation evidence and finding fingerprints;
 - acceptance decision ref;
-- resolved or unresolved successor gate;
+- resolved or unresolved successor gate and its revision-bound evidence;
 - reused evidence and its revision proof;
 - correction, blocker, or direct next action.

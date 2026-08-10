@@ -67,7 +67,11 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 15. Persist usage and cost observations at existing session checkpoints; allow
     at most one bounded escalation for the same failure fingerprint.
 16. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
-17. Run validation when code changed; for documentation-only work, state that code tests were not run.
+17. Before a completion claim, normalize public worktree, Run, session,
+    worker, gate, projection, delivery and activation reads with the Runtime
+    Operation Convergence Contract. Keep findings report-only unless the rule
+    has completed lifecycle hardening.
+18. Run validation when code changed; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
@@ -86,6 +90,9 @@ Operate a documented work loop from current markdown evidence so repeated iterat
   after candidate delivery; worker completion alone must not open a successor.
 - Use [Model Cost Routing Governance](../../core/model-cost-routing-governance.md)
   and the versioned provider catalog before model-backed dispatch.
+- Use [Runtime Operation Convergence Contract](../../package/runtime-operation-convergence-contract.md)
+  and `scripts/check_runtime_operation_convergence.py` before session or
+  worktree completion when public runtime snapshots are available.
 - Treat script output as planning evidence, not as automatic permission to edit; if it conflicts with user instructions or source files, inspect the source files.
 
 ## Validation
