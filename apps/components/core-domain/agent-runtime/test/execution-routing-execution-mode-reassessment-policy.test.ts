@@ -444,6 +444,98 @@ describe('execution-mode reassessment policy', () => {
     expect(decide(input).evidenceRefs).toEqual(['evidence:alpha', 'evidence:zeta']);
   });
 
+  it('normalizes evidence references without reading the caller-controlled length property', () => {
+    const input = activeInput('single_task', 'loop');
+    let lengthGetterCalls = 0;
+    input.evidenceRefs = new Proxy(input.evidenceRefs, {
+      get(target, property, receiver) {
+        if (property === 'length') {
+          lengthGetterCalls += 1;
+          throw new Error('caller-controlled length getter must not run');
+        }
+        return Reflect.get(target, property, receiver);
+      },
+    });
+
+    expect(decide(input)).toMatchObject({
+      status: 'recommended',
+      policyCode: 'active_primary_mode_adjacent_promotion',
+      evidenceRefs: ['evidence:reassessment'],
+    });
+    expect(lengthGetterCalls).toBe(0);
+  });
+
+  it('fails closed when evidence length descriptor lookup throws', () => {
+    const input = activeInput('single_task', 'loop');
+    input.evidenceRefs = new Proxy(input.evidenceRefs, {
+      getOwnPropertyDescriptor(target, property) {
+        if (property === 'length') throw new Error('length descriptor unavailable');
+        return Reflect.getOwnPropertyDescriptor(target, property);
+      },
+    });
+
+    expectEvidenceReferencesUnresolved(input);
+  });
+
+  it('fails closed when evidence own-key inspection throws', () => {
+    const input = activeInput('single_task', 'loop');
+    input.evidenceRefs = new Proxy(input.evidenceRefs, {
+      ownKeys() {
+        throw new Error('own keys unavailable');
+      },
+    });
+
+    expectEvidenceReferencesUnresolved(input);
+  });
+
+  it('fails closed when an evidence index descriptor lookup throws', () => {
+    const input = activeInput('single_task', 'loop');
+    input.evidenceRefs = new Proxy(input.evidenceRefs, {
+      getOwnPropertyDescriptor(target, property) {
+        if (property === '0') throw new Error('index descriptor unavailable');
+        return Reflect.getOwnPropertyDescriptor(target, property);
+      },
+    });
+
+    expectEvidenceReferencesUnresolved(input);
+  });
+
+  it('rejects accessor-backed evidence without invoking the numeric getter', () => {
+    const input = activeInput('single_task', 'loop');
+    let getterCalls = 0;
+    Object.defineProperty(input.evidenceRefs, '0', {
+      configurable: true,
+      enumerable: true,
+      get() {
+        getterCalls += 1;
+        return runtimeOpaqueReferenceFrom('evidence:accessor');
+      },
+    });
+
+    expectEvidenceReferencesUnresolved(input);
+    expect(getterCalls).toBe(0);
+  });
+
+  it('rejects sparse evidence arrays', () => {
+    const input = activeInput('single_task', 'loop');
+    input.evidenceRefs = new Array(1) as MutableInput['evidenceRefs'];
+
+    expectEvidenceReferencesUnresolved(input);
+  });
+
+  it('rejects evidence arrays with extra string or symbol own keys', () => {
+    for (const extraKey of ['provider', Symbol('provider')] as const) {
+      const input = activeInput('single_task', 'loop');
+      Object.defineProperty(input.evidenceRefs, extraKey, {
+        configurable: true,
+        enumerable: false,
+        value: 'caller-controlled',
+      });
+
+      expectEvidenceReferencesUnresolved(input);
+    }
+  });
+
   it.each(['resume', 'retry'] as const)(
     'rejects contradictory requestedMode material on session-control %s',
     requestedAction => {
@@ -693,6 +785,21 @@ function expectInputMaterialUnresolved(input: unknown) {
     status: 'unresolved',
     decisionAction: 'none',
     policyCode: 'input_material_unresolved',
+    evidenceRefs: [],
+    authorityEffect: 'none',
+    runtimeEffect: 'none',
+  });
+  return snapshot;
+}
+
+function expectEvidenceReferencesUnresolved(input: unknown) {
+  const snapshot = decide(input);
+  expect(snapshot).toEqual({
+    status: 'unresolved',
+    checkpointKind: 'active_reassessment',
+    requestedAction: 'reassess',
+    decisionAction: 'none',
+    policyCode: 'evidence_unresolved',
     evidenceRefs: [],
     authorityEffect: 'none',
     runtimeEffect: 'none',

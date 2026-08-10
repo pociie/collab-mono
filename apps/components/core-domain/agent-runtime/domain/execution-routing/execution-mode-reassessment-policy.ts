@@ -706,18 +706,43 @@ function closedValue<const T extends readonly string[]>(
 }
 
 function evidenceReferencesFrom(value: unknown): readonly RuntimeOpaqueReference[] | undefined {
-  if (!Array.isArray(value) || value.length > 64) return undefined;
-  const references: RuntimeOpaqueReference[] = [];
   try {
-    for (const candidate of value) {
-      const reference = runtimeOpaqueReferenceFrom(candidate);
+    if (!Array.isArray(value)) return undefined;
+
+    const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
+    if (!lengthDescriptor || !Object.hasOwn(lengthDescriptor, 'value')) return undefined;
+
+    const length = lengthDescriptor.value;
+    if (typeof length !== 'number' || !Number.isSafeInteger(length) || length < 0 || length > 64) {
+      return undefined;
+    }
+
+    const ownKeys = Reflect.ownKeys(value);
+    const expectedKeys = new Set<string>(['length']);
+    for (let index = 0; index < length; index += 1) {
+      expectedKeys.add(String(index));
+    }
+    if (
+      ownKeys.length !== expectedKeys.size ||
+      ownKeys.some(key => typeof key !== 'string' || !expectedKeys.has(key))
+    ) {
+      return undefined;
+    }
+
+    const references: RuntimeOpaqueReference[] = [];
+    for (let index = 0; index < length; index += 1) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+      if (!descriptor || !Object.hasOwn(descriptor, 'value')) return undefined;
+
+      const reference = runtimeOpaqueReferenceFrom(descriptor.value);
       if (runtimeOpaqueReferenceNamespaceOf(reference) !== 'evidence') return undefined;
       references.push(reference);
     }
+
+    return Object.freeze([...new Set(references)].sort());
   } catch {
     return undefined;
   }
-  return Object.freeze([...new Set(references)].sort());
 }
 
 function sessionReferenceFrom(value: unknown): RuntimeOpaqueReference | undefined {
