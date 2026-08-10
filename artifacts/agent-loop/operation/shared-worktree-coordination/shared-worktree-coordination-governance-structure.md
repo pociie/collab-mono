@@ -33,26 +33,28 @@ artifacts/agent-loop/operation/shared-worktree-coordination/
 
 ## Discovered Evidence
 
-Each run discovers the current Git branch and status, worktree inventory,
-runtime run and dispatch state, active terminals, ownership claims, task DAG,
-retry fingerprints, validation evidence, and accepted commits. None of those
-run-specific values belong in this reusable package.
+Each run discovers the current Git branch and status, repository and integration
+target, worktree inventory, runtime run and dispatch state, active terminals,
+workspace-wide path and semantic-domain claims, governing-contract digests,
+task DAG, retry fingerprints, validation evidence, and accepted commits. None
+of those run-specific values belong in this reusable package.
 
 ## Role Separation
 
-| Role | Owns | Must not own |
-| --- | --- | --- |
-| coordinator | baseline, dispatch DAG, backpressure, lifecycle consumer | worker implementation or independent acceptance |
-| bounded source worker | one child worktree and exact write set | target-branch integration or DAG mutation |
-| independent reviewer | contract and commit validation | repair, staging, or commit creation |
-| integration owner | accepted commit verification and scoped integration | accepting unvalidated content or broad dirty-tree cleanup |
+| Role                  | Owns                                                     | Must not own                                              |
+| --------------------- | -------------------------------------------------------- | --------------------------------------------------------- |
+| coordinator           | baseline, dispatch DAG, backpressure, lifecycle consumer | worker implementation or independent acceptance           |
+| bounded source worker | one child worktree and exact write set                   | target-branch integration or DAG mutation                 |
+| independent reviewer  | contract and commit validation                           | repair, staging, or commit creation                       |
+| integration owner     | accepted commit verification and scoped integration      | accepting unvalidated content or broad dirty-tree cleanup |
 
 ## Governance And Guardrails
 
 Governance selects collaboration mode, ownership, retry budget, dependency
-gates, and integration authority. Guardrails reject dirty-path overlap, shared
-writer ambiguity, stale baselines, consumer conflicts, capability-invalid
-lifecycle events, and unbounded correction loops.
+gates, and integration authority. Guardrails reject dirty-path overlap,
+cross-worktree path or semantic-domain overlap, stale baselines and contracts,
+shared writer ambiguity, consumer conflicts, capability-invalid lifecycle
+events, and unbounded correction loops.
 
 The default is one source-writing worker per child worktree. Shared worktree
 operation is limited to read-only review or a small coordinator-owned single
@@ -62,9 +64,11 @@ writer slice. Parallel capacity follows reviewer and integration throughput.
 
 ### Phase 0 — Freeze And Baseline
 
-Capture HEAD, porcelain status, worktree and branch ids, active run consumer,
-dispatch inventory, terminal states, task dependencies, and unresolved terminal
-events. Assign every existing dirty path to an owner or mark it unresolved.
+Capture repository id, integration target and HEAD, worktree and branch ids,
+porcelain status, governing-contract digests, active run consumer, dispatch
+inventory, workspace-wide claims, terminal states, task dependencies, and
+unresolved terminal events. Assign every existing dirty path and semantic
+conflict domain to an owner or mark it unresolved.
 
 Exit only when the baseline is immutable and no new writer can enter the shared
 checkout during classification.
@@ -76,7 +80,8 @@ Create child assignments for all source writers affected by mandatory isolation
 triggers. Define exact path claims, validation, reviewer, commit policy, retry
 budget, and stop conditions.
 
-Exit only when write sets and integration ownership are disjoint and explicit.
+Exit only when physical write sets, semantic conflict domains, governing
+contracts, and integration ordering are explicit.
 
 ### Phase 2 — Implement In Child Worktrees
 
@@ -90,10 +95,12 @@ blocked/escalated result.
 
 ### Phase 3 — Independently Validate And Integrate
 
-A read-only reviewer evaluates the child commit and all declared rejection
-reasons. If accepted, the integration owner verifies exact paths and target
-drift, integrates the commit, and runs widened validation. A correction may
-repeat only within the fingerprint retry budget.
+A read-only reviewer evaluates the child commit, governing-contract digests,
+and all declared rejection reasons. If accepted, the integration owner verifies
+exact paths, semantic domains, target drift, and predecessors, integrates the
+commit, and runs widened validation. A correction may repeat only within the
+fingerprint retry budget. Governing-contract drift fences the contribution and
+does not consume that budget.
 
 Exit only on accepted scoped integration or a settled blocked/escalated result.
 
@@ -108,8 +115,11 @@ history, and dispatch the next bounded slice.
 
 Every source-worker handoff contains baseline and result commit ids, child
 worktree and branch ids, exact changed paths, validation commands and results,
-contract decisions, remaining risks, and the normalized failure fingerprint
-when rejected. It contains conclusions and evidence, not private reasoning.
+semantic conflict domains, governing-contract digests, contract decisions,
+remaining risks, and the normalized failure fingerprint when rejected. A
+fenced contribution also names the fence source, stale and replacement contract
+refs, and integration predecessor. It contains conclusions and evidence, not
+private reasoning.
 
 ## Governance Fitness
 

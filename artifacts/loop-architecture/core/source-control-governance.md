@@ -65,6 +65,45 @@ Git allows a branch to be checked out in only one worktree at a time. If the
 intended branch is already checked out elsewhere, create a new branch or move
 the work through an explicit handoff.
 
+### Cross-Worktree Coordination
+
+A worktree isolates uncommitted filesystem state. It does not isolate branch
+semantics, shared schemas, public contracts, generated registries, or the order
+in which contributions enter one integration target.
+
+Before dispatch, resume, review, and integration, compare every active
+assignment that has the same repository and integration target. Record and
+check:
+
+- exact write paths and semantic conflict domains;
+- child branch, child baseline, target ref, and expected target HEAD;
+- governing contract ids and content digests;
+- required integration predecessors and the current contribution state.
+
+Worktree lineage and Git baseline selection are separate facts. Naming a parent
+worktree does not prove which ref or commit created the child. Verify the
+created child's actual HEAD against the recorded baseline before dispatch; if
+it differs, retire the still-clean child and create a correctly based one.
+
+Different worktree ids do not make overlapping claims safe. Serialize the
+assignments or fence the later contribution when their exact paths or semantic
+conflict domains overlap. A semantic conflict domain represents a shared
+resource such as a database schema, public API, migration sequence, generated
+registry, boundary map, or shared plan even when the assignments edit different
+files.
+
+If a governing contract or target baseline changes after a contribution is
+committed, preserve the commit and stop successor review or integration. Resume
+from a fresh child based on the accepted target, apply or rework the preserved
+commit there, and run independent validation against the new contract. Do not
+count governing-contract drift as another implementation retry.
+
+Retire a child worktree only after its terminal lifecycle is settled and its
+commit is integrated, explicitly superseded, or otherwise reachable through a
+retained branch, tag, or remote ref. Verify the contribution commit exists and
+is an ancestor of that retained ref; do not accept a self-attested reachability
+boolean. Worktree removal must not be used to discard unresolved source changes.
+
 ## Dirty Checkout Policy
 
 Before editing source, inspect the current checkout:

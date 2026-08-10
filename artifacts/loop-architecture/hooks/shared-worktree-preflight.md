@@ -3,14 +3,20 @@
 ## Trigger
 
 Run this hook before starting or resuming a parallel assignment, before adding a
-writer to an existing run, and before integrating a worker commit into a dirty
-target branch.
+writer to an existing run, before independent review, and before integrating a
+worker commit into a target branch.
 
 ## Inputs
 
 - current branch, HEAD, worktree identity, and porcelain status;
+- repository id, integration target ref, observed target HEAD, and expected
+  target HEAD;
 - active run consumer, assignments, dispatches, and lifecycle state;
-- proposed collaboration mode and exact write paths;
+- proposed collaboration mode, exact write paths, semantic conflict domains,
+  and integration predecessors;
+- governing contract ids, expected digests, and currently observed digests;
+- contribution commit, parent, and state when a contribution already exists;
+- retained branch, tag, or remote ref for worktree retirement;
 - integration owner, reviewer, dependency gate, retry budget, and commit policy;
 - queued accepted contributions and unresolved lifecycle events.
 
@@ -19,16 +25,25 @@ target branch.
 1. Capture one immutable baseline. Reuse it throughout preflight instead of
    repeatedly rediscovering a changing dirty tree.
 2. Reject a writer whose write set intersects dirty paths or another active
-   writer.
-3. Require an isolated child for every mandatory isolation trigger in the
+   writer in the same worktree.
+3. Across all worktrees with the same repository and integration target, reject
+   exact-path or semantic conflict-domain overlap unless a settled predecessor
+   makes the integration order explicit.
+4. Fence review, integration, and next-phase successors when a governing
+   contract digest or expected target HEAD has changed. Preserve an existing
+   bounded commit; do not count the fence as a correction retry.
+5. For scoped integration, resolve the accepted commit locally and verify it is
+   non-merge, based directly on the expected target HEAD, and changes exactly
+   the declared paths.
+6. Require an isolated child for every mandatory isolation trigger in the
    [Shared Worktree Coordination Contract](../package/shared-worktree-coordination-contract.md).
-4. Verify there is one canonical coordinator consumer and that workers do not
+7. Verify there is one canonical coordinator consumer and that workers do not
    receive coordinator-only lifecycle commands.
-5. Verify the reviewer is independent, the next phase depends on accepted
+8. Verify the reviewer is independent, the next phase depends on accepted
    revalidation and scoped integration, and the failure fingerprint has retry
    budget remaining.
-6. Apply review-queue backpressure before opening another write lane.
-7. Emit a report-only decision with reason codes and the baseline digest.
+9. Apply review-queue backpressure before opening another write lane.
+10. Emit a report-only decision with reason codes and the baseline digest.
 
 ## Decisions
 
@@ -36,8 +51,22 @@ target branch.
 - `allow_single_writer`: a bounded coordinator-owned write may proceed.
 - `allow_isolated_writer`: the current checkout is the clean, claimed child
   worktree for this assignment.
+- `allow_scoped_integration`: an independently accepted commit may enter the
+  target through a commit-preserving operation and its exact paths do not
+  overlap target dirty paths.
 - `require_isolated_child`: create a child worktree before dispatch.
 - `deny_overlap`: write or dirty-path ownership intersects.
+- `deny_cross_worktree_overlap`: another worktree targeting the same branch
+  owns an intersecting exact path.
+- `deny_semantic_overlap`: another worktree targeting the same branch owns an
+  intersecting semantic conflict domain.
+- `fence_contract_drift`: an expected governing contract digest changed.
+- `require_revalidation`: the observed integration-target HEAD changed after
+  the assignment baseline.
+- `allow_retirement`: a clean child has settled lifecycle and a reachable
+  integrated, superseded, or retained contribution.
+- `deny_retirement`: dirty state, unsettled lifecycle, or unreachable
+  contribution evidence prevents child removal.
 - `deny_lifecycle`: coordinator, capability, or settlement state is invalid.
 - `deny_backpressure`: review or integration capacity is exhausted.
 - `deny_retry`: the same failure fingerprint exhausted its bounded retry budget.
@@ -45,9 +74,13 @@ target branch.
 ## Output
 
 Record the decision, reason codes, baseline commit and dirty digest, write-set
-claims, active consumer, reviewer, integration owner, and required next action.
-Do not mutate Git, create a worktree, stop a worker, acknowledge an event, or
-change a task from this report-only hook.
+claims, conflict-domain claims, governing-contract digests, integration target,
+active consumer, reviewer, integration owner, contribution state, and required
+next action. Do not mutate Git, create or retire a worktree, stop a worker,
+acknowledge an event, or change a task from this report-only hook.
 
 The reference implementation is
 [`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).
+Its input schema is version 2. Version 1 inputs are rejected instead of silently
+defaulting the repository target, conflict domains, or governing contracts,
+because those defaults would recreate the cross-worktree false negative.

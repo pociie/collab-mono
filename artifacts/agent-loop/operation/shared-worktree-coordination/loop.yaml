@@ -43,11 +43,27 @@ agentComposition:
       authorityMode: coordination_only
       outcomeContract: worktree-routing-and-lifecycle-settled
       outputContract: shared-worktree-coordination-report
-      decisionScopes: [baseline, routing, dependency_gate, backpressure, lifecycle_settlement]
+      decisionScopes:
+        [
+          baseline,
+          routing,
+          cross_worktree_claims,
+          contract_drift_fence,
+          dependency_gate,
+          backpressure,
+          lifecycle_settlement,
+        ]
       nonAuthority: [worker_implementation, independent_acceptance, integration_commit]
       delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
       commitBoundary: none
-      escalationTriggers: [ownership_conflict, lifecycle_divergence, retry_exhausted]
+      escalationTriggers:
+        [
+          ownership_conflict,
+          semantic_domain_conflict,
+          governing_contract_drift,
+          lifecycle_divergence,
+          retry_exhausted,
+        ]
     - agentId: bounded-source-implementer
       responsibilityClass: domain_lead
       sourceLayer: project_profile
@@ -91,12 +107,19 @@ agentComposition:
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: integration
       escalationTriggers: [target_drift, stage_scope_conflict, widened_validation_failure]
-  humanGates: [destructive_operation, public_contract_break, canonical_lifecycle_divergence]
+  humanGates: [destructive_operation, public_contract_break]
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 
 collaborationModes:
   default: isolated_child_required
-  allowed: [isolated_child_required, shared_read_only, shared_single_writer, shared_disjoint_writers]
+  allowed:
+    [
+      isolated_child_required,
+      shared_read_only,
+      shared_single_writer,
+      shared_disjoint_writers,
+      scoped_integration,
+    ]
   sharedWriterLimit: 2
   retryLimitPerFailureFingerprint: 2
   nextPhaseGate: accepted_revalidation_and_scoped_integration
@@ -104,6 +127,7 @@ collaborationModes:
 outputs:
   expected:
     - immutable shared-worktree baseline
+    - repository-wide cross-worktree claim and governing-contract baseline
     - collaboration-mode and isolation decision
     - exact worker write claims and dependency DAG
     - normalized failure fingerprints and retry state

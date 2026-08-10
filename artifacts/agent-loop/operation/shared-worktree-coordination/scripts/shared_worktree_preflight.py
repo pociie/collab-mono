@@ -13,13 +13,46 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 
-DENY_DECISIONS = {"deny_config", "deny_lifecycle", "deny_overlap", "deny_backpressure", "deny_retry"}
+BLOCKING_DECISIONS = {
+    "deny_backpressure",
+    "deny_config",
+    "deny_cross_worktree_overlap",
+    "deny_lifecycle",
+    "deny_overlap",
+    "deny_retirement",
+    "deny_retry",
+    "deny_semantic_overlap",
+    "fence_contract_drift",
+    "require_revalidation",
+    "require_serialized_integration",
+}
 REQUIRED_DEPENDENCIES = {"accepted_revalidation", "scoped_integration"}
 ALLOWED_MODES = {
     "isolated_child_required",
     "shared_read_only",
     "shared_single_writer",
     "shared_disjoint_writers",
+    "scoped_integration",
+}
+CONTRIBUTION_STATES = {
+    "none",
+    "working",
+    "committed_unreviewed",
+    "fenced_contract_drift",
+    "rebased_or_reworked",
+    "review_accepted",
+    "integration_ready",
+    "integrated",
+    "superseded",
+    "orphaned_contribution",
+}
+COMMITTED_CONTRIBUTION_STATES = CONTRIBUTION_STATES - {"none", "working"}
+OPERATION_STATES = {
+    "dispatch": {"none"},
+    "resume": {"working", "fenced_contract_drift", "rebased_or_reworked"},
+    "review": {"committed_unreviewed", "rebased_or_reworked"},
+    "integrate": {"integration_ready"},
+    "retire": {"integrated", "superseded", "orphaned_contribution"},
 }
 
 
@@ -39,6 +72,17 @@ class GitBaseline:
 
 
 @dataclass(frozen=True)
+class AssignmentClaim:
+    assignment_id: str
+    access: str
+    repository_id: str
+    integration_target_ref: str
+    worktree_id: str
+    write_paths: tuple[str, ...]
+    conflict_domains: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Report:
     decision: str
     findings: tuple[Finding, ...]
@@ -46,6 +90,10 @@ class Report:
     assignment_id: str
     collaboration_mode: str
     execution_surface: str
+    operation: str
+    repository_id: str
+    integration_target_ref: str
+    contribution_state: str
 
 
 def run_git(repo: Path, *args: str) -> str:
@@ -59,6 +107,17 @@ def run_git(repo: Path, *args: str) -> str:
     if result.returncode != 0:
         raise ValueError(result.stderr.strip() or f"git {' '.join(args)} failed")
     return result.stdout
+
+
+def git_succeeds(repo: Path, *args: str) -> bool:
+    result = subprocess.run(
+        ["git", *args],
+        cwd=repo,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.returncode == 0
 
 
 def normalize_path(value: str) -> str:
@@ -83,15 +142,21 @@ def paths_overlap(left: str, right: str) -> bool:
 def collect_baseline(repo: Path) -> GitBaseline:
     root = Path(run_git(repo, "rev-parse", "--show-toplevel").strip()).resolve()
     head = run_git(root, "rev-parse", "HEAD").strip()
-    status = run_git(root, "-c", "core.quotepath=false", "status", "--short", "--untracked-files=all")
+    status = run_git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
     dirty_paths: list[str] = []
-    for line in status.splitlines():
-        if len(line) < 4:
+    records = status.split("\0")
+    index = 0
+    while index < len(records):
+        record = records[index]
+        index += 1
+        if len(record) < 4:
             continue
-        path = line[3:]
-        if " -> " in path:
-            path = path.split(" -> ", 1)[1]
-        dirty_paths.append(normalize_path(path.strip('"')))
+        dirty_paths.append(normalize_path(record[3:]))
+        if record[0] in "RC" or record[1] in "RC":
+            if index >= len(records) or not records[index]:
+                raise ValueError("git status returned an incomplete rename or copy record")
+            dirty_paths.append(normalize_path(records[index]))
+            index += 1
     ordered = tuple(sorted(set(dirty_paths)))
     digest = hashlib.sha256("\0".join(ordered).encode("utf-8")).hexdigest()
     return GitBaseline(str(root), str(repo.resolve()), head, ordered, digest)
@@ -115,10 +180,96 @@ def require_count(value: Any, name: str, minimum: int = 0) -> int:
     return value
 
 
+def require_commit_id(value: Any, name: str) -> str:
+    commit_id = require_nonempty_string(value, name)
+    invalid_character = any(character not in "0123456789abcdef" for character in commit_id)
+    if len(commit_id) < 40 or len(commit_id) > 64 or invalid_character:
+        raise ValueError(f"{name} must be a full lowercase hexadecimal commit id")
+    return commit_id
+
+
+def require_digest(value: Any, name: str) -> str:
+    digest = require_nonempty_string(value, name)
+    if len(digest) != 64 or any(character not in "0123456789abcdef" for character in digest):
+        raise ValueError(f"{name} must be a lowercase sha256 digest")
+    return digest
+
+
+def require_strings(value: Any, name: str) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        raise ValueError(f"{name} must be an array")
+    return tuple(sorted({require_nonempty_string(item, name) for item in value}))
+
+
+def require_conflict_domains(value: Any, name: str) -> tuple[str, ...]:
+    domains = require_strings(value, name)
+    allowed_characters = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._:/-")
+    for domain in domains:
+        invalid_character = any(character not in allowed_characters for character in domain)
+        if not domain[0].isalnum() or invalid_character:
+            raise ValueError(f"{name} contains invalid semantic conflict domain: {domain}")
+    return domains
+
+
+def require_contracts(value: Any, name: str) -> dict[str, str]:
+    if not isinstance(value, list) or not value:
+        raise ValueError(f"{name} must be a non-empty array")
+    contracts: dict[str, str] = {}
+    for index, raw_contract in enumerate(value):
+        contract = require_object(raw_contract, f"{name}[{index}]")
+        contract_id = require_nonempty_string(contract.get("id"), f"{name}[{index}].id")
+        if contract_id in contracts:
+            raise ValueError(f"{name} contains duplicate contract id: {contract_id}")
+        contracts[contract_id] = require_digest(contract.get("digest"), f"{name}[{index}].digest")
+    return dict(sorted(contracts.items()))
+
+
 def require_paths(value: Any, name: str) -> tuple[str, ...]:
     if not isinstance(value, list):
         raise ValueError(f"{name} must be an array")
     return tuple(sorted({normalize_path(require_nonempty_string(item, name)) for item in value}))
+
+
+def require_assignment_claim(value: Any, name: str) -> AssignmentClaim:
+    assignment = require_object(value, name)
+    access = require_nonempty_string(assignment.get("access"), f"{name}.access")
+    if access not in {"read_only", "writer"}:
+        raise ValueError(f"{name}.access must be read_only or writer")
+    claim = AssignmentClaim(
+        assignment_id=require_nonempty_string(assignment.get("id"), f"{name}.id"),
+        access=access,
+        repository_id=require_nonempty_string(
+            assignment.get("repositoryId"),
+            f"{name}.repositoryId",
+        ),
+        integration_target_ref=require_nonempty_string(
+            assignment.get("integrationTargetRef"),
+            f"{name}.integrationTargetRef",
+        ),
+        worktree_id=require_nonempty_string(
+            assignment.get("worktreeId"),
+            f"{name}.worktreeId",
+        ),
+        write_paths=require_paths(assignment.get("writePaths"), f"{name}.writePaths"),
+        conflict_domains=require_conflict_domains(
+            assignment.get("conflictDomains"),
+            f"{name}.conflictDomains",
+        ),
+    )
+    if claim.access == "writer" and (not claim.write_paths or not claim.conflict_domains):
+        raise ValueError(f"{name} writer must declare non-empty write paths and conflict domains")
+    if claim.access == "read_only" and (claim.write_paths or claim.conflict_domains):
+        raise ValueError(f"{name} read_only assignment must not declare write claims")
+    return claim
+
+
+def require_retained_ref(value: Any, name: str, repo: Path) -> str:
+    retained_ref = require_nonempty_string(value, name)
+    allowed_prefixes = ("refs/heads/", "refs/tags/", "refs/remotes/")
+    if not retained_ref.startswith(allowed_prefixes):
+        raise ValueError(f"{name} must be a full retained branch, tag, or remote ref")
+    run_git(repo, "check-ref-format", retained_ref)
+    return retained_ref
 
 
 def load_input(path: str) -> dict[str, Any]:
@@ -135,9 +286,25 @@ def add(findings: list[Finding], code: str, message: str) -> None:
 
 
 def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
-    if data.get("schemaVersion") != 1:
-        raise ValueError("schemaVersion must equal 1")
+    if data.get("schemaVersion") != 2:
+        raise ValueError("schemaVersion must equal 2")
 
+    operation = require_nonempty_string(data.get("operation"), "operation")
+    if operation not in OPERATION_STATES:
+        raise ValueError("operation must be dispatch, resume, review, integrate, or retire")
+    expected_head = require_commit_id(data.get("expectedHead"), "expectedHead")
+    repository = require_object(data.get("repository"), "repository")
+    repository_id = require_nonempty_string(repository.get("id"), "repository.id")
+    integration_target_ref = require_nonempty_string(
+        repository.get("integrationTargetRef"), "repository.integrationTargetRef"
+    )
+    observed_target_head = require_commit_id(
+        repository.get("observedIntegrationTargetHead"), "repository.observedIntegrationTargetHead"
+    )
+    observed_contracts = require_contracts(
+        data.get("observedGoverningContracts"),
+        "observedGoverningContracts",
+    )
     proposed = require_object(data.get("proposedAssignment"), "proposedAssignment")
     runtime = require_object(data.get("runtime"), "runtime")
     gates = require_object(data.get("gates"), "gates")
@@ -157,6 +324,33 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
         raise ValueError("executionSurface must be current_worktree or new_child")
     worktree_id = require_nonempty_string(proposed.get("worktreeId"), "proposedAssignment.worktreeId")
     write_paths = require_paths(proposed.get("writePaths"), "proposedAssignment.writePaths")
+    conflict_domains = require_conflict_domains(
+        proposed.get("conflictDomains"),
+        "proposedAssignment.conflictDomains",
+    )
+    expected_target_head = require_commit_id(
+        proposed.get("expectedIntegrationTargetHead"), "proposedAssignment.expectedIntegrationTargetHead"
+    )
+    expected_contracts = require_contracts(
+        proposed.get("governingContracts"),
+        "proposedAssignment.governingContracts",
+    )
+    integration_predecessors = set(
+        require_strings(proposed.get("integrationPredecessors"), "proposedAssignment.integrationPredecessors")
+    )
+    contribution_state = require_nonempty_string(
+        proposed.get("contributionState"), "proposedAssignment.contributionState"
+    )
+    if contribution_state not in CONTRIBUTION_STATES:
+        raise ValueError(f"unsupported contribution state: {contribution_state}")
+    contribution_commit = proposed.get("contributionCommit")
+    if contribution_state in COMMITTED_CONTRIBUTION_STATES:
+        contribution_commit = require_commit_id(
+            contribution_commit,
+            "proposedAssignment.contributionCommit",
+        )
+    elif contribution_commit is not None:
+        raise ValueError("proposedAssignment.contributionCommit requires a committed contribution state")
     retry_count = require_count(proposed.get("retryCount"), "proposedAssignment.retryCount")
     retry_limit = require_count(proposed.get("retryLimit"), "proposedAssignment.retryLimit", minimum=1)
     if retry_limit > 2:
@@ -165,9 +359,136 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
     findings: list[Finding] = []
     decisions: set[str] = set()
 
+    if (operation == "integrate") != (mode == "scoped_integration"):
+        add(
+            findings,
+            "scoped_integration_mode_mismatch",
+            "integrate operation and scoped_integration mode must be selected together",
+        )
+        decisions.add("deny_config")
+
+    if contribution_state not in OPERATION_STATES[operation]:
+        allowed_states = ", ".join(sorted(OPERATION_STATES[operation]))
+        add(
+            findings,
+            "operation_contribution_state_mismatch",
+            f"{operation} requires contribution state: {allowed_states}",
+        )
+        decisions.add("deny_config")
+
+    if operation == "integrate" and contribution_state == "integration_ready":
+        repo_root = Path(baseline.repo_root)
+        contribution_exists = git_succeeds(
+            repo_root,
+            "cat-file",
+            "-e",
+            f"{contribution_commit}^{{commit}}",
+        )
+        if not contribution_exists:
+            add(findings, "integration_commit_missing", "accepted contribution commit does not exist locally")
+            decisions.add("deny_config")
+        else:
+            commit_lineage = run_git(repo_root, "rev-list", "--parents", "-n", "1", str(contribution_commit)).split()
+            if len(commit_lineage) != 2:
+                add(findings, "integration_commit_shape", "scoped integration requires one non-merge commit")
+                decisions.add("deny_config")
+            elif commit_lineage[1] != expected_target_head:
+                add(
+                    findings,
+                    "integration_commit_base_drift",
+                    f"contribution parent {commit_lineage[1]} does not match expected target {expected_target_head}",
+                )
+                decisions.add("require_revalidation")
+
+            contribution_paths = tuple(
+                sorted(
+                    filter(
+                        None,
+                        run_git(
+                            repo_root,
+                            "diff-tree",
+                            "--root",
+                            "--no-commit-id",
+                            "--name-only",
+                            "-z",
+                            "-r",
+                            str(contribution_commit),
+                        ).split("\0"),
+                    )
+                )
+            )
+            if contribution_paths != tuple(sorted(write_paths)):
+                add(
+                    findings,
+                    "integration_commit_path_mismatch",
+                    "accepted contribution paths do not exactly match the declared integration paths",
+                )
+                decisions.add("deny_config")
+
+    if operation == "retire":
+        retirement = require_object(proposed.get("retirement"), "proposedAssignment.retirement")
+        lifecycle_settled = retirement.get("lifecycleSettled")
+        if not isinstance(lifecycle_settled, bool):
+            raise ValueError("proposedAssignment.retirement.lifecycleSettled must be a boolean")
+        retained_ref = require_retained_ref(
+            retirement.get("retainedRef"),
+            "proposedAssignment.retirement.retainedRef",
+            Path(baseline.repo_root),
+        )
+        if baseline.dirty_paths:
+            add(findings, "retirement_dirty_worktree", "worktree must be clean before retirement")
+            decisions.add("deny_retirement")
+        if not lifecycle_settled:
+            add(findings, "retirement_lifecycle_unsettled", "terminal lifecycle must settle before retirement")
+            decisions.add("deny_retirement")
+        contribution_exists = git_succeeds(
+            Path(baseline.repo_root),
+            "cat-file",
+            "-e",
+            f"{contribution_commit}^{{commit}}",
+        )
+        contribution_reachable = contribution_exists and git_succeeds(
+            Path(baseline.repo_root),
+            "merge-base",
+            "--is-ancestor",
+            str(contribution_commit),
+            retained_ref,
+        )
+        if not contribution_reachable:
+            add(
+                findings,
+                "retirement_commit_unreachable",
+                f"contribution commit is not reachable from {retained_ref}",
+            )
+            decisions.add("deny_retirement")
+        if not {"deny_retirement", "deny_config"} & decisions:
+            add(findings, "retirement_allowed", "worktree is clean and contribution evidence is retained")
+            decisions.add("allow_retirement")
+
+    if baseline.head != expected_head:
+        add(findings, "stale_baseline_head", f"expected {expected_head}, observed {baseline.head}")
+        decisions.add("require_isolated_child")
+
+    if observed_target_head != expected_target_head:
+        add(
+            findings,
+            "integration_target_head_drift",
+            f"expected {expected_target_head}, observed {observed_target_head}",
+        )
+        decisions.add("require_revalidation")
+
+    if observed_contracts != expected_contracts:
+        changed_contracts = sorted(set(observed_contracts) | set(expected_contracts))
+        add(
+            findings,
+            "governing_contract_digest_drift",
+            f"governing contract set or digest changed: {', '.join(changed_contracts)}",
+        )
+        decisions.add("fence_contract_drift")
+
     if access == "read_only":
-        if write_paths:
-            add(findings, "read_only_has_write_paths", "read-only assignment declares write paths")
+        if write_paths or conflict_domains:
+            add(findings, "read_only_has_write_claims", "read-only assignment declares write claims")
             decisions.add("deny_config")
         elif mode != "shared_read_only":
             add(findings, "read_only_mode_mismatch", "read-only assignment must use shared_read_only")
@@ -179,18 +500,12 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
         if not write_paths:
             add(findings, "writer_without_paths", "writer must declare at least one exact write path")
             decisions.add("deny_config")
+        if not conflict_domains:
+            add(findings, "writer_without_conflict_domains", "writer must declare semantic conflict domains")
+            decisions.add("deny_config")
         if mode == "shared_read_only":
             add(findings, "writer_mode_mismatch", "writer cannot use shared_read_only")
             decisions.add("deny_config")
-
-        expected_head = data.get("expectedHead")
-        if expected_head is not None:
-            expected = require_nonempty_string(expected_head, "expectedHead")
-            if len(expected) < 40 or any(character not in "0123456789abcdef" for character in expected):
-                raise ValueError("expectedHead must be a full lowercase hexadecimal commit id")
-            if baseline.head != expected:
-                add(findings, "stale_baseline_head", f"expected {expected}, observed {baseline.head}")
-                decisions.add("require_isolated_child")
 
         consumer_count = require_count(runtime.get("canonicalConsumerCount"), "runtime.canonicalConsumerCount")
         unresolved_events = require_count(runtime.get("unresolvedLifecycleEvents"), "runtime.unresolvedLifecycleEvents")
@@ -231,19 +546,53 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
             decisions.add("deny_retry")
 
         for index, raw_assignment in enumerate(active):
-            assignment = require_object(raw_assignment, f"activeAssignments[{index}]")
-            other_id = require_nonempty_string(assignment.get("id"), f"activeAssignments[{index}].id")
-            other_access = require_nonempty_string(assignment.get("access"), f"activeAssignments[{index}].access")
-            other_worktree = require_nonempty_string(assignment.get("worktreeId"), f"activeAssignments[{index}].worktreeId")
-            other_paths = require_paths(assignment.get("writePaths"), f"activeAssignments[{index}].writePaths")
-            if other_access not in {"read_only", "writer"}:
-                raise ValueError(f"activeAssignments[{index}].access must be read_only or writer")
-            if other_id == assignment_id or other_access == "read_only" or other_worktree != worktree_id:
+            other = require_assignment_claim(raw_assignment, f"activeAssignments[{index}]")
+            if (
+                other.assignment_id == assignment_id
+                or other.access == "read_only"
+                or other.repository_id != repository_id
+                or other.integration_target_ref != integration_target_ref
+            ):
                 continue
-            collisions = sorted({left for left in write_paths for right in other_paths if paths_overlap(left, right)})
-            if collisions:
-                add(findings, "active_write_claim_overlap", f"assignment {other_id} overlaps: {', '.join(collisions)}")
+            collisions = sorted(
+                {
+                    left
+                    for left in write_paths
+                    for right in other.write_paths
+                    if paths_overlap(left, right)
+                }
+            )
+            domain_collisions = sorted(set(conflict_domains) & set(other.conflict_domains))
+            if not collisions and not domain_collisions:
+                continue
+            if other.assignment_id in integration_predecessors:
+                add(
+                    findings,
+                    "integration_predecessor_still_active",
+                    f"predecessor {other.assignment_id} still owns the target lane",
+                )
+                decisions.add("require_serialized_integration")
+            elif collisions and other.worktree_id == worktree_id:
+                add(
+                    findings,
+                    "active_write_claim_overlap",
+                    f"assignment {other.assignment_id} overlaps: {', '.join(collisions)}",
+                )
                 decisions.add("deny_overlap")
+            elif collisions:
+                add(
+                    findings,
+                    "cross_worktree_write_claim_overlap",
+                    f"assignment {other.assignment_id} in {other.worktree_id} overlaps: {', '.join(collisions)}",
+                )
+                decisions.add("deny_cross_worktree_overlap")
+            else:
+                add(
+                    findings,
+                    "semantic_conflict_domain_overlap",
+                    f"assignment {other.assignment_id} owns: {', '.join(domain_collisions)}",
+                )
+                decisions.add("deny_semantic_overlap")
 
         if execution_surface == "current_worktree":
             dirty_collisions = sorted(
@@ -252,6 +601,13 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
             if dirty_collisions:
                 add(findings, "dirty_write_path_overlap", f"dirty paths overlap claims: {', '.join(dirty_collisions)}")
                 decisions.add("deny_overlap")
+            elif operation == "integrate" and mode == "scoped_integration":
+                add(
+                    findings,
+                    "scoped_integration_ready",
+                    "accepted integration paths do not overlap target dirty paths",
+                )
+                decisions.add("allow_scoped_integration")
             elif baseline.dirty_paths and mode != "isolated_child_required":
                 add(findings, "unrelated_dirty_checkout", f"checkout has {len(baseline.dirty_paths)} dirty path(s)")
                 decisions.add("require_isolated_child")
@@ -259,6 +615,9 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
         if execution_surface == "new_child":
             add(findings, "new_child_selected", "create and bind a child worktree before dispatch")
             decisions.add("require_isolated_child")
+        elif mode == "scoped_integration" and not baseline.dirty_paths:
+            add(findings, "scoped_integration_ready", "clean target is ready for scoped integration")
+            decisions.add("allow_scoped_integration")
         elif mode == "isolated_child_required" and not baseline.dirty_paths:
             add(findings, "isolated_child_ready", "current checkout is a clean isolated assignment surface")
             decisions.add("allow_isolated_writer")
@@ -282,18 +641,37 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
                 decisions.add("allow_single_writer")
 
     priority = [
+        "fence_contract_drift",
         "deny_retry",
         "deny_lifecycle",
         "deny_overlap",
+        "deny_retirement",
+        "deny_cross_worktree_overlap",
+        "deny_semantic_overlap",
+        "require_serialized_integration",
         "deny_backpressure",
         "deny_config",
+        "require_revalidation",
         "require_isolated_child",
         "allow_isolated_writer",
         "allow_single_writer",
+        "allow_retirement",
+        "allow_scoped_integration",
         "allow_read_only",
     ]
     decision = next((item for item in priority if item in decisions), "deny_config")
-    return Report(decision, tuple(findings), baseline, assignment_id, mode, execution_surface)
+    return Report(
+        decision,
+        tuple(findings),
+        baseline,
+        assignment_id,
+        mode,
+        execution_surface,
+        operation,
+        repository_id,
+        integration_target_ref,
+        contribution_state,
+    )
 
 
 def print_markdown(report: Report) -> None:
@@ -303,6 +681,10 @@ def print_markdown(report: Report) -> None:
     print(f"- assignment: `{report.assignment_id}`")
     print(f"- collaboration_mode: `{report.collaboration_mode}`")
     print(f"- execution_surface: `{report.execution_surface}`")
+    print(f"- operation: `{report.operation}`")
+    print(f"- repository_id: `{report.repository_id}`")
+    print(f"- integration_target: `{report.integration_target_ref}`")
+    print(f"- contribution_state: `{report.contribution_state}`")
     print(f"- head: `{report.baseline.head}`")
     print(f"- worktree: `{report.baseline.worktree_path}`")
     print(f"- dirty_paths: `{len(report.baseline.dirty_paths)}`")
@@ -331,7 +713,7 @@ def main() -> int:
         print(json.dumps(asdict(report), ensure_ascii=False, indent=2))
     else:
         print_markdown(report)
-    return 1 if report.decision in DENY_DECISIONS else 0
+    return 1 if report.decision in BLOCKING_DECISIONS else 0
 
 
 if __name__ == "__main__":
