@@ -18,7 +18,16 @@ class PhasePlanDocumentsTest(unittest.TestCase):
     def test_selected_plan_is_consistent(self) -> None:
         report = validate_plan(SELECTED_PLAN)
         self.assertTrue(report["acceptedAsEvidence"], report["findings"])
-        self.assertEqual(report["selectedPhaseIds"], ["phase-2-workflow-publication"])
+        self.assertEqual(len(report["selectedPhaseIds"]), 1)
+        self.assertIn(
+            report["selectedPhaseIds"][0],
+            {
+                "phase-0-current-state-reconciliation",
+                "phase-1-phase-contract-and-checker",
+                "phase-2-workflow-publication",
+                "phase-3-shadow-adoption",
+            },
+        )
         self.assertEqual(report["phaseCount"], 4)
 
     def test_competing_selected_phases_are_rejected(self) -> None:

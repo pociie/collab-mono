@@ -23,8 +23,8 @@ not in this file.
 | ----- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------- |
 | 0     | current-state reconciliation                    | [phase-0-current-state-reconciliation.md](./phases/phase-0-current-state-reconciliation.md) | completed       |
 | 1     | contract and report-only checker                | [phase-1-phase-contract-and-checker.md](./phases/phase-1-phase-contract-and-checker.md)     | completed       |
-| 2     | workflow publication and independent acceptance | [phase-2-workflow-publication.md](./phases/phase-2-workflow-publication.md)                 | selected        |
-| 3     | shadow adoption and promotion decision          | [phase-3-shadow-adoption.md](./phases/phase-3-shadow-adoption.md)                           | planned         |
+| 2     | workflow publication and independent acceptance | [phase-2-workflow-publication.md](./phases/phase-2-workflow-publication.md)                 | completed       |
+| 3     | shadow adoption and promotion decision          | [phase-3-shadow-adoption.md](./phases/phase-3-shadow-adoption.md)                           | selected        |
 
 ## Plan-wide Invariants
 
@@ -52,11 +52,12 @@ it does not activate Phase 2.
 
 ## Current Selection
 
-Phase 1 revision 2 completed against candidate commit
-`8429c4318c65297e6fe1a96d6a3907789a940cbf` and tree
-`53d6d1e070fd0b266fc4128d83e14925b3484f3a` after independent validation.
-Phase 2 revision 1 is now the only selected execution contract. Mutable
-attempt, worker, and decision state remains in the canonical state namespace.
+Phase 2 revision 1 completed against candidate commit
+`8ddcf61f9e64dafa7c80982bef747f4c2f75d5ee` and tree
+`3a13765b61011befdfbbb0c6b06fc625c041d9ab` after independent validation
+and one bounded correction. Phase 3 revision 1 is now the only selected
+execution contract. Mutable attempt, worker, and decision state remains in the
+canonical state namespace.
 
 ## Publication Boundary
 

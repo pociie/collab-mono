@@ -1,7 +1,7 @@
 # Phase 3: Shadow Adoption And Promotion Decision
 
 - Phase ID: `phase-3-shadow-adoption`
-- Plan status: `planned`
+- Plan status: `selected`
 - Plan ref: `docs/plan/harness/phase-transition-stabilization/phase-transition-stabilization-roadmap.md`
 - Phase revision: `1`
 - Owner: `phase-transition-observation-owner`

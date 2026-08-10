@@ -1,7 +1,7 @@
 # Phase 2: Workflow Publication And Independent Acceptance
 
 - Phase ID: `phase-2-workflow-publication`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/harness/phase-transition-stabilization/phase-transition-stabilization-roadmap.md`
 - Phase revision: `1`
 - Owner: `phase-transition-integration-owner`

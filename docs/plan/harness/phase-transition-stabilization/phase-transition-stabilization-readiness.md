@@ -10,10 +10,10 @@ Its `phases/` directory is the only executable phase-plan set for this effort.
 
 Phase 0 reconciled the live environment and selected the clean lifecycle
 governance candidate `6d1e13696dafdaac441032cafb2981fb066ada70` as the base.
-Phase 1 revision 2 completed at candidate commit
-`8429c4318c65297e6fe1a96d6a3907789a940cbf` and tree
-`53d6d1e070fd0b266fc4128d83e14925b3484f3a` after independent acceptance.
-Phase 2 revision 1 is the only selected phase contract. This statement selects
+Phase 2 revision 1 completed at candidate commit
+`8ddcf61f9e64dafa7c80982bef747f4c2f75d5ee` and tree
+`3a13765b61011befdfbbb0c6b06fc625c041d9ab` after independent acceptance.
+Phase 3 revision 1 is the only selected phase contract. This statement selects
 the contract; it is not canonical mutable runtime state.
 
 ## Phase 1 Readiness
@@ -38,6 +38,17 @@ the contract; it is not canonical mutable runtime state.
 - Publication remains report-only; no hard-gate promotion is authorized.
 - Phase 2 must publish one package entry point, registry routing, deterministic
   plan/operation checks, and central harness fitness coverage before review.
+
+## Phase 3 Readiness
+
+- The Phase 2 completion record binds the accepted publication commit/tree,
+  validation decision, snapshot digest, and nonblocking worker projection.
+- Sampling is read-only and limited to consented Run metadata plus sanitized
+  package fixtures; sampled coordinators retain all mutation authority.
+- No shadow finding may create, retry, stop, acknowledge, release, or take over
+  a sampled Run resource.
+- Hard-gate promotion remains a separate HITL decision and is not authorized by
+  Phase 3 selection.
 
 ## Stop Conditions
 
