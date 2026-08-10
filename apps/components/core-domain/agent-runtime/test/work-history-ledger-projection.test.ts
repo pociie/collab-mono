@@ -2,6 +2,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -201,6 +202,9 @@ describe('work history ledger atomic projections', () => {
     writeFileSync(pointerPath, JSON.stringify({ ...pointer, generationDigest: '0'.repeat(64) }));
     expect(await projection.inspectCursor('session-1')).toMatchObject({ state: 'stale' });
     writeFileSync(pointerPath, pointerBytes);
+    writeFileSync(pointerPath, JSON.stringify({ ...pointer, injected: true }));
+    expect(await projection.inspectCursor('session-1')).toMatchObject({ state: 'stale' });
+    writeFileSync(pointerPath, pointerBytes);
     writeFileSync(pointerPath, Buffer.concat([pointerBytes, Buffer.from('\n')]));
     expect(await projection.inspectCursor('session-1')).toMatchObject({ state: 'stale' });
     writeFileSync(pointerPath, pointerBytes);
@@ -212,6 +216,10 @@ describe('work history ledger atomic projections', () => {
     writeFileSync(eventsPath, Buffer.concat([eventsBytes, Buffer.from('tampered')]));
     expect(await projection.inspectCursor('session-1')).toMatchObject({ state: 'stale' });
     writeFileSync(eventsPath, eventsBytes);
+
+    writeFileSync(join(generationRoot, 'unmanifested.json'), '{}');
+    expect(await projection.inspectCursor('session-1')).toMatchObject({ state: 'stale' });
+    rmSync(join(generationRoot, 'unmanifested.json'));
 
     const manifestBackup = join(generationRoot, 'manifest.backup.json');
     renameSync(manifestPath, manifestBackup);
@@ -248,5 +256,56 @@ describe('work history ledger atomic projections', () => {
       reason: 'projection_pointer_is_not_a_regular_file',
     });
     ledger.close();
+  });
+
+  it('leaves every interrupted projection publication visibly non-fresh and cleans temporary files', async () => {
+    const failpoints = [
+      'projection:after_snapshot',
+      'projection:after_directories',
+      'projection:after_files',
+      'projection:after_manifest',
+      'projection:after_generation_publish',
+      'projection:before_pointer_publish',
+      'projection:after_pointer_publish',
+      'projection:before_cursor_reconcile',
+      'projection:after_cursor_reconcile',
+    ] as const;
+    for (const pointToFail of failpoints) {
+      const fixture = temporaryLedgerPath(
+        `collab-ledger-projection-failpoint-${pointToFail.replaceAll(':', '-')}-`,
+      );
+      roots.push(fixture.root);
+      const ledger = createSqliteWorkHistoryLedger({
+        dbPath: fixture.dbPath,
+        now: () => occurredAt,
+      });
+      await ledger.initialize();
+      await ledger.createOrResumeSession({
+        ...identity('operation:create', 0),
+        activeSliceRef: 'slice:1',
+        occurredAt,
+      });
+      const projection = new AtomicRuntimeSessionProjection({
+        memoryRoot: fixture.memoryRoot,
+        ledger,
+        generationId: () => 'generation-interrupted',
+        failpoint: point => {
+          if (point === pointToFail) throw new Error(`injected:${point}`);
+        },
+      });
+
+      expect(await projection.rebuild('session-1')).toMatchObject({
+        state: 'rebuild_failed',
+        reason: `injected:${pointToFail}`,
+      });
+      expect(await projection.inspectCursor('session-1')).not.toMatchObject({ state: 'fresh' });
+      const sessionRoot = join(fixture.memoryRoot, 'sessions', 'session-1');
+      if (existsSync(sessionRoot)) {
+        expect(
+          readdirSync(sessionRoot, { recursive: true }).some(path => String(path).includes('.tmp')),
+        ).toBe(false);
+      }
+      ledger.close();
+    }
   });
 });

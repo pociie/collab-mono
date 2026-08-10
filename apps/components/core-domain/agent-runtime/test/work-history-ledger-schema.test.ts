@@ -71,6 +71,65 @@ describe('work history ledger schema inspection and migration', () => {
     reopened.close();
   });
 
+  it('commits an inline safe payload atomically and rejects a cross-document revision head', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-managed-document-shape-');
+    roots.push(fixture.root);
+    const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath });
+    await ledger.initialize();
+    ledger.close();
+
+    const db = openDatabase(fixture.dbPath);
+    db.exec('PRAGMA foreign_keys = ON; BEGIN IMMEDIATE;');
+    db.prepare(
+      `INSERT INTO runtime_ledger_session
+         (session_id, revision, active_slice_ref, recovery_epoch, created_at, updated_at)
+       VALUES ('session:document-shape', 0, 'slice:1', 0, ?, ?)`,
+    ).run('2026-08-10T00:00:00.000Z', '2026-08-10T00:00:00.000Z');
+    db.prepare(
+      `INSERT INTO managed_document
+         (session_id, document_id, slice_ref, role, media_type, owner_binding_ref,
+          output_contract_ref, classification, durability, status, current_revision_id,
+          projection_state, created_at, updated_at)
+       VALUES ('session:document-shape', 'document:1', 'slice:1', 'test', 'application/json',
+               'binding:owner', 'contract:output', 'internal', 'retention_scoped',
+               'materialized', 'revision:1', 'stale', ?, ?)`,
+    ).run('2026-08-10T00:00:00.000Z', '2026-08-10T00:00:00.000Z');
+    db.prepare(
+      `INSERT INTO managed_document_revision
+         (revision_id, session_id, document_id, ordinal, content_mode, payload_ref,
+          content_digest, evidence_refs_json, correlation_id, causation_id, created_at)
+       VALUES ('revision:1', 'session:document-shape', 'document:1', 1,
+               'inline_value_safe', 'payload:1', ?, '[]', 'correlation:1', 'root', ?)`,
+    ).run(sha256('{"safe":true}'), '2026-08-10T00:00:00.000Z');
+    db.prepare(
+      `INSERT INTO managed_document_payload
+         (payload_id, revision_id, safe_byte_digest, safe_bytes, encoding,
+          retention_expires_at, expiry_state, created_at)
+       VALUES ('payload:1', 'revision:1', ?, ?, 'utf-8', ?, 'retained', ?)`,
+    ).run(
+      sha256('{"safe":true}'),
+      Buffer.from('{"safe":true}'),
+      '2026-08-11T00:00:00.000Z',
+      '2026-08-10T00:00:00.000Z',
+    );
+    db.exec('COMMIT;');
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+
+    db.exec('BEGIN IMMEDIATE;');
+    db.prepare(
+      `INSERT INTO managed_document
+         (session_id, document_id, slice_ref, role, media_type, owner_binding_ref,
+          output_contract_ref, classification, durability, status, current_revision_id,
+          projection_state, created_at, updated_at)
+       VALUES ('session:document-shape', 'document:2', 'slice:1', 'test', 'application/json',
+               'binding:owner', 'contract:output', 'internal', 'canonical',
+               'materialized', 'revision:1', 'stale', ?, ?)`,
+    ).run('2026-08-10T00:00:00.000Z', '2026-08-10T00:00:00.000Z');
+    expect(() => db.exec('COMMIT;')).toThrow();
+    db.exec('ROLLBACK;');
+    db.close();
+  });
+
   it('migrates the exact populated schema 3 fixture without deleting legacy tables or payloading legacy text', async () => {
     const fixture = temporaryLedgerPath();
     roots.push(fixture.root);
@@ -132,7 +191,24 @@ describe('work history ledger schema inspection and migration', () => {
       count: 1,
     });
     expect(db.prepare(`SELECT COUNT(*) AS count FROM managed_document`).get()).toEqual({
-      count: 1,
+      count: 10,
+    });
+    expect(
+      db.prepare(`SELECT document_id FROM managed_document ORDER BY document_id`).all(),
+    ).toEqual([
+      { document_id: 'phase0r.active-slice-context' },
+      { document_id: 'phase0r.baseline-preflight' },
+      { document_id: 'phase0r.composition-delivery' },
+      { document_id: 'phase0r.engineering-routing-contract' },
+      { document_id: 'phase0r.gateway-dormant-path' },
+      { document_id: 'phase0r.memory-ledger-design' },
+      { document_id: 'phase0r.readiness' },
+      { document_id: 'phase0r.routing-acceptance-corpus' },
+      { document_id: 'phase0r.routing-coverage' },
+      { document_id: 'phase0r.runtime-contract-drift' },
+    ]);
+    expect(db.prepare(`SELECT COUNT(*) AS count FROM managed_document_revision`).get()).toEqual({
+      count: 10,
     });
     expect(db.prepare(`SELECT COUNT(*) AS count FROM managed_document_payload`).get()).toEqual({
       count: 0,
@@ -251,6 +327,33 @@ describe('work history ledger schema inspection and migration', () => {
     }
   });
 
+  it('fingerprints full schema-3 and schema-4 object shapes, not object names alone', async () => {
+    const legacy = temporaryLedgerPath('collab-ledger-v3-shape-');
+    roots.push(legacy.root);
+    mkdirSync(legacy.memoryRoot, { recursive: true });
+    createPopulatedSchema3Fixture(legacy.dbPath);
+    const legacyDb = openDatabase(legacy.dbPath);
+    legacyDb.exec(`ALTER TABLE work_session ADD COLUMN injected_shape_drift TEXT`);
+    legacyDb.close();
+    expect(inspectRuntimeLedgerSchema({ dbPath: legacy.dbPath })).toMatchObject({
+      kind: 'contradictory_version',
+      reason: 'schema_3_shape_fingerprint_mismatch',
+    });
+
+    const current = temporaryLedgerPath('collab-ledger-v4-shape-');
+    roots.push(current.root);
+    const ledger = createSqliteWorkHistoryLedger({ dbPath: current.dbPath });
+    await ledger.initialize();
+    ledger.close();
+    const currentDb = openDatabase(current.dbPath);
+    currentDb.exec(`ALTER TABLE managed_document ADD COLUMN injected_shape_drift TEXT`);
+    currentDb.close();
+    expect(inspectRuntimeLedgerSchema({ dbPath: current.dbPath })).toMatchObject({
+      kind: 'contradictory_version',
+      reason: 'schema_4_shape_fingerprint_mismatch',
+    });
+  });
+
   it('rejects ambiguous topology before v4 DDL and rechecks drift under an exclusive lease', async () => {
     const ambiguous = temporaryLedgerPath('collab-ledger-ambiguous-topology-');
     roots.push(ambiguous.root);
@@ -313,18 +416,62 @@ describe('work history ledger schema inspection and migration', () => {
     leasedLedger.close();
   });
 
+  it('rejects partial Phase 0R logical-document identity coverage without inventing documents', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-partial-documents-');
+    roots.push(fixture.root);
+    mkdirSync(fixture.memoryRoot, { recursive: true });
+    createPopulatedSchema3Fixture(fixture.dbPath);
+    const db = openDatabase(fixture.dbPath);
+    db.exec(`DELETE FROM trace_event WHERE trace_id = 'phase0r.readiness'`);
+    db.close();
+
+    const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath });
+    expect(await ledger.initialize()).toMatchObject({
+      status: 'migration_failed',
+      reason: 'migration_phase0r_logical_document_cardinality_mismatch',
+    });
+    expect(inspectRuntimeLedgerSchema({ dbPath: fixture.dbPath })).toMatchObject({
+      kind: 'supported_schema_3',
+    });
+    const preserved = openDatabase(fixture.dbPath);
+    expect(
+      preserved
+        .prepare(
+          `SELECT COUNT(*) AS count FROM trace_event WHERE type = 'logical_document_registered'`,
+        )
+        .get(),
+    ).toEqual({ count: 9 });
+    expect(
+      preserved
+        .prepare(`SELECT COUNT(*) AS count FROM sqlite_master WHERE name = 'managed_document'`)
+        .get(),
+    ).toEqual({ count: 0 });
+    preserved.close();
+  });
+
   it('rolls back every pre-commit migration stage and converges after an after-commit interruption', async () => {
     const rollbackPoints = [
+      'migration:before_recheck',
       'migration:after_lease',
       'migration:after_recheck',
+      'migration:before_schema',
       'migration:after_schema',
+      'migration:before_sessions',
       'migration:after_sessions',
+      'migration:before_history_facts',
       'migration:after_history_facts',
+      'migration:before_events',
       'migration:after_events',
+      'migration:before_documents',
       'migration:after_documents',
+      'migration:before_verification',
       'migration:after_verification',
+      'migration:before_schema_state',
       'migration:after_schema_state',
+      'migration:before_receipt',
       'migration:after_receipt',
+      'migration:before_version_flip',
+      'migration:after_version_flip',
       'migration:before_commit',
     ] as const;
     for (const pointToFail of rollbackPoints) {

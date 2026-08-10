@@ -24,10 +24,22 @@ export interface RuntimeEvidencePort {
   appendMetadata(
     command: RuntimeLedgerMutationIdentity & { readonly evidence: RuntimeEvidenceMetadata },
   ): Promise<RuntimeLedgerOperationReceipt>;
+  addLink(
+    command: RuntimeLedgerMutationIdentity & {
+      readonly evidenceId: string;
+      readonly linkId: string;
+      readonly relation: 'requirement' | 'validation' | 'decision' | 'document' | 'event';
+      readonly targetRef: string;
+      readonly occurredAt: string;
+    },
+  ): Promise<RuntimeLedgerOperationReceipt>;
   verify(
     command: RuntimeLedgerMutationIdentity & {
       readonly evidenceId: string;
       readonly verificationRef: string;
+      readonly validatorBindingRef: string;
+      readonly contractRef: string;
+      readonly checkRefs: readonly string[];
       readonly outcome: 'verified' | 'rejected';
       readonly occurredAt: string;
     },
@@ -35,6 +47,7 @@ export interface RuntimeEvidencePort {
   expirePayload(
     command: RuntimeLedgerMutationIdentity & {
       readonly evidenceId: string;
+      readonly expiryEventId: string;
       readonly expiryDecisionRef: string;
       readonly occurredAt: string;
     },

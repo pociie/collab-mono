@@ -1,4 +1,4 @@
-import { rmSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FilesystemRuntimeLedgerArtifactStore } from '../adapters/outbound/work-history-ledger/filesystem-runtime-ledger-artifact-store.js';
@@ -6,6 +6,7 @@ import { AtomicRuntimeSessionProjection } from '../adapters/outbound/work-histor
 import {
   acceptedPreDispatchCheckpointStateDigest,
   createSqliteWorkHistoryLedger,
+  reconciledWorkCheckpointStateDigest,
 } from '../adapters/outbound/work-history-ledger/sqlite-work-history-ledger.js';
 import {
   validateRuntimeLedgerRecoveryFinalizationCommand,
@@ -166,7 +167,16 @@ describe('work history ledger writes', () => {
   it('accepts only digest-matched immutable artifacts in recoverable checkpoints', async () => {
     const fixture = temporaryLedgerPath();
     roots.push(fixture.root);
-    const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath, now: () => occurredAt });
+    let swapArtifactAfterCheckpointRow: string | undefined;
+    const ledger = createSqliteWorkHistoryLedger({
+      dbPath: fixture.dbPath,
+      now: () => occurredAt,
+      failpoint: point => {
+        if (point === 'checkpoint:after_row' && swapArtifactAfterCheckpointRow) {
+          writeFileSync(swapArtifactAfterCheckpointRow, 'changed after preflight');
+        }
+      },
+    });
     const artifacts = new FilesystemRuntimeLedgerArtifactStore(fixture.memoryRoot);
     await ledger.initialize();
     await ledger.createOrResumeSession({
@@ -176,6 +186,13 @@ describe('work history ledger writes', () => {
     });
     const first = event('event:1', 1);
     await ledger.appendEvent({ ...identity('operation:event:1', 1), event: first });
+    const generationIds = ['checkpoint-generation-1', 'checkpoint-generation-2'];
+    const projection = new AtomicRuntimeSessionProjection({
+      memoryRoot: fixture.memoryRoot,
+      ledger,
+      generationId: () => generationIds.shift() ?? 'unexpected-generation',
+    });
+    await projection.rebuild('session-1');
 
     const artifactBytes = new TextEncoder().encode('owned file snapshot\n');
     const stored = await artifacts.store({
@@ -192,7 +209,7 @@ describe('work history ledger writes', () => {
     });
     expect(stored).toMatchObject({ outcome: 'stored', contentDigest: sha256(artifactBytes) });
 
-    const checkpoint = {
+    const checkpointWithoutDigest = {
       checkpointId: 'checkpoint:1',
       checkpointKind: 'manual' as const,
       sessionRef: 'session-1',
@@ -202,8 +219,7 @@ describe('work history ledger writes', () => {
       canonicalEventOffset: 1,
       sessionSequence: 1,
       sessionRevision: 2,
-      projectionRevision: 0,
-      stateDigest: sha256('checkpoint-state'),
+      projectionRevision: 2,
       resourceSnapshots: [
         {
           resourceRef: 'src/file.ts',
@@ -220,6 +236,27 @@ describe('work history ledger writes', () => {
       createdAt: occurredAt,
       createdBy: 'worker:1',
     };
+    const checkpoint = {
+      ...checkpointWithoutDigest,
+      stateDigest: reconciledWorkCheckpointStateDigest(checkpointWithoutDigest),
+    };
+    swapArtifactAfterCheckpointRow = join(
+      fixture.memoryRoot,
+      'objects',
+      'sha256',
+      sha256(artifactBytes),
+    );
+    expect(
+      await ledger.appendCheckpoint({
+        ...identity('operation:checkpoint:1', 2),
+        checkpoint,
+      }),
+    ).toMatchObject({
+      outcome: 'failed',
+      failureCode: 'checkpoint_artifact_changed_inside_transaction',
+    });
+    writeFileSync(swapArtifactAfterCheckpointRow, artifactBytes);
+    swapArtifactAfterCheckpointRow = undefined;
     expect(
       await ledger.appendCheckpoint({
         ...identity('operation:checkpoint:1', 2),
@@ -233,21 +270,31 @@ describe('work history ledger writes', () => {
     expect(await ledger.readProjectionSnapshot('session-1')).toMatchObject({
       checkpoints: [checkpoint],
     });
+    rmSync(
+      join(fixture.memoryRoot, 'sessions', 'session-1', 'generations', 'checkpoint-generation-1'),
+      { recursive: true, force: true },
+    );
+    await projection.rebuild('session-1');
 
+    const missingCheckpointWithoutDigest = {
+      ...checkpointWithoutDigest,
+      checkpointId: 'checkpoint:missing',
+      sessionRevision: 3,
+      projectionRevision: 3,
+      resourceSnapshots: [
+        {
+          ...checkpoint.resourceSnapshots[0],
+          contentDigest: sha256('missing'),
+          artifactRef: `sha256:${sha256('missing')}`,
+        },
+      ],
+    };
     expect(
       await ledger.appendCheckpoint({
         ...identity('operation:checkpoint:missing', 3),
         checkpoint: {
-          ...checkpoint,
-          checkpointId: 'checkpoint:missing',
-          sessionRevision: 3,
-          resourceSnapshots: [
-            {
-              ...checkpoint.resourceSnapshots[0],
-              contentDigest: sha256('missing'),
-              artifactRef: `sha256:${sha256('missing')}`,
-            },
-          ],
+          ...missingCheckpointWithoutDigest,
+          stateDigest: reconciledWorkCheckpointStateDigest(missingCheckpointWithoutDigest),
         },
       }),
     ).toMatchObject({
@@ -269,6 +316,126 @@ describe('work history ledger writes', () => {
         createdAt: occurredAt,
       }),
     ).toEqual({ outcome: 'rejected', failureCode: 'unsafe_payload_attestation' });
+    ledger.close();
+  });
+
+  it('reconciles generic checkpoints with the event chain and rolls back every checkpoint stage', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-checkpoint-atomicity-');
+    roots.push(fixture.root);
+    let failAt: string | undefined;
+    const ledger = createSqliteWorkHistoryLedger({
+      dbPath: fixture.dbPath,
+      now: () => occurredAt,
+      failpoint: point => {
+        if (point === failAt) throw new Error('injected_checkpoint_rollback');
+      },
+    });
+    await ledger.initialize();
+    await ledger.createOrResumeSession({
+      ...identity('operation:create', 0),
+      activeSliceRef: 'slice:1',
+      occurredAt,
+    });
+    await ledger.appendEvent({
+      ...identity('operation:event:1', 1),
+      event: event('event:1', 1),
+    });
+    const checkpointWithoutDigest = {
+      checkpointId: 'checkpoint:atomic',
+      checkpointKind: 'manual' as const,
+      sessionRef: 'session-1',
+      sliceRef: 'slice:1',
+      runRef: 'run:1',
+      recoveryEpoch: 0,
+      canonicalEventOffset: 1,
+      sessionSequence: 1,
+      sessionRevision: 2,
+      projectionRevision: 2,
+      resourceSnapshots: [
+        {
+          resourceRef: 'src/reference-only.ts',
+          ownershipClaimRef: 'claim:1',
+          contentDigest: sha256('reference-only'),
+          recovery: 'reference_only' as const,
+        },
+      ],
+      validationRefs: ['validation:1'],
+      decisionRefs: ['decision:1'],
+      externalEffectRefs: [],
+      continuationRef: 'continuation:1',
+      createdAt: occurredAt,
+      createdBy: 'worker:1',
+    };
+    const command = {
+      ...identity('operation:checkpoint:atomic', 2),
+      checkpoint: {
+        ...checkpointWithoutDigest,
+        stateDigest: reconciledWorkCheckpointStateDigest(checkpointWithoutDigest),
+      },
+    };
+
+    expect(
+      await ledger.appendCheckpoint({
+        ...command,
+        operationId: 'operation:checkpoint:stale-projection',
+        requestDigest: sha256('request:checkpoint:stale-projection'),
+      }),
+    ).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'checkpoint_position_or_projection_mismatch',
+    });
+    const projection = new AtomicRuntimeSessionProjection({
+      memoryRoot: fixture.memoryRoot,
+      ledger,
+      generationId: () => 'checkpoint-atomic-generation',
+    });
+    await projection.rebuild('session-1');
+    for (const pointToFail of [
+      'checkpoint:after_row',
+      'checkpoint:after_resources',
+      'checkpoint:after_session_revision',
+      'checkpoint:after_projection_stale',
+      'operation:before_commit',
+    ]) {
+      failAt = pointToFail;
+      expect(await ledger.appendCheckpoint(command)).toMatchObject({
+        outcome: 'failed',
+        failureCode: 'injected_checkpoint_rollback',
+      });
+      const db = openDatabase(fixture.dbPath);
+      expect(
+        db
+          .prepare(
+            `SELECT
+               (SELECT COUNT(*) FROM work_checkpoint) AS checkpoints,
+               (SELECT COUNT(*) FROM work_checkpoint_resource) AS resources,
+               (SELECT COUNT(*) FROM operation_receipt WHERE operation_id = 'operation:checkpoint:atomic') AS receipts,
+               (SELECT revision FROM runtime_ledger_session WHERE session_id = 'session-1') AS revision,
+               (SELECT state FROM projection_cursor WHERE session_id = 'session-1') AS projection_state`,
+          )
+          .get(),
+      ).toEqual({
+        checkpoints: 0,
+        resources: 0,
+        receipts: 0,
+        revision: 2,
+        projection_state: 'fresh',
+      });
+      db.close();
+    }
+    failAt = undefined;
+    expect(
+      await ledger.appendCheckpoint({
+        ...command,
+        operationId: 'operation:checkpoint:forged-digest',
+        requestDigest: sha256('request:checkpoint:forged-digest'),
+        checkpoint: { ...command.checkpoint, stateDigest: '0'.repeat(64) },
+      }),
+    ).toMatchObject({ outcome: 'rejected', failureCode: 'checkpoint_state_digest_mismatch' });
+    expect(await ledger.appendCheckpoint(command)).toMatchObject({
+      outcome: 'committed',
+      sessionRevision: 3,
+    });
     ledger.close();
   });
 
@@ -311,12 +478,12 @@ describe('work history ledger writes', () => {
   it('commits the accepted pre-dispatch event, reconciled checkpoint, fact set, and receipt atomically', async () => {
     const fixture = temporaryLedgerPath('collab-ledger-pre-dispatch-');
     roots.push(fixture.root);
-    let failAcceptedCommit = false;
+    let failAcceptedCommitAt: string | undefined;
     const ledger = createSqliteWorkHistoryLedger({
       dbPath: fixture.dbPath,
       now: () => occurredAt,
       failpoint: point => {
-        if (point === 'operation:before_commit' && failAcceptedCommit) {
+        if (point === failAcceptedCommitAt) {
           throw new Error('injected_pre_dispatch_rollback');
         }
       },
@@ -417,26 +584,44 @@ describe('work history ledger writes', () => {
       },
       facts,
     };
-    failAcceptedCommit = true;
-    expect(await ledger.commitAcceptedPreDispatchCheckpoint(command)).toMatchObject({
-      outcome: 'failed',
-      durable: false,
-      failureCode: 'injected_pre_dispatch_rollback',
-    });
-    failAcceptedCommit = false;
-    const rolledBack = openDatabase(fixture.dbPath);
-    expect(
-      rolledBack
-        .prepare(
-          `SELECT
-             (SELECT COUNT(*) FROM work_history_event) AS events,
-             (SELECT COUNT(*) FROM work_checkpoint) AS checkpoints,
-             (SELECT COUNT(*) FROM pre_dispatch_checkpoint_fact) AS facts,
-             (SELECT COUNT(*) FROM operation_receipt WHERE operation_id = 'operation:pre-dispatch') AS receipts`,
-        )
-        .get(),
-    ).toEqual({ events: 0, checkpoints: 0, facts: 0, receipts: 0 });
-    rolledBack.close();
+    for (const pointToFail of [
+      'pre_dispatch:after_event',
+      'pre_dispatch:after_checkpoint',
+      'pre_dispatch:after_facts',
+      'pre_dispatch:after_session_revision',
+      'pre_dispatch:after_projection_stale',
+      'operation:before_commit',
+    ]) {
+      failAcceptedCommitAt = pointToFail;
+      expect(await ledger.commitAcceptedPreDispatchCheckpoint(command)).toMatchObject({
+        outcome: 'failed',
+        durable: false,
+        failureCode: 'injected_pre_dispatch_rollback',
+      });
+      const rolledBack = openDatabase(fixture.dbPath);
+      expect(
+        rolledBack
+          .prepare(
+            `SELECT
+               (SELECT COUNT(*) FROM work_history_event) AS events,
+               (SELECT COUNT(*) FROM work_checkpoint) AS checkpoints,
+               (SELECT COUNT(*) FROM pre_dispatch_checkpoint_fact) AS facts,
+               (SELECT COUNT(*) FROM operation_receipt WHERE operation_id = 'operation:pre-dispatch') AS receipts,
+               (SELECT revision FROM runtime_ledger_session WHERE session_id = 'session-1') AS revision,
+               (SELECT state FROM projection_cursor WHERE session_id = 'session-1') AS projection_state`,
+          )
+          .get(),
+      ).toEqual({
+        events: 0,
+        checkpoints: 0,
+        facts: 0,
+        receipts: 0,
+        revision: 1,
+        projection_state: 'fresh',
+      });
+      rolledBack.close();
+    }
+    failAcceptedCommitAt = undefined;
     expect(await ledger.commitAcceptedPreDispatchCheckpoint(command)).toMatchObject({
       outcome: 'committed',
       sessionRevision: 2,
@@ -516,6 +701,53 @@ describe('work history ledger writes', () => {
     ).toMatchObject({
       outcome: 'rejected',
       failureCode: 'pre_dispatch_state_digest_mismatch',
+    });
+
+    const released = openDatabase(fixture.dbPath);
+    released.exec(
+      `INSERT INTO ownership_claim_event
+         (claim_event_id, session_id, claim_logical_id, source_claim_id,
+          assignment_revision_id, scope_kind, scope_ref, mode, transition, snapshot_json, created_at)
+       VALUES ('claim-event:released', 'session-1', 'claim:1', 'claim:1',
+               'assignment-revision:1', 'path', 'src/file.ts', 'exclusive', 'released', '{}',
+               '2026-08-10T01:01:00.000Z')`,
+    );
+    released.close();
+    const staleClaimCheckpointWithoutDigest = {
+      ...checkpointWithoutDigest,
+      checkpointId: 'checkpoint:pre-dispatch-stale-claim',
+      canonicalEventOffset: 2,
+      sessionSequence: 2,
+      sessionRevision: 2,
+      projectionRevision: 2,
+    };
+    const staleClaimStateDigest = acceptedPreDispatchCheckpointStateDigest({
+      checkpoint: staleClaimCheckpointWithoutDigest,
+      activeSliceRef: 'slice:1',
+      facts,
+    });
+    expect(
+      await ledger.commitAcceptedPreDispatchCheckpoint({
+        ...identity('operation:pre-dispatch-stale-claim', 2),
+        checkpoint: {
+          ...staleClaimCheckpointWithoutDigest,
+          stateDigest: staleClaimStateDigest,
+        },
+        checkpointEvent: {
+          ...event(
+            'event:pre-dispatch-stale-claim',
+            2,
+            sha256(stableJson(command.checkpointEvent)),
+          ),
+          eventType: 'pre_dispatch_checkpoint_accepted',
+          causationId: 'root',
+          payloadDigest: staleClaimStateDigest,
+        },
+        facts,
+      }),
+    ).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'pre_dispatch_claim_set_is_not_latest_active_state',
     });
     ledger.close();
   });

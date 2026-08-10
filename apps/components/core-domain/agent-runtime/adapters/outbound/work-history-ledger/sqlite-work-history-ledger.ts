@@ -25,8 +25,13 @@ import {
   type WorkCheckpointSnapshot,
   type WorkHistoryEventSnapshot,
 } from '../../../domain/work-history/index.js';
-import { inspectRuntimeLedgerSchema } from './sqlite-runtime-ledger-inspector.js';
 import {
+  inspectRuntimeLedgerSchema,
+  runtimeLedgerSchemaMatchesExpectedShape,
+} from './sqlite-runtime-ledger-inspector.js';
+import {
+  PHASE_0R_MANAGED_DOCUMENT_ROLES,
+  RUNTIME_LEDGER_MIGRATION_ID,
   RUNTIME_LEDGER_SCHEMA_DIGEST_INPUT,
   SCHEMA_3_APPLICATION_INDEXES,
   SCHEMA_3_APPLICATION_TABLES,
@@ -37,7 +42,7 @@ import {
 const require = createRequire(import.meta.url);
 const SHA256 = /^[a-f0-9]{64}$/;
 const MIGRATION_OPERATION_ID = 'migration:schema-3-to-4';
-const MIGRATION_ID = 'collab-memory-ledger-v4-design-2';
+const MIGRATION_ID = RUNTIME_LEDGER_MIGRATION_ID;
 
 interface SqliteModule {
   readonly DatabaseSync: new (path: string) => DatabaseSyncInstance;
@@ -51,16 +56,35 @@ export type RuntimeLedgerFailpoint =
   | 'migration:before_recheck'
   | 'migration:after_lease'
   | 'migration:after_recheck'
+  | 'migration:before_schema'
   | 'migration:after_schema'
+  | 'migration:before_sessions'
   | 'migration:after_sessions'
+  | 'migration:before_history_facts'
   | 'migration:after_history_facts'
+  | 'migration:before_events'
   | 'migration:after_events'
+  | 'migration:before_documents'
   | 'migration:after_documents'
+  | 'migration:before_verification'
   | 'migration:after_verification'
+  | 'migration:before_schema_state'
   | 'migration:after_schema_state'
+  | 'migration:before_receipt'
   | 'migration:after_receipt'
+  | 'migration:before_version_flip'
+  | 'migration:after_version_flip'
   | 'migration:before_commit'
   | 'migration:after_commit'
+  | 'checkpoint:after_row'
+  | 'checkpoint:after_resources'
+  | 'checkpoint:after_session_revision'
+  | 'checkpoint:after_projection_stale'
+  | 'pre_dispatch:after_event'
+  | 'pre_dispatch:after_checkpoint'
+  | 'pre_dispatch:after_facts'
+  | 'pre_dispatch:after_session_revision'
+  | 'pre_dispatch:after_projection_stale'
   | 'operation:before_commit'
   | 'operation:after_commit';
 
@@ -135,6 +159,12 @@ export function acceptedPreDispatchCheckpointStateDigest(input: {
       facts: input.facts,
     }),
   );
+}
+
+export function reconciledWorkCheckpointStateDigest(
+  checkpoint: Omit<WorkCheckpointSnapshot, 'stateDigest'>,
+): string {
+  return sha256(stableJson(checkpoint));
 }
 
 function text(value: string | undefined, field: string): string {
@@ -525,11 +555,44 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       }
       const session = this.requireExpectedSession(db, command, 'append_work_checkpoint');
       if ('outcome' in session) return session;
+      const lastEventRow = db
+        .prepare(
+          `SELECT * FROM work_history_event
+            WHERE session_id = ?
+            ORDER BY session_sequence DESC
+            LIMIT 1`,
+        )
+        .get(command.sessionId) as Record<string, unknown> | undefined;
+      const cursor = this.cursor(command.sessionId);
       if (
         checkpoint.sessionRevision !== session.revision ||
-        checkpoint.canonicalEventOffset !== this.lastEventOffset(db, command.sessionId)
+        checkpoint.recoveryEpoch !== session.recovery_epoch ||
+        checkpoint.canonicalEventOffset !== this.lastEventOffset(db, command.sessionId) ||
+        !lastEventRow ||
+        checkpoint.sessionSequence !== Number(lastEventRow['session_sequence']) ||
+        cursor?.['state'] !== 'fresh' ||
+        Number(cursor['session_revision']) !== session.revision ||
+        Number(cursor['event_offset']) !== checkpoint.canonicalEventOffset ||
+        checkpoint.projectionRevision !== Number(cursor['session_revision']) ||
+        !this.cursorHasPublishedGeneration(cursor)
       ) {
-        return this.rejected(db, command, 'append_work_checkpoint', 'checkpoint_position_mismatch');
+        return this.rejected(
+          db,
+          command,
+          'append_work_checkpoint',
+          'checkpoint_position_or_projection_mismatch',
+        );
+      }
+      if (
+        checkpoint.stateDigest !==
+        reconciledWorkCheckpointStateDigest(checkpointWithoutStateDigest(checkpoint))
+      ) {
+        return this.rejected(
+          db,
+          command,
+          'append_work_checkpoint',
+          'checkpoint_state_digest_mismatch',
+        );
       }
       for (const resource of checkpoint.resourceSnapshots) {
         const failure = this.verifyCheckpointResource(resource);
@@ -562,6 +625,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         checkpoint.createdAt,
         checkpoint.createdBy,
       );
+      this.input.failpoint?.('checkpoint:after_row');
       const resourceInsert = db.prepare(
         `INSERT INTO work_checkpoint_resource
            (checkpoint_id, resource_ref, ownership_claim_ref, content_digest, artifact_ref, recovery)
@@ -570,6 +634,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       for (const resource of checkpoint.resourceSnapshots) {
         if (resource.recovery === 'restorable') {
           const artifactBytes = this.readCheckpointArtifact(resource);
+          if (!artifactBytes) throw new Error('checkpoint_artifact_changed_inside_transaction');
           db.prepare(
             `INSERT OR IGNORE INTO immutable_artifact
                (content_digest, relative_path, byte_length, media_type, classification, created_at)
@@ -577,7 +642,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
           ).run(
             resource.contentDigest,
             `objects/sha256/${resource.contentDigest}`,
-            artifactBytes?.byteLength ?? 0,
+            artifactBytes.byteLength,
             checkpoint.createdAt,
           );
         }
@@ -590,10 +655,12 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
           resource.recovery,
         );
       }
+      this.input.failpoint?.('checkpoint:after_resources');
       const nextRevision = session.revision + 1;
       db.prepare(
         'UPDATE runtime_ledger_session SET revision = ?, updated_at = ? WHERE session_id = ?',
       ).run(nextRevision, checkpoint.createdAt, command.sessionId);
+      this.input.failpoint?.('checkpoint:after_session_revision');
       this.markProjectionStale(
         db,
         command.sessionId,
@@ -601,6 +668,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         checkpoint.canonicalEventOffset,
         checkpoint.createdAt,
       );
+      this.input.failpoint?.('checkpoint:after_projection_stale');
       return this.commitReceipt(
         db,
         command,
@@ -639,7 +707,9 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         checkpointEvent.eventType !== 'pre_dispatch_checkpoint_accepted' ||
         checkpointEvent.correlationId !== command.correlationId ||
         checkpointEvent.causationId !== command.causationId ||
-        checkpointEvent.authorityRef !== command.authorityRef
+        checkpointEvent.authorityRef !== command.authorityRef ||
+        checkpoint.createdBy !== checkpointEvent.actorRef ||
+        checkpoint.createdAt !== checkpointEvent.occurredAt
       ) {
         return this.rejected(
           db,
@@ -673,7 +743,8 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         cursor?.['state'] !== 'fresh' ||
         Number(cursor['session_revision']) !== session.revision ||
         Number(cursor['event_offset']) !== previousOffset ||
-        checkpoint.projectionRevision !== Number(cursor['session_revision'])
+        checkpoint.projectionRevision !== Number(cursor['session_revision']) ||
+        !this.cursorHasPublishedGeneration(cursor)
       ) {
         return this.rejected(
           db,
@@ -759,7 +830,9 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       const eventOffset = Number(eventResult.lastInsertRowid);
       if (checkpoint.canonicalEventOffset !== eventOffset)
         throw new Error('pre_dispatch_event_offset_changed_inside_transaction');
+      this.input.failpoint?.('pre_dispatch:after_event');
       this.insertCheckpointRows(db, checkpoint);
+      this.input.failpoint?.('pre_dispatch:after_checkpoint');
       db.prepare(
         `INSERT INTO pre_dispatch_checkpoint_fact
            (checkpoint_id, checkpoint_event_id, candidate_envelope_ref, effective_envelope_ref,
@@ -787,10 +860,12 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         JSON.stringify(command.facts.unresolvedOutcomeRefs),
         checkpoint.createdAt,
       );
+      this.input.failpoint?.('pre_dispatch:after_facts');
       const nextRevision = session.revision + 1;
       db.prepare(
         'UPDATE runtime_ledger_session SET revision = ?, updated_at = ? WHERE session_id = ?',
       ).run(nextRevision, checkpoint.createdAt, command.sessionId);
+      this.input.failpoint?.('pre_dispatch:after_session_revision');
       this.markProjectionStale(
         db,
         command.sessionId,
@@ -798,6 +873,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         eventOffset,
         checkpoint.createdAt,
       );
+      this.input.failpoint?.('pre_dispatch:after_projection_stale');
       return this.commitReceipt(
         db,
         command,
@@ -993,8 +1069,10 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       this.assertSchema3FingerprintUnderLease(db);
       this.input.failpoint?.('migration:after_recheck');
       const topology = this.readAndValidateLegacyTopology(db);
+      this.input.failpoint?.('migration:before_schema');
       db.exec(RUNTIME_LEDGER_V4_DDL);
       this.input.failpoint?.('migration:after_schema');
+      this.input.failpoint?.('migration:before_sessions');
       const sessions = db
         .prepare(
           `SELECT s.session_id,
@@ -1053,8 +1131,10 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         }
       }
       this.input.failpoint?.('migration:after_sessions');
+      this.input.failpoint?.('migration:before_history_facts');
       this.backfillLegacyTopology(db, topology);
       this.input.failpoint?.('migration:after_history_facts');
+      this.input.failpoint?.('migration:before_events');
       const legacyEvents = db
         .prepare('SELECT * FROM session_event ORDER BY session_id, event_offset')
         .all() as Array<Record<string, unknown>>;
@@ -1128,19 +1208,26 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         ).run(this.lastEventOffset(db, sessionId), sessionId);
       }
       this.input.failpoint?.('migration:after_events');
+      this.input.failpoint?.('migration:before_documents');
       this.backfillLegacyManagedDocuments(db, sessions);
       this.input.failpoint?.('migration:after_documents');
+      this.input.failpoint?.('migration:before_verification');
       const foreignKeyFailures = db.prepare('PRAGMA foreign_key_check').all();
       if (foreignKeyFailures.length > 0) throw new Error('migration_foreign_key_failure');
-      this.verifyLegacyBackfillCounts(db, topology);
+      this.verifyLegacyBackfillCounts(db, topology, sessions.length, legacyEvents.length);
+      if (!runtimeLedgerSchemaMatchesExpectedShape(db, 4)) {
+        throw new Error('migration_schema_4_shape_mismatch');
+      }
       this.input.failpoint?.('migration:after_verification');
       const now = this.now();
+      this.input.failpoint?.('migration:before_schema_state');
       db.prepare(
         `INSERT INTO runtime_schema_state
            (singleton_id, version, migration_id, applied_digest, migration_status, applied_at)
          VALUES (1, 4, ?, ?, 'accepted', ?)`,
       ).run(MIGRATION_ID, sha256(RUNTIME_LEDGER_SCHEMA_DIGEST_INPUT), now);
       this.input.failpoint?.('migration:after_schema_state');
+      this.input.failpoint?.('migration:before_receipt');
       db.prepare(
         `INSERT INTO operation_receipt
            (operation_id, request_digest, operation_kind, outcome, refs_json, created_at)
@@ -1152,8 +1239,10 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         now,
       );
       this.input.failpoint?.('migration:after_receipt');
+      this.input.failpoint?.('migration:before_version_flip');
       db.exec('DELETE FROM runtime_schema_version;');
       db.exec('PRAGMA user_version = 4;');
+      this.input.failpoint?.('migration:after_version_flip');
       this.input.failpoint?.('migration:before_commit');
       db.exec('COMMIT');
       this.input.failpoint?.('migration:after_commit');
@@ -1204,6 +1293,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     if (
       !sameSortedNames(tables, SCHEMA_3_APPLICATION_TABLES) ||
       !sameSortedNames(indexes, SCHEMA_3_APPLICATION_INDEXES) ||
+      !runtimeLedgerSchemaMatchesExpectedShape(db, 3) ||
       versions.length !== 1 ||
       Number(versions[0]?.version) !== 3 ||
       (userVersion !== 0 && userVersion !== 3)
@@ -1399,6 +1489,13 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     sessions: readonly Record<string, unknown>[],
   ): void {
     const sessionIds = new Set(sessions.map(row => String(row['session_id'])));
+    const sliceBySession = new Map(
+      sessions.map(row => [
+        String(row['session_id']),
+        nullableString(row['active_slice_ref']) ??
+          `migration:unresolved:${String(row['session_id'])}`,
+      ]),
+    );
     const carriers = [
       { table: 'run', id: 'run_id' },
       { table: 'trace_event', id: 'trace_id' },
@@ -1406,13 +1503,38 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       { table: 'decision_record', id: 'decision_id' },
       { table: 'session_event', id: 'event_id' },
     ] as const;
+    const carrierRows = carriers.flatMap(carrier =>
+      (
+        db
+          .prepare(`SELECT * FROM ${carrier.table} ORDER BY session_id, ${carrier.id}`)
+          .all() as Array<Record<string, unknown>>
+      ).map(row => ({
+        table: carrier.table,
+        sourceId: String(row[carrier.id]),
+        sessionId: String(row['session_id']),
+        row,
+      })),
+    );
+    const registrations = carrierRows.filter(
+      carrier =>
+        carrier.table === 'trace_event' && carrier.row['type'] === 'logical_document_registered',
+    );
+    for (const sessionId of sessionIds) {
+      const sessionRegistrations = registrations.filter(value => value.sessionId === sessionId);
+      if (
+        sessionRegistrations.length !== 0 &&
+        sessionRegistrations.length !== PHASE_0R_MANAGED_DOCUMENT_ROLES.length
+      ) {
+        throw new Error('migration_phase0r_logical_document_cardinality_mismatch');
+      }
+    }
     const insertDocument = db.prepare(
       `INSERT INTO managed_document
          (session_id, document_id, slice_ref, role, media_type, owner_binding_ref,
           output_contract_ref, classification, durability, status, current_revision_id,
-          accepted_revision_id, projection_state)
+          accepted_revision_id, projection_state, created_at, updated_at)
        VALUES (?, ?, ?, ?, 'application/json', 'migration:schema-3',
-               'legacy:metadata-only', 'restricted', 'canonical', 'migrated', ?, NULL, 'stale')`,
+               'legacy:metadata-only', 'restricted', 'canonical', 'materialized', ?, NULL, 'stale', ?, ?)`,
     );
     const insertRevision = db.prepare(
       `INSERT INTO managed_document_revision
@@ -1425,56 +1547,139 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
          (link_id, from_revision_id, relation, target_kind, target_ref, created_at)
        VALUES (?, ?, 'evidence', 'schema_3_record', ?, ?)`,
     );
-    for (const carrier of carriers) {
-      const rows = db
-        .prepare(`SELECT * FROM ${carrier.table} ORDER BY session_id, ${carrier.id}`)
-        .all() as Array<Record<string, unknown>>;
-      for (const row of rows) {
-        const sessionId = String(row['session_id']);
-        if (!sessionIds.has(sessionId)) throw new Error('legacy_document_dangling_session');
-        const sourceId = String(row[carrier.id]);
-        const documentId = `legacy:${carrier.table}:${sourceId}`;
-        const revisionId = migrationRevisionId('document', sessionId, documentId);
-        const createdAt = legacyCreatedAt(row);
-        const sourceRef = `schema3:${carrier.table}:${sourceId}`;
-        insertDocument.run(
-          sessionId,
-          documentId,
-          nullableString(row['slice_ref']) ?? `migration:unresolved:${sessionId}`,
-          `legacy_${carrier.table}`,
-          revisionId,
-        );
-        insertRevision.run(
-          revisionId,
-          sessionId,
-          documentId,
-          sourceRef,
-          sha256(stableJson(row)),
-          JSON.stringify([sourceRef]),
-          nullableString(row['correlation_id']) ?? `migration:${sourceId}`,
-          createdAt,
-        );
+    for (const registration of registrations) {
+      const { row, sessionId, sourceId: documentId } = registration;
+      if (!sessionIds.has(sessionId)) throw new Error('legacy_document_dangling_session');
+      const detail = parseLegacyJson(row['detail_json']);
+      if (!detail || typeof detail !== 'object' || Array.isArray(detail)) {
+        throw new Error('migration_phase0r_logical_document_registration_invalid');
+      }
+      const registrationDetail = detail as Record<string, unknown>;
+      const role = nullableString(registrationDetail['role']);
+      if (
+        registrationDetail['documentId'] !== documentId ||
+        registrationDetail['schemaVersion'] !== 3 ||
+        registrationDetail['canonicalCarrier'] !== 'trace_event' ||
+        registrationDetail['projectionStatus'] !== 'projection_pending_schema_migration' ||
+        row['status'] !== 'projection_pending_schema_migration' ||
+        !role ||
+        !PHASE_0R_MANAGED_DOCUMENT_ROLES.includes(
+          role as (typeof PHASE_0R_MANAGED_DOCUMENT_ROLES)[number],
+        )
+      ) {
+        throw new Error('migration_phase0r_logical_document_registration_invalid');
+      }
+      const sameSessionRegistrations = registrations.filter(value => value.sessionId === sessionId);
+      const registeredRoles = sameSessionRegistrations.map(value => {
+        const valueDetail = parseLegacyJson(value.row['detail_json']);
+        return valueDetail && typeof valueDetail === 'object' && !Array.isArray(valueDetail)
+          ? nullableString((valueDetail as Record<string, unknown>)['role'])
+          : null;
+      });
+      if (
+        new Set(registeredRoles).size !== PHASE_0R_MANAGED_DOCUMENT_ROLES.length ||
+        PHASE_0R_MANAGED_DOCUMENT_ROLES.some(value => !registeredRoles.includes(value))
+      ) {
+        throw new Error('migration_phase0r_logical_document_role_coverage_mismatch');
+      }
+
+      const suffix = documentId.includes('.phase0r.')
+        ? documentId.slice(documentId.indexOf('.phase0r.') + '.phase0r.'.length)
+        : documentId;
+      const relatedCarriers = carrierRows.filter(
+        carrier =>
+          carrier.sessionId === sessionId &&
+          (carrier.sourceId === documentId ||
+            carrier.sourceId === `event:${documentId}` ||
+            carrier.sourceId.startsWith(`${documentId}.`) ||
+            (suffix.length >= 4 && carrier.sourceId.includes(suffix))),
+      );
+      const evidenceRefs = [
+        ...new Set(relatedCarriers.map(carrier => `schema3:${carrier.table}:${carrier.sourceId}`)),
+      ].sort();
+      const sourceRef = `schema3:trace_event:${documentId}`;
+      if (!evidenceRefs.includes(sourceRef)) {
+        throw new Error('migration_phase0r_registration_evidence_missing');
+      }
+      const revisionId = migrationRevisionId('document', sessionId, documentId);
+      const createdAt = legacyCreatedAt(row);
+      insertDocument.run(
+        sessionId,
+        documentId,
+        sliceBySession.get(sessionId)!,
+        role,
+        revisionId,
+        createdAt,
+        createdAt,
+      );
+      insertRevision.run(
+        revisionId,
+        sessionId,
+        documentId,
+        sourceRef,
+        sha256(stableJson({ documentId, role, evidenceRefs })),
+        JSON.stringify(evidenceRefs),
+        `migration:${documentId}`,
+        createdAt,
+      );
+      for (const evidenceRef of evidenceRefs) {
         insertLink.run(
-          migrationRevisionId('document-link', sessionId, documentId),
+          migrationRevisionId('document-link', sessionId, `${documentId}:${evidenceRef}`),
           revisionId,
-          sourceRef,
+          evidenceRef,
           createdAt,
         );
       }
     }
   }
 
-  private verifyLegacyBackfillCounts(db: DatabaseSyncInstance, topology: LegacyTopology): void {
+  private verifyLegacyBackfillCounts(
+    db: DatabaseSyncInstance,
+    topology: LegacyTopology,
+    sessionCount: number,
+    legacyEventCount: number,
+  ): void {
+    const registrationCount = Number(
+      (
+        db
+          .prepare(
+            `SELECT COUNT(*) AS count
+               FROM trace_event
+              WHERE type = 'logical_document_registered'`,
+          )
+          .get() as { count: number }
+      ).count,
+    );
     const expected = [
+      ['runtime_ledger_session', sessionCount],
+      ['projection_cursor', sessionCount],
+      ['work_history_event', legacyEventCount + sessionCount],
       ['composition_revision', topology.compositions.length],
       ['binding_revision', topology.bindings.length],
       ['assignment_revision', topology.assignments.length],
       ['ownership_claim_event', topology.claims.length],
+      ['managed_document', registrationCount],
+      ['managed_document_revision', registrationCount],
+      ['managed_document_payload', 0],
     ] as const;
     for (const [table, count] of expected) {
       const row = db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get() as { count: number };
       if (Number(row.count) !== count) throw new Error(`migration_${table}_count_mismatch`);
     }
+    const badDocumentHeads = db
+      .prepare(
+        `SELECT document_id
+           FROM managed_document d
+          WHERE current_revision_id IS NULL
+             OR NOT EXISTS (
+               SELECT 1 FROM managed_document_revision r
+                WHERE r.revision_id = d.current_revision_id
+                  AND r.session_id = d.session_id
+                  AND r.document_id = d.document_id
+             )`,
+      )
+      .all();
+    if (badDocumentHeads.length > 0) throw new Error('migration_managed_document_head_mismatch');
   }
 
   private async mutate(
@@ -1680,6 +1885,19 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     );
   }
 
+  private cursorHasPublishedGeneration(cursor: Record<string, unknown>): boolean {
+    return (
+      typeof cursor['generation_id'] === 'string' &&
+      cursor['generation_id'].length > 0 &&
+      typeof cursor['manifest_digest'] === 'string' &&
+      SHA256.test(cursor['manifest_digest']) &&
+      typeof cursor['generation_digest'] === 'string' &&
+      SHA256.test(cursor['generation_digest']) &&
+      typeof cursor['pointer_digest'] === 'string' &&
+      SHA256.test(cursor['pointer_digest'])
+    );
+  }
+
   private markProjectionStale(
     db: DatabaseSyncInstance,
     sessionId: string,
@@ -1814,13 +2032,17 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       }>;
       const assignments = db
         .prepare(
-          `SELECT revision_id, binding_revision_id
+          `SELECT revision_id, binding_revision_id, assignment_logical_id,
+                  source_assignment_id, run_id
              FROM assignment_revision
             WHERE session_id = ? AND revision_id IN (${assignmentRefs.map(() => '?').join(', ')})`,
         )
         .all(command.sessionId, ...assignmentRefs) as Array<{
         revision_id: string;
         binding_revision_id: string;
+        assignment_logical_id: string;
+        source_assignment_id: string;
+        run_id: string;
       }>;
       const bindingRefSet = new Set(bindingRefs);
       const assignmentRefSet = new Set(assignmentRefs);
@@ -1829,9 +2051,51 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
           binding => binding.composition_revision_id !== command.facts.compositionRevisionRef,
         ) ||
         assignments.some(assignment => !bindingRefSet.has(assignment.binding_revision_id)) ||
-        claims.some(claim => !assignmentRefSet.has(claim.assignment_revision_id))
+        claims.some(claim => !assignmentRefSet.has(claim.assignment_revision_id)) ||
+        !assignments.some(
+          assignment =>
+            (assignment.assignment_logical_id === command.assignmentId ||
+              assignment.source_assignment_id === command.assignmentId) &&
+            assignment.run_id === command.runId,
+        )
       ) {
         return 'pre_dispatch_fact_graph_is_not_closed';
+      }
+      const selectedClaimIds = new Set(claims.map(claim => claim.claim_event_id));
+      const latestClaimRows = db
+        .prepare(
+          `SELECT current.claim_logical_id, current.claim_event_id, current.transition
+             FROM ownership_claim_event current
+            WHERE current.session_id = ?
+              AND NOT EXISTS (
+                SELECT 1
+                  FROM ownership_claim_event later
+                 WHERE later.session_id = current.session_id
+                   AND later.claim_logical_id = current.claim_logical_id
+                   AND (
+                     later.created_at > current.created_at OR
+                     (later.created_at = current.created_at AND later.claim_event_id > current.claim_event_id)
+                   )
+              )`,
+        )
+        .all(command.sessionId) as Array<{
+        claim_logical_id: string;
+        claim_event_id: string;
+        transition: string;
+      }>;
+      if (
+        claims.some(claim => {
+          const latest = latestClaimRows.find(
+            value => value.claim_logical_id === claim.claim_logical_id,
+          );
+          return (
+            !latest ||
+            !selectedClaimIds.has(latest.claim_event_id) ||
+            (latest.transition !== 'acquired' && latest.transition !== 'transferred')
+          );
+        })
+      ) {
+        return 'pre_dispatch_claim_set_is_not_latest_active_state';
       }
       const activeExclusiveScopes = claims
         .filter(
@@ -1914,6 +2178,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     for (const resource of checkpoint.resourceSnapshots) {
       if (resource.recovery === 'restorable') {
         const artifactBytes = this.readCheckpointArtifact(resource);
+        if (!artifactBytes) throw new Error('checkpoint_artifact_changed_inside_transaction');
         db.prepare(
           `INSERT OR IGNORE INTO immutable_artifact
              (content_digest, relative_path, byte_length, media_type, classification, created_at)
@@ -1921,7 +2186,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         ).run(
           resource.contentDigest,
           `objects/sha256/${resource.contentDigest}`,
-          artifactBytes?.byteLength ?? 0,
+          artifactBytes.byteLength,
           checkpoint.createdAt,
         );
       }
@@ -1938,9 +2203,19 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
 
   private readCheckpointArtifact(resource: WorkCheckpointResourceSnapshot): Uint8Array | null {
     if (this.input.dbPath === ':memory:') return null;
-    const target = join(dirname(this.input.dbPath), 'objects', 'sha256', resource.contentDigest);
+    const memoryRoot = dirname(this.input.dbPath);
+    const objectsRoot = join(memoryRoot, 'objects');
+    const algorithmRoot = join(objectsRoot, 'sha256');
+    const target = join(algorithmRoot, resource.contentDigest);
     try {
-      if (!existsSync(target) || lstatSync(target).isSymbolicLink()) return null;
+      if (
+        [memoryRoot, objectsRoot, algorithmRoot, target].some(
+          path => !existsSync(path) || lstatSync(path).isSymbolicLink(),
+        ) ||
+        !lstatSync(target).isFile()
+      ) {
+        return null;
+      }
       const bytes = readFileSync(target);
       return sha256(bytes) === resource.contentDigest ? bytes : null;
     } catch {

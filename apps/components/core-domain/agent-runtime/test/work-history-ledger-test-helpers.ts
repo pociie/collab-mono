@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync as DatabaseSyncInstance } from 'node:sqlite';
 import { CHAT_SESSION_SCHEMA } from '../adapters/outbound/session-store/chat-session-schema.js';
+import { PHASE_0R_MANAGED_DOCUMENT_ROLES } from '../adapters/outbound/work-history-ledger/runtime-ledger-schema.js';
 
 const require = createRequire(import.meta.url);
 
@@ -95,5 +96,44 @@ export function createPopulatedSchema3Fixture(dbPath: string): void {
      VALUES ('legacy-event-1', 'session-1', 'slice:1', 'run:1', 'assignment:1',
              'legacy_progress', 'completed', 'correlation:1', NULL, ?, ?)`,
   ).run(JSON.stringify({ summary: 'safe metadata is digested, not copied' }), occurredAt);
+  db.prepare(
+    `INSERT INTO run
+       (run_id, session_id, kind, status, output_summary, created_at)
+     VALUES ('run:1', 'session-1', 'orchestrator', 'completed',
+             'legacy carrier metadata', ?)`,
+  ).run(Date.parse(occurredAt));
+  const documentIds = [
+    'phase0r.baseline-preflight',
+    'phase0r.runtime-contract-drift',
+    'phase0r.engineering-routing-contract',
+    'phase0r.routing-acceptance-corpus',
+    'phase0r.routing-coverage',
+    'phase0r.active-slice-context',
+    'phase0r.gateway-dormant-path',
+    'phase0r.composition-delivery',
+    'phase0r.memory-ledger-design',
+    'phase0r.readiness',
+  ] as const;
+  const insertRegistration = db.prepare(
+    `INSERT INTO trace_event
+       (trace_id, session_id, run_id, type, status, summary, detail_json, created_at)
+     VALUES (?, 'session-1', 'run:1', 'logical_document_registered',
+             'projection_pending_schema_migration', ?, ?, ?)`,
+  );
+  for (const [index, documentId] of documentIds.entries()) {
+    const role = PHASE_0R_MANAGED_DOCUMENT_ROLES[index]!;
+    insertRegistration.run(
+      documentId,
+      role,
+      JSON.stringify({
+        documentId,
+        role,
+        schemaVersion: 3,
+        canonicalCarrier: 'trace_event',
+        projectionStatus: 'projection_pending_schema_migration',
+      }),
+      Date.parse(occurredAt) + index,
+    );
+  }
   db.close();
 }

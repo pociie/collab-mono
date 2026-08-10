@@ -99,6 +99,19 @@ function readRegularFile(path: string): Buffer | undefined {
   }
 }
 
+function assertReplaceablePointer(path: string): void {
+  try {
+    const pointerStat = lstatSync(path);
+    if (pointerStat.isSymbolicLink() || !pointerStat.isFile()) {
+      throw new Error('projection_pointer_is_not_a_regular_file');
+    }
+  } catch (error) {
+    if (!(error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT')) {
+      throw error;
+    }
+  }
+}
+
 interface ProjectionPointer {
   readonly generationId: string;
   readonly manifestDigest: string;
@@ -128,6 +141,10 @@ function readPointer(path: string): VerifiedProjectionPointer | undefined {
     if (!bytes) return undefined;
     const parsed = JSON.parse(bytes.toString('utf8')) as Partial<ProjectionPointer>;
     if (
+      Object.keys(parsed).sort().join('\n') !==
+        ['eventOffset', 'generationDigest', 'generationId', 'manifestDigest', 'sessionRevision']
+          .sort()
+          .join('\n') ||
       typeof parsed.generationId !== 'string' ||
       safeSegment(parsed.generationId, 'generation_id') !== parsed.generationId ||
       typeof parsed.manifestDigest !== 'string' ||
@@ -161,6 +178,18 @@ function verifyGeneration(input: {
     if (!manifestBytes || digest(manifestBytes) !== input.pointer.manifestDigest) return false;
     const manifest = JSON.parse(manifestBytes.toString('utf8')) as Partial<ProjectionManifest>;
     if (
+      Object.keys(manifest).sort().join('\n') !==
+        [
+          'eventOffset',
+          'files',
+          'generationDigest',
+          'generationId',
+          'schemaVersion',
+          'sessionId',
+          'sessionRevision',
+        ]
+          .sort()
+          .join('\n') ||
       manifest.schemaVersion !== 'collab-runtime-session-projection/v4' ||
       manifest.generationId !== input.pointer.generationId ||
       manifest.generationDigest !== input.pointer.generationDigest ||
@@ -189,6 +218,10 @@ function verifyGeneration(input: {
       }),
     );
     if (calculatedGenerationDigest !== manifest.generationDigest) return false;
+    const directoryEntries = readdirSync(input.generationDirectory).sort();
+    if (directoryEntries.join('\n') !== [...expectedFiles, 'manifest.json'].sort().join('\n')) {
+      return false;
+    }
     return expectedFiles.every(name => {
       const bytes = readRegularFile(join(input.generationDirectory, name));
       return Boolean(bytes && digest(bytes) === manifest.files?.[name]);
@@ -202,7 +235,19 @@ export interface CreateAtomicRuntimeSessionProjectionInput {
   readonly memoryRoot: string;
   readonly ledger: SqliteWorkHistoryLedger;
   readonly generationId?: () => string;
+  readonly failpoint?: (point: RuntimeSessionProjectionFailpoint) => void;
 }
+
+export type RuntimeSessionProjectionFailpoint =
+  | 'projection:after_snapshot'
+  | 'projection:after_directories'
+  | 'projection:after_files'
+  | 'projection:after_manifest'
+  | 'projection:after_generation_publish'
+  | 'projection:before_pointer_publish'
+  | 'projection:after_pointer_publish'
+  | 'projection:before_cursor_reconcile'
+  | 'projection:after_cursor_reconcile';
 
 export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionPort {
   constructor(private readonly input: CreateAtomicRuntimeSessionProjectionInput) {}
@@ -220,6 +265,21 @@ export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionP
       };
     }
     const sessionRoot = join(this.input.memoryRoot, 'sessions', encodedSessionId);
+    const generationsRoot = join(sessionRoot, 'generations');
+    try {
+      assertNoSymlink(this.input.memoryRoot);
+      assertNoSymlink(join(this.input.memoryRoot, 'sessions'));
+      assertNoSymlink(sessionRoot);
+      assertNoSymlink(generationsRoot);
+    } catch {
+      return {
+        sessionId,
+        projectionName: PROJECTION_NAME,
+        state: 'stale',
+        sessionRevision: Number(cursor['session_revision']),
+        eventOffset: Number(cursor['event_offset']),
+      };
+    }
     const pointer = readPointer(join(sessionRoot, 'current-generation.json'));
     const generationVerified = pointer
       ? verifyGeneration({
@@ -260,6 +320,7 @@ export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionP
 
   async rebuild(sessionId: string): Promise<RuntimeSessionProjectionRebuildReceipt> {
     let stagingDirectory: string | undefined;
+    let temporaryPointer: string | undefined;
     try {
       const encodedSessionId = safeSegment(sessionId, 'session_id');
       const generationId = safeSegment(
@@ -277,12 +338,14 @@ export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionP
           reason: 'unknown_session',
         };
       }
+      this.input.failpoint?.('projection:after_snapshot');
       const sessionsRoot = join(this.input.memoryRoot, 'sessions');
       const sessionRoot = join(sessionsRoot, encodedSessionId);
       const generationsRoot = join(sessionRoot, 'generations');
       for (const path of [this.input.memoryRoot, sessionsRoot, sessionRoot, generationsRoot]) {
         ensureDirectory(path);
       }
+      this.input.failpoint?.('projection:after_directories');
 
       stagingDirectory = join(generationsRoot, `.staging-${generationId}`);
       if (existsSync(stagingDirectory)) throw new Error('projection_generation_collision');
@@ -307,6 +370,7 @@ export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionP
           eventsBody ? `${eventsBody}\n` : '',
         ),
       };
+      this.input.failpoint?.('projection:after_files');
       const manifest = {
         schemaVersion: 'collab-runtime-session-projection/v4',
         generationId,
@@ -328,12 +392,14 @@ export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionP
       const manifestBody = `${stableJson(manifestWithDigest)}\n`;
       const manifestDigest = writeDurable(join(stagingDirectory, 'manifest.json'), manifestBody);
       fsyncPath(stagingDirectory);
+      this.input.failpoint?.('projection:after_manifest');
 
       const generationDirectory = join(generationsRoot, generationId);
       if (existsSync(generationDirectory)) throw new Error('projection_generation_collision');
       renameSync(stagingDirectory, generationDirectory);
       stagingDirectory = undefined;
       fsyncPath(generationsRoot);
+      this.input.failpoint?.('projection:after_generation_publish');
 
       const pointer: ProjectionPointer = {
         generationId,
@@ -346,22 +412,18 @@ export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionP
         throw new Error('projection_generation_verification_failed');
       }
       const pointerPath = join(sessionRoot, 'current-generation.json');
-      try {
-        const pointerStat = lstatSync(pointerPath);
-        if (pointerStat.isSymbolicLink() || !pointerStat.isFile()) {
-          throw new Error('projection_pointer_is_not_a_regular_file');
-        }
-      } catch (error) {
-        if (!(error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT')) {
-          throw error;
-        }
-      }
-      const temporaryPointer = join(sessionRoot, `.current-generation.${randomUUID()}.tmp`);
+      assertReplaceablePointer(pointerPath);
+      temporaryPointer = join(sessionRoot, `.current-generation.${randomUUID()}.tmp`);
       const pointerBody = `${stableJson(pointer)}\n`;
       const pointerDigest = writeDurable(temporaryPointer, pointerBody);
+      this.input.failpoint?.('projection:before_pointer_publish');
+      assertReplaceablePointer(pointerPath);
       renameSync(temporaryPointer, pointerPath);
+      temporaryPointer = undefined;
       fsyncPath(sessionRoot);
+      this.input.failpoint?.('projection:after_pointer_publish');
 
+      this.input.failpoint?.('projection:before_cursor_reconcile');
       const accepted = this.input.ledger.compareAndSetProjectionFresh({
         sessionId,
         sessionRevision: snapshot.sessionRevision,
@@ -371,6 +433,7 @@ export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionP
         generationDigest,
         pointerDigest,
       });
+      this.input.failpoint?.('projection:after_cursor_reconcile');
       const orphanPaths = await this.reportOrphans(sessionId);
       if (accepted && orphanPaths.length > 0) {
         this.input.ledger.markProjectionOrphanReview(sessionId);
@@ -403,6 +466,9 @@ export class AtomicRuntimeSessionProjection implements RuntimeSessionProjectionP
     } finally {
       if (stagingDirectory && existsSync(stagingDirectory)) {
         rmSync(stagingDirectory, { recursive: true, force: true });
+      }
+      if (temporaryPointer && existsSync(temporaryPointer)) {
+        rmSync(temporaryPointer, { force: true });
       }
     }
   }
