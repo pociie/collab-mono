@@ -1,0 +1,93 @@
+schema: harness-loop/v1
+id: active-work-change-impact
+status: report_only
+
+planMatching:
+  pathHints:
+    - artifacts/loop-architecture
+    - artifacts/agent-loop/operation
+  titleHints:
+    - Active Work Change Impact
+    - HITL Replan
+    - Mid-flight Requirement Change
+  sourceSectionHints:
+    - Active Work
+    - Requirement Change
+    - Impact
+    - Replan
+    - Human Decision
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/operation/active-work-change-impact
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/active-work-change-impact/active-work-change-impact-governance-structure.md
+  skill: artifacts/agent-loop/operation/active-work-change-impact/skill/active-work-change-impact-loop-operation/SKILL.md
+
+fixedAgents: []
+
+governance:
+  contract: artifacts/loop-architecture/package/active-work-change-impact-contract.md
+  hook: artifacts/loop-architecture/hooks/active-work-change-impact-review.md
+  controlStrength: report_only
+  canonicalEvidence: digest_bound_review_packet
+  decisions:
+    - allow_successor
+    - allow_approved_replan
+    - hold_current_plan
+    - require_impact_acknowledgement
+    - require_ownership_resolution
+    - require_hitl_replan
+    - require_revalidation
+    - block_safety
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: active-work-change-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: active-work-impact-synthesized
+      outputContract: digest-bound-impact-review
+      decisionScopes: [baseline, consultation, fan_in, replan_recommendation]
+      nonAuthority: [source_change, human_approval, ownership_transfer, integration_commit]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [untracked_writer, missing_acknowledgement, stale_approval, safety_block]
+    - agentId: active-work-impact-validator
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: active-work-impact-independently-validated
+      outputContract: active-work-impact-validation-report
+      parentAgentId: active-work-change-coordinator
+      decisionScopes: [packet_validation, decision_validation, freshness_validation]
+      nonAuthority: [source_change, plan_revision, gate_resolution, ownership_transfer]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [packet_invalid, contract_gap, stale_baseline]
+  humanGates: [product_direction]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+outputs:
+  expected:
+    - immutable request and active-work baseline
+    - current-owner impact acknowledgements
+    - one digest-bound fan-in packet
+    - report-only primary decision and reason codes
+    - human-decision freshness result
+    - required next action
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/active_work_change_impact.py

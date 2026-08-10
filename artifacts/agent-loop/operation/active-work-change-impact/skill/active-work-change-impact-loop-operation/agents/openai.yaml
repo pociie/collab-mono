@@ -1,0 +1,4 @@
+interface:
+  display_name: Active Work Change Impact
+  short_description: Review active-work impact and prepare a HITL replan packet.
+  default_prompt: Use $active-work-change-impact-loop-operation to review the new requirement against active repository work, materialize one digest-bound impact packet, and keep every finding report-only until the human and existing authority gates accept the next action.
