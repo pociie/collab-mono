@@ -5,13 +5,11 @@
 //
 // 설계 문서: resources/plan/context-engineering-session-store.md §3
 
-export const CHAT_SESSION_SCHEMA = `
+export const CHAT_SESSION_SCHEMA_V3_DDL = `
 CREATE TABLE IF NOT EXISTS runtime_schema_version (
   version    INTEGER PRIMARY KEY,
   applied_at TEXT NOT NULL
 );
-INSERT OR IGNORE INTO runtime_schema_version (version, applied_at)
-VALUES (3, CURRENT_TIMESTAMP);
 
 -- 세션: 로컬 워크스페이스 단위. userId를 경로/키에 넣지 않는다.
 CREATE TABLE IF NOT EXISTS session (
@@ -217,4 +215,14 @@ CREATE VIRTUAL TABLE IF NOT EXISTS recall_fts USING fts5(
   created_at UNINDEXED,
   tokenize = 'unicode61'
 );
+`;
+
+/**
+ * Legacy schema bootstrap retained for the recall store. The strict model-cost
+ * store uses the ordered migrator and therefore inserts every version marker
+ * only after its migration transaction has completed.
+ */
+export const CHAT_SESSION_SCHEMA = `${CHAT_SESSION_SCHEMA_V3_DDL}
+INSERT OR IGNORE INTO runtime_schema_version (version, applied_at)
+VALUES (3, CURRENT_TIMESTAMP);
 `;
