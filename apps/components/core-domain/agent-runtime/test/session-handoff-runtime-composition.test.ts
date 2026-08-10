@@ -23,6 +23,7 @@ const prefixed = (value: string) => `sha256:${sha256(value)}` as const;
 
 class MemoryRepository implements SessionHandoffRepository {
   private snapshot?: SessionHandoffAggregateSnapshot;
+  saveCalls = 0;
 
   async findById(handoffId: string): Promise<SessionHandoffAggregateSnapshot | null> {
     return this.snapshot?.capsule.handoffId === handoffId ? structuredClone(this.snapshot) : null;
@@ -30,7 +31,12 @@ class MemoryRepository implements SessionHandoffRepository {
 
   async save(snapshot: SessionHandoffAggregateSnapshot, expectedVersion: number): Promise<void> {
     if ((this.snapshot?.version ?? 0) !== expectedVersion) throw new Error('revision_conflict');
+    this.saveCalls += 1;
     this.snapshot = structuredClone(snapshot);
+  }
+
+  resetSaveCalls(): void {
+    this.saveCalls = 0;
   }
 }
 
@@ -147,7 +153,7 @@ function materials(): readonly SessionHandoffManagedContentMaterial[] {
 }
 
 describe('session handoff runtime composition', () => {
-  it('turns Orca drift into a human gate, then settles only unfinished work after exact target revalidation', async () => {
+  it('rejects a wrong resume digest before effects, then settles only the accepted target after HITL revalidation', async () => {
     const repository = new MemoryRepository();
     const content = new MemoryContent();
     let orcaStatus = 'completed';
@@ -155,8 +161,10 @@ describe('session handoff runtime composition', () => {
       ...targetBinding(),
       sessionRef: 'session:stale-target',
     };
+    let externalObservationCalls = 0;
     const external = new OrcaSessionHandoffEvidenceAdapter({
       async inspect() {
+        externalObservationCalls += 1;
         return {
           observedAt: now,
           tasks: [
@@ -171,6 +179,8 @@ describe('session handoff runtime composition', () => {
       },
     });
     const shadow: SessionHandoffModeShadowObservation[] = [];
+    let shadowObservationCalls = 0;
+    let targetRevalidationCalls = 0;
     let ownershipSettlementCalls = 0;
     let retrySettlementCalls = 0;
     const runtime = createSessionHandoffRuntime({
@@ -180,6 +190,7 @@ describe('session handoff runtime composition', () => {
       content,
       targetRevalidation: {
         async revalidate() {
+          targetRevalidationCalls += 1;
           return canonical(canonicalTarget);
         },
       },
@@ -224,6 +235,7 @@ describe('session handoff runtime composition', () => {
       },
       modeShadowEvidence: {
         observe(observation) {
+          shadowObservationCalls += 1;
           shadow.push(structuredClone(observation));
           if (observation.mode === 'investigation') throw new Error('shadow_sink_unavailable');
         },
@@ -340,6 +352,41 @@ describe('session handoff runtime composition', () => {
     expect(accepted.status).toBe('accepted');
 
     orcaStatus = 'dispatched';
+    shadow.length = 0;
+    shadowObservationCalls = 0;
+    externalObservationCalls = 0;
+    targetRevalidationCalls = 0;
+    ownershipSettlementCalls = 0;
+    retrySettlementCalls = 0;
+    repository.resetSaveCalls();
+    await expect(
+      runtime.prepareResume({
+        handoffId: sealed.capsule.handoffId,
+        capsuleDigest: prefixed('wrong-capsule'),
+        target: targetBinding(),
+        reportId: 'readiness:wrong-capsule',
+        evaluatedAt: '2026-08-10T08:18:00.000Z',
+        shadowModes: [
+          { mode: 'communication', status: 'matched', evidenceRefs: ['mode:communication'] },
+        ],
+      }),
+    ).rejects.toThrow('operation must bind the exact sealed capsule digest');
+    expect({
+      shadow: shadowObservationCalls,
+      external: externalObservationCalls,
+      target: targetRevalidationCalls,
+      ownership: ownershipSettlementCalls,
+      retry: retrySettlementCalls,
+      lifecycle: repository.saveCalls,
+    }).toEqual({
+      shadow: 0,
+      external: 0,
+      target: 0,
+      ownership: 0,
+      retry: 0,
+      lifecycle: 0,
+    });
+
     const unacceptedTarget: SessionHandoffTargetBinding = {
       ...targetBinding(),
       sessionRef: 'session:unaccepted-target',

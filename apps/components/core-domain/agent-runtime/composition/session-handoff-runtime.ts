@@ -20,6 +20,7 @@ import {
   MANAGED_HANDOFF_CONTENT_KINDS,
   SESSION_HANDOFF_PRERESUME_OPERATIONS,
   SESSION_HANDOFF_READINESS_CHECKS,
+  SessionHandoffInvariantError,
   type ManagedHandoffContentAvailability,
   type ManagedHandoffContentClassification,
   type ManagedHandoffContentEvidence,
@@ -201,6 +202,7 @@ export function createSessionHandoffRuntime(
     },
     async prepareResume(value) {
       const handoff = await requireHandoff(input.repository, value.handoffId);
+      requireExactCapsuleDigest(handoff, value.capsuleDigest);
       const shadowDelivery = deliverShadow(
         input.modeShadowEvidence,
         value.handoffId,
@@ -407,6 +409,15 @@ async function requireHandoff(
   const handoff = await repository.findById(handoffId);
   if (!handoff) throw new Error(`session_handoff_not_found:${handoffId}`);
   return handoff;
+}
+
+function requireExactCapsuleDigest(
+  handoff: SessionHandoffAggregateSnapshot,
+  capsuleDigest: SessionHandoffSha256Digest,
+): void {
+  if (!handoff.capsuleDigest || handoff.capsuleDigest !== capsuleDigest) {
+    throw new SessionHandoffInvariantError('operation must bind the exact sealed capsule digest');
+  }
 }
 
 async function observeExternal(
