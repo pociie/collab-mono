@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync as DatabaseSyncInstance } from 'node:sqlite';
 import { CHAT_SESSION_SCHEMA } from '../adapters/outbound/session-store/chat-session-schema.js';
+import { PHASE_0R_MANAGED_DOCUMENT_IDENTITIES } from '../adapters/outbound/work-history-ledger/runtime-ledger-schema.js';
 
 const require = createRequire(import.meta.url);
 
@@ -95,5 +96,126 @@ export function createPopulatedSchema3Fixture(dbPath: string): void {
      VALUES ('legacy-event-1', 'session-1', 'slice:1', 'run:1', 'assignment:1',
              'legacy_progress', 'completed', 'correlation:1', NULL, ?, ?)`,
   ).run(JSON.stringify({ summary: 'safe metadata is digested, not copied' }), occurredAt);
+  db.prepare(
+    `INSERT INTO run
+       (run_id, session_id, kind, status, output_summary, created_at)
+     VALUES ('run:1', 'session-1', 'orchestrator', 'completed',
+             'legacy carrier metadata', ?)`,
+  ).run(Date.parse(occurredAt));
+  const carrierRef = (documentId: string, kind: string): string => {
+    if (documentId === 'issue42.phase0r.composition-delivery') {
+      if (kind === 'composition_snapshot') return 'composition:1';
+      if (kind === 'agent_binding') return 'binding:1';
+      if (kind === 'assignment') return 'assignment:1';
+      if (kind === 'ownership_claim') return 'claim:1';
+    }
+    return `phase0r-carrier:${kind}:${documentId}`;
+  };
+  for (const identity of PHASE_0R_MANAGED_DOCUMENT_IDENTITIES) {
+    const refs = identity.schema3CarrierKinds.map(kind => ({
+      kind,
+      ref: carrierRef(identity.documentId, kind),
+    }));
+    const runRef = refs.find(carrier => carrier.kind === 'run')?.ref ?? 'run:1';
+    for (const carrier of refs) {
+      switch (carrier.kind) {
+        case 'run':
+          db.prepare(
+            `INSERT INTO run
+               (run_id, session_id, kind, status, output_summary, created_at)
+             VALUES (?, 'session-1', 'phase0r-document-carrier', 'completed', ?, ?)`,
+          ).run(carrier.ref, identity.documentId, Date.parse(occurredAt));
+          break;
+        case 'trace_event':
+          db.prepare(
+            `INSERT INTO trace_event
+               (trace_id, session_id, run_id, type, status, summary, detail_json, created_at)
+             VALUES (?, 'session-1', ?, 'phase0r_document_fact', 'accepted', ?, '{}', ?)`,
+          ).run(carrier.ref, runRef, identity.documentId, Date.parse(occurredAt));
+          break;
+        case 'manifest_snapshot':
+          db.prepare(
+            `INSERT INTO manifest_snapshot
+               (manifest_snapshot_id, session_id, run_id, loaded_context_json, created_at)
+             VALUES (?, 'session-1', ?, ?, ?)`,
+          ).run(
+            carrier.ref,
+            runRef,
+            JSON.stringify({ logicalDocumentId: identity.documentId }),
+            Date.parse(occurredAt),
+          );
+          break;
+        case 'decision_record':
+          db.prepare(
+            `INSERT INTO decision_record
+               (decision_id, session_id, kind, authority, outcome, rationale,
+                evidence_refs_json, created_at)
+             VALUES (?, 'session-1', 'phase0r_document_carrier', 'orchestrator', 'accepted',
+                     ?, '[]', ?)`,
+          ).run(carrier.ref, identity.documentId, occurredAt);
+          break;
+        case 'session_event':
+          db.prepare(
+            `INSERT INTO session_event
+               (event_id, session_id, slice_ref, run_id, type, status, correlation_id,
+                causation_id, payload_json, created_at)
+             VALUES (?, 'session-1', 'slice:1', ?, 'phase0r_document_carrier', 'accepted',
+                     ?, 'root', ?, ?)`,
+          ).run(
+            carrier.ref,
+            runRef,
+            `correlation:${identity.documentId}`,
+            JSON.stringify({ logicalDocumentId: identity.documentId }),
+            occurredAt,
+          );
+          break;
+        case 'assignment':
+          if (carrier.ref === 'assignment:1') break;
+          db.prepare(
+            `INSERT INTO assignment
+               (assignment_id, session_id, run_id, binding_id, worker_ref, agent_id, objective,
+                output_contract, status, read_refs_json, write_scope_json,
+                resource_claim_refs_json, validation_refs_json, stop_conditions_json,
+                narrowed_fields_json, created_at, updated_at)
+             VALUES (?, 'session-1', ?, 'binding:1', ?, 'agent:1', ?, 'output:phase0r',
+                     'completed', '[]', '[]', '[]', '[]', '[]', '[]', ?, ?)`,
+          ).run(carrier.ref, runRef, carrier.ref, identity.documentId, occurredAt, occurredAt);
+          break;
+        case 'composition_snapshot':
+        case 'agent_binding':
+        case 'ownership_claim':
+          break;
+      }
+    }
+  }
+  const insertRegistration = db.prepare(
+    `INSERT INTO trace_event
+       (trace_id, session_id, run_id, type, status, summary, detail_json, created_at)
+     VALUES (?, 'session-1', 'run:1', 'logical_document_registered',
+             'projection_pending_schema_migration', ?, ?, ?)`,
+  );
+  for (const [index, identity] of PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.entries()) {
+    const carrierRefs = identity.schema3CarrierKinds.map(kind => ({
+      kind,
+      ref: carrierRef(identity.documentId, kind),
+    }));
+    const recordedContentDigest = sha256(
+      stableJson({ documentId: identity.documentId, carrierRefs, source: 'schema3' }),
+    );
+    insertRegistration.run(
+      identity.documentId,
+      identity.role,
+      JSON.stringify({
+        documentId: identity.documentId,
+        role: identity.role,
+        schemaVersion: 3,
+        canonicalCarrier: 'trace_event',
+        projectionStatus: 'projection_pending_schema_migration',
+        recordedContentDigest,
+        carrierRefs,
+      }),
+      Date.parse(occurredAt) + index,
+    );
+  }
   db.close();
 }
