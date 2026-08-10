@@ -8,7 +8,7 @@ Main plan: [model-cost-routing-runtime-implementation-plan.md](../model-cost-rou
 - **Owned paths:** `apps/components/core-domain/agent-runtime/domain/{execution-configuration,runtime-session}/**` and `apps/components/core-domain/agent-runtime/test/**`.
 - **Read-only paths:** `docs/plan/agent-runtime/model-cost-routing-runtime/phases/phase-0-baseline.md`, `apps/components/core-domain/agent-runtime/{application,adapters,composition}/**`, `apps/components/generic-sub-domain/chat-gateway/**`, and `apps/components/core-domain/agent-runtime/{index.ts,inbound.ts,read-model.ts,runtime-orchestration.ts,package.json}`.
 - **Non-scope:** SDK/catalog loading, environment, SQLite, Gateway, public behavior, effective selection.
-- **Entry dependencies:** Phase 0 inventory and focused baseline pass.
+- **Entry dependencies:** revision-bound `phase_acceptance/v1` for the Phase 0 inventory and focused baseline pass.
 - **Pattern and roles:** local `generator_validator` inside a pipeline; domain generates deterministic values and focused tests validate invariants.
 - **Context capsule:** main plan Phase 1, Phase 0 inventory, owned domain files and tests.
 

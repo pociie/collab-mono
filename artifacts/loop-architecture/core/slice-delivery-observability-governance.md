@@ -245,6 +245,7 @@ Every completed slice produces or references:
 - commit intent and commit set, or a recorded `no_commit` reason;
 - slice completion summary;
 - session checkpoint with next slice or completion candidate;
+- revision-bound `phase_acceptance/v1` evidence before a successor is enabled;
 - residual risk and recovery state.
 
 A completed session additionally produces a final report that maps slices,
@@ -264,6 +265,10 @@ Stop delivery or keep it unresolved when:
 - model cost omits failed attempts, uses a stale/unidentified price snapshot,
   or reports a partial estimate as exact;
 - a commit exists but cannot be reconciled with the session ledger.
+- a validator task completed but the current revision has no accepted phase
+  decision;
+- a successor dependency treats a rejected or narrowed validation report as
+  accepted.
 
 ## Relationship To Other Documents
 
@@ -273,4 +278,6 @@ to prove participation, [Runtime Work Session Governance](runtime-work-session-g
 for durable state and ownership, and [Source Control Governance](source-control-governance.md)
 for Git safety. Apply the
 [Slice Delivery Checkpoint Hook](../hooks/slice-delivery-checkpoint.md) after
-validation and before the post-slice session checkpoint.
+validation to bind the candidate revision, then apply the
+[Phase Acceptance Gate Hook](../hooks/phase-acceptance-gate.md) before the
+post-slice continuation enables the declared successor.

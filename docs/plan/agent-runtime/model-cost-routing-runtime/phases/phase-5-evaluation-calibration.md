@@ -8,7 +8,7 @@ Main plan: [model-cost-routing-runtime-implementation-plan.md](../model-cost-rou
 - **Owned paths:** `apps/components/core-domain/agent-runtime/application/model-execution/**`, `apps/components/core-domain/agent-runtime/read-model.ts`, `apps/components/core-domain/agent-runtime/test/**`, and `apps/components/core-domain/agent-runtime/test/fixtures/**`.
 - **Read-only paths:** `docs/plan/agent-runtime/model-cost-routing-runtime/phases/phase-4-mode-gateway-shadow.md`, `apps/components/core-domain/agent-runtime/{domain/execution-mode/**,composition/runtime-mode.ts,composition/runtime-execution-policy.ts}`, `apps/components/core-domain/agent-runtime/adapters/outbound/{model-execution,framework/openai-agents}/**`, `apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/{prompt-route,run,routing,submission}/**`, and `apps/web/react/**`.
 - **Non-scope:** automatic activation, weakened validation, shared mutable fixtures.
-- **Entry dependencies:** Phase 4 parity and persisted observations.
+- **Entry dependencies:** revision-bound `phase_acceptance/v1` for Phase 4 parity and persisted observations.
 - **Pattern and roles:** coordinator-owned `fan_out_fan_in` only for independent immutable workload fixtures.
 - **Context capsule:** main plan Phase 5, prior delivery, fixtures, quality gates, normalized usage/cost facts.
 

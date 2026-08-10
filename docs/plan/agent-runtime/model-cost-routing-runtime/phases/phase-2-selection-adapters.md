@@ -8,7 +8,7 @@ Main plan: [model-cost-routing-runtime-implementation-plan.md](../model-cost-rou
 - **Owned paths:** `apps/components/core-domain/agent-runtime/application/model-execution/**`, `apps/components/core-domain/agent-runtime/application/ports/outbound/**`, `apps/components/core-domain/agent-runtime/adapters/outbound/{model-execution,framework/openai-agents}/**`, `apps/components/core-domain/agent-runtime/composition/{model-interaction.ts,runtime-model-adapters.ts}`, and `apps/components/core-domain/agent-runtime/test/**`.
 - **Read-only paths:** `docs/plan/agent-runtime/model-cost-routing-runtime/phases/phase-1-domain-policy.md`, `apps/components/core-domain/agent-runtime/domain/{execution-configuration,runtime-session}/**`, `apps/components/core-domain/agent-runtime/adapters/outbound/session-store/**`, `apps/components/generic-sub-domain/chat-gateway/**`, and `apps/components/core-domain/agent-runtime/{index.ts,inbound.ts,read-model.ts,runtime-orchestration.ts,package.json}`.
 - **Non-scope:** effective routing, schema migration, public export, provider migration beyond source-catalog OpenAI behavior.
-- **Entry dependencies:** Phase 1 domain contracts and source-controlled provider catalog.
+- **Entry dependencies:** revision-bound `phase_acceptance/v1` for the Phase 1 domain contracts and a source-controlled provider catalog.
 - **Pattern and roles:** ordered pipeline: application assembles facts, adapters normalize/catalog-load, composition binds, existing selector remains authority.
 - **Context capsule:** main plan Phase 2, Phase 1 delivery, owned ports/adapters/tests, provider catalog.
 

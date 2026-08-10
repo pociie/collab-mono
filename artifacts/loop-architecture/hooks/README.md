@@ -31,10 +31,12 @@ Use this order unless the latest user request narrows the work:
 9. [Slice Execution](./slice-execution.md)
 10. [Validation](./validation.md)
 11. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
-    output must become a commit set, slice summary, metric snapshot, and
-    post-slice session checkpoint.
-12. [Lifecycle Transition](./lifecycle-transition.md)
-13. [Skill Improvement](./skill-improvement.md)
+    output must become a candidate commit set or digest-bound revision and
+    metric snapshot.
+12. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
+    and before the declared successor can become dispatchable.
+13. [Lifecycle Transition](./lifecycle-transition.md)
+14. [Skill Improvement](./skill-improvement.md)
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:
@@ -76,6 +78,10 @@ before agent composition, dispatch, or implementation.
   context, validation, retry, evidence, and budget strategy before expensive
   execution starts.
 - Start automated checks as report-only.
+- Treat worker completion and phase acceptance as separate facts; only a
+  revision-bound accepted decision opens a successor gate.
+- Do not dispatch future-phase readiness while the predecessor acceptance gate
+  is closed.
 - Promote checks to hard gates only through lifecycle hardening.
 
 ## Hook Report

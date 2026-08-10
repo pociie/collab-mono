@@ -15,6 +15,7 @@ REQUIRED_PATHS = (
     "core/loop-governance.md",
     "core/loop-execution-guardrails.md",
     "core/plan-execution-efficiency-governance.md",
+    "core/phase-acceptance-gate-governance.md",
     "core/agent-configuration-governance.md",
     "core/ai-execution-governance.md",
     "core/runtime-work-session-governance.md",
@@ -34,6 +35,7 @@ REQUIRED_PATHS = (
     "registry/loop-artifact-index.md",
     "hooks/README.md",
     "hooks/plan-readiness-review.md",
+    "hooks/phase-acceptance-gate.md",
     "hooks/session-checkpoint.md",
     "hooks/slice-delivery-checkpoint.md",
     "scripts/README.md",
@@ -65,6 +67,16 @@ REQUIRED_CONTENT = {
     "hooks/session-checkpoint.md": (".collab/memory",),
     "package/loop-phase-workflow-candidate.md": (
         "readonly canonicalRoot: '.collab/memory'",
+    ),
+    "core/phase-acceptance-gate-governance.md": (
+        "phase_acceptance/v1",
+        "completed",
+        "accepted",
+        "Do not dispatch readiness",
+    ),
+    "hooks/phase-acceptance-gate.md": (
+        "worker_done",
+        "phase_acceptance/v1",
     ),
 }
 

@@ -8,7 +8,7 @@ Main plan: [model-cost-routing-runtime-implementation-plan.md](../model-cost-rou
 - **Owned paths:** `apps/components/core-domain/agent-runtime/adapters/outbound/session-store/**`, `apps/components/core-domain/agent-runtime/application/ports/outbound/**`, `apps/components/core-domain/agent-runtime/read-model.ts`, `apps/components/core-domain/agent-runtime/composition/runtime-session-adapters.ts`, and `apps/components/core-domain/agent-runtime/test/**`.
 - **Read-only paths:** `docs/plan/agent-runtime/model-cost-routing-runtime/phases/phase-2-selection-adapters.md`, `apps/components/core-domain/agent-runtime/application/model-execution/**`, `apps/components/core-domain/agent-runtime/adapters/outbound/{model-execution,framework/openai-agents}/**`, `apps/components/core-domain/agent-runtime/composition/{model-interaction.ts,runtime-model-adapters.ts}`, `apps/components/generic-sub-domain/chat-gateway/**`, `apps/components/core-domain/agent-runtime/{index.ts,inbound.ts,runtime-orchestration.ts,package.json}`, and `apps/components/core-domain/agent-runtime/application/runtime-filesystem-sandbox.ts`.
 - **Non-scope:** effective routing and manual projection editing.
-- **Entry dependencies:** Phase 2 shadow observations and an accepted schema migration/rebuild design.
+- **Entry dependencies:** revision-bound `phase_acceptance/v1` for Phase 2 shadow observations and an accepted schema migration/rebuild design.
 - **Pattern and roles:** guarded `generator_validator`; migration generates canonical facts/projections and independent focused validation proves recovery.
 - **Context capsule:** main plan Phase 3, Phase 2 delivery, schema/store tests, redaction rules.
 
