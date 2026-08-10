@@ -9,7 +9,14 @@ const repositoryRoot = path.resolve(__dirname, '../../../../..');
 const schema = JSON.parse(
   fs.readFileSync(path.join(packageRoot, 'schemas/readiness-review.schema.json'), 'utf8'),
 );
+const minimalSchema = JSON.parse(
+  fs.readFileSync(path.join(packageRoot, 'schemas/minimal-phase-entry.schema.json'), 'utf8'),
+);
 const fixturePath = path.join(packageRoot, 'schemas/fixtures/readiness-review-v2.valid.json');
+const minimalFixturePath = path.join(
+  packageRoot,
+  'schemas/fixtures/minimal-phase-entry-v1.valid.json',
+);
 const vocabularyPath = path.join(
   repositoryRoot,
   'artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json',
@@ -17,6 +24,7 @@ const vocabularyPath = path.join(
 const vocabulary = JSON.parse(fs.readFileSync(vocabularyPath, 'utf8'));
 const methodIds = new Set(vocabulary.communicationMethods.map(({ id }) => id));
 const validateSchema = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
+const validateMinimalSchema = new Ajv2020({ allErrors: true, strict: false }).compile(minimalSchema);
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -24,9 +32,12 @@ function readJson(filePath) {
 
 function validateDocument(document, label) {
   const issues = [];
-  if (!validateSchema(document)) {
+  const validator = document.contractVersion === 'minimal-phase-entry/v1'
+    ? validateMinimalSchema
+    : validateSchema;
+  if (!validator(document)) {
     issues.push(
-      ...validateSchema.errors.map(error => `${label}${error.instancePath}: ${error.message}`),
+      ...validator.errors.map(error => `${label}${error.instancePath}: ${error.message}`),
     );
   }
 
@@ -40,6 +51,8 @@ function validateDocument(document, label) {
 
 const fixture = readJson(fixturePath);
 const issues = validateDocument(fixture, 'positive fixture');
+const minimalFixture = readJson(minimalFixturePath);
+issues.push(...validateDocument(minimalFixture, 'minimal positive fixture'));
 
 const missingCollaborationGroups = structuredClone(fixture);
 delete missingCollaborationGroups.communicationPolicies;
@@ -55,6 +68,27 @@ if (validateDocument(unknownMethod, 'negative method fixture').length === 0) {
   issues.push('negative fixture: readiness v2 accepted an unknown communication method');
 }
 
+const humanInputBypass = structuredClone(minimalFixture);
+humanInputBypass.authority.status = 'human_input_required';
+humanInputBypass.humanDecision = {
+  status: 'required',
+  requestRef: 'request:human-decision',
+  missingDecision: 'Choose the compatibility behavior.',
+  whyRequired: 'The choice changes user-visible behavior.',
+  recommendedChoice: 'Preserve compatibility.',
+  resumeAction: 'Resume the same phase after the response.',
+};
+if (validateMinimalSchema(humanInputBypass)) {
+  issues.push('negative fixture: minimal phase entry allowed execution while human input is required');
+}
+
+const repeatedDeclaredSuccessorAudit = structuredClone(minimalFixture);
+repeatedDeclaredSuccessorAudit.budgets.successorAudits = 1;
+repeatedDeclaredSuccessorAudit.successor.maxAudits = 1;
+if (validateMinimalSchema(repeatedDeclaredSuccessorAudit)) {
+  issues.push('negative fixture: minimal phase entry allowed audit for a declared successor');
+}
+
 for (const argument of process.argv.slice(2)) {
   const filePath = path.resolve(process.cwd(), argument);
   issues.push(...validateDocument(readJson(filePath), argument));
@@ -63,9 +97,9 @@ for (const argument of process.argv.slice(2)) {
 const result = {
   ok: issues.length === 0,
   schema: schema.$id,
-  contractVersion: fixture.contractVersion,
+  contractVersions: [fixture.contractVersion, minimalFixture.contractVersion],
   canonicalCommunicationMethods: methodIds.size,
-  checkedDocuments: 1 + process.argv.slice(2).length,
+  checkedDocuments: 2 + process.argv.slice(2).length,
   issues,
 };
 

@@ -16,6 +16,10 @@
       "description": "The phase owns the current lifecycle focus."
     },
     {
+      "id": "awaiting_human_input",
+      "description": "The phase is paused on one explicit user-owned decision and may not expand discovery while waiting."
+    },
+    {
       "id": "interrupted",
       "description": "The phase cannot continue without structured interruption material."
     },
@@ -48,6 +52,30 @@
       "requiredEvidence": [
         "inputEvidenceRef",
         "boundaryReviewRef"
+      ]
+    },
+    {
+      "from": "selected",
+      "to": "awaiting_human_input",
+      "requiredEvidence": [
+        "humanDecisionRequestRef",
+        "requiredNextActionRef"
+      ]
+    },
+    {
+      "from": "active",
+      "to": "awaiting_human_input",
+      "requiredEvidence": [
+        "humanDecisionRequestRef",
+        "requiredNextActionRef"
+      ]
+    },
+    {
+      "from": "awaiting_human_input",
+      "to": "active",
+      "requiredEvidence": [
+        "humanDecisionResponseRef",
+        "resumeAcceptanceRef"
       ]
     },
     {
@@ -93,6 +121,14 @@
     },
     {
       "from": "interrupted",
+      "to": "abandoned",
+      "requiredEvidence": [
+        "terminalReasonRef",
+        "handoffOrCancellationRef"
+      ]
+    },
+    {
+      "from": "awaiting_human_input",
       "to": "abandoned",
       "requiredEvidence": [
         "terminalReasonRef",

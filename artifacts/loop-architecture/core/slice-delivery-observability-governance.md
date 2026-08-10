@@ -54,7 +54,14 @@ interface DeliveryArchitectureAdapter {
     | 'approval'
     | 'monitoring'
   )[];
-  readonly completionUnit: 'stage' | 'branch' | 'revision' | 'task' | 'subtree' | 'slice';
+  readonly completionUnit:
+    | 'stage'
+    | 'branch'
+    | 'revision'
+    | 'task'
+    | 'subtree'
+    | 'slice'
+    | 'phase';
   readonly aggregationRule:
     | 'ordered_terminal'
     | 'all_required'
@@ -192,11 +199,12 @@ Only the named delivery owner may stage the accepted path set. Stage explicit
 paths and compare them with session ownership claims. Do not use worker count,
 worker completion, or access to a shared worktree as commit authority.
 
-One slice may produce several commits by reviewable meaning. Several worker
-commits may also be integrated when isolated branches are part of the frozen
-contract. In either case record one `commit_set` that maps accepted outputs,
-validation, and final branch commits. Preserve rejected, superseded, or
-unintegrated worker commits as evidence without claiming delivery.
+For plan-driven work, the outer delivery adapter uses `completionUnit: phase`
+and `commitGranularity: phase_atomic`. Accepted internal slices aggregate into
+one phase commit after the phase validation ladder passes. Worker branches and
+revisions remain contribution evidence and do not require intermediate commits
+in the integration branch. Preserve rejected, superseded, or unintegrated
+contributions as evidence without claiming delivery.
 
 Because Git and the session ledger are not one transaction, record commit
 intent, create the Git commit, finalize the commit record, then publish the

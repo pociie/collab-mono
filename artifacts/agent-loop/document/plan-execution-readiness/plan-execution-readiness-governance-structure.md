@@ -26,10 +26,13 @@ artifacts/agent-loop/document/plan-execution-readiness/
         tool-readiness-and-validation.md
         runtime-session-and-worker-ownership.md
   templates/
+    minimal-phase-entry.md
     readiness-review.md
   schemas/
+    minimal-phase-entry.schema.json
     readiness-review.schema.json
     fixtures/
+      minimal-phase-entry-v1.valid.json
       readiness-review-v2.valid.json
   scripts/
     check_readiness_contract.cjs
@@ -37,9 +40,9 @@ artifacts/agent-loop/document/plan-execution-readiness/
 
 The deterministic analyzer is provided by common loop architecture at
 `artifacts/loop-architecture/scripts/review_plan_readiness.py`.
-The local readiness-contract checker compiles the schema, validates the v2
-fixture and negative collaboration cases, and resolves communication methods
-through the canonical vocabulary.
+The local readiness-contract checker compiles both schemas, validates the
+minimal-entry and guarded-readiness fixtures and negative cases, and resolves
+communication methods through the canonical vocabulary.
 
 ## Context Boundary
 
@@ -65,7 +68,27 @@ Do not use this loop to:
 
 ## Governance
 
-Operate the review in contract order.
+Ordinary bounded phases use this one-pass minimal entry:
+
+1. Read the selected phase/current record, exact work order or profile, owner
+   boundary, Git state, and focused validation.
+2. Confirm phase generation, plan digest, predecessor delivery, objective,
+   owned paths, dependency and authority status, stop conditions, phase commit
+   owner, and declared successor.
+3. Record `execute_now`, `ask_human`, or `blocked` in `.collab/memory`.
+4. On `execute_now`, begin the phase output immediately. On `ask_human`, publish
+   one consolidated question and pause without more discovery.
+
+Do not create a tracked readiness document for this path. Use
+`minimal-phase-entry/v1` and inherit common A2A, handoff, recovery, and delivery
+rules by reference.
+
+Escalate to the guarded review below only for public/schema/authority or
+hard-safety change, irreversible external effect, cross-boundary work,
+overlapping parallel writes, a new execution surface, or an unattributable
+baseline.
+
+Operate guarded review in contract order.
 
 1. Receive the materialized plan ref, document role, generation evidence,
    document-validation refs, and prior readiness ref when this is a revision.
@@ -105,8 +128,10 @@ Operate the review in contract order.
 16. Record advisory budgets, review-backpressure limits, queue-drain targets,
     resume conditions, and a
     coordinator-owned readiness decision.
-17. Route `rescope` findings back to plan generation or stop on `blocked`.
-    Reference an accepted readiness artifact before enabling execution.
+17. Permit one bounded deterministic correction. Route unresolved user intent,
+    scope, compatibility, authority, acceptance, or successor choice to
+    `ask_human`; stop on `blocked`. Reference the accepted guarded readiness
+    artifact before enabling execution.
 
 ## Role Separation
 
@@ -132,19 +157,36 @@ Guardrails define what the review must not decide. They cover:
 
 | Phase                    | Pattern                              | Purpose                                                                                 | Output                |
 | ------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------- | --------------------- |
-| Evidence Intake          | `pipeline`                           | discover the selected plan, governing documents, repository state, and current baseline | source index          |
-| Structural And Cost Scan | `generator_validator`                | collect deterministic size, contract-coverage, and execution-cost signals               | analyzer report       |
+| Minimal Phase Entry      | coordinator-only                     | decide start, human input, or external block from the minimum source set                 | phase-entry decision  |
+| Guarded Evidence Intake  | `pipeline`                           | discover the selected plan, governing documents, repository state, and current baseline | source index          |
+| Structural And Cost Scan | coordinator-only by default          | collect deterministic size, contract-coverage, and execution-cost signals               | analyzer report       |
 | Active Slice Derivation  | `pipeline`                           | separate roadmap intent from one executable outcome and boundary                        | active-slice contract |
-| Readiness Review         | `generator_validator`                | review context capsules, preflight, evidence, budgets, tools, and validation            | readiness review      |
+| Guarded Readiness Review | independent validator when justified | review context capsules, preflight, evidence, budgets, tools, and validation             | readiness review      |
 | Workflow Binding         | `fan_out_fan_in` only when justified | bind distinct independent roles, write scopes, and fan-in after the slice is stable     | execution candidate   |
 | Session Binding          | `pipeline`                           | bind a create/resume policy, assignments, workspace claims, checkpoints, and recovery   | session binding       |
-| Promotion Audit          | `pipeline`                           | record what enters the active plan and what remains advisory or deferred                | promotion note        |
 
 Most reviews should remain coordinator-only. Independent reviewers are useful
 only when they own distinct security, runtime, design, or validation outputs
 and can work from smaller evidence capsules than the coordinator.
 
-## Plan Readiness Contract
+## Minimal Phase Entry Contract
+
+The ordinary entry record uses `contractVersion: minimal-phase-entry/v1` and
+contains only:
+
+- phase ref/generation, plan ref/digest, objective, owner, and owned paths;
+- predecessor delivery and dependency evidence;
+- authority and human-decision status;
+- focused validation, escalation triggers, and stop conditions;
+- readiness, correction, successor-audit, and context-curator budgets;
+- `phase_atomic` commit policy and owner;
+- declared successor or `use_declared_or_ask_human` policy;
+- `execute_now`, `ask_human`, or `blocked` plus the next action.
+
+A declared successor has zero successor-audit budget. `execute_now` is invalid
+while dependency, authority, or a required human decision remains unresolved.
+
+## Guarded Plan Readiness Contract
 
 The review must state:
 
@@ -178,12 +220,15 @@ The plan-generation loop produces a materialized draft and document-validation
 evidence. This loop consumes that handoff and returns one review artifact.
 
 ```text
-plan generation
-  -> draft plan + validation refs
-  -> analyzer + fast/full readiness review
-       -> ready / ready_with_warnings -> execution activation
-       -> rescope -> plan revision -> validation -> readiness review
-       -> blocked -> stop
+declared phase
+  -> minimal phase entry
+       -> execute_now -> execution activation
+       -> ask_human -> resume same phase
+       -> guarded trigger -> full readiness
+            -> ready / ready_with_warnings -> execution activation
+            -> one bounded correction -> one review
+            -> unresolved decision -> ask_human
+            -> blocked -> stop
 ```
 
 Every revision cycle records the prior review ref, accepted findings applied,
@@ -194,9 +239,10 @@ or execution-shape changes return to the full review.
 Plan creation and document formatting prove only that the artifact exists and
 is readable. They do not prove execution readiness.
 
-Use the local [readiness review template](./templates/readiness-review.md) or a
-structured document compatible with the
-[readiness review schema](./schemas/readiness-review.schema.json).
+Use [minimal phase entry](./templates/minimal-phase-entry.md) and its
+[schema](./schemas/minimal-phase-entry.schema.json) for ordinary phases. Use the
+[readiness review template](./templates/readiness-review.md) and guarded
+[schema](./schemas/readiness-review.schema.json) only after a guarded trigger.
 
 New reviews use `contractVersion: plan-execution-readiness/v2`. The schema
 retains v1 compatibility for existing records; only v2 makes structured
@@ -276,6 +322,11 @@ Stop or re-scope when:
 - completion depends on rereading all historical artifacts;
 - the proposed parallel workflow increases context and synthesis cost without
   producing distinct outputs.
+- a declared successor is being rediscovered without material invalidation;
+- missing user intent is being investigated rather than requested;
+- the phase has exceeded one entry pass or one document correction;
+- an intermediate documentation commit is proposed only to make readiness
+  evidence immutable.
 
 ## Guaranteed Local References
 
@@ -288,6 +339,8 @@ The following references are guaranteed by this package:
 - [runtime session and worker ownership](./skill/plan-execution-readiness-review/references/runtime-session-and-worker-ownership.md)
 - [readiness review template](./templates/readiness-review.md)
 - [readiness review schema](./schemas/readiness-review.schema.json)
+- [minimal phase entry template](./templates/minimal-phase-entry.md)
+- [minimal phase entry schema](./schemas/minimal-phase-entry.schema.json)
 - [plan execution efficiency governance](../../../loop-architecture/core/plan-execution-efficiency-governance.md)
 - [runtime work session governance](../../../loop-architecture/core/runtime-work-session-governance.md)
 - [slice delivery and observability governance](../../../loop-architecture/core/slice-delivery-observability-governance.md)
@@ -327,6 +380,8 @@ those mechanics.
 
 When this loop is used, report:
 
+- whether minimal entry or guarded readiness was selected and why;
+- human decision request and resume action when information is insufficient;
 - plan and roadmap evidence inspected;
 - analyzer signals and accepted or rejected warnings;
 - active-slice contract;
@@ -337,6 +392,7 @@ When this loop is used, report:
 - runtime session binding, assignment and ownership matrix, peer handoff policy,
   checkpoint, recovery, and backpressure boundary;
 - readiness decision, blockers, waivers, and next action.
+- phase commit granularity, delivery owner, and declared successor policy.
 
 ## Update Rules
 

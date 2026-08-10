@@ -135,6 +135,25 @@
       ]
     },
     {
+      "id": "human_decision_request",
+      "label": "Human Decision Request",
+      "summary": "A phase asks once for a user-owned execution decision and pauses without expanding discovery.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "phaseRef",
+        "knownFacts",
+        "requiredDecision",
+        "expectedResponseContract",
+        "resumeMaterial"
+      ],
+      "warnWhen": [
+        "an agent can infer or approve the user-owned choice",
+        "additional discovery or audit work is dispatched while waiting",
+        "the response restarts unaffected readiness checks"
+      ]
+    },
+    {
       "id": "coordination_negotiation",
       "label": "Coordination Negotiation",
       "summary": "Conversation-owned coordination material resolves disagreement, scope change, or required user decision.",
@@ -181,6 +200,8 @@
       "quorumRule",
       "disagreementPolicy",
       "interruptionKind",
+      "knownFacts",
+      "requiredDecision",
       "resumeMaterial"
     ]
   },
@@ -255,6 +276,11 @@
       "id": "missing_resume_material",
       "meaning": "Communication can interrupt but cannot resume from structured material.",
       "typicalRemedy": "Add resumeMaterial and owner."
+    },
+    {
+      "id": "human_decision_bypassed",
+      "meaning": "A user-owned execution choice was inferred through agents or additional discovery instead of requested.",
+      "typicalRemedy": "Publish one human_decision_request and pause the same phase."
     }
   ],
   "guardrails": [

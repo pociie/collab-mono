@@ -18,16 +18,19 @@ summary, and observable continuation decision.
    disagreement, rejected output, deferred work, and decision authority.
 5. Map accepted source contributions to explicit session ownership claims.
 6. Verify validation evidence and the smallest invalidated retry scope.
-7. Freeze commit policy, delivery owner, explicit stage paths, commit grouping,
-   base revision, and expected digests.
+7. Freeze commit policy, `phase_atomic` granularity for plan-driven work,
+   delivery owner, explicit stage paths, base revision, and expected digests.
 8. For a shared-document contribution, verify accepted publication intent,
    exact target claim, expected-base revalidation, temporary-sibling digest,
    atomic replacement, and post-publication validation before staging.
-9. Record commit intent, create or reconcile the commit set, and record the
-   actual commit refs. If policy is `no_commit`, record the reason instead.
+9. Aggregate accepted internal slices, create or reconcile one phase commit,
+   and record its actual ref in the runtime ledger. Do not create a follow-up
+   commit only to insert that SHA into a tracked delivery document. If policy is
+   `no_commit`, record the reason instead.
 10. Publish the slice completion summary and metric snapshot.
-11. Reapply the session checkpoint with the next-slice, pause, rescope, block, or
-    final-completion candidate decision.
+11. Reapply the session checkpoint. Select a declared successor directly;
+    otherwise ask the user. Run successor review only when material invalidation
+    makes the declared dependency graph unusable.
 
 ## Architecture-Specific Checks
 

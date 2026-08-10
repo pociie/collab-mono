@@ -2,10 +2,8 @@
 
 ## Purpose
 
-Use this hook after a generated or updated plan has been materialized and its
-document-level checks have run, and before agent composition, dispatch, or
-implementation. It reviews whether the plan can be operated as a bounded,
-observable, and cost-proportional slice.
+Use this hook at phase entry. Ordinary bounded phases use one minimal decision;
+only guarded triggers require the full readiness packet and review below.
 
 ## Generation Handoff
 
@@ -22,30 +20,37 @@ must be recorded as a warning or blocker before execution begins.
 
 ## Checkpoint
 
-1. Verify the generation handoff and materialized plan ref.
-2. Run the report-only analyzer for the written plan.
-3. Select the review path:
-   - `fast`: small, coordinator-owned, low-cost work with no unresolved public
-     boundary, parallelism, external tool, or expensive validation signal;
-   - `full`: multi-phase, cross-boundary, parallel, tool-dependent,
-     validation-heavy, baseline-uncertain, or repeatedly revised work.
-4. Separate the durable roadmap from the active executable slice.
-5. Confirm one outcome, boundary owner, scope, non-scope, dependencies,
+1. Verify phase ref/generation, plan ref/digest, predecessor delivery, owner,
+   owned paths, authority, focused validation, stop conditions, commit owner,
+   and declared successor in one bounded pass.
+2. If these are sufficient, record `minimal-phase-entry/v1` with
+   `decision: execute_now` and start execution. Do not materialize the remaining
+   full-review sections.
+3. If a missing user choice changes behavior, scope, compatibility, authority,
+   acceptance, or successor selection, record `decision: ask_human`, publish one
+   consolidated request, and pause without additional discovery.
+4. Select the guarded path only for public/schema/authority/hard-safety,
+   irreversible external effects, cross-boundary change, overlapping parallel
+   writes, new execution surface, or an unattributable baseline.
+5. For guarded readiness, verify the generation handoff, run the report-only
+   analyzer, and continue with the remaining checkpoints.
+6. Separate the durable roadmap from the active executable slice.
+7. Confirm one outcome, boundary owner, scope, non-scope, dependencies,
    compatibility impact, and stop condition.
-6. Record the relevant context, coordination, validation, and evidence cost
+8. Record the relevant context, coordination, validation, and evidence cost
    signals.
-7. Define the preflight baseline and attribution policy for existing failures.
-8. Define role-specific context capsules instead of propagating full history.
-9. Select the validation ladder and correction retry boundary.
-10. Select one canonical run ledger or evidence source and identify generated
+9. Define the preflight baseline and attribution policy for existing failures.
+10. Define role-specific context capsules instead of propagating full history.
+11. Select the validation ladder and correction retry boundary.
+12. Select one canonical run ledger or evidence source and identify generated
     projections.
-11. Smoke-test required tool and completion capabilities before dispatch.
-12. Set advisory worker, revision, context, and evidence budgets when the slice
+13. Smoke-test required tool and completion capabilities before dispatch.
+14. Set advisory worker, revision, context, and evidence budgets when the slice
     is expensive.
-13. Compare normalized narrowing fingerprints with the prior cycle. Move a
+15. Compare normalized narrowing fingerprints with the prior cycle. Move a
     repeated shared-contract finding to its reusable profile or checker instead
     of expanding the active-slice packet.
-14. Record `ready`, `ready_with_warnings`, `rescope`, or `blocked` as a human or
+16. Record `ready`, `ready_with_warnings`, `rescope`, or `blocked` as a human or
     coordinator decision.
 
 ## Outcome Routing
@@ -54,9 +59,9 @@ must be recorded as a warning or blocker before execution begins.
   then continue to workflow resolution or execution.
 - `ready_with_warnings`: record warning owner, containment, and review trigger;
   then reference the readiness artifact before continuing.
-- `rescope`: return accepted findings to plan generation, increment the review
-  cycle, update the plan, rerun document validation and the analyzer, and review
-  again.
+- `rescope`: apply one bounded deterministic correction. When rescope changes
+  user intent, scope, compatibility, authority, acceptance, or the successor,
+  route to `ask_human` instead of another automatic review.
 - `blocked`: stop execution and record the condition that must change before a
   new review.
 
@@ -93,6 +98,11 @@ slice, select architecture, authorize tools, or make the readiness decision.
   boundary change.
 - Keep live lifecycle state in the canonical ledger and source-controlled
   readiness at stable decisions; do not record pending future revision ids.
+- Do not run successor audits when the accepted roadmap declares the next
+  phase. A repeated selection attempt requires material invalidation or a human
+  decision.
+- Do not use E4 as a reason to expand a compact delta into a full narrative;
+  evidence strength and packet size are independent.
 
 ## Report
 

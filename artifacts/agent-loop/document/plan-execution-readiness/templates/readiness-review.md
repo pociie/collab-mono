@@ -1,5 +1,9 @@
 # Plan Execution Readiness Review
 
+Use this full template only for guarded readiness. Ordinary bounded phases use
+[Minimal Phase Entry](./minimal-phase-entry.md) and keep that decision in the
+canonical runtime ledger rather than creating a tracked readiness document.
+
 ## Review Identity
 
 - Plan ref:

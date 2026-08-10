@@ -37,6 +37,38 @@ Before execution, derive one active slice that states:
 If the active slice spans unrelated outcomes, independent release boundaries,
 or several sequential roadmap milestones, re-scope it before dispatch.
 
+## Minimal Phase Entry And Guarded Readiness
+
+Use a one-pass minimal phase entry for ordinary bounded work. It answers only
+whether the declared phase can start now; it does not regenerate the plan or
+materialize a full collaboration packet.
+
+The minimal entry confirms:
+
+- phase ref, generation, objective, owner, plan digest, and owned paths;
+- predecessor delivery and dependency evidence;
+- authority sufficiency and whether a human decision is required;
+- one focused validation command, escalation triggers, and stop conditions;
+- `phase_atomic` commit ownership and the declared successor, when one exists.
+
+Return exactly one decision:
+
+- `execute_now`: start the bounded source, test, or requested document work;
+- `ask_human`: publish one consolidated decision request and pause the phase;
+- `blocked`: stop on a concrete external, environment, or policy condition.
+
+Escalate to guarded readiness only for a public contract, schema migration,
+authority or hard-safety change, irreversible external effect, cross-boundary
+change, overlapping parallel writes, new execution surface, or baseline that
+cannot attribute regressions. Evidence tier and review size are independent:
+an E4 decision may validate a compact digest-bound delta.
+
+After the minimal source set is read once, do not create discovery assignments,
+new plan documents, or root-cause audits merely to infer missing user intent.
+Ask the user when the missing choice changes behavior, compatibility, scope,
+authority, acceptance criteria, or the declared successor. Resume the same
+phase from the accepted answer without replaying unaffected readiness checks.
+
 ## Cost Model
 
 Review cost across four independent dimensions:
@@ -212,6 +244,15 @@ shared contract.
   canonical runtime ledger. Update tracked readiness or delivery documents only
   at stable decisions; never place a future commit SHA or live status placeholder
   in a source-controlled contract.
+- A declared successor is selected directly from the accepted roadmap. Do not
+  dispatch successor auditors unless a material invalidation ref proves that the
+  dependency graph, owner boundary, or user goal changed.
+- A phase receives one minimal readiness pass. A repeated finding, a second
+  successor-selection attempt, or missing execution information routes to
+  `ask_human`; it does not create another preparation layer.
+- After `execute_now`, the next productive action must materialize the phase
+  output or its focused test. A context curator may run at most once and only
+  when the accepted capsule is absent or stale.
 
 Track preparation revision count, repeated-finding fingerprints, profile reuse,
 time to first implementation change, and preparation-to-delivery elapsed time.
@@ -251,10 +292,14 @@ tool-dependent, validation-heavy, baseline-uncertain, or repeatedly revised.
 The review result routes the lifecycle:
 
 ```text
-plan draft -> document validation -> analyzer -> fast or full review
-  -> ready or ready_with_warnings -> activate one slice
-  -> rescope -> revise plan -> validate and review again
-  -> blocked -> stop until the blocking condition changes
+declared phase -> minimal phase entry
+  -> execute_now -> activate and implement
+  -> ask_human -> resume same phase from the accepted response
+  -> guarded trigger -> full readiness
+       -> ready or ready_with_warnings -> activate and implement
+       -> one bounded correction -> review once
+       -> unresolved scope or intent -> ask_human
+       -> blocked -> stop until the blocking condition changes
 ```
 
 ## Compact Shared-Document Preparation
@@ -297,6 +342,11 @@ Stop or re-scope before implementation when:
   documents;
 - required tool capability or completion provenance fails its smoke check;
 - the plan has no limit on revision cycles or expansion of completion criteria.
+- a declared successor is being rediscovered without material invalidation;
+- missing user intent is being investigated through additional workers or
+  broader context instead of a human decision request;
+- an accepted phase is producing only readiness, audit, or documentation state
+  without advancing its declared output.
 
 ## Relationship To Other Loop Documents
 
