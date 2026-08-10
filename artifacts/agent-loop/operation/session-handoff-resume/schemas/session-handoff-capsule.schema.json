@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "session-handoff-capsule.schema.json",
+  "title": "Session Handoff Resume Capsule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "handoffId",
+    "handoffMode",
+    "state",
+    "purpose",
+    "source",
+    "targetIntent",
+    "checkpoint",
+    "work",
+    "ownershipClaims",
+    "contentEvidenceRefs",
+    "externalControlPlaneRefs",
+    "humanGateRefs",
+    "freshness"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "handoffId": { "$ref": "#/$defs/ref" },
+    "handoffMode": {
+      "enum": ["full_ownership_transfer", "supervised_continuation"]
+    },
+    "state": { "enum": ["sealed", "offered"] },
+    "purpose": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "source": { "$ref": "#/$defs/source" },
+    "targetIntent": { "$ref": "#/$defs/targetIntent" },
+    "checkpoint": { "$ref": "#/$defs/checkpoint" },
+    "work": { "$ref": "#/$defs/work" },
+    "ownershipClaims": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/claim" }
+    },
+    "contentEvidenceRefs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/contentEvidence" }
+    },
+    "externalControlPlaneRefs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/externalRef" }
+    },
+    "humanGateRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "executionRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "budgetRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "freshness": { "$ref": "#/$defs/freshness" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessionRef",
+        "runRef",
+        "recoveryEpoch",
+        "coordinatorRef",
+        "workspaceRef",
+        "sourceRevision"
+      ],
+      "properties": {
+        "sessionRef": { "$ref": "#/$defs/ref" },
+        "runRef": { "$ref": "#/$defs/ref" },
+        "recoveryEpoch": { "type": "integer", "minimum": 0 },
+        "coordinatorRef": { "$ref": "#/$defs/ref" },
+        "workspaceRef": { "$ref": "#/$defs/ref" },
+        "sourceRevision": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "targetIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requiresDistinctSession", "providerIndependent", "workspaceRef"],
+      "properties": {
+        "requiresDistinctSession": { "const": true },
+        "providerIndependent": { "const": true },
+        "workspaceRef": { "$ref": "#/$defs/ref" },
+        "targetConstraintRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpointRef",
+        "canonicalEventOffset",
+        "sessionRevision",
+        "projectionRevision",
+        "stateDigest",
+        "continuationRef"
+      ],
+      "properties": {
+        "checkpointRef": { "$ref": "#/$defs/ref" },
+        "canonicalEventOffset": { "type": "integer", "minimum": 0 },
+        "sessionRevision": { "type": "integer", "minimum": 0 },
+        "projectionRevision": { "type": "integer", "minimum": 0 },
+        "stateDigest": { "$ref": "#/$defs/digest" },
+        "continuationRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "pendingAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskRef", "attemptRef", "outcomeState"],
+      "properties": {
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "attemptRef": { "$ref": "#/$defs/ref" },
+        "outcomeState": {
+          "enum": ["not_started", "failed_retryable", "blocked", "outcome_unknown"]
+        }
+      }
+    },
+    "work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settledTaskRefs",
+        "settledOutputRefs",
+        "validationRefs",
+        "pendingAttempts",
+        "blockerRefs",
+        "nextActions",
+        "stopConditions"
+      ],
+      "properties": {
+        "settledTaskRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "settledOutputRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "validationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "pendingAttempts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pendingAttempt" }
+        },
+        "blockerRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "nextActions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "stopConditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claimRef", "resourceRef", "disposition", "expectedDigest"],
+      "properties": {
+        "claimRef": { "$ref": "#/$defs/ref" },
+        "resourceRef": { "$ref": "#/$defs/ref" },
+        "disposition": {
+          "enum": ["release_on_acceptance", "transfer_on_acceptance", "target_reacquire"]
+        },
+        "expectedDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "contentEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "availability",
+        "classification",
+        "accessPolicyRef",
+        "retentionPolicyRef"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "free_form_reason",
+            "natural_language_rationale",
+            "provider_exposed_chain_of_thought",
+            "raw_prompt",
+            "provider_exposed_internal_judgment",
+            "lifecycle_narrative"
+          ]
+        },
+        "availability": {
+          "enum": ["captured", "not_exposed", "redacted", "unavailable"]
+        },
+        "contentRef": { "$ref": "#/$defs/ref" },
+        "contentDigest": { "$ref": "#/$defs/digest" },
+        "classification": {
+          "enum": ["public", "internal", "confidential", "restricted"]
+        },
+        "accessPolicyRef": { "$ref": "#/$defs/ref" },
+        "retentionPolicyRef": { "$ref": "#/$defs/ref" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "availability": { "const": "captured" } },
+            "required": ["availability"]
+          },
+          "then": { "required": ["contentRef", "contentDigest"] },
+          "else": {
+            "not": {
+              "anyOf": [{ "required": ["contentRef"] }, { "required": ["contentDigest"] }]
+            }
+          }
+        }
+      ]
+    },
+    "externalRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "kind", "ref", "authoritative"],
+      "properties": {
+        "system": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ref": { "$ref": "#/$defs/ref" },
+        "authoritative": { "const": false }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sealedAt", "expiresAt", "preconditionDigest"],
+      "properties": {
+        "sealedAt": { "$ref": "#/$defs/timestamp" },
+        "expiresAt": { "$ref": "#/$defs/timestamp" },
+        "preconditionDigest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}
