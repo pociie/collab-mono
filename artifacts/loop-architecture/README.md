@@ -32,6 +32,8 @@ artifacts/loop-architecture/
     loop-package-standard.md
     loop-context-contract.md
     loop-fitness-checks.md
+    work-history-checkpoint-recovery-contract.md
+    work-history-checkpoint-recovery-catalog.json
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
     agent-composition-binding-contract.md
@@ -56,6 +58,7 @@ artifacts/loop-architecture/
     plan-readiness-review.md
     model-cost-selection.md
     session-checkpoint.md
+    checkpoint-recovery.md
     slice-delivery-checkpoint.md
     pre-route-workflow-resolution.md
     slice-execution.md
@@ -125,6 +128,9 @@ For ordinary loop operation:
 15. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
+16. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+    when execution needs a detailed causal timeline, recovery anchors,
+    rollback planning, checkpoint forks, or resumable recovery.
 
 For creating or reviewing a context-specific loop package:
 
@@ -147,6 +153,9 @@ For creating or reviewing a context-specific loop package:
 9. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
    and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
    phase needs versioned selection, pricing, usage, and outcome fields.
+10. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+    and its report-only catalog when a package declares resumable execution or
+    source recovery behavior.
 
 For managing loop packages over time:
 

@@ -28,13 +28,15 @@ Use this order unless the latest user request narrows the work:
    before dispatch when execution uses `.collab/memory`, multiple work
    sessions, resumable work, or parallel agent assignments. Reapply it at
    handoff, fan-in, pause, recovery, and close boundaries.
-9. [Slice Execution](./slice-execution.md)
-10. [Validation](./validation.md)
-11. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+9. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
+   must resume, restore owned resources, or fork from a recovery anchor.
+10. [Slice Execution](./slice-execution.md)
+11. [Validation](./validation.md)
+12. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-12. [Lifecycle Transition](./lifecycle-transition.md)
-13. [Skill Improvement](./skill-improvement.md)
+13. [Lifecycle Transition](./lifecycle-transition.md)
+14. [Skill Improvement](./skill-improvement.md)
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:

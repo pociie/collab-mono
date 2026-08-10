@@ -30,11 +30,14 @@ REQUIRED_PATHS = (
     "package/ai-execution-mode-catalog.json",
     "package/runtime-capability-catalog.json",
     "package/runtime-evidence-policy-catalog.json",
+    "package/work-history-checkpoint-recovery-contract.md",
+    "package/work-history-checkpoint-recovery-catalog.json",
     "lifecycle/loop-lifecycle.md",
     "registry/loop-artifact-index.md",
     "hooks/README.md",
     "hooks/plan-readiness-review.md",
     "hooks/session-checkpoint.md",
+    "hooks/checkpoint-recovery.md",
     "hooks/slice-delivery-checkpoint.md",
     "scripts/README.md",
     "scripts/review_plan_readiness.py",
@@ -42,6 +45,7 @@ REQUIRED_PATHS = (
     "scripts/test_check_agent_composition.cjs",
     "scripts/check_ai_execution_contract.cjs",
     "scripts/test_check_ai_execution_contract.cjs",
+    "scripts/check_work_history_contract.py",
 )
 
 REQUIRED_CONTENT = {
@@ -63,6 +67,10 @@ REQUIRED_CONTENT = {
         "workers/<assignment-id>/",
     ),
     "hooks/session-checkpoint.md": (".collab/memory",),
+    "package/work-history-checkpoint-recovery-contract.md": (
+        "Rollback never rewrites facts",
+        "fork_from_checkpoint",
+    ),
     "package/loop-phase-workflow-candidate.md": (
         "readonly canonicalRoot: '.collab/memory'",
     ),
