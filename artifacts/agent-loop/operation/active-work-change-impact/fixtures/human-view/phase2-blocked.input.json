@@ -1,0 +1,121 @@
+{
+  "canonicalPacket": {
+    "humanDecision": { "required": false },
+    "impactPacketDigest": "bb735fdf38d4758d372e6256e1338c677bb2bbe90eea5c37c9b5f4cb0cc62988",
+    "review": {
+      "activeAssignments": [
+        {
+          "access": "writer",
+          "conflictDomains": ["agent-loop:example"],
+          "id": "lane-1",
+          "ownerRef": "orca:owner-1",
+          "state": "working",
+          "tracking": "tracked",
+          "worktreeId": "worktree-1",
+          "writePaths": ["artifacts/example"]
+        }
+      ],
+      "baseline": {
+        "assignmentSetDigest": "7ebf200ce55b6a7298a401c81d976efa4279a9fd70ec6eda9610cb62ec0b24f7",
+        "dirtyStateDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "expectedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "governingContractDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+        "integrationTargetRef": "refs/heads/integration",
+        "observedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "repositoryId": "collab-mono"
+      },
+      "changeRequest": {
+        "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "id": "change-illustrative",
+        "summary": "not rendered"
+      },
+      "impactReports": [],
+      "planDelta": {
+        "acceptanceChanged": false,
+        "affectedAssignmentIds": ["lane-1"],
+        "contractChanged": false,
+        "contributionValidityChanged": false,
+        "dependencyChanged": false,
+        "ownerChanged": false,
+        "scopeChanged": true
+      },
+      "safety": { "blockingReasonCodes": [] }
+    },
+    "schemaVersion": 1
+  },
+  "decisionReceipts": [],
+  "generatedAt": "2026-08-10T10:30:00Z",
+  "history": [
+    {
+      "id": "history-1",
+      "kind": "packet_created",
+      "recordedAt": "2026-08-10T10:30:00Z",
+      "ref": "fixture:phase2-blocked",
+      "supersedesRefs": []
+    }
+  ],
+  "locale": "ko-KR+en-US",
+  "schemaVersion": 1,
+  "sourceRecords": [
+    {
+      "authorityClass": "non_authoritative_fixture",
+      "collectedBy": "fixture:builder",
+      "currentRevisionOrDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "id": "target",
+      "invalidationKeys": ["target"],
+      "observedAt": "2026-08-10T10:30:00Z",
+      "observedRevisionOrDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reference": "fixture:target",
+      "sourceKind": "git_target",
+      "supersedesRefs": []
+    },
+    {
+      "authorityClass": "non_authoritative_fixture",
+      "collectedBy": "fixture:builder",
+      "currentRevisionOrDigest": "7ebf200ce55b6a7298a401c81d976efa4279a9fd70ec6eda9610cb62ec0b24f7",
+      "id": "assignments",
+      "invalidationKeys": ["assignments"],
+      "observedAt": "2026-08-10T10:30:00Z",
+      "observedRevisionOrDigest": "7ebf200ce55b6a7298a401c81d976efa4279a9fd70ec6eda9610cb62ec0b24f7",
+      "reference": "fixture:assignments",
+      "sourceKind": "orca_run",
+      "supersedesRefs": []
+    },
+    {
+      "authorityClass": "non_authoritative_fixture",
+      "collectedBy": "fixture:builder",
+      "currentRevisionOrDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "id": "request",
+      "invalidationKeys": ["request"],
+      "observedAt": "2026-08-10T10:30:00Z",
+      "observedRevisionOrDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "reference": "fixture:request",
+      "sourceKind": "generated_evidence",
+      "supersedesRefs": []
+    },
+    {
+      "authorityClass": "non_authoritative_fixture",
+      "collectedBy": "fixture:builder",
+      "currentRevisionOrDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "id": "contract",
+      "invalidationKeys": ["contract"],
+      "observedAt": "2026-08-10T10:30:00Z",
+      "observedRevisionOrDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "reference": "fixture:contract",
+      "sourceKind": "governing_contract",
+      "supersedesRefs": []
+    },
+    {
+      "authorityClass": "non_authoritative_fixture",
+      "collectedBy": "fixture:builder",
+      "currentRevisionOrDigest": "source-state-v1",
+      "id": "state",
+      "invalidationKeys": ["source"],
+      "observedAt": "2026-08-10T10:30:00Z",
+      "observedRevisionOrDigest": "source-state-v1",
+      "reference": "fixture:state",
+      "sourceKind": "repository_state",
+      "supersedesRefs": []
+    }
+  ]
+}

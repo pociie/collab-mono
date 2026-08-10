@@ -13,8 +13,17 @@ artifacts/agent-loop/operation/active-work-change-impact/
   loop.yaml
   active-work-change-impact-governance-structure.md
   schemas/active-work-change-impact.schema.json
+  schemas/active-work-change-impact-human-view.schema.json
   scripts/active_work_change_impact.py
   scripts/test_active_work_change_impact.py
+  scripts/render_active_work_change_impact_human_view.py
+  scripts/test_render_active_work_change_impact_human_view.py
+  fixtures/human-view/
+    phase2-blocked.input.json
+    phase2-blocked.expected.md
+  human-view/
+    README.md
+    source-ledger.md
   skill/active-work-change-impact-loop-operation/
     SKILL.md
     agents/openai.yaml
@@ -90,14 +99,32 @@ existing authority contracts permit those effects.
   ownership false negative, rollback path and governance approval.
 - No waiver converts `block_safety` into ordinary approval.
 
+## Human Operational Projection
+
+The optional bilingual view embeds one canonical packet, imports the existing
+evaluator, and derives a fixed-order Markdown projection. Source observations,
+decision receipts, history refs, freshness, and status are view metadata; they
+do not redefine the canonical packet. Non-fresh, unknown, blocking, held, and
+superseded states suppress positive action language.
+
+Only normalized refs, paths, domains, timestamps, enums, digests, commits, and
+fixed renderer text may be displayed. Change-request prose, terminal
+transcripts, secrets, hidden reasoning, and unchecked strings are excluded. The
+Markdown is one-way generated evidence and must never be reverse-parsed as
+authority.
+
 ## Validation
 
 ```sh
 python3 -m unittest \
-  artifacts/agent-loop/operation/active-work-change-impact/scripts/test_active_work_change_impact.py
+  artifacts/agent-loop/operation/active-work-change-impact/scripts/test_active_work_change_impact.py \
+  artifacts/agent-loop/operation/active-work-change-impact/scripts/test_render_active_work_change_impact_human_view.py
 
 python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/active_work_change_impact.py \
   --input <packet.json> --format markdown
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/render_active_work_change_impact_human_view.py \
+  --input <human-view-envelope.json>
 ```
 
 ## Reporting

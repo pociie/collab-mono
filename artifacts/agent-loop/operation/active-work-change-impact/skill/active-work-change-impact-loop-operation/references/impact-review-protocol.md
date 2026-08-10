@@ -48,3 +48,25 @@ material active-slice delta needs a scope-appropriate replan decision.
 After approval, the coordinator separately applies existing session,
 ownership, plan-readiness and shared-worktree protocols. The report-only
 checker performs none of those effects.
+
+## Human Operational View
+
+Wrap one unchanged canonical packet in the human-view envelope only after the
+machine packet validates. Record source kind, authority class, observation time
+and revision, optional current revision, invalidation keys, collector, and
+supersession. A decision receipt must match the packet, request, target,
+assignment-set, governing-contract, decision and decision-ref bindings and must
+list both eligible follow-up effects and retained non-authority.
+
+Render the fixed sections in this order: Current state, Why it matters,
+Decisions needed, Next actions, Ownership, Evidence, Sources, History. Source
+drift changes only freshness, banner, and derived status; it never mutates the
+canonical packet. Any stale or unknown state displays
+`재검증 전 실행 금지 / Do not act before revalidation` and suppresses positive
+action language.
+
+The schema deliberately has no raw-content field. Reject unsafe refs or paths
+instead of escaping and echoing them. Do not render request prose, terminal
+transcripts, secrets, hidden reasoning, or arbitrary strings. Never
+reverse-parse Markdown into authority, and never treat `docs/plan/**` as current
+operations.

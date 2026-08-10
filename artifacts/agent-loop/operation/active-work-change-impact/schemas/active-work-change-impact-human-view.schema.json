@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "active-work-change-impact-human-view.schema.json",
+  "title": "Active Work Change Impact Human Operational View Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "canonicalPacket",
+    "generatedAt",
+    "locale",
+    "sourceRecords",
+    "decisionReceipts",
+    "history"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "canonicalPacket": { "$ref": "active-work-change-impact.schema.json" },
+    "generatedAt": { "$ref": "#/$defs/timestamp" },
+    "locale": { "enum": ["ko-KR+en-US", "en-US+ko-KR"] },
+    "sourceRecords": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sourceRecord" }
+    },
+    "decisionReceipts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/decisionReceipt" }
+    },
+    "history": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/historyRecord" }
+    },
+    "supersededByRef": { "$ref": "#/$defs/safeRef" }
+  },
+  "$defs": {
+    "safeRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-]{0,255}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "invalidationKeys": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["target", "assignments", "request", "contract", "source"] }
+    },
+    "sourceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceKind",
+        "authorityClass",
+        "reference",
+        "observedAt",
+        "observedRevisionOrDigest",
+        "invalidationKeys",
+        "collectedBy",
+        "supersedesRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/safeRef" },
+        "sourceKind": {
+          "enum": [
+            "repository_state",
+            "orca_run",
+            "orca_task",
+            "orca_dispatch",
+            "worktree",
+            "git_target",
+            "owner_acknowledgement",
+            "governing_contract",
+            "decision_gate",
+            "generated_evidence",
+            "design_input"
+          ]
+        },
+        "authorityClass": {
+          "enum": [
+            "canonical_machine_evidence",
+            "runtime_observation",
+            "human_decision",
+            "design_input",
+            "history_reference",
+            "non_authoritative_fixture"
+          ]
+        },
+        "reference": { "$ref": "#/$defs/safeRef" },
+        "observedAt": { "$ref": "#/$defs/timestamp" },
+        "observedRevisionOrDigest": { "$ref": "#/$defs/safeRef" },
+        "currentRevisionOrDigest": { "$ref": "#/$defs/safeRef" },
+        "invalidationKeys": { "$ref": "#/$defs/invalidationKeys" },
+        "collectedBy": { "$ref": "#/$defs/safeRef" },
+        "supersedesRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/safeRef" }
+        }
+      }
+    },
+    "effect": {
+      "enum": [
+        "append_independent_successor",
+        "request_safe_checkpoint",
+        "apply_approved_plan_delta",
+        "renew_plan_readiness",
+        "run_shared_worktree_preflight",
+        "source_mutation",
+        "git_commit",
+        "integration",
+        "worker_lifecycle_mutation",
+        "task_or_gate_mutation",
+        "ownership_transfer",
+        "security_override",
+        "data_migration",
+        "destructive_action",
+        "production_activation"
+      ]
+    },
+    "decisionReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "decision",
+        "decisionRef",
+        "recordedAt",
+        "reviewedImpactPacketDigest",
+        "reviewedRequestDigest",
+        "reviewedTargetHead",
+        "reviewedAssignmentSetDigest",
+        "reviewedGoverningContractDigest",
+        "effectsAuthorized",
+        "effectsNotAuthorized",
+        "invalidationKeys",
+        "supersedesReceiptRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/safeRef" },
+        "decision": {
+          "enum": [
+            "approve_as_successor",
+            "approve_pause_and_replan",
+            "approve_owner_transfer",
+            "defer",
+            "reject"
+          ]
+        },
+        "decisionRef": { "$ref": "#/$defs/safeRef" },
+        "recordedAt": { "$ref": "#/$defs/timestamp" },
+        "expiresAt": { "$ref": "#/$defs/timestamp" },
+        "reviewedImpactPacketDigest": { "$ref": "#/$defs/safeRef" },
+        "reviewedRequestDigest": { "$ref": "#/$defs/safeRef" },
+        "reviewedTargetHead": { "$ref": "#/$defs/safeRef" },
+        "reviewedAssignmentSetDigest": { "$ref": "#/$defs/safeRef" },
+        "reviewedGoverningContractDigest": { "$ref": "#/$defs/safeRef" },
+        "effectsAuthorized": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/effect" }
+        },
+        "effectsNotAuthorized": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/effect" }
+        },
+        "invalidationKeys": { "$ref": "#/$defs/invalidationKeys" },
+        "supersedesReceiptRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/safeRef" }
+        }
+      }
+    },
+    "historyRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "recordedAt", "ref", "supersedesRefs"],
+      "properties": {
+        "id": { "$ref": "#/$defs/safeRef" },
+        "kind": {
+          "enum": [
+            "packet_created",
+            "source_observed",
+            "decision_recorded",
+            "revalidation_requested",
+            "superseded"
+          ]
+        },
+        "recordedAt": { "$ref": "#/$defs/timestamp" },
+        "ref": { "$ref": "#/$defs/safeRef" },
+        "supersedesRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/safeRef" }
+        }
+      }
+    }
+  }
+}

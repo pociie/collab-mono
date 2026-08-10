@@ -32,6 +32,9 @@ active.
    resolve it without explicit human input, and do not treat successor-only
    approval as authority for a material active-slice delta.
 8. Route an approved result to plan readiness and shared-worktree preflight.
+9. When a human operational view is requested, construct the closed human-view
+   envelope around the unchanged canonical packet and run the package renderer.
+   Treat its Markdown as one-way generated evidence only.
 
 ## Guardrails
 
@@ -44,11 +47,22 @@ active.
 - Do not let `approve_as_successor` authorize material active-slice changes.
 - Do not let ordinary approval override a safety blocker.
 - Preserve existing user changes and immutable contributions.
+- Do not place raw request prose, terminal transcripts, secrets, hidden
+  reasoning, or unchecked refs in the human-view envelope.
+- Any stale or unknown view must say
+  `재검증 전 실행 금지 / Do not act before revalidation` and must suppress
+  positive action language.
+- Do not treat `docs/plan/**` or rendered Markdown as current runtime authority.
 
 ## Output
 
 Return the packet digest, decision, reasons, affected assignments, missing
 acknowledgements, unresolved owners, approval freshness and next action.
+
+If requested, also return the deterministic bilingual projection on stdout for
+the run owner to place under
+`.collab.artifact/active-work-change-impact/<digest>/human-view.md`. Do not
+commit that generated output.
 
 Read [Impact Review Protocol](references/impact-review-protocol.md) for packet
 construction and Orca coordination guidance.
