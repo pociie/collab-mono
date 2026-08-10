@@ -247,8 +247,8 @@ operational policy values remain deferred to later gates.
 
 ## Future Hexagonal Placement
 
-No source is created by this package. Future source must follow the Agent
-Runtime boundary and collaboration-first model:
+No source is created by this package. Future source must follow its owning
+module boundary and collaboration-first model:
 
 | Layer                                  | Future responsibility                                                                                                                          |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -260,10 +260,11 @@ Runtime boundary and collaboration-first model:
 | `composition/`                         | dormant implementation selection and wiring                                                                                                    |
 
 Domain owns judgment and invariants, application owns ports and orchestration,
-adapters own technology, and composition owns concrete assembly. Chat Gateway
-may consume an explicit inbound or composition surface but owns no evidence,
-encryption, retention, or hidden-reasoning policy. Root facades must not expose
-concrete adapters or mutable domain internals.
+adapters own technology, and composition owns concrete assembly. Downstream
+consumers may use explicit inbound or composition surfaces but receive only
+allowlisted projections; they gain no raw managed-content authority and own no
+evidence, encryption, retention, or hidden-reasoning policy. Root facades must
+not expose concrete adapters or mutable domain internals.
 
 ## Provider Summary And Trace Separation
 
