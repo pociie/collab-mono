@@ -55,6 +55,7 @@ import {
   PROMPT_RUN_SHADOW_MODE_TRANSITION_RECEIPT_ISSUER,
 } from './chat-gateway.tokens.js';
 import {
+  PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER,
   PROMPT_RUN_SHADOW_MODE_ENVIRONMENT,
   PROMPT_RUN_SHADOW_PROVIDERS,
   selectPromptRunShadowModeObserver,
@@ -75,6 +76,27 @@ function providerFor(token: unknown) {
 }
 
 describe('Prompt run shadow providers', () => {
+  it('defaults private Agent Runtime decision evidence to explicit unknown facts', () => {
+    const provider = providerFor(PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER);
+    if (!('useFactory' in provider) || typeof provider.useFactory !== 'function') {
+      throw new Error('model decision evidence reader factory missing');
+    }
+    const reader = provider.useFactory();
+
+    expect(reader.read({ requestRefId: 'req-unavailable' })).toEqual({
+      status: 'unavailable',
+      reason: 'missing_projection',
+      decisionRef: 'unknown',
+      qualityClass: 'unknown',
+      canonicalReasoningEffort: 'unknown',
+      narrowingOutcome: 'unknown',
+      budgetOutcome: 'unknown',
+      authorityEffect: 'none',
+    });
+    expect(Object.isFrozen(reader)).toBe(true);
+    expect(Object.isFrozen(reader.read({ requestRefId: 'req-unavailable' }))).toBe(true);
+  });
+
   it('binds Conversation purpose and the complete private readiness graph', () => {
     expect(
       CONVERSATION_MODULE_PROVIDERS.some(
@@ -92,6 +114,7 @@ describe('Prompt run shadow providers', () => {
         PROMPT_RUN_SHADOW_WORKSTREAM_READER,
         PROMPT_RUN_SHADOW_CAPABILITY_READER,
         PROMPT_RUN_SHADOW_POSTURE_READER,
+        PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER,
         PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
       ],
     });
@@ -102,6 +125,10 @@ describe('Prompt run shadow providers', () => {
     expect(providerFor(PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER)).toMatchObject({
       provide: PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
       useExisting: PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
+    });
+    expect(providerFor(PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER)).toMatchObject({
+      provide: PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER,
+      useFactory: expect.any(Function),
     });
     expect(providerFor(PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY)).toMatchObject({
       provide: PROMPT_RUN_SHADOW_MODE_BINDING_REGISTRY,

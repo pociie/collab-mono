@@ -28,9 +28,11 @@ summary, and observable continuation decision.
    commit only to insert that SHA into a tracked delivery document. If policy is
    `no_commit`, record the reason instead.
 10. Publish the slice completion summary and metric snapshot.
-11. Reapply the session checkpoint. Select a declared successor directly;
-    otherwise ask the user. Run successor review only when material invalidation
-    makes the declared dependency graph unusable.
+11. Record the candidate commit or digest-bound revision, then apply the
+    [Phase Acceptance Gate Hook](./phase-acceptance-gate.md). Reapply the session
+    checkpoint and select the declared successor only after acceptance; otherwise
+    keep the successor closed. Run successor review only when material
+    invalidation makes the declared dependency graph unusable.
 
 ## Architecture-Specific Checks
 

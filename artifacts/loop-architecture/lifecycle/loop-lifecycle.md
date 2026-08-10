@@ -105,7 +105,11 @@ draft_written
   -> active_slice_enabled
   -> execution
   -> phase_validation
-  -> phase_atomic_commit
+  -> phase_atomic_commit_or_candidate_digest
+  -> phase_acceptance_gate
+       -> accepted -> declared_successor
+       -> rejected | narrowed -> one_bounded_correction -> phase_validation
+       -> unavailable -> blocked
 ```
 
 The plan-generation owner must hand off the materialized plan path, document
@@ -128,6 +132,18 @@ A completed phase selects its declared successor directly. Reopening the phase
 or rediscovering its successor requires a user-reopen or material-invalidation
 ref. Missing user intent enters `ask_human`; it does not create a recursive
 audit or plan-generation cycle.
+
+Task or dispatch completion is not phase acceptance. After validation, apply
+[Phase Acceptance Gate Governance](../core/phase-acceptance-gate-governance.md)
+and record a revision-bound `phase_acceptance/v1` decision. Only an `accepted`
+verdict enables the declared successor. `rejected`, `narrowed`, and
+`unavailable` keep it closed even if the validator task is technically
+`completed`.
+
+Do not run phase-entry readiness for a future successor while its predecessor
+acceptance gate is closed. Future task definitions may remain visible in the
+DAG, but readiness and implementation dispatch begin only at the direct
+successor boundary.
 
 ## Runtime Work Session Lifecycle
 

@@ -158,18 +158,37 @@ export interface RuntimeWorkstreamNormalizationSnapshot {
 }
 
 interface RuntimeModePolicyTemplate {
-  readonly modelTier: RuntimeModelTier;
-  readonly reasoningEffort: RuntimeReasoningEffort;
+  /** Preserved only to reproduce the legacy public mode profile. */
+  readonly legacyModelCompatibility: RuntimeLegacyModelCompatibilityObservation;
   readonly workflow: RuntimeWorkflowShape;
   readonly workspaceRequirement: RuntimeWorkspaceRequirement;
   readonly budget: RuntimeModeBudgetSnapshot;
   readonly supportedCapabilities: readonly RuntimeCapabilityId[];
 }
 
-const MODE_POLICY: Readonly<Record<HarnessExecutionMode, RuntimeModePolicyTemplate>> = {
+interface RuntimeLegacyModelCompatibilityObservation {
+  readonly source: 'mode_policy_legacy_compatibility';
+  readonly modelTier: RuntimeModelTier;
+  readonly reasoningEffort: RuntimeReasoningEffort;
+  readonly authorityEffect: 'none';
+}
+
+/**
+ * Mode membership governs workflow/capability compatibility only. Historical
+ * tier and effort values are retained here solely to preserve legacy reads;
+ * they cannot select or widen a provider, model, effort, service, endpoint,
+ * capability, or budget.
+ */
+const MODE_EXECUTION_COMPATIBILITY_POLICY: Readonly<
+  Record<HarnessExecutionMode, RuntimeModePolicyTemplate>
+> = {
   communication: {
-    modelTier: 'small',
-    reasoningEffort: 'low',
+    legacyModelCompatibility: {
+      source: 'mode_policy_legacy_compatibility',
+      modelTier: 'small',
+      reasoningEffort: 'low',
+      authorityEffect: 'none',
+    },
     workflow: 'direct',
     workspaceRequirement: 'none',
     budget: {
@@ -183,8 +202,12 @@ const MODE_POLICY: Readonly<Record<HarnessExecutionMode, RuntimeModePolicyTempla
     supportedCapabilities: ['model_inference', 'context_retrieval'],
   },
   investigation: {
-    modelTier: 'default',
-    reasoningEffort: 'medium',
+    legacyModelCompatibility: {
+      source: 'mode_policy_legacy_compatibility',
+      modelTier: 'default',
+      reasoningEffort: 'medium',
+      authorityEffect: 'none',
+    },
     workflow: 'single',
     workspaceRequirement: 'optional',
     budget: {
@@ -205,8 +228,12 @@ const MODE_POLICY: Readonly<Record<HarnessExecutionMode, RuntimeModePolicyTempla
     ],
   },
   single_task: {
-    modelTier: 'default',
-    reasoningEffort: 'medium',
+    legacyModelCompatibility: {
+      source: 'mode_policy_legacy_compatibility',
+      modelTier: 'default',
+      reasoningEffort: 'medium',
+      authorityEffect: 'none',
+    },
     workflow: 'single',
     workspaceRequirement: 'optional',
     budget: {
@@ -231,8 +258,12 @@ const MODE_POLICY: Readonly<Record<HarnessExecutionMode, RuntimeModePolicyTempla
     ],
   },
   loop: {
-    modelTier: 'default',
-    reasoningEffort: 'medium',
+    legacyModelCompatibility: {
+      source: 'mode_policy_legacy_compatibility',
+      modelTier: 'default',
+      reasoningEffort: 'medium',
+      authorityEffect: 'none',
+    },
     workflow: 'loop',
     workspaceRequirement: 'optional',
     budget: {
@@ -258,8 +289,12 @@ const MODE_POLICY: Readonly<Record<HarnessExecutionMode, RuntimeModePolicyTempla
     ],
   },
   orchestration: {
-    modelTier: 'strong',
-    reasoningEffort: 'high',
+    legacyModelCompatibility: {
+      source: 'mode_policy_legacy_compatibility',
+      modelTier: 'strong',
+      reasoningEffort: 'high',
+      authorityEffect: 'none',
+    },
     workflow: 'orchestrated_loop',
     workspaceRequirement: 'optional',
     budget: {
@@ -288,8 +323,12 @@ const MODE_POLICY: Readonly<Record<HarnessExecutionMode, RuntimeModePolicyTempla
     ],
   },
   session_control: {
-    modelTier: 'default',
-    reasoningEffort: 'medium',
+    legacyModelCompatibility: {
+      source: 'mode_policy_legacy_compatibility',
+      modelTier: 'default',
+      reasoningEffort: 'medium',
+      authorityEffect: 'none',
+    },
     workflow: 'single',
     workspaceRequirement: 'none',
     budget: {
@@ -335,7 +374,7 @@ export class RuntimeModePolicyCatalog {
   derive(input: RuntimeModeProfileDerivationInput): EffectiveHarnessExecutionEnvelope {
     assertPolicyVersion(input.policyVersion);
     const mode = harnessExecutionModeFrom(input.mode);
-    const template = MODE_POLICY[mode];
+    const template = MODE_EXECUTION_COMPATIBILITY_POLICY[mode];
     const workstreams = workstreamsFrom(input.workstreams, mode);
     const capabilityRequests = capabilityRequestsFrom(input.capabilityRequests, template);
     const workspace = workspaceCapabilityStateFrom(input.workspace);
@@ -351,8 +390,8 @@ export class RuntimeModePolicyCatalog {
       execution: {
         policyVersion: RUNTIME_MODE_POLICY_VERSION,
         mode,
-        modelTier: template.modelTier,
-        reasoningEffort: template.reasoningEffort,
+        modelTier: template.legacyModelCompatibility.modelTier,
+        reasoningEffort: template.legacyModelCompatibility.reasoningEffort,
         workflow: template.workflow,
         workspaceRequirement: template.workspaceRequirement,
         capabilityRequests,

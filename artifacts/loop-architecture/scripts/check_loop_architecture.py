@@ -15,6 +15,7 @@ REQUIRED_PATHS = (
     "core/loop-governance.md",
     "core/loop-execution-guardrails.md",
     "core/plan-execution-efficiency-governance.md",
+    "core/phase-acceptance-gate-governance.md",
     "core/agent-configuration-governance.md",
     "core/ai-execution-governance.md",
     "core/runtime-work-session-governance.md",
@@ -30,12 +31,14 @@ REQUIRED_PATHS = (
     "package/ai-execution-mode-catalog.json",
     "package/runtime-capability-catalog.json",
     "package/runtime-evidence-policy-catalog.json",
+    "package/reasoning-evidence-retention-contract.md",
     "package/work-history-checkpoint-recovery-contract.md",
     "package/work-history-checkpoint-recovery-catalog.json",
     "lifecycle/loop-lifecycle.md",
     "registry/loop-artifact-index.md",
     "hooks/README.md",
     "hooks/plan-readiness-review.md",
+    "hooks/phase-acceptance-gate.md",
     "hooks/session-checkpoint.md",
     "hooks/checkpoint-recovery.md",
     "hooks/slice-delivery-checkpoint.md",
@@ -67,12 +70,32 @@ REQUIRED_CONTENT = {
         "workers/<assignment-id>/",
     ),
     "hooks/session-checkpoint.md": (".collab/memory",),
+    "hooks/README.md": (
+        "Checkpoint Recovery",
+        "Phase Acceptance Gate",
+        "policy_refs_only_activation_off",
+    ),
+    "package/reasoning-evidence-retention-contract.md": (
+        "policy_refs_only_activation_off",
+        "Hidden provider reasoning is never requested",
+        "Activation is exactly `none` / `off`.",
+    ),
     "package/work-history-checkpoint-recovery-contract.md": (
         "Rollback never rewrites facts",
         "fork_from_checkpoint",
     ),
     "package/loop-phase-workflow-candidate.md": (
         "readonly canonicalRoot: '.collab/memory'",
+    ),
+    "core/phase-acceptance-gate-governance.md": (
+        "phase_acceptance/v1",
+        "completed",
+        "accepted",
+        "Do not dispatch readiness",
+    ),
+    "hooks/phase-acceptance-gate.md": (
+        "worker_done",
+        "phase_acceptance/v1",
     ),
 }
 

@@ -16,6 +16,7 @@ artifacts/loop-architecture/
     loop-governance.md
     loop-execution-guardrails.md
     plan-execution-efficiency-governance.md
+    phase-acceptance-gate-governance.md
     loop-composition-guide.md
     pre-route-workflow-resolution.md
     agent-composition-governance.md
@@ -42,6 +43,7 @@ artifacts/loop-architecture/
     ai-execution-mode-catalog.json
     runtime-capability-catalog.json
     runtime-evidence-policy-catalog.json
+    reasoning-evidence-retention-contract.md
     model-execution-cost-policy-contract.md
     model-execution-policy-catalog.json
     openai-gpt-5-6-provider-catalog.json
@@ -56,6 +58,7 @@ artifacts/loop-architecture/
     context-selection.md
     package-review.md
     plan-readiness-review.md
+    phase-acceptance-gate.md
     model-cost-selection.md
     session-checkpoint.md
     checkpoint-recovery.md
@@ -97,38 +100,41 @@ For ordinary loop operation:
 5. [Pre-Route Workflow Resolution](./core/pre-route-workflow-resolution.md)
    when a loop plan needs agent architecture, parallel review, root-cause
    discovery, or improvement metrics before execution.
-6. [Agent Composition Governance](./core/agent-composition-governance.md) when
+6. [Phase Acceptance Gate Governance](./core/phase-acceptance-gate-governance.md)
+   when a validator result must enable a successor without confusing task
+   completion with phase acceptance.
+7. [Agent Composition Governance](./core/agent-composition-governance.md) when
    a loop needs reusable role profiles, skill binding, or role promotion rules.
-7. [Agent Configuration Governance](./core/agent-configuration-governance.md)
+8. [Agent Configuration Governance](./core/agent-configuration-governance.md)
    when framework defaults, project profiles, loop-local agents and user
    runtime selection must resolve into one authority-bounded composition.
-8. [AI Execution Governance](./core/ai-execution-governance.md) when a request
+9. [AI Execution Governance](./core/ai-execution-governance.md) when a request
    needs a high-level participation mode, capability decisions, and an evidence
    tier without confusing them with coordinator authority or execution surface.
-9. [Execution Provenance Governance](./core/execution-provenance-governance.md)
-   when a selected architecture pattern must be proven through execution surface,
-   worker or subagent provenance, dispatch waves, fan-in matrices, and
-   materialized artifacts.
-10. [Model Cost Routing Governance](./core/model-cost-routing-governance.md)
+10. [Execution Provenance Governance](./core/execution-provenance-governance.md)
+    when a selected architecture pattern must be proven through execution surface,
+    worker or subagent provenance, dispatch waves, fan-in matrices, and
+    materialized artifacts.
+11. [Model Cost Routing Governance](./core/model-cost-routing-governance.md)
     when model-backed work needs independent quality, reasoning, service-class,
     pricing, cost-envelope, usage, escalation, and HITL decisions.
-11. [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
+12. [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
     when execution needs multiple resumable sessions, parallel agent assignment,
     ownership isolation, durable observations, recovery, or pause and stop
     decisions under `.collab/memory`.
-12. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
+13. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
     when any selected or inferred agent architecture must turn accepted outputs
     into commits, slice summaries, checkpoints, and final metrics without losing
     pattern-local evidence or authority.
-13. [Source Control Governance](./core/source-control-governance.md) when the
+14. [Source Control Governance](./core/source-control-governance.md) when the
     loop will edit files, create commits, push a branch, or open a pull request.
-14. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+15. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
     when agents draft privately and a single integration owner must publish an
     accepted revision into a shared source-controlled document.
-15. [Branch Operation Governance](./core/branch-operation-governance.md) when
+16. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
-16. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+17. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
 
@@ -156,6 +162,11 @@ For creating or reviewing a context-specific loop package:
 10. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
+11. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
+    when a package needs provider-honest availability metadata, content-free
+    projections, typed no-echo failures, or a separately authorized encrypted
+    sensitive-content boundary. Its policy refs do not activate capture,
+    persistence, decryption, or production use.
 
 For managing loop packages over time:
 
@@ -256,6 +267,13 @@ Select quality, reasoning, and service class from workload facts and role
 bounds; record the provider price snapshot and cost envelope separately. Apply
 the [Model Cost Selection Hook](./hooks/model-cost-selection.md) inside the
 accepted slice rather than creating another readiness document.
+
+Use the [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
+when model-backed work needs provider-honest availability metadata or an
+explicit sensitive-content boundary. The contract remains
+`policy_refs_only_activation_off`: canonical ledgers and projections stay
+content-free, hidden reasoning is never inferred or reconstructed, and no
+capture, persistence, decrypt, rollout, or production authority is granted.
 
 Use [Agent Composition Governance](./core/agent-composition-governance.md) and
 [Agent Role Profile Contract](./package/agent-role-profile-contract.md) when a

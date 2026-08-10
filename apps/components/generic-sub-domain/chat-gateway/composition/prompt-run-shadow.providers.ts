@@ -55,6 +55,7 @@ import {
 import {
   PromptRunShadowModeContinuationReadiness,
   PromptRunShadowModeReadiness,
+  type PromptRunAgentRuntimeModelDecisionEvidenceReader,
 } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.js';
 import { PromptRunShadowModeTransitionAuthorizer } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-transition-authorizer.js';
 import { PromptRunShadowModeBindingLifetimeOwner } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-binding-lifetime-owner.js';
@@ -65,6 +66,7 @@ import {
   type PromptRunShadowModeCancellationRuns,
 } from '../application/use-cases/chat-prompt/prompt-run/lifetime/prompt-run-shadow-mode-run-cancellation-authority.js';
 import type { PromptRunShadowModeObserver } from '../application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-opening-readiness-collaborators.js';
+import { PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_UNAVAILABLE } from '../domain/prompt-run/shadow-mode/prompt-run-shadow-mismatch-classifier.js';
 import {
   GATE_ENFORCEMENT_POSTURE_MAPPER,
   type GatewayGatePostureMapper,
@@ -89,6 +91,9 @@ import {
 } from './chat-gateway.tokens.js';
 
 export const PROMPT_RUN_SHADOW_MODE_ENVIRONMENT = Symbol('PROMPT_RUN_SHADOW_MODE_ENVIRONMENT');
+export const PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER = Symbol(
+  'PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER',
+);
 export const PROMPT_RUN_SHADOW_MODE_SETTING = 'COLLAB_PROMPT_RUN_SHADOW_MODE';
 
 export type PromptRunShadowModeEnvironment = Readonly<Record<string, string | undefined>>;
@@ -125,6 +130,13 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
     provide: PROMPT_RUN_SHADOW_CAPABILITY_READER,
     useFactory: (): PromptRunShadowCapabilityReader =>
       Object.freeze({ read: () => Object.freeze([]) }),
+  },
+  {
+    provide: PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER,
+    useFactory: (): PromptRunAgentRuntimeModelDecisionEvidenceReader =>
+      Object.freeze({
+        read: () => PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_UNAVAILABLE,
+      }),
   },
   {
     provide: PROMPT_RUN_SHADOW_POSTURE_READER,
@@ -355,6 +367,7 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
       PROMPT_RUN_SHADOW_WORKSTREAM_READER,
       PROMPT_RUN_SHADOW_CAPABILITY_READER,
       PROMPT_RUN_SHADOW_POSTURE_READER,
+      PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_READER,
       PROMPT_RUN_SHADOW_MODE_OBSERVATION_RECORDER,
     ],
     useFactory: (
@@ -364,6 +377,7 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
       workstreamReader: PromptRunShadowWorkstreamReader,
       capabilityReader: PromptRunShadowCapabilityReader,
       postureReader: PromptRunShadowPostureReader,
+      modelDecisionEvidenceReader: PromptRunAgentRuntimeModelDecisionEvidenceReader,
       recorder: PromptRunShadowModeObservationRecorder,
     ): PromptRunShadowModeReadiness =>
       new PromptRunShadowModeReadiness({
@@ -373,6 +387,7 @@ export const PROMPT_RUN_SHADOW_PROVIDERS: Provider[] = [
         workstreamReader,
         capabilityReader,
         postureReader,
+        modelDecisionEvidenceReader,
         recorder,
       }),
   },

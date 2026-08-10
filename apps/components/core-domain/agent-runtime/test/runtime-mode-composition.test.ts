@@ -81,7 +81,14 @@ describe('runtime mode composition collaboration surface', () => {
       capabilityRequests: target.execution.capabilityRequests,
       workspace: target.workspace,
       capabilityDecision: target.capabilityDecision,
-      budget: target.execution.budget,
+      budget: {
+        contextTokenBudget: 8_000,
+        costBudget: 1,
+        workerBudget: 0,
+        retryBudget: 0,
+        loopBudget: 0,
+        parallelismBudget: 1,
+      },
       checks: {
         contextReevaluated: true,
         capabilityReevaluated: true,

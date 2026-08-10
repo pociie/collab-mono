@@ -33,6 +33,10 @@ delivery records enter Git.
   successor-audit loops
 - Successor policy: move directly to the next declared phase after accepted
   delivery; no independent successor audit without material invalidation
+- Acceptance gate: apply
+  [Phase Acceptance Gate Governance](../../../../artifacts/loop-architecture/core/phase-acceptance-gate-governance.md);
+  validator task completion never substitutes for a revision-bound `accepted`
+  decision
 
 ## Execution Contract
 
@@ -718,6 +722,10 @@ Before each phase:
 4. start the first productive source/test action immediately for `execute_now`;
 5. use full guarded readiness only for a named trigger in this plan.
 
+Do not dispatch these entry actions for a future phase while its predecessor
+acceptance gate is closed. Parallelism is limited to independent lanes inside
+the active phase. Future task definitions are non-authorizing DAG metadata.
+
 At phase completion:
 
 - run the phase validation ladder;
@@ -728,6 +736,9 @@ At phase completion:
   evidence when available, rollback, residual risk, and the direct next phase;
 - proceed to the declared successor without a successor audit unless the user,
   repository, provider contract, or validated output materially invalidated it.
+- record `phase_acceptance/v1` for the exact candidate revision; `rejected`,
+  `narrowed`, or `unavailable` keeps the successor gate closed even when the
+  validator assignment completed successfully.
 
 ## Global Stop Conditions
 
