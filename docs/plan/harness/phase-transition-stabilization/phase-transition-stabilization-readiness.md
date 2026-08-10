@@ -1,20 +1,24 @@
 # Phase Transition Stabilization Readiness
 
-## Selected Plan
+## Completed Plan
 
-The active plan is
+The completed plan is
 [phase-transition-stabilization-roadmap.md](./phase-transition-stabilization-roadmap.md).
-Its `phases/` directory is the only executable phase-plan set for this effort.
+Its `phases/` directory was the only executable phase-plan set for this effort.
+No phase remains selected.
 
-## Current Selection
+## Completion State
 
 Phase 0 reconciled the live environment and selected the clean lifecycle
 governance candidate `6d1e13696dafdaac441032cafb2981fb066ada70` as the base.
 Phase 2 revision 1 completed at candidate commit
 `8ddcf61f9e64dafa7c80982bef747f4c2f75d5ee` and tree
 `3a13765b61011befdfbbb0c6b06fc625c041d9ab` after independent acceptance.
-Phase 3 revision 1 is the only selected phase contract. This statement selects
-the contract; it is not canonical mutable runtime state.
+Phase 3 revision 1 completed at candidate commit
+`5531db06a7bb15876582eff7f5e624bfdccc8f4d` and tree
+`d29fe3f6ce77c4b264a481e3ee76426a99d4803b`. The lifecycle decision is
+`retain-shadow`; no phase contract remains selected. Canonical mutable evidence
+is retained under `.collab/memory/phase-transition-stabilization/`.
 
 ## Phase 1 Readiness
 
@@ -49,6 +53,19 @@ the contract; it is not canonical mutable runtime state.
   a sampled Run resource.
 - Hard-gate promotion remains a separate HITL decision and is not authorized by
   Phase 3 selection.
+
+## Phase 3 Outcome
+
+- The exact-bound control matched the operator completion decision.
+- Three read-only Run samples confirmed that Run-wide Task and retained-worker
+  totals are unsafe phase signals.
+- Sanitized fixtures preserved other-phase, stale-retention, and
+  unknown-release distinctions.
+- No sampled Run Task, worker, gate, or ownership record was mutated.
+- Live samples did not expose enough canonical phase binding or terminal
+  presence evidence for authoritative enforcement.
+- The final decision is `retain-shadow`; promotion remains an unresolved HITL
+  choice for a future hardening plan, not an action authorized here.
 
 ## Stop Conditions
 

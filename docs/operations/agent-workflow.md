@@ -84,6 +84,12 @@ bind it to the selected plan and phase document digests, and publish any state
 change as a separate transition record. Status copied into cards, terminals,
 comments, or prose is a projection and must not advance the plan.
 
+An active roadmap has exactly one selected phase contract. Once its final
+completion transition is accepted and resources are settled, mark the roadmap
+completed, leave no phase selected, and require every phase contract to be
+completed or superseded. This prevents the final phase from remaining selected
+and being redispatched after the plan has ended.
+
 A transition owner may advance a phase only when:
 
 - the entry and completion contracts are evaluated against the same plan and

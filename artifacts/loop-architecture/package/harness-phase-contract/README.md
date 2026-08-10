@@ -11,7 +11,7 @@ worker settlement.
 2. Apply the [phase operation protocol](./references/phase-operation-protocol.md).
 3. Create each executable phase from the
    [phase execution plan template](./templates/phase-execution-plan.md).
-4. Validate the selected roadmap and phase documents with
+4. Validate the active or completed roadmap and phase documents with
    [check_phase_plan_documents.py](./scripts/check_phase_plan_documents.py).
 5. Project exact phase/revision Tasks and worker resources with
    [phase_runtime_projection.py](./scripts/phase_runtime_projection.py).
@@ -40,7 +40,7 @@ state, decisions, and HITL wait state belong under the owning Run's
 
 ## Validation
 
-Run the package regressions and selected-plan checker:
+Run the package regressions and plan lifecycle checker:
 
 ```sh
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_operation_decision.py

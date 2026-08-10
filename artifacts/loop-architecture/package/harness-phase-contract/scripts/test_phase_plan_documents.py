@@ -15,20 +15,60 @@ SELECTED_PLAN = ROOT / "docs" / "plan" / "harness" / "phase-transition-stabiliza
 
 
 class PhasePlanDocumentsTest(unittest.TestCase):
-    def test_selected_plan_is_consistent(self) -> None:
+    def test_completed_plan_is_consistent(self) -> None:
         report = validate_plan(SELECTED_PLAN)
         self.assertTrue(report["acceptedAsEvidence"], report["findings"])
-        self.assertEqual(len(report["selectedPhaseIds"]), 1)
-        self.assertIn(
-            report["selectedPhaseIds"][0],
-            {
-                "phase-0-current-state-reconciliation",
-                "phase-1-phase-contract-and-checker",
-                "phase-2-workflow-publication",
-                "phase-3-shadow-adoption",
-            },
-        )
+        self.assertEqual(report["roadmapStatus"], "completed")
+        self.assertEqual(report["selectedPhaseIds"], [])
         self.assertEqual(report["phaseCount"], 4)
+
+    def test_active_plan_requires_one_selected_phase(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            phase_dir = target / "phases"
+            phase_dir.mkdir()
+            roadmap = (
+                SELECTED_PLAN / "phase-transition-stabilization-roadmap.md"
+            ).read_text(encoding="utf-8").replace(
+                "Plan status: `completed`", "Plan status: `active`", 1
+            ).replace(
+                "| 3     | shadow adoption and promotion decision          | [phase-3-shadow-adoption.md](./phases/phase-3-shadow-adoption.md)                           | completed       |",
+                "| 3     | shadow adoption and promotion decision          | [phase-3-shadow-adoption.md](./phases/phase-3-shadow-adoption.md)                           | selected        |",
+            )
+            (target / "sample-roadmap.md").write_text(roadmap, encoding="utf-8")
+            for source in (SELECTED_PLAN / "phases").glob("*.md"):
+                text = source.read_text(encoding="utf-8")
+                if source.name == "phase-3-shadow-adoption.md":
+                    text = text.replace(
+                        "Plan status: `completed`", "Plan status: `selected`", 1
+                    )
+                (phase_dir / source.name).write_text(text, encoding="utf-8")
+            report = validate_plan(target)
+            self.assertTrue(report["acceptedAsEvidence"], report["findings"])
+            self.assertEqual(report["selectedPhaseIds"], ["phase-3-shadow-adoption"])
+
+    def test_completed_plan_rejects_a_selected_phase(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            phase_dir = target / "phases"
+            phase_dir.mkdir()
+            roadmap = (
+                SELECTED_PLAN / "phase-transition-stabilization-roadmap.md"
+            ).read_text(encoding="utf-8")
+            (target / "sample-roadmap.md").write_text(roadmap, encoding="utf-8")
+            for source in (SELECTED_PLAN / "phases").glob("*.md"):
+                text = source.read_text(encoding="utf-8")
+                if source.name == "phase-3-shadow-adoption.md":
+                    text = text.replace(
+                        "Plan status: `completed`", "Plan status: `selected`", 1
+                    )
+                (phase_dir / source.name).write_text(text, encoding="utf-8")
+            report = validate_plan(target)
+            self.assertFalse(report["acceptedAsEvidence"])
+            self.assertIn(
+                "completed_roadmap_selected_phase",
+                {item["id"] for item in report["findings"]},
+            )
 
     def test_competing_selected_phases_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,7 +1,7 @@
 # Phase 3: Shadow Adoption And Promotion Decision
 
 - Phase ID: `phase-3-shadow-adoption`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/harness/phase-transition-stabilization/phase-transition-stabilization-roadmap.md`
 - Phase revision: `1`
 - Owner: `phase-transition-observation-owner`
@@ -118,6 +118,13 @@ report-only. Do not mutate or rewrite source Run history.
 Record sanitized snapshot digests, checker decisions, authoritative owner
 responses, mismatch fingerprints, non-mutation proof, and the final lifecycle
 decision.
+
+The completion evidence is retained under the canonical state ref. It binds the
+shadow comparison, non-mutation proof, operation snapshot, deterministic
+decision, and completion transition to candidate commit
+`5531db06a7bb15876582eff7f5e624bfdccc8f4d` and tree
+`d29fe3f6ce77c4b264a481e3ee76426a99d4803b`. The lifecycle decision is
+`retain-shadow`; hard-gate promotion remains outside this phase's authority.
 
 ## Outputs
 

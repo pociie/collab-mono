@@ -61,7 +61,10 @@ phase revision. `superseded` is terminal for that revision.
 Only one phase per selected plan may be in `ready`, `executing`, `candidate`,
 `validating`, `accepted`, `integrated`, `blocked_external`, or
 `replan_required`. A successor becomes `ready` only through the predecessor's
-completion transition record.
+completion transition record. An active roadmap has exactly one selected phase
+contract. After the final completion transition, the roadmap becomes
+`completed`, every phase is `completed` or `superseded`, and no phase remains
+selected.
 
 ## Decision Axes
 

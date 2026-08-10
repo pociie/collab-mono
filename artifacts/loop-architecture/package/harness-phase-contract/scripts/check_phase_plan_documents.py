@@ -25,6 +25,7 @@ REQUIRED_HEADINGS = (
 )
 SELECTED_STATUSES = {"selected"}
 KNOWN_STATUSES = SELECTED_STATUSES | {"planned", "completed", "superseded"}
+KNOWN_ROADMAP_STATUSES = {"active", "completed"}
 
 
 def metadata(text: str) -> dict[str, str]:
@@ -46,8 +47,12 @@ def validate_plan(plan_dir: Path) -> dict[str, Any]:
     roadmap = roadmaps[0] if len(roadmaps) == 1 else None
     roadmap_text = roadmap.read_text(encoding="utf-8") if roadmap else ""
     roadmap_meta = metadata(roadmap_text)
-    if roadmap and roadmap_meta.get("Plan status") != "active":
-        add("roadmap_not_active", "selected roadmap Plan status must be active")
+    roadmap_status = roadmap_meta.get("Plan status")
+    if roadmap and roadmap_status not in KNOWN_ROADMAP_STATUSES:
+        add(
+            "unknown_roadmap_status",
+            f"roadmap Plan status must be active or completed, found {roadmap_status!r}",
+        )
 
     phase_dir = plan_dir / "phases"
     phase_files = sorted(phase_dir.glob("*.md")) if phase_dir.is_dir() else []
@@ -95,8 +100,27 @@ def validate_plan(plan_dir: Path) -> dict[str, Any]:
         if roadmap and path.name not in roadmap_text:
             add("phase_missing_from_roadmap", f"{path.name} is not linked by the roadmap")
 
-    if len(selected_ids) != 1:
-        add("selected_phase_count", f"expected exactly one selected phase contract, found {len(selected_ids)}")
+    if roadmap_status == "active" and len(selected_ids) != 1:
+        add(
+            "selected_phase_count",
+            f"active roadmap requires exactly one selected phase contract, found {len(selected_ids)}",
+        )
+    if roadmap_status == "completed":
+        if selected_ids:
+            add(
+                "completed_roadmap_selected_phase",
+                f"completed roadmap must not retain a selected phase contract: {selected_ids}",
+            )
+        unfinished_ids = sorted(
+            phase_id
+            for phase_id, (_, values) in phases.items()
+            if values.get("Plan status") not in {"completed", "superseded"}
+        )
+        if unfinished_ids:
+            add(
+                "completed_roadmap_unfinished_phase",
+                f"completed roadmap contains unfinished phase contracts: {unfinished_ids}",
+            )
 
     starts = 0
     ends = 0
@@ -125,6 +149,7 @@ def validate_plan(plan_dir: Path) -> dict[str, Any]:
         "status": "report_only",
         "planDirectory": str(plan_dir),
         "roadmap": str(roadmap) if roadmap else None,
+        "roadmapStatus": roadmap_status,
         "phaseCount": len(phases),
         "selectedPhaseIds": selected_ids,
         "findings": findings,

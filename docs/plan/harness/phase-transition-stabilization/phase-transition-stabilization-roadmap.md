@@ -1,7 +1,7 @@
 # Phase Transition Stabilization Roadmap
 
 - Plan ID: `phase-transition-stabilization`
-- Plan status: `active`
+- Plan status: `completed`
 - Owner: `phase-transition-governance-owner`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
 - Selected base: `6d1e13696dafdaac441032cafb2981fb066ada70`
@@ -24,12 +24,13 @@ not in this file.
 | 0     | current-state reconciliation                    | [phase-0-current-state-reconciliation.md](./phases/phase-0-current-state-reconciliation.md) | completed       |
 | 1     | contract and report-only checker                | [phase-1-phase-contract-and-checker.md](./phases/phase-1-phase-contract-and-checker.md)     | completed       |
 | 2     | workflow publication and independent acceptance | [phase-2-workflow-publication.md](./phases/phase-2-workflow-publication.md)                 | completed       |
-| 3     | shadow adoption and promotion decision          | [phase-3-shadow-adoption.md](./phases/phase-3-shadow-adoption.md)                           | selected        |
+| 3     | shadow adoption and promotion decision          | [phase-3-shadow-adoption.md](./phases/phase-3-shadow-adoption.md)                           | completed       |
 
 ## Plan-wide Invariants
 
-- Exactly one phase contract is selected; mutable operational state remains in
-  the canonical snapshot.
+- While the roadmap is active, exactly one phase contract is selected. A
+  completed roadmap has no selected phase; mutable operational state remains
+  in the canonical snapshot.
 - At most one implementation attempt is active in that phase.
 - A worker completion, validation result, integration decision, and phase
   transition remain distinct records.
@@ -50,14 +51,16 @@ projection and sanitized regression observations. This correction remains
 inside Phase 1 because it repairs the selected contract before its acceptance;
 it does not activate Phase 2.
 
-## Current Selection
+## Completion State
 
-Phase 2 revision 1 completed against candidate commit
-`8ddcf61f9e64dafa7c80982bef747f4c2f75d5ee` and tree
-`3a13765b61011befdfbbb0c6b06fc625c041d9ab` after independent validation
-and one bounded correction. Phase 3 revision 1 is now the only selected
-execution contract. Mutable attempt, worker, and decision state remains in the
-canonical state namespace.
+All four phase contracts are completed and no execution contract remains
+selected. Phase 3 revision 1 completed against candidate commit
+`5531db06a7bb15876582eff7f5e624bfdccc8f4d` and tree
+`d29fe3f6ce77c4b264a481e3ee76426a99d4803b`. Its reviewed lifecycle decision is
+`retain-shadow`: the package remains report-only because sampled live Runs lack
+canonical phase bindings and terminal-presence evidence. Mutable observations,
+the completion transition, and the decision remain in the canonical state
+namespace.
 
 ## Publication Boundary
 
@@ -68,7 +71,7 @@ coordinators or releasing their workers.
 
 ## Plan Completion
 
-The plan completes only after shadow evidence demonstrates that phase
-progression, retry closure, external blocking, validation, integration, and
-worker settlement are distinguishable and that a reviewed promotion decision
-either accepts or rejects stronger enforcement.
+The plan is complete. Shadow evidence distinguishes phase progression, retry
+closure, external blocking, validation, integration, and worker settlement.
+Stronger enforcement was not promoted; any future hard gate requires a new
+selected hardening plan and explicit HITL approval.
