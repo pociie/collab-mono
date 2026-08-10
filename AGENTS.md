@@ -19,6 +19,12 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   use isolated child worktrees when the integration checkout is dirty.
 - Before reusing, recovering, abandoning, or retiring a worktree, run the
   worktree settlement check; unresolved ownership permits read-only review only.
+- A selected multi-phase plan must give every executable phase its own plan
+  document; the roadmap is ordering context, not an execution contract.
+- Keep mutable phase state outside `docs/plan/**`. Advance a phase only from a
+  digest-bound transition record after workers and integration state settle.
+- When a phase repeats the same rejected fingerprint or unchanged external
+  blocker, stop creating equivalent Tasks and follow the phase replan policy.
 
 ## Current Reorg Caution
 

@@ -18,6 +18,10 @@ material before implementation.
 This package owns:
 
 - phase vocabulary JSON files under `vocabularies/`;
+- report-only operational snapshot and transition-record schemas under
+  `schemas/`;
+- the reusable per-phase plan template under `templates/`;
+- the report-only phase operation protocol under `references/`;
 - generic examples under `examples/`;
 - advisory phase report scripts under `scripts/`.
 
@@ -26,6 +30,7 @@ This package does not own:
 - module runtime behavior;
 - `chat-gateway`, `conversation`, or `agent-runtime` fixtures;
 - current work queues or promotion decisions;
+- mutation of run state, Tasks, worktrees, or Git refs;
 - historical task evidence.
 
 ## Role Separation
@@ -63,6 +68,10 @@ When this package is used:
 4. Treat findings as report-only unless a separate lifecycle decision promotes
    them.
 5. Keep module-owned fixtures in the module that consumes them.
+6. Keep roadmap ordering, phase execution contracts, mutable snapshots, and
+   transition decisions as separate artifacts.
+7. Bind operational decisions to exact plan, phase-document, snapshot,
+   candidate, validation, and integration digests where they apply.
 
 ## Guardrails
 
@@ -72,6 +81,20 @@ When this package is used:
 - Do not link current task plans as guaranteed references.
 - Do not hide validation requirements in report-only scripts.
 - Do not store active run output or temporary `tmp/harness` evidence here.
+- Do not let an advisory checker create, dispatch, retry, stop, acknowledge, or
+  release work.
+- Do not create a new Task for an unchanged external-blocker digest or a closed
+  retry fingerprint.
+
+## Operational Phase References
+
+- [Phase Operation Protocol](./references/phase-operation-protocol.md)
+- [Phase Execution Plan Template](./templates/phase-execution-plan.md)
+- [Phase Operation Snapshot Schema](./schemas/phase-operation-snapshot.schema.json)
+- [Phase Transition Record Schema](./schemas/phase-transition-record.schema.json)
+- [phase_operation_decision.py](./scripts/phase_operation_decision.py)
+- [phase_transition_record_report.py](./scripts/phase_transition_record_report.py)
+- [check_phase_plan_documents.py](./scripts/check_phase_plan_documents.py)
 
 ## Guaranteed Local References
 

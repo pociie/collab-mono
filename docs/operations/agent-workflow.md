@@ -68,6 +68,45 @@ The plan can be short, but it must name:
 - validation commands;
 - rollback or stop condition.
 
+### Multi-phase plan contract
+
+When a selected plan has more than one executable phase, keep one roadmap for
+ordering and one Markdown plan document per phase. A phase document is the
+execution contract for that phase and must name its entry gate, owned scope,
+completion contract, validation, retry and replan limits, external-blocker
+policy, successor, rollback, and evidence. Do not turn a roadmap checklist or a
+worker summary into a substitute phase contract.
+
+Only one phase in a plan may be operationally active. `docs/plan/**` records the
+selected contract and durable decisions, but it is not mutable runtime state.
+Store the canonical phase snapshot under the run's `.collab/memory` boundary,
+bind it to the selected plan and phase document digests, and publish any state
+change as a separate transition record. Status copied into cards, terminals,
+comments, or prose is a projection and must not advance the plan.
+
+A transition owner may advance a phase only when:
+
+- the entry and completion contracts are evaluated against the same plan and
+  phase revision;
+- independent validation has accepted the exact candidate commit and tree;
+- required predecessor and integration decisions are accepted;
+- no active or settled-but-unreleased worker, unresolved lifecycle event,
+  dirty integration path, or read-only mutation contradicts the transition;
+- the transition record names its invalidation conditions and successor
+  activation effect.
+
+Worker completion alone never advances a phase. Validation rejection starts a
+bounded correction attempt only while its retry budget remains. Repeating the
+same rejected fingerprint twice, rejecting the phase three times in total, or
+observing an unchanged external blocker closes equivalent Task creation and
+routes to replan or HITL. A changed blocker digest permits reassessment, not an
+automatic implementation retry.
+
+Use the report-only protocol and checker in
+[`harness-phase-contract`](../../artifacts/loop-architecture/package/harness-phase-contract/references/phase-operation-protocol.md)
+until an independently accepted lifecycle decision promotes stronger
+enforcement.
+
 ## Implementation Gate
 
 During implementation:

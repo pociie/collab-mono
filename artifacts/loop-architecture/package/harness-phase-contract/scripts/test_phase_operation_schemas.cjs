@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const packageDir = path.resolve(__dirname, '..');
+
+function load(name) {
+  return JSON.parse(fs.readFileSync(path.join(packageDir, 'schemas', name), 'utf8'));
+}
+
+function localRef(root, reference) {
+  assert.match(reference, /^#\//, `unsupported external $ref: ${reference}`);
+  return reference
+    .slice(2)
+    .split('/')
+    .reduce((value, key) => value[key], root);
+}
+
+function validate(root, schema, value, location = '$') {
+  if (schema.$ref) return validate(root, localRef(root, schema.$ref), value, location);
+  if (schema.const !== undefined) assert.deepEqual(value, schema.const, `${location}: const`);
+  if (schema.enum) assert(schema.enum.includes(value), `${location}: enum`);
+  if (schema.type === 'object') {
+    assert(value && typeof value === 'object' && !Array.isArray(value), `${location}: object`);
+    for (const key of schema.required || [])
+      assert(Object.hasOwn(value, key), `${location}: missing ${key}`);
+    if (schema.additionalProperties === false) {
+      for (const key of Object.keys(value))
+        assert(Object.hasOwn(schema.properties || {}, key), `${location}: extra ${key}`);
+    }
+    for (const [key, child] of Object.entries(schema.properties || {})) {
+      if (Object.hasOwn(value, key)) validate(root, child, value[key], `${location}.${key}`);
+    }
+  } else if (schema.type === 'array') {
+    assert(Array.isArray(value), `${location}: array`);
+    if (schema.minItems !== undefined)
+      assert(value.length >= schema.minItems, `${location}: minItems`);
+    if (schema.uniqueItems)
+      assert.equal(
+        new Set(value.map(JSON.stringify)).size,
+        value.length,
+        `${location}: uniqueItems`,
+      );
+    for (let index = 0; index < value.length; index += 1)
+      validate(root, schema.items, value[index], `${location}[${index}]`);
+  } else if (schema.type === 'string') {
+    assert.equal(typeof value, 'string', `${location}: string`);
+    if (schema.minLength !== undefined)
+      assert(value.length >= schema.minLength, `${location}: minLength`);
+    if (schema.pattern) assert(new RegExp(schema.pattern).test(value), `${location}: pattern`);
+    if (schema.format === 'date-time')
+      assert(!Number.isNaN(Date.parse(value)), `${location}: date-time`);
+  } else if (schema.type === 'integer') {
+    assert(Number.isInteger(value), `${location}: integer`);
+    if (schema.minimum !== undefined) assert(value >= schema.minimum, `${location}: minimum`);
+    if (schema.maximum !== undefined) assert(value <= schema.maximum, `${location}: maximum`);
+  } else if (schema.type === 'boolean') {
+    assert.equal(typeof value, 'boolean', `${location}: boolean`);
+  }
+}
+
+const snapshotSchema = load('phase-operation-snapshot.schema.json');
+const transitionSchema = load('phase-transition-record.schema.json');
+
+const snapshot = {
+  schemaVersion: 'phase-operation-snapshot/v1',
+  snapshotDigest: 'sha256:snapshot0001',
+  snapshot: {
+    capturedAt: '2026-08-10T12:00:00+09:00',
+    plan: {
+      planRef: 'docs/plan/example-roadmap.md',
+      planDigest: 'sha256:plan0000001',
+      activePhaseId: 'phase-1',
+      phaseDocumentRef: 'docs/plan/phases/phase-1.md',
+      phaseDocumentDigest: 'sha256:phase000001',
+      phaseRevision: 1,
+      successorPhaseId: 'phase-2',
+      limits: {
+        activeAttemptLimit: 1,
+        sameFingerprintRetryLimit: 2,
+        phaseRejectionLimit: 3,
+      },
+    },
+    phase: {
+      state: 'validating',
+      ownerRef: 'run:owner',
+      activeAttemptIds: [],
+      integrationRequired: true,
+      candidateCommit: 'git:commit000001',
+      candidateTree: 'git:tree00000001',
+      validationState: 'running',
+      integrationState: 'pending',
+    },
+    attempts: [{ attemptId: 'attempt-1', status: 'completed', fingerprint: 'candidate-a' }],
+    runtime: {
+      workingWorkerCount: 0,
+      settledUnreleasedWorkerCount: 0,
+      dirtyIntegrationPathCount: 0,
+      unresolvedLifecycleEvents: 0,
+      canonicalConsumerCount: 1,
+      readOnlyMutationObserved: false,
+      planProjectionMatches: true,
+    },
+    predecessorDecisions: [
+      { decisionRef: 'decision:phase-0', state: 'accepted', digest: 'sha256:decision0001' },
+    ],
+  },
+};
+
+const transition = {
+  schemaVersion: 'phase-transition-record/v1',
+  transitionRef: 'decision:phase-1-accepted',
+  planRef: 'docs/plan/example-roadmap.md',
+  planDigest: 'sha256:plan0000001',
+  phaseId: 'phase-1',
+  phaseRevision: 1,
+  phaseDocumentRef: 'docs/plan/phases/phase-1.md',
+  phaseDocumentDigest: 'sha256:phase000001',
+  fromState: 'validating',
+  toState: 'accepted',
+  expectedSnapshotDigest: 'sha256:snapshot0001',
+  integrationDisposition: 'pending',
+  candidateCommit: 'git:commit000001',
+  candidateTree: 'git:tree00000001',
+  validationDecisionRef: 'decision:validation-1',
+  predecessorDecisionRefs: ['decision:phase-0'],
+  transitionOwnerRef: 'run:owner',
+  decidedAt: '2026-08-10T12:10:00+09:00',
+  invalidationConditions: ['candidate tree changes', 'plan digest changes'],
+  effects: {
+    phaseState: 'accepted',
+    successorActivation: 'none',
+    taskPolicy: 'transition_only',
+  },
+};
+
+validate(snapshotSchema, snapshotSchema, snapshot);
+validate(transitionSchema, transitionSchema, transition);
+
+assert.throws(
+  () => validate(snapshotSchema, snapshotSchema, { ...snapshot, unexpected: true }),
+  /extra unexpected/,
+);
+const missingDigest = { ...transition };
+delete missingDigest.expectedSnapshotDigest;
+assert.throws(
+  () => validate(transitionSchema, transitionSchema, missingDigest),
+  /missing expectedSnapshotDigest/,
+);
+
+console.log('phase operation schema fixtures: ok');
