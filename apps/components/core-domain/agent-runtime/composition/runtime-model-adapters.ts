@@ -2,14 +2,17 @@ import {
   createAgentRuntimeDriverForModel,
   createDefaultAgentRuntimeDriverFactoryDependencies,
   type AgentRuntimeDriverFactoryDependencies,
+  type ShadowModelCostSelectionRunner,
   type WorkflowAIClientFactory,
 } from '../adapters/outbound/model-execution/agent-runtime-driver-factory.js';
-import {
-  createWorkflowAIClientForModel,
-} from '../adapters/outbound/model-execution/workflow-ai-client-factory.js';
+import { createWorkflowAIClientForModel } from '../adapters/outbound/model-execution/workflow-ai-client-factory.js';
+import { OpenAiGpt56ProviderCatalogAdapter } from '../adapters/outbound/model-execution/openai-gpt-5-6-provider-catalog-adapter.js';
+import { ShadowModelCostSelectionUseCase } from '../application/model-execution/shadow-model-cost-selection.js';
 import type {
-  RuntimeDriverSessionCollaborators,
-} from '../application/runtime-driver-session.js';
+  ModelCostRoutingClock,
+  ShadowModelCostDecisionObserver,
+} from '../application/ports/outbound/model-cost-routing-ports.js';
+import type { RuntimeDriverSessionCollaborators } from '../application/runtime-driver-session.js';
 import type {
   AgentRuntimeDriver,
   AgentRuntimeDriverExecutionInput,
@@ -25,9 +28,7 @@ import {
   RuntimeExecutionCompatibilityError,
   type RuntimeRouteSession,
 } from '../domain/execution-configuration/runtime-route-session.js';
-import type {
-  RuntimeExecutionCompatibilityPreflight,
-} from '../application/runtime-execution-compatibility-preflight.js';
+import type { RuntimeExecutionCompatibilityPreflight } from '../application/runtime-execution-compatibility-preflight.js';
 
 export interface RuntimeModelAdapters {
   readonly createWorkflowAIClient: typeof createWorkflowAIClientForModel;
@@ -42,9 +43,19 @@ export interface RuntimeModelAdapterCollaborators {
   readonly workflowAIClientFactory?: WorkflowAIClientFactory;
   readonly runtimeSession?: RuntimeDriverSessionCollaborators;
   readonly agentRuntimeDriverFactoryDependencies?: Partial<AgentRuntimeDriverFactoryDependencies>;
+  /** Optional private, report-only shadow policy runner. */
+  readonly shadowModelCostSelection?: ShadowModelCostSelectionRunner;
+  /** Default-off private composition for the built-in report-only catalog. */
+  readonly modelCostRoutingShadow?: ModelCostRoutingShadowCompositionOptions;
 }
 
 export type RuntimeModelAdaptersOptions = RuntimeModelAdapterCollaborators;
+
+/** Internal composition-only collaborators; absent means no shadow policy is constructed. */
+export interface ModelCostRoutingShadowCompositionOptions {
+  readonly observer: ShadowModelCostDecisionObserver;
+  readonly clock?: ModelCostRoutingClock;
+}
 
 interface RuntimeModelAdaptersCompositionOptions extends RuntimeModelAdapterCollaborators {
   /** Composition-private validation façade shared with preparation. */
@@ -54,6 +65,24 @@ interface RuntimeModelAdaptersCompositionOptions extends RuntimeModelAdapterColl
 type SessionCarrier = {
   readonly session: RuntimeRouteSession;
 };
+
+const systemModelCostRoutingClock: ModelCostRoutingClock = {
+  now: () => new Date(),
+};
+
+/**
+ * This module is not a package entry. The factory is intentionally opt-in and
+ * creates report-only evidence with the pinned, real provider catalog.
+ */
+export function createModelCostRoutingShadowSelectionForComposition(
+  options: ModelCostRoutingShadowCompositionOptions,
+): ShadowModelCostSelectionRunner {
+  return new ShadowModelCostSelectionUseCase({
+    catalog: new OpenAiGpt56ProviderCatalogAdapter(),
+    clock: options.clock ?? systemModelCostRoutingClock,
+    observer: options.observer,
+  });
+}
 
 function unavailableCreation() {
   return {
@@ -84,7 +113,9 @@ function guardedRouteClient(
       return client.generateText(input);
     },
     streamText: client.streamText
-      ? async function* streamText(input: WorkflowAIChatInput): AsyncIterable<WorkflowAIStreamEvent> {
+      ? async function* streamText(
+          input: WorkflowAIChatInput,
+        ): AsyncIterable<WorkflowAIStreamEvent> {
           // Async-generator bodies begin on first advancement, which is the
           // required final edge for a lazily created stream.
           preflight.assertRoute({ session: carrier.session, edge: 'route_model_stream_text' });
@@ -109,7 +140,9 @@ function guardedFullClient(
       return client.generateText(input);
     },
     streamText: client.streamText
-      ? async function* streamText(input: WorkflowAIChatInput): AsyncIterable<WorkflowAIStreamEvent> {
+      ? async function* streamText(
+          input: WorkflowAIChatInput,
+        ): AsyncIterable<WorkflowAIStreamEvent> {
           preflight.assertFull({ session: carrier.session, edge: 'model_host_invoke' });
           yield* client.streamText!(input);
         }
@@ -122,10 +155,12 @@ function guardedDriver(
   preflight: RuntimeExecutionCompatibilityPreflight,
   carrier: SessionCarrier,
 ): AgentRuntimeDriver {
-  const assertInput = (input: AgentRuntimeDriverExecutionInput, edge: 'driver_stream' | 'driver_run') => {
-    if (
-      input.runtimeRouteSession !== carrier.session
-    ) throw new RuntimeExecutionCompatibilityError();
+  const assertInput = (
+    input: AgentRuntimeDriverExecutionInput,
+    edge: 'driver_stream' | 'driver_run',
+  ) => {
+    if (input.runtimeRouteSession !== carrier.session)
+      throw new RuntimeExecutionCompatibilityError();
     preflight.assertFull({ session: carrier.session, edge });
   };
   return {
@@ -192,6 +227,10 @@ function createRuntimeModelAdapters(
       const defaultDependencies = createDefaultAgentRuntimeDriverFactoryDependencies({
         workflowAIClientFactory: { create: nested => createWorkflowAIClient(nested, 'full') },
         runtimeSession: options.runtimeSession,
+        shadowModelCostSelection:
+          options.modelCostRoutingShadow === undefined
+            ? options.shadowModelCostSelection
+            : createModelCostRoutingShadowSelectionForComposition(options.modelCostRoutingShadow),
       });
       const creation = createAgentRuntimeDriverForModel(input, {
         ...defaultDependencies,
@@ -209,7 +248,9 @@ function createRuntimeModelAdapters(
  * Existing standalone composition intentionally has no authority scope and is
  * therefore strict-unavailable. It cannot accept an injected preflight.
  */
-export function runtimeModelAdapters(options: RuntimeModelAdaptersOptions = {}): RuntimeModelAdapters {
+export function runtimeModelAdapters(
+  options: RuntimeModelAdaptersOptions = {},
+): RuntimeModelAdapters {
   return createRuntimeModelAdapters(options);
 }
 

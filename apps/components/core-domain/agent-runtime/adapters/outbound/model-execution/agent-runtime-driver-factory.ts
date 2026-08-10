@@ -7,27 +7,19 @@ import {
   selectAgentExecution,
   type SelectAgentExecutionInput,
 } from '../../../application/model-execution/agent-execution-selection.js';
-import type {
-  DynamicWorkflowPlan,
-} from '../../../application/ports/inbound/plan-dynamic-workflow.js';
-import type {
-  WorkflowAIReasoningEffort,
-} from '../../../application/ports/outbound/workflow-ai-client.js';
+import type { DynamicWorkflowPlan } from '../../../application/ports/inbound/plan-dynamic-workflow.js';
+import type { WorkflowAIReasoningEffort } from '../../../application/ports/outbound/workflow-ai-client.js';
 import type {
   CreateWorkflowAIClientInput,
   WorkflowAIClientCreation,
 } from './workflow-ai-client-factory.js';
-import {
-  createWorkflowAIClientForModel,
-} from './workflow-ai-client-factory.js';
+import { createWorkflowAIClientForModel } from './workflow-ai-client-factory.js';
 import {
   resolveExecutableModel,
   type ModelSettingsResolution,
   type ResolveExecutableModelInput,
 } from '../../../application/model-execution/model-settings-resolver.js';
-import type {
-  ExecutableModelConfig,
-} from '../../../application/model-execution/model-settings-resolver.js';
+import type { ExecutableModelConfig } from '../../../application/model-execution/model-settings-resolver.js';
 import { LocalCliAgentRuntimeDriver } from './local-cli-agent-runtime-driver.js';
 import { OpenAIAgentsRuntimeDriver } from './openai-agents-runtime-driver.js';
 import { StrandsAgentsRuntimeDriver } from './strands-agents-runtime-driver.js';
@@ -35,9 +27,11 @@ import {
   createDefaultRuntimeDriverSessionCollaborators,
   type RuntimeDriverSessionCollaborators,
 } from '../../../application/runtime-driver-session.js';
-import {
-  admitRuntimeDriverMaterial,
-} from '../../../application/runtime-driver-event-admission.js';
+import { admitRuntimeDriverMaterial } from '../../../application/runtime-driver-event-admission.js';
+import type {
+  ShadowModelCostSelectionInput,
+  ShadowModelCostSelectionResult,
+} from '../../../application/model-execution/shadow-model-cost-selection.js';
 
 export interface CreateAgentRuntimeDriverInput extends CreateWorkflowAIClientInput {
   readonly preferredSurface?: ExecutionSurface;
@@ -45,6 +39,8 @@ export interface CreateAgentRuntimeDriverInput extends CreateWorkflowAIClientInp
   readonly requiresNativeHandoff?: boolean;
   readonly requiresNativeMcp?: boolean;
   readonly preferredReasoningEffort?: WorkflowAIReasoningEffort;
+  /** Private report-only policy input; it never reaches model resolution. */
+  readonly shadowModelCostSelectionInput?: ShadowModelCostSelectionInput;
 }
 
 export interface ExecutableModelResolver {
@@ -89,12 +85,34 @@ export interface AgentRuntimeDriverFactoryDependencies {
   readonly modelResolver: ExecutableModelResolver;
   readonly executionSelector: AgentExecutionSelector;
   readonly driverBuilder: AgentRuntimeDriverBuilder;
+  readonly shadowModelCostSelection?: ShadowModelCostSelectionRunner;
 }
+
+export interface ShadowModelCostSelectionRunner {
+  conduct(input: ShadowModelCostSelectionInput): ShadowModelCostSelectionResult;
+}
+
+export type ShadowModelCostDriverEvidence =
+  | {
+      readonly status: 'observed';
+      readonly result: ShadowModelCostSelectionResult;
+      readonly usageObservation: 'unavailable_before_execution';
+      readonly currentExecutableSelectionEffect: 'none';
+      readonly authorityEffect: 'none';
+    }
+  | {
+      readonly status: 'failed';
+      readonly reason: 'shadow_model_cost_selection_failed';
+      readonly usageObservation: 'unavailable_before_execution';
+      readonly currentExecutableSelectionEffect: 'none';
+      readonly authorityEffect: 'none';
+    };
 
 export interface DefaultAgentRuntimeDriverFactoryDependencyOptions {
   readonly workflowAIClientFactory?: WorkflowAIClientFactory;
   readonly runtimeSession?: RuntimeDriverSessionCollaborators;
   readonly driverBuilder?: AgentRuntimeDriverBuilder;
+  readonly shadowModelCostSelection?: ShadowModelCostSelectionRunner;
 }
 
 export type AgentRuntimeDriverCreation =
@@ -103,6 +121,7 @@ export type AgentRuntimeDriverCreation =
       readonly driver: AgentRuntimeDriver;
       readonly selection: AgentExecutionSelection;
       readonly config: ExecutableModelConfig;
+      readonly shadowModelCostEvidence?: ShadowModelCostDriverEvidence;
     }
   | {
       readonly ok: false;
@@ -110,6 +129,7 @@ export type AgentRuntimeDriverCreation =
       readonly message: string;
       readonly selection?: AgentExecutionSelection;
       readonly config?: ExecutableModelConfig;
+      readonly shadowModelCostEvidence?: ShadowModelCostDriverEvidence;
     };
 
 function unsupportedSurface(selection: AgentExecutionSelection): AgentRuntimeDriverBuildResult {
@@ -246,10 +266,13 @@ export function createDefaultAgentRuntimeDriverFactoryDependencies(
   return {
     modelResolver: { resolve: resolveExecutableModel },
     executionSelector: { select: selectAgentExecution },
-    driverBuilder: options.driverBuilder ?? createDefaultAgentRuntimeDriverBuilder(
-      options.workflowAIClientFactory,
-      options.runtimeSession,
-    ),
+    driverBuilder:
+      options.driverBuilder ??
+      createDefaultAgentRuntimeDriverBuilder(
+        options.workflowAIClientFactory,
+        options.runtimeSession,
+      ),
+    shadowModelCostSelection: options.shadowModelCostSelection,
   };
 }
 
@@ -261,12 +284,17 @@ export function createAgentRuntimeDriverForModel(
     ...createDefaultAgentRuntimeDriverFactoryDependencies(),
     ...overrides,
   };
+  const shadowModelCostEvidence = conductShadowModelCostSelection(
+    input.shadowModelCostSelectionInput,
+    deps.shadowModelCostSelection,
+  );
   const resolution = deps.modelResolver.resolve(input);
   if (!resolution.ok) {
     return {
       ok: false,
       reason: resolution.reason,
       message: resolution.message,
+      ...(shadowModelCostEvidence ? { shadowModelCostEvidence } : {}),
     };
   }
 
@@ -291,6 +319,7 @@ export function createAgentRuntimeDriverForModel(
       message: driverCreation.message,
       selection,
       config: resolution.config,
+      ...(shadowModelCostEvidence ? { shadowModelCostEvidence } : {}),
     };
   }
 
@@ -299,5 +328,30 @@ export function createAgentRuntimeDriverForModel(
     driver: admitRuntimeDriverMaterial(driverCreation.driver),
     selection,
     config: resolution.config,
+    ...(shadowModelCostEvidence ? { shadowModelCostEvidence } : {}),
   };
+}
+
+function conductShadowModelCostSelection(
+  input: ShadowModelCostSelectionInput | undefined,
+  runner: ShadowModelCostSelectionRunner | undefined,
+): ShadowModelCostDriverEvidence | undefined {
+  if (!input || !runner) return undefined;
+  try {
+    return {
+      status: 'observed',
+      result: runner.conduct(input),
+      usageObservation: 'unavailable_before_execution',
+      currentExecutableSelectionEffect: 'none',
+      authorityEffect: 'none',
+    };
+  } catch {
+    return {
+      status: 'failed',
+      reason: 'shadow_model_cost_selection_failed',
+      usageObservation: 'unavailable_before_execution',
+      currentExecutableSelectionEffect: 'none',
+      authorityEffect: 'none',
+    };
+  }
 }
