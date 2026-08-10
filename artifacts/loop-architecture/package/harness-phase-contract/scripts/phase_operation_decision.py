@@ -272,10 +272,17 @@ def evaluate(document: dict[str, Any]) -> dict[str, Any]:
         return _result(document, "allow", "stay", ["implementation"], ["entry_gate_ready"],
                        "Create at most one bounded implementation attempt.")
     if state == "executing":
-        task_kinds = [] if phase["activeAttemptIds"] else ["implementation"]
-        reason = "implementation_attempt_active" if not task_kinds else "implementation_attempt_needed"
-        return _result(document, "allow", "stay", task_kinds, [reason],
-                       "Observe the active attempt." if not task_kinds else "Create one bounded implementation attempt.")
+        if phase["activeAttemptIds"]:
+            return _result(document, "allow", "stay", [], ["implementation_attempt_active"],
+                           "Observe the active attempt.")
+        if any(item.get("status") == "completed" for item in attempts):
+            return _result(document, "allow", "advance", ["transition_only"],
+                           ["implementation_attempt_completed"],
+                           "Publish the candidate transition for the completed attempt; do not dispatch equivalent work.",
+                           {"fromState": "executing", "toState": "candidate"})
+        return _result(document, "allow", "stay", ["implementation"],
+                       ["implementation_attempt_needed"],
+                       "Create one bounded implementation attempt.")
     if state == "candidate":
         return _result(document, "allow", "advance", ["independent_validation"], ["candidate_ready_for_validation"],
                        "Bind an independent validator to the exact candidate commit and tree.",

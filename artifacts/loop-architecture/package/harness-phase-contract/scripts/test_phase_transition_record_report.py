@@ -36,7 +36,7 @@ def record() -> dict:
         "effects": {
             "phaseState": "completed",
             "successorActivation": "ready",
-            "taskPolicy": "transition_only",
+            "taskPolicy": "no_new_task",
         },
     }
 
@@ -66,6 +66,14 @@ class PhaseTransitionRecordReportTest(unittest.TestCase):
         value = record()
         value["fromState"] = "completed"
         self.assertIn("disallowed_transition", {item["id"] for item in report(value)["findings"]})
+
+    def test_completion_cannot_reopen_implementation_tasks(self) -> None:
+        value = record()
+        value["effects"]["taskPolicy"] = "implementation"
+        self.assertIn(
+            "completed_phase_task_policy",
+            {item["id"] for item in report(value)["findings"]},
+        )
 
 
 if __name__ == "__main__":

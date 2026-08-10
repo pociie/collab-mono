@@ -30,19 +30,19 @@ terminal presence, release state, and explicit retention reason.
 
 The projection assigns exactly one class:
 
-| Class                                   | Meaning                                                        | Blocks current phase settlement |
-| --------------------------------------- | -------------------------------------------------------------- | ------------------------------- |
-| `currentActiveOwned`                    | current-phase owned worker is actively executing               | must match active attempts      |
-| `currentSettledReleasable`              | settled owned terminal is present and still requires release   | yes                             |
-| `currentExplicitlyRetained`             | owner deliberately retained the settled resource               | no                              |
-| `currentExternalTerminal`               | terminal is not owned by this dispatch                          | no                              |
-| `currentStaleRetentionMetadata`          | current-phase retained row points to an absent settled terminal | no                              |
-| `currentReleasePending`                 | release was requested but has not settled                       | yes                             |
-| `currentReleaseUnknown`                 | release or dispatch outcome cannot be proven                    | yes                             |
-| `currentTerminalPresenceUnknown`        | terminal liveness cannot be established                         | yes                             |
-| `otherPhase`                            | Task is bound to another phase or revision                      | no; use predecessor policy      |
-| `unboundStaleRetentionMetadata`          | unbound settled row has a proven absent terminal                | no                              |
-| `unboundLiveOrUnknown`                   | live or uncertain resource lacks a phase binding                | yes                             |
+| Class                            | Meaning                                                         | Blocks current phase settlement |
+| -------------------------------- | --------------------------------------------------------------- | ------------------------------- |
+| `currentActiveOwned`             | current-phase owned worker is actively executing                | must match active attempts      |
+| `currentSettledReleasable`       | settled owned terminal is present and still requires release    | yes                             |
+| `currentExplicitlyRetained`      | owner deliberately retained the settled resource                | no                              |
+| `currentExternalTerminal`        | terminal is not owned by this dispatch                          | no                              |
+| `currentStaleRetentionMetadata`  | current-phase retained row points to an absent settled terminal | no                              |
+| `currentReleasePending`          | release was requested but has not settled                       | yes                             |
+| `currentReleaseUnknown`          | release or dispatch outcome cannot be proven                    | yes                             |
+| `currentTerminalPresenceUnknown` | terminal liveness cannot be established                         | yes                             |
+| `otherPhase`                     | Task is bound to another phase or revision                      | no; use predecessor policy      |
+| `unboundStaleRetentionMetadata`  | unbound settled row has a proven absent terminal                | no                              |
+| `unboundLiveOrUnknown`           | live or uncertain resource lacks a phase binding                | yes                             |
 
 An explicit retained disposition is not the same as a forgotten releasable
 worker. An external terminal is not coordinator-owned cleanup. A disconnected,

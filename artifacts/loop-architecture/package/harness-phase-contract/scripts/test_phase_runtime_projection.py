@@ -101,6 +101,23 @@ class PhaseRuntimeProjectionTest(unittest.TestCase):
         self.assertEqual(classes["currentExternalTerminal"], 1)
         self.assertEqual(classes["currentSettledReleasable"], 0)
 
+    def test_active_dispatch_cannot_be_hidden_by_retention_metadata(self) -> None:
+        data = observation()
+        data["tasks"] = [task("active-retained", "phase-2", 1, "active")]
+        data["workers"] = [
+            worker(
+                "resource-active-retained",
+                "active-retained",
+                dispatch_state="active",
+                terminal_presence="present",
+                release_state="retained",
+                retained_reason="operator_debug",
+            )
+        ]
+        classes = project(data)["workerProjection"]["classes"]
+        self.assertEqual(classes["currentActiveOwned"], 1)
+        self.assertEqual(classes["currentExplicitlyRetained"], 0)
+
     def test_stop_unknown_maps_to_release_unknown(self) -> None:
         data = observation()
         data["tasks"] = [task("unknown", "phase-2", 1, "active")]

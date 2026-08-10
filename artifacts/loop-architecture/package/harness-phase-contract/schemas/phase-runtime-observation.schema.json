@@ -45,14 +45,7 @@
     "task": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "taskId",
-        "attemptId",
-        "phaseId",
-        "phaseRevision",
-        "fingerprint",
-        "status"
-      ],
+      "required": ["taskId", "attemptId", "phaseId", "phaseRevision", "fingerprint", "status"],
       "properties": {
         "taskId": { "$ref": "#/$defs/nonEmpty" },
         "attemptId": { "$ref": "#/$defs/nonEmpty" },

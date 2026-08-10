@@ -82,6 +82,8 @@ def report(record: dict[str, Any]) -> dict[str, Any]:
             add("missing_integration_record", f"{from_state} -> {to_state} requires accepted integration evidence")
     if from_state == "accepted" and to_state == "completed" and integration != "not_required":
         add("invalid_integration_disposition", "accepted -> completed requires integrationDisposition not_required")
+    if to_state == "completed" and effects.get("taskPolicy") != "no_new_task":
+        add("completed_phase_task_policy", "completion transition must close predecessor Task creation")
 
     successor_activation = effects.get("successorActivation")
     successor_id = record.get("successorPhaseId")

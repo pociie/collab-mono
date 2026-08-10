@@ -101,6 +101,20 @@ class PhaseOperationDecisionTest(unittest.TestCase):
         self.assertEqual(second["allowedTaskKinds"], [])
         self.assertFalse(second["newTaskAllowed"])
 
+    def test_completed_attempt_advances_without_equivalent_redispatch(self) -> None:
+        data = snapshot()
+        data["snapshot"]["attempts"] = [
+            attempt("attempt-1", "completed", "implementation-1")
+        ]
+        result = evaluate(data)
+        self.assertEqual(result["phaseDecision"], "advance")
+        self.assertEqual(result["allowedTaskKinds"], ["transition_only"])
+        self.assertFalse(result["newTaskAllowed"])
+        self.assertEqual(
+            result["recommendedTransition"],
+            {"fromState": "executing", "toState": "candidate"},
+        )
+
     def test_read_only_mutation_stops_safety(self) -> None:
         data = snapshot()
         data["snapshot"]["runtime"]["readOnlyMutationObserved"] = True
