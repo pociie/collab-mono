@@ -118,6 +118,38 @@ class PhaseRuntimeProjectionTest(unittest.TestCase):
         self.assertEqual(classes["currentActiveOwned"], 1)
         self.assertEqual(classes["currentExplicitlyRetained"], 0)
 
+    def test_active_dispatch_with_unknown_ownership_keeps_uncertainty_visible(self) -> None:
+        data = observation()
+        data["tasks"] = [task("unknown-owner", "phase-2", 1, "active")]
+        data["workers"] = [
+            worker(
+                "resource-unknown-owner",
+                "unknown-owner",
+                dispatch_state="active",
+                terminal_presence="present",
+                ownership_state="unknown",
+            )
+        ]
+        classes = project(data)["workerProjection"]["classes"]
+        self.assertEqual(classes["currentTerminalPresenceUnknown"], 1)
+        self.assertEqual(classes["currentActiveOwned"], 0)
+
+    def test_active_dispatch_with_pending_release_keeps_release_state_visible(self) -> None:
+        data = observation()
+        data["tasks"] = [task("release-pending", "phase-2", 1, "active")]
+        data["workers"] = [
+            worker(
+                "resource-release-pending",
+                "release-pending",
+                dispatch_state="active",
+                terminal_presence="present",
+                release_state="pending",
+            )
+        ]
+        classes = project(data)["workerProjection"]["classes"]
+        self.assertEqual(classes["currentReleasePending"], 1)
+        self.assertEqual(classes["currentActiveOwned"], 0)
+
     def test_stop_unknown_maps_to_release_unknown(self) -> None:
         data = observation()
         data["tasks"] = [task("unknown", "phase-2", 1, "active")]

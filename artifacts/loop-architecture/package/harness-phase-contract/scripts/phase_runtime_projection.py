@@ -126,18 +126,18 @@ def classify_worker(
 
     if worker.get("ownershipState") == "external":
         return "currentExternalTerminal"
-    if dispatch_state == "active" and terminal_presence == "present":
-        return "currentActiveOwned"
-    if dispatch_state in {"settled", "inactive"} and terminal_presence == "absent":
-        return "currentStaleRetentionMetadata"
     if terminal_presence == "unknown" or worker.get("ownershipState") == "unknown":
         return "currentTerminalPresenceUnknown"
     if worker.get("releaseState") == "pending":
         return "currentReleasePending"
     if worker.get("releaseState") == "unknown":
         return "currentReleaseUnknown"
-    if worker.get("releaseState") == "completed":
+    if worker.get("releaseState") == "completed" and terminal_presence != "absent":
         return "currentReleaseUnknown"
+    if dispatch_state == "active" and terminal_presence == "present":
+        return "currentActiveOwned"
+    if dispatch_state in {"settled", "inactive"} and terminal_presence == "absent":
+        return "currentStaleRetentionMetadata"
     if worker.get("releaseState") == "retained" or worker.get("retainedReason"):
         return "currentExplicitlyRetained"
     if dispatch_state in {"settled", "inactive"} and terminal_presence == "present":

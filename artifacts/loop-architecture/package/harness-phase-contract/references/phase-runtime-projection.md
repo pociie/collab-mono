@@ -39,7 +39,7 @@ The projection assigns exactly one class:
 | `currentStaleRetentionMetadata`  | current-phase retained row points to an absent settled terminal | no                              |
 | `currentReleasePending`          | release was requested but has not settled                       | yes                             |
 | `currentReleaseUnknown`          | release or dispatch outcome cannot be proven                    | yes                             |
-| `currentTerminalPresenceUnknown` | terminal liveness cannot be established                         | yes                             |
+| `currentTerminalPresenceUnknown` | terminal liveness or ownership cannot be established            | yes                             |
 | `otherPhase`                     | Task is bound to another phase or revision                      | no; use predecessor policy      |
 | `unboundStaleRetentionMetadata`  | unbound settled row has a proven absent terminal                | no                              |
 | `unboundLiveOrUnknown`           | live or uncertain resource lacks a phase binding                | yes                             |
@@ -64,6 +64,11 @@ field. Inspect individual Dispatch resources and exact terminal handles.
 `stop_unknown`, `release_pending`, and `release_unknown` remain blocking until
 reconciled. Stopped or abandoned rows become stale metadata only after terminal
 absence is proven.
+
+Blocking uncertainty and release state take precedence over the generic active
+worker class. An active/present resource is `currentActiveOwned` only after
+ownership is proven and release is neither pending nor unknown. This preserves
+the axis that tells the coordinator which settlement action is required.
 
 ## Usage
 
