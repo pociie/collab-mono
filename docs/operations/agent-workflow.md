@@ -107,6 +107,14 @@ Use the report-only protocol and checker in
 until an independently accepted lifecycle decision promotes stronger
 enforcement.
 
+Before constructing the snapshot, project Tasks and workers with the
+[phase runtime projection](../../artifacts/loop-architecture/package/harness-phase-contract/references/phase-runtime-projection.md).
+Do not copy Run-wide Task totals or `worker-list.counts.retained` into the
+current phase. A Task counts as an attempt only with the exact phase id,
+revision, and fingerprint. A retained row blocks settlement only when the
+current phase owns it and terminal/release evidence proves that it is still
+releasable, pending, or unknown.
+
 ## Implementation Gate
 
 During implementation:

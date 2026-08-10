@@ -34,6 +34,13 @@ predecessor decisions, and external blocker identity. Every transition record
 must compare against the exact snapshot digest and declare invalidation
 conditions.
 
+Build the attempt set and worker settlement through the
+[Phase Runtime Projection](./phase-runtime-projection.md). Run-wide Task totals
+and `worker-list` aggregate counts are not phase state. Every attempt must bind
+an exact Task, phase id, phase revision, and fingerprint. Every worker resource
+must be classified from ownership, terminal presence, release state, and Task
+binding before it can block or satisfy settlement.
+
 ## State Model
 
 The operational phase states are:
@@ -86,7 +93,9 @@ explicitly reviewed protocol revision.
 Do not advance while any of these are true:
 
 - more than one active attempt exists;
-- a completed worker remains unreleased;
+- a current-phase completed worker is proven present and releasable;
+- a current-phase release is pending or unknown;
+- a live or uncertain worker has no phase binding;
 - a runtime worker still reports working after the phase is complete;
 - lifecycle events are unresolved;
 - integration paths are dirty for an integration-sensitive transition;
@@ -96,6 +105,11 @@ Do not advance while any of these are true:
 
 Resolve settlement first. The report-only checker recommends a response but
 does not perform it.
+
+Explicitly retained resources, external terminals, other-phase resources, and
+proven stale retention metadata remain visible but do not count as current-phase
+unreleased workers. `stop_unknown`, terminal-presence unknown, and release
+unknown remain blocking.
 
 ## Usage
 
@@ -111,6 +125,13 @@ Classify an operational snapshot:
 ```sh
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_operation_decision.py \
   path/to/phase-operation-snapshot.json --pretty
+```
+
+Project phase-bound Tasks and worker resources before building that snapshot:
+
+```sh
+python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_runtime_projection.py \
+  path/to/phase-runtime-observation.json --pretty
 ```
 
 Validate the semantic consistency of a proposed transition record:

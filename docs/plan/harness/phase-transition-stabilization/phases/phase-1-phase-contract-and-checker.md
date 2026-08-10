@@ -3,7 +3,7 @@
 - Phase ID: `phase-1-phase-contract-and-checker`
 - Plan status: `selected`
 - Plan ref: `docs/plan/harness/phase-transition-stabilization/phase-transition-stabilization-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `phase-transition-governance-owner`
 - Predecessor phase: `phase-0-current-state-reconciliation`
 - Successor phase: `phase-2-workflow-publication`
@@ -15,7 +15,8 @@
 ## Purpose
 
 Define a reusable individual-phase document contract, canonical snapshot and
-transition-record schemas, and a deterministic report-only decision checker.
+transition-record schemas, a phase-bound runtime projection, and deterministic
+report-only decision checkers.
 
 ## Entry Gate
 
@@ -42,7 +43,10 @@ other writer owns the Phase 1 paths or semantic contract.
 Extend the existing package rather than create a competing operation. Keep the
 checker deterministic and standard-library-only. Separate operational and phase
 decisions, return an explicit allowed-task-kind set, and bind all results to the
-input snapshot digest.
+input snapshot digest. Project attempts only from Tasks bound to this phase id
+and revision with a stable fingerprint. Classify each observed worker by phase
+binding, ownership, terminal presence, release state, and explicit retention
+before producing settlement counts.
 
 ## Completion Contract
 
@@ -50,7 +54,9 @@ All phase plan files pass the document checker; snapshot and transition
 fixtures pass schema tests; decision tests cover safety stop, settlement,
 duplicate attempt prevention, retry exhaustion, unchanged/changed blockers,
 validation, integration, completion, and successor activation; documentation
-states the report-only boundary.
+states the report-only boundary. Runtime-projection tests must also prove that
+stale retention metadata, external terminals, and intentional retention do not
+create false checkpoints, while unknown release and live unbound resources do.
 
 ## Validation
 
@@ -58,6 +64,7 @@ Run:
 
 ```sh
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_operation_decision.py
+python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_runtime_projection.py
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_transition_record_report.py
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_plan_documents.py
 node artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_operation_schemas.cjs
@@ -73,6 +80,12 @@ Each correction records its failing assertion or schema path as the fingerprint.
 Two occurrences of one fingerprint or three rejected corrections total move
 the phase to `replan_required`; a new generic audit is not allowed.
 
+Revision 2 closes the distinct shadow-evidence fingerprints
+`phase.raw_retained_count_false_checkpoint` and
+`phase.run_task_total_cross_phase_contamination`. Further correction of either
+unchanged fingerprint consumes the same-fingerprint budget rather than creating
+another unrestricted audit.
+
 ## Blocked External Policy
 
 If independent acceptance, predecessor integration, or shared-path ownership is
@@ -82,9 +95,10 @@ unchanged digest permits no new Task. A changed digest permits one reassessment.
 ## Transition And Successor
 
 After the candidate is committed, an independent reviewer validates the exact
-commit and tree. Accepted validation plus settled worktree and predecessor
-decisions permits Phase 2 to become ready through a transition record. A worker
-summary or passing local command alone does not advance the phase.
+revision 2 commit and tree. Accepted validation plus settled worktree and
+predecessor decisions permits Phase 2 to become ready through a transition
+record. A worker summary or passing local command alone does not advance the
+phase.
 
 ## Rollback
 
@@ -97,3 +111,8 @@ child; do not reset or overwrite the candidate.
 Store command results, exact candidate commit/tree, independent validation ref,
 and any transition record outside source docs. This file records the contract,
 not changing live status.
+
+Sanitized regression observations in the harness package retain the reusable
+shape of three live findings: disconnected stale-retention rows, mixed-phase
+workers, and a `stop_unknown`/unknown-release resource. They intentionally omit
+current Run ids and do not claim canonical runtime status.

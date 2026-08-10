@@ -89,10 +89,13 @@ When this package is used:
 ## Operational Phase References
 
 - [Phase Operation Protocol](./references/phase-operation-protocol.md)
+- [Phase Runtime Projection](./references/phase-runtime-projection.md)
 - [Phase Execution Plan Template](./templates/phase-execution-plan.md)
+- [Phase Runtime Observation Schema](./schemas/phase-runtime-observation.schema.json)
 - [Phase Operation Snapshot Schema](./schemas/phase-operation-snapshot.schema.json)
 - [Phase Transition Record Schema](./schemas/phase-transition-record.schema.json)
 - [phase_operation_decision.py](./scripts/phase_operation_decision.py)
+- [phase_runtime_projection.py](./scripts/phase_runtime_projection.py)
 - [phase_transition_record_report.py](./scripts/phase_transition_record_report.py)
 - [check_phase_plan_documents.py](./scripts/check_phase_plan_documents.py)
 
@@ -134,6 +137,7 @@ Workers should discover current evidence at runtime, including:
 - module package boundaries;
 - active plan documents;
 - current TypeScript runner paths;
+- phase-bound Task metadata and per-resource worker/terminal evidence;
 - validation output;
 - module-owned fixtures under `apps/**/test/fixtures/harness/`;
 - E2E scenarios under `e2e/resources/`.

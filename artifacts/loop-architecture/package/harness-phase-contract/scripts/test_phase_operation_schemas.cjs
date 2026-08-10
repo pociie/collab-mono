@@ -64,9 +64,10 @@ function validate(root, schema, value, location = '$') {
 
 const snapshotSchema = load('phase-operation-snapshot.schema.json');
 const transitionSchema = load('phase-transition-record.schema.json');
+const observationSchema = load('phase-runtime-observation.schema.json');
 
 const snapshot = {
-  schemaVersion: 'phase-operation-snapshot/v1',
+  schemaVersion: 'phase-operation-snapshot/v2',
   snapshotDigest: 'sha256:snapshot0001',
   snapshot: {
     capturedAt: '2026-08-10T12:00:00+09:00',
@@ -94,10 +95,35 @@ const snapshot = {
       validationState: 'running',
       integrationState: 'pending',
     },
-    attempts: [{ attemptId: 'attempt-1', status: 'completed', fingerprint: 'candidate-a' }],
+    attempts: [
+      {
+        attemptId: 'attempt-1',
+        taskId: 'task-1',
+        phaseId: 'phase-1',
+        phaseRevision: 1,
+        status: 'completed',
+        fingerprint: 'candidate-a',
+      },
+    ],
     runtime: {
-      workingWorkerCount: 0,
-      settledUnreleasedWorkerCount: 0,
+      workerProjection: {
+        sourceRef: 'evidence:worker-projection-1',
+        sourceDigest: 'sha256:workerprojection0001',
+        observedWorkerCount: 0,
+        classes: {
+          currentActiveOwned: 0,
+          currentSettledReleasable: 0,
+          currentExplicitlyRetained: 0,
+          currentExternalTerminal: 0,
+          currentStaleRetentionMetadata: 0,
+          currentReleasePending: 0,
+          currentReleaseUnknown: 0,
+          currentTerminalPresenceUnknown: 0,
+          otherPhase: 0,
+          unboundStaleRetentionMetadata: 0,
+          unboundLiveOrUnknown: 0,
+        },
+      },
       dirtyIntegrationPathCount: 0,
       unresolvedLifecycleEvents: 0,
       canonicalConsumerCount: 1,
@@ -139,6 +165,14 @@ const transition = {
 
 validate(snapshotSchema, snapshotSchema, snapshot);
 validate(transitionSchema, transitionSchema, transition);
+for (const example of [
+  'phase-runtime-stale-retention-observation.json',
+  'phase-runtime-mixed-phase-observation.json',
+  'phase-runtime-unknown-release-observation.json',
+]) {
+  const value = JSON.parse(fs.readFileSync(path.join(packageDir, 'examples', example), 'utf8'));
+  validate(observationSchema, observationSchema, value);
+}
 
 assert.throws(
   () => validate(snapshotSchema, snapshotSchema, { ...snapshot, unexpected: true }),

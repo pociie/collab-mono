@@ -25,6 +25,8 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   digest-bound transition record after workers and integration state settle.
 - When a phase repeats the same rejected fingerprint or unchanged external
   blocker, stop creating equivalent Tasks and follow the phase replan policy.
+- Do not use Run-wide Task totals or raw retained-worker counts as phase state;
+  project exact phase/revision Tasks and per-resource terminal settlement.
 
 ## Current Reorg Caution
 

@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["schemaVersion", "snapshot", "snapshotDigest"],
   "properties": {
-    "schemaVersion": { "const": "phase-operation-snapshot/v1" },
+    "schemaVersion": { "const": "phase-operation-snapshot/v2" },
     "snapshotDigest": { "$ref": "#/$defs/digest" },
     "snapshot": {
       "type": "object",
@@ -135,9 +135,12 @@
     "attempt": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["attemptId", "status"],
+      "required": ["attemptId", "taskId", "phaseId", "phaseRevision", "status", "fingerprint"],
       "properties": {
         "attemptId": { "$ref": "#/$defs/nonEmpty" },
+        "taskId": { "$ref": "#/$defs/nonEmpty" },
+        "phaseId": { "$ref": "#/$defs/nonEmpty" },
+        "phaseRevision": { "type": "integer", "minimum": 1 },
         "status": {
           "enum": ["active", "completed", "rejected", "failed", "superseded"]
         },
@@ -149,8 +152,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "workingWorkerCount",
-        "settledUnreleasedWorkerCount",
+        "workerProjection",
         "dirtyIntegrationPathCount",
         "unresolvedLifecycleEvents",
         "canonicalConsumerCount",
@@ -158,13 +160,52 @@
         "planProjectionMatches"
       ],
       "properties": {
-        "workingWorkerCount": { "type": "integer", "minimum": 0 },
-        "settledUnreleasedWorkerCount": { "type": "integer", "minimum": 0 },
+        "workerProjection": { "$ref": "#/$defs/workerProjection" },
         "dirtyIntegrationPathCount": { "type": "integer", "minimum": 0 },
         "unresolvedLifecycleEvents": { "type": "integer", "minimum": 0 },
         "canonicalConsumerCount": { "type": "integer", "minimum": 0 },
         "readOnlyMutationObserved": { "type": "boolean" },
         "planProjectionMatches": { "type": "boolean" }
+      }
+    },
+    "workerProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceRef", "sourceDigest", "observedWorkerCount", "classes"],
+      "properties": {
+        "sourceRef": { "$ref": "#/$defs/nonEmpty" },
+        "sourceDigest": { "$ref": "#/$defs/digest" },
+        "observedWorkerCount": { "type": "integer", "minimum": 0 },
+        "classes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "currentActiveOwned",
+            "currentSettledReleasable",
+            "currentExplicitlyRetained",
+            "currentExternalTerminal",
+            "currentStaleRetentionMetadata",
+            "currentReleasePending",
+            "currentReleaseUnknown",
+            "currentTerminalPresenceUnknown",
+            "otherPhase",
+            "unboundStaleRetentionMetadata",
+            "unboundLiveOrUnknown"
+          ],
+          "properties": {
+            "currentActiveOwned": { "type": "integer", "minimum": 0 },
+            "currentSettledReleasable": { "type": "integer", "minimum": 0 },
+            "currentExplicitlyRetained": { "type": "integer", "minimum": 0 },
+            "currentExternalTerminal": { "type": "integer", "minimum": 0 },
+            "currentStaleRetentionMetadata": { "type": "integer", "minimum": 0 },
+            "currentReleasePending": { "type": "integer", "minimum": 0 },
+            "currentReleaseUnknown": { "type": "integer", "minimum": 0 },
+            "currentTerminalPresenceUnknown": { "type": "integer", "minimum": 0 },
+            "otherPhase": { "type": "integer", "minimum": 0 },
+            "unboundStaleRetentionMetadata": { "type": "integer", "minimum": 0 },
+            "unboundLiveOrUnknown": { "type": "integer", "minimum": 0 }
+          }
+        }
       }
     },
     "predecessorDecision": {

@@ -32,6 +32,9 @@ List tempting adjacent work that this phase must not absorb.
 ## Execution Contract
 
 Describe bounded Tasks, ownership, inputs, and allowed task kinds.
+Require every attempt Task to carry this phase id, phase revision, and a stable
+work or retry fingerprint. Name how worker terminal presence and release state
+will be captured before transition.
 
 ## Completion Contract
 

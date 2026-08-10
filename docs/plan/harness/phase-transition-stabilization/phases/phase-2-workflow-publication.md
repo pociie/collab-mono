@@ -20,9 +20,9 @@ owners.
 
 ## Entry Gate
 
-Phase 1 has an exact candidate commit/tree, independent validation decision,
-accepted predecessor decision, and clean worker/worktree settlement. The Phase
-2 transition record activates this phase as ready.
+Phase 1 revision 2 has an exact candidate commit/tree, independent validation
+decision, accepted predecessor decision, and clean worker/worktree settlement.
+The Phase 2 transition record activates this phase as ready.
 
 ## Owned Scope
 

@@ -10,8 +10,11 @@ Its `phases/` directory is the only executable phase-plan set for this effort.
 
 Phase 0 reconciled the live environment and selected the clean lifecycle
 governance candidate `6d1e13696dafdaac441032cafb2981fb066ada70` as the base.
-Phase 1 is the only selected phase contract. This statement selects the
-contract; it is not canonical mutable runtime state.
+Phase 1 revision 2 is the only selected phase contract. Revision 2 supersedes
+the unaccepted revision 1 candidate after shadow evidence proved that raw
+retained-worker totals can contain disconnected terminals, external terminals,
+and inactive cleanup metadata. This statement selects the contract; it is not
+canonical mutable runtime state.
 
 ## Phase 1 Readiness
 
@@ -22,6 +25,9 @@ contract; it is not canonical mutable runtime state.
 - Existing `harness-phase-contract` is extended instead of duplicated.
 - The package remains report-only and non-mutating.
 - Shared registry and central fitness publication are deferred to Phase 2.
+- Current-phase attempts require exact Task, phase id, revision, and fingerprint
+  bindings.
+- Worker settlement is projected per resource; raw Run totals are evidence only.
 
 ## Stop Conditions
 

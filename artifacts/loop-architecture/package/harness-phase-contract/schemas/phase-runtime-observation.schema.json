@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/phase-runtime-observation.schema.json",
+  "title": "Report-only phase runtime observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "capturedAt",
+    "sourceRef",
+    "sourceDigest",
+    "phase",
+    "tasks",
+    "workers"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "phase-runtime-observation/v1" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "sourceRef": { "$ref": "#/$defs/nonEmpty" },
+    "sourceDigest": { "$ref": "#/$defs/digest" },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phaseId", "phaseRevision"],
+      "properties": {
+        "phaseId": { "$ref": "#/$defs/nonEmpty" },
+        "phaseRevision": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/task" }
+    },
+    "workers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/worker" }
+    }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "digest": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:+/-]{7,}$"
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskId",
+        "attemptId",
+        "phaseId",
+        "phaseRevision",
+        "fingerprint",
+        "status"
+      ],
+      "properties": {
+        "taskId": { "$ref": "#/$defs/nonEmpty" },
+        "attemptId": { "$ref": "#/$defs/nonEmpty" },
+        "phaseId": { "$ref": "#/$defs/nonEmpty" },
+        "phaseRevision": { "type": "integer", "minimum": 1 },
+        "fingerprint": { "$ref": "#/$defs/nonEmpty" },
+        "status": {
+          "enum": ["active", "completed", "rejected", "failed", "superseded"]
+        },
+        "retryOf": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resourceId",
+        "taskId",
+        "dispatchState",
+        "ownershipState",
+        "terminalPresence",
+        "releaseState"
+      ],
+      "properties": {
+        "resourceId": { "$ref": "#/$defs/nonEmpty" },
+        "taskId": { "$ref": "#/$defs/nonEmpty" },
+        "dispatchState": {
+          "enum": ["active", "settled", "inactive", "unknown"]
+        },
+        "ownershipState": { "enum": ["owned", "external", "unknown"] },
+        "terminalPresence": { "enum": ["present", "absent", "unknown"] },
+        "releaseState": {
+          "enum": ["not_requested", "pending", "unknown", "completed", "retained"]
+        },
+        "retainedReason": { "$ref": "#/$defs/nonEmpty" }
+      }
+    }
+  }
+}

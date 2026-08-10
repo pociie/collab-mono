@@ -16,6 +16,12 @@ STATES = {
     "integrated", "blocked_external", "replan_required", "completed", "superseded",
 }
 ATTEMPT_STATES = {"active", "completed", "rejected", "failed", "superseded"}
+WORKER_CLASSES = (
+    "currentActiveOwned", "currentSettledReleasable", "currentExplicitlyRetained",
+    "currentExternalTerminal", "currentStaleRetentionMetadata", "currentReleasePending",
+    "currentReleaseUnknown", "currentTerminalPresenceUnknown", "otherPhase",
+    "unboundStaleRetentionMetadata", "unboundLiveOrUnknown",
+)
 
 
 def load_document(source: str) -> dict[str, Any]:
@@ -39,8 +45,8 @@ def _list(value: Any) -> list[Any]:
 
 def validate(document: dict[str, Any]) -> list[str]:
     errors: list[str] = []
-    if document.get("schemaVersion") != "phase-operation-snapshot/v1":
-        errors.append("schemaVersion must be phase-operation-snapshot/v1")
+    if document.get("schemaVersion") != "phase-operation-snapshot/v2":
+        errors.append("schemaVersion must be phase-operation-snapshot/v2")
     if not isinstance(document.get("snapshotDigest"), str) or not document.get("snapshotDigest"):
         errors.append("snapshotDigest is required")
 
@@ -86,6 +92,13 @@ def validate(document: dict[str, Any]) -> list[str]:
             attempt_ids.append(attempt_id)
         if attempt.get("status") not in ATTEMPT_STATES:
             errors.append(f"snapshot.attempts[{index}].status is unknown")
+        for key in ("taskId", "phaseId", "fingerprint"):
+            if not isinstance(attempt.get(key), str) or not attempt.get(key):
+                errors.append(f"snapshot.attempts[{index}].{key} is required")
+        if attempt.get("phaseId") != plan.get("activePhaseId"):
+            errors.append(f"snapshot.attempts[{index}].phaseId must match activePhaseId")
+        if attempt.get("phaseRevision") != plan.get("phaseRevision"):
+            errors.append(f"snapshot.attempts[{index}].phaseRevision must match phaseRevision")
         if attempt.get("status") == "active" and isinstance(attempt_id, str):
             active_ids.append(attempt_id)
     if len(attempt_ids) != len(set(attempt_ids)):
@@ -98,14 +111,32 @@ def validate(document: dict[str, Any]) -> list[str]:
 
     runtime = _object(snapshot.get("runtime"))
     for key in (
-        "workingWorkerCount", "settledUnreleasedWorkerCount", "dirtyIntegrationPathCount",
-        "unresolvedLifecycleEvents", "canonicalConsumerCount",
+        "dirtyIntegrationPathCount", "unresolvedLifecycleEvents", "canonicalConsumerCount",
     ):
         if not isinstance(runtime.get(key), int) or runtime.get(key, -1) < 0:
             errors.append(f"snapshot.runtime.{key} must be a non-negative integer")
     for key in ("readOnlyMutationObserved", "planProjectionMatches"):
         if not isinstance(runtime.get(key), bool):
             errors.append(f"snapshot.runtime.{key} must be boolean")
+    worker_projection = _object(runtime.get("workerProjection"))
+    for key in ("sourceRef", "sourceDigest"):
+        if not isinstance(worker_projection.get(key), str) or not worker_projection.get(key):
+            errors.append(f"snapshot.runtime.workerProjection.{key} is required")
+    if not isinstance(worker_projection.get("observedWorkerCount"), int) or worker_projection.get(
+        "observedWorkerCount", -1
+    ) < 0:
+        errors.append("snapshot.runtime.workerProjection.observedWorkerCount must be non-negative")
+    worker_classes = _object(worker_projection.get("classes"))
+    for key in WORKER_CLASSES:
+        if not isinstance(worker_classes.get(key), int) or worker_classes.get(key, -1) < 0:
+            errors.append(
+                f"snapshot.runtime.workerProjection.classes.{key} must be a non-negative integer"
+            )
+    if all(isinstance(worker_classes.get(key), int) for key in WORKER_CLASSES):
+        if sum(worker_classes[key] for key in WORKER_CLASSES) != worker_projection.get(
+            "observedWorkerCount"
+        ):
+            errors.append("worker class counts must sum to observedWorkerCount")
 
     if phase.get("state") == "blocked_external" and not isinstance(phase.get("externalBlocker"), dict):
         errors.append("blocked_external state requires externalBlocker")
@@ -126,6 +157,7 @@ def _result(
 ) -> dict[str, Any]:
     snapshot = _object(document.get("snapshot"))
     plan = _object(snapshot.get("plan"))
+    worker_projection = _object(_object(snapshot.get("runtime")).get("workerProjection"))
     return {
         "schemaVersion": "phase-operation-decision/v1",
         "status": "report_only",
@@ -134,6 +166,8 @@ def _result(
         "phaseId": plan.get("activePhaseId"),
         "phaseRevision": plan.get("phaseRevision"),
         "inputSnapshotDigest": document.get("snapshotDigest"),
+        "workerProjectionRef": worker_projection.get("sourceRef"),
+        "workerProjectionDigest": worker_projection.get("sourceDigest"),
         "operationalDecision": operational,
         "phaseDecision": phase_decision,
         "newTaskAllowed": any(kind != "transition_only" for kind in task_kinds),
@@ -157,6 +191,7 @@ def evaluate(document: dict[str, Any]) -> dict[str, Any]:
     snapshot = _object(document["snapshot"])
     phase = _object(snapshot["phase"])
     runtime = _object(snapshot["runtime"])
+    worker_classes = _object(_object(runtime["workerProjection"])["classes"])
     attempts = [item for item in snapshot["attempts"] if isinstance(item, dict)]
     state = str(phase["state"])
 
@@ -170,7 +205,7 @@ def evaluate(document: dict[str, Any]) -> dict[str, Any]:
         settlement_reasons.append("multiple_active_attempts")
     if phase["activeAttemptIds"] and state not in {"executing", "validating"}:
         settlement_reasons.append("active_attempt_in_nonworking_phase_state")
-    if runtime["workingWorkerCount"] != len(phase["activeAttemptIds"]):
+    if worker_classes["currentActiveOwned"] != len(phase["activeAttemptIds"]):
         settlement_reasons.append("worker_attempt_projection_mismatch")
     if runtime["canonicalConsumerCount"] != 1:
         settlement_reasons.append("canonical_consumer_count_not_one")
@@ -178,9 +213,17 @@ def evaluate(document: dict[str, Any]) -> dict[str, Any]:
         settlement_reasons.append("unresolved_lifecycle_events")
     if not runtime["planProjectionMatches"]:
         settlement_reasons.append("plan_projection_mismatch")
-    if runtime["settledUnreleasedWorkerCount"] > 0:
-        settlement_reasons.append("settled_workers_not_released")
-    if state == "completed" and runtime["workingWorkerCount"] > 0:
+    if worker_classes["currentSettledReleasable"] > 0:
+        settlement_reasons.append("current_phase_settled_workers_releasable")
+    if worker_classes["currentReleasePending"] > 0:
+        settlement_reasons.append("current_phase_worker_release_pending")
+    if worker_classes["currentReleaseUnknown"] > 0:
+        settlement_reasons.append("current_phase_worker_release_unknown")
+    if worker_classes["currentTerminalPresenceUnknown"] > 0:
+        settlement_reasons.append("current_phase_terminal_presence_unknown")
+    if worker_classes["unboundLiveOrUnknown"] > 0:
+        settlement_reasons.append("unbound_live_or_unknown_worker")
+    if state == "completed" and worker_classes["currentActiveOwned"] > 0:
         settlement_reasons.append("completed_phase_has_working_workers")
     if settlement_reasons:
         return _result(document, "checkpoint", "stay", [], settlement_reasons,

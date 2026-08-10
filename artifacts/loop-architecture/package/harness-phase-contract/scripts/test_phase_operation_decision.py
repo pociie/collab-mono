@@ -9,10 +9,22 @@ import unittest
 from phase_operation_decision import evaluate
 
 
+def attempt(attempt_id: str, status: str, fingerprint: str, retry_of: str | None = None) -> dict:
+    return {
+        "attemptId": attempt_id,
+        "taskId": f"task-{attempt_id}",
+        "phaseId": "phase-1",
+        "phaseRevision": 1,
+        "status": status,
+        "fingerprint": fingerprint,
+        **({"retryOf": retry_of} if retry_of else {}),
+    }
+
+
 def snapshot(state: str = "executing") -> dict:
     candidate_state = state in {"candidate", "validating", "accepted", "integrated", "completed"}
     return {
-        "schemaVersion": "phase-operation-snapshot/v1",
+        "schemaVersion": "phase-operation-snapshot/v2",
         "snapshotDigest": "sha256:snapshot0001",
         "snapshot": {
             "capturedAt": "2026-08-10T12:00:00+09:00",
@@ -44,8 +56,24 @@ def snapshot(state: str = "executing") -> dict:
             },
             "attempts": [],
             "runtime": {
-                "workingWorkerCount": 0,
-                "settledUnreleasedWorkerCount": 0,
+                "workerProjection": {
+                    "sourceRef": "evidence:worker-projection-1",
+                    "sourceDigest": "sha256:workerprojection0001",
+                    "observedWorkerCount": 0,
+                    "classes": {
+                        "currentActiveOwned": 0,
+                        "currentSettledReleasable": 0,
+                        "currentExplicitlyRetained": 0,
+                        "currentExternalTerminal": 0,
+                        "currentStaleRetentionMetadata": 0,
+                        "currentReleasePending": 0,
+                        "currentReleaseUnknown": 0,
+                        "currentTerminalPresenceUnknown": 0,
+                        "otherPhase": 0,
+                        "unboundStaleRetentionMetadata": 0,
+                        "unboundLiveOrUnknown": 0,
+                    },
+                },
                 "dirtyIntegrationPathCount": 0,
                 "unresolvedLifecycleEvents": 0,
                 "canonicalConsumerCount": 1,
@@ -64,8 +92,11 @@ class PhaseOperationDecisionTest(unittest.TestCase):
         data = snapshot()
         first = evaluate(data)
         self.assertEqual(first["allowedTaskKinds"], ["implementation"])
-        data["snapshot"]["attempts"] = [{"attemptId": "attempt-1", "status": "active"}]
+        data["snapshot"]["attempts"] = [attempt("attempt-1", "active", "implementation-1")]
         data["snapshot"]["phase"]["activeAttemptIds"] = ["attempt-1"]
+        projection = data["snapshot"]["runtime"]["workerProjection"]
+        projection["observedWorkerCount"] = 1
+        projection["classes"]["currentActiveOwned"] = 1
         second = evaluate(data)
         self.assertEqual(second["allowedTaskKinds"], [])
         self.assertFalse(second["newTaskAllowed"])
@@ -77,16 +108,20 @@ class PhaseOperationDecisionTest(unittest.TestCase):
 
     def test_settled_unreleased_worker_requires_checkpoint(self) -> None:
         data = snapshot()
-        data["snapshot"]["runtime"]["settledUnreleasedWorkerCount"] = 1
+        projection = data["snapshot"]["runtime"]["workerProjection"]
+        projection["observedWorkerCount"] = 1
+        projection["classes"]["currentSettledReleasable"] = 1
         result = evaluate(data)
         self.assertEqual(result["operationalDecision"], "checkpoint")
         self.assertEqual(result["allowedTaskKinds"], [])
 
     def test_candidate_with_active_attempt_cannot_spawn_validator(self) -> None:
         data = snapshot("candidate")
-        data["snapshot"]["attempts"] = [{"attemptId": "attempt-1", "status": "active"}]
+        data["snapshot"]["attempts"] = [attempt("attempt-1", "active", "candidate-1")]
         data["snapshot"]["phase"]["activeAttemptIds"] = ["attempt-1"]
-        data["snapshot"]["runtime"]["workingWorkerCount"] = 1
+        projection = data["snapshot"]["runtime"]["workerProjection"]
+        projection["observedWorkerCount"] = 1
+        projection["classes"]["currentActiveOwned"] = 1
         result = evaluate(data)
         self.assertEqual(result["operationalDecision"], "checkpoint")
         self.assertEqual(result["allowedTaskKinds"], [])
@@ -95,8 +130,8 @@ class PhaseOperationDecisionTest(unittest.TestCase):
         data = snapshot("validating")
         data["snapshot"]["phase"]["validationState"] = "rejected"
         data["snapshot"]["attempts"] = [
-            {"attemptId": "attempt-1", "status": "rejected", "fingerprint": "same-defect"},
-            {"attemptId": "attempt-2", "status": "rejected", "fingerprint": "same-defect", "retryOf": "attempt-1"},
+            attempt("attempt-1", "rejected", "same-defect"),
+            attempt("attempt-2", "rejected", "same-defect", "attempt-1"),
         ]
         result = evaluate(data)
         self.assertEqual(result["phaseDecision"], "replan")
@@ -107,16 +142,14 @@ class PhaseOperationDecisionTest(unittest.TestCase):
         data = snapshot("validating")
         data["snapshot"]["plan"]["limits"]["sameFingerprintRetryLimit"] = 1
         data["snapshot"]["phase"]["validationState"] = "rejected"
-        data["snapshot"]["attempts"] = [
-            {"attemptId": "attempt-1", "status": "rejected", "fingerprint": "closed-immediately"}
-        ]
+        data["snapshot"]["attempts"] = [attempt("attempt-1", "rejected", "closed-immediately")]
         self.assertEqual(evaluate(data)["phaseDecision"], "replan")
 
     def test_total_rejection_budget_requires_replan(self) -> None:
         data = snapshot("validating")
         data["snapshot"]["phase"]["validationState"] = "rejected"
         data["snapshot"]["attempts"] = [
-            {"attemptId": f"attempt-{index}", "status": "failed", "fingerprint": f"defect-{index}"}
+            attempt(f"attempt-{index}", "failed", f"defect-{index}")
             for index in range(3)
         ]
         self.assertEqual(evaluate(data)["phaseDecision"], "replan")
@@ -167,7 +200,9 @@ class PhaseOperationDecisionTest(unittest.TestCase):
         data["snapshot"]["phase"]["validationDecisionRef"] = "decision:validation-1"
         data["snapshot"]["phase"]["integrationState"] = "accepted"
         data["snapshot"]["phase"]["integrationRecordRef"] = "decision:integration-1"
-        data["snapshot"]["runtime"]["workingWorkerCount"] = 1
+        projection = data["snapshot"]["runtime"]["workerProjection"]
+        projection["observedWorkerCount"] = 1
+        projection["classes"]["currentActiveOwned"] = 1
         self.assertEqual(evaluate(data)["operationalDecision"], "checkpoint")
 
     def test_completed_predecessor_cannot_remain_selected(self) -> None:
@@ -183,6 +218,41 @@ class PhaseOperationDecisionTest(unittest.TestCase):
     def test_invalid_active_attempt_projection_stops(self) -> None:
         data = copy.deepcopy(snapshot())
         data["snapshot"]["phase"]["activeAttemptIds"] = ["ghost"]
+        self.assertEqual(evaluate(data)["operationalDecision"], "stop_safety")
+
+    def test_stale_retained_metadata_does_not_block_current_phase(self) -> None:
+        data = snapshot()
+        projection = data["snapshot"]["runtime"]["workerProjection"]
+        projection["observedWorkerCount"] = 7
+        projection["classes"]["unboundStaleRetentionMetadata"] = 7
+        result = evaluate(data)
+        self.assertEqual(result["operationalDecision"], "allow")
+        self.assertEqual(result["allowedTaskKinds"], ["implementation"])
+
+    def test_explicit_retention_and_external_terminals_are_settled_dispositions(self) -> None:
+        data = snapshot("accepted")
+        data["snapshot"]["phase"]["validationState"] = "accepted"
+        data["snapshot"]["phase"]["validationDecisionRef"] = "decision:validation-1"
+        projection = data["snapshot"]["runtime"]["workerProjection"]
+        projection["observedWorkerCount"] = 3
+        projection["classes"]["currentExplicitlyRetained"] = 1
+        projection["classes"]["currentExternalTerminal"] = 2
+        self.assertEqual(evaluate(data)["operationalDecision"], "hold_integration")
+
+    def test_release_unknown_blocks_even_when_raw_worker_is_not_active(self) -> None:
+        data = snapshot()
+        projection = data["snapshot"]["runtime"]["workerProjection"]
+        projection["observedWorkerCount"] = 1
+        projection["classes"]["currentReleaseUnknown"] = 1
+        result = evaluate(data)
+        self.assertEqual(result["operationalDecision"], "checkpoint")
+        self.assertIn("current_phase_worker_release_unknown", result["reasons"])
+
+    def test_attempt_from_another_phase_is_invalid_snapshot(self) -> None:
+        data = snapshot()
+        wrong = attempt("attempt-1", "completed", "old-work")
+        wrong["phaseId"] = "phase-0"
+        data["snapshot"]["attempts"] = [wrong]
         self.assertEqual(evaluate(data)["operationalDecision"], "stop_safety")
 
 

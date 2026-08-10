@@ -33,11 +33,22 @@ not in this file.
 - At most one implementation attempt is active in that phase.
 - A worker completion, validation result, integration decision, and phase
   transition remain distinct records.
+- Run-wide Task and retained-worker totals never substitute for exact
+  phase-revision attempt and resource projections.
 - No phase advances from card, terminal, worktree, comment, or prose status.
 - A successor starts only from a digest-bound transition record.
 - An unchanged external blocker and a closed retry fingerprint create no new
   equivalent Task.
 - Report-only tools never mutate Orca, Git, or run state.
+
+## Selected Contract Revision
+
+Phase 1 revision 2 supersedes revision 1 before independent acceptance. The
+revision closes `phase.raw_retained_count_false_checkpoint` and
+`phase.run_task_total_cross_phase_contamination` with a provider-neutral runtime
+projection and sanitized regression observations. This correction remains
+inside Phase 1 because it repairs the selected contract before its acceptance;
+it does not activate Phase 2.
 
 ## Publication Boundary
 
