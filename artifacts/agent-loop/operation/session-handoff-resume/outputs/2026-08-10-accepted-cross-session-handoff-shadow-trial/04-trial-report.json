@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "session-handoff-shadow-trial/v1",
+  "trialId": "trial:task_8d7e19e54dd1:accepted-head",
+  "status": "passed_report_only",
+  "providerIndependent": true,
+  "reportOnly": true,
+  "authorityEffect": "none",
+  "currentExecutableSelectionEffect": "none",
+  "enforcementSwitch": false,
+  "acceptedSource": {
+    "commit": "629eeaa502c198869f7ee37a1c107e47924e462a",
+    "tree": "ebc290f96657269c871e775bf16df4c8c4ae03ff",
+    "validatorTaskRef": "task_f77ef4c6b40c",
+    "validatorVerdict": "ACCEPTED"
+  },
+  "records": {
+    "capsulePath": "artifacts/agent-loop/operation/session-handoff-resume/outputs/2026-08-10-accepted-cross-session-handoff-shadow-trial/01-resume-capsule.json",
+    "acceptancePath": "artifacts/agent-loop/operation/session-handoff-resume/outputs/2026-08-10-accepted-cross-session-handoff-shadow-trial/02-acceptance.json",
+    "resumePlanPath": "artifacts/agent-loop/operation/session-handoff-resume/outputs/2026-08-10-accepted-cross-session-handoff-shadow-trial/03-resume-plan.json",
+    "capsuleDigest": "sha256:7cdc0271d0f4e84a23337811ff08c949132c3f9682a0ae7639d388a03a29791a",
+    "semanticDecision": "ready_to_resume",
+    "sourceSessionRef": "session:trial-source",
+    "targetSessionRef": "session:trial-target",
+    "sourceRecoveryEpoch": 3,
+    "targetRecoveryEpoch": 4
+  },
+  "managedContentCoverage": [
+    {
+      "kind": "free_form_reason",
+      "classification": "internal",
+      "availability": "captured",
+      "contentRefPresent": true,
+      "contentDigestPresent": true
+    },
+    {
+      "kind": "natural_language_rationale",
+      "classification": "public",
+      "availability": "captured",
+      "contentRefPresent": true,
+      "contentDigestPresent": true
+    },
+    {
+      "kind": "provider_exposed_chain_of_thought",
+      "classification": "restricted",
+      "availability": "not_exposed",
+      "contentRefPresent": false,
+      "contentDigestPresent": false
+    },
+    {
+      "kind": "raw_prompt",
+      "classification": "confidential",
+      "availability": "captured",
+      "contentRefPresent": true,
+      "contentDigestPresent": true
+    },
+    {
+      "kind": "provider_exposed_internal_judgment",
+      "classification": "restricted",
+      "availability": "redacted",
+      "contentRefPresent": false,
+      "contentDigestPresent": false
+    },
+    {
+      "kind": "lifecycle_narrative",
+      "classification": "internal",
+      "availability": "captured",
+      "contentRefPresent": true,
+      "contentDigestPresent": true
+    }
+  ],
+  "caseResults": [
+    {
+      "caseId": "sealed_source_capsule",
+      "polarity": "positive",
+      "status": "passed",
+      "reasonCodes": ["capsule_sealed_and_offered"]
+    },
+    {
+      "caseId": "distinct_target_exact_digest_acceptance",
+      "polarity": "positive",
+      "status": "passed",
+      "reasonCodes": ["exact_digest_bound", "target_session_distinct", "recovery_epoch_increased"]
+    },
+    {
+      "caseId": "duplicate_delivery_idempotency",
+      "polarity": "positive",
+      "status": "passed",
+      "reasonCodes": ["duplicate_offer_replayed_without_new_state"]
+    },
+    {
+      "caseId": "later_timestamp_acceptance_replay",
+      "polarity": "positive",
+      "status": "passed",
+      "reasonCodes": ["durable_acceptance_replayed", "original_recorded_at_preserved"]
+    },
+    {
+      "caseId": "claim_settlement_and_reacquisition",
+      "polarity": "positive",
+      "status": "passed",
+      "reasonCodes": ["source_claim_released", "target_claim_reacquired"]
+    },
+    {
+      "caseId": "retry_only_unfinished_work",
+      "polarity": "positive",
+      "status": "passed",
+      "reasonCodes": ["settled_task_preserved", "fresh_successor_attempt_created"]
+    },
+    {
+      "caseId": "stale_orca_runtime_fact_resolution",
+      "polarity": "positive",
+      "status": "passed",
+      "reasonCodes": [
+        "canonical_external_lifecycle_drift",
+        "human_gate_required",
+        "explicit_gate_resolution_recorded"
+      ],
+      "canonicalFact": "dispatched",
+      "externalFact": "completed",
+      "externalAuthoritative": false,
+      "resolutionAuthority": "human_gate_receipt"
+    },
+    {
+      "caseId": "wrong_digest_zero_effect",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["capsule_digest_mismatch", "rejected_before_effects"],
+      "effectCounters": {
+        "shadow": 0,
+        "externalObservation": 0,
+        "targetRevalidation": 0,
+        "ownershipSettlement": 0,
+        "retrySettlement": 0,
+        "lifecycleWrites": 0
+      }
+    },
+    {
+      "caseId": "mismatched_target_zero_mutating_effect",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["accepted_target_binding_mismatch", "mutation_rejected_before_settlement"],
+      "mutatingEffectCounters": {
+        "ownershipSettlement": 0,
+        "retrySettlement": 0,
+        "lifecycleWrites": 0
+      }
+    },
+    {
+      "caseId": "expired_capsule_rejection",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["handoff_expired", "blocked_freshness"]
+    },
+    {
+      "caseId": "capsule_tampering_rejection",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["capsule_digest_mismatch", "blocked_acceptance"]
+    },
+    {
+      "caseId": "partial_claim_acceptance_rejection",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["claim_acceptance_incomplete", "blocked_ownership"]
+    },
+    {
+      "caseId": "unresolved_human_gate_rejection",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["human_gate_unresolved", "blocked_plan"]
+    },
+    {
+      "caseId": "settled_task_retry_rejection",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["retry_lineage_invalid", "blocked_retry"]
+    },
+    {
+      "caseId": "missing_operation_receipt_rejection",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["operation_sequence_incomplete", "blocked_lifecycle"]
+    },
+    {
+      "caseId": "captured_content_missing_ref_rejection",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["captured_content_missing_ref", "blocked_evidence"]
+    },
+    {
+      "caseId": "hidden_reasoning_ref_fabrication_rejection",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["unavailable_content_has_ref", "blocked_evidence"]
+    },
+    {
+      "caseId": "external_read_failure_containment",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["external_control_plane_unavailable", "non_authoritative_evidence_only"]
+    },
+    {
+      "caseId": "disabled_runtime_noop",
+      "polarity": "negative",
+      "status": "passed",
+      "reasonCodes": ["runtime_disabled", "no_composition_created"]
+    }
+  ],
+  "sequentialModeReevaluation": [
+    {
+      "sequence": 1,
+      "mode": "communication",
+      "comparisonStatus": "matched",
+      "recorderStatus": "recorded",
+      "reportOnly": true,
+      "currentExecutableSelectionEffect": "none",
+      "authorityEffect": "none"
+    },
+    {
+      "sequence": 2,
+      "mode": "investigation",
+      "comparisonStatus": "unavailable",
+      "recorderStatus": "failed_contained",
+      "reasonCodes": ["shadow_sink_unavailable"],
+      "reportOnly": true,
+      "currentExecutableSelectionEffect": "none",
+      "authorityEffect": "none"
+    },
+    {
+      "sequence": 3,
+      "mode": "single_task",
+      "comparisonStatus": "unavailable",
+      "recorderStatus": "recorded",
+      "reportOnly": true,
+      "currentExecutableSelectionEffect": "none",
+      "authorityEffect": "none"
+    },
+    {
+      "sequence": 4,
+      "mode": "loop",
+      "comparisonStatus": "unavailable",
+      "recorderStatus": "recorded",
+      "reportOnly": true,
+      "currentExecutableSelectionEffect": "none",
+      "authorityEffect": "none"
+    },
+    {
+      "sequence": 5,
+      "mode": "orchestration",
+      "comparisonStatus": "unavailable",
+      "recorderStatus": "recorded",
+      "reportOnly": true,
+      "currentExecutableSelectionEffect": "none",
+      "authorityEffect": "none"
+    },
+    {
+      "sequence": 6,
+      "mode": "session_control",
+      "comparisonStatus": "unavailable",
+      "recorderStatus": "recorded",
+      "reportOnly": true,
+      "currentExecutableSelectionEffect": "none",
+      "authorityEffect": "none"
+    }
+  ],
+  "shadowComparisonAxes": [
+    {
+      "axis": "legacy_route_vs_initial_mode",
+      "status": "unknown",
+      "legacyValue": null,
+      "trialValue": "communication",
+      "reasonCodes": ["legacy_route_not_in_provider_independent_fixture"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "escalation_timing",
+      "status": "aligned",
+      "legacyValue": null,
+      "trialValue": "before_acceptance_or_settlement",
+      "reasonCodes": ["stale_fact_gate_precedes_mutation"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "escalation_reason_codes",
+      "status": "aligned",
+      "legacyValue": null,
+      "trialValue": [
+        "canonical_external_lifecycle_drift",
+        "accepted_target_binding_mismatch",
+        "capsule_digest_mismatch",
+        "handoff_expired"
+      ],
+      "reasonCodes": ["closed_reason_codes_recorded"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "capability_gap",
+      "status": "unknown",
+      "legacyValue": null,
+      "trialValue": null,
+      "reasonCodes": ["capability_projection_not_in_trial_fixture"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "budget_delta",
+      "status": "unknown",
+      "legacyValue": null,
+      "trialValue": null,
+      "reasonCodes": ["budget_delta_not_instrumented"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "false_escalation",
+      "status": "aligned",
+      "legacyValue": null,
+      "trialValue": 0,
+      "reasonCodes": ["enumerated_expected_escalations_matched"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "missing_escalation",
+      "status": "aligned",
+      "legacyValue": null,
+      "trialValue": 0,
+      "reasonCodes": ["enumerated_required_escalations_observed"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "completion_timing",
+      "status": "unknown",
+      "legacyValue": null,
+      "trialValue": {
+        "measurementType": "logical_fixture_timestamps",
+        "sealedAt": "2026-08-10T08:55:00.000Z",
+        "evaluatedAt": "2026-08-10T09:20:00.000Z",
+        "elapsedSeconds": 1500
+      },
+      "reasonCodes": ["operational_completion_timing_not_instrumented"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "latency",
+      "status": "unknown",
+      "legacyValue": null,
+      "trialValue": null,
+      "reasonCodes": ["end_to_end_latency_not_instrumented"],
+      "authorityEffect": "none"
+    },
+    {
+      "axis": "evidence_cost",
+      "status": "unknown",
+      "legacyValue": null,
+      "trialValue": {
+        "providerCalls": 0,
+        "capturedContentObjects": 4,
+        "availabilityOnlyEntries": 2,
+        "readinessEvidenceRefs": 8,
+        "operationReceiptRefs": 8
+      },
+      "reasonCodes": ["provider_cost_zero", "operational_evidence_cost_not_instrumented"],
+      "authorityEffect": "none"
+    }
+  ],
+  "validation": [
+    {
+      "check": "focused_runtime_handoff_suite",
+      "status": "passed",
+      "testFiles": 4,
+      "tests": 13
+    },
+    {
+      "check": "semantic_adversarial_suite",
+      "status": "passed",
+      "tests": 11
+    },
+    {
+      "check": "schema_suite",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "check": "semantic_output_evaluation",
+      "status": "passed",
+      "decision": "ready_to_resume",
+      "evaluatedAt": "2026-08-10T09:20:00.000Z"
+    },
+    {
+      "check": "trial_output_schema_validation",
+      "status": "passed",
+      "records": 3
+    },
+    {
+      "check": "managed_content_digest_integrity",
+      "status": "passed",
+      "capturedObjects": 4
+    },
+    {
+      "check": "loop_fitness",
+      "status": "passed",
+      "issues": 0,
+      "warnings": 0
+    },
+    {
+      "check": "scoped_style_and_diff",
+      "status": "passed"
+    }
+  ],
+  "activationRecommendation": {
+    "decision": "remain_report_only",
+    "runtimeDisposition": "eligible_for_additional_bounded_shadow_observation",
+    "enforcementDisposition": "do_not_enable",
+    "reasonCodes": [
+      "contract_and_adversarial_cases_passed",
+      "legacy_route_not_observed",
+      "capability_and_budget_axes_unobserved",
+      "operational_latency_and_cost_not_instrumented",
+      "shadow_sink_failure_contained"
+    ],
+    "authorityEffect": "none"
+  }
+}
