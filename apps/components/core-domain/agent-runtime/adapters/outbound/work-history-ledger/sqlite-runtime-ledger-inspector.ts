@@ -4,10 +4,13 @@ import { createRequire } from 'node:module';
 import type { DatabaseSync as DatabaseSyncInstance } from 'node:sqlite';
 import type { RuntimeLedgerSchemaInspection } from '../../../application/ports/outbound/runtime-ledger-session-port.js';
 import {
+  RUNTIME_LEDGER_MIGRATION_ID,
   RUNTIME_LEDGER_SCHEMA_VERSION,
   RUNTIME_LEDGER_SCHEMA_4_APPLICATION_INDEXES,
   RUNTIME_LEDGER_SCHEMA_4_APPLICATION_TABLES,
   RUNTIME_LEDGER_SCHEMA_DIGEST_INPUT,
+  RUNTIME_LEDGER_V4_DDL,
+  SCHEMA_3_COMPATIBILITY_DDL,
   SCHEMA_3_APPLICATION_INDEXES,
   SCHEMA_3_APPLICATION_TABLES,
 } from './runtime-ledger-schema.js';
@@ -54,6 +57,63 @@ function applicationIndexNames(db: DatabaseSyncInstance): readonly string[] {
       )
       .all() as Array<{ name: string }>
   ).map(row => row.name);
+}
+
+interface SchemaObjectRow {
+  readonly type: string;
+  readonly name: string;
+  readonly table_name: string;
+  readonly sql: string;
+}
+
+function normalizedSql(value: string): string {
+  return value
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([(),])\s*/g, '$1');
+}
+
+function applicationSchemaObjects(db: DatabaseSyncInstance): readonly SchemaObjectRow[] {
+  return (
+    db
+      .prepare(
+        `SELECT type, name, tbl_name AS table_name, sql
+           FROM sqlite_master
+          WHERE type IN ('table', 'view', 'index', 'trigger')
+            AND sql IS NOT NULL
+            AND name NOT LIKE 'sqlite_%'
+            AND name NOT LIKE 'recall_fts_%'
+          ORDER BY type, name`,
+      )
+      .all() as unknown as SchemaObjectRow[]
+  ).map(row => ({ ...row, sql: normalizedSql(row.sql) }));
+}
+
+export function runtimeLedgerSchemaShapeDigest(db: DatabaseSyncInstance): string {
+  return createHash('sha256')
+    .update(JSON.stringify(applicationSchemaObjects(db)))
+    .digest('hex');
+}
+
+function expectedSchemaShapeDigest(version: 3 | 4): string {
+  const sqlite = loadSqlite();
+  if (!sqlite) throw new Error('node_sqlite_unavailable');
+  const expected = new sqlite.DatabaseSync(':memory:');
+  try {
+    expected.exec('PRAGMA foreign_keys = ON;');
+    expected.exec(SCHEMA_3_COMPATIBILITY_DDL);
+    if (version === 4) expected.exec(RUNTIME_LEDGER_V4_DDL);
+    return runtimeLedgerSchemaShapeDigest(expected);
+  } finally {
+    expected.close();
+  }
+}
+
+export function runtimeLedgerSchemaMatchesExpectedShape(
+  db: DatabaseSyncInstance,
+  version: 3 | 4,
+): boolean {
+  return runtimeLedgerSchemaShapeDigest(db) === expectedSchemaShapeDigest(version);
 }
 
 function integerValues(
@@ -118,6 +178,10 @@ export function inspectRuntimeLedgerSchema(
         ?.user_version ?? 0,
     );
 
+    if (userVersion > RUNTIME_LEDGER_SCHEMA_VERSION) {
+      return { kind: 'unsupported_newer', version: userVersion };
+    }
+
     if (tableNames.length === 0 && userVersion === 0) return { kind: 'virgin_database' };
 
     if (tableNames.includes('runtime_schema_state')) {
@@ -146,15 +210,18 @@ export function inspectRuntimeLedgerSchema(
       }
       const states = db
         .prepare(
-          `SELECT singleton_id, version, applied_digest, migration_status, failure_code
+          `SELECT singleton_id, version, migration_id, applied_digest, migration_status,
+                  failure_code, applied_at
              FROM runtime_schema_state`,
         )
         .all() as Array<{
         singleton_id: number;
         version: number;
+        migration_id: string;
         applied_digest: string;
         migration_status: string;
         failure_code: string | null;
+        applied_at: string;
       }>;
       if (states.length !== 1 || states[0]?.singleton_id !== 1) {
         return {
@@ -186,6 +253,17 @@ export function inspectRuntimeLedgerSchema(
           tableNames,
         };
       }
+      if (
+        state.migration_id !== RUNTIME_LEDGER_MIGRATION_ID ||
+        !state.applied_at ||
+        !Number.isFinite(Date.parse(state.applied_at))
+      ) {
+        return {
+          kind: 'contradictory_version',
+          reason: 'schema_4_state_identity_or_time_mismatch',
+          tableNames,
+        };
+      }
       if (state.applied_digest !== schemaDigest()) {
         return {
           kind: 'contradictory_version',
@@ -204,6 +282,38 @@ export function inspectRuntimeLedgerSchema(
         return {
           kind: 'contradictory_version',
           reason: 'schema_4_index_fingerprint_mismatch',
+          tableNames,
+        };
+      }
+      if (!runtimeLedgerSchemaMatchesExpectedShape(db, 4)) {
+        return {
+          kind: 'contradictory_version',
+          reason: 'schema_4_shape_fingerprint_mismatch',
+          tableNames,
+        };
+      }
+      const legacyVersionCount = Number(
+        (
+          db.prepare('SELECT COUNT(*) AS count FROM runtime_schema_version').get() as {
+            count: number;
+          }
+        ).count,
+      );
+      if (legacyVersionCount !== 0) {
+        return {
+          kind: 'contradictory_version',
+          reason: 'schema_4_legacy_version_rows_must_be_empty',
+          tableNames,
+        };
+      }
+      const foreignKeyFailures = db.prepare('PRAGMA foreign_key_check').all();
+      const quickCheck = db.prepare('PRAGMA quick_check').get() as
+        | { quick_check?: string }
+        | undefined;
+      if (foreignKeyFailures.length > 0 || quickCheck?.quick_check !== 'ok') {
+        return {
+          kind: 'contradictory_version',
+          reason: 'schema_4_integrity_check_failed',
           tableNames,
         };
       }
@@ -234,6 +344,13 @@ export function inspectRuntimeLedgerSchema(
       return {
         kind: 'contradictory_version',
         reason: 'schema_3_table_fingerprint_mismatch',
+        tableNames,
+      };
+    }
+    if (!runtimeLedgerSchemaMatchesExpectedShape(db, 3)) {
+      return {
+        kind: 'contradictory_version',
+        reason: 'schema_3_shape_fingerprint_mismatch',
         tableNames,
       };
     }

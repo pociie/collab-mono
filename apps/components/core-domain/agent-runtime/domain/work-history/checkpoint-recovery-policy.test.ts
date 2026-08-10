@@ -30,11 +30,25 @@ function checkpoint(): WorkCheckpointSnapshot {
 function current() {
   return {
     sessionRef: 'session-1',
+    sessionRevision: 5,
     recoveryEpoch: 1,
     canonicalEventOffset: 14,
+    projectionCanonicalEventOffset: 14,
     projectionRevision: 5,
+    projectionCursorRef: 'projection:generation-5',
     projectionState: 'fresh' as const,
     stateDigest: digest('b'),
+    workspaceIdentityRef: 'workspace:1',
+    inspectedAt: '2026-08-10T00:00:00.000Z',
+    planExpiresAt: '2026-08-10T01:00:00.000Z',
+    claimSetDigest: digest('c'),
+    externalEffectSetDigest: digest('d'),
+    authorityDecision: {
+      decisionRef: 'decision:approved',
+      scopeRef: 'scope:recovery',
+      outcome: 'approved' as const,
+    },
+    sourceInspectionState: 'ready' as const,
     resourceDrift: [],
     externalEffects: [],
   };
@@ -75,6 +89,15 @@ describe('CheckpointRecoveryPolicy', () => {
       },
       current: {
         ...current(),
+        checkpointArtifacts: [
+          {
+            resourceRef: 'source:alpha',
+            artifactRef: 'object:alpha',
+            expectedDigest: digest('d'),
+            actualDigest: digest('d'),
+            state: 'available' as const,
+          },
+        ],
         resourceDrift: [
           {
             resourceRef: 'source:alpha',
