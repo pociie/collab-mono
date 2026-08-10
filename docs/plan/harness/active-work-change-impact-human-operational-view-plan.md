@@ -4,8 +4,8 @@
 
 - Status: `active_bounded_correction`
 - Document role: `execution_plan`
-- Exact correction base: `4d9875fd003db2d417285239951582d17f8891df`
-- Exact correction base tree: `27c7936047f621eb84c55cab88bf9cd38b534e27`
+- Exact follow-up correction base: `711d28d945f22356f7c3aab7efbbd82ec0dd4a32`
+- Exact follow-up correction base tree: `cb98e73de5686dd77597e9b6f0ef6ea63281e729`
 - Control strength: `report_only`
 - Output relationship: deterministic one-way projection of the canonical
   active-work change-impact packet
@@ -29,6 +29,13 @@ dimensions and binds the four canonical dimensions to packet values. Decision
 receipts use exact per-decision eligible-follow-up allowlists, preserve every
 non-authority effect, grant no effect for defer/reject, and keep owner transfer
 as intent only.
+
+Independent validation rejected candidate
+`711d28d945f22356f7c3aab7efbbd82ec0dd4a32` only for residual opaque-secret
+references: `sk-proj-opaque`, `token:opaque`, `private:data`, and
+`evidence:private` were accepted and rendered. This follow-up extends the same
+shared policy with generic token/private markers and an explicit `sk-proj`
+secret-key prefix rule. It does not claim independent acceptance.
 
 ## Problem
 
@@ -79,10 +86,11 @@ correction, validation evidence, and the single commit stay with that owner.
 
 Non-scope is explicit: no canonical machine-contract change, shared workflow
 integration, package registration, runtime activation, generated output commit,
-or mutation outside this worktree. Entry depends on rejected candidate commit
-`4d9875fd003db2d417285239951582d17f8891df` and its clean exact tree
-`27c7936047f621eb84c55cab88bf9cd38b534e27`. Preflight confirmed both before
-correction.
+or mutation outside this worktree. Follow-up entry depends on rejected
+candidate commit `711d28d945f22356f7c3aab7efbbd82ec0dd4a32` and its clean exact
+tree `cb98e73de5686dd77597e9b6f0ef6ea63281e729`. Preflight confirmed both
+before correction; the earlier `4d9875fd003db2d417285239951582d17f8891df`
+implementation base remains history only.
 
 ## Context Budget And Evidence Strategy
 

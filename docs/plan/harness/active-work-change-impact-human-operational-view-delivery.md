@@ -2,13 +2,15 @@
 
 ## Status
 
-`corrected_candidate_for_independent_validation`
+`privacy_corrected_candidate_for_independent_validation`
 
-This is a bounded report-only projection correction on exact base
-`4d9875fd003db2d417285239951582d17f8891df` and base tree
-`27c7936047f621eb84c55cab88bf9cd38b534e27`. It is ready for immutable
-commit-level independent validation; it does not authorize integration or
-promotion.
+This is a bounded report-only privacy correction on exact base
+`711d28d945f22356f7c3aab7efbbd82ec0dd4a32` and base tree
+`cb98e73de5686dd77597e9b6f0ef6ea63281e729`. Independent validation rejected
+that base only because `sk-proj-opaque`, `token:opaque`, `private:data`, and
+`evidence:private` remained accepted and rendered. This follow-up is ready for
+immutable commit-level independent validation; it does not claim independent
+acceptance or authorize integration or promotion.
 
 ## Delivered Boundary
 
@@ -25,6 +27,8 @@ promotion.
 - Semantic safe-reference validation is shared by manual and strict schema
   paths, normalizes case and every allowed separator position, and rejects
   sensitive payload markers before any error can echo a candidate.
+- Generic token/private markers and the explicit `sk-proj` secret-key prefix
+  are rejected in every rendered slot without broad generic-key rejection.
 - Freshness requires complete target, assignment, request, contract, and source
   coverage; canonical dimensions bind to packet revisions as well as
   observed/current equality.
@@ -56,8 +60,9 @@ promotion.
 - Strict package shape, skill shape, package-local links, loop architecture, and
   package loop fitness: zero issues and zero warnings.
 - Plan readiness: every contract signal detected and no advisory findings.
-- Supported-file Prettier: all seven changed Markdown and JSON files passed with
-  the repository config at `config/formatting/prettier.config.js`.
+- Supported-file Prettier: all four changed Markdown and JSON files passed with
+  the repository config at `config/formatting/prettier.config.js`; Python files
+  are outside Prettier's supported-file check.
 - Golden CLI output, JSON parsing, `git diff --check`, exact correction
   allowlist, and final clean-tree checks are part of the commit gate.
 

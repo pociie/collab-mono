@@ -307,33 +307,37 @@ class HumanViewTests(unittest.TestCase):
             ("history", 0, "id"),
             ("history", 0, "ref"),
         ]
-        unsafe = "s-e-c-r-e-t"
+        unsafe_values = ("s-e-c-r-e-t", "sk-proj-opaque", "token:opaque", "private:data")
         cases: list[dict[str, Any]] = []
-        for path in ordinary_paths:
-            data = envelope()
-            set_path(data, path, unsafe)
-            cases.append(data)
+        for unsafe in unsafe_values:
+            for path in ordinary_paths:
+                data = envelope()
+                set_path(data, path, unsafe)
+                cases.append(data)
         list_slots = [
             ("canonicalPacket", "review", "impactReports", 0, "invalidatedEvidenceRefs"),
             ("sourceRecords", 0, "supersedesRefs"),
             ("history", 0, "supersedesRefs"),
         ]
-        for path in list_slots:
-            data = envelope()
-            set_path(data, path, [unsafe])
-            cases.append(data)
-        decided = envelope(decide(make_packet(material=True)))
-        decided["canonicalPacket"]["humanDecision"]["decisionRef"] = unsafe
-        cases.append(decided)
-        receipt_slots = [("id",), ("decisionRef",), ("supersedesReceiptRefs",)]
-        for slot in receipt_slots:
-            data = envelope(decide(make_packet(material=True)))
-            add_receipt(data)
-            data["decisionReceipts"][0][slot[0]] = [unsafe] if slot[0] == "supersedesReceiptRefs" else unsafe
-            cases.append(data)
-        superseded = envelope()
-        superseded["supersededByRef"] = unsafe
-        cases.append(superseded)
+        for unsafe in unsafe_values:
+            for path in list_slots:
+                data = envelope()
+                set_path(data, path, [unsafe])
+                cases.append(data)
+            decided = envelope(decide(make_packet(material=True)))
+            decided["canonicalPacket"]["humanDecision"]["decisionRef"] = unsafe
+            cases.append(decided)
+            receipt_slots = [("id",), ("decisionRef",), ("supersedesReceiptRefs",)]
+            for slot in receipt_slots:
+                data = envelope(decide(make_packet(material=True)))
+                add_receipt(data)
+                data["decisionReceipts"][0][slot[0]] = (
+                    [unsafe] if slot[0] == "supersedesReceiptRefs" else unsafe
+                )
+                cases.append(data)
+            superseded = envelope()
+            superseded["supersededByRef"] = unsafe
+            cases.append(superseded)
 
         for data in cases:
             with self.assertRaisesRegex(ValueError, "semantically unsafe"):
@@ -347,6 +351,15 @@ class HumanViewTests(unittest.TestCase):
             "access_token",
             "accessToken",
             "accesstoken",
+            "sk-proj-opaque",
+            "token:opaque",
+            "private:data",
+            "evidence:private",
+            "t-o-k-e-n",
+            "privateData",
+            "p.r.i.v.a.t.e",
+            "sk_proj",
+            "SKPROJ",
             "BEARER",
             "pass.word",
             "apiKey",
@@ -384,6 +397,7 @@ class HumanViewTests(unittest.TestCase):
             "b" * 64,
             "artifacts/example/evidence.json",
             "agent-loop:example",
+            "source:domain",
         ]
         cases = []
         for value in legitimate:

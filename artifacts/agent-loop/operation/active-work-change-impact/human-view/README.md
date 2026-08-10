@@ -81,13 +81,14 @@ Unsafe refs and paths fail closed without echoing their value.
 
 The same semantic policy is enforced manually and by the human-view schema.
 After case-folding and removing allowed separators, it rejects credential,
-secret, access-token, bearer, password, API-key, private-key, raw-prompt,
-prompt, content, and instruction markers in every rendered identifier,
-reference, path, domain, revision, collector, owner, worktree,
-acknowledgement, receipt, and history slot. Separator insertion, camel case,
-and lowercase concatenation do not bypass the policy. Ordinary Orca refs, Git
-refs, fixture refs, commits, digests, artifact paths, and source domains remain
-valid.
+secret, access-token, generic token/private, bearer, password, API-key,
+private-key, raw-prompt, prompt, content, and instruction markers in every
+rendered identifier, reference, path, domain, revision, collector, owner,
+worktree, acknowledgement, receipt, and history slot. The explicit `sk-proj`
+secret-key prefix is rejected without treating generic `key` text as secret.
+Separator insertion, camel case, and lowercase concatenation do not bypass the
+policy. Ordinary Orca refs, Git refs, fixture refs, commits, digests, artifact
+paths, and `source:domain` remain valid.
 
 Source records declare `sourceKind`, `authorityClass`, `observedAt`,
 `observedRevisionOrDigest`, optional `currentRevisionOrDigest`, invalidation

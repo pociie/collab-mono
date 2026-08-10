@@ -30,15 +30,18 @@ SEMANTICALLY_UNSAFE = (
     "credential",
     "secret",
     "accesstoken",
+    "token",
     "bearer",
     "password",
     "apikey",
+    "private",
     "privatekey",
     "rawprompt",
     "prompt",
     "content",
     "instruction",
 )
+SECRET_PREFIXES = ("skproj",)
 
 LOCALES = {"ko-KR+en-US", "en-US+ko-KR"}
 SOURCE_KINDS = {
@@ -250,7 +253,9 @@ def _choice(value: Any, name: str, choices: set[str]) -> str:
 
 def _semantic_safe(value: str) -> bool:
     compact = re.sub(r"[^A-Za-z0-9]", "", value).lower()
-    return not any(term in compact for term in SEMANTICALLY_UNSAFE)
+    return not any(term in compact for term in SEMANTICALLY_UNSAFE) and not any(
+        compact.startswith(prefix) for prefix in SECRET_PREFIXES
+    )
 
 
 def _reject_unsafe_render_candidates(value: Any, field: str | None = None) -> None:
