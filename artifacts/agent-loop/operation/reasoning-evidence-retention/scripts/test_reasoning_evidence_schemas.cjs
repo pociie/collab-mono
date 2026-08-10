@@ -12,9 +12,13 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 const metadataSchema = read('reasoning-evidence-metadata.schema.json');
+const envelopeSchema = read('sensitive-content-envelope.schema.json');
+const auditSchema = read('reasoning-evidence-audit-event.schema.json');
 const validateMetadata = ajv.compile(metadataSchema);
-const validateEnvelope = ajv.compile(read('sensitive-content-envelope.schema.json'));
-const validateAudit = ajv.compile(read('reasoning-evidence-audit-event.schema.json'));
+const validateEnvelope = ajv.compile(envelopeSchema);
+const validateAudit = ajv.compile(auditSchema);
+const refPattern = '^[a-z][a-z0-9-]{1,15}:v[1-9][0-9]?:[a-z][a-z0-9-]{1,31}:[0-9a-f]{32}$';
+const fakeRef = (kind, serial = 1) => `fake:v1:${kind}:${serial.toString(16).padStart(32, '0')}`;
 
 const exactContentKinds = [
   'free_form_reason',
@@ -46,38 +50,60 @@ if (
 ) {
   throw new Error('classification vocabulary drifted');
 }
+for (const schema of [metadataSchema, envelopeSchema, auditSchema]) {
+  if (schema.$defs.ref.pattern !== refPattern) {
+    throw new Error('machine-opaque ref grammar drifted across schemas');
+  }
+}
 
 const metadata = {
-  evidenceId: 'fake:evidence:1',
-  tenantRef: 'fake:tenant:1',
-  workspaceRef: 'fake:workspace:1',
-  sessionId: 'fake:session:1',
+  evidenceId: fakeRef('evidence'),
+  tenantRef: fakeRef('tenant'),
+  workspaceRef: fakeRef('workspace'),
+  sessionId: fakeRef('session'),
   contentKind: 'free_form_reason',
   producerType: 'human',
-  sourceSystemRef: 'fake:source:ui',
-  sourceEventRef: 'fake:event:1',
+  sourceSystemRef: fakeRef('source-system'),
+  sourceEventRef: fakeRef('source-event'),
   availability: 'captured',
   classification: 'restricted',
   mediaType: 'text/plain',
   byteLength: 16,
-  contentRef: 'fake:content:1',
+  contentRef: fakeRef('content'),
   keyedContentDigest: '0'.repeat(64),
   digestAlgorithm: 'HMAC-SHA-256',
-  digestKeyRef: 'fake:digest-key:v1',
-  accessPolicyRef: 'fake:access-policy:v1',
-  retentionPolicyRef: 'fake:retention-policy:v1',
-  processingBasisRef: 'fake:processing-basis:1',
-  createdByPrincipalRef: 'fake:principal:1',
+  digestKeyRef: fakeRef('digest-key'),
+  accessPolicyRef: fakeRef('access-policy'),
+  retentionPolicyRef: fakeRef('retention-policy'),
+  processingBasisRef: fakeRef('processing-basis'),
+  createdByPrincipalRef: fakeRef('principal'),
   capturedAt: '2099-01-01T00:00:00Z',
-  correlationRef: 'fake:correlation:1',
+  correlationRef: fakeRef('correlation'),
   schemaVersion: 1,
-  policyVersion: 'fake:policy:v1',
+  policyVersion: fakeRef('policy-version'),
   deletionState: 'not_requested',
   legalHoldState: 'not_held',
 };
 
 if (!validateMetadata(metadata)) {
   throw new Error(`valid fake metadata rejected: ${JSON.stringify(validateMetadata.errors)}`);
+}
+
+const plaintextRef = 'FAKE_ONLY plaintext-shaped evidence reference';
+const malformedRef = 'fake:v1:content:not-opaque';
+const invalidMetadataRefs = {
+  ...clone(metadata),
+  evidenceId: plaintextRef,
+  contentRef: malformedRef,
+  accessPolicyRef: plaintextRef,
+  correlationRef: malformedRef,
+};
+if (validateMetadata(invalidMetadataRefs)) {
+  throw new Error('metadata accepted plaintext-shaped or malformed refs');
+}
+const metadataRefErrors = JSON.stringify(validateMetadata.errors);
+if (metadataRefErrors.includes(plaintextRef) || metadataRefErrors.includes(malformedRef)) {
+  throw new Error('metadata validation errors echoed rejected refs');
 }
 
 const hiddenKind = clone(metadata);
@@ -108,8 +134,8 @@ const providerSummary = {
   ...clone(metadata),
   contentKind: 'provider_reasoning_summary',
   producerType: 'provider',
-  providerRef: 'fake:provider:1',
-  providerExposureRef: 'fake:exposure:summary:1',
+  providerRef: fakeRef('provider'),
+  providerExposureRef: fakeRef('provider-exposure'),
 };
 if (!validateMetadata(providerSummary)) {
   throw new Error(`provider summary rejected: ${JSON.stringify(validateMetadata.errors)}`);
@@ -128,14 +154,14 @@ const bound = Object.fromEntries(
 );
 const envelope = {
   schemaVersion: 1,
-  envelopeId: 'fake:envelope:1',
+  envelopeId: fakeRef('envelope'),
   ...bound,
   accessPolicyRef: metadata.accessPolicyRef,
   retentionPolicyRef: metadata.retentionPolicyRef,
   processingBasisRef: metadata.processingBasisRef,
   encryptionAlgorithm: 'AES-256-GCM',
-  encryptionKeyRef: 'fake:master-key',
-  encryptionKeyVersionRef: 'fake:master-key:v1',
+  encryptionKeyRef: fakeRef('encryption-key'),
+  encryptionKeyVersionRef: fakeRef('key-version'),
   wrappedDataKey: 'RkFLRV9PTkxZ',
   ciphertext: 'RkFLRV9PTkxZX0NJUEhFUlRFWFQ=',
   nonce: 'RkFLRV9OT05DRQ==',
@@ -145,6 +171,19 @@ const envelope = {
 };
 if (!validateEnvelope(envelope)) {
   throw new Error(`valid fake envelope rejected: ${JSON.stringify(validateEnvelope.errors)}`);
+}
+
+const invalidEnvelopeRefs = {
+  ...clone(envelope),
+  tenantRef: plaintextRef,
+  encryptionKeyRef: malformedRef,
+};
+if (validateEnvelope(invalidEnvelopeRefs)) {
+  throw new Error('envelope accepted plaintext-shaped subject or malformed key ref');
+}
+const envelopeRefErrors = JSON.stringify(validateEnvelope.errors);
+if (envelopeRefErrors.includes(plaintextRef) || envelopeRefErrors.includes(malformedRef)) {
+  throw new Error('envelope validation errors echoed rejected refs');
 }
 
 const missingKeyVersion = clone(envelope);
@@ -160,14 +199,14 @@ if (validateEnvelope(leakedPlaintext)) {
 
 const audit = {
   schemaVersion: 1,
-  auditEventId: 'fake:audit:1',
+  auditEventId: fakeRef('audit-event'),
   evidenceRef: metadata.evidenceId,
   tenantRef: metadata.tenantRef,
   workspaceRef: metadata.workspaceRef,
   sessionId: metadata.sessionId,
   eventType: 'content_decrypt',
-  principalRef: 'fake:principal:reader',
-  purposeCode: 'fake:purpose:review',
+  principalRef: fakeRef('principal', 2),
+  purposeCode: 'review',
   policyVersion: metadata.policyVersion,
   decisionCode: 'denied',
   reasonCode: 'access_denied',
@@ -177,6 +216,19 @@ const audit = {
 };
 if (!validateAudit(audit)) {
   throw new Error(`valid fake audit event rejected: ${JSON.stringify(validateAudit.errors)}`);
+}
+
+const invalidAuditRefs = {
+  ...clone(audit),
+  evidenceRef: plaintextRef,
+  correlationRef: malformedRef,
+};
+if (validateAudit(invalidAuditRefs)) {
+  throw new Error('audit accepted plaintext-shaped or malformed refs');
+}
+const auditRefErrors = JSON.stringify(validateAudit.errors);
+if (auditRefErrors.includes(plaintextRef) || auditRefErrors.includes(malformedRef)) {
+  throw new Error('audit validation errors echoed rejected refs');
 }
 
 const echoingAudit = { ...clone(audit), payload: 'FAKE_ONLY_MUST_NOT_ECHO' };

@@ -125,6 +125,18 @@ The gate additionally requires one opaque non-empty `processingBasisRef` or
 records omit all content metadata. `digestKeyRef` is mandatory whenever a
 keyed digest is published.
 
+Every field identified as a ref uses this bounded machine-opaque grammar:
+
+```text
+^[a-z][a-z0-9-]{1,15}:v[1-9][0-9]?:[a-z][a-z0-9-]{1,31}:[0-9a-f]{32}$
+```
+
+The four components are namespace, positive schema version, ref kind, and a
+128-bit lowercase hexadecimal opaque token. Human prose, whitespace, paths,
+URLs, excerpts, and legacy values such as `fake:evidence:1` are invalid even
+when non-empty. Schema, checker, envelope/AAD, audit, and projection validation
+use the same grammar and fail closed before returning or publishing a ref.
+
 The ledger never stores plaintext, ciphertext, nonce, authentication tag,
 wrapped key, prompt excerpt, provider payload, narrative fragment, database
 locator, or filesystem path. The metadata schema is
@@ -162,7 +174,8 @@ FTS, logs, traces, metrics, errors, projections, and full-run socket snapshots.
 Projection access does not imply metadata-read or decrypt access. Projection
 generation must fail closed if an unapproved field appears. The semantic
 checker treats any content-bearing projection field as
-`hidden_reasoning_payload_forbidden` without echoing it.
+`hidden_reasoning_payload_forbidden` without echoing it, and rejects any
+projection ref that does not match the canonical opaque grammar.
 
 ## Typed No-Echo Failures
 
@@ -198,7 +211,11 @@ code, evidenceRef | operationRef, retryable, correlationRef
 They never echo rejected bytes, byte length, excerpt, model output, provider
 payload, filesystem path, key identity, or database location. AEAD/AAD or
 subject-binding mismatch maps to `decrypt_failed`; the vocabulary is not
-widened with a subject-specific code.
+widened with a subject-specific code. An evidence, operation, or correlation
+ref is copied into a failure only after the canonical grammar validates it;
+otherwise the checker substitutes the reserved non-locator
+`system:v1:unresolved:00000000000000000000000000000000`. No rejected
+caller-supplied ref is echoed.
 
 ## Access, Audit, Retention, Hold, And Delete
 
@@ -214,8 +231,11 @@ correlation ref, and time. The event schema is
 [reasoning-evidence-audit-event.schema.json](../../agent-loop/operation/reasoning-evidence-retention/schemas/reasoning-evidence-audit-event.schema.json).
 
 Retention is content-kind and classification specific. No duration or expiry
-default is frozen here. Legal hold suspends expiry and purge without granting
-read access. Deletion progresses monotonically:
+default is frozen here. While legal hold is active, expiry evaluation is
+suspended and every tombstone, key-destruction, and ciphertext-purge transition
+is fenced. Hold does not grant read access: access and purpose denials remain
+independent and are still evaluated. Deletion otherwise progresses
+monotonically:
 
 ```text
 requested -> approved -> tombstoned -> key_destroyed -> ciphertext_purged -> verified

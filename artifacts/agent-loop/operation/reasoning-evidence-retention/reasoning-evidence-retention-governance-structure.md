@@ -90,6 +90,9 @@ hidden-availability values, four catalog classifications, provenance refs,
 policy/basis refs, keyed-digest fields, and deletion/hold states. Conditional
 rules require content metadata only for `captured`, forbid it otherwise, and
 require provider exposure provenance for provider summaries and traces.
+Every ref is constrained to the shared machine-opaque grammar
+`^[a-z][a-z0-9-]{1,15}:v[1-9][0-9]?:[a-z][a-z0-9-]{1,31}:[0-9a-f]{32}$`;
+non-empty prose, paths, URLs, and malformed legacy identifiers are rejected.
 
 ### Sensitive content envelope
 
@@ -116,13 +119,17 @@ cross-record semantics that JSON Schema cannot prove:
 - subject and AAD equality between metadata and envelope;
 - HMAC-SHA-256 digest equality for already-authorized decrypted bytes;
 - separate access and purpose decisions;
-- expiry, legal hold, delete ordering, and deleted-content denial;
-- ref-only projection allowlist;
+- expiry suspension under active legal hold without access or purpose grant;
+- legal-hold fences for tombstone, key destruction, and ciphertext purge;
+- ref-only projection allowlist plus strict validation of every projected ref;
 - provider summary versus exposed-trace attestation kind.
 
 The checker output is limited to `code`, `evidenceRef`, `retryable`, and
 `correlationRef`. Parsing and I/O failures also return a typed no-echo result;
-the inspected record, path, bytes, and exception are not printed.
+the inspected record, path, bytes, and exception are not printed. Caller refs
+are returned only after strict grammar validation; otherwise the checker uses
+the fixed safe sentinel
+`system:v1:unresolved:00000000000000000000000000000000`.
 
 Example report-only invocation against caller-owned fake files:
 
@@ -148,8 +155,9 @@ cover:
 | keyed digest mismatch                          | `digest_mismatch`; no bytes in result                                           |
 | tenant/workspace/session/evidence/AAD mismatch | `decrypt_failed`; no subject values in result                                   |
 | access or purpose denial                       | `access_denied` or `purpose_not_allowed`                                        |
-| legal hold and delete ordering                 | purge blocked by `legal_hold_active`; deleted content unreadable                |
-| projection content field                       | `hidden_reasoning_payload_forbidden`; value not echoed                          |
+| held and expired evidence                      | expiry suspended; access and purpose denials remain independent                 |
+| legal hold and destructive deletion ordering   | tombstone, key destruction, and purge blocked by `legal_hold_active`            |
+| projection content or malformed ref            | typed rejection; caller value not echoed or published                           |
 | provider summary used as trace or vice versa   | `provider_exposure_unverified`                                                  |
 | missing policy, basis, key, or digest-key ref  | typed fail-closed failure                                                       |
 

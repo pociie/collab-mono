@@ -166,6 +166,12 @@ required whenever canonical metadata publishes a keyed digest. Missing or
 invalid refs fail closed with typed no-echo errors. A `contentRef` never grants
 decrypt authority.
 
+“Opaque” is machine-enforced, not a synonym for non-empty. Every ref must match
+`^[a-z][a-z0-9-]{1,15}:v[1-9][0-9]?:[a-z][a-z0-9-]{1,31}:[0-9a-f]{32}$`.
+Schemas, semantic checks, envelope/AAD bindings, audit facts, failures, and
+projections share that grammar. Plaintext-shaped, path-shaped, and malformed
+refs fail closed; unvalidated caller refs are never echoed or projected.
+
 The following are deliberately deferred and must not be inferred: concrete ref
 values, retention duration or expiry default, key provider/custodian,
 legal-hold authority, deletion approver/authority, database identity, provider
@@ -281,7 +287,10 @@ Fake-only fixtures must prove:
 - access and purpose denial are separate and default-deny;
 - no failure, audit event, or projection echoes bytes, excerpts, paths, keys,
   provider output, or database locators;
-- active legal hold blocks purge without granting read access;
+- plaintext-shaped or malformed refs are rejected and cannot appear in typed
+  failures or projections;
+- active legal hold suspends expiry and fences tombstone, key destruction, and
+  purge without granting read access or overriding purpose denial;
 - deletion is monotonic and deleted content cannot be read;
 - projections remain within the ref/digest-only allowlist;
 - provider summaries and provider-exposed traces are never interchangeable;
@@ -354,9 +363,13 @@ views reference those facts instead of rewriting them.
 The current tool smoke requires Python execution, a JSON Schema validator,
 Prettier, link/readiness/registry scripts, Git diff/allowlist inspection, and a
 live Orca Dispatch capable of heartbeat and `worker_done`. Missing local
-dependencies are reported with the exact read-only fallback used. Node/npm
-outside the formal Node 22/npm 10/npm@10.9.2 envelope are generation-only and
-cannot support source, migration, database, E4, or activation claims.
+dependencies are reported with the exact read-only fallback used. If this
+isolated child has no local Ajv install, schema fixtures may resolve Ajv through
+`NODE_PATH` pointing at an existing sibling worktree's read-only `node_modules`;
+the receipt must name that path and must not install or mutate dependencies.
+Node/npm outside the formal Node 22/npm 10/npm@10.9.2 envelope are
+generation-only and cannot support source, migration, database, E4, or
+activation claims.
 
 ## Stop Conditions
 
@@ -381,9 +394,11 @@ python3 artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/test
 node artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/test_reasoning_evidence_schemas.cjs
 python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/agent-loop/operation/reasoning-evidence-retention
 python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md
-python3 artifacts/loop-architecture/scripts/loop_inventory.py docs/plan/agent-runtime
+python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/plan/agent-runtime/reasoning-evidence-retention-migration-plan.md
+python3 artifacts/loop-architecture/skill/loop-operation/scripts/loop_inventory.py docs/plan/agent-runtime
 python3 artifacts/loop-architecture/scripts/review_plan_readiness.py docs/plan/agent-runtime/reasoning-evidence-retention-migration-plan.md
 python3 artifacts/loop-architecture/scripts/check_loop_registry.py
+python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/operation/reasoning-evidence-retention
 npm run format:check -- --ignore-unknown \
   artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md \
   artifacts/agent-loop/operation/reasoning-evidence-retention \

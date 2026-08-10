@@ -39,7 +39,7 @@
     "retentionPolicyRef": { "$ref": "#/$defs/ref" },
     "processingBasisRef": { "$ref": "#/$defs/ref" },
     "consentRef": { "$ref": "#/$defs/ref" },
-    "encryptionAlgorithm": { "$ref": "#/$defs/ref" },
+    "encryptionAlgorithm": { "$ref": "#/$defs/algorithm" },
     "encryptionKeyRef": { "$ref": "#/$defs/ref" },
     "encryptionKeyVersionRef": { "$ref": "#/$defs/ref" },
     "wrappedDataKey": { "$ref": "#/$defs/base64" },
@@ -70,7 +70,16 @@
   },
   "anyOf": [{ "required": ["processingBasisRef"] }, { "required": ["consentRef"] }],
   "$defs": {
-    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,15}:v[1-9][0-9]?:[a-z][a-z0-9-]{1,31}:[0-9a-f]{32}$"
+    },
+    "algorithm": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
     "base64": {
       "type": "string",
       "minLength": 1,

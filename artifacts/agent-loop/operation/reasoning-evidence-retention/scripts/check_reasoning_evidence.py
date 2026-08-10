@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import hmac
 import json
+import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +30,12 @@ CONTENT_KINDS = frozenset(
         "lifecycle_narrative",
     }
 )
+REF_PATTERN_TEXT = (
+    r"^[a-z][a-z0-9-]{1,15}:v[1-9][0-9]?:"
+    r"[a-z][a-z0-9-]{1,31}:[0-9a-f]{32}$"
+)
+REF_PATTERN = re.compile(REF_PATTERN_TEXT)
+UNRESOLVED_REF = "system:v1:unresolved:00000000000000000000000000000000"
 AVAILABILITIES = frozenset(
     {
         "captured",
@@ -129,6 +136,34 @@ PROJECTION_FIELDS = frozenset(
         "legalHoldState",
     }
 )
+METADATA_REF_FIELDS = frozenset(
+    {
+        "evidenceId",
+        "tenantRef",
+        "workspaceRef",
+        "sessionId",
+        "sliceRef",
+        "runId",
+        "assignmentRef",
+        "sourceSystemRef",
+        "providerRef",
+        "modelRef",
+        "providerExposureRef",
+        "sourceEventRef",
+        "contentRef",
+        "digestKeyRef",
+        "accessPolicyRef",
+        "retentionPolicyRef",
+        "processingBasisRef",
+        "consentRef",
+        "createdByPrincipalRef",
+        "correlationRef",
+        "causationRef",
+        "policyVersion",
+        "supersedesRef",
+    }
+)
+PROJECTION_REF_FIELDS = METADATA_REF_FIELDS.intersection(PROJECTION_FIELDS)
 FORBIDDEN_PROJECTION_KEYS = frozenset(
     {
         "payload",
@@ -179,21 +214,24 @@ class Failure:
 
 def _safe_ref(record: Mapping[str, Any]) -> str:
     value = record.get("evidenceId") or record.get("operationRef")
-    return value if isinstance(value, str) and value else "unresolved"
+    return value if _valid_ref(value) else UNRESOLVED_REF
 
 
 def _safe_correlation(record: Mapping[str, Any]) -> str:
     value = record.get("correlationRef")
-    return value if isinstance(value, str) and value else "unresolved"
+    return value if _valid_ref(value) else UNRESOLVED_REF
 
 
 def failure(record: Mapping[str, Any], code: str, *, retryable: bool = False) -> Failure:
     return Failure(code, _safe_ref(record), retryable, _safe_correlation(record))
 
 
-def _non_empty_ref(record: Mapping[str, Any], field: str) -> bool:
-    value = record.get(field)
-    return isinstance(value, str) and bool(value.strip())
+def _valid_ref(value: Any) -> bool:
+    return isinstance(value, str) and REF_PATTERN.fullmatch(value) is not None
+
+
+def _valid_record_ref(record: Mapping[str, Any], field: str) -> bool:
+    return _valid_ref(record.get(field))
 
 
 def check_metadata(record: Mapping[str, Any]) -> list[Failure]:
@@ -212,7 +250,7 @@ def check_metadata(record: Mapping[str, Any]) -> list[Failure]:
         issues.append(failure(record, "classification_required"))
 
     for field in REQUIRED_REFS:
-        if not _non_empty_ref(record, field):
+        if not _valid_record_ref(record, field):
             if field == "retentionPolicyRef":
                 code = "retention_policy_missing"
             elif field == "createdByPrincipalRef":
@@ -221,7 +259,14 @@ def check_metadata(record: Mapping[str, Any]) -> list[Failure]:
                 code = "payload_ref_missing"
             issues.append(failure(record, code))
 
-    if not (_non_empty_ref(record, "processingBasisRef") or _non_empty_ref(record, "consentRef")):
+    for field in METADATA_REF_FIELDS.intersection(record):
+        if field not in REQUIRED_REFS and not _valid_record_ref(record, field):
+            issues.append(failure(record, "payload_ref_missing"))
+
+    if not (
+        _valid_record_ref(record, "processingBasisRef")
+        or _valid_record_ref(record, "consentRef")
+    ):
         issues.append(failure(record, "purpose_not_allowed"))
 
     availability = record.get("availability")
@@ -235,7 +280,7 @@ def check_metadata(record: Mapping[str, Any]) -> list[Failure]:
         if record.get("classification") == "secret_prohibited":
             issues.append(failure(record, "content_kind_not_allowed"))
         if record.get("contentKind") in PROVIDER_CONTENT_KINDS:
-            if record.get("producerType") != "provider" or not _non_empty_ref(
+            if record.get("producerType") != "provider" or not _valid_record_ref(
                 record, "providerExposureRef"
             ):
                 issues.append(failure(record, "provider_exposure_unverified"))
@@ -266,19 +311,35 @@ def check_envelope_binding(
         "contentKind",
         "policyVersion",
     )
-    if any(envelope.get(field) != metadata.get(field) for field in bound_fields):
+    bound_ref_fields = tuple(field for field in bound_fields if field != "contentKind")
+    if any(
+        not _valid_record_ref(metadata, field)
+        or not _valid_record_ref(envelope, field)
+        for field in bound_ref_fields
+    ) or any(envelope.get(field) != metadata.get(field) for field in bound_fields):
         issues.append(failure(metadata, "decrypt_failed"))
-    if any(aad.get(field) != metadata.get(field) for field in bound_fields):
+    if any(not _valid_record_ref(aad, field) for field in bound_ref_fields) or any(
+        aad.get(field) != metadata.get(field) for field in bound_fields
+    ):
         issues.append(failure(metadata, "decrypt_failed"))
+    if not _valid_record_ref(envelope, "envelopeId"):
+        issues.append(failure(metadata, "payload_ref_missing"))
     for field in ("encryptionKeyRef", "encryptionKeyVersionRef"):
-        if not _non_empty_ref(envelope, field):
+        if not _valid_record_ref(envelope, field):
             issues.append(failure(metadata, "key_unavailable", retryable=True))
     for field in ("accessPolicyRef", "retentionPolicyRef"):
-        if envelope.get(field) != metadata.get(field):
+        if (
+            not _valid_record_ref(envelope, field)
+            or not _valid_record_ref(metadata, field)
+            or envelope.get(field) != metadata.get(field)
+        ):
             issues.append(failure(metadata, "decrypt_failed"))
+    for field in ("processingBasisRef", "consentRef"):
+        if field in envelope and not _valid_record_ref(envelope, field):
+            issues.append(failure(metadata, "purpose_not_allowed"))
     if not (
-        _non_empty_ref(envelope, "processingBasisRef")
-        or _non_empty_ref(envelope, "consentRef")
+        _valid_record_ref(envelope, "processingBasisRef")
+        or _valid_record_ref(envelope, "consentRef")
     ):
         issues.append(failure(metadata, "purpose_not_allowed"))
     return _deduplicate(issues)
@@ -313,15 +374,16 @@ def authorize_content_access(
     if metadata.get("deletionState") in DELETE_STATES[3:]:
         issues.append(failure(metadata, "content_deleted"))
 
-    expiry = metadata.get("expiresAt")
-    if isinstance(expiry, str):
-        try:
-            parsed = datetime.fromisoformat(expiry.replace("Z", "+00:00"))
-            current = now or datetime.now(timezone.utc)
-            if parsed <= current:
+    if metadata.get("legalHoldState") != "active":
+        expiry = metadata.get("expiresAt")
+        if isinstance(expiry, str):
+            try:
+                parsed = datetime.fromisoformat(expiry.replace("Z", "+00:00"))
+                current = now or datetime.now(timezone.utc)
+                if parsed <= current:
+                    issues.append(failure(metadata, "content_expired"))
+            except ValueError:
                 issues.append(failure(metadata, "content_expired"))
-        except ValueError:
-            issues.append(failure(metadata, "content_expired"))
     return _deduplicate(issues)
 
 
@@ -350,6 +412,11 @@ def check_projection(
     keys = set(projection)
     if keys - PROJECTION_FIELDS or keys.intersection(FORBIDDEN_PROJECTION_KEYS):
         return [failure(metadata, "hidden_reasoning_payload_forbidden")]
+    if any(
+        not _valid_record_ref(projection, field)
+        for field in PROJECTION_REF_FIELDS.intersection(projection)
+    ):
+        return [failure(metadata, "payload_ref_missing")]
     return []
 
 
@@ -362,7 +429,7 @@ def check_provider_exposure(
     }.get(exposed_kind)
     if expected is None or metadata.get("contentKind") != expected:
         return [failure(metadata, "provider_exposure_unverified")]
-    if metadata.get("producerType") != "provider" or not _non_empty_ref(
+    if metadata.get("producerType") != "provider" or not _valid_record_ref(
         metadata, "providerExposureRef"
     ):
         return [failure(metadata, "provider_exposure_unverified")]
@@ -400,7 +467,10 @@ def main() -> int:
             issues.extend(check_projection(metadata, _read_object(args.projection)))
         issues = _deduplicate(issues)
     except (OSError, ValueError, json.JSONDecodeError):
-        placeholder = {"evidenceId": "unresolved", "correlationRef": "unresolved"}
+        placeholder = {
+            "evidenceId": UNRESOLVED_REF,
+            "correlationRef": UNRESOLVED_REF,
+        }
         issues = [failure(placeholder, "payload_ref_missing")]
 
     print(json.dumps(safe_result(issues), sort_keys=True))
