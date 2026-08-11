@@ -9,7 +9,9 @@ const required = {
   'docs/architecture/engineering-operating-model.md': [
     '# Engineering Operating Model',
     '## EOM-vision',
+    "### Relationship to DDD's Domain Vision Statement",
     '## EOM-tier-rule',
+    '## EOM-current-focus',
     '## EOM-capabilities',
     '## EOM-quality-crosswalk',
     '## EOM-combinations-and-conflicts',
@@ -27,6 +29,7 @@ const required = {
     'Beneficial combinations',
     'Tradeoffs',
     'stakeholder decision pending',
+    'Domain-Driven Design Reference',
     '2026-08-11',
   ],
   'artifacts/agents/engineering/references/architecture-characteristics.md': [
@@ -36,6 +39,10 @@ const required = {
     'engineering-operating-model.md#eom-decision-protocol',
   ],
   'docs/operations/agent-workflow.md': ['engineering-operating-model.md#eom-decision-protocol'],
+  'artifacts/loop-architecture/README.md': [
+    '## Engineering Decision-Support Boundary',
+    'docs/architecture/engineering-operating-model.md',
+  ],
   'AGENTS.md': ['docs/architecture/engineering-operating-model.md'],
 };
 const links = [
@@ -45,6 +52,8 @@ const links = [
   '../../artifacts/loop-architecture/core/worktree-lifecycle-governance.md',
   '../../artifacts/loop-architecture/core/semantic-contribution-integration-governance.md',
   '../../artifacts/loop-architecture/core/source-control-governance.md',
+  '../../artifacts/loop-architecture/core/branch-operation-governance.md',
+  '../../artifacts/loop-architecture/package/shared-worktree-coordination-contract.md',
 ];
 const failures = [];
 

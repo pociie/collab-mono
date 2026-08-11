@@ -7,6 +7,21 @@ It helps workers create, manage, compose, validate, and improve loop packages wi
 
 Use this root document as the entry point.
 
+## Engineering Decision-Support Boundary
+
+A selected product Domain Vision Statement owns the Core Domain's purpose,
+differentiating value, and beneficiary interests. The
+[Engineering Operating Model](../../docs/architecture/engineering-operating-model.md)
+owns the project-specific quality priorities, characteristic combinations,
+tradeoffs, evidence expectations, and decision rules that protect that value.
+This directory owns the provider-neutral mechanisms by which already-authorized
+work executes, converges, recovers, integrates, and settles.
+
+Loop contracts may carry an accepted vision or engineering-decision reference,
+observe its execution, and stop on missing or stale authority. They do not
+select stakeholder value priorities, redefine the Domain Vision, score an
+architecture, or turn runtime evidence into acceptance authority.
+
 ## Directory Structure
 
 ```text
@@ -253,7 +268,7 @@ For creating or reviewing a context-specific loop package:
 20. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
     narrowly justified procedural escape from a declarative model.
-20. [Operational Observability Contract](./package/operational-observability-contract/README.md)
+21. [Operational Observability Contract](./package/operational-observability-contract/README.md)
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no
     authority effect.

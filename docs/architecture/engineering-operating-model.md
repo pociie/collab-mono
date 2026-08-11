@@ -16,6 +16,26 @@ approval mechanism, **it** makes beneficiaries, problem, capability boundary,
 value, differentiator, and refusal explicit: it refuses to invent authority,
 thresholds, compliance, runtime state, or acceptance from activity signals.
 
+### Relationship to DDD's Domain Vision Statement
+
+DDD's Domain Vision Statement is a short, revisable description of the Core
+Domain, its differentiating value, and the interests it serves. The paragraph
+above is an engineering-facing vision for decision support; it does not replace
+a product Domain Vision Statement for Collab's Core Domain. When product/domain
+owners select such a statement, it supplies the value direction and this model
+must translate—not redefine—that direction into engineering characteristics,
+evidence, combinations, tradeoffs, and stop rules.
+
+| Surface                                                                      | Primary question                                                  | Owns                                                                                                   | Does not own                                                      |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| selected product Domain Vision Statement                                     | Why is the Core Domain valuable and differentiating, and to whom? | concise Core Domain purpose, value proposition, beneficiary interests, and revisions from insight      | engineering mechanics, live work state, or delivery acceptance    |
+| this Engineering Operating Model                                             | How should engineering protect and deliver that value?            | quality priorities, capability boundaries, combinations, tradeoffs, evidence, and decision rules       | product value authority, runtime coordination, or self-acceptance |
+| [`artifacts/loop-architecture`](../../artifacts/loop-architecture/README.md) | How does authorized work execute, converge, recover, and settle?  | provider-neutral work, authority, worktree, contribution, delivery, recovery, and settlement contracts | stakeholder value priority, architecture scoring, or acceptance   |
+
+Fitness checks may verify that these responsibilities remain represented, but
+they do not promote a vision, preference, observation, or runtime receipt into
+decision or acceptance authority.
+
 ### Engineering goals
 
 1. Preserve user intent, domain language, invariants, and public contracts.
@@ -63,6 +83,34 @@ a higher tier. Tiering is a decision rule, not equal weight inside a tier.
 | Tier 1 | state convergence across intent, execution, contribution, delivery, and runtime effect; reliability, idempotency, deterministic validation, and reproducibility; compatibility and controlled migration; ownership clarity, isolation, and bounded failure; reversibility, resumability, and operational settlement | For incomplete/contradictory evidence, prefer containment, reconciliation, and recoverable progress over throughput. |
 | Tier 2 | domain purity and architectural fitness; maintainability, cohesion, and low connascence; testability and independent reviewability; observability, traceability, and explainability; portability, evolvability, interoperability, and replaceable adapters; operability and understandable documentation            | Compare material characteristics with scenario evidence; record `unavailable` evidence rather than infer it.         |
 | Tier 3 | feedback speed, delivery lead time, concurrency, and scalability; automation and bounded autonomy; token/tool/cost efficiency per accepted outcome; developer experience and cognitive-load reduction                                                                                                               | Tier 3 only while Tier 0/1 hold and Tier 2 guard metrics do not regress beyond accepted budget.                      |
+
+## EOM-current-focus
+
+During the current project-structure reorganization, the tier order remains the
+decision rule while the following characteristics receive explicit attention:
+
+1. **Tier 0 floor — semantic correctness and evidence integrity.** Preserve
+   domain language, invariants, public intent, authority, and canonical evidence;
+   no throughput gain compensates for losing them.
+2. **Tier 1 dominant focus — convergence, ownership, recoverability, and
+   compatibility.** Keep plan, worktree, contribution, Git delivery, and effect
+   state reconcilable; make every changed surface owned, resumable, and safely
+   migratable.
+3. **Tier 2 guard — domain purity, reviewability, and operational legibility.**
+   Preserve domain/application dependency direction, independent validation,
+   and enough traceability to diagnose and settle work without importing
+   provider concerns into the model.
+4. **Tier 3 constrained optimization — feedback speed, concurrency, and cost.**
+   Optimize them only inside the safe set left by Tiers 0–2, using accepted
+   outcomes rather than activity volume as the denominator.
+
+For work execution, the default expression of this focus is a task-root
+worktree with one serialized writer, concurrent readers, validation after claim
+release, and integration after acceptance. Use a delegated child only for the
+closed isolation/recovery reasons and bottom-up settlement defined by
+[worktree lifecycle governance](../../artifacts/loop-architecture/core/worktree-lifecycle-governance.md),
+the [shared-worktree coordination contract](../../artifacts/loop-architecture/package/shared-worktree-coordination-contract.md),
+and [branch-operation governance](../../artifacts/loop-architecture/core/branch-operation-governance.md).
 
 ## EOM-capabilities
 
@@ -116,32 +164,36 @@ instrumentation evidence only—not a productivity measure.
 
 ### Beneficial combinations
 
-| Combination                                                    | Emergent value                                                 |
-| -------------------------------------------------------------- | -------------------------------------------------------------- |
-| bounded autonomy + explicit authority + independent validation | safe delegation without self-approval                          |
-| domain purity + portability + testability                      | provider-independent business behavior that is cheap to verify |
-| observability + traceability + recovery                        | diagnosable and resumable operation rather than opaque retry   |
-| isolation + ownership clarity + semantic reconciliation        | useful parallelism with controlled fan-in                      |
-| consistency + idempotency + immutable receipts                 | retry-safe convergence across tools and providers              |
-| compatibility + evolvability + bounded migration               | change without silent consumer breakage                        |
-| maintainability + small slices + fast focused checks           | short feedback loops with limited regression radius            |
-| privacy + content-free correlation + bounded metrics           | learning without sensitive reasoning/source payloads           |
-| cost efficiency + accepted-outcome denominator + guard metrics | cheaper delivery without low-quality activity                  |
+| Combination                                                                      | Emergent value                                                 |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| bounded autonomy + explicit authority + independent validation                   | safe delegation without self-approval                          |
+| domain purity + portability + testability                                        | provider-independent business behavior that is cheap to verify |
+| observability + traceability + recovery                                          | diagnosable and resumable operation rather than opaque retry   |
+| isolation + ownership clarity + semantic reconciliation                          | useful parallelism with controlled fan-in                      |
+| consistency + idempotency + immutable receipts                                   | retry-safe convergence across tools and providers              |
+| compatibility + evolvability + bounded migration                                 | change without silent consumer breakage                        |
+| maintainability + small slices + fast focused checks                             | short feedback loops with limited regression radius            |
+| privacy + content-free correlation + bounded metrics                             | learning without sensitive reasoning/source payloads           |
+| cost efficiency + accepted-outcome denominator + guard metrics                   | cheaper delivery without low-quality activity                  |
+| task-root co-location + one serialized writer + independent validation           | low-handoff collaboration without concurrent mutation          |
+| delegated child isolation + bottom-up integration + root-only delivery           | scalable decomposition without uncontrolled PR fan-out         |
+| separate worktree/Git/Task/semantic lineage + immutable checkpoints + settlement | recoverable orchestration without conflating authorities       |
 
 ### Tradeoffs
 
-| Conflict pair                                                                    | Default                                             | Permitted exception                                 | Required evidence                                       | Stop/escalation                               |
-| -------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------- |
-| delivery speed vs stability and validation depth                                 | stability and validation depth                      | authorized bounded slice                            | validation depth, recovery route, and effect evidence   | stop/escalate when evidence is absent         |
-| agent autonomy vs human/policy control                                           | human/policy control                                | explicit authority-bounded autonomy                 | authority, validation, and expiry                       | stop/escalate absent authority                |
-| parallelism vs ownership and state consistency                                   | ownership and state consistency                     | isolated, reconciled parallel work                  | ownership, semantic claim, and reconciliation evidence  | stop/escalate overlap or divergence           |
-| flexibility/local optimization vs standards and cross-module coherence           | standards and cross-module coherence                | accepted bounded local variation                    | governing revision and affected-module evidence         | stop/escalate unilateral drift                |
-| observability/debuggability vs privacy and cardinality                           | privacy and cardinality boundaries                  | approved minimum diagnostic collection              | data classification, cardinality, and review            | stop/escalate sensitive or unbounded labels   |
-| innovation/evolvability vs compatibility and migration cost                      | compatibility and migration cost                    | accepted controlled migration                       | consumers, migration, and rollback evidence             | stop/escalate unapproved breakage             |
-| strong enforcement vs report-only learning and false-positive risk               | report-only learning                                | promotion after repeated accepted guidance/evidence | repeated evidence, false-positive review, and authority | stop/escalate premature hard gate             |
-| reuse/abstraction vs local clarity and premature generalization                  | local clarity                                       | demonstrated repeated stable need                   | use sites, maintenance burden, and review               | stop/escalate premature generalization        |
-| resilience/retry vs duplicate effects and stale work                             | duplicate-effect and stale-work protection          | idempotent recoverable retry                        | identity, immutable receipts, and settlement evidence   | stop/escalate non-idempotent or stale effect  |
-| cost/latency optimization vs correctness, evidence coverage, and maintainability | correctness, evidence coverage, and maintainability | accepted bounded optimization                       | guard metrics, validation, and maintenance evidence     | stop/escalate regressions or missing evidence |
+| Conflict pair                                                                    | Default                                             | Permitted exception                                 | Required evidence                                                                    | Stop/escalation                                 |
+| -------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| delivery speed vs stability and validation depth                                 | stability and validation depth                      | authorized bounded slice                            | validation depth, recovery route, and effect evidence                                | stop/escalate when evidence is absent           |
+| agent autonomy vs human/policy control                                           | human/policy control                                | explicit authority-bounded autonomy                 | authority, validation, and expiry                                                    | stop/escalate absent authority                  |
+| parallelism vs ownership and state consistency                                   | ownership and state consistency                     | isolated, reconciled parallel work                  | ownership, semantic claim, and reconciliation evidence                               | stop/escalate overlap or divergence             |
+| flexibility/local optimization vs standards and cross-module coherence           | standards and cross-module coherence                | accepted bounded local variation                    | governing revision and affected-module evidence                                      | stop/escalate unilateral drift                  |
+| observability/debuggability vs privacy and cardinality                           | privacy and cardinality boundaries                  | approved minimum diagnostic collection              | data classification, cardinality, and review                                         | stop/escalate sensitive or unbounded labels     |
+| innovation/evolvability vs compatibility and migration cost                      | compatibility and migration cost                    | accepted controlled migration                       | consumers, migration, and rollback evidence                                          | stop/escalate unapproved breakage               |
+| strong enforcement vs report-only learning and false-positive risk               | report-only learning                                | promotion after repeated accepted guidance/evidence | repeated evidence, false-positive review, and authority                              | stop/escalate premature hard gate               |
+| reuse/abstraction vs local clarity and premature generalization                  | local clarity                                       | demonstrated repeated stable need                   | use sites, maintenance burden, and review                                            | stop/escalate premature generalization          |
+| resilience/retry vs duplicate effects and stale work                             | duplicate-effect and stale-work protection          | idempotent recoverable retry                        | identity, immutable receipts, and settlement evidence                                | stop/escalate non-idempotent or stale effect    |
+| cost/latency optimization vs correctness, evidence coverage, and maintainability | correctness, evidence coverage, and maintainability | accepted bounded optimization                       | guard metrics, validation, and maintenance evidence                                  | stop/escalate regressions or missing evidence   |
+| task-root reuse vs delegated child isolation                                     | task root with one serialized writer                | a closed isolation/recovery reason                  | exact selector/receipt, ownership, checkpoint/digest, selected base, and actual HEAD | stop/escalate unknown ownership or any mismatch |
 
 ## EOM-decision-protocol
 
@@ -255,15 +307,16 @@ secret/destructive expansion; or related issue contract/base drift.
 
 ## EOM-references
 
-| Primary source                                                                                                      | Edition/version or publication identity        | Reviewed   | Collab mapping                                     | Applicability limitation/disposition                                           |
-| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------- | -------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [ISO/IEC 25010](https://www.iso.org/standard/78176.html)                                                            | ISO/IEC 25010:2023                             | 2026-08-11 | quality exploration checklist and QAW candidates   | not a prescribed metric set or conformance claim                               |
-| [SEI Quality Attribute Workshop collection](https://www.sei.cmu.edu/library/quality-attribute-workshop-collection/) | SEI library collection                         | 2026-08-11 | scenario framing and stakeholder prioritization    | priorities/thresholds are stakeholder decision pending                         |
-| [SEI ATAM technical report](https://www.sei.cmu.edu/documents/1980/2001_004_001_13835.pdf)                          | CMU/SEI-2001-TR-004                            | 2026-08-11 | tradeoff, sensitivity, risk, and non-risk analysis | no architecture score or acceptance authority                                  |
-| [NIST SSDF](https://doi.org/10.6028/NIST.SP.800-218)                                                                | NIST SP 800-218 Rev. 1.1                       | 2026-08-11 | secure-development vocabulary                      | does not replace threat modeling, assessment, or prove compliance              |
-| [Google SRE SLO guidance](https://sre.google/sre-book/service-level-objectives/)                                    | Site Reliability Engineering book, SLO chapter | 2026-08-11 | selected service journey/indicator discussion      | applies only after service owner selects journey, window, target, and response |
-| [DORA metrics](https://dora.dev/guides/dora-metrics/)                                                               | DORA guide                                     | 2026-08-11 | application/service delivery evidence              | complete joins only; never person/model/provider/Task ranking                  |
-| [SPACE framework](https://dl.acm.org/doi/10.1145/3454124.3454127)                                                   | ACM Queue/CHI 2021 publication                 | 2026-08-11 | balanced qualitative guardrail                     | not workforce surveillance or a required survey                                |
+| Primary source                                                                                                                    | Edition/version or publication identity         | Reviewed   | Collab mapping                                               | Applicability limitation/disposition                                               |
+| --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [Eric Evans, Domain-Driven Design Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) | 2015 reference; Domain Vision Statement pattern | 2026-08-11 | product-vision and engineering-model responsibility boundary | guides Core Domain value direction; does not grant runtime or acceptance authority |
+| [ISO/IEC 25010](https://www.iso.org/standard/78176.html)                                                                          | ISO/IEC 25010:2023                              | 2026-08-11 | quality exploration checklist and QAW candidates             | not a prescribed metric set or conformance claim                                   |
+| [SEI Quality Attribute Workshop collection](https://www.sei.cmu.edu/library/quality-attribute-workshop-collection/)               | SEI library collection                          | 2026-08-11 | scenario framing and stakeholder prioritization              | priorities/thresholds are stakeholder decision pending                             |
+| [SEI ATAM technical report](https://www.sei.cmu.edu/documents/1980/2001_004_001_13835.pdf)                                        | CMU/SEI-2001-TR-004                             | 2026-08-11 | tradeoff, sensitivity, risk, and non-risk analysis           | no architecture score or acceptance authority                                      |
+| [NIST SSDF](https://doi.org/10.6028/NIST.SP.800-218)                                                                              | NIST SP 800-218 Rev. 1.1                        | 2026-08-11 | secure-development vocabulary                                | does not replace threat modeling, assessment, or prove compliance                  |
+| [Google SRE SLO guidance](https://sre.google/sre-book/service-level-objectives/)                                                  | Site Reliability Engineering book, SLO chapter  | 2026-08-11 | selected service journey/indicator discussion                | applies only after service owner selects journey, window, target, and response     |
+| [DORA metrics](https://dora.dev/guides/dora-metrics/)                                                                             | DORA guide                                      | 2026-08-11 | application/service delivery evidence                        | complete joins only; never person/model/provider/Task ranking                      |
+| [SPACE framework](https://dl.acm.org/doi/10.1145/3454124.3454127)                                                                 | ACM Queue/CHI 2021 publication                  | 2026-08-11 | balanced qualitative guardrail                               | not workforce surveillance or a required survey                                    |
 
 Durable support references remain the linked repository contracts above. No
 mutable Run, temporary directory, or run-local evidence reference is durable
