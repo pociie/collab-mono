@@ -19,6 +19,7 @@ ported work discovered inside and outside the selected Orca lineage.
 | SQLite lock contention                | 701f392          | ported semantically                 | Integrated ledger busy classifier and two-connection retry test in 985c92a                               |
 | Gateway restart baseline              | e49dbdb          | ported semantically                 | Test-only CLI authority and authenticated developer-ready socket baseline in 985c92a                     |
 | Issue/worktree/A2A governance         | 9e7f04e          | integrated exactly                  | Revision-bound propagation, canonical language, tool adapters, reusable profiles/loop, and trace context |
+| Operational observability governance  | a713efa          | integrated exactly                  | Balanced metric catalog, source-quality contract, Orca history baseline, checker, review hook, and #60   |
 
 ## Preserved Invariants
 
@@ -40,6 +41,14 @@ ported work discovered inside and outside the selected Orca lineage.
 - `.collab/memory` is the canonical runtime root and portable evidence reaches
   it only through a resolved adapter; the old profile field remains read-only
   compatibility input.
+- metrics preserve population, window, source, quality, limitations, ratio or
+  distribution evidence, privacy, bounded dimensions, and `authorityEffect:
+none`;
+- metric observations and signals never decide completion, orchestration
+  mutation, worker stop, ownership transfer, PR merge, or authority widening;
+- the Orca history snapshot remains a report-only lifecycle and data-quality
+  baseline and does not infer productivity, terminal liveness, active work
+  time, or delivery success.
 
 ## Validation
 
@@ -56,6 +65,10 @@ ported work discovered inside and outside the selected Orca lineage.
 - ubiquitous-language checker: 3 tests passed;
 - evidence-validation-reuse checks: 17 tests passed;
 - delivery-architecture and agent-composition checks passed;
+- operational observation checker: 9 tests passed;
+- operational observation JSON Schema validation passed;
+- loop links and registry: 0 issues, 0 warnings;
+- issue/worktree orchestration package: 0 issues, 0 warnings;
 - loop architecture: 0 issues, 0 warnings;
 - root typecheck and fitness passed.
 
@@ -64,6 +77,9 @@ limitation already recorded in PR 57; every changed parser-supported file is
 formatted.
 
 Runtime delivery/acknowledgement and automated privacy-safe profile observation
-remain report-only follow-ups in GitHub issues 58 and 59. The audit Run also
-retains a typed `dispatch_capability_invalid` completion-delivery failure; it
-was not relabeled as successful runtime convergence.
+remain report-only follow-ups in GitHub issues 58 and 59. Correlated runtime
+events, cross-system joins, resource-settlement receipts, exporters, and
+production-like shadow observation remain follow-up work in GitHub issue 60.
+The audit Run also retains a typed `dispatch_capability_invalid`
+completion-delivery failure; it was not relabeled as successful runtime
+convergence.

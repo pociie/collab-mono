@@ -209,6 +209,9 @@ and owned paths without rewriting unrelated history.
 ## Observability Aggregation
 
 Metrics keep their original scope and aggregate only after pattern-local gates.
+Shared reports map context-local ids to the
+[Operational Observability Contract](../package/operational-observability-contract/README.md)
+and preserve population, data-quality, source, privacy, and authority metadata.
 
 - Sum additive counts such as tokens, calls, failures, and duration with
   concurrency-aware wall-time separation.
@@ -217,8 +220,9 @@ Metrics keep their original scope and aggregate only after pattern-local gates.
   snapshot.
 - Use maximum or distribution values for queue depth, fan-in wait, heartbeat
   age, and review latency.
-- Preserve branch, revision, task, and subtree labels before computing slice or
-  session totals.
+- Preserve branch, revision, task, and subtree refs in diagnostic evidence
+  before computing slice or session totals. Do not export those unbounded ids
+  as metric dimensions.
 - Report rejected revisions, non-selected routes, dissent, deferred branches,
   failed workers, and coordinator interventions separately from delivered
   output.

@@ -102,6 +102,21 @@
       "id": "handoff",
       "definition": "Explicit ownership transfer with acceptance",
       "excludedMeanings": ["message", "delegation"]
+    },
+    {
+      "id": "metric_observation",
+      "definition": "Catalog-aligned aggregate with population, window, unit, quality and source refs",
+      "excludedMeanings": ["raw_event", "decision"]
+    },
+    {
+      "id": "signal",
+      "definition": "Bounded interpretation of one or more metric observations",
+      "excludedMeanings": ["authority", "alert_action", "completion"]
+    },
+    {
+      "id": "dashboard",
+      "definition": "Replaceable projection of observations and signals",
+      "excludedMeanings": ["canonical_fact_store"]
     }
   ],
   "ambiguousAliases": [
@@ -120,6 +135,11 @@
       "alias": "done",
       "requiresQualification": true,
       "candidates": ["dispatch_outcome", "task_state", "contribution_state", "work_item_state"]
+    },
+    {
+      "alias": "observation",
+      "requiresQualification": true,
+      "candidates": ["evidence", "metric_observation"]
     }
   ],
   "migrationAliases": [

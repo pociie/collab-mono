@@ -1,8 +1,8 @@
 {
   "kind": "semantic-contribution-reconciliation/v1",
-  "recordId": "reconciliation:issue-42:pr-57:r2",
-  "revision": 2,
-  "supersedesRecordRef": "reconciliation:issue-42:pr-57:r1",
+  "recordId": "reconciliation:issue-42:pr-57:r3",
+  "revision": 3,
+  "supersedesRecordRef": "reconciliation:issue-42:pr-57:r2",
   "repository": {
     "id": "github:pociie/collab-mono",
     "baseCommit": "7227e39b4f8351c3e27c75237661c303ff5c5f84",
@@ -10,7 +10,7 @@
   },
   "integration": {
     "branch": "judangs/issue42-final-integration",
-    "candidateCommit": "9e7f04ef9c145c6f116acf6151aa6d60bf5e5397",
+    "candidateCommit": "a713efaabee742e4573031d26961ebc21ae4fa14",
     "ownerRef": "github:judangs",
     "pullRequestRef": "github:pociie/collab-mono#57"
   },
@@ -40,26 +40,39 @@
       "github:pociie/collab-mono#45",
       "github:pociie/collab-mono#57",
       "github:pociie/collab-mono#58",
-      "github:pociie/collab-mono#59"
+      "github:pociie/collab-mono#59",
+      "github:pociie/collab-mono#60"
     ],
     "objectiveRef": "objective:issue-42-pr-57",
-    "objectiveRevision": 2,
-    "planRef": "path:docs/plan/artifacts/issue-worktree-a2a-orchestration.md",
-    "changeImpactRefs": ["request:user:2026-08-11:worktree-a2a-tool-neutrality-extraction"],
-    "coordinationReceiptRefs": ["orca:run:run_028501f0b24a"],
+    "objectiveRevision": 3,
+    "planRef": "path:docs/plan/artifacts/operational-observability.md",
+    "changeImpactRefs": [
+      "request:user:2026-08-11:worktree-a2a-tool-neutrality-extraction",
+      "request:user:2026-08-11:operational-observability-and-improvement"
+    ],
+    "coordinationReceiptRefs": [
+      "orca:run:run_028501f0b24a",
+      "orca:snapshot:orca-history:2026-08-11"
+    ],
     "agentProfileRefs": [
       "path:artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
       "path:artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml"
     ],
     "toolAdapterRefs": [
-      "path:artifacts/loop-architecture/package/tool-adapter-contract/examples/orchestration-adapter.example.json"
+      "path:artifacts/loop-architecture/package/tool-adapter-contract/examples/orchestration-adapter.example.json",
+      "adapter:orca-orchestration-history-query:v1",
+      "adapter:orca-worktree-history-query:v1"
     ],
     "extensionRefs": [],
     "sourceAttributionRefs": [
       "https://addyosmani.com/blog/agents-md/",
       "https://addyosmani.com/blog/agentic-autonomy-levels/",
       "https://addyosmani.com/blog/cognitive-parallel-agents/",
-      "https://addyosmani.com/blog/good-spec/"
+      "https://addyosmani.com/blog/good-spec/",
+      "https://opentelemetry.io/docs/",
+      "https://opentelemetry.io/docs/concepts/semantic-conventions/",
+      "https://prometheus.io/docs/practices/naming/",
+      "https://prometheus.io/docs/practices/instrumentation/"
     ]
   },
   "contributions": [
@@ -562,6 +575,153 @@
         "github:pociie/collab-mono#59",
         "orca:run:run_028501f0b24a:dispatch-capability-invalid"
       ]
+    },
+    {
+      "id": "contribution:issue42:operational-observability-governance",
+      "problem": "Use engineering and Orca operation history to improve flow, quality, coordination, delivery, cost efficiency, and recovery without mistaking activity for productivity or coupling common metric meaning to one telemetry provider.",
+      "source": {
+        "worktreeRef": "orca:issue42-final-integration",
+        "workspaceParentRef": "orca:implement-issue-42",
+        "gitBaseCommit": "5750d36122b032ae653618476d5cb9820c71a97c",
+        "branch": "judangs/issue42-final-integration",
+        "commits": ["a713efaabee742e4573031d26961ebc21ae4fa14"],
+        "retainedRef": "refs/remotes/origin/judangs/issue42-final-integration",
+        "changedPaths": [
+          "artifacts/loop-architecture/core/operational-observability-governance.md",
+          "artifacts/loop-architecture/package/operational-observability-contract/",
+          "artifacts/loop-architecture/hooks/operational-observability-review.md",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/",
+          "docs/plan/artifacts/operational-observability.md"
+        ],
+        "semanticDomains": [
+          "engineering.operational-observability",
+          "runtime.telemetry-data-quality",
+          "orchestration.lifecycle-settlement",
+          "improvement.metric-decision-separation",
+          "tooling.observability-port-adapter-boundary"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "github:pociie/collab-mono#57",
+        "github:pociie/collab-mono#60",
+        "request:user:2026-08-11:operational-observability-and-improvement",
+        "path:docs/plan/artifacts/operational-observability.md",
+        "https://opentelemetry.io/docs/",
+        "https://opentelemetry.io/docs/concepts/semantic-conventions/",
+        "https://prometheus.io/docs/practices/naming/",
+        "https://prometheus.io/docs/practices/instrumentation/"
+      ],
+      "disposition": "integrated_exact",
+      "reasonCodes": [
+        "accepted_observability_revision_requires_balanced_reproducible_and_authority_neutral_metrics"
+      ],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-OBSERVABILITY-AUTHORITY-001",
+          "kind": "safety",
+          "statement": "Operational facts may become metric observations and bounded signals, but a metric, exporter, dashboard, or threshold cannot complete work, mutate orchestration, stop a worker, transfer ownership, merge a PR, or widen authority.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "request:user:2026-08-11:operational-observability-and-improvement"
+            },
+            {
+              "class": "observed",
+              "ref": "git:a713efaabee742e4573031d26961ebc21ae4fa14"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/loop-architecture/core/operational-observability-governance.md#Observation-Stack",
+            "path:artifacts/loop-architecture/package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json",
+            "path:artifacts/loop-architecture/hooks/operational-observability-review.md"
+          ],
+          "validationRefs": [
+            "test:artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py",
+            "validation:operational-observation-schema:passed"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-OBSERVABILITY-DATA-QUALITY-001",
+          "kind": "data",
+          "statement": "Every shared metric declares population, window, source refs, quality, limitations, bounded dimensions, ratio denominator or distribution sample metadata, and treats unavailable as distinct from zero.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "orca:snapshot:orca-history:2026-08-11"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json",
+            "path:artifacts/loop-architecture/package/operational-observability-contract/examples/orca-history-baseline.example.json",
+            "path:artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py"
+          ],
+          "validationRefs": [
+            "validation:operational-observation-checker:9-passed",
+            "validation:operational-observation-schema:passed",
+            "validation:loop-architecture:0-issues-0-warnings"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-OBSERVABILITY-PRIVACY-TOOL-001",
+          "kind": "architecture",
+          "statement": "Common metric semantics remain provider-neutral; telemetry exporters are composition adapters, high-cardinality correlation refs remain externalized, and prompts, transcripts, hidden reasoning, credentials, source contents, and unrestricted output are excluded.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "https://opentelemetry.io/docs/concepts/semantic-conventions/"
+            },
+            {
+              "class": "declared",
+              "ref": "https://prometheus.io/docs/practices/naming/"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/loop-architecture/core/tool-integration-governance.md#Tool-Specific-Mappings",
+            "path:artifacts/loop-architecture/core/operational-observability-governance.md#Privacy-And-Cardinality",
+            "path:artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json#dimensionPolicy"
+          ],
+          "validationRefs": [
+            "test:artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py#test_high_cardinality_dimension_is_rejected",
+            "test:artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py#test_sensitive_field_is_rejected"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-ORCA-HISTORY-BASELINE-001",
+          "kind": "behavioral",
+          "statement": "The Orca history baseline preserves inventory, lifecycle, linkage, provenance, resource settlement, and terminal-duration observations with explicit limitations and does not infer productivity, liveness, active work time, or delivery success.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "orca:snapshot:orca-history:2026-08-11"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/loop-architecture/package/operational-observability-contract/examples/orca-history-baseline.example.json",
+            "path:docs/plan/artifacts/operational-observability.md#Baseline-Findings"
+          ],
+          "validationRefs": [
+            "validation:operational-observation-checker:strict-passed",
+            "validation:loop-links:0-issues-0-warnings",
+            "validation:loop-registry:0-issues-0-warnings"
+          ]
+        }
+      ],
+      "targetCommits": ["a713efaabee742e4573031d26961ebc21ae4fa14"],
+      "differences": [
+        "The baseline is a read-only snapshot, not an event stream, and cannot partition queue, worker, blocked, review, fan-in, or settlement duration.",
+        "Runtime correlation, lifecycle events, resource settlement receipts, exporters, and production-like shadow observation remain follow-up work in GitHub issue 60."
+      ],
+      "residualRiskRefs": [
+        "github:pociie/collab-mono#60",
+        "limitation:missing-cross-system-links",
+        "limitation:status-timestamps-not-active-work-time",
+        "limitation:snapshot-not-event-stream"
+      ]
     }
   ],
   "readiness": {
@@ -584,6 +744,11 @@
       "validation:evidence-validation-reuse:17-passed",
       "validation:delivery-architecture-compatibility:passed",
       "validation:agent-composition:passed",
+      "validation:operational-observation-checker:9-passed",
+      "validation:operational-observation-schema:passed",
+      "validation:loop-links:0-issues-0-warnings",
+      "validation:loop-registry:0-issues-0-warnings",
+      "validation:loop-package:issue-worktree-orchestration:0-issues-0-warnings",
       "validation:root-typecheck:passed",
       "validation:fitness:passed"
     ],
@@ -591,6 +756,7 @@
       "baseline:repository-wide-format-preexisting-issues",
       "github:pociie/collab-mono#58",
       "github:pociie/collab-mono#59",
+      "github:pociie/collab-mono#60",
       "orca:run:run_028501f0b24a:dispatch-capability-invalid"
     ]
   }

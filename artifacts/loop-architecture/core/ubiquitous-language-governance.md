@@ -13,32 +13,35 @@ common contracts only through an explicit anti-corruption mapping.
 
 ## Canonical Terms
 
-| Term           | Meaning                                                              | Must not be used as                    |
-| -------------- | -------------------------------------------------------------------- | -------------------------------------- |
-| goal           | desired user or product outcome                                      | a runtime Task                         |
-| objective      | bounded outcome of one coordinated Run                               | an issue title or individual command   |
-| work item      | durable unit of intent, dependency, decision, and acceptance         | live execution state                   |
-| plan           | versioned route from objective to slices and validation              | mutable runtime ledger                 |
-| phase          | ordered plan contract with its own revision and gate                 | generic synonym for any Task           |
-| slice          | bounded delivery unit with ownership and acceptance                  | worker attempt                         |
-| Run            | orchestration namespace, inbox, and lifecycle scope                  | chat session or Git worktree           |
-| Task           | executable dependency-graph node inside a Run                        | issue, plan, or worker                 |
-| Dispatch       | one assignment attempt for a Task                                    | durable ownership                      |
-| worker         | runtime executor of a Dispatch                                       | reusable agent profile                 |
-| agent profile  | reusable role, evidence, skill, stop, and reporting contract         | live worker identity                   |
-| assignment     | revision-bound role and authority binding                            | role profile alone                     |
-| work session   | resumable execution context for one assignment                       | Run by default                         |
-| runtime memory | runtime-owned canonical state rooted at `.collab/memory`             | portable artifact root or work session |
-| worktree       | Git checkout with an independent index and working tree              | Orca lineage or branch                 |
-| contribution   | source, finding, validation, or decision output offered to fan-in    | automatic integration                  |
-| artifact       | durable, addressable project content                                 | every temporary observation            |
-| evidence       | observed, declared, decided, or inferred fact with a reference       | hidden reasoning                       |
-| receipt        | immutable record of delivery, acknowledgement, validation, or effect | permission by itself                   |
-| handoff        | explicit ownership transfer with acceptance                          | ordinary message or delegation         |
-| state          | normalized current condition on one axis                             | lifecycle event or final outcome       |
-| event          | immutable fact that may change a projection                          | current state                          |
-| status         | provider-facing or human-facing projection of state                  | cross-axis authority                   |
-| outcome        | terminal result of a bounded attempt or decision                     | proof of delivery/integration          |
+| Term               | Meaning                                                                           | Must not be used as                    |
+| ------------------ | --------------------------------------------------------------------------------- | -------------------------------------- |
+| goal               | desired user or product outcome                                                   | a runtime Task                         |
+| objective          | bounded outcome of one coordinated Run                                            | an issue title or individual command   |
+| work item          | durable unit of intent, dependency, decision, and acceptance                      | live execution state                   |
+| plan               | versioned route from objective to slices and validation                           | mutable runtime ledger                 |
+| phase              | ordered plan contract with its own revision and gate                              | generic synonym for any Task           |
+| slice              | bounded delivery unit with ownership and acceptance                               | worker attempt                         |
+| Run                | orchestration namespace, inbox, and lifecycle scope                               | chat session or Git worktree           |
+| Task               | executable dependency-graph node inside a Run                                     | issue, plan, or worker                 |
+| Dispatch           | one assignment attempt for a Task                                                 | durable ownership                      |
+| worker             | runtime executor of a Dispatch                                                    | reusable agent profile                 |
+| agent profile      | reusable role, evidence, skill, stop, and reporting contract                      | live worker identity                   |
+| assignment         | revision-bound role and authority binding                                         | role profile alone                     |
+| work session       | resumable execution context for one assignment                                    | Run by default                         |
+| runtime memory     | runtime-owned canonical state rooted at `.collab/memory`                          | portable artifact root or work session |
+| worktree           | Git checkout with an independent index and working tree                           | Orca lineage or branch                 |
+| contribution       | source, finding, validation, or decision output offered to fan-in                 | automatic integration                  |
+| artifact           | durable, addressable project content                                              | every temporary observation            |
+| evidence           | observed, declared, decided, or inferred fact with a reference                    | hidden reasoning                       |
+| receipt            | immutable record of delivery, acknowledgement, validation, or effect              | permission by itself                   |
+| handoff            | explicit ownership transfer with acceptance                                       | ordinary message or delegation         |
+| state              | normalized current condition on one axis                                          | lifecycle event or final outcome       |
+| event              | immutable fact that may change a projection                                       | current state                          |
+| status             | provider-facing or human-facing projection of state                               | cross-axis authority                   |
+| outcome            | terminal result of a bounded attempt or decision                                  | proof of delivery/integration          |
+| metric observation | catalog-aligned aggregate with population, window, unit, quality, and source refs | raw event or decision                  |
+| signal             | bounded interpretation of one or more metric observations                         | authority, alert action, or completion |
+| dashboard          | replaceable projection of observations and signals                                | canonical fact store                   |
 
 ## Provider Anti-Corruption Mappings
 

@@ -21,6 +21,9 @@ governance:
   objectiveChangeContract: artifacts/loop-architecture/package/work-objective-change-contract/README.md
   toolAdapterContract: artifacts/loop-architecture/package/tool-adapter-contract/README.md
   semanticReconciliationContract: artifacts/loop-architecture/package/semantic-contribution-reconciliation/README.md
+  observabilityContract: artifacts/loop-architecture/package/operational-observability-contract/README.md
+  metricCatalog: artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json
+  observabilityReviewHook: artifacts/loop-architecture/hooks/operational-observability-review.md
   controlStrength: report_only
 
 agentComposition:
@@ -120,10 +123,24 @@ toolBindings:
   resolution: composition_adapter_manifest
 
 metrics:
-  - review_backlog
-  - integration_wait
-  - missing_change_acknowledgement
-  - stale_revision_rejection
-  - semantic_disposition_counts
-  - escaped_worktree_write
-  - validation_reuse_and_invalidation
+  - coordination.review_queue_depth
+  - coordination.fan_in_wait_seconds
+  - coordination.objective_change_delivery_seconds
+  - coordination.objective_change_ack_seconds
+  - coordination.objective_change_convergence_seconds
+  - coordination.stale_revision_attempt_count
+  - coordination.ownership_conflict_count
+  - quality.first_pass_validation_ratio
+  - quality.acceptance_evidence_coverage_ratio
+  - quality.semantic_invariant_coverage_ratio
+  - quality.telemetry_join_coverage_ratio
+  - recovery.task_worker_state_divergence_count
+  - recovery.resource_release_seconds
+  - delivery.integration_conflict_count
+  - delivery.unintegrated_contribution_count
+metricGuardrails:
+  - metrics_do_not_decide_completion
+  - unknown_is_not_zero
+  - no_individual_productivity_ranking
+  - high_cardinality_refs_are_externalized
+  - compare_equivalent_windows_and_populations

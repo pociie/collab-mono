@@ -194,6 +194,18 @@ python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_c
 Both checks are narrow and report-only. They validate contract structure and
 boundaries; they do not scan all prose, resolve an adapter, or execute a tool.
 
+Check an operational observation snapshot against the common metric catalog:
+
+```sh
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py \
+  --input <operational-observation-snapshot.json> --strict
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py
+```
+
+The checker validates population, catalog, ratio, distribution, source,
+data-quality, privacy, signal, and authority boundaries. It does not query
+runtime providers, mutate operation state, or activate a threshold.
+
 Check a GitHub work-item graph snapshot without calling GitHub or Orca:
 
 ```sh
