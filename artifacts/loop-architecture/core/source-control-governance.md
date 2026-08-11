@@ -44,6 +44,10 @@ readiness, Woodpecker status expectations, and post-merge delivery evidence.
 - Push the branch after validation evidence is recorded.
 - Open a pull request when the slice is ready for review, and include plan
   references, changed artifacts, validation evidence, and remaining risk.
+- Before integration or delivery, freeze the base repository and commit, base
+  and push remote URLs, head repository and branch, pull-request repository and
+  base, accepted commit set, and integration owner. A remote name or Orca
+  lineage is not a delivery target contract.
 
 ## Worktree Policy
 
@@ -60,6 +64,11 @@ git worktree add ../<repo>-<task-slug> -b agent/<task-slug> origin/main
 
 The base branch is normally `origin/main`. A context package may name another
 remote base when its repository workflow requires it.
+
+This command is a same-repository example only. A fork or external-repository
+delivery may read its base through one remote and push its head through another.
+Use the exact refs and URLs recorded in Branch Operation Governance's delivery
+target contract instead of substituting a conventional remote name.
 
 Git allows a branch to be checked out in only one worktree at a time. If the
 intended branch is already checked out elsewhere, create a new branch or move
@@ -145,16 +154,24 @@ After a slice passes its validation ladder:
    [Slice Delivery Checkpoint](../hooks/slice-delivery-checkpoint.md) to resolve
    pattern aggregation, delivery ownership, session claims, and explicit stage
    paths.
-2. Reconcile any shared-document publication intent, accepted draft digest,
+2. Freeze and verify the delivery target contract: accepted commit set and
+   order, integration owner, clean integration worktree, base repository/ref/
+   full commit, base and push remote URLs, head identity, and pull-request
+   target identity.
+3. Reconcile any shared-document publication intent, accepted draft digest,
    atomic replacement, and post-publication validation.
-3. Review the diff and separate unrelated changes.
-4. Create one phase commit with a clear, bounded message. Use an exception only
+4. Review the diff and separate unrelated changes.
+5. Create one phase commit with a clear, bounded message. Use an exception only
    for an operator-requested checkpoint, an external SHA-only review boundary,
    unrecoverable interruption risk, or a genuinely independent release phase.
-5. Record the commit set and slice summary in the work session.
-6. Push the branch to the remote.
-7. Open a pull request against the selected base branch.
-8. Record the pull request link or creation blocker in the loop report.
+6. Record the commit set and slice summary in the work session.
+7. Run the Git delivery check against the frozen contract and revalidate if the
+   observed base changed.
+8. Push the integration branch to the declared writable remote.
+9. Query the repository provider for an existing open pull request with the
+   same head repository/branch and target repository/base. Update it when one
+   exists; otherwise open one pull request.
+10. Record the pull request link or creation blocker in the loop report.
 
 Before the phase commit, freeze review candidates with the base revision,
 accepted path digests, patch or tree digest, plan/profile digests, session
@@ -172,16 +189,23 @@ Pull request text should include:
 - validation commands and results;
 - public contract or compatibility status;
 - remaining risks, deferred work, or skipped validation.
+- delivery target identity, frozen base commit, and accepted contribution
+  commits.
 
 ## Stop Conditions
 
 Stop before implementation or delivery when:
 
 - no Git repository or remote base can be identified;
+- no complete delivery target contract can be identified for integration,
+  push, or pull-request work;
+- the observed base commit, remote URL, head identity, or target identity differs
+  from the frozen delivery contract;
 - the checkout has unrelated local changes and no isolated worktree is selected;
 - the requested branch is already checked out in another worktree;
 - the slice would require destructive Git operations;
 - validation has not run and the operator did not accept the risk;
+- provider permission or existing pull-request state cannot be verified;
 - the branch cannot be pushed or a pull request cannot be created.
 
 When stopped, report the blocker and the smallest safe next action.

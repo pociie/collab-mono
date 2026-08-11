@@ -71,6 +71,35 @@ Check Git operation readiness:
 python3 artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
 ```
 
+Check an explicit same-repository, fork, or external-repository delivery target:
+
+```sh
+python3 artifacts/loop-architecture/scripts/check_git_operation.py \
+  --base <base-remote>/<base-branch> \
+  --base-repository <owner/repository> \
+  --base-remote <base-remote> \
+  --expected-base-sha <full-base-commit> \
+  --push-remote <push-remote> \
+  --head-repository <owner/repository> \
+  --head-branch <integration-branch> \
+  --pr-repository <owner/repository> \
+  --pr-base <base-branch> \
+  --all-worktrees \
+  --format markdown
+```
+
+Passing any delivery-target option activates completeness checks for the whole
+contract. The checker verifies local refs, exact base identity, remote URLs,
+head-branch identity, worktree status, and branch policy. It remains
+provider-neutral: existing PR lookup, repository permission, review state, and
+CI status require separate provider evidence.
+
+Test the Git operation and delivery-target checker:
+
+```sh
+python3 artifacts/loop-architecture/scripts/test_check_git_operation.py
+```
+
 Decide whether a writer may use the current worktree and report interruption
 or retirement settlement:
 

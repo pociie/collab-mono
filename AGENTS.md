@@ -17,7 +17,7 @@ short: it is a routing and safety protocol, not a generated codebase tour.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
 - Before parallel source-writing work, run the shared-worktree preflight and
   use isolated child worktrees when the integration checkout is dirty.
-- Before reusing, recovering, abandoning, or retiring a worktree, run the
+- Before reusing, recovering, integrating, abandoning, or retiring a worktree, run the
   worktree settlement check; unresolved ownership permits read-only review only.
 - A selected multi-phase plan must give every executable phase its own plan
   document; the roadmap is ordering context, not an execution contract.
@@ -27,6 +27,9 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   blocker, stop creating equivalent Tasks and follow the phase replan policy.
 - Do not use Run-wide Task totals or raw retained-worker counts as phase state;
   project exact phase/revision Tasks and per-resource terminal settlement.
+- Before cross-worktree integration or external pull-request delivery, use the
+  worktree-lifecycle and branch-operation governance; never infer the Git base,
+  push remote, or pull-request target from Orca lineage or a remote name.
 
 ## Current Reorg Caution
 

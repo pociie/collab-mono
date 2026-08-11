@@ -21,15 +21,16 @@ or an active index selects a specific plan.
 
 ## Task Types
 
-| Task                    | Read First                                                                                  | Validate                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Documentation only      | `AGENTS.md`, target doc directory README if present                                         | format or link check when available                              |
-| Project structure       | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*` | `npm run fitness`, targeted config checks                        |
-| Domain/application code | `module-operating-model.md`, owning package README or tests                                 | package `typecheck`, package `test`, then wider checks if needed |
-| Adapter or runtime code | owning module docs, relevant adapter tests, env/run scripts                                 | package `build` or `test`, runtime smoke when available          |
-| Web UI                  | app README/config, local app scripts, design docs when relevant                             | package `typecheck`, `lint`, visual/smoke checks when relevant   |
-| E2E                     | `e2e/AGENTS.md`                                                                             | `npm --prefix e2e run test:<scope>`                              |
-| Governance              | target governance script and current failing evidence                                       | target script, then `npm run fitness`                            |
+| Task                                      | Read First                                                                                                                | Validate                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Documentation only                        | `AGENTS.md`, target doc directory README if present                                                                       | format or link check when available                                           |
+| Project structure                         | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*`                               | `npm run fitness`, targeted config checks                                     |
+| Domain/application code                   | `module-operating-model.md`, owning package README or tests                                                               | package `typecheck`, package `test`, then wider checks if needed              |
+| Adapter or runtime code                   | owning module docs, relevant adapter tests, env/run scripts                                                               | package `build` or `test`, runtime smoke when available                       |
+| Web UI                                    | app README/config, local app scripts, design docs when relevant                                                           | package `typecheck`, `lint`, visual/smoke checks when relevant                |
+| E2E                                       | `e2e/AGENTS.md`                                                                                                           | `npm --prefix e2e run test:<scope>`                                           |
+| Governance                                | target governance script and current failing evidence                                                                     | target script, then `npm run fitness`                                         |
+| Cross-worktree integration or external PR | worktree lifecycle, source-control, branch-operation governance, accepted contribution evidence, delivery-target contract | settlement, Git delivery check, integration validation, provider PR/CI status |
 
 ## Command Selection
 
@@ -188,6 +189,22 @@ The coordinator is the only run consumer. Workers publish through their
 assigned dispatch capability and must not bind or acknowledge the coordinator
 run. Continue to the next phase only after independent revalidation and scoped
 commit integration, not after worker completion alone.
+
+For cross-worktree fan-in or an external pull request, freeze one delivery
+target contract before integration. Record the integration owner, accepted
+contribution commits, exact base ref and full commit, base and push remote URLs,
+head repository and branch, pull-request repository and base branch, update and
+merge policies, required checks, and cleanup gate. Do not infer any of those
+facts from an Orca parent, a worktree display name, or a conventional remote
+name such as `origin` or `upstream`.
+
+Use one clean integration worktree and one integration branch for the accepted
+delivery slice. Workers and validators must not push their child branches as
+competing pull requests. Before creating a pull request, query the provider for
+an existing open request with the same head repository/branch and target
+repository/base; update that request when it exists. A Git-only checker can
+prove refs, remotes, ancestry, and checkout state, but provider PR existence,
+permissions, and CI status remain separate required evidence.
 
 When a new requirement changes active work, checkpoint affected owners before
 rebinding the plan. Preserve interrupted dirty work, orphaned commits, and

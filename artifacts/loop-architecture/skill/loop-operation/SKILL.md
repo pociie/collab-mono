@@ -76,7 +76,11 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 ## Scripts And Hooks
 
 - Use `scripts/loop_inventory.py <plan-dir>` before status audits, continuation, or next-slice planning to classify markdown loop documents and detect duplicate role documents.
-- Use `scripts/check_git_operation.py --base origin/main` before edits or delivery to report branch, worktree, dirty-checkout, and remote-base status.
+- Use `scripts/check_git_operation.py --base origin/main` before edits to report
+  branch, worktree, dirty-checkout, and remote-base status. Before integration,
+  push, or pull-request delivery, also pass the frozen base and push remotes,
+  expected base commit, head identity, PR target, and `--all-worktrees` from the
+  delivery target contract.
 - Use [references/operation-hooks.md](references/operation-hooks.md) as checkpoint hooks before context loading, edits, validation, and post-slice reporting.
 - Use [references/agent-composition-resolution.md](references/agent-composition-resolution.md)
   before role-based execution or when a user selects a concrete agent runtime.

@@ -12,6 +12,7 @@ Choose one mode before editing:
 | `new_worktree_from_remote_base`       | A new slice should start from the latest remote base or the current checkout is dirty.                 |
 | `continue_current_branch`             | The request explicitly continues the current branch and its existing changes belong to the slice.      |
 | `documentation_only_current_checkout` | The user requested a small documentation update and the checkout has no conflicting unrelated changes. |
+| `integrate_accepted_contributions`    | One integration owner must fan accepted commits into a clean delivery branch and open or update a PR.  |
 | `blocked_needs_handoff`               | The target branch or checkout state cannot be used safely.                                             |
 
 Default to `new_worktree_from_remote_base` for parallel or long-running loop
@@ -28,6 +29,13 @@ Use
 choose branch names, pull request target, published-branch update policy, and
 post-merge evidence.
 
+Before `integrate_accepted_contributions`, freeze one delivery target contract.
+Record the accepted full commit ids and order, integration owner, integration
+worktree and branch, exact base ref and full commit, base and push remote URLs,
+head repository/branch, pull-request repository/base, existing-PR lookup key,
+required checks, merge policy, and cleanup gate. Do not infer these fields from
+Orca lineage or from remote names such as `origin` and `upstream`.
+
 ## 2. Preflight
 
 Run report-only inspection:
@@ -37,6 +45,27 @@ git status --short --branch
 git worktree list
 python3 artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
 ```
+
+For delivery, pass the frozen contract explicitly:
+
+```sh
+python3 artifacts/loop-architecture/scripts/check_git_operation.py \
+  --base <base-remote>/<base-branch> \
+  --base-repository <owner/repository> \
+  --base-remote <base-remote> \
+  --expected-base-sha <full-base-commit> \
+  --push-remote <push-remote> \
+  --head-repository <owner/repository> \
+  --head-branch <integration-branch> \
+  --pr-repository <owner/repository> \
+  --pr-base <base-branch> \
+  --all-worktrees \
+  --format markdown
+```
+
+The Git checker does not query a hosting provider. Verify push permission,
+existing pull-request state, review state, and CI statuses separately before
+claiming PR or merge readiness.
 
 For current-checkout reuse, interruption recovery, or retirement, also run:
 
@@ -66,6 +95,12 @@ separately from the selected Git base and verify the child's actual full HEAD.
 If the base contains an accepted but not integrated contribution, record an
 explicit integration predecessor.
 
+For cross-worktree fan-in, create a separate clean integration worktree from
+the frozen base commit. Apply only independently accepted commits in the frozen
+order. A worker or validator checkout does not become the integration checkout,
+and worker branches do not open competing pull requests for the same delivery
+slice.
+
 Branch names should describe the slice, not the entire roadmap. Prefer short
 slugs such as `agent/source-control-governance` or
 `agent/chat-gateway-route-trace-boundary`.
@@ -93,7 +128,7 @@ Do not broaden the branch with unrelated cleanup merely because the worktree is
 available.
 
 If the branch has already been pushed or has an open pull request, merge
-`origin/main` into the branch when it needs an update. Do not rebase a
+the selected base ref into the branch when it needs an update. Do not rebase a
 published branch or force push without explicit operator approval.
 
 ## 5. Commit
@@ -131,11 +166,16 @@ git restore <path>
 
 ## 6. Push And Pull Request
 
-After validation:
+After integration validation and the delivery-target Git check:
 
 ```sh
-git push -u origin <branch>
+git push -u <push-remote> <head-branch>
 ```
+
+Before creating a pull request, query the repository provider with the exact
+head repository/branch and pull-request repository/base. Update the matching
+open request when one exists. Create one request only when the lookup proves no
+matching open request exists.
 
 Open a pull request with the repository's preferred tool. The body should name:
 
@@ -147,6 +187,13 @@ Open a pull request with the repository's preferred tool. The body should name:
 - compatibility/public contract status;
 - skipped checks or residual risk;
 - post-merge smoke or deployment expectation.
+- base repository/ref/full commit, push remote, head identity, and PR target;
+- accepted contribution full commit ids and integration order.
+
+For a fork or external repository, the request is created in the target
+repository and identifies the writable fork or head repository explicitly.
+Stop when either repository, provider permission, or the frozen base cannot be
+proven.
 
 If push or pull request creation is unavailable, record the blocker in the loop
 report and leave the branch ready for handoff.
@@ -156,11 +203,13 @@ report and leave the branch ready for handoff.
 The final loop report should include:
 
 - source-control mode;
-- base branch or remote ref;
+- base repository, remote URL, ref, and frozen full commit;
 - branch name and worktree path;
 - worktree settlement decision, checkpoint, parent lineage, and actual Git base;
+- push remote URL, head repository/branch, and pull-request repository/base;
+- accepted contribution commit set and integration order;
 - commits created;
 - validation result;
-- push and pull request status;
+- push, existing-PR lookup, pull-request URL, and merge status;
 - Woodpecker status and post-merge smoke/deploy expectation when applicable;
 - any source-control blocker or handoff note.
