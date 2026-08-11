@@ -15,6 +15,7 @@
     "disagreementPolicy",
     "interruptionPolicy",
     "resumePolicy",
+    "objectiveChangePropagation",
     "provenanceRetention",
     "recoveryScope",
     "contributionKinds",
@@ -48,6 +49,7 @@
     "disagreementPolicy": { "type": "string", "minLength": 1 },
     "interruptionPolicy": { "type": "string", "minLength": 1 },
     "resumePolicy": { "type": "string", "minLength": 1 },
+    "objectiveChangePropagation": { "type": "string", "minLength": 1 },
     "provenanceRetention": { "type": "string", "minLength": 1 },
     "recoveryScope": { "enum": ["stage", "branch", "revision", "task", "subtree", "slice"] },
     "contributionKinds": {
@@ -55,7 +57,14 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": {
-        "enum": ["source_change", "finding", "validation", "route_decision", "approval", "monitoring"]
+        "enum": [
+          "source_change",
+          "finding",
+          "validation",
+          "route_decision",
+          "approval",
+          "monitoring"
+        ]
       }
     },
     "requiredEvidenceKinds": { "type": "array", "minItems": 1, "items": { "type": "string" } },

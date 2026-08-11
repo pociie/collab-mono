@@ -58,14 +58,14 @@ agentComposition:
       outcomeContract: exact-capsule-accepted-transferred-and-resumed
       outputContract: session-handoff-acceptance-and-resume-record
       parentAgentId: source-handoff-coordinator
-      validatorAgentId: handoff-validator
+      validatorAgentId: quality-reviewer
       decisionScopes: [capsule_acceptance, claim_reacquisition, retry_lineage, resume]
       nonAuthority: [source-history-rewrite, undeclared_scope_widening, human_gate_bypass]
       delegationPolicy:
         { allowed: true, maxDepth: 1, maxChildren: 2, selfClaim: ready_unclaimed_only }
       commitBoundary: none
       escalationTriggers: [capsule_stale, claim_conflict, external_control_plane_divergence]
-    - agentId: handoff-validator
+    - agentId: quality-reviewer
       responsibilityClass: validator
       sourceLayer: project_profile
       profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
@@ -84,7 +84,7 @@ agentComposition:
     - destructive_operation
     - public_contract_break
     - data_migration
-  unresolvedPolicy: reject_or_block_resume_without_partial_transfer
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 
 handoffModes:
   default: full_ownership_transfer

@@ -32,6 +32,35 @@
       "audit:issue-42:patch-id-and-touched-file-comparison@2026-08-11"
     ]
   },
+  "operatingContext": {
+    "terminologyRef": "path:artifacts/loop-architecture/core/ubiquitous-language-governance.md",
+    "workItemRefs": [
+      "github:pociie/collab-mono#42",
+      "github:pociie/collab-mono#45",
+      "github:pociie/collab-mono#57",
+      "github:pociie/collab-mono#58",
+      "github:pociie/collab-mono#59"
+    ],
+    "objectiveRef": "objective:issue-42-pr-57",
+    "objectiveRevision": 2,
+    "planRef": "path:docs/plan/artifacts/issue-worktree-a2a-orchestration.md",
+    "changeImpactRefs": ["request:user:2026-08-11:worktree-a2a-tool-neutrality-extraction"],
+    "coordinationReceiptRefs": ["orca:run:run_028501f0b24a"],
+    "agentProfileRefs": [
+      "path:artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+      "path:artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml"
+    ],
+    "toolAdapterRefs": [
+      "path:artifacts/loop-architecture/package/tool-adapter-contract/examples/orchestration-adapter.example.json"
+    ],
+    "extensionRefs": [],
+    "sourceAttributionRefs": [
+      "https://addyosmani.com/blog/agents-md/",
+      "https://addyosmani.com/blog/agentic-autonomy-levels/",
+      "https://addyosmani.com/blog/cognitive-parallel-agents/",
+      "https://addyosmani.com/blog/good-spec/"
+    ]
+  },
   "contributions": [
     {
       "id": "contribution:issue42:phase4-unknown-axis",

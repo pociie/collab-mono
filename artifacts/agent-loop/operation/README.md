@@ -11,9 +11,10 @@ ownership, source-control approval, or runtime adapters.
 
 ## Packages
 
-| Package | Use |
-| ------- | --- |
-| [session-slice-delivery](./session-slice-delivery/session-slice-delivery-governance-structure.md) | Normalize any selected or inferred agent architecture, validate its accepted contributions, create or record a commit set, checkpoint the slice, and summarize final session metrics. |
+| Package                                                                                                             | Use                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [session-slice-delivery](./session-slice-delivery/session-slice-delivery-governance-structure.md)                   | Normalize any selected or inferred agent architecture, validate its accepted contributions, create or record a commit set, checkpoint the slice, and summarize final session metrics. |
+| [issue-worktree-orchestration](./issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) | Reconcile prioritized work items into isolated assignments, propagate objective revisions, semantically fan in contributions, and publish one validated PR candidate.                 |
 
 ## Relationship To Common Loop Architecture
 
@@ -21,4 +22,3 @@ ownership, source-control approval, or runtime adapters.
 - [Slice Delivery And Observability Governance](../../loop-architecture/core/slice-delivery-observability-governance.md)
 - [Runtime Work Session Governance](../../loop-architecture/core/runtime-work-session-governance.md)
 - [Source Control Governance](../../loop-architecture/core/source-control-governance.md)
-

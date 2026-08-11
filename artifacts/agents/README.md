@@ -27,7 +27,8 @@ before binding a profile into a loop.
 
 - [agent-operation](./agent-operation/agent-operation-governance-structure.md):
   context curation, atomic shared-document publication, plan slicing, skill
-  routing and incremental execution.
+  routing, issue-to-worktree orchestration, semantic integration review and
+  incremental execution.
 - [engineering](./engineering/engineering-loop-governance-structure.md):
   source evidence, migration compatibility and quality validation.
 - [project-structure](./project-structure/project-structure-governance-structure.md):

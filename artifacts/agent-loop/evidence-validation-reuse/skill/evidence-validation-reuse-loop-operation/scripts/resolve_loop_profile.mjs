@@ -85,11 +85,18 @@ export async function resolveLoopProfile({ profilePath, phaseRef = 'loop-start',
   if (profile.executionPolicy?.reportOnly !== true) {
     throw new Error('executionPolicy.reportOnly must remain true');
   }
+  const legacyRuntimeMemory = profile.futureSessionIntegration
+    ? { status: 'adapter_required', mode: 'portable-artifact-with-adapter' }
+    : null;
+  const runtimeMemoryIntegration = profile.runtimeMemoryIntegration ?? legacyRuntimeMemory;
   if (
-    profile.futureSessionIntegration?.status !== 'unavailable:not-discovered' ||
-    profile.futureSessionIntegration?.mode !== 'portable-artifact-only'
+    !runtimeMemoryIntegration ||
+    !new Set(['adapter_required', 'available', 'unsupported']).has(
+      runtimeMemoryIntegration.status,
+    ) ||
+    runtimeMemoryIntegration.mode !== 'portable-artifact-with-adapter'
   ) {
-    throw new Error('future session integration must remain portable and undiscovered');
+    throw new Error('runtime memory integration must use a portable artifact adapter boundary');
   }
   await fs.access(resolveInside(repositoryRoot, profile.planRef, 'planRef'));
   await fs.access(
@@ -126,6 +133,9 @@ export async function resolveLoopProfile({ profilePath, phaseRef = 'loop-start',
 
   const issues = [];
   const warnings = [];
+  if (!profile.runtimeMemoryIntegration && profile.futureSessionIntegration) {
+    warnings.push('futureSessionIntegration is deprecated; use runtimeMemoryIntegration');
+  }
   const phaseIds = new Set();
   for (const binding of profile.phaseBindings) {
     if (phaseIds.has(binding.phaseRef)) issues.push(`duplicate phase binding: ${binding.phaseRef}`);
@@ -209,7 +219,7 @@ export async function resolveLoopProfile({ profilePath, phaseRef = 'loop-start',
     prerequisites,
     phaseBinding,
     executionPolicy: profile.executionPolicy,
-    futureSessionIntegration: profile.futureSessionIntegration,
+    runtimeMemoryIntegration,
     issues,
     warnings,
   };

@@ -189,7 +189,8 @@ as a conditional predecessor when captures, component contracts, scorecards,
 and validation results are consumed across parallel remediation roles. Its
 impact graph and exact passing receipts may reduce repeat validation, while
 this loop remains responsible for visual comparison and completion decisions.
-Do not infer a `.collab/session` layout from the portable handoff.
+Do not infer or directly write a `.collab/memory` layout from the portable
+handoff; use a resolved runtime adapter.
 
 This package depends on common loop standards:
 

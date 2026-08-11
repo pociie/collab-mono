@@ -1,0 +1,129 @@
+schema: harness-loop/v1
+id: issue-worktree-orchestration
+version: 1
+status: report_only
+extractionStatus: report_only_candidate
+
+planMatching:
+  pathHints: [artifacts/loop-architecture, artifacts/agent-loop/operation, artifacts/agents]
+  titleHints: [GitHub Work Item Orchestration, Worktree Fan-In, Objective Change Propagation]
+  sourceSectionHints: [Priority, Dependencies, Parallel Work, A2A, Pull Request]
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/operation/issue-worktree-orchestration
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md
+
+governance:
+  workItemContract: artifacts/loop-architecture/package/github-work-item-contract/README.md
+  objectiveChangeContract: artifacts/loop-architecture/package/work-objective-change-contract/README.md
+  toolAdapterContract: artifacts/loop-architecture/package/tool-adapter-contract/README.md
+  semanticReconciliationContract: artifacts/loop-architecture/package/semantic-contribution-reconciliation/README.md
+  controlStrength: report_only
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources: [artifacts/agents/agent-operation, artifacts/agents/engineering]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+  bindings:
+    - agentId: work-orchestration-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: reviewable-work-item-delivery
+      outputContract: work-orchestration-fan-in-report
+      decisionScopes:
+        [
+          priority_snapshot,
+          plan_slicing,
+          dispatch_coordination,
+          objective_change_fan_in,
+          integration_readiness,
+        ]
+      nonAuthority: [human_approval, peer_source_write, runtime_activation, pr_merge]
+      delegationPolicy: { allowed: true, maxDepth: 2, maxChildren: 3, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [stale_revision, missing_acknowledgement, ownership_conflict, review_capacity_exceeded]
+    - agentId: semantic-integration-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: semantic-contributions-classified
+      outputContract: semantic-integration-review-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [intent_reconstruction, invariant_mapping, disposition_recommendation]
+      nonAuthority: [source_write, integration_commit, plan_revision, pr_merge]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [missing_source_ref, unknown_intent, target_drift, unresolved_invariant]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: integration-candidate-validated
+      outputContract: quality-review-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [contract_validation, test_validation, diff_validation]
+      nonAuthority: [source_write, integration_commit, objective_revision, pr_merge]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [validation_failure, unreviewed_scope, target_drift]
+    - agentId: bounded-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-candidate-published
+      outputContract: bounded-source-integration-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [accepted_contribution_integration, commit_set, branch_and_pr_delivery]
+      nonAuthority: [product_direction, external_effect_activation, pr_merge]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [unaccepted_contribution, target_drift, provider_delivery_block]
+  humanGates: [product_direction, public_contract_break, production_release]
+
+phases:
+  - id: snapshot-and-prioritize
+    parallelism: serial
+    outputs: [normalized-work-item-graph, priority-reasons, concurrency-budget]
+  - id: slice-and-isolate
+    parallelism: serial
+    outputs: [revision-bound-plan, assignments, worktree-and-claim-map]
+  - id: execute-and-coordinate
+    parallelism: bounded_parallel
+    outputs: [contributions, objective-change-receipts, checkpoints]
+  - id: semantic-fan-in
+    parallelism: read_only_parallel_then_single_owner
+    outputs: [semantic-reconciliation, clean-integration-candidate]
+  - id: validate-and-publish
+    parallelism: bounded_validation
+    outputs: [validation-receipts, branch-and-pr-evidence, work-item-reconciliation]
+
+toolBindings:
+  requiredCapabilities: [work_item_read, orchestration_read, source_read, validation_execute]
+  conditionalCapabilities:
+    [work_item_write, message_deliver, message_acknowledge, source_write, source_publish]
+  resolution: composition_adapter_manifest
+
+metrics:
+  - review_backlog
+  - integration_wait
+  - missing_change_acknowledgement
+  - stale_revision_rejection
+  - semantic_disposition_counts
+  - escaped_worktree_write
+  - validation_reuse_and_invalidation

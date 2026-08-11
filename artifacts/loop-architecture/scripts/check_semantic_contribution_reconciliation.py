@@ -114,6 +114,34 @@ def check_packet(packet: dict[str, Any], path: Path) -> list[Finding]:
             )
         )
 
+    operating_context = _dict(packet.get("operatingContext"))
+    required_context_refs = {
+        "workItemRefs": operating_context.get("workItemRefs"),
+        "changeImpactRefs": operating_context.get("changeImpactRefs"),
+        "coordinationReceiptRefs": operating_context.get("coordinationReceiptRefs"),
+        "agentProfileRefs": operating_context.get("agentProfileRefs"),
+        "toolAdapterRefs": operating_context.get("toolAdapterRefs"),
+        "sourceAttributionRefs": operating_context.get("sourceAttributionRefs"),
+    }
+    for field, refs in required_context_refs.items():
+        if not _non_empty_strings(refs):
+            findings.append(
+                _finding(path, "context.ref_missing", f"operatingContext.{field} must not be empty")
+            )
+        findings.extend(_check_repository_refs(path, f"operatingContext.{field}", refs))
+    for field in ("terminologyRef", "planRef"):
+        value = operating_context.get(field)
+        if not isinstance(value, str) or not value:
+            findings.append(
+                _finding(path, "context.ref_missing", f"operatingContext.{field} is required")
+            )
+        else:
+            findings.extend(_check_repository_refs(path, f"operatingContext.{field}", [value]))
+    if not isinstance(operating_context.get("objectiveRevision"), int):
+        findings.append(
+            _finding(path, "context.objective_revision", "operatingContext.objectiveRevision is required")
+        )
+
     contributions = _list(packet.get("contributions"))
     if not contributions:
         findings.append(_finding(path, "shape.contributions", "at least one contribution is required"))

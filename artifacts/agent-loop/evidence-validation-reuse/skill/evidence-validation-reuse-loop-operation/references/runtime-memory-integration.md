@@ -1,18 +1,19 @@
-# Future `.collab/session` Integration
+# Runtime `.collab/memory` Integration
 
 ## Current Status
 
-The `.collab/session` directory and its contract are not present knowledge for
-this loop. Its ownership, schema, lifecycle, concurrency model, retention,
-access control, and write API are unknown.
+`.collab/memory` is the canonical runtime-owned root. This loop does not own its
+schema, lifecycle, concurrency model, retention, access control, or write API,
+and a selected runtime may not expose a compatible projection capability.
 
 Therefore this package:
 
-- does not create `.collab/session`;
+- does not create or directly write `.collab/memory`;
 - does not define a guessed subdirectory layout;
 - does not write to it directly;
 - does not claim that portable artifact filenames will become session fields;
-- reports integration as `unavailable:not-discovered`.
+- reports projection as `unsupported` or `unavailable` when capability
+  resolution fails.
 
 ## Portable Projection Envelope
 
@@ -30,8 +31,8 @@ This is an interoperability envelope, not a session schema.
 
 ## Discovery Gate
 
-When `.collab/session` is later introduced, inspect its authoritative
-documentation and implementation before changing this package. Establish:
+Before projecting into `.collab/memory`, inspect the authoritative runtime
+contract and selected adapter. Establish:
 
 1. which component owns session state and writes;
 2. whether writes occur through files, a service, an adapter, or another port;
@@ -47,7 +48,7 @@ session-owned state.
 
 ## Adapter Boundary
 
-The future adapter must depend on both the discovered session contract and this
-loop's versioned schemas. It must not move session semantics into the evidence
+The adapter must depend on both the current runtime memory contract and this
+loop's versioned schemas. It must not move runtime semantics into the evidence
 builder or cache planner. If a capability is missing, keep the portable
 artifact and report the projection as unsupported instead of inventing a field.

@@ -81,5 +81,5 @@ python3 artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation
 ```
 
 Omit `--previous-snapshot` for the first baseline. Never select
-`.collab/session` as `--output-root`; the script rejects that target while the
-session capability contract is unknown.
+`.collab/memory` as `--output-root`; the script rejects direct runtime-memory
+writes. Use a resolved composition adapter to project portable refs instead.

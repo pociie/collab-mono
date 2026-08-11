@@ -27,41 +27,44 @@ Use this order unless the latest user request narrows the work:
 8. [Active Work Change Impact Review](./active-work-change-impact-review.md)
    when a new or materially revised requirement arrives while writers,
    contributions, review, or integration remain active.
-9. [GitHub Work Item Reconciliation](./github-work-item-reconciliation.md)
-   before dispatching a GitHub-backed slice and after validation, integration,
-   gate, dependency, contribution, or effect state changes.
-10. [Worktree Settlement](./worktree-settlement.md) before selecting the current
+9. [Work Objective Change Propagation](./work-objective-change-propagation.md)
+   after an accepted active-work revision and before affected assignments or
+   dependent fan-in resume.
+10. [GitHub Work Item Reconciliation](./github-work-item-reconciliation.md)
+    before dispatching a GitHub-backed slice and after validation, integration,
+    gate, dependency, contribution, or effect state changes.
+11. [Worktree Settlement](./worktree-settlement.md) before selecting the current
     checkout for a writer, recovering interruption, integrating, abandoning, or
     retiring a worktree.
-11. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
+12. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
     before dispatch when execution uses `.collab/memory`, multiple work
     sessions, resumable work, or parallel agent assignments. Reapply it at
     handoff, fan-in, pause, recovery, and close boundaries.
-12. [Session Execution Supervision](./session-execution-supervision.md) after
+13. [Session Execution Supervision](./session-execution-supervision.md) after
     dispatch and throughout rolling waits, worker completion, settlement, and
     close so progress, liveness, stalls, and orphaned state remain distinct.
-13. [Session Handoff](./session-handoff.md) when the current session must seal
+14. [Session Handoff](./session-handoff.md) when the current session must seal
     and offer unfinished work to a distinct new chat or runtime session.
-14. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
+15. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
     session before it accepts ownership, creates successor attempts, or resumes
     dispatch.
-15. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
+16. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
     must resume, restore owned resources, or fork from a recovery anchor.
-16. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
+17. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
     when an external task, worker, terminal, or commit reports completion but
     the canonical runtime lifecycle ledger is stale, missing, or contradictory.
-17. [Slice Execution](./slice-execution.md)
-18. [Validation](./validation.md)
-19. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
+18. [Slice Execution](./slice-execution.md)
+19. [Validation](./validation.md)
+20. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
     when several commits, worktrees, or structurally conflicting implementations
     must be proven against the current integration target.
-20. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+21. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-21. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
+22. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
     and before the declared successor can become dispatchable.
-22. [Lifecycle Transition](./lifecycle-transition.md)
-23. [Skill Improvement](./skill-improvement.md)
+23. [Lifecycle Transition](./lifecycle-transition.md)
+24. [Skill Improvement](./skill-improvement.md)
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:
@@ -89,6 +92,9 @@ before agent composition, dispatch, or implementation.
   as integrated.
 - Reconcile GitHub intent, Orca execution, Git contribution, and runtime-effect
   state without deriving authority from labels, checkboxes, or task status.
+- Deliver accepted objective revisions through idempotent provider-neutral
+  envelopes and keep delivery, acknowledgement, plan acceptance, Task mutation,
+  ownership transfer, and source integration as separate facts.
 - Use scripts for repeatable checks, not for architecture judgement.
 - Resolve agent workflow architecture from source evidence before assigning
   agents or parallel workers.
@@ -143,6 +149,9 @@ When a hook is applied, record:
   retirement evidence, and improvement fingerprints when settlement was applied;
 - GitHub issue graph digest, dependency and parent drift, contribution and
   authority state, gate refs, and selected reconciliation outcome;
+- objective and plan revision, architecture-pattern propagation, delivery and
+  acknowledgement receipts, missing recipients, lifecycle application, and
+  convergence state when active work changed;
 - supervision classification, progress and liveness clocks, declared wait,
   repeated fingerprint, and worker disposition refs when execution supervision
   was applied;

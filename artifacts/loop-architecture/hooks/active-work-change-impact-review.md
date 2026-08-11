@@ -44,8 +44,9 @@ governing-contract digest or prior decision changed.
     require a scope-appropriate HITL replan decision instead.
 11. After a fresh approval, checkpoint affected lanes, preserve contributions,
     apply Worktree Settlement for current-versus-child and interruption
-    dispositions, apply the accepted plan generation, renew readiness and
-    rerun shared worktree preflight before execution.
+    dispositions, apply the accepted plan generation, run Work Objective Change
+    Propagation, renew readiness and rerun shared worktree preflight before
+    execution.
 
 ## Decisions
 
@@ -87,6 +88,7 @@ new requirement
   -> Active Work Change Impact Review
   -> HITL decision when material
   -> Worktree Settlement
+  -> Work Objective Change Propagation
   -> Plan Readiness Review
   -> Shared Worktree Preflight
   -> Session Checkpoint

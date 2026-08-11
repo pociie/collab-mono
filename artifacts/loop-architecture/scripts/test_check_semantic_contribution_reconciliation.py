@@ -32,6 +32,19 @@ def ready_packet() -> dict[str, object]:
             "relatedWorktreeRefs": ["worktree:related"],
             "evidenceRefs": ["evidence:inventory"],
         },
+        "operatingContext": {
+            "terminologyRef": "path:artifacts/loop-architecture/core/ubiquitous-language-governance.md",
+            "workItemRefs": ["issue:1"],
+            "objectiveRef": "objective:test",
+            "objectiveRevision": 1,
+            "planRef": "path:artifacts/loop-architecture/core/distributed-work-coordination-governance.md",
+            "changeImpactRefs": ["impact:test"],
+            "coordinationReceiptRefs": ["receipt:test"],
+            "agentProfileRefs": ["path:artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml"],
+            "toolAdapterRefs": ["path:artifacts/loop-architecture/package/tool-adapter-contract/examples/orchestration-adapter.example.json"],
+            "extensionRefs": [],
+            "sourceAttributionRefs": ["issue:1"],
+        },
         "contributions": [
             {
                 "id": "contribution:test",

@@ -1,0 +1,42 @@
+{
+  "kind": "tool-adapter-manifest/v1",
+  "adapterId": "adapter:orca-orchestration-report-only",
+  "revision": 1,
+  "status": "report_only",
+  "provider": { "id": "orca", "bindingLayer": "composition" },
+  "capabilities": ["orchestration_read", "message_deliver", "message_acknowledge"],
+  "inputSchemaRefs": ["schema:work-objective-change/v1"],
+  "outputSchemaRefs": ["schema:normalized-delivery-receipt/v1"],
+  "authority": { "effectClass": "read_only", "requiredGateRefs": [], "canWidenAssignment": false },
+  "execution": {
+    "idempotency": "required",
+    "timeoutMs": 30000,
+    "maxAttempts": 3,
+    "cancellation": "supported",
+    "fallback": "fail_closed"
+  },
+  "evidence": {
+    "normalizedResult": true,
+    "providerRefsOpaque": true,
+    "rawOutputRetention": "none"
+  },
+  "failures": [
+    "unsupported",
+    "degraded",
+    "authority_missing",
+    "stale_revision",
+    "timeout",
+    "cancelled",
+    "retry_exhausted",
+    "invalid_input",
+    "invalid_output",
+    "external_outcome_unknown"
+  ],
+  "compatibility": {
+    "adapterVersion": "1",
+    "contractRange": "work-objective-change/v1",
+    "ownerRef": "owner:orchestration-adapter",
+    "reviewTrigger": "provider-capability-or-contract-change"
+  },
+  "extension": { "mode": "declarative" }
+}

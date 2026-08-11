@@ -34,6 +34,13 @@ artifacts/agents/<context>/
 
 Each role profile should state:
 
+- `profile.version`: monotonically increasing profile contract version;
+- `profile.lifecycle_status`: report-only candidate, pilot, active, deprecated,
+  or retired;
+- `profile.owner_ref`: owner of promotion, drift review, and retirement;
+- `profile.review_triggers`: output, authority, adapter, vocabulary, evidence,
+  or recurring-failure changes that require revalidation;
+- `profile.retirement`: replacement ref, tombstone behavior, and removal gate;
 - `role.name`: stable role identifier;
 - `role.purpose`: the responsibility this role owns;
 - `role.output_contract`: the named report or artifact the role produces;
@@ -48,6 +55,14 @@ Each role profile should state:
 ## Recommended YAML Shape
 
 ```yaml
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:example
+  review_triggers: [output_contract_change, authority_change]
+  retirement:
+    replacement_ref: null
+    removal_gate: no_current_loop_binding
 role:
   name: example-reviewer
   purpose: 'Review a bounded evidence set for one loop responsibility.'

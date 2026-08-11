@@ -91,7 +91,14 @@ class BuildSharedEvidenceTest(unittest.TestCase):
             with self.assertRaises(EvidenceError):
                 build(config_path, root / "output", "run-1", None)
 
-    def test_rejects_direct_future_session_output(self) -> None:
+    def test_rejects_direct_runtime_memory_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = self.make_config(root)
+            with self.assertRaises(EvidenceError):
+                build(config, root / ".collab/memory/work", "run-1", None)
+
+    def test_rejects_deprecated_session_output_alias(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             config = self.make_config(root)

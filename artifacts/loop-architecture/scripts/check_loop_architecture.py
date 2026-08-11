@@ -22,6 +22,10 @@ REQUIRED_PATHS = (
     "core/loop-composition-guide.md",
     "core/source-control-governance.md",
     "core/semantic-contribution-integration-governance.md",
+    "core/distributed-work-coordination-governance.md",
+    "core/ubiquitous-language-governance.md",
+    "core/tool-integration-governance.md",
+    "core/agent-loop-extraction-governance.md",
     "package/loop-package-standard.md",
     "package/loop-context-contract.md",
     "package/loop-fitness-checks.md",
@@ -36,6 +40,14 @@ REQUIRED_PATHS = (
     "package/semantic-contribution-reconciliation/README.md",
     "package/semantic-contribution-reconciliation/schemas/semantic-contribution-reconciliation.schema.json",
     "package/semantic-contribution-reconciliation/vocabularies/contribution-disposition-vocabulary.json",
+    "package/engineering-ubiquitous-language-vocabulary.json",
+    "package/work-objective-change-contract/README.md",
+    "package/work-objective-change-contract/schemas/work-objective-change.schema.json",
+    "package/work-objective-change-contract/vocabularies/work-objective-change-vocabulary.json",
+    "package/tool-adapter-contract/README.md",
+    "package/tool-adapter-contract/schemas/tool-adapter-manifest.schema.json",
+    "package/tool-adapter-contract/scripts/check_tool_adapter_manifest.py",
+    "package/tool-adapter-contract/scripts/test_check_tool_adapter_manifest.py",
     "package/work-history-checkpoint-recovery-catalog.json",
     "lifecycle/loop-lifecycle.md",
     "registry/loop-artifact-index.md",
@@ -46,6 +58,7 @@ REQUIRED_PATHS = (
     "hooks/checkpoint-recovery.md",
     "hooks/slice-delivery-checkpoint.md",
     "hooks/semantic-contribution-reconciliation.md",
+    "hooks/work-objective-change-propagation.md",
     "scripts/README.md",
     "scripts/review_plan_readiness.py",
     "scripts/check_runtime_operation_convergence.py",
@@ -57,6 +70,10 @@ REQUIRED_PATHS = (
     "scripts/check_work_history_contract.py",
     "scripts/check_semantic_contribution_reconciliation.py",
     "scripts/test_check_semantic_contribution_reconciliation.py",
+    "package/work-objective-change-contract/scripts/check_work_objective_change.py",
+    "package/work-objective-change-contract/scripts/test_check_work_objective_change.py",
+    "scripts/check_engineering_ubiquitous_language.py",
+    "scripts/test_check_engineering_ubiquitous_language.py",
 )
 
 REQUIRED_CONTENT = {
@@ -161,6 +178,42 @@ REQUIRED_CONTENT = {
         "same-issue worktree outside the selected lineage",
         "Do not restore older helpers",
         "partially_ported",
+    ),
+    "core/distributed-work-coordination-governance.md": (
+        "Four Authority Axes",
+        "Objective Revision And A2A Propagation",
+        "Architecture-Specific Propagation",
+        "review capacity",
+    ),
+    "core/ubiquitous-language-governance.md": (
+        "Canonical Terms",
+        "Provider Anti-Corruption Mappings",
+        "agent profile",
+        "Dispatch",
+    ),
+    "core/tool-integration-governance.md": (
+        "Declarative Core And Procedural Extension",
+        "composition binding",
+        "fail closed",
+    ),
+    "core/agent-loop-extraction-governance.md": (
+        "Evidence Threshold",
+        "Spawn Contract",
+        "Privacy And Retention",
+    ),
+    "package/work-objective-change-contract/README.md": (
+        "work-objective-change/v1",
+        "acknowledgement",
+        "provider-neutral",
+    ),
+    "package/tool-adapter-contract/README.md": (
+        "Procedural Extension Gate",
+        "composition layer",
+    ),
+    "hooks/work-objective-change-propagation.md": (
+        "Delivery",
+        "acknowledgement",
+        "fan-in",
     ),
 }
 

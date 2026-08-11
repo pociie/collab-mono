@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "owner": "artifacts/loop-architecture",
+  "terms": [
+    {
+      "id": "goal",
+      "definition": "Desired user or product outcome",
+      "excludedMeanings": ["runtime_task"]
+    },
+    {
+      "id": "objective",
+      "definition": "Bounded outcome of one coordinated Run",
+      "excludedMeanings": ["issue", "command"]
+    },
+    {
+      "id": "work_item",
+      "definition": "Durable unit of intent, dependency, decision and acceptance",
+      "excludedMeanings": ["live_execution"]
+    },
+    {
+      "id": "plan",
+      "definition": "Versioned route from objective to slices and validation",
+      "excludedMeanings": ["runtime_ledger"]
+    },
+    {
+      "id": "phase",
+      "definition": "Ordered plan contract with its own revision and gate",
+      "excludedMeanings": ["task"]
+    },
+    {
+      "id": "slice",
+      "definition": "Bounded delivery unit with ownership and acceptance",
+      "excludedMeanings": ["dispatch_attempt"]
+    },
+    {
+      "id": "run",
+      "definition": "Orchestration namespace, inbox and lifecycle scope",
+      "excludedMeanings": ["work_session", "worktree"]
+    },
+    {
+      "id": "task",
+      "definition": "Executable dependency-graph node inside a Run",
+      "excludedMeanings": ["work_item", "worker"]
+    },
+    {
+      "id": "dispatch",
+      "definition": "One assignment attempt for a Task",
+      "excludedMeanings": ["durable_ownership"]
+    },
+    {
+      "id": "worker",
+      "definition": "Runtime executor of a Dispatch",
+      "excludedMeanings": ["agent_profile"]
+    },
+    {
+      "id": "agent_profile",
+      "definition": "Reusable role, evidence, skill, stop and reporting contract",
+      "excludedMeanings": ["worker_identity"]
+    },
+    {
+      "id": "assignment",
+      "definition": "Revision-bound role and authority binding",
+      "excludedMeanings": ["profile"]
+    },
+    {
+      "id": "work_session",
+      "definition": "Resumable execution context for one assignment",
+      "excludedMeanings": ["run"]
+    },
+    {
+      "id": "runtime_memory",
+      "definition": "Runtime-owned canonical state rooted at .collab/memory",
+      "excludedMeanings": ["portable_artifact_root", "work_session"]
+    },
+    {
+      "id": "worktree",
+      "definition": "Git checkout with an independent index and working tree",
+      "excludedMeanings": ["orca_lineage", "branch"]
+    },
+    {
+      "id": "contribution",
+      "definition": "Output offered to fan-in",
+      "excludedMeanings": ["integration"]
+    },
+    {
+      "id": "artifact",
+      "definition": "Durable addressable project content",
+      "excludedMeanings": ["temporary_observation"]
+    },
+    {
+      "id": "evidence",
+      "definition": "Referenced observed, declared, decided or inferred fact",
+      "excludedMeanings": ["hidden_reasoning"]
+    },
+    {
+      "id": "receipt",
+      "definition": "Immutable delivery, acknowledgement, validation or effect record",
+      "excludedMeanings": ["authority"]
+    },
+    {
+      "id": "handoff",
+      "definition": "Explicit ownership transfer with acceptance",
+      "excludedMeanings": ["message", "delegation"]
+    }
+  ],
+  "ambiguousAliases": [
+    { "alias": "agent", "requiresQualification": true, "candidates": ["agent_profile", "worker"] },
+    {
+      "alias": "session",
+      "requiresQualification": true,
+      "candidates": ["work_session", "provider_session"]
+    },
+    {
+      "alias": "job",
+      "requiresQualification": true,
+      "candidates": ["work_item", "task", "dispatch"]
+    },
+    {
+      "alias": "done",
+      "requiresQualification": true,
+      "candidates": ["dispatch_outcome", "task_state", "contribution_state", "work_item_state"]
+    }
+  ],
+  "migrationAliases": [
+    {
+      "alias": "futureSessionIntegration",
+      "canonical": "runtimeMemoryIntegration",
+      "scope": "collab-loop-execution-profile/v1",
+      "status": "deprecated_read_compatibility_only"
+    }
+  ],
+  "providerMappings": [
+    { "provider": "github", "term": "issue", "canonical": "work_item" },
+    { "provider": "orca", "term": "run", "canonical": "run" },
+    { "provider": "orca", "term": "task", "canonical": "task" },
+    { "provider": "orca", "term": "dispatch", "canonical": "dispatch" },
+    { "provider": "orca", "term": "agent", "canonical": "worker" },
+    { "provider": "git", "term": "worktree", "canonical": "worktree" }
+  ]
+}

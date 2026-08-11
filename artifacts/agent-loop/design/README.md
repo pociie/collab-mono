@@ -18,9 +18,9 @@ when expensive validation may be reused safely. Its baseline, delta, role
 views, impact graph, and receipt plan are inputs to the design loop; they do not
 replace design-specific decisions or validation.
 
-If `.collab/session` is not yet available, retain those inputs in the selected
-portable artifact root and report session projection as not discovered. Design
-loops must not invent a session layout.
+Retain those inputs in the selected portable artifact root. Project into
+runtime-owned `.collab/memory` only through a resolved capability adapter;
+design loops must not invent or directly write the runtime memory layout.
 
 ## Packages
 

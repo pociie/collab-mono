@@ -44,6 +44,19 @@ Each contribution records:
 - target commits, paths, symbols, tests, and validation refs;
 - differences, residual risks, and follow-up ownership.
 
+## Operating Context
+
+The packet also binds the integration decision to canonical terminology,
+durable work items, objective and plan revision, active-work change evidence,
+A2A coordination receipts, reusable agent profiles, selected tool adapters,
+approved procedural extensions, and source attributions. These refs preserve
+why the implementation context changed and which coordination contract applied.
+
+Per-contribution `problem`, `governingRefs`, `reasonCodes`, invariant evidence,
+target refs, and validation refs preserve why an implementation exists and how
+it was adapted. A commit message or clean patch application is not sufficient
+implementation rationale.
+
 ## Invariant Mapping
 
 Each invariant has one target state:

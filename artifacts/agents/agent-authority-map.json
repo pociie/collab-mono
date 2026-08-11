@@ -32,6 +32,13 @@
       "defaultOutputContract": "shared-document-publication-report"
     },
     {
+      "agentId": "work-orchestration-coordinator",
+      "profileRef": "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+      "responsibilityClass": "orchestrator",
+      "authorityMode": "coordination_only",
+      "defaultOutputContract": "work-orchestration-fan-in-report"
+    },
+    {
       "agentId": "plan-slicer",
       "profileRef": "artifacts/agents/agent-operation/agents/plan-slicer.yaml",
       "responsibilityClass": "domain_lead",
@@ -58,6 +65,13 @@
       "responsibilityClass": "validator",
       "authorityMode": "independent_validation",
       "defaultOutputContract": "quality-review-report"
+    },
+    {
+      "agentId": "semantic-integration-reviewer",
+      "profileRef": "artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "semantic-integration-review-report"
     },
     {
       "agentId": "source-evidence-reviewer",

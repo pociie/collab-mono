@@ -28,6 +28,7 @@ REQUIRED_ADAPTER_FIELDS = {
     "disagreementPolicy",
     "interruptionPolicy",
     "resumePolicy",
+    "objectiveChangePropagation",
     "provenanceRetention",
     "recoveryScope",
     "contributionKinds",

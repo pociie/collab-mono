@@ -78,7 +78,7 @@ agentComposition:
       delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [untracked_writer, missing_acknowledgement, stale_approval, safety_block]
-    - agentId: active-work-impact-validator
+    - agentId: quality-reviewer
       responsibilityClass: validator
       sourceLayer: project_profile
       profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
@@ -92,6 +92,20 @@ agentComposition:
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [packet_invalid, contract_gap, stale_baseline]
+    - agentId: bounded-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: approved-replan-effects-integrated
+      outputContract: bounded-source-integration-report
+      parentAgentId: active-work-change-coordinator
+      decisionScopes: [accepted_plan_delta_integration]
+      nonAuthority: [impact_decision, human_approval, unapproved_scope]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [unaccepted_delta, target_drift, ownership_conflict]
   humanGates: [product_direction]
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 

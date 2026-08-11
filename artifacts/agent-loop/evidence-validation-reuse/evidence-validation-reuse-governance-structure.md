@@ -202,8 +202,8 @@ Stop or fall back to fresh discovery or validation when:
 - a cache key would require storing a credential or secret value;
 - the downstream loop attempts to treat a cached result as implementation
   evidence after relevant source or environment inputs changed;
-- a worker attempts to create or write `.collab/session` before its owning
-  structure exposes a capability contract.
+- a worker attempts to create or write `.collab/memory` directly instead of
+  using its owning runtime capability contract.
 
 ## Guaranteed Local References
 
@@ -212,7 +212,7 @@ The following references are guaranteed by this package:
 - [loop operation skill](./skill/evidence-validation-reuse-loop-operation/SKILL.md)
 - [shared evidence protocol](./skill/evidence-validation-reuse-loop-operation/references/shared-evidence-protocol.md)
 - [validation cache protocol](./skill/evidence-validation-reuse-loop-operation/references/validation-cache-protocol.md)
-- [future session integration](./skill/evidence-validation-reuse-loop-operation/references/future-session-integration.md)
+- [runtime memory integration](./skill/evidence-validation-reuse-loop-operation/references/runtime-memory-integration.md)
 - schemas under `./schemas/`
 - deterministic scripts and unit tests under
   `./skill/evidence-validation-reuse-loop-operation/scripts/`
@@ -228,28 +228,28 @@ The package does not guarantee active plan files, workspace source, role names,
 prior snapshots, validation commands, cache receipts, or runtime evidence.
 Those are discovered for each use.
 
-The package also does not guarantee that `.collab/session` exists or that its
-future structure will use this package's filenames. Session ownership,
-lifecycle, schema, and write capabilities remain unknown until that structure
-is introduced and discovered.
+The package recognizes `.collab/memory` as the canonical runtime-owned root. It
+does not guarantee that a selected runtime exposes a compatible projection
+capability or that the runtime structure uses this package's filenames.
+Ownership, lifecycle, schema, and writes stay with the runtime contract.
 
-## Future `.collab/session` Integration
+## Runtime `.collab/memory` Integration
 
-This loop owns portable artifacts, not session persistence. Until a session
-contract exists:
+This loop owns portable artifacts, not runtime persistence. Even when the
+runtime memory contract is available:
 
-- do not create `.collab/session`;
-- do not guess its directory or file layout;
-- do not point package scripts at it;
-- report session projection as `unavailable:not-discovered`;
-- preserve artifact ids, hashes, provenance, and schema versions so a later
-  adapter can project them without reparsing prose.
+- do not create or write `.collab/memory` directly;
+- do not guess its internal directory or file layout;
+- do not point package scripts at it as an artifact output root;
+- report projection as `unsupported` or `unavailable` when no compatible
+  adapter capability is resolved;
+- preserve artifact ids, hashes, provenance, and schema versions so a selected
+  adapter can project references without reparsing prose.
 
-When `.collab/session` is introduced, a separate composition adapter must first
-discover its supported capabilities. Only then may it map snapshot references,
-deltas, role views, validation plans, and receipts into the session-owned
-structure. See the future integration reference for the required discovery
-questions and compatibility boundary.
+A composition adapter must resolve current runtime capabilities before it maps
+snapshot references, deltas, role views, validation plans, and receipts into
+runtime-owned memory. See the integration reference for discovery questions
+and the compatibility boundary.
 
 ## Relationship To Common Loop Architecture
 
@@ -293,7 +293,7 @@ Report:
 - cache hits, misses, bypasses, and reasons;
 - newly recorded validation receipts;
 - unresolved input, environment, or dependency coverage;
-- `.collab/session` capability status without inventing a structure.
+- `.collab/memory` adapter capability status without inventing a structure.
 
 ## Update Rules
 

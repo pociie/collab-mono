@@ -30,6 +30,10 @@ artifacts/loop-architecture/
     source-control-governance.md
     branch-operation-governance.md
     github-work-item-governance.md
+    distributed-work-coordination-governance.md
+    ubiquitous-language-governance.md
+    tool-integration-governance.md
+    agent-loop-extraction-governance.md
   package/
     loop-package-standard.md
     loop-context-contract.md
@@ -53,6 +57,9 @@ artifacts/loop-architecture/
     openai-gpt-5-6-provider-catalog.json
     context-documentation-governance.md
     github-work-item-contract/
+    work-objective-change-contract/
+    tool-adapter-contract/
+    engineering-ubiquitous-language-vocabulary.json
   lifecycle/
     loop-lifecycle.md
   registry/
@@ -65,6 +72,7 @@ artifacts/loop-architecture/
     plan-readiness-review.md
     model-cost-selection.md
     active-work-change-impact-review.md
+    work-objective-change-propagation.md
     github-work-item-reconciliation.md
     worktree-settlement.md
     session-checkpoint.md
@@ -150,23 +158,35 @@ For ordinary loop operation:
 17. [GitHub Work Item Governance](./core/github-work-item-governance.md) when
     durable issues must coordinate multi-phase scope, dependencies, Orca
     execution, immutable contributions, HITL decisions, and final delivery.
-18. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+18. [Distributed Work Coordination Governance](./core/distributed-work-coordination-governance.md)
+    when prioritized work items become parallel isolated assignments or a
+    material objective revision must reach affected lanes through A2A.
+19. [Engineering Ubiquitous Language Governance](./core/ubiquitous-language-governance.md)
+    when common loop, runtime, provider, worktree, agent, task, and evidence
+    terms must be defined or mapped consistently.
+20. [Tool Integration Governance](./core/tool-integration-governance.md) when an
+    external tool adapter or necessary procedural extension must be selected
+    without coupling common policy to a provider.
+21. [Agent And Loop Extraction Governance](./core/agent-loop-extraction-governance.md)
+    when repeated Run and worktree evidence may justify a reusable profile,
+    loop, or skill.
+22. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
     when agents draft privately and a single integration owner must publish an
     accepted revision into a shared source-controlled document.
-19. [Branch Operation Governance](./core/branch-operation-governance.md) when
+23. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
-20. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+24. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
-21. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+25. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when the current session must seal and offer a Resume Capsule that a
     distinct new session explicitly accepts before ownership transfer and
     retry-safe resume.
-22. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
+26. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
     when an external task or worker reports completion but the canonical
     lifecycle ledger lacks delivery, ownership, release, or projection facts.
-23. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+27. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
     when long-running or multi-agent execution must distinguish meaningful
     progress, declared waits, settlement, stalls, and orphaned state.
 
@@ -218,6 +238,12 @@ For creating or reviewing a context-specific loop package:
 17. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
     when an integration must retain source intent, invariant-to-target mappings,
     conflict decisions, and validation evidence in a machine-checkable packet.
+18. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
+    when an accepted revision must be delivered, acknowledged, and converged
+    across affected assignments before dependent fan-in.
+19. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
+    when composition needs a provider adapter manifest, typed fallback, or a
+    narrowly justified procedural escape from a declarative model.
 
 For managing loop packages over time:
 

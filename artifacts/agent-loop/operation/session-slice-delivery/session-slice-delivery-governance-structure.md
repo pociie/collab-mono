@@ -102,6 +102,13 @@ The guaranteed adapters cover:
 - `supervisor`;
 - `hierarchical_delegation`.
 
+Every adapter also declares `objectiveChangePropagation`. Pipelines fence from
+the earliest invalidated stage, fan-out/fan-in waits on affected branches,
+expert pools revalidate routing, generator-validator loops renew validation,
+supervisors revise their Task set, and hierarchical delegation propagates down
+and aggregates acknowledgement upward. The field selects delivery semantics;
+it does not send a message, publish a plan, or mutate runtime state.
+
 Quorum, veto, consensus, coordinator-only, read-only review, monitoring, and
 context-specific dispatch modes are normalized as aggregation or contribution
 capabilities rather than pretending they are always new primary patterns.

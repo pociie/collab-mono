@@ -165,6 +165,12 @@ After approval, and only within the approved delta:
 9. rebind Task dependencies and assignments;
 10. resume isolated execution from the accepted baseline.
 
+Before steps 9 and 10, deliver the accepted objective and plan revision through
+the Work Objective Change Contract. A delivery receipt is not an owner
+acknowledgement, and an acknowledgement is not plan acceptance or Task
+mutation. Dependent fan-in remains fenced until every required assignment has a
+current acknowledgement and the selected lifecycle disposition is proven.
+
 Requirement-driven pause or supersession is not a worker failure. Contract
 drift does not consume the correction retry budget.
 

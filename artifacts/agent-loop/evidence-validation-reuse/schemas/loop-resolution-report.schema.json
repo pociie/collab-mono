@@ -17,7 +17,7 @@
     "prerequisites",
     "phaseBinding",
     "executionPolicy",
-    "futureSessionIntegration",
+    "runtimeMemoryIntegration",
     "issues",
     "warnings",
     "resolutionHash"
@@ -36,7 +36,8 @@
     "prerequisites": { "type": "array", "items": { "type": "object" } },
     "phaseBinding": { "type": ["object", "null"] },
     "executionPolicy": { "type": "object" },
-    "futureSessionIntegration": { "type": "object" },
+    "runtimeMemoryIntegration": { "type": "object" },
+    "futureSessionIntegration": { "type": "object", "deprecated": true },
     "issues": { "type": "array", "items": { "type": "string" } },
     "warnings": { "type": "array", "items": { "type": "string" } },
     "resolutionHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }

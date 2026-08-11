@@ -11,6 +11,7 @@
     "repository",
     "integration",
     "discovery",
+    "operatingContext",
     "contributions",
     "readiness"
   ],
@@ -49,6 +50,36 @@
         "worktreeRefs": { "$ref": "#/$defs/refs" },
         "relatedWorktreeRefs": { "$ref": "#/$defs/refs" },
         "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "operatingContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminologyRef",
+        "workItemRefs",
+        "objectiveRef",
+        "objectiveRevision",
+        "planRef",
+        "changeImpactRefs",
+        "coordinationReceiptRefs",
+        "agentProfileRefs",
+        "toolAdapterRefs",
+        "extensionRefs",
+        "sourceAttributionRefs"
+      ],
+      "properties": {
+        "terminologyRef": { "$ref": "#/$defs/ref" },
+        "workItemRefs": { "$ref": "#/$defs/refs" },
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "type": "integer", "minimum": 1 },
+        "planRef": { "$ref": "#/$defs/ref" },
+        "changeImpactRefs": { "$ref": "#/$defs/refs" },
+        "coordinationReceiptRefs": { "$ref": "#/$defs/refs" },
+        "agentProfileRefs": { "$ref": "#/$defs/refs" },
+        "toolAdapterRefs": { "$ref": "#/$defs/refs" },
+        "extensionRefs": { "$ref": "#/$defs/refs" },
+        "sourceAttributionRefs": { "$ref": "#/$defs/refs" }
       }
     },
     "contributions": {

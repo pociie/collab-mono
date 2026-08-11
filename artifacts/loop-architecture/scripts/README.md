@@ -151,6 +151,37 @@ authority, privacy-safe fields, and readiness consistency. It does not inspect
 hidden reasoning, choose conflict outcomes, modify Git, or promote a pull
 request.
 
+Check a revision-bound objective-change envelope and its per-assignment
+delivery/acknowledgement convergence:
+
+```sh
+python3 artifacts/loop-architecture/package/work-objective-change-contract/scripts/check_work_objective_change.py \
+  --input <work-objective-change.json> --format markdown
+python3 artifacts/loop-architecture/package/work-objective-change-contract/scripts/test_check_work_objective_change.py
+```
+
+The checker validates identities, revision freshness, delivery receipts,
+acknowledgement coverage, ready-state lifecycle evidence, and sensitive-field
+exclusion. It is report-only and performs no transport or orchestration action.
+
+Check canonical engineering terms, ambiguous aliases, and provider mappings:
+
+```sh
+python3 artifacts/loop-architecture/scripts/check_engineering_ubiquitous_language.py
+python3 artifacts/loop-architecture/scripts/test_check_engineering_ubiquitous_language.py
+```
+
+Check a selected external-tool adapter or procedural-extension manifest:
+
+```sh
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_tool_adapter_manifest.py \
+  --input <tool-adapter-manifest.json>
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_tool_adapter_manifest.py
+```
+
+Both checks are narrow and report-only. They validate contract structure and
+boundaries; they do not scan all prose, resolve an adapter, or execute a tool.
+
 Check a GitHub work-item graph snapshot without calling GitHub or Orca:
 
 ```sh

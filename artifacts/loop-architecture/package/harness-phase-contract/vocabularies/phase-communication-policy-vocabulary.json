@@ -121,6 +121,59 @@
       ]
     },
     {
+      "id": "objective_change_delivery",
+      "label": "Objective Change Delivery",
+      "summary": "A coordinator delivers one accepted objective revision to an affected assignment without transferring authority.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "objectiveRef",
+        "priorObjectiveRevision",
+        "nextObjectiveRevision",
+        "evidenceRefs",
+        "expectedResponseContract"
+      ],
+      "warnWhen": [
+        "delivery is treated as plan acceptance",
+        "message identity or revision is missing"
+      ]
+    },
+    {
+      "id": "objective_change_acknowledgement",
+      "label": "Objective Change Acknowledgement",
+      "summary": "An affected assignment records current receipt and its lane-local impact disposition.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "objectiveRef",
+        "nextObjectiveRevision",
+        "deliveryReceiptRef",
+        "requiredDecision"
+      ],
+      "warnWhen": [
+        "acknowledgement is treated as global approval",
+        "lane-local impact or preserved contribution refs are missing"
+      ]
+    },
+    {
+      "id": "objective_change_escalation",
+      "label": "Objective Change Escalation",
+      "summary": "An affected assignment returns unresolved intent, authority, ownership, safety, or delivery state to its authority chain.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "objectiveRef",
+        "nextObjectiveRevision",
+        "knownFacts",
+        "requiredDecision",
+        "resumeMaterial"
+      ],
+      "warnWhen": [
+        "a worker mutates a peer or global plan",
+        "dependent fan-in continues while escalation is unresolved"
+      ]
+    },
+    {
       "id": "final_synthesis",
       "label": "Final Synthesis",
       "summary": "A synthesis role combines accepted evidence into the phase output contract.",
@@ -146,7 +199,11 @@
       "interruptionKind",
       "knownFacts",
       "requiredDecision",
-      "resumeMaterial"
+      "resumeMaterial",
+      "objectiveRef",
+      "priorObjectiveRevision",
+      "nextObjectiveRevision",
+      "deliveryReceiptRef"
     ]
   },
   "ownerMapping": [

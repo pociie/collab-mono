@@ -212,6 +212,30 @@ superseded contributions; do not use worktree removal or broad Git cleanup as
 rollback. Repeated operational problems should add a closed fingerprint and a
 report-only regression fixture before governance is strengthened.
 
+After an accepted material change, publish one next objective and plan revision
+and deliver a revision-bound change envelope to every affected assignment. Use
+the provider-neutral
+`artifacts/loop-architecture/package/work-objective-change-contract/` and bind
+a concrete message adapter in composition. Delivery, acknowledgement, plan
+acceptance, Task mutation, ownership transfer, and source integration are
+separate receipts and authorities. Hold only dependent fan-in while a required
+recipient is missing, stale, unknown, or escalated; preserve independent work.
+
+For issue-driven parallel work, use
+`artifacts/agent-loop/operation/issue-worktree-orchestration/`. Concurrency is
+bounded by isolated writer ownership and by integration, validation, and human
+review capacity. Reusable agent profiles are resolved into revision-bound live
+assignments; profiles never prove a worker ran or grant runtime authority.
+
+Use canonical terms from
+`artifacts/loop-architecture/core/ubiquitous-language-governance.md`. Keep
+provider terminology behind explicit mappings: a GitHub issue is a work-item
+adapter record, an Orca Task is a runtime DAG node, a Dispatch is one attempt,
+and a Git worktree is not Orca lineage. External tools bind through
+`tool-adapter-contract`; procedural extensions are allowed only for a declared
+dynamic gap and must retain deterministic, authority, sandbox, evidence, and
+fallback boundaries.
+
 ## Repeated Confusion Rule
 
 If a workflow repeats the same no-progress state, stop broad discovery and write
