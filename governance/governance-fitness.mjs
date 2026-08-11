@@ -179,6 +179,12 @@ const checks = [
     command: ['node', 'governance/documentation/engineering-operating-model-fitness.mjs'],
   },
   {
+    id: 'GOV-DOC-003',
+    label: 'GitHub issue planning and handoff',
+    mode: 'strict',
+    command: ['node', 'governance/documentation/github-issue-operations-fitness.mjs'],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

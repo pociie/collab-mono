@@ -1,0 +1,171 @@
+name: Planned work handoff
+description: Create a bounded follow-up that a fresh session can evaluate and execute safely.
+title: '[Work]: '
+type: Task
+labels: ['status:needs-refinement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <!-- collab-handoff:start -->
+        This form creates durable intent, not a runtime dispatch or source claim.
+        Triage will reconcile the proposed Type, priority, status, kind, and lane.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: State one observable, bounded result. Do not provide only background or links.
+      placeholder: When complete, ...
+    validations:
+      required: true
+  - type: textarea
+    id: relationships
+    attributes:
+      label: Relationships and ordering
+      description: List parent, dependencies, blocked-by, blocks, related issues, and active PRs. Use "none" explicitly.
+      placeholder: |
+        Parent: #
+        Depends on: #
+        Blocked by: none
+        Blocks: #
+        Related: #
+        Active PR: none
+    validations:
+      required: true
+  - type: dropdown
+    id: proposed-type
+    attributes:
+      label: Proposed GitHub Type
+      description: Triage verifies this against the organization Type field.
+      options:
+        - Task
+        - Feature
+        - Bug
+    validations:
+      required: true
+  - type: dropdown
+    id: proposed-priority
+    attributes:
+      label: Proposed priority
+      options:
+        - P1 — next/unblocking/high-impact
+        - P2 — planned bounded work
+        - P3 — later or predecessor-gated
+        - P0 — active safety/security/data/mainline incident
+    validations:
+      required: true
+  - type: dropdown
+    id: proposed-kind
+    attributes:
+      label: Work-item kind
+      options:
+        - slice
+        - delivery
+        - decision
+        - epic
+    validations:
+      required: true
+  - type: input
+    id: proposed-lane
+    attributes:
+      label: Proposed parallel lane
+      description: Use a current lane:* value or explain why no lane applies.
+      placeholder: lane:harness
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Required sources and reference packet
+      description: Link the smallest authoritative set. Put durable research under docs/reference, not in a giant issue body.
+      placeholder: |
+        Required local sources:
+        Reference packet:
+        Observed revision/date:
+        Refresh trigger:
+    validations:
+      required: true
+  - type: textarea
+    id: next-action
+    attributes:
+      label: First bounded action
+      description: Tell a fresh session exactly what to do first after refreshing provider and Git state.
+      placeholder: Refresh ..., then produce ... without ...
+    validations:
+      required: true
+  - type: textarea
+    id: execution-brief
+    attributes:
+      label: Sanitized execution brief
+      description: Include necessary project context and instructions, but no raw prompt, private reasoning, secret, or unredacted output.
+      placeholder: Read ..., preserve ..., implement ..., report ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Work environment and ownership
+      description: State task-root/worktree policy, owners, exact expected paths, and semantic conflict domains. Unknown values must remain explicit.
+      placeholder: |
+        Environment:
+        Coordinator:
+        Writer:
+        Validator:
+        Integration owner:
+        Expected paths:
+        Conflict domains:
+    validations:
+      required: true
+  - type: textarea
+    id: gates
+    attributes:
+      label: Entry gate and stop conditions
+      placeholder: |
+        Entry gate:
+        Stop when:
+        Required HITL:
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Scope and non-scope
+      placeholder: |
+        In scope:
+        Non-scope:
+        External effects remaining prohibited:
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation and independent evidence
+      placeholder: Focused checks, wider checks, independent review, and zero-write proof where required.
+    validations:
+      required: true
+  - type: textarea
+    id: completion
+    attributes:
+      label: Completion evidence and promotion boundary
+      placeholder: |
+        Result commit/tree and path manifest:
+        Completion receipt:
+        Residual blockers/successors:
+        Promotion boundary:
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Handoff safety
+      options:
+        - label: I searched for an existing issue or PR with the same outcome.
+          required: true
+        - label: This issue contains no raw prompt, private reasoning, credentials, personal data, unredacted tool output, or replayable authority.
+          required: true
+        - label: I understand that issue creation, labels, and checkboxes do not dispatch a worker or grant source/runtime/external authority.
+          required: true
+  - type: markdown
+    attributes:
+      value: |
+        <!-- collab-handoff:end -->

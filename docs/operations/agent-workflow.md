@@ -33,6 +33,7 @@ or an active index selects a specific plan.
 | Web UI                                    | app README/config, local app scripts, design docs when relevant                                                           | package `typecheck`, `lint`, visual/smoke checks when relevant                |
 | E2E                                       | `e2e/AGENTS.md`                                                                                                           | `npm --prefix e2e run test:<scope>`                                           |
 | Governance                                | target governance script and current failing evidence                                                                     | target script, then `npm run fitness`                                         |
+| GitHub issue planning                     | `github-issue-operations.md`, issue-planning loop, relevant `docs/reference/**`                                           | handoff completeness, provider re-read, relationship reconciliation           |
 | Cross-worktree integration or external PR | worktree lifecycle, source-control, branch-operation governance, accepted contribution evidence, delivery-target contract | settlement, Git delivery check, integration validation, provider PR/CI status |
 
 ## Command Selection
@@ -55,6 +56,20 @@ npx turbo run build --filter=@collab/app-chat-gateway...
 ```
 
 ## Planning Gate
+
+### GitHub issue planning and handoff
+
+When project instructions request follow-up work or an existing backlog needs
+reclassification, use the
+[GitHub issue planning loop](../../artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
+and [issue operations runbook](github-issue-operations.md). Research and source
+maps belong under `docs/reference/**`; the issue must state one outcome, one
+next bounded action, relationships, classification, environment, entry/stop
+gates, validation, completion evidence, and promotion boundary.
+
+A label or issue checkbox is durable triage context only. Before source work,
+refresh the immutable base and run worktree settlement. Multi-phase roadmap
+issues select and link a phase contract; they do not become writer assignments.
 
 Use a written plan before:
 
