@@ -17,18 +17,22 @@ authority.
 Loop architecture owns the contracts and lifecycle below. A concrete knowledge
 store owns content and indexes through a composition adapter.
 
-| Surface                    | Owns                                                      | Example                                     |
-| -------------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| knowledge governance       | meanings, invariants, lifecycle, failure policy           | this document                               |
-| knowledge context contract | portable catalog/query/result/change records              | `package/knowledge-context-contract/`       |
-| store adapter              | discovery, reads, optimistic writes, publication receipts | repository Markdown, search index, wiki API |
-| project knowledge          | project-specific prose and claims                         | `docs/reference/**`                         |
-| work item                  | required outcome and executable handoff                   | GitHub issue                                |
-| runtime memory             | mutable assignment, claim, session, and handoff state     | `.collab/memory/**`                         |
+| Surface                     | Owns                                                               | Example                                     |
+| --------------------------- | ------------------------------------------------------------------ | ------------------------------------------- |
+| knowledge governance        | meanings, invariants, lifecycle, failure policy                    | this document                               |
+| knowledge context contract  | portable catalog/query/result/change records                       | `package/knowledge-context-contract/`       |
+| store adapter               | discovery, reads, optimistic writes, publication receipts          | repository Markdown, search index, wiki API |
+| reusable artifact knowledge | source-curated architecture, domain, operation, and tool knowledge | `artifacts/knowledge/**`                    |
+| project reference knowledge | project/work-item-specific prose, research, and snapshots          | `docs/reference/**`                         |
+| work item                   | required outcome and executable handoff                            | GitHub issue                                |
+| runtime memory              | mutable assignment, claim, session, and handoff state              | `.collab/memory/**`                         |
 
-The repository's `docs/reference/**` adapter is one project choice. A loop may
-use another store when it preserves the same source, freshness, digest,
-relationship, sensitive-content, and authority boundaries.
+The repository composes two Markdown adapters: `artifacts/knowledge/**` for
+reusable cross-loop knowledge and `docs/reference/**` for project- and
+work-item-specific reference material. Their stable IDs and relationships may
+be selected into one context packet without copying content between them. A
+loop may use another store when it preserves the same source, freshness,
+digest, relationship, sensitive-content, and authority boundaries.
 
 ## Canonical Knowledge Components
 
@@ -84,6 +88,12 @@ successful publication never changes an issue, plan, assignment, or gate.
    item and content digests, selection rationale, unknowns, and budget use.
 7. Revalidate freshness and target-head relevance immediately before a
    material decision or source mutation.
+
+Use the artifact store's
+[Evidence Cross-Validation Agent Pattern](../../knowledge/operations/evidence-cross-validation-agent-pattern.md)
+when claim risk requires distinct source, domain, contradiction, validation,
+and publication perspectives. More agents do not create independent evidence
+when their source family and framing are correlated.
 
 Retrieval quality is not authority. A highly ranked item may be stale, scoped
 to another component, or contradicted by a newer owner document.

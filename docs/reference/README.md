@@ -1,9 +1,12 @@
 # Project Reference Wiki
 
-`docs/reference/**` is the source-controlled project knowledge repository for
-humans and LLM-backed workers. It preserves durable, source-backed knowledge
-that should remain discoverable across issues, chats, sessions, branches, and
-worktrees. It is not limited to GitHub issue research.
+`docs/reference/**` is the source-controlled project-reference adapter for
+humans and LLM-backed workers. It preserves project- and work-item-specific
+research, source maps, and dated snapshots across issues, sessions, branches,
+and worktrees. It is not limited to GitHub issue research, but reusable
+cross-loop architecture, DDD, knowledge-validation, Orca, and Git knowledge
+belongs in the
+[Artifact Knowledge Repository](../../artifacts/knowledge/README.md).
 
 Use the [knowledge index](index.md) to discover pages and the
 [knowledge page template](templates/knowledge-page.md) when adding one. The
@@ -22,6 +25,11 @@ Reference pages may preserve:
 - standards comparisons, research conclusions, and evidence inventories;
 - work-item research and dated snapshots such as issue triage baselines;
 - explicit unknowns, contradictions, applicability limits, and refresh rules.
+
+Prefer an `artifacts/knowledge/**` stable ID when the same theory, procedure, or
+tool capability should be reused across unrelated project contexts. Prefer a
+page here when the content is specific to this repository, module, issue, PR,
+or observed project state. Link the two rather than copying shared claims.
 
 Repository architecture, module, operation, and plan documents remain
 authoritative for the responsibilities they own. A reference page connects and

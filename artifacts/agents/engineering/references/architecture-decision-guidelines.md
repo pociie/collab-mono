@@ -2,6 +2,12 @@
 
 Use this reference when choosing between valid designs.
 
+The canonical source-backed ADR lifecycle, tradeoff protocol, and reusable
+template live in
+[Architecture Decision Records](../../../knowledge/architecture/architecture-decision-records.md).
+This engineering reference keeps package-specific placement and coupling
+questions.
+
 ## Tradeoff Rule
 
 Do not ask "which design is perfect?" Ask:
@@ -61,4 +67,6 @@ Ask:
 
 ## Decision Record
 
-Use the bounded template above; do not duplicate the project model here.
+Use the bounded template above and link an accepted decision owner/receipt.
+Committing an ADR or knowledge page does not accept the decision. Supersede a
+prior record instead of rewriting the historical context.

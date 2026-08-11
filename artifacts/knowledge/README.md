@@ -1,0 +1,78 @@
+# Artifact Knowledge Repository
+
+`artifacts/knowledge/**` is the source-controlled, reusable knowledge store for
+architecture, domain, engineering, agent operation, and tool-capability
+knowledge used across Collab work loops. It is readable by humans and can be
+selected into bounded context packets for `artifacts/agent-loop/**` and
+`artifacts/agents/**`.
+
+This directory stores curated content. Provider-neutral meanings, query/context
+records, optimistic change sets, and publication boundaries remain in
+[Knowledge Governance](../loop-architecture/core/knowledge-governance.md) and
+the [Knowledge Context Contract](../loop-architecture/package/knowledge-context-contract/README.md).
+Project- or work-item-specific research can remain in
+[`docs/reference/**`](../../docs/reference/README.md) and relate to a stable
+knowledge ID here.
+
+## Layout
+
+```text
+artifacts/knowledge/
+  README.md
+  index.md
+  governance/    repository policy and assurance workflow
+  architecture/  quality attributes, tradeoffs, and decision practice
+  domain/        reusable domain-modeling theory and applicability notes
+  operations/    knowledge acquisition, validation, and publication patterns
+  tools/         version-aware capability profiles and project use boundaries
+  templates/     page, ADR, and tool-profile authoring contracts
+```
+
+## Task Routing
+
+| Work cue                                                                        | Start with                                         | Add when needed                                      |
+| ------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| architecture review, quality attribute, tradeoff, emergent value                | `knowledge:architecture:characteristics-tradeoffs` | ADR practice and a domain page                       |
+| decision rationale, alternatives, consequences, supersession                    | `knowledge:architecture:decision-records`          | characteristic tradeoff page                         |
+| DDD, Core Domain, value proposition, Domain Vision Statement                    | `knowledge:domain:ddd-strategic-design`            | repository boundary and owner documents              |
+| evidence quality, truth checking, conflicting sources, multi-perspective review | `knowledge:operation:evidence-cross-validation`    | repository policy                                    |
+| Orca worktree, terminal, orchestration, automation, browser, artifact           | `knowledge:tool:orca-cli`                          | source-control governance and Git profile            |
+| Git history, branch, worktree, remote, commit, integration                      | `knowledge:tool:git`                               | branch-operation governance and provider PR evidence |
+
+Use the [index](index.md) to resolve the page and status. Select the smallest
+relevant set, verify freshness triggers, and cite stable IDs plus observed
+revisions in the task context. A page is evidence input, never work authority.
+
+## Authoring And Publication
+
+1. Read the
+   [repository policy](governance/knowledge-repository-policy.md) and choose a
+   template.
+2. Give every reusable page one stable knowledge ID and independently
+   addressable claims.
+3. Prefer owner documents, standards, official tool documentation, original
+   authors, and observed installed-tool output. Label inference and uncertainty.
+4. Use risk-calibrated, category-aware cross-validation. Do not treat agent
+   agreement or repeated secondary sources as independent proof.
+5. Publish through one target owner after source, conflict, freshness, privacy,
+   relationship, and link validation.
+6. Update `index.md` and run
+   `node governance/documentation/artifact-knowledge-fitness.mjs`.
+
+Drafts may be prepared elsewhere, but shared pages are changed only through the
+knowledge change/publication flow. Do not store raw prompts, private reasoning,
+credentials, personal data, mutable terminal handles, absolute local paths, or
+replayable approvals.
+
+## Relationship To Decisions And Runtime State
+
+- Knowledge explains options, evidence, and known consequences; an authorized
+  owner accepts a decision.
+- An ADR records a decision and its lifecycle; it does not become true merely
+  because it is indexed here.
+- Tool profiles describe capabilities; project policy and live preflight decide
+  whether a capability may be used.
+- Runtime assignments, claims, sessions, gates, and mutable status stay under
+  the accepted runtime-memory boundary, not this repository.
+- A newer claim supersedes or qualifies an older page through explicit links;
+  history is not silently rewritten.

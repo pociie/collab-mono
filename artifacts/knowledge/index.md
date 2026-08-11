@@ -1,0 +1,39 @@
+# Artifact Knowledge Index
+
+Resolve the smallest current source set by stable ID, task cue, tag, and
+relationship. Re-check the named refresh triggers before a material decision or
+tool mutation.
+
+## Governance And Operations
+
+| Knowledge ID                                    | Type        | Status  | Tags                                                      | Page                                                                                             |
+| ----------------------------------------------- | ----------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `knowledge:governance:repository-policy`        | `procedure` | current | provenance, confidence, publication, guardrail            | [Knowledge repository policy](governance/knowledge-repository-policy.md)                         |
+| `knowledge:operation:evidence-cross-validation` | `procedure` | current | evidence, source, agent-pattern, contradiction, assurance | [Evidence cross-validation agent pattern](operations/evidence-cross-validation-agent-pattern.md) |
+
+## Architecture And Domain
+
+| Knowledge ID                                       | Type               | Status  | Tags                                                       | Page                                                                                                     |
+| -------------------------------------------------- | ------------------ | ------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `knowledge:architecture:characteristics-tradeoffs` | `decision-context` | current | quality-attribute, tradeoff, ATAM, emergent-value          | [Architecture characteristics and tradeoffs](architecture/architecture-characteristics-and-tradeoffs.md) |
+| `knowledge:architecture:decision-records`          | `decision-context` | current | ADR, rationale, consequence, supersession                  | [Architecture decision records](architecture/architecture-decision-records.md)                           |
+| `knowledge:domain:ddd-strategic-design`            | `concept`          | current | DDD, Core-Domain, Domain-Vision-Statement, Bounded-Context | [DDD strategic design](domain/ddd-strategic-design.md)                                                   |
+
+## Tools
+
+| Knowledge ID              | Type     | Status  | Tags                                                         | Page                                                                |
+| ------------------------- | -------- | ------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `knowledge:tool:orca-cli` | `system` | current | Orca, worktree, terminal, orchestration, automation, browser | [Orca CLI capability profile](tools/orca-cli-capability-profile.md) |
+| `knowledge:tool:git`      | `system` | current | Git, commit, branch, worktree, remote, delivery              | [Git capability profile](tools/git-capability-profile.md)           |
+
+## Retrieval Rules
+
+- Prefer `current` pages and direct relationships. Include stale or superseded
+  material only when historical context is part of the objective.
+- Treat the source's applicability and observed revision as part of the claim.
+- A tool page must be paired with current installed help/version evidence when
+  version-specific behavior affects a mutation.
+- A DDD or architecture page supplies theory and evaluation language; current
+  product value and acceptance remain with product/domain decision owners.
+- Record missing coverage, contradiction, or unverifiable freshness as an
+  unknown or knowledge change request rather than filling it from memory.

@@ -15,6 +15,7 @@ provider, or store live worker state.
 | Component                      | Responsibility                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `artifacts/loop-architecture/` | composition governance, responsibility catalog, binding contract and checks        |
+| `artifacts/knowledge/`         | reusable source-curated knowledge selected into bounded context packets            |
 | `artifacts/agents/`            | reusable project profiles, project skills and authority map                        |
 | loop-local `agents/`           | context-specific profiles needed only by that loop                                 |
 | loop `loop.yaml`               | selected sources, bindings, coordinator mode, human gates and unresolved policy    |
@@ -69,6 +70,19 @@ The same project profile may be bound by several loops. Each loop supplies its
 own context capsule, outcome, decision scope, non-authority, validation,
 delegation and escalation rules.
 
+## Knowledge Consumption
+
+Use the [Artifact Knowledge Index](../knowledge/index.md) when a loop needs
+reusable architecture, domain, evidence-validation, Orca, or Git context. The
+loop records the query, catalog snapshot, selected IDs/revisions, exclusions,
+unknowns, and freshness policy through the
+[Knowledge Context Contract](../loop-architecture/package/knowledge-context-contract/README.md).
+
+Retrieval remains read-only. A loop cannot turn a knowledge claim into scope,
+assignment, decision acceptance, tool authority, or publication authority. If
+execution reveals a durable gap, propose a knowledge change set and use the
+separate validation/target-claim/publication flow.
+
 ## Package Categories
 
 - [evidence-validation-reuse](./evidence-validation-reuse/evidence-validation-reuse-governance-structure.md):
@@ -92,3 +106,6 @@ delegation and escalation rules.
   event.
 - Do not use an AI execution mode or work purpose as tool, write, delegation,
   commit, integration, external-action, or session-control authority.
+- Do not inject the whole knowledge repository when a bounded selected packet
+  is sufficient, or use stale/tool-generic knowledge for a version-sensitive
+  mutation without current observation.

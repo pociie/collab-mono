@@ -7,6 +7,17 @@ It helps workers create, manage, compose, validate, and improve loop packages wi
 
 Use this root document as the entry point.
 
+## Knowledge Store Composition
+
+This directory owns provider-neutral knowledge governance, context/change
+contracts, and discovery/publication hooks. The sibling
+[Artifact Knowledge Repository](../knowledge/README.md) is the concrete curated
+store for reusable architecture, DDD, evidence-validation, Orca, and Git
+knowledge. Project- and work-item-specific research remains available through
+[`docs/reference/**`](../../docs/reference/README.md). Loops compose stable IDs
+from either store into bounded packets; they do not copy the entire stores into
+every prompt or infer authority from retrieval.
+
 ## Engineering Decision-Support Boundary
 
 A selected product Domain Vision Statement owns the Core Domain's purpose,

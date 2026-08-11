@@ -9,6 +9,7 @@
 - Owners: `<document owner or review role>`
 - Tags: `<comma-separated retrieval tags>`
 - Last reviewed: `<YYYY-MM-DD>`
+- Review cadence: `<duration or event-driven>`
 - Content revision: `<source commit, document digest, or observed revision>`
 
 ## Summary
@@ -22,9 +23,9 @@ Name included contexts, excluded contexts, prerequisites, and version limits.
 
 ## Knowledge Claims
 
-| Claim ID | Kind   | Statement | Confidence       | Source refs |
-| -------- | ------ | --------- | ---------------- | ----------- | ------------- | ----------------- | ------ | ------ | --- | --------- | -------------- |
-| `<id>`   | `<fact | inference | decision-context | procedure   | observation>` | `<bounded claim>` | `<high | medium | low | unknown>` | `<source ids>` |
+| Claim ID | Kind                                                             | Statement         | Confidence                        | Source refs    |
+| -------- | ---------------------------------------------------------------- | ----------------- | --------------------------------- | -------------- |
+| `<id>`   | `<fact, inference, decision-context, procedure, or observation>` | `<bounded claim>` | `<high, medium, low, or unknown>` | `<source ids>` |
 
 ## Sources And Provenance
 
@@ -32,6 +33,13 @@ Identify authoritative local or external sources, observed revisions or dates,
 how each source supports the claims, and any source limitations. When context
 originates in a request, preserve only the sanitized durable requirement and
 cite its work item or accepted decision—not a raw prompt or transcript.
+
+## Verification Record
+
+- Decision: `<accepted|accepted-with-limitations|revise|quarantine>`
+- Verified by: `<distinct review role or authorized owner>`
+- Method: `<category-specific checks and contradiction review>`
+- Residual uncertainty: `<bounded unknowns>`
 
 ## Relationships
 

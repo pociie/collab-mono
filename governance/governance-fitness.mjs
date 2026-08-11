@@ -191,6 +191,12 @@ const checks = [
     command: ['node', 'governance/documentation/reference-knowledge-fitness.mjs'],
   },
   {
+    id: 'GOV-DOC-005',
+    label: 'artifact knowledge repository',
+    mode: 'strict',
+    command: ['node', 'governance/documentation/artifact-knowledge-fitness.mjs'],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

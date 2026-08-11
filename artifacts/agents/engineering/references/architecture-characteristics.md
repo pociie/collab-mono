@@ -3,6 +3,11 @@
 Use this reference when an engineering decision needs explicit quality-attribute
 tradeoffs.
 
+The canonical detailed catalog, six-part scenario method, ATAM-style
+sensitivity/tradeoff review, and characteristic-combination analysis live in
+[Architecture Characteristics And Tradeoffs](../../../knowledge/architecture/architecture-characteristics-and-tradeoffs.md).
+This local reference retains only engineering-package defaults and routes.
+
 ## Priority Rule
 
 Use the [Engineering Operating Model](../../../../docs/architecture/engineering-operating-model.md#eom-tier-rule)
@@ -50,3 +55,11 @@ reports, events, logs, or artifacts.
 
 Changes that modify secrets, deployments, permissions, data deletion, or
 external side effects need explicit approval or a hard policy gate.
+
+## Evaluation Rule
+
+Do not score these labels in the abstract. Link a business/domain goal, write a
+measurable scenario, record the tactic, strengthened/weakened characteristics,
+sensitivity and tradeoff points, evidence, and stop condition. Treat any
+claimed secondary value from a characteristic combination as a hypothesis
+until its causal mechanism and measure are verified.
