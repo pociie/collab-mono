@@ -37,11 +37,11 @@ The projection assigns exactly one class:
 | `currentExplicitlyRetained`      | owner deliberately retained the settled resource                | no                              |
 | `currentExternalTerminal`        | terminal is not owned by this dispatch                          | no                              |
 | `currentStaleRetentionMetadata`  | current-phase retained row points to an absent settled terminal | no                              |
-| `currentReleasePending`          | release was requested but has not settled                       | yes                             |
-| `currentReleaseUnknown`          | release or dispatch outcome cannot be proven                    | yes                             |
+| `currentReleasePending`          | release is pending, including for an unbound row                 | yes                             |
+| `currentReleaseUnknown`          | release outcome is unknown, including for an unbound row         | yes                             |
 | `currentTerminalPresenceUnknown` | terminal liveness or ownership cannot be established            | yes                             |
 | `otherPhase`                     | Task is bound to another phase or revision                      | no; use predecessor policy      |
-| `unboundStaleRetentionMetadata`  | unbound settled row has a proven absent terminal                | no                              |
+| `unboundStaleRetentionMetadata`  | unbound settled row has an absent terminal and resolved release  | no                              |
 | `unboundLiveOrUnknown`           | live or uncertain resource lacks a phase binding                | yes                             |
 
 An explicit retained disposition is not the same as a forgotten releasable
@@ -63,7 +63,12 @@ For Orca, `worker-list.counts.retained` must never be copied into a settlement
 field. Inspect individual Dispatch resources and exact terminal handles.
 `stop_unknown`, `release_pending`, and `release_unknown` remain blocking until
 reconciled. Stopped or abandoned rows become stale metadata only after terminal
-absence is proven.
+absence is proven and release state is neither pending nor unknown. That
+release-axis precedence also applies when the worker row cannot be joined to a
+Task: the existing `currentReleasePending` and `currentReleaseUnknown` classes
+remain the schema-compatible blocking vocabulary. Explicit retention, external
+ownership, and terminal or ownership uncertainty keep their existing distinct
+classification rules for phase-bound rows.
 
 Blocking uncertainty and release state take precedence over the generic active
 worker class. An active/present resource is `currentActiveOwned` only after

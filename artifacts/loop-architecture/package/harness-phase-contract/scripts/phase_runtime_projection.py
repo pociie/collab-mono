@@ -117,6 +117,10 @@ def classify_worker(
     terminal_presence = worker.get("terminalPresence")
 
     if task is None:
+        if worker.get("releaseState") == "pending":
+            return "currentReleasePending"
+        if worker.get("releaseState") == "unknown":
+            return "currentReleaseUnknown"
         if dispatch_state in {"settled", "inactive"} and terminal_presence == "absent":
             return "unboundStaleRetentionMetadata"
         return "unboundLiveOrUnknown"

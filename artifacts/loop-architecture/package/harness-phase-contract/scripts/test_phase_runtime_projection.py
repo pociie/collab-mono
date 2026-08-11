@@ -62,6 +62,36 @@ class PhaseRuntimeProjectionTest(unittest.TestCase):
         )
         self.assertEqual(result["workerProjection"]["classes"]["currentSettledReleasable"], 0)
 
+    def test_unbound_settled_absent_worker_preserves_pending_release(self) -> None:
+        data = observation()
+        data["workers"] = [
+            worker(
+                "resource-pending",
+                "missing-task",
+                dispatch_state="settled",
+                terminal_presence="absent",
+                release_state="pending",
+            )
+        ]
+        classes = project(data)["workerProjection"]["classes"]
+        self.assertEqual(classes["currentReleasePending"], 1)
+        self.assertEqual(classes["unboundStaleRetentionMetadata"], 0)
+
+    def test_unbound_inactive_absent_worker_preserves_unknown_release(self) -> None:
+        data = observation()
+        data["workers"] = [
+            worker(
+                "resource-unknown",
+                "missing-task",
+                dispatch_state="inactive",
+                terminal_presence="absent",
+                release_state="unknown",
+            )
+        ]
+        classes = project(data)["workerProjection"]["classes"]
+        self.assertEqual(classes["currentReleaseUnknown"], 1)
+        self.assertEqual(classes["unboundStaleRetentionMetadata"], 0)
+
     def test_only_exact_phase_revision_tasks_become_attempts(self) -> None:
         data = observation()
         data["tasks"] = [
