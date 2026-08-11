@@ -31,6 +31,10 @@ REQUIRED_PATHS = (
     "package/loop-fitness-checks.md",
     "package/runtime-operation-convergence-contract.md",
     "package/agent-composition-binding-contract.md",
+    "package/agent-capability-package/README.md",
+    "package/agent-capability-package/schemas/source-agent-capability-manifest.schema.json",
+    "package/agent-capability-package/scripts/check_agent_capability_package.py",
+    "package/agent-capability-package/scripts/test_check_agent_capability_package.py",
     "package/agent-responsibility-catalog.json",
     "package/ai-execution-envelope-contract.md",
     "package/ai-execution-mode-catalog.json",
@@ -91,6 +95,7 @@ REQUIRED_CONTENT = {
         ".collab/memory/",
         "session.db",
         "schema-version.json",
+        "configuration/",
         "sessions/<session-id>/",
         "workers/<assignment-id>/",
         "Operation State Convergence",
@@ -209,6 +214,12 @@ REQUIRED_CONTENT = {
     "package/tool-adapter-contract/README.md": (
         "Procedural Extension Gate",
         "composition layer",
+    ),
+    "package/agent-capability-package/README.md": (
+        "artifacts/agents/<context>/",
+        ".collab/memory/configuration/",
+        ".collab.artifact/agents/personal",
+        "default deny",
     ),
     "hooks/work-objective-change-propagation.md": (
         "Delivery",

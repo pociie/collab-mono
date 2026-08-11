@@ -1,0 +1,65 @@
+{
+  "kind": "collab-agent-artifact-manifest",
+  "version": 1,
+  "sourceLayer": "project_profile",
+  "scope": "personal",
+  "authorityMapRef": "artifacts/agents/agent-authority-map.json",
+  "agents": [
+    {
+      "id": "back",
+      "name": "Backend Agent",
+      "tier": "personal",
+      "scope": ["back"],
+      "projectPath": "agents/back",
+      "profileRef": "artifacts/agents/work-area/agents/back.yaml"
+    },
+    {
+      "id": "front",
+      "name": "Frontend Code Agent",
+      "tier": "personal",
+      "scope": ["front"],
+      "projectPath": "agents/front",
+      "profileRef": "artifacts/agents/work-area/agents/front.yaml"
+    },
+    {
+      "id": "plan",
+      "name": "Plan Agent",
+      "tier": "personal",
+      "scope": ["plan"],
+      "projectPath": "agents/plan",
+      "profileRef": "artifacts/agents/work-area/agents/plan.yaml"
+    },
+    {
+      "id": "test",
+      "name": "Test Agent",
+      "tier": "personal",
+      "scope": ["test"],
+      "projectPath": "agents/test",
+      "profileRef": "artifacts/agents/work-area/agents/test.yaml"
+    },
+    {
+      "id": "data",
+      "name": "Data AI Agent",
+      "tier": "personal",
+      "scope": ["data"],
+      "projectPath": "agents/data",
+      "profileRef": "artifacts/agents/work-area/agents/data.yaml"
+    },
+    {
+      "id": "design",
+      "name": "Design Draft Agent",
+      "tier": "personal",
+      "scope": ["design"],
+      "projectPath": "agents/design",
+      "profileRef": "artifacts/agents/work-area/agents/design.yaml"
+    },
+    {
+      "id": "devops",
+      "name": "DevOps Agent",
+      "tier": "personal",
+      "scope": ["devops"],
+      "projectPath": "agents/devops",
+      "profileRef": "artifacts/agents/work-area/agents/devops.yaml"
+    }
+  ]
+}

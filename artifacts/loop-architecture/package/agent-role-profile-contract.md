@@ -176,6 +176,12 @@ behavior for a loop.
 A role profile should stay small. If it needs detailed procedure, put that
 procedure in a local skill or reference file and link to it from `role.skills`.
 
+When a profile also needs runtime-loadable instructions, skill manifests, MCP
+adapter refs, or initialization assets, use the
+[Source-Managed Agent Capability Package Contract](agent-capability-package/README.md).
+Those assets remain project configuration and gain no authority until a loop
+binding and runtime assignment resolve them.
+
 ## Validation
 
 Role profile validation starts report-only.

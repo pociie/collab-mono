@@ -46,6 +46,7 @@ artifacts/loop-architecture/
     worktree-lifecycle-recovery-contract.md
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
+    agent-capability-package/
     agent-composition-binding-contract.md
     agent-responsibility-catalog.json
     ai-execution-envelope-contract.md
@@ -202,46 +203,49 @@ For creating or reviewing a context-specific loop package:
 6. [Agent Composition Binding Contract](./package/agent-composition-binding-contract.md)
    when a loop resolves framework, project, local and user configuration into
    provider-neutral responsibility and authority bindings.
-7. [AI Execution Envelope Contract](./package/ai-execution-envelope-contract.md)
+7. [Source-Managed Agent Capability Package Contract](./package/agent-capability-package/README.md)
+   when reusable project profiles need runtime-loadable instructions, skills,
+   MCP adapter refs, or initialization assets without storing personal state.
+8. [AI Execution Envelope Contract](./package/ai-execution-envelope-contract.md)
    and its mode, capability, and evidence catalogs when a loop declares which
    execution-policy candidates it can support.
-8. [Context Documentation Governance](./package/context-documentation-governance.md)
+9. [Context Documentation Governance](./package/context-documentation-governance.md)
    when a loop updates agent context files, architecture docs, module READMEs,
    or documentation fitness.
-9. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
-   and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
-   phase needs versioned selection, pricing, usage, and outcome fields.
-10. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
+10. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
+    and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
+    phase needs versioned selection, pricing, usage, and outcome fields.
+11. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
     when worktree, Run, session, worker, gate, projection, and activation views
     must agree before completion.
-11. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+12. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
-12. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+13. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when a package transfers unfinished work and ownership to a distinct new
     session rather than restoring the same session in place.
-13. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
+14. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
     when a package needs provider-honest availability metadata, content-free
     projections, typed no-echo failures, or a separately authorized encrypted
     sensitive-content boundary. Its policy refs do not activate capture,
     persistence, decryption, or production use.
-14. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
+15. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
     when a package can reuse a current checkout, create children, recover
     interrupted work, or retire managed worktrees.
-15. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
+16. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
     when a context needs a provider-neutral issue graph snapshot, dependency
     validation, state reconciliation, or bounded issue template.
-16. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
+17. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
     multi-agent run needs independent phase plans, exact phase/revision
     observation, retry-fingerprint suppression, HITL routing, worker
     settlement, and digest-bound report-only transition evidence.
-17. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
+18. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
     when an integration must retain source intent, invariant-to-target mappings,
     conflict decisions, and validation evidence in a machine-checkable packet.
-18. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
+19. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
     when an accepted revision must be delivered, acknowledged, and converged
     across affected assignments before dependent fan-in.
-19. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
+20. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
     narrowly justified procedural escape from a declarative model.
 
@@ -354,6 +358,12 @@ Use [Agent Composition Governance](./core/agent-composition-governance.md) and
 context package needs stable `agents/*.yaml` role profiles. Role profiles should
 describe responsibilities and output contracts; they should not bind concrete
 runtime workers or duplicate skills under role names.
+
+Use the [Source-Managed Agent Capability Package Contract](./package/agent-capability-package/README.md)
+when those profiles also need loadable instructions, skill manifests, MCP
+adapter refs, or initialization scripts. Keep mutable user and team selections
+under `.collab/memory/configuration/`; never regenerate reusable profiles into
+`.collab.artifact/agents`.
 
 Use [Execution Provenance Governance](./core/execution-provenance-governance.md)
 when a selected pattern must be operated through `orca_orchestration`,

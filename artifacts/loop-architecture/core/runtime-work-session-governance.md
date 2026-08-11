@@ -52,6 +52,9 @@ The recommended projection layout is:
   session.db
   index.json
   schema-version.json
+  configuration/
+    agents/users/<encoded-user-id>/profile.json
+    agents/team/
   sessions/<session-id>/
     current.json
     runs/<run-id>/
@@ -64,6 +67,13 @@ The recommended projection layout is:
 The transactional store is canonical. JSON and Markdown files are generated
 or referenced projections. A worker must not edit `index.json` or
 `current.json` to change runtime state.
+
+`configuration/` is a mutable, non-secret projection of user and team settings
+used to select or narrow source-managed capabilities. It is not an assignment
+ledger and must not contain reusable instructions, credentials, implicit tool
+authority, or source claims. Reusable agent assets belong under
+`artifacts/agents/` and resolve through the source-managed capability package
+contract before a session assignment is created.
 
 Projection writes follow the result of the canonical mutation, not the caller's
 unaccepted input. When an append uses an immutable id that already exists, the

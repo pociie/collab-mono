@@ -1,0 +1,13 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "front",
+  "name": "Frontend Code Agent",
+  "tier": "personal",
+  "scope": ["front"],
+  "profileRef": "artifacts/agents/work-area/agents/front.yaml",
+  "instructionsPath": "agents/front/instructions.md",
+  "initScriptPath": "agents/front/scripts/init.mjs",
+  "skillManifestPath": "agents/front/skills/manifest.json",
+  "mcpManifestPath": "agents/front/mcps/manifest.json"
+}

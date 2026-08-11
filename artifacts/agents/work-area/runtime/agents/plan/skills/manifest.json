@@ -1,0 +1,19 @@
+{
+  "kind": "collab-agent-skill-manifest",
+  "version": 1,
+  "agentId": "plan",
+  "skills": [
+    {
+      "name": "planning-and-task-breakdown",
+      "source": "local-artifact",
+      "path": "artifacts/agents/agent-operation/skill/planning-and-task-breakdown/SKILL.md",
+      "description": "Create bounded and verifiable execution slices."
+    },
+    {
+      "name": "context-engineering",
+      "source": "local-artifact",
+      "path": "artifacts/agents/agent-operation/skill/context-engineering/SKILL.md",
+      "description": "Select the smallest sufficient evidence context."
+    }
+  ]
+}

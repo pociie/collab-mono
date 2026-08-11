@@ -35,6 +35,10 @@ before binding a profile into a loop.
   repository structure and manifest responsibility review.
 - [refactor](./refactor/refactor-loop-governance-structure.md): reusable
   refactor skills; it currently declares no standalone agent profiles.
+- [work-area](./work-area/work-area-agent-governance-structure.md):
+  source-managed capability packages for the back, front, plan, test, data,
+  design, and devops work-area profiles formerly generated under
+  `.collab.artifact/agents/personal`.
 
 The [project authority map](./agent-authority-map.json) classifies every
 project profile by framework responsibility and default authority. A loop must
@@ -63,6 +67,11 @@ User or personal agent settings may choose a concrete agent implementation for
 an accepted binding and may reduce tools, autonomy or delegation. They cannot
 widen the project profile, loop binding, ownership claims, commit authority or
 human gates.
+
+Mutable settings projections belong under `.collab/memory/configuration/`.
+Reusable instructions, skills, MCP adapter refs, and initialization assets
+belong in a validated source-managed package under this directory; do not
+regenerate them into `.collab.artifact/agents`.
 
 ## Guardrails
 

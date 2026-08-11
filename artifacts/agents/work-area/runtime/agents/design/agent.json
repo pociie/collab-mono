@@ -1,0 +1,13 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "design",
+  "name": "Design Draft Agent",
+  "tier": "personal",
+  "scope": ["design"],
+  "profileRef": "artifacts/agents/work-area/agents/design.yaml",
+  "instructionsPath": "agents/design/instructions.md",
+  "initScriptPath": "agents/design/scripts/init.mjs",
+  "skillManifestPath": "agents/design/skills/manifest.json",
+  "mcpManifestPath": "agents/design/mcps/manifest.json"
+}

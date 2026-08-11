@@ -1,10 +1,6 @@
-import { AgentRuntimeProfileArtifactAdapter } from '../../adapters/outbound/agent-runtime/agent-runtime-profile-artifact.adapter.js';
-import type {
-  TeamAgentSettingsDto,
-} from '../../read-model.js';
-import type {
-  CollabPersonalSettings,
-} from '../personal/team-personal-settings-composition.js';
+import { AgentRuntimeConfigurationProjectionAdapter } from '../../adapters/outbound/agent-runtime/agent-runtime-configuration-projection.adapter.js';
+import type { TeamAgentSettingsDto } from '../../read-model.js';
+import type { CollabPersonalSettings } from '../personal/team-personal-settings-composition.js';
 
 export interface TeamRuntimeProfileWriter {
   writeUserProfile(settings: CollabPersonalSettings): Promise<void>;
@@ -14,5 +10,5 @@ export interface TeamRuntimeProfileWriter {
 export function createTeamRuntimeProfileWriter(config: {
   readonly collabRoot: string;
 }): TeamRuntimeProfileWriter {
-  return new AgentRuntimeProfileArtifactAdapter(config);
+  return new AgentRuntimeConfigurationProjectionAdapter(config);
 }

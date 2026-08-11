@@ -73,6 +73,11 @@ Each loop package may provide:
 - local fitness checks;
 - local examples.
 
+Reusable project agent capability assets use the dedicated
+[source-managed capability package](agent-capability-package/README.md) shape.
+Do not place personal user state, provider authentication observations, or
+generated agent bundles inside a loop package.
+
 ## Guaranteed And Discovered References
 
 Loop packages must distinguish:

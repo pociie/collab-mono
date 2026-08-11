@@ -54,6 +54,18 @@ The composition checker verifies complete project profile mapping, fixed and
 loop-local profile coverage, authority modes, delegation budgets, coordinator
 mode, project sources and human gates.
 
+Check one source-managed agent capability package and ensure the legacy
+personal-agent tree stays retired:
+
+```sh
+python3 artifacts/loop-architecture/package/agent-capability-package/scripts/check_agent_capability_package.py \
+  --package artifacts/agents/work-area --strict
+python3 artifacts/loop-architecture/package/agent-capability-package/scripts/test_check_agent_capability_package.py
+```
+
+This validates source references and default-deny MCP shape. It does not load a
+provider, execute initialization scripts, or grant assignment authority.
+
 Check report-only AI execution mode, capability, evidence, coordinator, and
 architecture-pattern references:
 

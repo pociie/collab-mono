@@ -1,0 +1,27 @@
+role:
+  name: front
+  purpose: 'Implement one bounded frontend source slice using current UI and design contracts.'
+  output_contract: 'frontend-source-change-report'
+  required_evidence:
+    - accepted frontend outcome and exact source claims
+    - current component, design-token, and interaction contracts
+    - focused type, behavior, and visual validation
+  skills:
+    - ../../engineering/skill/source-driven-development/SKILL.md
+    - ../../agent-operation/skill/incremental-implementation/SKILL.md
+    - ../../../agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/SKILL.md
+  stop_conditions:
+    - design direction or accessibility acceptance is unresolved
+    - required change crosses the accepted claim or public contract
+    - independent validation is unavailable for a high-risk change
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: bounded-source-work
+  reporting:
+    - changed paths and interaction decisions
+    - type, behavior, and visual validation
+    - residual risk and handoff

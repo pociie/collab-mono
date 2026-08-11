@@ -49,7 +49,7 @@ describe('runtime tool projection', () => {
         scope: ['frontend'],
         skillRefs: [{
           name: 'design-review',
-          descriptorPath: '.collab.artifact/agents/frontend/skills/design-review/SKILL.md',
+          descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
           loadMode: 'descriptor',
         }],
         mcpRefs: [{

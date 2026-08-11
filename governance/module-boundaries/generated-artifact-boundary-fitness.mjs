@@ -31,6 +31,7 @@ assertBoundaryMapDoesNotPointAtGeneratedOutput();
 assertPackageWorkspacesDoNotPointAtGeneratedOutput();
 assertTsconfigReferencesDoNotPointAtGeneratedOutput();
 assertSourceDoesNotImportGeneratedOutput();
+assertLegacyPersonalAgentArtifactsAreRetired();
 warnGeneratedReferencesInActiveDocs();
 
 if (warnings.length > 0) {
@@ -108,6 +109,30 @@ function assertSourceDoesNotImportGeneratedOutput() {
           `${relativeToRoot(file)}:${line}: source import points at generated output: ${specifier}`,
         );
       }
+    }
+  }
+}
+
+function assertLegacyPersonalAgentArtifactsAreRetired() {
+  const legacyRoot = '.collab.artifact/agents/personal';
+  if (existsSync(legacyRoot)) {
+    failures.push(
+      `${legacyRoot}: reusable personal agent definitions must live under artifacts/agents`,
+    );
+  }
+
+  for (const file of ['apps', 'shared', 'config'].flatMap(root =>
+    sourceFilesUnder(root, sourceExtensions),
+  )) {
+    if (/\.(?:test|spec)\.[^.]+$/.test(file)) continue;
+    const source = readFileSync(file, 'utf8');
+    if (
+      source.includes('.collab.artifact/agents') ||
+      /['"]\.collab\.artifact['"]\s*,\s*['"]agents['"]/.test(source)
+    ) {
+      failures.push(
+        `${relativeToRoot(file)}: source must not read or write reusable agents under .collab.artifact`,
+      );
     }
   }
 }

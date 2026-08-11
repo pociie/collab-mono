@@ -1,25 +1,24 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import type { AgentRuntimeUserProfile } from '../../../application/ports/outbound/runtime/runtime-read-model.js';
 import type { AgentRuntimeProfileReader } from '../../../application/ports/outbound/runtime/agent-runtime-profile-reader.js';
+import { runtimeUserProfilePath } from './runtime-agent-configuration-paths.js';
 
-const COLLAB_ROOT = process.env['COLLAB_ROOT'] ?? process.cwd();
-
-export function createFileAgentRuntimeProfileReader(): AgentRuntimeProfileReader {
+export function createFileAgentRuntimeProfileReader(
+  config: {
+    readonly collabRoot?: string;
+  } = {},
+): AgentRuntimeProfileReader {
+  const collabRoot = config.collabRoot ?? process.env['COLLAB_ROOT'] ?? process.cwd();
   return {
     async read(userId: string): Promise<AgentRuntimeUserProfile | undefined> {
-      const paths = [
-        resolve(COLLAB_ROOT, '.collab.artifact', 'agents', 'personal', 'active-profile.json'),
-        resolve(COLLAB_ROOT, '.collab.artifact', 'agents', 'users', userId, 'profile.json'),
-      ];
-      for (const path of paths) {
-        try {
-          const raw = await readFile(path, 'utf-8');
-          const parsed = JSON.parse(raw) as AgentRuntimeUserProfile;
-          if (parsed?.kind === 'collab-agent-runtime-profile') return parsed;
-        } catch {
-          // Try the next runtime profile location.
+      try {
+        const raw = await readFile(runtimeUserProfilePath(collabRoot, userId), 'utf-8');
+        const parsed = JSON.parse(raw) as AgentRuntimeUserProfile;
+        if (parsed?.kind === 'collab-agent-runtime-profile' && parsed.userId === userId) {
+          return parsed;
         }
+      } catch {
+        // Missing or invalid runtime configuration is an unresolved selection.
       }
       return undefined;
     },

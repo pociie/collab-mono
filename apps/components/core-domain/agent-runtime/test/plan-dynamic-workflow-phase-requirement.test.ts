@@ -99,7 +99,7 @@ describe('dynamic workflow phase requirement planning evidence', () => {
               },
               {
                 name: 'design-review',
-                descriptorPath: '.collab.artifact/agents/designer/skills/design-review/SKILL.md',
+                descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
               },
               {
                 name: 'skill-extraction',

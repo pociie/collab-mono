@@ -1,0 +1,13 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "data",
+  "name": "Data AI Agent",
+  "tier": "personal",
+  "scope": ["data"],
+  "profileRef": "artifacts/agents/work-area/agents/data.yaml",
+  "instructionsPath": "agents/data/instructions.md",
+  "initScriptPath": "agents/data/scripts/init.mjs",
+  "skillManifestPath": "agents/data/skills/manifest.json",
+  "mcpManifestPath": "agents/data/mcps/manifest.json"
+}

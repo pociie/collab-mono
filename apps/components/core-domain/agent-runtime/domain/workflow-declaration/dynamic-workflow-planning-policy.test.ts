@@ -403,7 +403,7 @@ describe('DynamicWorkflowSkillPackagePlanningDecision', () => {
       descriptorPath: 'resources/artifacts/loop-architecture/skill/loop-operation/SKILL.md',
     }, {
       name: 'design-review',
-      descriptorPath: '.collab.artifact/agents/designer/skills/design-review/SKILL.md',
+      descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
     }, {
       name: 'loop-skill-improvement',
       packageRef: 'resources/artifacts/loop-architecture/skill/loop-skill-improvement',

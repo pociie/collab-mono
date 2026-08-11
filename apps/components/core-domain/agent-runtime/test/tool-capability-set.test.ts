@@ -49,7 +49,7 @@ describe('ToolCapabilitySet', () => {
           reason: 'agent skill',
           status: 'selected',
           loadMode: 'descriptor',
-          descriptorPath: '.collab.artifact/agents/designer/skills/design-review/SKILL.md',
+          descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
         }],
         mcpLoads: [{
           id: 'mcp-filesystem',
@@ -781,14 +781,14 @@ describe('ToolCapabilitySet', () => {
       name: 'design-review',
       status: 'enabled',
       loadMode: 'descriptor',
-      descriptorPath: '.collab.artifact/agents/frontend/skills/design-review/SKILL.md',
+      descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
     };
     const skill = RuntimeSkillProjectionInstruction.from(skillSource);
     skillSource.status = 'mutated';
     skillSource.descriptorPath = 'mutated';
 
     expect(skill.line()).toBe(
-      '- design-review: enabled, descriptor, .collab.artifact/agents/frontend/skills/design-review/SKILL.md',
+      '- design-review: enabled, descriptor, artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
     );
     expect(RuntimeSkillProjectionInstruction.from({
       name: 'typescript',
@@ -1368,7 +1368,7 @@ describe('ToolCapabilityProvisioning', () => {
       assistantHooks: ['fallback-hook'],
       skillRefs: [{
         name: 'design-review',
-        descriptorPath: '.collab.artifact/agents/designer/skills/design-review/SKILL.md',
+        descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
         policyOverlay: { mode: 'review' },
       }],
       mcpRefs: [{
