@@ -33,17 +33,17 @@ isolation, lifecycle, validation or safety gates.
 
 ```ts
 type ActiveWorkImpactDecision =
-  | "allow_successor"
-  | "allow_approved_replan"
-  | "hold_current_plan"
-  | "require_impact_acknowledgement"
-  | "require_ownership_resolution"
-  | "require_hitl_replan"
-  | "require_revalidation"
-  | "block_safety";
+  | 'allow_successor'
+  | 'allow_approved_replan'
+  | 'hold_current_plan'
+  | 'require_impact_acknowledgement'
+  | 'require_ownership_resolution'
+  | 'require_hitl_replan'
+  | 'require_revalidation'
+  | 'block_safety';
 
-type AssignmentTracking = "tracked" | "untracked";
-type AssignmentAccess = "read_only" | "writer";
+type AssignmentTracking = 'tracked' | 'untracked';
+type AssignmentAccess = 'read_only' | 'writer';
 
 interface ActiveWorkChangeReview {
   readonly changeRequest: {

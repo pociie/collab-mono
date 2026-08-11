@@ -208,7 +208,7 @@ For creating or reviewing a context-specific loop package:
 15. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
     when a context needs a provider-neutral issue graph snapshot, dependency
     validation, state reconciliation, or bounded issue template.
-12. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
+16. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
     multi-agent run needs independent phase plans, exact phase/revision
     observation, retry-fingerprint suppression, HITL routing, worker
     settlement, and digest-bound report-only transition evidence.

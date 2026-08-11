@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  PromptRunRouteExecutionPreparation,
-} from './prompt-run-route-execution-preparation.js';
+import { PromptRunRouteExecutionPreparation } from './prompt-run-route-execution-preparation.js';
 
 const requestRef = {
   id: 'req-1',
@@ -36,7 +34,9 @@ describe('PromptRunRouteExecutionPreparation', () => {
   it('opens execution context, selects runtime claim, and prepares route execution handoff', async () => {
     const client = { id: 'socket-1', emit: vi.fn() };
     const routeContext = { id: 'route-context' };
-    const promptRoute = { answerTarget: vi.fn(() => ({ kind: 'workspace_edit_approval' as const })) };
+    const promptRoute = {
+      answerTarget: vi.fn(() => ({ kind: 'workspace_edit_approval' as const })),
+    };
     const routeControl = { control: true };
     const routeExecutionAuthority = { authority: true };
     const routedPrompt = {
@@ -86,7 +86,7 @@ describe('PromptRunRouteExecutionPreparation', () => {
     const routeExecutionReadiness = {
       prepare: vi.fn(() => routeExecutionHandoff),
     };
-    const promptRunLookup = vi.fn(() => ({} as never));
+    const promptRunLookup = vi.fn(() => ({}) as never);
     const runtimeContextDisclosureShadowObserver = { observe: vi.fn() };
     const routeCollaboration = {
       routedPrompt,
@@ -153,23 +153,25 @@ describe('PromptRunRouteExecutionPreparation', () => {
       workspacePath: '/workspace/project',
       generateStructuredOutput: routeCollaboration.generateStructuredOutput,
     });
-    expect(routeExecutionReadiness.prepare).toHaveBeenCalledWith(expect.objectContaining({
-      client,
-      request,
-      modelAuth: routeCollaboration.modelAuth,
-      requestRef,
-      orchestratorRun: settledRun,
-      primaryFlowId: 'flow-1',
-      contextRefs: [{ kind: 'workspace_file', path: 'docs/a.md', name: 'a.md' }],
-      workspacePath: '/workspace/project',
-      runtimeClaim: runtimeClaimReadiness.runtimeClaim,
-      handoffFlow: runtimeClaimReadiness.handoffFlow,
-      continuationState: { id: 'cont-1' },
-      handoffReloadPlan: { requestIds: [] },
-      routeWorkflowExpectation,
-      routeControl,
-      routeExecutionAuthority,
-    }));
+    expect(routeExecutionReadiness.prepare).toHaveBeenCalledWith(
+      expect.objectContaining({
+        client,
+        request,
+        modelAuth: routeCollaboration.modelAuth,
+        requestRef,
+        orchestratorRun: settledRun,
+        primaryFlowId: 'flow-1',
+        contextRefs: [{ kind: 'workspace_file', path: 'docs/a.md', name: 'a.md' }],
+        workspacePath: '/workspace/project',
+        runtimeClaim: runtimeClaimReadiness.runtimeClaim,
+        handoffFlow: runtimeClaimReadiness.handoffFlow,
+        continuationState: { id: 'cont-1' },
+        handoffReloadPlan: { requestIds: [] },
+        routeWorkflowExpectation,
+        routeControl,
+        routeExecutionAuthority,
+      }),
+    );
     expect(preparation).toEqual({
       orchestratorRun: settledRun,
       promptRoute,

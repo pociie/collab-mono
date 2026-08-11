@@ -1,28 +1,12 @@
-import type {
-  ChatPromptClientConnectionPort,
-} from '../../../../ports/client/chat-client-port.js';
-import type {
-  PromptRunRequestRef,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-} from '../../../../../domain/prompt-run/index.js';
+import type { ChatPromptClientConnectionPort } from '../../../../ports/client/chat-client-port.js';
+import type { PromptRunRequestRef } from '../../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js';
 
-import type {
-  SubmitPromptRequest,
-} from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
-import type {
-  PromptRouteAnswerTargetSource,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRouteExecutionHandoff,
-} from './prompt-run-route-execution-handoff.js';
-import type {
-  PromptRouteCollaborationSnapshot,
-} from './prompt-run-route-collaboration-readiness.js';
-import {
-  PromptRunRouteExecutionReadinessContext,
-} from './prompt-run-route-execution-readiness-context.js';
+import type { SubmitPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
+import type { PromptRouteAnswerTargetSource } from '../../../../../domain/prompt-run/index.js';
+import type { PromptRunRouteExecutionHandoff } from './prompt-run-route-execution-handoff.js';
+import type { PromptRouteCollaborationSnapshot } from './prompt-run-route-collaboration-readiness.js';
+import { PromptRunRouteExecutionReadinessContext } from './prompt-run-route-execution-readiness-context.js';
 import {
   createPromptRunRouteExecutionPreparationContext,
   type PromptRunRouteExecutionPreparationContext,
@@ -54,13 +38,17 @@ export interface PromptRunRouteExecutionPreparationInput {
 export class PromptRunRouteExecutionPreparation {
   private constructor(private readonly context: PromptRunRouteExecutionPreparationContext) {}
 
-  static from(input: PromptRunRouteExecutionPreparationContextInput): PromptRunRouteExecutionPreparation {
+  static from(
+    input: PromptRunRouteExecutionPreparationContextInput,
+  ): PromptRunRouteExecutionPreparation {
     return new PromptRunRouteExecutionPreparation(
       createPromptRunRouteExecutionPreparationContext(input),
     );
   }
 
-  async prepare(input: PromptRunRouteExecutionPreparationInput): Promise<PromptRunRouteExecutionPreparationSnapshot> {
+  async prepare(
+    input: PromptRunRouteExecutionPreparationInput,
+  ): Promise<PromptRunRouteExecutionPreparationSnapshot> {
     const routedPrompt = input.routeCollaboration.routedPrompt;
     const routeContext = routedPrompt.routeContext();
     const executionContextOpening = await this.context.executionContextOpening.open({

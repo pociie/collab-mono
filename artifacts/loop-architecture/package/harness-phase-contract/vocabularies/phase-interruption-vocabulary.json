@@ -67,27 +67,11 @@
     "chat_gateway"
   ],
   "interruptionShape": {
-    "requiredFields": [
-      "kind",
-      "owner",
-      "summary",
-      "requiredNextAction",
-      "resumeMaterial"
-    ],
-    "statusValues": [
-      "waiting_resume",
-      "awaiting_human_input",
-      "blocked",
-      "cancelled"
-    ]
+    "requiredFields": ["kind", "owner", "summary", "requiredNextAction", "resumeMaterial"],
+    "statusValues": ["waiting_resume", "awaiting_human_input", "blocked", "cancelled"]
   },
   "resumeMaterialShape": {
-    "requiredFields": [
-      "phaseId",
-      "owner",
-      "evidenceRefs",
-      "requiredNextAction"
-    ],
+    "requiredFields": ["phaseId", "owner", "evidenceRefs", "requiredNextAction"],
     "recommendedFields": [
       "knownFacts",
       "missingDecision",

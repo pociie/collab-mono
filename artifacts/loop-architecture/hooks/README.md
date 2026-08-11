@@ -31,15 +31,15 @@ Use this order unless the latest user request narrows the work:
    before dispatching a GitHub-backed slice and after validation, integration,
    gate, dependency, contribution, or effect state changes.
 10. [Worktree Settlement](./worktree-settlement.md) before selecting the current
-   checkout for a writer, recovering interruption, integrating, abandoning, or
-   retiring a worktree.
+    checkout for a writer, recovering interruption, integrating, abandoning, or
+    retiring a worktree.
 11. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
-   before dispatch when execution uses `.collab/memory`, multiple work
-   sessions, resumable work, or parallel agent assignments. Reapply it at
-   handoff, fan-in, pause, recovery, and close boundaries.
+    before dispatch when execution uses `.collab/memory`, multiple work
+    sessions, resumable work, or parallel agent assignments. Reapply it at
+    handoff, fan-in, pause, recovery, and close boundaries.
 12. [Session Execution Supervision](./session-execution-supervision.md) after
-   dispatch and throughout rolling waits, worker completion, settlement, and
-   close so progress, liveness, stalls, and orphaned state remain distinct.
+    dispatch and throughout rolling waits, worker completion, settlement, and
+    close so progress, liveness, stalls, and orphaned state remain distinct.
 13. [Session Handoff](./session-handoff.md) when the current session must seal
     and offer unfinished work to a distinct new chat or runtime session.
 14. [Session Resume Acceptance](./session-resume-acceptance.md) in the target

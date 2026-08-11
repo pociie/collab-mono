@@ -4,13 +4,7 @@
   "title": "GitHub Work Item Graph Snapshot",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "schemaVersion",
-    "repository",
-    "observedAt",
-    "rootIssue",
-    "items"
-  ],
+  "required": ["schemaVersion", "repository", "observedAt", "rootIssue", "items"],
   "properties": {
     "schemaVersion": { "const": 1 },
     "repository": { "type": "string", "pattern": "^[^/]+/[^/]+$" },

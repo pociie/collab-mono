@@ -157,11 +157,11 @@ Guardrails define what the review must not decide. They cover:
 
 | Phase                    | Pattern                              | Purpose                                                                                 | Output                |
 | ------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------- | --------------------- |
-| Minimal Phase Entry      | coordinator-only                     | decide start, human input, or external block from the minimum source set                 | phase-entry decision  |
+| Minimal Phase Entry      | coordinator-only                     | decide start, human input, or external block from the minimum source set                | phase-entry decision  |
 | Guarded Evidence Intake  | `pipeline`                           | discover the selected plan, governing documents, repository state, and current baseline | source index          |
 | Structural And Cost Scan | coordinator-only by default          | collect deterministic size, contract-coverage, and execution-cost signals               | analyzer report       |
 | Active Slice Derivation  | `pipeline`                           | separate roadmap intent from one executable outcome and boundary                        | active-slice contract |
-| Guarded Readiness Review | independent validator when justified | review context capsules, preflight, evidence, budgets, tools, and validation             | readiness review      |
+| Guarded Readiness Review | independent validator when justified | review context capsules, preflight, evidence, budgets, tools, and validation            | readiness review      |
 | Workflow Binding         | `fan_out_fan_in` only when justified | bind distinct independent roles, write scopes, and fan-in after the slice is stable     | execution candidate   |
 | Session Binding          | `pipeline`                           | bind a create/resume policy, assignments, workspace claims, checkpoints, and recovery   | session binding       |
 

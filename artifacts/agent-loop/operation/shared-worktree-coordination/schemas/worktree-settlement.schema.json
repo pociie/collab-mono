@@ -24,26 +24,14 @@
   "properties": {
     "schemaVersion": { "const": 1 },
     "operation": {
-      "enum": [
-        "assess_writer",
-        "resume",
-        "settle_interruption",
-        "integrate",
-        "retire",
-        "abandon"
-      ]
+      "enum": ["assess_writer", "resume", "settle_interruption", "integrate", "retire", "abandon"]
     },
     "expectedHead": { "$ref": "#/$defs/commitId" },
     "expectedDirtyDigest": { "$ref": "#/$defs/digest" },
     "repository": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "id",
-        "integrationTargetRef",
-        "expectedTargetHead",
-        "observedTargetHead"
-      ],
+      "required": ["id", "integrationTargetRef", "expectedTargetHead", "observedTargetHead"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "integrationTargetRef": { "type": "string", "minLength": 1 },
@@ -126,14 +114,7 @@
     "contribution": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "state",
-        "commit",
-        "reachable",
-        "reviewAccepted",
-        "integrated",
-        "retainedRef"
-      ],
+      "required": ["state", "commit", "reachable", "reviewAccepted", "integrated", "retainedRef"],
       "properties": {
         "state": {
           "enum": [
@@ -160,11 +141,7 @@
     "resources": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "externalEffectsState",
-        "activeTaskOwnedResources",
-        "activeTerminals"
-      ],
+      "required": ["externalEffectsState", "activeTaskOwnedResources", "activeTerminals"],
       "properties": {
         "externalEffectsState": {
           "enum": ["none", "settled", "pending", "unknown"]

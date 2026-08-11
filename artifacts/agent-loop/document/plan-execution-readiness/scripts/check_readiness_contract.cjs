@@ -24,7 +24,9 @@ const vocabularyPath = path.join(
 const vocabulary = JSON.parse(fs.readFileSync(vocabularyPath, 'utf8'));
 const methodIds = new Set(vocabulary.communicationMethods.map(({ id }) => id));
 const validateSchema = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
-const validateMinimalSchema = new Ajv2020({ allErrors: true, strict: false }).compile(minimalSchema);
+const validateMinimalSchema = new Ajv2020({ allErrors: true, strict: false }).compile(
+  minimalSchema,
+);
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -32,9 +34,8 @@ function readJson(filePath) {
 
 function validateDocument(document, label) {
   const issues = [];
-  const validator = document.contractVersion === 'minimal-phase-entry/v1'
-    ? validateMinimalSchema
-    : validateSchema;
+  const validator =
+    document.contractVersion === 'minimal-phase-entry/v1' ? validateMinimalSchema : validateSchema;
   if (!validator(document)) {
     issues.push(
       ...validator.errors.map(error => `${label}${error.instancePath}: ${error.message}`),
@@ -79,7 +80,9 @@ humanInputBypass.humanDecision = {
   resumeAction: 'Resume the same phase after the response.',
 };
 if (validateMinimalSchema(humanInputBypass)) {
-  issues.push('negative fixture: minimal phase entry allowed execution while human input is required');
+  issues.push(
+    'negative fixture: minimal phase entry allowed execution while human input is required',
+  );
 }
 
 const repeatedDeclaredSuccessorAudit = structuredClone(minimalFixture);
