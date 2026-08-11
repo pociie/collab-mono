@@ -37,11 +37,11 @@ The projection assigns exactly one class:
 | `currentExplicitlyRetained`      | owner deliberately retained the settled resource                | no                              |
 | `currentExternalTerminal`        | terminal is not owned by this dispatch                          | no                              |
 | `currentStaleRetentionMetadata`  | current-phase retained row points to an absent settled terminal | no                              |
-| `currentReleasePending`          | release is pending, including for an unbound row                 | yes                             |
-| `currentReleaseUnknown`          | release outcome is unknown, including for an unbound row         | yes                             |
+| `currentReleasePending`          | release is pending, including for an unbound row                | yes                             |
+| `currentReleaseUnknown`          | release outcome is unknown, including for an unbound row        | yes                             |
 | `currentTerminalPresenceUnknown` | terminal liveness or ownership cannot be established            | yes                             |
 | `otherPhase`                     | Task is bound to another phase or revision                      | no; use predecessor policy      |
-| `unboundStaleRetentionMetadata`  | unbound settled row has an absent terminal and resolved release  | no                              |
+| `unboundStaleRetentionMetadata`  | unbound settled row has an absent terminal and resolved release | no                              |
 | `unboundLiveOrUnknown`           | live or uncertain resource lacks a phase binding                | yes                             |
 
 An explicit retained disposition is not the same as a forgotten releasable
