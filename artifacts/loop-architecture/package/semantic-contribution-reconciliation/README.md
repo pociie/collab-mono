@@ -95,3 +95,5 @@ recovery behavior, and an explicit promotion decision exist.
 - [Schema](./schemas/semantic-contribution-reconciliation.schema.json)
 - [Vocabulary](./vocabularies/contribution-disposition-vocabulary.json)
 - [Report Template](./templates/semantic-reconciliation-report.md)
+- [Issue 42 Canonical Example](./examples/issue-42-pr-57-semantic-reconciliation.json)
+- [Issue 42 Human Projection](./examples/issue-42-pr-57-semantic-reconciliation.md)

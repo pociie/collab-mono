@@ -1,0 +1,430 @@
+{
+  "kind": "semantic-contribution-reconciliation/v1",
+  "recordId": "reconciliation:issue-42:pr-57:r1",
+  "revision": 1,
+  "repository": {
+    "id": "github:pociie/collab-mono",
+    "baseCommit": "7227e39b4f8351c3e27c75237661c303ff5c5f84",
+    "targetBranch": "main"
+  },
+  "integration": {
+    "branch": "judangs/issue42-final-integration",
+    "candidateCommit": "985c92a14aed4a24aec1c099a99121a27e1b4127",
+    "ownerRef": "github:judangs",
+    "pullRequestRef": "github:pociie/collab-mono#57"
+  },
+  "discovery": {
+    "scope": "lineage_and_related_work",
+    "worktreeRefs": [
+      "orca:implement-issue-42",
+      "orca:issue42-final-integration",
+      "orca:issue42-phase4-unknown-axis-correction"
+    ],
+    "relatedWorktreeRefs": [
+      "orca:issue-42-effective-envelope-runtime",
+      "orca:issue-42-runtime-audit",
+      "orca:issue42-checkpoint-recovery-phase2-readiness"
+    ],
+    "evidenceRefs": [
+      "git:worktree-list@2026-08-11",
+      "github:pociie/collab-mono#57#integration-notes",
+      "git:range:7227e39b4f8351c3e27c75237661c303ff5c5f84..39f6502e7cdcb210869c543aacf81fe51b8fe9a6",
+      "audit:issue-42:patch-id-and-touched-file-comparison@2026-08-11"
+    ]
+  },
+  "contributions": [
+    {
+      "id": "contribution:issue42:phase4-unknown-axis",
+      "problem": "Keep runtime modes independent from model-cost policy and preserve unavailable shadow comparison facts without false alignment.",
+      "source": {
+        "worktreeRef": "orca:issue42-phase4-unknown-axis-correction",
+        "workspaceParentRef": "orca:implement-issue-42",
+        "gitBaseCommit": "705d540ebd8b14295105cce952faabac32cecd6d",
+        "branch": "judangs/issue42-phase4-unknown-axis-correction",
+        "commits": [
+          "27f8ff43a7761a59845aa353c951749d654c92b3",
+          "86946aa2c674ef428d67cd507e6794592e88f11d"
+        ],
+        "retainedRef": "refs/heads/judangs/issue42-phase4-unknown-axis-correction",
+        "changedPaths": [
+          "apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts",
+          "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.ts",
+          "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/in-memory-prompt-run-shadow-mode-observation-recorder.ts"
+        ],
+        "semanticDomains": [
+          "runtime.mode-model-cost-separation",
+          "gateway.shadow-comparison-completeness"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "path:artifacts/loop-architecture/core/ai-execution-governance.md",
+        "path:artifacts/loop-architecture/core/model-cost-routing-governance.md"
+      ],
+      "disposition": "absorbed_by_stronger_implementation",
+      "reasonCodes": ["current_implementation_proves_stronger_invariant"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-MODE-COST-001",
+          "kind": "architecture",
+          "statement": "Execution mode and model-cost selection remain independent policy axes.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:27f8ff43a7761a59845aa353c951749d654c92b3"
+            },
+            {
+              "class": "declared",
+              "ref": "github:pociie/collab-mono#42"
+            }
+          ],
+          "targetState": "strengthened",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts#RuntimeModePolicy",
+            "path:apps/components/core-domain/agent-runtime/application/model-execution/runtime-mode-model-cost-parity.ts"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/runtime-mode-contract.test.ts",
+            "test:apps/components/core-domain/agent-runtime/test/runtime-mode-model-cost-parity.test.ts"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-UNKNOWN-AXIS-001",
+          "kind": "safety",
+          "statement": "Unavailable comparison axes remain unknown and never collapse to aligned.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:86946aa2c674ef428d67cd507e6794592e88f11d"
+            },
+            {
+              "class": "observed",
+              "ref": "validation:gateway-unknown-axis:76-passed"
+            }
+          ],
+          "targetState": "strengthened",
+          "targetRefs": [
+            "path:apps/components/generic-sub-domain/chat-gateway/application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.ts#PromptRunShadowComparisonAxis",
+            "path:apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.ts#PROMPT_RUN_SHADOW_COMPARISON_UNAVAILABLE",
+            "path:apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/in-memory-prompt-run-shadow-mode-observation-recorder.ts#alignedMismatches"
+          ],
+          "validationRefs": [
+            "test:apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.test.ts",
+            "test:apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/in-memory-prompt-run-shadow-mode-observation-recorder.test.ts",
+            "test:apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mismatch-classifier.test.ts"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "39f6502e7cdcb210869c543aacf81fe51b8fe9a6",
+        "985c92a14aed4a24aec1c099a99121a27e1b4127"
+      ],
+      "differences": [
+        "The target uses an explicit comparison-axis type, a frozen unavailable-axis constant, closed axis ordering, and aligned filtering that are stricter than the source patch."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:duplicate-unknown-axis-lane",
+      "problem": "Account for the patch-equivalent mode-cost and unknown-axis lane retained on the effective-envelope worktree.",
+      "source": {
+        "worktreeRef": "orca:issue-42-effective-envelope-runtime",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "2d00832a7165e057fcbea7080689ca789496d683",
+        "branch": "judangs/issue-42-effective-envelope-runtime",
+        "commits": [
+          "cad40f816eeb31f57c4169bcf96e243674ea1e83",
+          "225253380ab3ddf29f18234632d0902968bb39e2"
+        ],
+        "retainedRef": "refs/heads/judangs/issue-42-effective-envelope-runtime",
+        "changedPaths": [
+          "apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts",
+          "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.ts"
+        ],
+        "semanticDomains": [
+          "runtime.mode-model-cost-separation",
+          "gateway.shadow-comparison-completeness"
+        ]
+      },
+      "governingRefs": ["audit:issue-42:patch-id-and-touched-file-comparison@2026-08-11"],
+      "disposition": "superseded_with_replacement",
+      "reasonCodes": ["accepted_replacement_owns_outcome"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-DUPLICATE-LANE-001",
+          "kind": "compatibility",
+          "statement": "Patch-equivalent source lanes map to one accepted current owner without losing their shared behavior.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "comparison:cad40f8-equals-27f8ff4-and-2252533-equals-86946aa-on-touched-files"
+            }
+          ],
+          "targetState": "replaced",
+          "targetRefs": [
+            "contribution:issue42:phase4-unknown-axis",
+            "path:apps/components/generic-sub-domain/chat-gateway/application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.ts#PromptRunShadowComparisonAxis"
+          ],
+          "validationRefs": [
+            "test:apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/in-memory-prompt-run-shadow-mode-observation-recorder.test.ts"
+          ]
+        }
+      ],
+      "targetCommits": ["39f6502e7cdcb210869c543aacf81fe51b8fe9a6"],
+      "replacementRef": "contribution:issue42:phase4-unknown-axis",
+      "differences": [
+        "The duplicate commits are retained as source evidence; their accepted invariants are owned by the stronger phase4 target mapping rather than replayed into an older structure."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:effective-envelope-runtime",
+      "problem": "Assess all six initial mode candidates and resolve a capability-owner-bounded effective execution envelope.",
+      "source": {
+        "worktreeRef": "orca:issue-42-effective-envelope-runtime",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "73e1db3f97ce5d0d9e8ef01e21c1b2beb122e444",
+        "branch": "judangs/issue-42-effective-envelope-runtime",
+        "commits": [
+          "99b0b3980536406306754b4bd208a7e6b093430d",
+          "499bde8b50db64130a2add9a13302ca1cb84b95e"
+        ],
+        "retainedRef": "refs/heads/judangs/issue-42-effective-envelope-runtime",
+        "changedPaths": [
+          "apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-initial-mode-assessment.ts",
+          "apps/components/core-domain/agent-runtime/domain/execution-routing/effective-execution-envelope-policy.ts",
+          "apps/components/core-domain/agent-runtime/application/resolve-initial-execution-envelope.ts"
+        ],
+        "semanticDomains": [
+          "runtime.initial-mode-assessment",
+          "runtime.effective-execution-envelope"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "path:artifacts/loop-architecture/package/ai-execution-envelope-contract.md"
+      ],
+      "disposition": "absorbed_by_stronger_implementation",
+      "reasonCodes": ["current_implementation_proves_stronger_invariant"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-SIX-MODE-001",
+          "kind": "behavioral",
+          "statement": "Initial assessment can represent every canonical execution mode and typed ambiguity without changing capability authority.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:99b0b3980536406306754b4bd208a7e6b093430d"
+            },
+            {
+              "class": "observed",
+              "ref": "validation:runtime-mode-envelope:259-passed"
+            }
+          ],
+          "targetState": "strengthened",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-initial-mode-assessment.ts#assessInitialRuntimeMode",
+            "path:apps/components/core-domain/agent-runtime/domain/execution-routing/effective-execution-envelope-policy.ts#EffectiveExecutionEnvelopePolicy",
+            "path:apps/components/core-domain/agent-runtime/application/resolve-initial-execution-envelope.ts#ResolveInitialExecutionEnvelopeUseCase"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/runtime-initial-mode-assessment.test.ts",
+            "test:apps/components/core-domain/agent-runtime/test/effective-execution-envelope-policy.test.ts",
+            "test:apps/components/core-domain/agent-runtime/test/resolve-initial-execution-envelope.test.ts"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-CAPABILITY-AUTHORITY-001",
+          "kind": "safety",
+          "statement": "A model candidate or selected mode cannot grant capability authority and hard-safety denials remain binding.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:499bde8b50db64130a2add9a13302ca1cb84b95e"
+            }
+          ],
+          "targetState": "strengthened",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/domain/execution-routing/capability-owner-hard-safety-decision-policy.ts#CapabilityOwnerHardSafetyDecisionPolicy",
+            "path:apps/components/core-domain/agent-runtime/domain/execution-routing/effective-execution-envelope-policy.ts#EffectiveExecutionEnvelopePolicy"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/execution-routing-capability-owner-hard-safety-decision-policy.test.ts",
+            "test:apps/components/core-domain/agent-runtime/test/effective-execution-envelope-policy.test.ts"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "39f6502e7cdcb210869c543aacf81fe51b8fe9a6",
+        "985c92a14aed4a24aec1c099a99121a27e1b4127"
+      ],
+      "differences": [
+        "The target additionally contains reassessment, transition-readiness, composition, opaque-reference, and closed validation behavior beyond the source two-commit slice."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:sqlite-lock-contention",
+      "problem": "Treat SQLite lock contention as a bounded non-durable outcome that can be retried after the lock clears.",
+      "source": {
+        "worktreeRef": "orca:issue42-checkpoint-recovery-phase2-readiness",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "9d3edf7de4777fa568c121d0e3866cb682351db9",
+        "branch": "judangs/issue42-checkpoint-recovery-phase2-readiness",
+        "commits": ["701f392f7ef56351b11ea0728584464040bee78e"],
+        "retainedRef": "refs/heads/judangs/issue42-checkpoint-recovery-phase2-readiness",
+        "changedPaths": [
+          "apps/components/core-domain/agent-runtime/adapters/outbound/work-history-ledger/sqlite-work-history-ledger.ts",
+          "apps/components/core-domain/agent-runtime/test/work-history-ledger-write.test.ts"
+        ],
+        "semanticDomains": ["runtime.sqlite-contention", "runtime.operation-receipt-durability"]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "path:artifacts/loop-architecture/package/work-history-checkpoint-recovery-contract.md"
+      ],
+      "disposition": "ported_semantically",
+      "reasonCodes": ["current_architecture_requires_semantic_port"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-SQLITE-BUSY-001",
+          "kind": "data",
+          "statement": "Driver code and message variants for SQLite busy or locked contention classify as busy.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:701f392f7ef56351b11ea0728584464040bee78e"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/adapters/outbound/work-history-ledger/sqlite-work-history-ledger.ts#isBusy"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/work-history-ledger-write.test.ts#converges-two-connections"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-SQLITE-RETRY-001",
+          "kind": "safety",
+          "statement": "A bounded busy result is non-durable, leaves no receipt, and the same command can commit after lock release.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:701f392f7ef56351b11ea0728584464040bee78e"
+            },
+            {
+              "class": "observed",
+              "ref": "validation:agent-runtime-work-history-ledger-write:9-passed"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/adapters/outbound/work-history-ledger/sqlite-work-history-ledger.ts#runMutation",
+            "path:apps/components/core-domain/agent-runtime/test/work-history-ledger-write.test.ts#converges-two-connections"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/work-history-ledger-write.test.ts#converges-two-connections"
+          ]
+        }
+      ],
+      "targetCommits": ["985c92a14aed4a24aec1c099a99121a27e1b4127"],
+      "differences": [
+        "The behavior was ported onto the integrated ledger revision instead of replaying the source tree."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:gateway-six-mode-restart-baseline",
+      "problem": "Restore a deterministic authenticated Gateway baseline without weakening production on-behalf-of authority.",
+      "source": {
+        "worktreeRef": "orca:issue-42-runtime-audit",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "7227e39b4f8351c3e27c75237661c303ff5c5f84",
+        "branch": "judangs/issue-42-runtime-audit",
+        "commits": ["e49dbdb8c168fe94c7e406c6ac90a4bd67eb04b4"],
+        "retainedRef": "refs/heads/judangs/issue-42-runtime-audit",
+        "changedPaths": [
+          "apps/components/generic-sub-domain/chat-gateway/cli.ts",
+          "apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs"
+        ],
+        "semanticDomains": ["gateway.test-runtime-authority", "gateway.developer-ready-smoke"]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "path:artifacts/loop-architecture/core/ai-execution-governance.md"
+      ],
+      "disposition": "ported_semantically",
+      "reasonCodes": ["current_architecture_requires_semantic_port"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-TEST-AUTHORITY-001",
+          "kind": "safety",
+          "statement": "Only the explicit test runtime may synthesize bounded CLI request authority; production CLI remains rejected without on-behalf-of authority.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:e49dbdb8c168fe94c7e406c6ac90a4bd67eb04b4"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:apps/components/generic-sub-domain/chat-gateway/cli.ts#testCliAuthority",
+            "path:apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/cli-obo-authority-policy.ts#rejectCliWithoutOboAuthority"
+          ],
+          "validationRefs": [
+            "test:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#deterministicCliReply"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-SOCKET-BASELINE-001",
+          "kind": "compatibility",
+          "statement": "Authenticated workspaceless socket execution succeeds while a workspace-bearing request for an absent resource fails with a typed not-found result.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:e49dbdb8c168fe94c7e406c6ac90a4bd67eb04b4"
+            },
+            {
+              "class": "observed",
+              "ref": "validation:chat-gateway-developer-ready-smoke:passed"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#runSocketPrompt",
+            "path:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#captureSocketPromptFailure"
+          ],
+          "validationRefs": [
+            "test:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#workspaceSocketRejected",
+            "test:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#workspacelessSocketTerminalReply"
+          ]
+        }
+      ],
+      "targetCommits": ["985c92a14aed4a24aec1c099a99121a27e1b4127"],
+      "differences": [
+        "Historical planning documents remain planning history; only the current authenticated fixture and observable baseline behavior were ported."
+      ],
+      "residualRiskRefs": []
+    }
+  ],
+  "readiness": {
+    "state": "ready",
+    "validationRefs": [
+      "validation:semantic-reconciliation-checker:7-passed",
+      "validation:loop-architecture:0-issues-0-warnings",
+      "validation:agent-runtime-work-history-ledger-write:9-passed",
+      "validation:agent-runtime-full:148-files-1834-tests-passed",
+      "validation:agent-runtime-typecheck:passed",
+      "validation:chat-gateway-typecheck:passed",
+      "validation:chat-gateway-build:passed",
+      "validation:chat-gateway-full:298-files-1195-tests-passed",
+      "validation:chat-gateway-developer-ready-smoke:passed",
+      "validation:gateway-unknown-axis:76-passed",
+      "validation:runtime-mode-envelope:259-passed",
+      "validation:root-typecheck:passed",
+      "validation:fitness:passed"
+    ],
+    "residualRiskRefs": ["baseline:repository-wide-format-preexisting-issues"]
+  }
+}

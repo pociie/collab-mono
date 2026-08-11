@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from _loop_checks import Finding, exit_code, print_report, rel
+from _loop_checks import Finding, ROOT, exit_code, print_report, rel
 
 
 KIND = "semantic-contribution-reconciliation/v1"
@@ -65,6 +65,27 @@ def _walk_sensitive_keys(value: Any, pointer: str = "$") -> list[str]:
         for index, child in enumerate(value):
             found.extend(_walk_sensitive_keys(child, f"{pointer}[{index}]"))
     return found
+
+
+def _check_repository_refs(path: Path, pointer: str, refs: Any) -> list[Finding]:
+    findings: list[Finding] = []
+    for ref_value in _list(refs):
+        if not isinstance(ref_value, str) or not ref_value.startswith(("path:", "test:")):
+            continue
+        relative_path = ref_value.split(":", 1)[1].split("#", 1)[0]
+        candidate = (ROOT / relative_path).resolve()
+        try:
+            candidate.relative_to(ROOT.resolve())
+        except ValueError:
+            findings.append(
+                _finding(path, "target.path_escape", f"{pointer} escapes the repository: {ref_value}")
+            )
+            continue
+        if not candidate.exists():
+            findings.append(
+                _finding(path, "target.path_missing", f"{pointer} does not exist: {ref_value}")
+            )
+    return findings
 
 
 def check_packet(packet: dict[str, Any], path: Path) -> list[Finding]:
@@ -179,6 +200,16 @@ def check_packet(packet: dict[str, Any], path: Path) -> list[Finding]:
                     findings.append(_finding(path, "target.ref_missing", f"{invariant_prefix} requires targetRefs"))
                 if not _non_empty_strings(validation_refs):
                     findings.append(_finding(path, "validation.ref_missing", f"{invariant_prefix} requires validationRefs"))
+                findings.extend(
+                    _check_repository_refs(path, f"{invariant_prefix}.targetRefs", target_refs)
+                )
+                findings.extend(
+                    _check_repository_refs(
+                        path,
+                        f"{invariant_prefix}.validationRefs",
+                        validation_refs,
+                    )
+                )
             elif state == "rejected" and not invariant.get("decisionRef"):
                 findings.append(_finding(path, "invariant.decision_missing", f"{invariant_prefix} requires decisionRef"))
             elif state == "deferred" and not invariant.get("followUpOwnerRef"):

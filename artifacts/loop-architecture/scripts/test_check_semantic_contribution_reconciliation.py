@@ -56,8 +56,10 @@ def ready_packet() -> dict[str, object]:
                         "statement": "The safety property remains observable.",
                         "evidence": [{"class": "observed", "ref": "commit:" + SHA_A}],
                         "targetState": "ported",
-                        "targetRefs": ["src/example.ts#symbol"],
-                        "validationRefs": ["tests/example.test.ts#case"],
+                        "targetRefs": ["path:artifacts/loop-architecture/README.md#Source Control And Delivery"],
+                        "validationRefs": [
+                            "test:artifacts/loop-architecture/scripts/test_check_semantic_contribution_reconciliation.py#accepts-ready"
+                        ],
                     }
                 ],
                 "targetCommits": [SHA_B],
@@ -132,6 +134,13 @@ class SemanticContributionReconciliationTest(unittest.TestCase):
         packet = ready_packet()
         packet["rawPrompt"] = "do not retain"  # type: ignore[typeddict-unknown-key]
         self.assertIn("privacy.sensitive_key", codes(packet))
+
+    def test_reports_missing_repository_target(self) -> None:
+        packet = ready_packet()
+        contribution = packet["contributions"][0]  # type: ignore[index]
+        invariant = contribution["invariants"][0]
+        invariant["targetRefs"] = ["path:missing/example.ts#symbol"]
+        self.assertIn("target.path_missing", codes(packet))
 
 
 if __name__ == "__main__":
