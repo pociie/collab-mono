@@ -25,10 +25,11 @@
 
 <!-- Tell a fresh session exactly what to do first after refreshing Git/provider state. -->
 
-## References and required context
+## Knowledge and required context
 
 - required local sources:
-- `docs/reference/**` packet:
+- selected knowledge IDs/pages:
+- catalog/content digest:
 - observed revision/date:
 - refresh trigger:
 

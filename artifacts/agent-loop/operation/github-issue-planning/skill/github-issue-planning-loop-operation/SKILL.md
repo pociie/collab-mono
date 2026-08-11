@@ -21,8 +21,10 @@ description: Use when project instructions require creating follow-up GitHub iss
    fields without mutating them.
 3. Reconcile duplicates, supersession, merged predecessors, candidate/PR state,
    and stale blockers.
-4. Curate only the authoritative sources needed for the outcome. Create or
-   update `docs/reference/**` when the material must outlive the issue body.
+4. Apply Knowledge Discovery and curate only the authoritative current sources
+   needed for the outcome. Compose `knowledge-context/v1`; when reusable
+   material must outlive the issue body, propose and validate a knowledge
+   change set for the selected store (`docs/reference/**` in this project).
 5. Select work-item kind, GitHub Type, priority, status, lane, relationships,
    one outcome, and one next bounded action.
 6. Complete the managed handoff block with a sanitized execution brief,
@@ -38,6 +40,8 @@ description: Use when project instructions require creating follow-up GitHub iss
 
 - `../../../../../loop-architecture/core/github-work-item-governance.md`
 - `../../../../../loop-architecture/package/github-work-item-contract/README.md`
+- `../../../../../loop-architecture/core/knowledge-governance.md`
+- `../../../../../loop-architecture/package/knowledge-context-contract/README.md`
 - `../../../../../../docs/operations/github-issue-operations.md`
 - `../../../../../../docs/reference/README.md`
 - `references/issue-planning-protocol.md`
@@ -47,6 +51,8 @@ description: Use when project instructions require creating follow-up GitHub iss
 - GitHub state is durable intent, not live execution or source authority.
 - Do not duplicate an existing outcome to obtain a cleaner prompt.
 - Do not hide research, requirements, or prompts in provider-only session state.
+- Do not treat a wiki page, search rank, or context packet as execution or
+  publication authority.
 - Do not store raw prompts, private reasoning, secrets, unredacted output,
   personal data, or replayable authority.
 - Do not mark a blocker resolved from issue age, worker completion, or checkbox

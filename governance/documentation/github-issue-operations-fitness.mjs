@@ -17,13 +17,20 @@ const required = {
     'lane:work-history',
   ],
   'docs/reference/README.md': [
-    '# Reference Material',
-    'They do not own executable scope',
-    '## Minimum Header',
+    '# Project Reference Wiki',
+    '## Cross-Session And Cross-Worktree Operation',
+    'knowledge-context-contract',
+  ],
+  'docs/reference/index.md': ['# Project Knowledge Index', '## Retrieval Rules'],
+  'docs/reference/templates/knowledge-page.md': [
+    '## Knowledge Identity',
+    '## Knowledge Claims',
+    '## Invalidation And Refresh',
   ],
   'docs/reference/work-items/issue-63-engineering-operating-model.md': [
     '# Issue 63 Engineering Operating Model Reference',
-    '## Non-Authority And Refresh Boundary',
+    '## Knowledge Claims',
+    '## Non-Authority Boundary',
   ],
   'docs/reference/work-items/open-issue-triage-2026-08-11.md': [
     '# Open Issue Triage Snapshot',
@@ -31,7 +38,7 @@ const required = {
     '| #51',
     'in-review',
     'ready',
-    '## Evidence Limitation',
+    '## Knowledge Claims',
   ],
   '.github/ISSUE_TEMPLATE/config.yml': ['blank_issues_enabled: false'],
   '.github/ISSUE_TEMPLATE/planned-work.yml': [
@@ -51,12 +58,13 @@ const required = {
     'status: report_only',
     'skill: artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md',
     'id: snapshot-and-reconcile',
+    'id: discover-and-compose-knowledge',
     'id: publish-and-reconcile',
   ],
   'artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md':
     [
       '# GitHub Issue Planning Governance Structure',
-      '## Reference And Issue Boundary',
+      '## Knowledge And Issue Boundary',
       '## Reclassification Rules',
     ],
   'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md':
@@ -71,6 +79,22 @@ const required = {
   ],
   'docs/operations/agent-workflow.md': [
     'github-issue-planning/github-issue-planning-governance-structure.md',
+    'knowledge-context-contract/README.md',
+  ],
+  'artifacts/loop-architecture/core/knowledge-governance.md': [
+    '# Knowledge Governance',
+    '## Find And Compose Protocol',
+    '## Add, Update, Supersede, And Archive Protocol',
+    '## Cross-Session And Cross-Worktree Rules',
+  ],
+  'artifacts/loop-architecture/package/knowledge-context-contract/README.md': [
+    '# Knowledge Context Contract',
+    'knowledge-context/v1',
+    'knowledge-change-set/v1',
+  ],
+  'artifacts/loop-architecture/hooks/knowledge-discovery.md': ['# Knowledge Discovery Hook'],
+  'artifacts/loop-architecture/hooks/knowledge-change-publication.md': [
+    '# Knowledge Change Publication Hook',
   ],
   'AGENTS.md': ['artifacts/agent-loop/operation/github-issue-planning/'],
 };

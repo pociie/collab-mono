@@ -112,6 +112,20 @@ Test the Git operation and delivery-target checker:
 python3 artifacts/loop-architecture/scripts/test_check_git_operation.py
 ```
 
+Validate a provider-neutral knowledge context packet and proposed change set:
+
+```sh
+python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/check_knowledge_contract.py \
+  --context <knowledge-context.json> \
+  --change-set <knowledge-change-set.json> \
+  --format markdown
+python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/test_check_knowledge_contract.py
+```
+
+The checker validates identities, source-backed claims, freshness selection,
+portable locators, optimistic update rules, role separation, and the
+non-authority boundary. It performs no retrieval or publication.
+
 Decide whether a writer may use the current worktree and report interruption
 or retirement settlement:
 

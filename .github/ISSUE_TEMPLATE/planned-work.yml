@@ -76,11 +76,12 @@ body:
   - type: textarea
     id: references
     attributes:
-      label: Required sources and reference packet
-      description: Link the smallest authoritative set. Put durable research under docs/reference, not in a giant issue body.
+      label: Required sources and knowledge context
+      description: Link the smallest authoritative set and exact revisions. Put reusable project knowledge in the docs/reference wiki through the knowledge change workflow, not in a giant issue body.
       placeholder: |
         Required local sources:
-        Reference packet:
+        Knowledge IDs/pages:
+        Catalog/content digest:
         Observed revision/date:
         Refresh trigger:
     validations:

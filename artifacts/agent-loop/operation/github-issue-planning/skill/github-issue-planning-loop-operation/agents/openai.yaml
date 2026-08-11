@@ -1,4 +1,4 @@
 interface:
   display_name: GitHub Issue Planning
   short_description: Research, classify, and publish executable issue handoffs.
-  default_prompt: Use $github-issue-planning-loop-operation to reconcile existing GitHub work, curate bounded reference material, and create or reclassify one sanitized executable handoff without inferring runtime or source authority.
+  default_prompt: Use $github-issue-planning-loop-operation to reconcile existing GitHub work, compose bounded source-backed knowledge context, propose validated durable knowledge changes when needed, and create or reclassify one sanitized executable handoff without inferring publication, runtime, or source authority.

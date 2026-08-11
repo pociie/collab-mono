@@ -185,6 +185,12 @@ const checks = [
     command: ['node', 'governance/documentation/github-issue-operations-fitness.mjs'],
   },
   {
+    id: 'GOV-DOC-004',
+    label: 'reference knowledge wiki',
+    mode: 'strict',
+    command: ['node', 'governance/documentation/reference-knowledge-fitness.mjs'],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

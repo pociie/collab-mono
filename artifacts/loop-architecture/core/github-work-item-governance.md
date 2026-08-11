@@ -50,10 +50,15 @@ before new follow-up creation or backlog reclassification. It snapshots provider
 facts, reconciles duplicates and stale predecessors, curates durable research,
 classifies the work item, and builds an execution handoff for a fresh session.
 
-Keep evidence explanation separate from executable intent:
+Keep evidence explanation separate from executable intent. Apply
+[Knowledge Governance](knowledge-governance.md) and bind the selected catalog
+and item digests through the
+[Knowledge Context Contract](../package/knowledge-context-contract/README.md):
 
-- `docs/reference/**` owns source revisions, inventories, research conclusions,
-  applicability, unknowns, and refresh triggers;
+- a knowledge store owns reusable source revisions, concepts, system models,
+  research conclusions, applicability, unknowns, and refresh triggers;
+- `docs/reference/**` is this project's tracked wiki adapter, not part of the
+  provider-neutral work-item contract;
 - the issue owns outcome, relationships, Type/priority/status/kind/lane, first
   action, environment, scope, gates, validation, completion, and promotion;
 - issue comments append changing execution evidence;
@@ -61,7 +66,7 @@ Keep evidence explanation separate from executable intent:
 
 An issue should contain a sanitized execution brief, not a raw prompt or chat
 transcript. It must be sufficient for a fresh session to select the right local
-sources and evaluate readiness without embedding credentials, private
+sources and knowledge revisions and evaluate readiness without embedding credentials, private
 reasoning, unredacted tool output, personal data, or replayable authority.
 
 ## Required Work Item Contract

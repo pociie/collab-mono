@@ -23,6 +23,8 @@ artifacts/agent-loop/operation/github-issue-planning/
 
 - [GitHub Work Item Governance](../../../loop-architecture/core/github-work-item-governance.md)
 - [GitHub Work Item Contract](../../../loop-architecture/package/github-work-item-contract/README.md)
+- [Knowledge Governance](../../../loop-architecture/core/knowledge-governance.md)
+- [Knowledge Context Contract](../../../loop-architecture/package/knowledge-context-contract/README.md)
 - [Bounded Work Item Template](../../../loop-architecture/package/github-work-item-contract/templates/bounded-work-item.md)
 - [GitHub Issue Planning And Handoff](../../../../docs/operations/github-issue-operations.md)
 - [Reference Material Boundary](../../../../docs/reference/README.md)
@@ -31,13 +33,13 @@ artifacts/agent-loop/operation/github-issue-planning/
 
 ## Role Separation
 
-| Role                | Owns                                                                               | Must not own                                     |
-| ------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------ |
-| coordinator         | provider snapshot, duplicate detection, classification synthesis, publish decision | runtime dispatch, source claim, effect approval  |
-| context curator     | source selection, reference packet, unknowns, refresh boundary                     | issue priority acceptance or execution scope     |
-| plan slicer         | bounded outcome, dependencies, first action, validation and completion draft       | roadmap selection, source mutation, worker start |
-| validator           | handoff completeness, relationship, authority, and sensitive-content review        | draft repair or issue mutation                   |
-| human/project owner | material priority, scope, external effect, and promotion decisions                 | inferred automated approval                      |
+| Role                | Owns                                                                               | Must not own                                               |
+| ------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| coordinator         | provider snapshot, duplicate detection, classification synthesis, publish decision | runtime dispatch, source claim, effect approval            |
+| context curator     | knowledge query, source selection, context packet, wiki change set, unknowns       | issue priority acceptance, publication, or execution scope |
+| plan slicer         | bounded outcome, dependencies, first action, validation and completion draft       | roadmap selection, source mutation, worker start           |
+| validator           | handoff completeness, relationship, authority, and sensitive-content review        | draft repair or issue mutation                             |
+| human/project owner | material priority, scope, external effect, and promotion decisions                 | inferred automated approval                                |
 
 ## Operating Flow
 
@@ -45,8 +47,9 @@ artifacts/agent-loop/operation/github-issue-planning/
    dependency text, related PRs, commits, and unavailable fields.
 2. Reconcile duplicates, superseded work, merged predecessors, accepted but
    unintegrated contributions, and stale blockers.
-3. Curate the smallest source set. Put durable research in
-   `docs/reference/**`; leave live or sensitive values in their owning stores.
+3. Apply Knowledge Discovery and curate the smallest current source set. Put
+   reusable project prose in the `docs/reference/**` wiki through a validated
+   change set; leave live or sensitive values in their owning stores.
 4. Select one work-item kind, GitHub Type, priority, status, lane, relationship
    graph, outcome, and next bounded action.
 5. Build a sanitized execution brief that tells a fresh session what to read,
@@ -61,13 +64,15 @@ artifacts/agent-loop/operation/github-issue-planning/
 8. Reconcile the published issue graph. Only a separate runtime decision may
    route a `status:ready` item into `issue-worktree-orchestration`.
 
-## Reference And Issue Boundary
+## Knowledge And Issue Boundary
 
-A reference packet explains evidence: authoritative sources, revisions,
-terminology, facts, unknowns, applicability, and refresh triggers. The issue
-explains work: outcome, relationships, classification, next action, scope,
-environment, entry/stop gates, validation, completion, and promotion boundary.
-Changing observations belong in comments. Mutable execution belongs in Orca.
+A knowledge context packet explains evidence: authoritative sources, revisions,
+claims, relationships, unknowns, applicability, freshness, and exclusions. A
+wiki page preserves reusable project prose; it is one store projection, not the
+provider-neutral contract. The issue explains work: outcome, relationships,
+classification, next action, scope, environment, entry/stop gates, validation,
+completion, and promotion boundary. Changing observations belong in comments.
+Mutable execution belongs in Orca.
 
 ## Reclassification Rules
 

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-change-set.schema.json",
+  "title": "Knowledge change set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "changeSetId",
+    "repository",
+    "catalogBase",
+    "operations",
+    "publication",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "knowledge-change-set/v1" },
+    "changeSetId": { "$ref": "#/$defs/ref" },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "targetRef", "targetHead"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "targetRef": { "$ref": "#/$defs/ref" },
+        "targetHead": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "catalogBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "observedAt"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/operation" }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "targetClaimRef", "validatorRef", "publicationOwnerRef", "receiptRef"],
+      "properties": {
+        "state": { "enum": ["draft", "validated", "claimed", "published", "rejected"] },
+        "targetClaimRef": { "type": ["string", "null"], "maxLength": 512 },
+        "validatorRef": { "type": ["string", "null"], "maxLength": 512 },
+        "publicationOwnerRef": { "type": ["string", "null"], "maxLength": 512 },
+        "receiptRef": { "type": ["string", "null"], "maxLength": 512 }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "action",
+        "knowledgeId",
+        "targetContentRef",
+        "replacementKnowledgeId",
+        "reason",
+        "sourceRefs",
+        "conflictDomains",
+        "authorAssignmentRef",
+        "worktreeRef"
+      ],
+      "properties": {
+        "operationId": { "$ref": "#/$defs/ref" },
+        "action": { "enum": ["add", "update", "supersede", "archive"] },
+        "knowledgeId": { "$ref": "#/$defs/ref" },
+        "targetContentRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["locator", "expectedDigest", "proposedDigest"],
+          "properties": {
+            "locator": { "$ref": "#/$defs/ref" },
+            "expectedDigest": {
+              "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+            },
+            "proposedDigest": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "replacementKnowledgeId": { "type": ["string", "null"], "maxLength": 512 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "sourceRefs": { "$ref": "#/$defs/refs" },
+        "conflictDomains": { "$ref": "#/$defs/refs" },
+        "authorAssignmentRef": { "$ref": "#/$defs/ref" },
+        "worktreeRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

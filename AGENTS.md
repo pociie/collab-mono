@@ -17,8 +17,10 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   adapter changes.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
 - Route GitHub follow-up creation and backlog reclassification through
-  `artifacts/agent-loop/operation/github-issue-planning/`; keep research in
-  `docs/reference/**` and make the issue an executable handoff.
+  `artifacts/agent-loop/operation/github-issue-planning/`; use
+  `docs/reference/**` as the project knowledge wiki, compose it through the
+  loop-architecture knowledge contract, and make the issue an executable
+  handoff.
 - Before parallel source-writing work, run the shared-worktree preflight and
   use isolated child worktrees when the integration checkout is dirty.
 - Before reusing, recovering, integrating, abandoning, or retiring a worktree, run the

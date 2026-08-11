@@ -14,58 +14,62 @@ Use this order unless the latest user request narrows the work:
 
 1. [Loop Start](./loop-start.md)
 2. [Context Selection](./context-selection.md)
-3. [Package Review](./package-review.md)
-4. [Plan Readiness Review](./plan-readiness-review.md) before an expensive or
+3. [Knowledge Discovery](./knowledge-discovery.md) when reusable knowledge may
+   inform context selection, issue/plan synthesis, or material source work.
+4. [Package Review](./package-review.md)
+5. [Plan Readiness Review](./plan-readiness-review.md) before an expensive or
    multi-phase plan begins execution.
-5. [Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md) when the
+6. [Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md) when the
    loop needs agent architecture, parallel review, root-cause discovery, or
    token/speed/quality improvement evidence.
-6. [Agent Composition](./agent-composition.md) when a loop needs reusable role
+7. [Agent Composition](./agent-composition.md) when a loop needs reusable role
    profiles, skill binding, or report-only role selection.
-7. [Model Cost Selection](./model-cost-selection.md) for every model-backed
+8. [Model Cost Selection](./model-cost-selection.md) for every model-backed
    assignment after role bounds resolve and before activation.
-8. [Active Work Change Impact Review](./active-work-change-impact-review.md)
+9. [Active Work Change Impact Review](./active-work-change-impact-review.md)
    when a new or materially revised requirement arrives while writers,
    contributions, review, or integration remain active.
-9. [Work Objective Change Propagation](./work-objective-change-propagation.md)
-   after an accepted active-work revision and before affected assignments or
-   dependent fan-in resume.
-10. [GitHub Work Item Reconciliation](./github-work-item-reconciliation.md)
+10. [Work Objective Change Propagation](./work-objective-change-propagation.md)
+    after an accepted active-work revision and before affected assignments or
+    dependent fan-in resume.
+11. [GitHub Work Item Reconciliation](./github-work-item-reconciliation.md)
     before dispatching a GitHub-backed slice and after validation, integration,
     gate, dependency, contribution, or effect state changes.
-11. [Worktree Settlement](./worktree-settlement.md) before selecting the current
+12. [Worktree Settlement](./worktree-settlement.md) before selecting the current
     checkout for a writer, recovering interruption, integrating, abandoning, or
     retiring a worktree.
-12. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
+13. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
     before dispatch when execution uses `.collab/memory`, multiple work
     sessions, resumable work, or parallel agent assignments. Reapply it at
     handoff, fan-in, pause, recovery, and close boundaries.
-13. [Session Execution Supervision](./session-execution-supervision.md) after
+14. [Session Execution Supervision](./session-execution-supervision.md) after
     dispatch and throughout rolling waits, worker completion, settlement, and
     close so progress, liveness, stalls, and orphaned state remain distinct.
-14. [Session Handoff](./session-handoff.md) when the current session must seal
+15. [Session Handoff](./session-handoff.md) when the current session must seal
     and offer unfinished work to a distinct new chat or runtime session.
-15. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
+16. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
     session before it accepts ownership, creates successor attempts, or resumes
     dispatch.
-16. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
+17. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
     must resume, restore owned resources, or fork from a recovery anchor.
-17. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
+18. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
     when an external task, worker, terminal, or commit reports completion but
     the canonical runtime lifecycle ledger is stale, missing, or contradictory.
-18. [Slice Execution](./slice-execution.md)
-19. [Validation](./validation.md)
-20. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
+19. [Slice Execution](./slice-execution.md)
+20. [Validation](./validation.md)
+21. [Knowledge Change Publication](./knowledge-change-publication.md) when an
+    accepted durable finding should be added, updated, superseded, or archived.
+22. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
     when several commits, worktrees, or structurally conflicting implementations
     must be proven against the current integration target.
-21. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+23. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-22. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
+24. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
     and before the declared successor can become dispatchable.
-23. [Lifecycle Transition](./lifecycle-transition.md)
-24. [Skill Improvement](./skill-improvement.md)
-25. [Operational Observability Review](./operational-observability-review.md)
+25. [Lifecycle Transition](./lifecycle-transition.md)
+26. [Skill Improvement](./skill-improvement.md)
+27. [Operational Observability Review](./operational-observability-review.md)
     at Run, fan-in, integration, recovery, and periodic improvement boundaries
     when source facts must become a catalog-aligned metric snapshot and bounded
     recommendation without acquiring decision authority.
@@ -88,6 +92,8 @@ before agent composition, dispatch, or implementation.
 ## Core Rules
 
 - Load only the context needed for the current loop action.
+- Compose durable knowledge through a catalog-bound context packet; do not
+  treat conversational memory or search ranking as verified current knowledge.
 - Keep common loop mechanics separate from context-specific guardrails.
 - Treat source code, tests, active plans, and user requests as runtime evidence unless the loop package guarantees them.
 - Apply source-control governance before file edits and during delivery when the loop will create commits, push, or open a pull request.
@@ -137,6 +143,8 @@ When a hook is applied, record:
 - selected loop package;
 - current request classification;
 - source evidence consulted;
+- knowledge query, catalog digest, selected/excluded items, freshness,
+  unknowns, context packet digest, or change/publication receipt;
 - hook used;
 - scripts run;
 - workflow pattern and fan-in policy when pre-route workflow resolution was

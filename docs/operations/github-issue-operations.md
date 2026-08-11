@@ -9,14 +9,17 @@ acceptance, or runtime authority.
 
 Use these surfaces in order:
 
-1. `docs/reference/**` for research, inventories, source revisions, and
-   applicability limits;
-2. the GitHub issue for outcome, classification, relationships, next action,
+1. a provider-neutral `knowledge-context/v1` packet for the bounded knowledge
+   selected from available stores;
+2. `docs/reference/**` as this project's source-controlled knowledge-wiki
+   adapter for reusable concepts, systems, decisions, procedures, source
+   research, work-item research, and snapshots;
+3. the GitHub issue for outcome, classification, relationships, next action,
    execution brief, boundaries, validation, and completion evidence;
-3. `docs/plan/**` for a selected multi-phase execution contract;
-4. Orca for live Run, Task, Dispatch, assignment, and gate state;
-5. Git and validation receipts for contribution state;
-6. issue comments for append-only progress evidence.
+4. `docs/plan/**` for a selected multi-phase execution contract;
+5. Orca for live Run, Task, Dispatch, assignment, and gate state;
+6. Git and validation receipts for contribution state;
+7. issue comments for append-only progress evidence.
 
 Do not paste raw prompts, private reasoning, credentials, unredacted tool
 output, or mutable runtime identifiers into issues or references. An execution
@@ -108,10 +111,12 @@ The block records:
 - entry gate, stop conditions, validation, completion evidence, and promotion
   boundary.
 
-Keep detailed research in `docs/reference/**`; keep durable scope and definition
-of done in the issue. Update the block when classification, relationships, or
-the executable contract changes. Publish changing run/commit/validation facts
-as comments unless they change durable scope.
+Keep detailed reusable knowledge in the selected store—`docs/reference/**` for
+the project wiki—and link the smallest current packet/page set. Keep durable
+scope and definition of done in the issue. Update the block when
+classification, relationships, selected knowledge revisions, or the executable
+contract changes. Publish changing run/commit/validation facts as comments
+unless they change durable scope.
 
 ## Planning And Reclassification Loop
 
@@ -124,8 +129,10 @@ handoff to a later session.
    dependencies. Record unavailable provider fields explicitly.
 2. Detect duplicates, superseded work, accepted but unintegrated candidates,
    and stale blockers before proposing new work.
-3. Research the smallest authoritative source set. Create or update a reference
-   packet only when the information must outlive the issue body.
+3. Apply the knowledge-discovery hook to compose the smallest authoritative,
+   current source set. Create or update a wiki page only when information is
+   reusable beyond the issue body; use a knowledge change set and publication
+   hook for shared updates.
 4. Choose work-item kind, Type, priority, status, lane, and relationships.
 5. Write one outcome and one next action. Split roadmap-sized execution into
    child slices; a selected multi-phase roadmap still needs one plan per phase.
@@ -163,6 +170,8 @@ For changes to this operating model, run:
 
 ```sh
 node governance/documentation/github-issue-operations-fitness.mjs
+node governance/documentation/reference-knowledge-fitness.mjs
+python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/test_check_knowledge_contract.py
 python3 artifacts/loop-architecture/scripts/loop_fitness.py \
   artifacts/agent-loop/operation/github-issue-planning
 python3 artifacts/loop-architecture/scripts/check_loop_links.py \

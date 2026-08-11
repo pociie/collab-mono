@@ -21,13 +21,19 @@ For each requested outcome, search for:
 
 Prefer updating, linking, splitting, or superseding over creating a duplicate.
 
-## Curate Reference Material
+## Discover And Curate Knowledge
 
-Create a reference packet only for durable context that would otherwise make
-the issue unreadable: source maps, inventories, standards comparisons,
-research conclusions, and unknowns. Record source revision, observed date,
-applicability, non-authority, and refresh trigger. Link the smallest packet set
-from the issue.
+Apply the Knowledge Discovery Hook with the issue outcome as the query. Capture
+the catalog digest, select the smallest source-backed current items, record
+exclusions and unknowns, and compose `knowledge-context/v1`.
+
+Create or update a knowledge page only when the content is reusable beyond the
+issue body: concepts, systems, decision context, procedures, source maps,
+inventories, standards comparisons, research conclusions, or dated snapshots.
+Use `knowledge-change-set/v1`, independent validation, target ownership, and the
+Knowledge Change Publication Hook. In this project, `docs/reference/**` is the
+wiki store adapter. Link the smallest item set and exact revisions from the
+issue.
 
 ## Compose The Handoff
 
@@ -36,7 +42,7 @@ The managed block must answer, without access to the originating chat:
 1. What outcome is required?
 2. Why is it next, blocked, deferred, or in review?
 3. What are its parent, dependencies, blocks, related work, and active PR?
-4. Which sources and reference packets must be read?
+4. Which source-backed knowledge items and exact revisions must be read?
 5. What is the first bounded action?
 6. Which task-root/worktree/environment rule applies?
 7. What may be written and which semantic domains conflict?

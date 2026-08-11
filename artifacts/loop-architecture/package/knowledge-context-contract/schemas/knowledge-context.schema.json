@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-context.schema.json",
+  "title": "Knowledge context packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "packetId",
+    "repository",
+    "query",
+    "catalogSnapshot",
+    "items",
+    "composition",
+    "provenance",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "knowledge-context/v1" },
+    "packetId": { "$ref": "#/$defs/ref" },
+    "repository": { "$ref": "#/$defs/repository" },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objective", "scopes", "cues", "requiredTypes", "freshnessPolicy", "maxItems"],
+      "properties": {
+        "objective": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "scopes": { "$ref": "#/$defs/refs" },
+        "cues": { "$ref": "#/$defs/refs" },
+        "requiredTypes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/knowledgeType" }
+        },
+        "freshnessPolicy": { "enum": ["exclude_stale", "include_marked_stale", "historical_only"] },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "catalogSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "observedAt", "adapterRef"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "adapterRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "items": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectedIds", "excluded", "unknowns", "totalItems", "rationale"],
+      "properties": {
+        "selectedIds": { "$ref": "#/$defs/refs" },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["knowledgeId", "reason"],
+            "properties": {
+              "knowledgeId": { "$ref": "#/$defs/ref" },
+              "reason": {
+                "enum": [
+                  "unrelated",
+                  "duplicate",
+                  "superseded",
+                  "stale",
+                  "unsafe",
+                  "budget_deferred"
+                ]
+              }
+            }
+          }
+        },
+        "unknowns": { "$ref": "#/$defs/refs" },
+        "totalItems": { "type": "integer", "minimum": 0 },
+        "rationale": { "type": "string", "minLength": 1, "maxLength": 4000 }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assembledBy", "assembledAt", "sessionRef", "worktreeRef"],
+      "properties": {
+        "assembledBy": { "$ref": "#/$defs/ref" },
+        "assembledAt": { "type": "string", "format": "date-time" },
+        "sessionRef": { "$ref": "#/$defs/ref" },
+        "worktreeRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "fullSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "targetRef", "targetHead"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "targetRef": { "$ref": "#/$defs/ref" },
+        "targetHead": { "$ref": "#/$defs/fullSha" }
+      }
+    },
+    "knowledgeType": {
+      "enum": [
+        "concept",
+        "system",
+        "decision_context",
+        "procedure",
+        "source_analysis",
+        "work_item_research",
+        "snapshot"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "locator", "revision", "observedAt", "authority"],
+      "properties": {
+        "sourceId": { "$ref": "#/$defs/ref" },
+        "locator": { "$ref": "#/$defs/ref" },
+        "revision": { "$ref": "#/$defs/ref" },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "authority": {
+          "enum": [
+            "owner_document",
+            "primary_external",
+            "work_item",
+            "runtime_observation",
+            "secondary"
+          ]
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claimId", "kind", "statement", "confidence", "sourceRefs"],
+      "properties": {
+        "claimId": { "$ref": "#/$defs/ref" },
+        "kind": { "enum": ["fact", "inference", "decision_context", "procedure", "observation"] },
+        "statement": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "confidence": { "enum": ["high", "medium", "low", "unknown"] },
+        "sourceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "targetRef"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "parent",
+            "child",
+            "related",
+            "depends_on",
+            "supersedes",
+            "superseded_by",
+            "supports_work_item",
+            "owned_by_document"
+          ]
+        },
+        "targetRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knowledgeId",
+        "type",
+        "status",
+        "title",
+        "summary",
+        "scope",
+        "tags",
+        "retrievalCues",
+        "contentRef",
+        "claims",
+        "sources",
+        "relationships",
+        "freshness",
+        "selection"
+      ],
+      "properties": {
+        "knowledgeId": { "$ref": "#/$defs/ref" },
+        "type": { "$ref": "#/$defs/knowledgeType" },
+        "status": { "enum": ["draft", "current", "superseded", "archived"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "scope": { "$ref": "#/$defs/refs" },
+        "tags": { "$ref": "#/$defs/refs" },
+        "retrievalCues": { "$ref": "#/$defs/refs" },
+        "contentRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["locator", "digest"],
+          "properties": {
+            "locator": { "$ref": "#/$defs/ref" },
+            "digest": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "claims": { "type": "array", "items": { "$ref": "#/$defs/claim" } },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
+        "relationships": { "type": "array", "items": { "$ref": "#/$defs/relationship" } },
+        "freshness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "lastReviewed", "refreshTriggers"],
+          "properties": {
+            "state": { "enum": ["current", "stale", "unknown"] },
+            "lastReviewed": { "type": "string", "format": "date" },
+            "refreshTriggers": { "$ref": "#/$defs/refs" }
+          }
+        },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rationale", "matchedCues"],
+          "properties": {
+            "rationale": { "type": "string", "minLength": 1, "maxLength": 2000 },
+            "matchedCues": { "$ref": "#/$defs/refs" }
+          }
+        }
+      }
+    }
+  }
+}

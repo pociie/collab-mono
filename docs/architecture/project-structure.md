@@ -168,6 +168,9 @@ Only align these drift points in a bounded structure slice with validation.
 
 - Put durable architecture guides under `docs/architecture/`.
 - Put operational runbooks under `docs/operations/`.
+- Put reusable source-backed project knowledge under `docs/reference/**` using
+  its wiki page contract; keep the provider-neutral knowledge lifecycle and
+  packet schemas under `artifacts/loop-architecture/**`.
 - Put active or historical plans under `docs/plan/<area>/`.
 - Put active component responsibility and collaboration contracts in the owning
   `apps/components/**/README.md`.

@@ -1,0 +1,170 @@
+# Knowledge Governance
+
+## Purpose
+
+This document defines provider-neutral governance for finding, composing,
+adding, updating, superseding, and publishing durable knowledge across work
+loops. It makes knowledge an explicit loop-architecture component without
+making `docs/reference/**`, GitHub, a vector database, or any model provider
+part of the common architecture.
+
+Knowledge supports decisions and execution context. It does not grant work
+scope, source ownership, acceptance, runtime activation, or external-effect
+authority.
+
+## Separation From A Knowledge Store
+
+Loop architecture owns the contracts and lifecycle below. A concrete knowledge
+store owns content and indexes through a composition adapter.
+
+| Surface                    | Owns                                                      | Example                                     |
+| -------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| knowledge governance       | meanings, invariants, lifecycle, failure policy           | this document                               |
+| knowledge context contract | portable catalog/query/result/change records              | `package/knowledge-context-contract/`       |
+| store adapter              | discovery, reads, optimistic writes, publication receipts | repository Markdown, search index, wiki API |
+| project knowledge          | project-specific prose and claims                         | `docs/reference/**`                         |
+| work item                  | required outcome and executable handoff                   | GitHub issue                                |
+| runtime memory             | mutable assignment, claim, session, and handoff state     | `.collab/memory/**`                         |
+
+The repository's `docs/reference/**` adapter is one project choice. A loop may
+use another store when it preserves the same source, freshness, digest,
+relationship, sensitive-content, and authority boundaries.
+
+## Canonical Knowledge Components
+
+- **Knowledge Item**: a stable identity for reusable knowledge, independent of
+  its current file path or store locator.
+- **Knowledge Claim**: an addressable fact, inference, decision context,
+  procedure, or observation with confidence and source references.
+- **Source Record**: a locator, revision/digest or observed time, authority
+  class, and applicability statement.
+- **Catalog Snapshot**: an immutable digest of the discoverable items used for
+  one retrieval decision.
+- **Knowledge Query**: a task objective, scope, cues, type and freshness policy,
+  and context-size limit.
+- **Knowledge Context Packet**: the bounded, revision-bound items selected for
+  a task, including exclusions, unknowns, and composition rationale.
+- **Knowledge Change Set**: optimistic `add`, `update`, `supersede`, or
+  `archive` intents against expected content/catalog digests.
+- **Publication Receipt**: evidence that a store adapter published a validated
+  change through an owned target claim.
+
+None of these records contains hidden reasoning, a raw prompt, credentials,
+mutable provider-private identifiers, or replayable authority.
+
+## Knowledge Lifecycle
+
+```text
+discover -> retrieve -> compose -> use -> observe gap
+                                  |          |
+                                  v          v
+                              validate <- propose change
+                                  |
+                 claim target -> publish -> re-index -> notify
+                                  |
+                     supersede/archive when no longer current
+```
+
+Discovery and composition are read-only. Publication is a separate authority
+and ownership decision. A successful read never authorizes a write, and a
+successful publication never changes an issue, plan, assignment, or gate.
+
+## Find And Compose Protocol
+
+1. Normalize the task into an objective, bounded scopes, retrieval cues,
+   required knowledge types, freshness policy, and item/context budget.
+2. Capture one catalog snapshot and digest before selection.
+3. Rank direct relationships and stable IDs first, then exact tags, symbols,
+   paths, aliases, questions, and semantic retrieval.
+4. Fetch metadata before full content. Exclude unrelated, duplicate,
+   superseded, disallowed, or stale items with an explicit reason.
+5. Verify every material claim against its source record. Mark conflicts and
+   missing evidence; do not silently merge contradictory claims.
+6. Compose the smallest context packet that covers the objective. Preserve
+   item and content digests, selection rationale, unknowns, and budget use.
+7. Revalidate freshness and target-head relevance immediately before a
+   material decision or source mutation.
+
+Retrieval quality is not authority. A highly ranked item may be stale, scoped
+to another component, or contradicted by a newer owner document.
+
+## Add, Update, Supersede, And Archive Protocol
+
+1. Classify the gap: absent identity (`add`), changed claims (`update`), replaced
+   identity (`supersede`), or retained but inactive history (`archive`).
+2. Cite the new or changed claims and their sources. Distinguish direct facts
+   from inference and observation.
+3. Freeze a catalog base digest and target content digest. `add` requires no
+   existing target; every other operation requires the expected digest.
+4. Declare exact target locators and semantic conflict domains. Inventory
+   related worktrees and in-flight change sets outside the selected lineage.
+5. Draft privately. An independent validator checks source traceability,
+   applicability, sensitive content, relationships, freshness, and replacement
+   direction.
+6. One publication owner acquires the target claim, reconciles base drift, and
+   publishes through the store adapter atomically where supported.
+7. Re-read the published item, refresh indexes and relationships, retain a
+   receipt, and notify affected work items or assignments with the new digest.
+
+On base or content drift, stop publication and recompose the change set. Do not
+overwrite newer knowledge or treat a clean text merge as semantic acceptance.
+
+## Cross-Session And Cross-Worktree Rules
+
+- A session may own a draft or change set; it does not own the shared item
+  until the target claim is granted.
+- A worktree path is an execution location, not a knowledge identity or Git
+  base. Store only opaque worktree/session evidence refs in portable records.
+- Several read-only investigators may produce source records or candidate
+  claims. Exactly one writer publishes a given item/path/conflict domain at a
+  time.
+- Peer drafts and commits are discovered repository-wide, including related
+  worktrees outside Orca lineage, before publication.
+- Handoff transfers a digest-bound draft/change-set reference. It does not
+  transfer source claims, issue scope, or decision authority implicitly.
+- When the receiving session cannot verify the catalog snapshot, target digest,
+  or source revision, it must re-retrieve and revalidate rather than replay the
+  prior publication attempt.
+
+Use shared-document publication governance for tracked documents, worktree
+settlement for writer eligibility, semantic contribution reconciliation for
+competing commits, and objective-change propagation when new knowledge
+materially changes active work.
+
+## Freshness And Contradiction
+
+Each item declares a review date, refresh triggers, and `current`, `stale`, or
+`unknown` freshness at selection time. A time-based age may trigger review but
+does not by itself prove falsehood.
+
+Contradictory claims remain distinct and source-linked until an authorized
+owner resolves them. Resolution may update one item, create a decision-context
+item, or supersede an identity. It must not rewrite historical evidence needed
+to interpret earlier work.
+
+## Security, Privacy, And Prompt Boundary
+
+Persist only sanitized task requirements and source-backed project context.
+Raw prompts, chain-of-thought, private deliberation, credentials, access tokens,
+unredacted transcripts, personal data, absolute local paths, terminal handles,
+and replayable approvals are forbidden in portable knowledge records.
+
+If a prompt contains a durable requirement, the work item or accepted decision
+records the sanitized requirement and becomes the cited source. The prompt
+itself does not become a knowledge page.
+
+## Failure And Stop Conditions
+
+Stop or degrade to read-only when:
+
+- catalog or content digests drift;
+- a required source or owner is unavailable;
+- freshness is unknown for a material claim;
+- selected claims contradict without a recorded conflict;
+- target ownership overlaps another writer or change set;
+- a sensitive-content field or unsafe locator is present;
+- the proposed change would acquire work, acceptance, or effect authority;
+- publication cannot be independently validated or reconciled.
+
+The package checker remains report-only. Hard enforcement requires separate
+lifecycle promotion and an owned adapter boundary.

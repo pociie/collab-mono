@@ -1,6 +1,6 @@
 schema: harness-loop/v1
 id: github-issue-planning
-version: 1
+version: 2
 status: report_only
 
 planMatching:
@@ -20,6 +20,8 @@ entrypoint:
 governance:
   workItemGovernance: artifacts/loop-architecture/core/github-work-item-governance.md
   workItemContract: artifacts/loop-architecture/package/github-work-item-contract/README.md
+  knowledgeGovernance: artifacts/loop-architecture/core/knowledge-governance.md
+  knowledgeContract: artifacts/loop-architecture/package/knowledge-context-contract/README.md
   issueOperations: docs/operations/github-issue-operations.md
   referenceBoundary: docs/reference/README.md
   controlStrength: report_only
@@ -53,10 +55,19 @@ agentComposition:
       profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
       activation: conditional
       authorityMode: read_only
-      outcomeContract: bounded-reference-packet
-      outputContract: sanitized-work-item-reference-map
+      outcomeContract: bounded-knowledge-context
+      outputContract: knowledge-context-and-store-change-proposal
       parentAgentId: work-orchestration-coordinator
-      decisionScopes: [source_selection, reference_extraction, applicability_limits, unknowns]
+      decisionScopes:
+        [
+          knowledge_query,
+          source_selection,
+          context_composition,
+          applicability_limits,
+          freshness,
+          unknowns,
+          change_proposal,
+        ]
       nonAuthority: [issue_priority_acceptance, source_write, runtime_dispatch]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
@@ -99,9 +110,15 @@ phases:
   - id: snapshot-and-reconcile
     parallelism: serial
     outputs: [provider-snapshot, duplicate-and-staleness-report, unavailable-fields]
-  - id: research-and-reference
+  - id: discover-and-compose-knowledge
     parallelism: read_only_parallel
-    outputs: [bounded-source-map, reference-packets, unknowns-and-invalidation]
+    outputs:
+      [
+        knowledge-context-packet,
+        bounded-source-map,
+        store-change-proposals,
+        unknowns-and-invalidation,
+      ]
   - id: classify-and-slice
     parallelism: serial
     outputs: [type-priority-status-kind-lane, relationships, next-bounded-action]
@@ -121,6 +138,7 @@ guardrails:
   - issue_state_does_not_dispatch
   - labels_do_not_grant_authority
   - reference_material_is_not_execution_scope
+  - knowledge_context_and_publication_do_not_grant_execution_authority
   - raw_prompt_private_reasoning_credentials_and_unredacted_output_are_forbidden
   - duplicate_outcomes_are_reconciled_before_creation
   - blocked_dependencies_do_not_become_ready
