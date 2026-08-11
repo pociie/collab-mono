@@ -1,7 +1,8 @@
 {
   "kind": "semantic-contribution-reconciliation/v1",
-  "recordId": "reconciliation:issue-42:pr-57:r1",
-  "revision": 1,
+  "recordId": "reconciliation:issue-42:pr-57:r2",
+  "revision": 2,
+  "supersedesRecordRef": "reconciliation:issue-42:pr-57:r1",
   "repository": {
     "id": "github:pociie/collab-mono",
     "baseCommit": "7227e39b4f8351c3e27c75237661c303ff5c5f84",
@@ -9,7 +10,7 @@
   },
   "integration": {
     "branch": "judangs/issue42-final-integration",
-    "candidateCommit": "985c92a14aed4a24aec1c099a99121a27e1b4127",
+    "candidateCommit": "9e7f04ef9c145c6f116acf6151aa6d60bf5e5397",
     "ownerRef": "github:judangs",
     "pullRequestRef": "github:pociie/collab-mono#57"
   },
@@ -435,6 +436,132 @@
         "Historical planning documents remain planning history; only the current authenticated fixture and observable baseline behavior were ported."
       ],
       "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:issue-worktree-a2a-governance",
+      "problem": "Coordinate prioritized issue-driven work across isolated worktrees without losing context during objective changes, coupling common contracts to tools, or promoting one-off agent history as reusable authority.",
+      "source": {
+        "worktreeRef": "orca:issue42-final-integration",
+        "workspaceParentRef": "orca:implement-issue-42",
+        "gitBaseCommit": "df3976f10fde19805305013806d90ce174c6ebfc",
+        "branch": "judangs/issue42-final-integration",
+        "commits": ["9e7f04ef9c145c6f116acf6151aa6d60bf5e5397"],
+        "retainedRef": "refs/remotes/origin/judangs/issue42-final-integration",
+        "changedPaths": [
+          "artifacts/loop-architecture/core/distributed-work-coordination-governance.md",
+          "artifacts/loop-architecture/core/ubiquitous-language-governance.md",
+          "artifacts/loop-architecture/core/tool-integration-governance.md",
+          "artifacts/loop-architecture/core/agent-loop-extraction-governance.md",
+          "artifacts/loop-architecture/package/work-objective-change-contract/",
+          "artifacts/loop-architecture/package/tool-adapter-contract/",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/",
+          "artifacts/agents/agent-operation/agents/",
+          "artifacts/agent-loop/evidence-validation-reuse/"
+        ],
+        "semanticDomains": [
+          "work-item.priority-and-dependency",
+          "objective-change.a2a-convergence",
+          "engineering.ubiquitous-language",
+          "external-tool.port-adapter-boundary",
+          "agent-loop.extraction-and-spawn",
+          "integration.semantic-work-tracking"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "github:pociie/collab-mono#58",
+        "github:pociie/collab-mono#59",
+        "request:user:2026-08-11:worktree-a2a-tool-neutrality-extraction",
+        "path:docs/plan/artifacts/issue-worktree-a2a-orchestration.md",
+        "https://addyosmani.com/blog/agents-md/",
+        "https://addyosmani.com/blog/agentic-autonomy-levels/",
+        "https://addyosmani.com/blog/cognitive-parallel-agents/",
+        "https://addyosmani.com/blog/good-spec/"
+      ],
+      "disposition": "integrated_exact",
+      "reasonCodes": [
+        "accepted_objective_revision_requires_traceable_provider_neutral_coordination"
+      ],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-OBJECTIVE-CHANGE-001",
+          "kind": "safety",
+          "statement": "A material objective revision reaches every affected assignment through an idempotent current-revision envelope, and dependent fan-in remains fenced until delivery, acknowledgement, and lifecycle application converge.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "request:user:2026-08-11:worktree-a2a-tool-neutrality-extraction"
+            },
+            {
+              "class": "observed",
+              "ref": "git:9e7f04ef9c145c6f116acf6151aa6d60bf5e5397"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/loop-architecture/package/work-objective-change-contract/schemas/work-objective-change.schema.json",
+            "path:artifacts/agent-loop/operation/session-slice-delivery/architecture-adapters.json"
+          ],
+          "validationRefs": [
+            "test:artifacts/loop-architecture/package/work-objective-change-contract/scripts/test_check_work_objective_change.py",
+            "test:artifacts/agent-loop/operation/session-slice-delivery/skill/deliver-session-slice/scripts/test_check_delivery_architecture_compatibility.py"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-LANGUAGE-TOOL-BOUNDARY-001",
+          "kind": "architecture",
+          "statement": "Common contracts use canonical engineering language and provider-neutral capability ports; external tools and necessary procedural extensions remain composition-bound, default-deny, and authority-narrowing.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "orca:run:run_028501f0b24a:language-and-tool-audits"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/loop-architecture/package/engineering-ubiquitous-language-vocabulary.json",
+            "path:artifacts/loop-architecture/package/tool-adapter-contract/schemas/tool-adapter-manifest.schema.json",
+            "path:artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.mjs"
+          ],
+          "validationRefs": [
+            "test:artifacts/loop-architecture/scripts/test_check_engineering_ubiquitous_language.py",
+            "test:artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_tool_adapter_manifest.py",
+            "test:artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.test.mjs"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-REUSABLE-AGENT-LOOP-001",
+          "kind": "architecture",
+          "statement": "Reusable agent profiles and loops remain versioned report-only candidates until repeated accepted evidence, privacy, drift, failure/recovery, spawn-receipt, and owner promotion gates pass.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "orca:run:run_028501f0b24a:agent-loop-extraction-audit"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/loop-architecture/core/agent-loop-extraction-governance.md",
+            "path:artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml",
+            "path:artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+            "path:artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml"
+          ],
+          "validationRefs": [
+            "test:artifacts/loop-architecture/scripts/test_check_agent_composition.cjs",
+            "validation:loop-package:issue-worktree-orchestration:0-issues-0-warnings"
+          ]
+        }
+      ],
+      "targetCommits": ["9e7f04ef9c145c6f116acf6151aa6d60bf5e5397"],
+      "differences": [
+        "Runtime delivery and automatic reusable-profile observation remain report-only follow-ups in GitHub issues 58 and 59.",
+        "Provider-specific names remain allowed inside adapters, exact evidence, compatibility notes, and operator skills."
+      ],
+      "residualRiskRefs": [
+        "github:pociie/collab-mono#58",
+        "github:pociie/collab-mono#59",
+        "orca:run:run_028501f0b24a:dispatch-capability-invalid"
+      ]
     }
   ],
   "readiness": {
@@ -451,9 +578,20 @@
       "validation:chat-gateway-developer-ready-smoke:passed",
       "validation:gateway-unknown-axis:76-passed",
       "validation:runtime-mode-envelope:259-passed",
+      "validation:work-objective-change:4-passed",
+      "validation:tool-adapter-manifest:4-passed",
+      "validation:ubiquitous-language:3-passed",
+      "validation:evidence-validation-reuse:17-passed",
+      "validation:delivery-architecture-compatibility:passed",
+      "validation:agent-composition:passed",
       "validation:root-typecheck:passed",
       "validation:fitness:passed"
     ],
-    "residualRiskRefs": ["baseline:repository-wide-format-preexisting-issues"]
+    "residualRiskRefs": [
+      "baseline:repository-wide-format-preexisting-issues",
+      "github:pociie/collab-mono#58",
+      "github:pociie/collab-mono#59",
+      "orca:run:run_028501f0b24a:dispatch-capability-invalid"
+    ]
   }
 }

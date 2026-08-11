@@ -18,6 +18,7 @@ ported work discovered inside and outside the selected Orca lineage.
 | Initial assessment/effective envelope | 99b0b39, 499bde8 | absorbed by stronger implementation | Current six-mode assessment, envelope, reassessment, transition-readiness, and capability-owner policies |
 | SQLite lock contention                | 701f392          | ported semantically                 | Integrated ledger busy classifier and two-connection retry test in 985c92a                               |
 | Gateway restart baseline              | e49dbdb          | ported semantically                 | Test-only CLI authority and authenticated developer-ready socket baseline in 985c92a                     |
+| Issue/worktree/A2A governance         | 9e7f04e          | integrated exactly                  | Revision-bound propagation, canonical language, tool adapters, reusable profiles/loop, and trace context |
 
 ## Preserved Invariants
 
@@ -29,6 +30,16 @@ ported work discovered inside and outside the selected Orca lineage.
 - production CLI authority is not weakened for deterministic tests;
 - authenticated workspaceless socket flow succeeds while an absent
   workspace-bearing resource fails closed with resource.not-found.
+- objective changes preserve independent work and fence only dependent fan-in
+  until current delivery, acknowledgement, and lifecycle receipts converge;
+- common contracts use canonical terms and provider-neutral ports while exact
+  tool names remain inside adapter and evidence boundaries;
+- reusable profiles and loops remain versioned report-only candidates until
+  repeated-use, failure/recovery, privacy, drift, spawn-receipt, and owner gates
+  pass;
+- `.collab/memory` is the canonical runtime root and portable evidence reaches
+  it only through a resolved adapter; the old profile field remains read-only
+  compatibility input.
 
 ## Validation
 
@@ -40,9 +51,19 @@ ported work discovered inside and outside the selected Orca lineage.
 - Agent Runtime and Gateway typechecks passed;
 - Gateway build and developer-ready smoke passed;
 - semantic reconciliation checker: 7 tests passed;
+- work-objective-change checker: 4 tests passed;
+- tool-adapter manifest checker: 4 tests passed;
+- ubiquitous-language checker: 3 tests passed;
+- evidence-validation-reuse checks: 17 tests passed;
+- delivery-architecture and agent-composition checks passed;
 - loop architecture: 0 issues, 0 warnings;
 - root typecheck and fitness passed.
 
 The repository-wide format baseline remains the pre-existing unrelated
 limitation already recorded in PR 57; every changed parser-supported file is
 formatted.
+
+Runtime delivery/acknowledgement and automated privacy-safe profile observation
+remain report-only follow-ups in GitHub issues 58 and 59. The audit Run also
+retains a typed `dispatch_capability_invalid` completion-delivery failure; it
+was not relabeled as successful runtime convergence.
