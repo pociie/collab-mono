@@ -4,9 +4,10 @@
 
 This policy binds phase evidence to explicit storage, access, retention,
 deletion, legal-hold, and publication rules without turning a plan, tracked
-knowledge page, or GitHub issue into mutable runtime memory. It is the accepted
-report-only baseline for Issue #49; runtime schema migration and enforcement
-remain separate promotion decisions.
+knowledge page, or GitHub issue into mutable runtime memory. It is the proposed
+report-only baseline authorized for implementation by the Issue #49 decision;
+acceptance still requires an exact candidate validation and integration receipt.
+Runtime schema migration and enforcement remain separate promotion decisions.
 
 ## Authority And Ownership
 
@@ -48,10 +49,17 @@ canonical `.collab/memory/**` identities, and cannot become a write target.
 | terminal transcript                                | approved encrypted artifact content plus metadata ref                                             | settlement; 30 days                                         | purpose-bound restricted access; no tracked publication  |
 | raw user input or model output                     | store only after explicit purpose-bound approval, as encrypted artifact content plus metadata ref | settlement; 30 days                                         | purpose-bound restricted access; no tracked publication  |
 | session projection or cache                        | private rebuildable projection                                                                    | settlement; 7 days                                          | session operator only; no publication                    |
-| sanitized tracked knowledge                        | source-curated Markdown with provenance and freshness                                             | supersession/archive; retained until superseded or archived | repository readers; allowlisted sanitized content only   |
+| sanitized cross-loop knowledge                     | source-curated `artifacts/knowledge/**` Markdown with provenance and freshness                    | supersession/archive; retained until superseded or archived | its own adapter; optional sanitized GitHub summary       |
+| sanitized project reference                        | source-curated `docs/reference/**` Markdown with provenance and freshness                         | supersession/archive; retained until superseded or archived | its own adapter; optional sanitized GitHub summary       |
 
 Credentials, secrets, private reasoning, unredacted tool output, and replayable
 authority are prohibited at ingestion. They are not retention classes.
+
+Each class declares `policyDigest`, classification, access purpose, source and
+target digests, governing-contract digest, legal-hold state, and publication
+destination as mandatory promotion bindings. This policy declares those field
+requirements; runtime records provide their actual values. Missing or changed
+bindings invalidate approval rather than inheriting a prior decision.
 
 ## Access, Expiry, Deletion, And Legal Hold
 
@@ -63,10 +71,20 @@ authority are prohibited at ingestion. They are not retention classes.
 - SQLite appends expiry, deletion, failure, and legal-hold receipts but does not
   preserve deleted bytes. Unknown is not deleted.
 - Backups must be removed or cryptographically rendered inaccessible within 30
-  days after primary deletion. A failed or unknown backup outcome blocks a
+  days after primary deletion. They inherit legal holds and append a separate
+  purge receipt. Primary and backup operations distinguish `completed`,
+  `failed`, and `unknown`; a failed or unknown outcome blocks a
   completed-deletion claim.
 - A legal hold names its owner, scope, reason, start and review time, plus a
   release receipt. It suspends deletion only for its explicit scope.
+
+Expiry is deterministic from the named trigger receipt. `project_lifetime+P1Y`
+means no expiry while the project is active and `projectEndedAt + P1Y` after its
+end; `project_lifetime` means `projectEndedAt`; and ISO durations are added to
+the recorded settlement or observation-window-close time. A missing trigger
+receipt yields `unknown`, never an inferred expiry. For tracked knowledge,
+supersession/archive ends current applicability; repository history remains
+subject to the tracked-publication boundary rather than a byte-deletion claim.
 
 ## Publication And Erasure Boundary
 

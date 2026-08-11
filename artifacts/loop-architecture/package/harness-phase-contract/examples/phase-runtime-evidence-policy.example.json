@@ -116,83 +116,202 @@
     {
       "id": "decision_checkpoint_recovery_lineage",
       "handling": "metadata_only",
+      "classification": "internal",
       "retentionTrigger": "project_end",
       "retention": "project_lifetime+P1Y",
       "primarySurfaceId": "sqlite_metadata_ledger",
       "accessRoleRefs": ["project_owner", "independent_validator"],
-      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"]
+      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     },
     {
       "id": "contribution_validation_acceptance",
       "handling": "metadata_only",
+      "classification": "internal",
       "retentionTrigger": "project_end",
       "retention": "project_lifetime",
       "primarySurfaceId": "sqlite_metadata_ledger",
       "accessRoleRefs": ["project_owner", "independent_validator", "developer"],
-      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"]
+      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     },
     {
       "id": "task_dispatch_worker_lifecycle",
       "handling": "metadata_only",
+      "classification": "internal",
       "retentionTrigger": "settlement",
       "retention": "P1Y",
       "primarySurfaceId": "sqlite_metadata_ledger",
       "accessRoleRefs": ["project_owner", "storage_operator"],
-      "publicationSurfaceRefs": ["github_work_item"]
+      "publicationSurfaceRefs": ["github_work_item"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     },
     {
       "id": "operational_metric_event",
       "handling": "metadata_only",
+      "classification": "internal",
       "retentionTrigger": "observation_window_close",
       "retention": "P13M",
       "primarySurfaceId": "sqlite_metadata_ledger",
       "accessRoleRefs": ["project_owner", "developer"],
-      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"]
+      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     },
     {
       "id": "terminal_transcript",
       "handling": "approved_encrypted_content",
+      "classification": "restricted",
       "retentionTrigger": "settlement",
       "retention": "P30D",
       "primarySurfaceId": "artifact_store",
       "accessRoleRefs": ["project_owner", "restricted_content_reviewer"],
-      "publicationSurfaceRefs": []
+      "publicationSurfaceRefs": [],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     },
     {
       "id": "user_input_model_output",
       "handling": "approved_encrypted_content",
+      "classification": "restricted",
       "retentionTrigger": "settlement",
       "retention": "P30D",
       "primarySurfaceId": "artifact_store",
       "accessRoleRefs": ["project_owner", "restricted_content_reviewer"],
-      "publicationSurfaceRefs": []
+      "publicationSurfaceRefs": [],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     },
     {
       "id": "session_projection_cache",
       "handling": "rebuildable_projection",
+      "classification": "restricted",
       "retentionTrigger": "settlement",
       "retention": "P7D",
       "primarySurfaceId": "session_projection",
       "accessRoleRefs": ["storage_operator"],
-      "publicationSurfaceRefs": []
+      "publicationSurfaceRefs": [],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     },
     {
-      "id": "sanitized_knowledge",
+      "id": "sanitized_cross_loop_knowledge",
       "handling": "sanitized_tracked_knowledge",
+      "classification": "internal",
       "retentionTrigger": "supersession_or_archive",
       "retention": "until_superseded_or_archived",
       "primarySurfaceId": "artifact_knowledge",
       "accessRoleRefs": ["project_owner", "independent_validator", "developer"],
-      "publicationSurfaceRefs": ["artifact_knowledge", "project_reference", "github_work_item"]
+      "publicationSurfaceRefs": ["artifact_knowledge", "github_work_item"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "sanitized_project_reference",
+      "handling": "sanitized_tracked_knowledge",
+      "classification": "internal",
+      "retentionTrigger": "supersession_or_archive",
+      "retention": "until_superseded_or_archived",
+      "primarySurfaceId": "project_reference",
+      "accessRoleRefs": ["project_owner", "independent_validator", "developer"],
+      "publicationSurfaceRefs": ["project_reference", "github_work_item"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     },
     {
       "id": "prohibited_sensitive_or_authority_content",
       "handling": "prohibited",
+      "classification": "prohibited",
       "retentionTrigger": "ingestion",
       "retention": "P0D",
       "primarySurfaceId": "none",
       "accessRoleRefs": ["project_owner"],
-      "publicationSurfaceRefs": []
+      "publicationSurfaceRefs": [],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
     }
   ],
   "deletionPolicy": {
@@ -200,12 +319,23 @@
     "appendOnlyReceiptRequired": true,
     "backupPurgeGrace": "P30D",
     "unknownBackupOutcome": "block_completed_deletion",
+    "primaryDeletionReceiptOutcomes": ["completed", "failed", "unknown"],
+    "backupPurgeReceiptRequired": true,
+    "legalHoldPropagatesToBackups": true,
     "legalHold": {
       "suspendsDeletion": true,
       "scopeRequired": true,
       "reasonRequired": true,
       "reviewAtRequired": true,
-      "releaseReceiptRequired": true
+      "releaseReceiptRequired": true,
+      "requiredFields": [
+        "ownerRef",
+        "scopeRefs",
+        "reason",
+        "startsAt",
+        "reviewAt",
+        "releaseReceiptRef"
+      ]
     }
   },
   "publicationPolicy": {

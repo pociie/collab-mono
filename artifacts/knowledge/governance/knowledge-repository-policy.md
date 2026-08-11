@@ -7,7 +7,7 @@
 - Status: `current`
 - Scope: `artifacts/knowledge and its loop consumers`
 - Owners: `architecture governance and knowledge publication owners`
-- Tags: `knowledge, provenance, confidence, cross-validation, publication, guardrail`
+- Tags: `knowledge, provenance, confidence, cross-validation, retention, publication, guardrail`
 - Last reviewed: `2026-08-12`
 - Review cadence: `180 days or on contract/source-policy change`
 - Content revision: `initial artifact-store policy 2026-08-12`

@@ -45,6 +45,11 @@ class PhaseRuntimeEvidencePolicyTest(unittest.TestCase):
         packet["accessRoles"][0]["accessReceiptRequired"] = False
         self.assertTrue(any("access must require" in message for _, message in CHECKER.check_policy(packet)))
 
+    def test_rejects_access_without_purpose_bound_approval(self) -> None:
+        packet = example()
+        packet["accessRoles"][0]["purposeBoundApprovalRequired"] = False
+        self.assertTrue(any("purpose-bound" in message or "schema" in message for _, message in CHECKER.check_policy(packet)))
+
     def test_rejects_retention_drift(self) -> None:
         packet = example()
         next(item for item in packet["evidenceClasses"] if item["id"] == "terminal_transcript")["retention"] = "P1Y"
@@ -54,6 +59,37 @@ class PhaseRuntimeEvidencePolicyTest(unittest.TestCase):
         packet = example()
         next(item for item in packet["evidenceClasses"] if item["id"] == "user_input_model_output")["publicationSurfaceRefs"] = ["github_work_item"]
         self.assertTrue(any("must not have" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_rejects_unsafe_publication_allowlist(self) -> None:
+        packet = example()
+        packet["publicationPolicy"]["allowedContent"] = [
+            "raw_prompt",
+            "credential",
+            "secret",
+            "replayable_authority",
+            "sanitized_summary",
+        ]
+        self.assertTrue(any("publication content" in message or "schema" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_rejects_unencrypted_terminal_transcript(self) -> None:
+        packet = example()
+        next(item for item in packet["evidenceClasses"] if item["id"] == "terminal_transcript")["handling"] = "metadata_only"
+        self.assertTrue(any("terminal_transcript handling" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_rejects_cross_loop_and_project_adapter_copying(self) -> None:
+        packet = example()
+        next(item for item in packet["evidenceClasses"] if item["id"] == "sanitized_cross_loop_knowledge")["publicationSurfaceRefs"].append("project_reference")
+        self.assertTrue(any("own knowledge adapter" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_rejects_mutable_artifact_knowledge(self) -> None:
+        packet = example()
+        next(item for item in packet["storageSurfaces"] if item["id"] == "artifact_knowledge")["mutable"] = True
+        self.assertTrue(any("artifact_knowledge must remain immutable" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_rejects_missing_promotion_binding(self) -> None:
+        packet = example()
+        packet["evidenceClasses"][0]["promotionBindingRequirements"].remove("legalHoldState")
+        self.assertTrue(any("promotion binding" in message or "schema" in message for _, message in CHECKER.check_policy(packet)))
 
     def test_rejects_storage_for_prohibited_content(self) -> None:
         packet = example()
@@ -74,10 +110,30 @@ class PhaseRuntimeEvidencePolicyTest(unittest.TestCase):
         packet["deletionPolicy"]["legalHold"]["releaseReceiptRequired"] = False
         self.assertTrue(any("releaseReceiptRequired" in message for _, message in CHECKER.check_policy(packet)))
 
+    def test_rejects_legal_hold_without_owner_or_start_fields(self) -> None:
+        packet = example()
+        packet["deletionPolicy"]["legalHold"]["requiredFields"].remove("ownerRef")
+        self.assertTrue(any("legal hold records" in message or "schema" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_rejects_missing_backup_purge_receipt(self) -> None:
+        packet = example()
+        packet["deletionPolicy"]["backupPurgeReceiptRequired"] = False
+        self.assertTrue(any("backup purge" in message or "schema" in message for _, message in CHECKER.check_policy(packet)))
+
     def test_rejects_missing_invalidation(self) -> None:
         packet = copy.deepcopy(example())
         packet["invalidationTriggers"].remove("evidence_missing_or_expired")
-        self.assertTrue(any("missing invalidation" in message for _, message in CHECKER.check_policy(packet)))
+        self.assertTrue(any("invalidation triggers" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_rejects_meaningless_review_triggers(self) -> None:
+        packet = example()
+        packet["review"]["earlyTriggers"] = ["one", "two", "three", "four", "five"]
+        self.assertTrue(any("review requires" in message or "schema" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_cli_checker_applies_adjacent_schema(self) -> None:
+        packet = example()
+        del packet["decisionRef"]
+        self.assertTrue(any("schema $ is missing decisionRef" in message for _, message in CHECKER.check_policy(packet)))
 
 
 if __name__ == "__main__":

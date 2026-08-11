@@ -19,7 +19,8 @@ worker settlement.
    [phase_operation_decision.py](./scripts/phase_operation_decision.py), and
    validate a proposed transition with
    [phase_transition_record_report.py](./scripts/phase_transition_record_report.py).
-7. Before retaining or publishing phase evidence, bind the accepted
+7. Before retaining or publishing phase evidence, bind the decision-authorized,
+   exact-candidate-validated
    [runtime evidence policy](./references/phase-runtime-evidence-policy.md) and
    validate its packet with
    [check_phase_runtime_evidence_policy.py](./scripts/check_phase_runtime_evidence_policy.py).

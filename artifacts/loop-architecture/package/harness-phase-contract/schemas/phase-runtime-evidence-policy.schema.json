@@ -23,8 +23,8 @@
   ],
   "properties": {
     "kind": { "const": "phase-runtime-evidence-policy/v1" },
-    "policyId": { "type": "string", "minLength": 1 },
-    "decisionRef": { "type": "string", "minLength": 1 },
+    "policyId": { "const": "policy:phase-runtime-evidence-retention/v1" },
+    "decisionRef": { "const": "github:pociie/collab-mono#49:hitl-policy-decision-2026-08-12" },
     "owners": {
       "type": "object",
       "additionalProperties": false,
@@ -68,7 +68,7 @@
     },
     "evidenceClasses": {
       "type": "array",
-      "minItems": 9,
+      "minItems": 10,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/evidenceClass" }
     },
@@ -80,6 +80,9 @@
         "appendOnlyReceiptRequired",
         "backupPurgeGrace",
         "unknownBackupOutcome",
+        "primaryDeletionReceiptOutcomes",
+        "backupPurgeReceiptRequired",
+        "legalHoldPropagatesToBackups",
         "legalHold"
       ],
       "properties": {
@@ -87,6 +90,14 @@
         "appendOnlyReceiptRequired": { "const": true },
         "backupPurgeGrace": { "const": "P30D" },
         "unknownBackupOutcome": { "const": "block_completed_deletion" },
+        "primaryDeletionReceiptOutcomes": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["completed", "failed", "unknown"] }
+        },
+        "backupPurgeReceiptRequired": { "const": true },
+        "legalHoldPropagatesToBackups": { "const": true },
         "legalHold": {
           "type": "object",
           "additionalProperties": false,
@@ -95,14 +106,30 @@
             "scopeRequired",
             "reasonRequired",
             "reviewAtRequired",
-            "releaseReceiptRequired"
+            "releaseReceiptRequired",
+            "requiredFields"
           ],
           "properties": {
             "suspendsDeletion": { "const": true },
             "scopeRequired": { "const": true },
             "reasonRequired": { "const": true },
             "reviewAtRequired": { "const": true },
-            "releaseReceiptRequired": { "const": true }
+            "releaseReceiptRequired": { "const": true },
+            "requiredFields": {
+              "type": "array",
+              "minItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "ownerRef",
+                  "scopeRefs",
+                  "reason",
+                  "startsAt",
+                  "reviewAt",
+                  "releaseReceiptRef"
+                ]
+              }
+            }
           }
         }
       }
@@ -125,9 +152,17 @@
         },
         "allowedContent": {
           "type": "array",
-          "minItems": 4,
+          "minItems": 5,
           "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "enum": [
+              "sanitized_summary",
+              "digest",
+              "provenance",
+              "limitation",
+              "non_replayable_decision_ref"
+            ]
+          }
         },
         "trackedRawContentProhibited": { "const": true },
         "replayableAuthorityProhibited": { "const": true }
@@ -137,7 +172,20 @@
       "type": "array",
       "minItems": 9,
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "enum": [
+          "policy_digest_changed",
+          "policy_owner_changed",
+          "classification_changed",
+          "access_purpose_changed",
+          "source_digest_changed",
+          "target_digest_changed",
+          "evidence_missing_or_expired",
+          "legal_hold_state_changed",
+          "governing_contract_changed",
+          "publication_destination_changed"
+        ]
+      }
     },
     "review": {
       "type": "object",
@@ -145,12 +193,20 @@
       "required": ["cadence", "reviewBy", "earlyTriggers"],
       "properties": {
         "cadence": { "const": "P180D" },
-        "reviewBy": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "reviewBy": { "const": "2027-02-08" },
         "earlyTriggers": {
           "type": "array",
           "minItems": 5,
           "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "enum": [
+              "law_changed",
+              "security_posture_changed",
+              "storage_adapter_changed",
+              "runtime_schema_changed",
+              "publication_boundary_changed"
+            ]
+          }
         }
       }
     },
@@ -158,7 +214,15 @@
       "type": "array",
       "minItems": 5,
       "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "enum": [
+          "credentials",
+          "secrets",
+          "private_reasoning",
+          "unredacted_tool_output",
+          "replayable_authority"
+        ]
+      }
     },
     "authorityEffect": { "const": "none" }
   },
@@ -214,8 +278,8 @@
             "operation_only"
           ]
         },
-        "purposeBoundApprovalRequired": { "type": "boolean" },
-        "accessReceiptRequired": { "type": "boolean" }
+        "purposeBoundApprovalRequired": { "const": true },
+        "accessReceiptRequired": { "const": true }
       }
     },
     "evidenceClass": {
@@ -224,11 +288,13 @@
       "required": [
         "id",
         "handling",
+        "classification",
         "retentionTrigger",
         "retention",
         "primarySurfaceId",
         "accessRoleRefs",
-        "publicationSurfaceRefs"
+        "publicationSurfaceRefs",
+        "promotionBindingRequirements"
       ],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
@@ -241,6 +307,7 @@
             "prohibited"
           ]
         },
+        "classification": { "enum": ["internal", "restricted", "prohibited"] },
         "retentionTrigger": {
           "enum": [
             "project_end",
@@ -250,7 +317,18 @@
             "ingestion"
           ]
         },
-        "retention": { "type": "string", "minLength": 1 },
+        "retention": {
+          "enum": [
+            "project_lifetime+P1Y",
+            "project_lifetime",
+            "P1Y",
+            "P13M",
+            "P30D",
+            "P7D",
+            "until_superseded_or_archived",
+            "P0D"
+          ]
+        },
         "primarySurfaceId": { "type": "string", "minLength": 1 },
         "accessRoleRefs": {
           "type": "array",
@@ -262,6 +340,23 @@
           "type": "array",
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
+        },
+        "promotionBindingRequirements": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "policyDigest",
+              "classification",
+              "accessPurpose",
+              "sourceDigest",
+              "targetDigest",
+              "governingContractDigest",
+              "legalHoldState",
+              "publicationDestination"
+            ]
+          }
         }
       }
     }

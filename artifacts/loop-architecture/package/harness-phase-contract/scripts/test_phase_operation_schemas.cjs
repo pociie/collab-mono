@@ -186,6 +186,18 @@ const evidencePolicy = JSON.parse(
   ),
 );
 validate(evidencePolicySchema, evidencePolicySchema, evidencePolicy);
+const unsafeEvidencePolicy = structuredClone(evidencePolicy);
+unsafeEvidencePolicy.publicationPolicy.allowedContent = [
+  'raw_prompt',
+  'credential',
+  'secret',
+  'replayable_authority',
+  'sanitized_summary',
+];
+assert.throws(
+  () => validate(evidencePolicySchema, evidencePolicySchema, unsafeEvidencePolicy),
+  /enum/,
+);
 
 assert.throws(
   () => validate(snapshotSchema, snapshotSchema, { ...snapshot, unexpected: true }),
