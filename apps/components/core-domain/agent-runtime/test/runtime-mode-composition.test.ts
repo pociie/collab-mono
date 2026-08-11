@@ -1,34 +1,51 @@
 import { describe, expect, it } from 'vitest';
 import type {
+  AssessInitialRuntimeMode,
   DerivedRuntimeExecutionProfile,
   DeriveRuntimeExecutionProfile,
+  EvaluatedExecutionModeTransitionReadiness,
+  EvaluateExecutionModeTransitionReadiness,
+  EvaluateExecutionModeTransitionReadinessInput,
   EvaluatedRuntimeModeTransition,
   EvaluateRuntimeModeTransition,
   NormalizedRuntimeWorkstreamCapability,
   NormalizeRuntimeWorkstreamCapability,
+  ResolvedInitialExecutionEnvelope,
+  ResolveInitialExecutionEnvelope,
 } from '../inbound.js';
 import { runtimeModeUseCases, type RuntimeModeUseCases } from '../composition/index.js';
 import * as runtimeComposition from '../composition/index.js';
+import { AssessInitialRuntimeModeUseCase } from '../application/assess-initial-runtime-mode.js';
 import { DeriveRuntimeExecutionProfileUseCase } from '../application/derive-runtime-execution-profile.js';
+import { EvaluateExecutionModeTransitionReadinessUseCase } from '../application/evaluate-execution-mode-transition-readiness.js';
 import { EvaluateRuntimeModeTransitionUseCase } from '../application/evaluate-runtime-mode-transition.js';
 import { NormalizeRuntimeWorkstreamCapabilityUseCase } from '../application/normalize-runtime-workstream-capability.js';
+import { ResolveInitialExecutionEnvelopeUseCase } from '../application/resolve-initial-execution-envelope.js';
+import { decideCapabilityOwnerHardSafety } from '../domain/execution-routing/index.js';
+import { runtimeOpaqueReferenceFrom } from '../domain/reference/runtime-opaque-reference.js';
 
 describe('runtime mode composition collaboration surface', () => {
   it('exposes one deeply frozen closure-backed no-override use-case bundle', () => {
     const bundle: RuntimeModeUseCases = runtimeModeUseCases();
     const ports = [
+      bundle.assessInitialRuntimeMode,
       bundle.deriveRuntimeExecutionProfile,
+      bundle.evaluateExecutionModeTransitionReadiness,
       bundle.evaluateRuntimeModeTransition,
       bundle.normalizeRuntimeWorkstreamCapability,
+      bundle.resolveInitialExecutionEnvelope,
     ];
 
     expect(runtimeModeUseCases.length).toBe(0);
     expect(Object.isFrozen(bundle)).toBe(true);
     expect(Reflect.set(bundle, 'deriveRuntimeExecutionProfile', {})).toBe(false);
     expect(Object.keys(bundle)).toEqual([
+      'assessInitialRuntimeMode',
       'deriveRuntimeExecutionProfile',
+      'evaluateExecutionModeTransitionReadiness',
       'evaluateRuntimeModeTransition',
       'normalizeRuntimeWorkstreamCapability',
+      'resolveInitialExecutionEnvelope',
     ]);
 
     for (const port of ports) {
@@ -43,8 +60,12 @@ describe('runtime mode composition collaboration surface', () => {
       expect(Reflect.get(port, 'constructor')).toBe(Object);
     }
 
+    expect(bundle.assessInitialRuntimeMode).not.toBeInstanceOf(AssessInitialRuntimeModeUseCase);
     expect(bundle.deriveRuntimeExecutionProfile).not.toBeInstanceOf(
       DeriveRuntimeExecutionProfileUseCase,
+    );
+    expect(bundle.evaluateExecutionModeTransitionReadiness).not.toBeInstanceOf(
+      EvaluateExecutionModeTransitionReadinessUseCase,
     );
     expect(bundle.evaluateRuntimeModeTransition).not.toBeInstanceOf(
       EvaluateRuntimeModeTransitionUseCase,
@@ -52,15 +73,94 @@ describe('runtime mode composition collaboration surface', () => {
     expect(bundle.normalizeRuntimeWorkstreamCapability).not.toBeInstanceOf(
       NormalizeRuntimeWorkstreamCapabilityUseCase,
     );
+    expect(bundle.resolveInitialExecutionEnvelope).not.toBeInstanceOf(
+      ResolveInitialExecutionEnvelopeUseCase,
+    );
   });
 
   it('publishes only the bundle value and keeps implementations and policy private', () => {
     expect(runtimeComposition).toHaveProperty('runtimeModeUseCases', runtimeModeUseCases);
+    expect(runtimeComposition).not.toHaveProperty('AssessInitialRuntimeModeUseCase');
     expect(runtimeComposition).not.toHaveProperty('DeriveRuntimeExecutionProfileUseCase');
+    expect(runtimeComposition).not.toHaveProperty(
+      'EvaluateExecutionModeTransitionReadinessUseCase',
+    );
     expect(runtimeComposition).not.toHaveProperty('EvaluateRuntimeModeTransitionUseCase');
     expect(runtimeComposition).not.toHaveProperty('NormalizeRuntimeWorkstreamCapabilityUseCase');
+    expect(runtimeComposition).not.toHaveProperty('ResolveInitialExecutionEnvelopeUseCase');
+    expect(runtimeComposition).not.toHaveProperty('EffectiveExecutionEnvelopePolicy');
+    expect(runtimeComposition).not.toHaveProperty('ExecutionModeTransitionReadinessPolicy');
+    expect(runtimeComposition).not.toHaveProperty('RuntimeInitialModeAssessmentPolicy');
     expect(runtimeComposition).not.toHaveProperty('RuntimeModePolicyCatalog');
     expect(runtimeComposition).not.toHaveProperty('RuntimeModeTransitionPolicy');
+  });
+
+  it('sequences deterministic initial assessment, effective envelope, and safe readiness', () => {
+    const bundle = runtimeModeUseCases();
+    const assess: AssessInitialRuntimeMode = bundle.assessInitialRuntimeMode;
+    const resolve: ResolveInitialExecutionEnvelope = bundle.resolveInitialExecutionEnvelope;
+    const evaluateReadiness: EvaluateExecutionModeTransitionReadiness =
+      bundle.evaluateExecutionModeTransitionReadiness;
+    const assessment = assess.conduct({
+      signals: [
+        {
+          kind: 'clarification_or_explanation',
+          originKind: 'explicit_user_request',
+          evidenceRef: 'evidence:composition.initial-assessment',
+        },
+      ],
+    });
+    const capabilityOwnerDecision = decideCapabilityOwnerHardSafety({
+      sliceRef: 'slice:composition.initial-envelope',
+      boundedOutcomeRef: 'outcome:composition.initial-envelope',
+      requestFacts: [],
+      ownerDecisionFacts: [],
+      hardSafetyFacts: [],
+      evaluationEvidenceRefs: ['evidence:composition.capability-owner'],
+    });
+    const envelope: ResolvedInitialExecutionEnvelope = resolve.conduct({
+      initialModeAssessment: assessment,
+      capabilityOwnerDecision,
+      budgetAvailability: {
+        contextTokenBudget: 4_000,
+        costBudget: 1,
+        workerBudget: 0,
+        retryBudget: 0,
+        loopBudget: 0,
+        parallelismBudget: 1,
+      },
+    });
+
+    expect(assessment).toMatchObject({
+      status: 'candidate_selected',
+      selectedInitialMode: 'communication',
+      zeroGrant: true,
+    });
+    expect(envelope).toMatchObject({
+      outcome: 'effective',
+      selectedMode: 'communication',
+      authorityEffect: 'none',
+      runtimeEffect: 'none',
+      zeroGrant: true,
+    });
+    if (envelope.outcome !== 'effective' || envelope.selectedMode !== 'communication') {
+      throw new Error('expected deterministic communication envelope');
+    }
+
+    const readiness: EvaluatedExecutionModeTransitionReadiness = evaluateReadiness.conduct(
+      safeCheckpointReadinessInput(envelope, 'communication'),
+    );
+
+    expect(readiness).toMatchObject({
+      outcome: 'allow',
+      policyCode: 'transition_ready',
+      currentMode: 'communication',
+      targetMode: 'investigation',
+      decisionAction: 'promote_adjacent',
+      authorityEffect: 'none',
+      runtimeEffect: 'none',
+      zeroGrant: true,
+    });
   });
 
   it('derives and transitions through inbound port roles without reconstructing policy', () => {
@@ -134,3 +234,66 @@ describe('runtime mode composition collaboration surface', () => {
     expect(Object.isFrozen(result)).toBe(true);
   });
 });
+
+function safeCheckpointReadinessInput(
+  currentEnvelope: Extract<ResolvedInitialExecutionEnvelope, { readonly outcome: 'effective' }>,
+  currentMode: 'communication',
+): EvaluateExecutionModeTransitionReadinessInput {
+  const ref = runtimeOpaqueReferenceFrom;
+  const sessionRef = ref('session:composition.sequence');
+  const envelopeDecisionRef = ref('decision:composition.envelope.current');
+  const executionContextRef = ref('context:composition.execution.current');
+  const checkpointRef = ref('lifecycle:composition.checkpoint.accepted');
+
+  return {
+    currentEnvelope: {
+      envelopeDecisionRef,
+      sessionRef,
+      outcome: currentEnvelope.outcome,
+      selectedMode: currentMode,
+      requiredActionRefs: [],
+      authorityEffect: currentEnvelope.authorityEffect,
+      runtimeEffect: currentEnvelope.runtimeEffect,
+      zeroGrant: currentEnvelope.zeroGrant,
+      hardSafety: currentEnvelope.hardSafety,
+      finalEdgeEnforcement: currentEnvelope.finalEdgeEnforcement,
+    },
+    executionContext: {
+      executionContextRef,
+      sessionRef,
+      envelopeDecisionRef,
+      currentMode,
+    },
+    checkpoint: {
+      checkpointRef,
+      checkpointKind: 'validation',
+      acceptance: 'accepted',
+      safety: 'safe',
+      sessionRef,
+      executionContextRef,
+      sessionRevision: 3,
+      projectionRevision: 5,
+      evidenceRefs: [ref('evidence:composition.checkpoint.accepted')],
+    },
+    candidateEnvelope: {
+      envelopeDecisionRef: ref('decision:composition.envelope.candidate'),
+      sessionRef,
+      resolutionCheckpointRef: checkpointRef,
+      resolutionSessionRevision: 3,
+      resolutionProjectionRevision: 5,
+      outcome: 'effective',
+      selectedMode: 'investigation',
+      requiredActionRefs: [],
+      authorityEffect: 'none',
+      runtimeEffect: 'none',
+      zeroGrant: true,
+      hardSafety: 'preserved',
+      finalEdgeEnforcement: 'required',
+    },
+    currentSessionRevision: 3,
+    expectedSessionRevision: 3,
+    currentProjectionRevision: 5,
+    expectedProjectionRevision: 5,
+    evidenceRefs: [ref('evidence:composition.transition.request')],
+  };
+}
