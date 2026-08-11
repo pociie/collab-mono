@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase-runtime-evidence-policy.schema.json",
+  "title": "Phase Runtime Evidence Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "policyId",
+    "decisionRef",
+    "owners",
+    "canonicalRuntimeRoot",
+    "compatibilitySurface",
+    "storageSurfaces",
+    "accessRoles",
+    "evidenceClasses",
+    "deletionPolicy",
+    "publicationPolicy",
+    "invalidationTriggers",
+    "review",
+    "prohibitedContent",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "phase-runtime-evidence-policy/v1" },
+    "policyId": { "type": "string", "minLength": 1 },
+    "decisionRef": { "type": "string", "minLength": 1 },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyOwnerRef",
+        "privacySecurityOwnerRef",
+        "deletionOwnerRef",
+        "legalHoldOwnerRef",
+        "publicationOwnerRef"
+      ],
+      "properties": {
+        "policyOwnerRef": { "type": "string", "minLength": 1 },
+        "privacySecurityOwnerRef": { "type": "string", "minLength": 1 },
+        "deletionOwnerRef": { "type": "string", "minLength": 1 },
+        "legalHoldOwnerRef": { "type": "string", "minLength": 1 },
+        "publicationOwnerRef": { "type": "string", "minLength": 1 }
+      }
+    },
+    "canonicalRuntimeRoot": { "const": ".collab/memory" },
+    "compatibilitySurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestedRoot", "mode", "canonicalOutputRoot"],
+      "properties": {
+        "requestedRoot": { "const": ".collab/session" },
+        "mode": { "enum": ["disabled", "read_only_projection"] },
+        "canonicalOutputRoot": { "const": ".collab/memory" }
+      }
+    },
+    "storageSurfaces": {
+      "type": "array",
+      "minItems": 7,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/storageSurface" }
+    },
+    "accessRoles": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/accessRole" }
+    },
+    "evidenceClasses": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidenceClass" }
+    },
+    "deletionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automaticExpiry",
+        "appendOnlyReceiptRequired",
+        "backupPurgeGrace",
+        "unknownBackupOutcome",
+        "legalHold"
+      ],
+      "properties": {
+        "automaticExpiry": { "const": true },
+        "appendOnlyReceiptRequired": { "const": true },
+        "backupPurgeGrace": { "const": "P30D" },
+        "unknownBackupOutcome": { "const": "block_completed_deletion" },
+        "legalHold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "suspendsDeletion",
+            "scopeRequired",
+            "reasonRequired",
+            "reviewAtRequired",
+            "releaseReceiptRequired"
+          ],
+          "properties": {
+            "suspendsDeletion": { "const": true },
+            "scopeRequired": { "const": true },
+            "reasonRequired": { "const": true },
+            "reviewAtRequired": { "const": true },
+            "releaseReceiptRequired": { "const": true }
+          }
+        }
+      }
+    },
+    "publicationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowlistedSurfaces",
+        "allowedContent",
+        "trackedRawContentProhibited",
+        "replayableAuthorityProhibited"
+      ],
+      "properties": {
+        "allowlistedSurfaces": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "allowedContent": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "trackedRawContentProhibited": { "const": true },
+        "replayableAuthorityProhibited": { "const": true }
+      }
+    },
+    "invalidationTriggers": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cadence", "reviewBy", "earlyTriggers"],
+      "properties": {
+        "cadence": { "const": "P180D" },
+        "reviewBy": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "earlyTriggers": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "prohibitedContent": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "storageSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "locator",
+        "responsibility",
+        "contentMode",
+        "tracked",
+        "mutable",
+        "allowedClassifications"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "locator": { "type": "string", "minLength": 1 },
+        "responsibility": { "type": "string", "minLength": 1 },
+        "contentMode": {
+          "enum": [
+            "metadata_only",
+            "approved_content_bytes",
+            "rebuildable_projection",
+            "sanitized_cross_loop_knowledge",
+            "sanitized_project_knowledge",
+            "sanitized_work_item_summary",
+            "plan_contract"
+          ]
+        },
+        "tracked": { "type": "boolean" },
+        "mutable": { "type": "boolean" },
+        "allowedClassifications": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["public", "internal", "restricted"] }
+        }
+      }
+    },
+    "accessRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "defaultView", "purposeBoundApprovalRequired", "accessReceiptRequired"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "defaultView": {
+          "enum": [
+            "sanitized_summary",
+            "metadata_and_digest",
+            "restricted_content_when_approved",
+            "operation_only"
+          ]
+        },
+        "purposeBoundApprovalRequired": { "type": "boolean" },
+        "accessReceiptRequired": { "type": "boolean" }
+      }
+    },
+    "evidenceClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "handling",
+        "retentionTrigger",
+        "retention",
+        "primarySurfaceId",
+        "accessRoleRefs",
+        "publicationSurfaceRefs"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "handling": {
+          "enum": [
+            "metadata_only",
+            "approved_encrypted_content",
+            "rebuildable_projection",
+            "sanitized_tracked_knowledge",
+            "prohibited"
+          ]
+        },
+        "retentionTrigger": {
+          "enum": [
+            "project_end",
+            "settlement",
+            "observation_window_close",
+            "supersession_or_archive",
+            "ingestion"
+          ]
+        },
+        "retention": { "type": "string", "minLength": 1 },
+        "primarySurfaceId": { "type": "string", "minLength": 1 },
+        "accessRoleRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "publicationSurfaceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

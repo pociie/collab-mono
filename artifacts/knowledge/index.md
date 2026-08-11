@@ -8,7 +8,7 @@ tool mutation.
 
 | Knowledge ID                                    | Type        | Status  | Tags                                                      | Page                                                                                             |
 | ----------------------------------------------- | ----------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `knowledge:governance:repository-policy`        | `procedure` | current | provenance, confidence, publication, guardrail            | [Knowledge repository policy](governance/knowledge-repository-policy.md)                         |
+| `knowledge:governance:repository-policy`        | `procedure` | current | provenance, confidence, retention, publication, guardrail | [Knowledge repository policy](governance/knowledge-repository-policy.md)                         |
 | `knowledge:operation:evidence-cross-validation` | `procedure` | current | evidence, source, agent-pattern, contradiction, assurance | [Evidence cross-validation agent pattern](operations/evidence-cross-validation-agent-pattern.md) |
 
 ## Architecture And Domain

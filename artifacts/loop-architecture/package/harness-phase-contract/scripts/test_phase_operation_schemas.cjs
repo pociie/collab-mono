@@ -66,6 +66,7 @@ const snapshotSchema = load('phase-operation-snapshot.schema.json');
 const legacyTransitionSchema = load('phase-transition-record.schema.json');
 const transitionSchema = load('phase-transition-record-v2.schema.json');
 const observationSchema = load('phase-runtime-observation.schema.json');
+const evidencePolicySchema = load('phase-runtime-evidence-policy.schema.json');
 
 const snapshot = {
   schemaVersion: 'phase-operation-snapshot/v2',
@@ -178,6 +179,13 @@ for (const example of [
   const value = JSON.parse(fs.readFileSync(path.join(packageDir, 'examples', example), 'utf8'));
   validate(observationSchema, observationSchema, value);
 }
+const evidencePolicy = JSON.parse(
+  fs.readFileSync(
+    path.join(packageDir, 'examples', 'phase-runtime-evidence-policy.example.json'),
+    'utf8',
+  ),
+);
+validate(evidencePolicySchema, evidencePolicySchema, evidencePolicy);
 
 assert.throws(
   () => validate(snapshotSchema, snapshotSchema, { ...snapshot, unexpected: true }),
