@@ -65,6 +65,10 @@ Use this order unless the latest user request narrows the work:
     and before the declared successor can become dispatchable.
 23. [Lifecycle Transition](./lifecycle-transition.md)
 24. [Skill Improvement](./skill-improvement.md)
+25. [Operational Observability Review](./operational-observability-review.md)
+    at Run, fan-in, integration, recovery, and periodic improvement boundaries
+    when source facts must become a catalog-aligned metric snapshot and bounded
+    recommendation without acquiring decision authority.
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:
@@ -159,4 +163,7 @@ When a hook is applied, record:
   successor-fence refs when ledger reconciliation was applied;
 - semantic contribution disposition, invariant-to-target mappings, validation,
   and residual-risk refs when integration reconciliation was applied;
+- metric population and window, source and join quality, catalog-aligned
+  observations, bounded signals, guard metrics, and separately owned decision
+  refs when operational observability review was applied;
 - next slice or stop condition.

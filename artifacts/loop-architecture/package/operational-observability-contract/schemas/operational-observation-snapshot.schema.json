@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "operational-observation-snapshot.schema.json",
+  "title": "Operational observation snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "snapshotId",
+    "observedAt",
+    "scope",
+    "sourceAdapters",
+    "dataQuality",
+    "observations",
+    "signals",
+    "privacy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "operational-observation-snapshot/v1" },
+    "snapshotId": { "$ref": "#/$defs/ref" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repositoryRef", "objectiveRefs", "window", "populations"],
+      "properties": {
+        "repositoryRef": { "$ref": "#/$defs/ref" },
+        "objectiveRefs": { "$ref": "#/$defs/refs" },
+        "planRevisionRefs": { "$ref": "#/$defs/refs" },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["startedAt", "endedAt"],
+          "properties": {
+            "startedAt": { "type": "string", "format": "date-time" },
+            "endedAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        "populations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entityKind", "includedCount", "excludedCount", "exclusionReasonCodes"],
+            "properties": {
+              "entityKind": { "$ref": "#/$defs/code" },
+              "includedCount": { "type": "integer", "minimum": 0 },
+              "excludedCount": { "type": "integer", "minimum": 0 },
+              "exclusionReasonCodes": { "$ref": "#/$defs/codes" }
+            }
+          }
+        }
+      }
+    },
+    "sourceAdapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["adapterRef", "sourceKind", "collectionMode", "capturedAt", "sourceRefs"],
+        "properties": {
+          "adapterRef": { "$ref": "#/$defs/ref" },
+          "sourceKind": {
+            "enum": [
+              "runtime",
+              "orchestration",
+              "worktree",
+              "source_control",
+              "work_item",
+              "pull_request",
+              "validation",
+              "cost"
+            ]
+          },
+          "collectionMode": { "enum": ["event_stream", "snapshot", "query", "derived"] },
+          "capturedAt": { "type": "string", "format": "date-time" },
+          "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+        }
+      }
+    },
+    "dataQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "freshness",
+        "sourceCompleteness",
+        "joinCoverage",
+        "clockQuality",
+        "limitationCodes"
+      ],
+      "properties": {
+        "freshness": { "enum": ["current", "delayed", "stale", "unknown"] },
+        "sourceCompleteness": { "$ref": "#/$defs/ratio" },
+        "joinCoverage": { "$ref": "#/$defs/ratio" },
+        "clockQuality": { "enum": ["synchronized", "bounded_skew", "unknown"] },
+        "limitationCodes": { "$ref": "#/$defs/codes" }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/observation" }
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "signalId",
+          "metricRefs",
+          "state",
+          "interpretationCode",
+          "recommendationCode",
+          "guardrailRefs",
+          "authorityEffect"
+        ],
+        "properties": {
+          "signalId": { "$ref": "#/$defs/ref" },
+          "metricRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+          "state": {
+            "enum": ["baseline", "improving", "degrading", "threshold_breached", "unknown"]
+          },
+          "interpretationCode": { "$ref": "#/$defs/code" },
+          "recommendationCode": { "$ref": "#/$defs/code" },
+          "decisionOwnerRef": { "$ref": "#/$defs/ref" },
+          "guardrailRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+          "authorityEffect": { "const": "none" }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "containsSensitiveData", "highCardinalityRefsExternalized"],
+      "properties": {
+        "classification": { "enum": ["aggregate_only", "opaque_refs"] },
+        "containsSensitiveData": { "const": false },
+        "highCardinalityRefsExternalized": { "const": true }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-#]*$"
+    },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9_.-]*$"
+    },
+    "codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/code" }
+    },
+    "ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observationId",
+        "metricId",
+        "family",
+        "aggregationOperator",
+        "dimensions",
+        "value",
+        "unit",
+        "quality",
+        "sourceRefs",
+        "limitationCodes"
+      ],
+      "properties": {
+        "observationId": { "$ref": "#/$defs/ref" },
+        "metricId": { "$ref": "#/$defs/code" },
+        "family": {
+          "enum": ["progress", "delivery", "quality", "cost_efficiency", "coordination", "recovery"]
+        },
+        "aggregationOperator": {
+          "enum": [
+            "sum",
+            "maximum",
+            "minimum",
+            "average",
+            "percentile",
+            "distribution",
+            "latest",
+            "none"
+          ]
+        },
+        "dimensions": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/code" },
+          "additionalProperties": { "$ref": "#/$defs/code" }
+        },
+        "value": { "type": ["number", "null"] },
+        "unit": {
+          "enum": [
+            "count",
+            "second",
+            "byte",
+            "token",
+            "call",
+            "turn",
+            "ratio",
+            "score",
+            "currency_minor",
+            "event",
+            "none"
+          ]
+        },
+        "quality": { "enum": ["exact", "derived", "inferred", "unavailable"] },
+        "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "limitationCodes": { "$ref": "#/$defs/codes" },
+        "numerator": { "type": "number", "minimum": 0 },
+        "denominator": { "type": "number", "exclusiveMinimum": 0 },
+        "distribution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sampleCount", "minimum", "maximum", "p50", "p95"],
+          "properties": {
+            "sampleCount": { "type": "integer", "minimum": 1 },
+            "minimum": { "type": "number" },
+            "maximum": { "type": "number" },
+            "p50": { "type": "number" },
+            "p95": { "type": "number" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -120,6 +120,12 @@ affected lane is `delivery_unknown` and remains fenced.
 The coordinator records delivery latency, missing and duplicate receipts,
 stale-revision rejection, replan amplification, cross-lane contradiction,
 integration wait, validation backlog, and semantic-reconciliation disposition.
+Cross-loop reporting maps these facts to the
+[Operational Observability Contract](../package/operational-observability-contract/README.md),
+including objective-change delivery, acknowledgement, convergence, stale
+revision, review queue, fan-in wait, validation coverage, and integration
+metrics. Source completeness and join coverage travel with every comparison;
+the metric remains advisory.
 Repeated confusion must move into a checker, hook, adapter, or scoped reference
 instead of expanding root context files.
 

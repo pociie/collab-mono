@@ -266,6 +266,12 @@ time to first implementation change, and preparation-to-delivery elapsed time.
 These metrics reveal ceremony growth; they do not authorize skipping an E4 or
 another required safety gate.
 
+Publish cross-loop comparisons through
+[Operational Observability And Improvement Governance](operational-observability-governance.md).
+Declare populations, exclusions, duration kind, source and join quality, and
+guard metrics so an apparent efficiency gain cannot hide quality or recovery
+regression.
+
 ## Readiness Decisions
 
 A pre-execution review records one coordinator-owned decision:

@@ -328,14 +328,19 @@ activity projections do not keep completed or stalled work falsely active.
 
 Minimum metric families:
 
-| Family       | Examples                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| Progress     | completed criteria, last progress age, blocked duration, active assignments                 |
-| Cost         | tokens, context by kind, turns, tool calls, failures, duration                              |
-| Coordination | handoffs, ownership conflicts, stale claims, fan-in wait, duplicate context                 |
-| Review       | review queue depth, oldest unreviewed age, integration wait, pending human decisions        |
-| Validation   | focused/full duration, repeated failure fingerprint, retry amplification, evidence coverage |
-| Recovery     | heartbeat age, expired claims, resumed runs, projection lag, event replay failures          |
+| Family          | Examples                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| Progress        | accepted criteria, meaningful-progress age, queue and blocked duration, active assignments      |
+| Delivery        | accepted-to-commit/PR time, integration wait, checks, and unintegrated contributions            |
+| Quality         | validation, evidence and invariant coverage, safety denials, and telemetry data quality         |
+| Cost efficiency | tokens, context, turns, calls, duration, and cost per accepted criterion                        |
+| Coordination    | handoffs, ownership conflicts, stale claims, fan-in wait, review queue, and objective revisions |
+| Recovery        | state divergence, resource release, resumed runs, projection lag, and replay failures           |
+
+Use the catalog and population, source-quality, privacy, and authority rules in
+[Operational Observability And Improvement Governance](operational-observability-governance.md)
+for cross-loop reporting. Context-local metric ids must map through an adapter
+before comparison.
 
 Parallel capacity is bounded by review and integration capacity, not only by
 available workers. When unreviewed output, human decisions, fan-in wait, or
@@ -349,6 +354,10 @@ after dispatch, at rolling wait checkpoints, after every worker completion, and
 before reporting a run or workspace as completed. The hook classifies
 assignments as `productive`, `declared_wait`, `settlement_pending`, `blocked`,
 `stalled`, or `orphaned`; duration alone never selects a state.
+
+Apply the
+[Operational Observability Review Hook](../hooks/operational-observability-review.md)
+at Run, fan-in, integration, recovery, and periodic improvement boundaries.
 
 Use event-driven blocking waits when the execution surface provides them.
 Repeated `sleep` plus status reads are liveness probes, not progress, and must

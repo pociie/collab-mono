@@ -30,6 +30,8 @@ authority, adapters, model-cost envelope, and stop conditions.
 - `artifacts/loop-architecture/package/work-objective-change-contract/README.md`
 - `artifacts/loop-architecture/package/tool-adapter-contract/README.md`
 - `artifacts/loop-architecture/package/semantic-contribution-reconciliation/README.md`
+- `artifacts/loop-architecture/package/operational-observability-contract/README.md`
+- `artifacts/loop-architecture/hooks/operational-observability-review.md`
 - `artifacts/loop-architecture/core/agent-loop-extraction-governance.md`
 
 ## Discovered Evidence
@@ -66,6 +68,10 @@ unknown state. The report-only loop does not activate runtime mutation.
 7. Build one clean integration candidate, validate in proportion to blast
    radius, publish one branch, and update one PR against the declared target.
 8. Reconcile work-item, runtime, contribution, PR, and external-effect axes.
+9. Publish a report-only operational observation snapshot for the declared
+   population and window. Review flow with quality, coordination, recovery,
+   delivery, and data-quality guards before proposing a capacity or process
+   change.
 
 ## Declarative And Procedural Use
 
@@ -90,7 +96,10 @@ meets Agent And Loop Extraction Governance.
 
 Validate the work-item graph, objective-change envelope, semantic
 reconciliation, tool manifest structure, loop architecture, links, registry,
-agent composition, formatting, and repository fitness. Track missing/stale
-acknowledgements, integration wait, reviewer backlog, target drift, duplicate
-delivery, semantic disposition, and worktree ownership escape. Reduce
-parallelism or split the objective when review backlog grows.
+agent composition, operational observation snapshot, formatting, and repository
+fitness. Use catalog ids for review queue, fan-in wait, objective-change
+delivery/acknowledgement/convergence, stale revisions, validation and invariant
+coverage, state divergence, resource release, integration conflicts, and
+unintegrated contributions. Track source and join coverage beside every trend.
+Reduce parallelism or split the objective only through an owned decision when
+review backlog grows; the metric itself cannot mutate dispatch.

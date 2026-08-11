@@ -90,6 +90,10 @@ with a typed result is preferred to invented success.
   workspace lineage remain distinct.
 - Model providers implement bounded inference capabilities selected after the
   role, evidence, authority, and cost envelopes are resolved.
+- Observability exporters implement trace, metric, log, or snapshot transport
+  behind the [Operational Observability Contract](../package/operational-observability-contract/README.md).
+  Exporter naming, sampling, retention, and cardinality do not define domain
+  metric meaning or decision authority.
 
 Common docs may state “use the orchestration adapter.” Exact Orca commands are
 allowed only inside Orca-specific skill instructions, compatibility references,
