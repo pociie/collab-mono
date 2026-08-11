@@ -2,7 +2,7 @@
 
 ## Decision Identity
 
-- Status: `candidate_pending_fresh_immutable_e4`
+- Status: `blocked_pending_phase1f_lifecycle_reconciliation`
 - Readiness contract: `plan-execution-readiness/v2`
 - Candidate id: `phase1g-execution-mode-reassessment-policy`
 - Work order:
@@ -19,6 +19,26 @@
 - Fresh immutable candidate revision: `none`
 - Required evidence tier: `E4`
 - Implementation authority: `none`
+
+## Lifecycle Dependency Gate
+
+The prior Phase 1G E4 result is `NARROWED` because Orca task completion refs do
+not align with the canonical Phase 1F lifecycle ledger. The policy candidate
+itself is not activated or rejected by that result. Recovery is governed by
+[Phase 1F Lifecycle Ledger Reconciliation And Delivery](../work-orders/phase-1f-lifecycle-ledger-reconciliation-and-delivery.md).
+
+Keep every Phase 1G assignment, claim, source write, and dispatch blocked until
+all of the following exist at one immutable revision:
+
+- canonical Phase 1F delivery/commit reconciliation events;
+- current exact-path verification claim release;
+- rebuilt projection matching the canonical event offset and revision;
+- source-controlled Phase 1F delivery checkpoint;
+- explicit residual code for any unprovable historical claim;
+- fresh independent Phase 1G E4 result `ACCEPTED`.
+
+Task completion, source commit, or projection rebuild alone cannot satisfy this
+gate. No runtime record may contain a free-form Reason or chain-of-thought.
 
 ## Profile Instance Closure
 

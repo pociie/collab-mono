@@ -74,6 +74,13 @@ Non-root checkpoint events retain the workflow correlation id and immediate
 causation id. A projection mismatch pauses dispatch; it is not repaired by
 editing the projection.
 
+If an external task, worker, terminal, or commit reports completion while the
+canonical ledger lacks required lifecycle facts, apply the
+[Lifecycle Ledger Reconciliation Hook](./lifecycle-ledger-reconciliation.md).
+Append a structured gap event, fence dependent dispatch, require a closed human
+recovery decision, and rebuild the projection only after canonical append. Do
+not infer or fabricate historical claims from external completion.
+
 A worker completion signal does not release ownership or prove the output
 contract. Materialize and validate the output, accept the handoff, then release
 or transfer the claim.

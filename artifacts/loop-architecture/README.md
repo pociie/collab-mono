@@ -34,6 +34,8 @@ artifacts/loop-architecture/
     loop-fitness-checks.md
     work-history-checkpoint-recovery-contract.md
     work-history-checkpoint-recovery-catalog.json
+    session-handoff-resume-contract.md
+    lifecycle-ledger-reconciliation-contract.md
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
     agent-composition-binding-contract.md
@@ -59,7 +61,10 @@ artifacts/loop-architecture/
     model-cost-selection.md
     session-checkpoint.md
     session-execution-supervision.md
+    session-handoff.md
+    session-resume-acceptance.md
     checkpoint-recovery.md
+    lifecycle-ledger-reconciliation.md
     slice-delivery-checkpoint.md
     pre-route-workflow-resolution.md
     slice-execution.md
@@ -132,7 +137,14 @@ For ordinary loop operation:
 16. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
-17. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+17. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+    when the current session must seal and offer a Resume Capsule that a
+    distinct new session explicitly accepts before ownership transfer and
+    retry-safe resume.
+18. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
+    when an external task or worker reports completion but the canonical
+    lifecycle ledger lacks delivery, ownership, release, or projection facts.
+19. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
     when long-running or multi-agent execution must distinguish meaningful
     progress, declared waits, settlement, stalls, and orphaned state.
 
@@ -160,6 +172,9 @@ For creating or reviewing a context-specific loop package:
 10. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
+11. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+    when a package transfers unfinished work and ownership to a distinct new
+    session rather than restoring the same session in place.
 
 For managing loop packages over time:
 
@@ -288,6 +303,18 @@ at rolling waits and worker completion boundaries. Track meaningful progress
 separately from liveness, prefer event-driven waits over polling loops, and
 reuse, retain, or release every completed worker before waiting again. Turn
 duration, terminal presence, and spinner output do not determine task state.
+
+When work moves to a new chat or runtime session, apply the
+[Session Handoff Hook](./hooks/session-handoff.md) in the source and the
+[Session Resume Acceptance Hook](./hooks/session-resume-acceptance.md) in the
+target. Sending a capsule does not release ownership, and accepting it does not
+resume dispatch until freshness, lifecycle, claims, and retry lineage settle.
+
+When external execution and the canonical lifecycle ledger disagree, apply the
+[Lifecycle Ledger Reconciliation Hook](./hooks/lifecycle-ledger-reconciliation.md).
+Fence successors, require one closed human recovery action, append only
+truthful current facts, rebuild projections from the ledger, and obtain fresh
+readiness before resuming.
 
 Use [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
 after architecture selection. It normalizes common, nested, context-specific,

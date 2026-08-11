@@ -6,7 +6,7 @@
   "required": [
     "sessionRef",
     "status",
-    "decisionOwner",
+    "decisionOwnerRef",
     "decisionEvidenceRefs",
     "sliceDeliveryRefs",
     "acceptanceEvidence",
@@ -14,28 +14,34 @@
     "executionCoverage",
     "metricSummaries",
     "deliveryState",
-    "remainingRisk"
+    "remainingRiskCodes"
   ],
   "properties": {
-    "sessionRef": { "type": "string", "minLength": 1 },
-    "status": { "enum": ["completed", "blocked", "cancelled", "superseded", "archived_with_deferred_work"] },
-    "decisionOwner": { "type": "string", "minLength": 1 },
+    "sessionRef": { "$ref": "#/$defs/opaqueRef" },
+    "status": {
+      "enum": ["completed", "blocked", "cancelled", "superseded", "archived_with_deferred_work"]
+    },
+    "decisionOwnerRef": { "$ref": "#/$defs/opaqueRef" },
     "decisionEvidenceRefs": {
       "type": "array",
       "minItems": 1,
-      "items": { "type": "string" }
+      "items": { "$ref": "#/$defs/opaqueRef" }
     },
-    "sliceDeliveryRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "sliceDeliveryRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/opaqueRef" }
+    },
     "acceptanceEvidence": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["criterion", "result", "evidenceRefs"],
+        "required": ["criterionRef", "result", "evidenceRefs"],
         "properties": {
-          "criterion": { "type": "string" },
+          "criterionRef": { "$ref": "#/$defs/opaqueRef" },
           "result": { "enum": ["passed", "failed", "blocked", "deferred", "not_applicable"] },
-          "evidenceRefs": { "type": "array", "items": { "type": "string" } }
+          "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } }
         },
         "additionalProperties": false
       }
@@ -44,10 +50,13 @@
       "type": "object",
       "required": ["patternIds", "adapterRefs", "unresolvedPatterns"],
       "properties": {
-        "patternIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "adapterRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "unresolvedPatterns": { "type": "array", "items": { "type": "string" } },
-        "nonDeliveredContributionRefs": { "type": "array", "items": { "type": "string" } }
+        "patternIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/opaqueRef" } },
+        "adapterRefs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/opaqueRef" } },
+        "unresolvedPatterns": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } },
+        "nonDeliveredContributionRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/opaqueRef" }
+        }
       },
       "additionalProperties": false
     },
@@ -65,20 +74,36 @@
         "unresolvedExecutionRefs"
       ],
       "properties": {
-        "assignmentRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "agentCompositionRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "agentBindingRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "profileRefs": { "type": "array", "items": { "type": "string" } },
+        "assignmentRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/opaqueRef" }
+        },
+        "agentCompositionRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/opaqueRef" }
+        },
+        "agentBindingRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/opaqueRef" }
+        },
+        "profileRefs": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } },
         "coordinatorModes": {
           "type": "array",
           "minItems": 1,
           "items": { "enum": ["local_owner", "coordination_and_integration", "coordination_only"] }
         },
-        "delegatedDecisionRefs": { "type": "array", "items": { "type": "string" } },
-        "communicationMethodIds": { "type": "array", "items": { "type": "string" } },
-        "laneModeIds": { "type": "array", "items": { "type": "string" } },
-        "provenanceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "unresolvedExecutionRefs": { "type": "array", "items": { "type": "string" } }
+        "delegatedDecisionRefs": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } },
+        "communicationMethodIds": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } },
+        "laneModeIds": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } },
+        "provenanceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/opaqueRef" }
+        },
+        "unresolvedExecutionRefs": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } }
       },
       "additionalProperties": false
     },
@@ -99,22 +124,54 @@
           "sourceRefs"
         ],
         "properties": {
-          "metricId": { "type": "string" },
+          "metricId": { "$ref": "#/$defs/opaqueRef" },
           "family": {
-            "enum": ["progress", "delivery", "quality", "cost_efficiency", "coordination", "recovery"]
+            "enum": [
+              "progress",
+              "delivery",
+              "quality",
+              "cost_efficiency",
+              "coordination",
+              "recovery"
+            ]
           },
-          "scope": { "enum": ["session", "slice", "branch", "route", "revision", "task", "subtree", "assignment"] },
+          "scope": {
+            "enum": [
+              "session",
+              "slice",
+              "branch",
+              "route",
+              "revision",
+              "task",
+              "subtree",
+              "assignment"
+            ]
+          },
           "aggregationOperator": {
-            "enum": ["sum", "maximum", "minimum", "average", "percentile", "distribution", "latest", "none"]
+            "enum": [
+              "sum",
+              "maximum",
+              "minimum",
+              "average",
+              "percentile",
+              "distribution",
+              "latest",
+              "none"
+            ]
           },
           "dimensions": {
             "type": "object",
-            "additionalProperties": { "type": ["string", "number", "boolean"] }
+            "propertyNames": { "$ref": "#/$defs/metricDimensionKey" },
+            "additionalProperties": { "$ref": "#/$defs/boundedMetricScalar" }
           },
-          "value": { "type": ["number", "integer", "string"] },
-          "unit": { "type": "string" },
+          "value": { "$ref": "#/$defs/boundedMetricScalar" },
+          "unit": { "$ref": "#/$defs/metricUnit" },
           "quality": { "enum": ["exact", "estimated", "inferred"] },
-          "sourceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "sourceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/opaqueRef" }
+          },
           "durationKind": { "enum": ["wall_time", "worker_time", "queue_time", "not_duration"] },
           "distribution": {
             "type": "object",
@@ -127,8 +184,8 @@
             },
             "additionalProperties": false
           },
-          "interpretation": { "type": "string" },
-          "recommendation": { "type": "string" }
+          "interpretationCode": { "$ref": "#/$defs/opaqueRef" },
+          "recommendationCode": { "$ref": "#/$defs/opaqueRef" }
         },
         "additionalProperties": false
       }
@@ -137,22 +194,36 @@
       "type": "object",
       "required": ["commitRefs", "unintegratedCommitRefs", "uncommittedOwnedPathCount"],
       "properties": {
-        "commitRefs": { "type": "array", "items": { "type": "string" } },
-        "unintegratedCommitRefs": { "type": "array", "items": { "type": "string" } },
+        "commitRefs": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } },
+        "unintegratedCommitRefs": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } },
         "uncommittedOwnedPathCount": { "type": "integer", "minimum": 0 },
-        "branchRef": { "type": "string" },
-        "pullRequestRef": { "type": "string" },
-        "ciRef": { "type": "string" }
+        "branchRef": { "$ref": "#/$defs/opaqueRef" },
+        "pullRequestRef": { "$ref": "#/$defs/opaqueRef" },
+        "ciRef": { "$ref": "#/$defs/opaqueRef" }
       },
       "additionalProperties": false
     },
-    "decisionRefs": { "type": "array", "items": { "type": "string" } },
-    "remainingRisk": { "type": "array", "items": { "type": "string" } },
+    "decisionRefs": { "type": "array", "items": { "$ref": "#/$defs/opaqueRef" } },
+    "remainingRiskCodes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "historical_lifecycle_gap",
+          "external_worker_accounting_gap",
+          "toolchain_mismatch",
+          "validation_receipt_unavailable",
+          "projection_rebuild_pending"
+        ]
+      },
+      "uniqueItems": true
+    },
     "followUp": {
       "type": "object",
       "properties": {
-        "owner": { "type": "string" },
-        "trigger": { "type": "string" }
+        "ownerRef": { "$ref": "#/$defs/opaqueRef" },
+        "triggerCode": {
+          "enum": ["new_evidence", "scheduled_review", "manual_resume", "successor_activation"]
+        }
       },
       "additionalProperties": false
     }
@@ -191,5 +262,43 @@
       }
     }
   ],
+  "$defs": {
+    "opaqueRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-]*$"
+    },
+    "metricDimensionKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+    },
+    "boundedMetricScalar": {
+      "oneOf": [{ "type": "number" }, { "type": "boolean" }, { "$ref": "#/$defs/opaqueRef" }]
+    },
+    "metricUnit": {
+      "enum": [
+        "count",
+        "slice",
+        "task",
+        "revision",
+        "attempt",
+        "event",
+        "millisecond",
+        "second",
+        "byte",
+        "token",
+        "call",
+        "turn",
+        "ratio",
+        "percent",
+        "score",
+        "currency_minor",
+        "none"
+      ]
+    }
+  },
   "additionalProperties": false
 }

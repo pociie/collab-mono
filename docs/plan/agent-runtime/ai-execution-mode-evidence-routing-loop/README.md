@@ -86,7 +86,7 @@ runtime session must also reference their source-session evidence.
 
 | Role                                                            | Tracked document                                                       | Status                                                                             |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`                   | active; Phase 1E delivered and Phase 1F candidate awaits fresh immutable E4        |
+| operating/current plan                                          | `../ai-execution-mode-evidence-routing-loop-plan.md`                   | active; Phase 1F source immutable and lifecycle reconciliation blocks Phase 1G     |
 | private pure-domain execution profile                           | `profiles/private-pure-domain-policy-v1.md`                            | accepted/exercised by Phase 1E; shared operational contract unchanged              |
 | runtime document management planning contract                   | `contracts/runtime-document-management.md`                             | report-only; private draft and atomic shared-publication selection included        |
 | memory ledger v4 design contract                                | `contracts/memory-ledger-v4-design.md`                                 | design v2 accepted by independent E4; implementation and migration remain disabled |
@@ -110,11 +110,12 @@ runtime session must also reference their source-session evidence.
 | completed Phase 1E work order                                   | `work-orders/phase-1e-capability-request-derivation-policy.md`         | delivered in `6914109`; assignments complete and claims released                   |
 | accepted Phase 1E readiness decision                            | `readiness/phase-1e-readiness.md`                                      | lifecycle E4 accepted and consumed by the delivered bounded slice                  |
 | accepted Phase 1E delivery                                      | `delivery/phase-1e-capability-request-derivation-policy-delivery.md`   | three-file private policy; 141 focused tests; zero runtime effect                  |
-| candidate Phase 1F work order                                   | `work-orders/phase-1f-capability-owner-hard-safety-decision-policy.md` | profile-ref owner/safety delta; implementation authority remains none              |
-| candidate Phase 1F readiness decision                           | `readiness/phase-1f-readiness.md`                                      | exact-shape candidate; authority none; clean child and fresh immutable E4 pending  |
+| historical Phase 1F activation work order                       | `work-orders/phase-1f-capability-owner-hard-safety-decision-policy.md` | source implemented at `5509ea1`; current lifecycle state moved to recovery order   |
+| historical Phase 1F readiness decision                          | `readiness/phase-1f-readiness.md`                                      | activation contract retained; canonical delivery reconciliation remains pending    |
+| Phase 1F lifecycle reconciliation work order                    | `work-orders/phase-1f-lifecycle-ledger-reconciliation-and-delivery.md` | human-selected immutable-output recovery; canonical append and delivery pending    |
 | six-mode consistency restart decision                           | `decisions/six-mode-consistent-escalation-restart.md`                  | user-selected restart; R1/R2 remain zero-effect and require bounded readiness      |
 | candidate Phase 1G work order                                   | `work-orders/phase-1g-execution-mode-reassessment-policy.md`           | profile-backed initial/direct versus active/adjacent decision; authority none      |
-| candidate Phase 1G readiness decision                           | `readiness/phase-1g-readiness.md`                                      | clean child follows Phase 1F delivery; fresh immutable E4 remains required         |
+| candidate Phase 1G readiness decision                           | `readiness/phase-1g-readiness.md`                                      | blocked by Phase 1F lifecycle reconciliation and a fresh immutable E4              |
 | runtime session documents                                       | `.collab/memory/sessions/<session-id>/`                                | gitignored canonical runtime scope                                                 |
 | promoted contracts, work orders, readiness, decisions, delivery | role directories above                                                 | create on first accepted promotion                                                 |
 

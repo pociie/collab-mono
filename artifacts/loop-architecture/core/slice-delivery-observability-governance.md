@@ -136,8 +136,10 @@ Communication methods affect evidence flow, not commit authority.
 - `evaluator_feedback` creates a revision edge, not a completion event.
 - `quorum_decision` records votes, quorum, veto, dissent, and decision owner.
 - `route_mediation` records selected route evidence.
-- `context_request`, `approval_request`, and `coordination_negotiation`
-  interrupt delivery and require resume material.
+- `context_request`, `approval_request`, `human_decision_request`, and
+  `coordination_negotiation` interrupt delivery and require resume material.
+  A human decision selects only the declared bounded action; it does not imply
+  commit, ownership, completion, or successor authority.
 - `final_synthesis` materializes the accepted output but does not bypass
   validation, ownership, or source-control gates.
 

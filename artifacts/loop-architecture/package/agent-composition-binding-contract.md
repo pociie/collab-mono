@@ -74,6 +74,9 @@ interface LoopAgentComposition {
   output contracts and claims can be enforced.
 - A validator must remain independent from the output it accepts unless the
   readiness contract explicitly records a low-risk exception.
+- `canonical_lifecycle_divergence` selects only one recovery action from the
+  lifecycle-ledger reconciliation contract. Resolving it does not grant source,
+  commit, ownership, completion, or successor-dispatch authority.
 - Local acceptance and final integration are separate transitions.
 - `handoff_acceptance`, `ownership_transfer`, and `final_integration` are
   separate decision scopes. A binding that owns one does not inherit another.

@@ -31,15 +31,23 @@ Use this order unless the latest user request narrows the work:
 9. [Session Execution Supervision](./session-execution-supervision.md) after
    dispatch and throughout rolling waits, worker completion, settlement, and
    close so progress, liveness, stalls, and orphaned state remain distinct.
-10. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
+10. [Session Handoff](./session-handoff.md) when the current session must seal
+    and offer unfinished work to a distinct new chat or runtime session.
+11. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
+    session before it accepts ownership, creates successor attempts, or resumes
+    dispatch.
+12. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
     must resume, restore owned resources, or fork from a recovery anchor.
-11. [Slice Execution](./slice-execution.md)
-12. [Validation](./validation.md)
-13. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+13. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
+    when an external task, worker, terminal, or commit reports completion but
+    the canonical runtime lifecycle ledger is stale, missing, or contradictory.
+14. [Slice Execution](./slice-execution.md)
+15. [Validation](./validation.md)
+16. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-14. [Lifecycle Transition](./lifecycle-transition.md)
-15. [Skill Improvement](./skill-improvement.md)
+17. [Lifecycle Transition](./lifecycle-transition.md)
+18. [Skill Improvement](./skill-improvement.md)
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:
@@ -105,4 +113,6 @@ When a hook is applied, record:
 - supervision classification, progress and liveness clocks, declared wait,
   repeated fingerprint, and worker disposition refs when execution supervision
   was applied;
+- lifecycle divergence, human decision, reconciliation event, projection, and
+  successor-fence refs when ledger reconciliation was applied;
 - next slice or stop condition.

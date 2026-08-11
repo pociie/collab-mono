@@ -25,10 +25,14 @@ aggregates, commits, or recovers the same way.
    contributions.
 6. Verify acceptance, validation, ownership claims, explicit stage paths,
    commit policy, and delivery authority.
-7. Record commit intent, create or reconcile the commit set, and publish the
+7. Compare external execution completion with the canonical lifecycle ledger.
+   On divergence, read
+   [lifecycle ledger reconciliation](references/lifecycle-ledger-reconciliation.md),
+   fence successors, and require the closed human recovery gate.
+8. Record commit intent, create or reconcile the commit set, and publish the
    slice summary and post-slice session checkpoint. Do not commit when the
    selected policy or authority does not permit it.
-8. When all criteria are terminal, apply
+9. When all criteria are terminal, apply
    [final reporting](references/final-reporting.md) and generate compatible
    metric rollups without letting metrics decide completion.
 
@@ -49,9 +53,16 @@ For focused checker regression coverage, run the adjacent
 `test_check_delivery_architecture_compatibility.py` script. Run
 `test_delivery_schemas.cjs` to prove that partial inner aggregation cannot be
 committed and unresolved or failed work cannot be reported as completed.
-For an active slice record, run `check_delivery_record.cjs <record.json>` to
-validate layer topology, communication edges, lane normalization, provenance,
-recovery targets, and commit-set containment that JSON Schema cannot express.
+For an active completed slice record, the runtime composition must export a
+canonical event snapshot and invoke the checker module with its trusted
+canonical-ledger reader verifier. The verifier re-reads or authenticates the
+reader binding, durable receipt, ledger digest, and latest event offset before
+event refs become authoritative. `check_delivery_record.cjs <record.json>
+--canonical-evidence <snapshot.json>` validates only the raw structure when run
+as a standalone CLI and intentionally cannot clear a completion gate because it
+has no trusted port binding. The checker fails closed when a completed lifecycle
+or successor candidate has no trusted verifier. A blocked, incomplete record
+may be checked without one, but cannot become a completion candidate.
 
 ## Required Output
 
@@ -62,8 +73,11 @@ Report:
 - per-layer aggregation, outer delivery decision, and commit authority;
 - communication, lane normalization, execution provenance, and recovery events;
 - validation, ownership, stage-path, and reconciliation evidence;
-- commit set or `no_commit` reason;
-- slice summary, metric snapshot, residual risk, and next action;
+- external/canonical lifecycle alignment, detected/outstanding facts, human
+  decision owner/time, recovery attempt/idempotency, typed canonical events,
+  projection, residual-gap, and successor-fence refs;
+- commit set or closed `no_commit` outcome code;
+- slice summary, metric snapshot, residual-risk codes, and next action;
 - final report ref when the session is complete.
 
 ## Guardrails
@@ -75,4 +89,8 @@ Report:
 - Do not flatten nested pattern failures or dissent into outer success.
 - Do not stage paths outside the active slice and accepted claims.
 - Do not fabricate missing worker, validation, commit, or metric evidence.
+- Do not fabricate historical claim, transfer, release, handoff, or lifecycle
+  facts from external completion evidence.
+- Do not store a free-form Reason, chain-of-thought, hidden reasoning, or raw
+  prompt in lifecycle records.
 - Do not include transient session ids or exact current metrics in this skill.

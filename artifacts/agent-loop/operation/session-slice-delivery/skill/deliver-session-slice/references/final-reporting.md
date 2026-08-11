@@ -39,6 +39,11 @@ duration kind when applicable, quality, and source refs. Final execution
 coverage also preserves assignments, communication methods, lane modes,
 provenance, and unresolved execution refs.
 
-Facts, derived metrics, interpretations, recommendations, and accepted
-decisions remain separate. Acceptance evidence decides completion; metrics
-explain the result and identify improvements.
+Persisted final reports contain only closed codes, opaque refs, bounded metric
+scalars, closed units, and evidence links. Ref slots reject whitespace and
+metric dimension keys and string values use bounded code syntax. They do not
+store free-form Reason, rationale,
+interpretation, recommendation, hidden reasoning, chain-of-thought, or raw
+prompts. A user-facing presentation may explain structured facts transiently;
+that prose is not written back into the canonical delivery record. Acceptance
+evidence decides completion, while typed metrics identify improvement areas.

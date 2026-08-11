@@ -1,8 +1,14 @@
 # Phase 1F Capability-Owner And Hard-Safety Decision Policy Work Order
 
+> Current-state note (2026-08-10): source was implemented at immutable commit
+> `5509ea10d6582917d5f1440530224d788cdfcb9b`. This document retains the
+> activation-time contract; canonical delivery reconciliation is now governed
+> by
+> [Phase 1F Lifecycle Ledger Reconciliation And Delivery](./phase-1f-lifecycle-ledger-reconciliation-and-delivery.md).
+
 ## Status And Authority
 
-- Status: `candidate_awaiting_fresh_immutable_e4`
+- Status: `historical_activation_contract_delivery_reconciliation_pending`
 - Candidate id: `phase1f-capability-owner-hard-safety-decision-policy`
 - Governing plan:
   [AI Execution Mode And Evidence Routing Loop Plan](../../ai-execution-mode-evidence-routing-loop-plan.md)

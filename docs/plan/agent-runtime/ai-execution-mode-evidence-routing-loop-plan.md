@@ -142,9 +142,28 @@ release are complete. The shared private barrel is
 therefore sequentially claimed, and neither phase inherits unrelated
 `runtime-context-discovery` changes.
 
+### Phase 1F lifecycle recovery checkpoint
+
+Phase 1F source exists at immutable commit
+`5509ea10d6582917d5f1440530224d788cdfcb9b`, and its Orca generator,
+validator, and integration tasks report completion. The canonical runtime
+lifecycle ledger, however, stops before the new Run's delivery, claim-release,
+and projection-reconciliation facts. That mismatch directly caused the current
+Phase 1G E4 result to remain `NARROWED`; it is not evidence that the six-mode
+reassessment contract itself failed.
+
+The user selected the human-gated
+`reconcile_existing_immutable_output` recovery in
+[Phase 1F Lifecycle Ledger Reconciliation And Delivery](./ai-execution-mode-evidence-routing-loop/work-orders/phase-1f-lifecycle-ledger-reconciliation-and-delivery.md).
+Phase 1G dispatch remains fenced until canonical append, current verification
+claim release, projection rebuild, source-controlled Phase 1F delivery, and a
+fresh independent E4 are complete. Historical ownership is never fabricated,
+and runtime records contain structured codes and refs rather than free-form
+Reason or chain-of-thought.
+
 ## Plan Generation And Execution Readiness
 
-- Plan status: `phase1e_delivered_phase1f_candidate_pending_fresh_e4`
+- Plan status: `phase1f_source_immutable_lifecycle_reconciliation_pending`
 - Document role: `execution_plan`
 - Generation evidence refs:
   - `artifacts/loop-architecture/core/ai-execution-governance.md`

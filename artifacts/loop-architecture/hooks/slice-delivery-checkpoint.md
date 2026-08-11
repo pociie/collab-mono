@@ -28,7 +28,11 @@ summary, and observable continuation decision.
    commit only to insert that SHA into a tracked delivery document. If policy is
    `no_commit`, record the reason instead.
 10. Publish the slice completion summary and metric snapshot.
-11. Reapply the session checkpoint. Select a declared successor directly;
+11. Compare external execution completion with the canonical lifecycle ledger.
+    If they diverge, apply the
+    [Lifecycle Ledger Reconciliation Hook](./lifecycle-ledger-reconciliation.md),
+    set the commit outcome to `reconciliation_required`, and fence successors.
+12. Reapply the session checkpoint. Select a declared successor directly;
     otherwise ask the user. Run successor review only when material invalidation
     makes the declared dependency graph unusable.
 
@@ -56,6 +60,9 @@ Stop before commit when:
   drifted, or its publication event cannot reconcile with the published digest;
 - unrelated dirty changes cannot be isolated;
 - an existing commit cannot be reconciled with the intent and expected tree.
+- external completion is ahead of the canonical lifecycle ledger and the human
+  recovery gate, canonical append, claim release, projection rebuild, or fresh
+  readiness decision remains incomplete.
 
 ## Report
 
@@ -66,4 +73,6 @@ Record:
 - per-layer aggregation and outer decision evidence;
 - validation and ownership audit;
 - commit policy, intent, commit set, and reconciliation status;
+- lifecycle alignment, closed missing-fact codes, human decision, canonical
+  event, projection, and successor-fence refs;
 - slice summary, metric snapshot, residual risk, and next action.

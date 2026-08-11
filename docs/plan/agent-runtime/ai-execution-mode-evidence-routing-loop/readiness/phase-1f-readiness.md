@@ -1,8 +1,14 @@
 # Phase 1F Readiness Decision
 
+> Current-state note (2026-08-10): this is the retained activation-time
+> readiness contract. Source exists at immutable commit
+> `5509ea10d6582917d5f1440530224d788cdfcb9b`; canonical delivery lifecycle
+> reconciliation is governed by
+> [Phase 1F Lifecycle Ledger Reconciliation And Delivery](../work-orders/phase-1f-lifecycle-ledger-reconciliation-and-delivery.md).
+
 ## Decision Identity
 
-- Status: `candidate_pending_fresh_immutable_e4`
+- Status: `historical_activation_gate_delivery_reconciliation_pending`
 - Readiness contract: `plan-execution-readiness/v2`
 - Candidate id: `phase1f-capability-owner-hard-safety-decision-policy`
 - Work order:
