@@ -21,6 +21,7 @@ REQUIRED_PATHS = (
     "core/slice-delivery-observability-governance.md",
     "core/loop-composition-guide.md",
     "core/source-control-governance.md",
+    "core/semantic-contribution-integration-governance.md",
     "package/loop-package-standard.md",
     "package/loop-context-contract.md",
     "package/loop-fitness-checks.md",
@@ -32,6 +33,9 @@ REQUIRED_PATHS = (
     "package/runtime-capability-catalog.json",
     "package/runtime-evidence-policy-catalog.json",
     "package/work-history-checkpoint-recovery-contract.md",
+    "package/semantic-contribution-reconciliation/README.md",
+    "package/semantic-contribution-reconciliation/schemas/semantic-contribution-reconciliation.schema.json",
+    "package/semantic-contribution-reconciliation/vocabularies/contribution-disposition-vocabulary.json",
     "package/work-history-checkpoint-recovery-catalog.json",
     "lifecycle/loop-lifecycle.md",
     "registry/loop-artifact-index.md",
@@ -41,6 +45,7 @@ REQUIRED_PATHS = (
     "hooks/session-execution-supervision.md",
     "hooks/checkpoint-recovery.md",
     "hooks/slice-delivery-checkpoint.md",
+    "hooks/semantic-contribution-reconciliation.md",
     "scripts/README.md",
     "scripts/review_plan_readiness.py",
     "scripts/check_runtime_operation_convergence.py",
@@ -50,6 +55,8 @@ REQUIRED_PATHS = (
     "scripts/check_ai_execution_contract.cjs",
     "scripts/test_check_ai_execution_contract.cjs",
     "scripts/check_work_history_contract.py",
+    "scripts/check_semantic_contribution_reconciliation.py",
+    "scripts/test_check_semantic_contribution_reconciliation.py",
 )
 
 REQUIRED_CONTENT = {
@@ -137,6 +144,23 @@ REQUIRED_CONTENT = {
     "skill/loop-operation/SKILL.md": (
         "Session Execution Supervision Hook",
         "Phase Acceptance Gate Hook",
+        "semantic-integration-protocol.md",
+    ),
+    "core/semantic-contribution-integration-governance.md": (
+        "A commit is a carrier of work intent, not the intent itself.",
+        "ported_semantically",
+        "absorbed_by_stronger_implementation",
+        "Pull Request Readiness",
+    ),
+    "package/semantic-contribution-reconciliation/README.md": (
+        "semantic-contribution-reconciliation/v1",
+        "Invariant Mapping",
+        "Privacy And Safety",
+    ),
+    "hooks/semantic-contribution-reconciliation.md": (
+        "same-issue worktree outside the selected lineage",
+        "Do not restore older helpers",
+        "partially_ported",
     ),
 }
 

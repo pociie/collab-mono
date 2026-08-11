@@ -189,6 +189,81 @@ describe('work history ledger writes', () => {
     ledger.close();
   });
 
+  it('converges two connections and keeps bounded-busy outcomes non-durable until retry', async () => {
+    const fixture = temporaryLedgerPath();
+    roots.push(fixture.root);
+    const first = createSqliteWorkHistoryLedger({
+      dbPath: fixture.dbPath,
+      busyTimeoutMs: 0,
+      now: () => occurredAt,
+    });
+    const second = createSqliteWorkHistoryLedger({
+      dbPath: fixture.dbPath,
+      busyTimeoutMs: 0,
+      now: () => occurredAt,
+    });
+    await first.initialize();
+    await second.initialize();
+
+    const create = {
+      ...identity('operation:two-connection-create', 0),
+      activeSliceRef: 'slice:1',
+      occurredAt,
+    };
+    expect(await first.createOrResumeSession(create)).toMatchObject({
+      outcome: 'committed',
+      durable: true,
+      sessionRevision: 1,
+    });
+    expect(await second.createOrResumeSession(create)).toMatchObject({
+      outcome: 'idempotent_replay',
+      originalOutcome: 'committed',
+      sessionRevision: 1,
+    });
+
+    expect(
+      await first.updateSessionRefs({
+        ...identity('operation:two-connection-winner', 1),
+        planRef: 'plan:winner',
+        occurredAt,
+      }),
+    ).toMatchObject({ outcome: 'committed', durable: true, sessionRevision: 2 });
+    expect(
+      await second.updateSessionRefs({
+        ...identity('operation:two-connection-loser', 1),
+        planRef: 'plan:loser',
+        occurredAt,
+      }),
+    ).toMatchObject({
+      outcome: 'revision_conflict',
+      durable: true,
+      failureCode: 'expected_session_revision_mismatch',
+    });
+
+    const blocker = openDatabase(fixture.dbPath);
+    blocker.exec('PRAGMA busy_timeout = 0; BEGIN IMMEDIATE');
+    const retryCommand = {
+      ...identity('operation:retry-after-busy', 2),
+      readinessRef: 'readiness:after-busy',
+      occurredAt,
+    };
+    expect(await second.updateSessionRefs(retryCommand)).toMatchObject({
+      outcome: 'busy',
+      durable: false,
+    });
+    blocker.exec('ROLLBACK');
+    blocker.close();
+    expect(await first.findOperationReceipt(retryCommand.operationId)).toBeNull();
+    expect(await second.updateSessionRefs(retryCommand)).toMatchObject({
+      outcome: 'committed',
+      durable: true,
+      sessionRevision: 3,
+    });
+
+    first.close();
+    second.close();
+  });
+
   it('enforces session-local ordering and digest chaining for append-only events', async () => {
     const fixture = temporaryLedgerPath();
     roots.push(fixture.root);

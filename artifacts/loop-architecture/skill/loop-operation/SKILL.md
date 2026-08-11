@@ -71,7 +71,11 @@ Operate a documented work loop from current markdown evidence so repeated iterat
     worker, gate, projection, delivery and activation reads with the Runtime
     Operation Convergence Contract. Keep findings report-only unless the rule
     has completed lifecycle hardening.
-18. Run validation when code changed; for documentation-only work, state that code tests were not run.
+18. When work integrates several commits or worktrees, resolves conflicts, or
+    claims an older contribution is already present in stronger form, follow
+    [references/semantic-integration-protocol.md](references/semantic-integration-protocol.md)
+    and retain invariant-to-target evidence before delivery.
+19. Run validation when code changed; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
@@ -97,6 +101,9 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 - Use [Runtime Operation Convergence Contract](../../package/runtime-operation-convergence-contract.md)
   and `scripts/check_runtime_operation_convergence.py` before session or
   worktree completion when public runtime snapshots are available.
+- Use [references/semantic-integration-protocol.md](references/semantic-integration-protocol.md)
+  and `scripts/check_semantic_contribution_reconciliation.py` before a
+  multi-contribution pull request is promoted from draft.
 - Treat script output as planning evidence, not as automatic permission to edit; if it conflicts with user instructions or source files, inspect the source files.
 
 ## Validation

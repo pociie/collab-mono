@@ -144,26 +144,29 @@ For ordinary loop operation:
     pattern-local evidence or authority.
 15. [Source Control Governance](./core/source-control-governance.md) when the
     loop will edit files, create commits, push a branch, or open a pull request.
-16. [GitHub Work Item Governance](./core/github-work-item-governance.md) when
+16. [Semantic Contribution Integration Governance](./core/semantic-contribution-integration-governance.md)
+    when commits, worktrees, or patches must be compared by accepted intent and
+    invariants rather than clean application or patch identity alone.
+17. [GitHub Work Item Governance](./core/github-work-item-governance.md) when
     durable issues must coordinate multi-phase scope, dependencies, Orca
     execution, immutable contributions, HITL decisions, and final delivery.
-17. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+18. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
     when agents draft privately and a single integration owner must publish an
     accepted revision into a shared source-controlled document.
-18. [Branch Operation Governance](./core/branch-operation-governance.md) when
+19. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
-19. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+20. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
-20. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+21. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when the current session must seal and offer a Resume Capsule that a
     distinct new session explicitly accepts before ownership transfer and
     retry-safe resume.
-21. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
+22. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
     when an external task or worker reports completion but the canonical
     lifecycle ledger lacks delivery, ownership, release, or projection facts.
-22. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+23. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
     when long-running or multi-agent execution must distinguish meaningful
     progress, declared waits, settlement, stalls, and orphaned state.
 
@@ -212,6 +215,9 @@ For creating or reviewing a context-specific loop package:
     multi-agent run needs independent phase plans, exact phase/revision
     observation, retry-fingerprint suppression, HITL routing, worker
     settlement, and digest-bound report-only transition evidence.
+17. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
+    when an integration must retain source intent, invariant-to-target mappings,
+    conflict decisions, and validation evidence in a machine-checkable packet.
 
 For managing loop packages over time:
 
@@ -403,3 +409,11 @@ bypass an unknown owner, stale checkpoint, or lifecycle divergence.
 Use [Branch Operation Governance](./core/branch-operation-governance.md) to bind
 that source-control safety to repository branch names, pull request rules,
 Woodpecker status expectations, and post-merge smoke or deployment evidence.
+
+When several commits or worktrees converge, apply
+[Semantic Contribution Integration Governance](./core/semantic-contribution-integration-governance.md)
+and its [reconciliation hook](./hooks/semantic-contribution-reconciliation.md).
+Patch equivalence and conflict-free application are discovery evidence, not
+proof of completion. Record how every accepted invariant reached current code,
+tests, a replacement, an authorized rejection, or an owned follow-up before
+promoting the pull request from draft.

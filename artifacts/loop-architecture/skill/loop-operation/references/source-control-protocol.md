@@ -36,6 +36,11 @@ head repository/branch, pull-request repository/base, existing-PR lookup key,
 required checks, merge policy, and cleanup gate. Do not infer these fields from
 Orca lineage or from remote names such as `origin` and `upstream`.
 
+Also apply [Semantic Integration Protocol](semantic-integration-protocol.md).
+The accepted commit list is a discovery manifest, not proof that every accepted
+invariant reached the target. Inventory related same-issue or same-plan
+worktrees even when they are outside the selected Orca lineage.
+
 ## 2. Preflight
 
 Run report-only inspection:
@@ -124,6 +129,11 @@ Follow the loop operation protocol in this order:
 4. run focused validation;
 5. update the loop document that owns current status or delivery evidence.
 
+For integration mode, map each source contribution and invariant to current
+target symbols, tests, decisions, or an owned follow-up before staging. Never
+use `skip` as the terminal disposition for a conflicting or patch-equivalent
+commit.
+
 Do not broaden the branch with unrelated cleanup merely because the worktree is
 available.
 
@@ -189,6 +199,8 @@ Open a pull request with the repository's preferred tool. The body should name:
 - post-merge smoke or deployment expectation.
 - base repository/ref/full commit, push remote, head identity, and PR target;
 - accepted contribution full commit ids and integration order.
+- semantic reconciliation packet ref, contribution dispositions, invariant
+  target mappings, and unresolved or deferred work.
 
 For a fork or external repository, the request is created in the target
 repository and identifies the writable fork or head repository explicitly.
@@ -208,6 +220,7 @@ The final loop report should include:
 - worktree settlement decision, checkpoint, parent lineage, and actual Git base;
 - push remote URL, head repository/branch, and pull-request repository/base;
 - accepted contribution commit set and integration order;
+- semantic reconciliation packet and readiness state;
 - commits created;
 - validation result;
 - push, existing-PR lookup, pull-request URL, and merge status;

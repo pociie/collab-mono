@@ -16,6 +16,24 @@ const DETERMINISTIC_PROMPT = 'developer-ready deterministic prompt';
 const WORKSPACELESS_PROMPT = 'developer-ready workspace-independent communication prompt';
 const SOCKET_REQUEST_REF_ID = 'developer-ready-socket-request';
 const WORKSPACELESS_SOCKET_REQUEST_REF_ID = 'developer-ready-workspaceless-socket-request';
+const TEST_OPAQUE_SESSION = 'developer-ready-session-cookie-0001';
+const TEST_PRINCIPAL_ID = 'developer-ready-user';
+const TEST_TEAM_ID = 'developer-ready-team';
+const TEST_TRUSTED_ORIGIN = 'http://localhost:5173';
+const TEST_SERVICE_IDENTITIES = JSON.stringify([
+  {
+    serviceId: 'developer-ready-admin',
+    audience: 'admin',
+    token: 'developer-ready-admin-test-token-0001',
+    capabilities: ['team:read'],
+  },
+  {
+    serviceId: 'developer-ready-board',
+    audience: 'board',
+    token: 'developer-ready-board-test-token-0001',
+    capabilities: ['workspace:read'],
+  },
+]);
 
 const packageRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const builtServer = path.join(packageRoot, 'dist', 'main.js');
@@ -50,6 +68,11 @@ try {
     COLLAB_ROUTING_KNOWLEDGE_PROVIDER: 'none',
     COLLAB_AGENT_EXECUTION_DRIVER: 'unified',
     COLLAB_AGENT_EXECUTION_SURFACE: 'local_cli',
+    COLLAB_CHAT_SERVICE_IDENTITIES_JSON: TEST_SERVICE_IDENTITIES,
+    COLLAB_CHAT_TEST_SESSION: TEST_OPAQUE_SESSION,
+    COLLAB_CHAT_TEST_PRINCIPAL_ID: TEST_PRINCIPAL_ID,
+    COLLAB_CHAT_TEST_TEAM_ID: TEST_TEAM_ID,
+    COLLAB_TRUSTED_ORIGINS: TEST_TRUSTED_ORIGIN,
     CHAT_GATEWAY_TEST_RUNTIME: '1',
   };
 
@@ -131,20 +154,14 @@ try {
   );
   assertRequestRefContinuity(workspacelessCliEvents);
 
-  const socketResult = await runSocketPrompt({
+  const workspaceSocketFailure = await captureSocketPromptFailure({
     port: gatewayPort,
     workspacePath: collabRoot,
     requestRefId: SOCKET_REQUEST_REF_ID,
     content: 'developer-ready socket prompt',
   });
-  socket = socketResult.socket;
-  assert.equal(socketResult.orchestratorRequestRefId, SOCKET_REQUEST_REF_ID);
-  assert.equal(socketResult.reply.requestRef?.id, SOCKET_REQUEST_REF_ID);
-  assert.match(String(socketResult.reply.content), /model=test-runtime-model/);
-  assert.match(String(socketResult.reply.content), /prompt=developer-ready socket prompt/);
+  assert.match(workspaceSocketFailure.message, /resource\.not-found/);
 
-  await closeWebSocket(socket);
-  socket = undefined;
   const workspacelessSocketResult = await runSocketPrompt({
     port: gatewayPort,
     requestRefId: WORKSPACELESS_SOCKET_REQUEST_REF_ID,
@@ -176,8 +193,7 @@ try {
       workspacelessCliReply: true,
       workspacelessCliRequestRefContinuity: true,
       socketIoProtocolHandshake: true,
-      socketTerminalReply: true,
-      socketRequestRefContinuity: true,
+      workspaceSocketRejected: true,
       workspacelessSocketTerminalReply: true,
       workspacelessSocketRequestRefContinuity: true,
     },
@@ -222,6 +238,22 @@ function createTeamSettingsStub() {
     }
     const requestUrl = new URL(request.url ?? '/', `http://${LOOPBACK_HOST}`);
     response.setHeader('content-type', 'application/json');
+    if (requestUrl.pathname === '/auth/session') {
+      if (request.headers.cookie !== `collab_session=${TEST_OPAQUE_SESSION}`) {
+        response.statusCode = 401;
+        response.end(JSON.stringify({ authenticated: false }));
+        return;
+      }
+      response.end(
+        JSON.stringify({
+          authenticated: true,
+          user: { userId: TEST_PRINCIPAL_ID },
+          memberships: [{ teamId: TEST_TEAM_ID, role: 'member', projectIds: [] }],
+          expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+        }),
+      );
+      return;
+    }
     if (requestUrl.pathname === '/team/agent-settings') {
       response.end(
         JSON.stringify({
@@ -345,14 +377,21 @@ function assertRequestRefContinuity(events) {
 async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
   const socket = new WebSocket(
     `ws://${LOOPBACK_HOST}:${port}/socket.io/?EIO=4&transport=websocket`,
+    {
+      headers: {
+        cookie: `collab_session=${TEST_OPAQUE_SESSION}`,
+        origin: TEST_TRUSTED_ORIGIN,
+      },
+    },
   );
   let namespaceConnected = false;
   let orchestratorRequestRefId;
+  let socketStage = 'created';
 
   return await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
       socket.close();
-      reject(new Error('Timed out waiting for the Socket.IO terminal reply.'));
+      reject(new Error(`Timed out waiting for the Socket.IO terminal reply at ${socketStage}.`));
     }, SOCKET_TIMEOUT_MS);
 
     const fail = error => {
@@ -361,12 +400,19 @@ async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
       reject(error);
     };
 
-    socket.addEventListener('error', () => {
-      fail(new Error('Socket.IO WebSocket transport failed.'));
+    socket.addEventListener('open', () => {
+      socketStage = 'transport_open';
+    });
+    socket.addEventListener('error', event => {
+      fail(new Error(`Socket.IO WebSocket transport failed at ${socketStage}: ${event.message}.`));
+    });
+    socket.addEventListener('close', event => {
+      fail(new Error(`Socket.IO WebSocket closed before terminal reply with code ${event.code}.`));
     });
     socket.addEventListener('message', event => {
       try {
         const message = String(event.data);
+        socketStage = `message_${message.slice(0, 16)}`;
         if (message === '2') {
           socket.send('3');
           return;
@@ -399,10 +445,19 @@ async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
           );
           return;
         }
+        if (message.startsWith('44/chat,')) {
+          const failure = JSON.parse(message.slice('44/chat,'.length));
+          fail(new Error(`Socket.IO namespace rejected: ${String(failure?.message ?? 'unknown')}`));
+          return;
+        }
         if (!message.startsWith('42/chat,')) return;
         const [eventName, payload] = JSON.parse(message.slice('42/chat,'.length));
-        if (eventName === 'chat_reply_error') {
-          fail(new Error(`Socket prompt failed: ${JSON.stringify(payload)}`));
+        if (eventName === 'chat_reply_error' || eventName === 'exception') {
+          fail(
+            new Error(
+              `Socket prompt failed with ${eventName}: ${String(payload?.message ?? 'unknown')}`,
+            ),
+          );
           return;
         }
         if (eventName === 'orchestrator_run_started') {
@@ -422,6 +477,17 @@ async function runSocketPrompt({ port, workspacePath, requestRefId, content }) {
       }
     });
   });
+}
+
+async function captureSocketPromptFailure(input) {
+  try {
+    const unexpected = await runSocketPrompt(input);
+    await closeWebSocket(unexpected.socket);
+    throw new Error('Expected the workspace-bearing socket prompt to be rejected.');
+  } catch (error) {
+    assert.ok(error instanceof Error);
+    return error;
+  }
 }
 
 async function terminateChild(child) {

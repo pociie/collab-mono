@@ -52,13 +52,16 @@ Use this order unless the latest user request narrows the work:
     the canonical runtime lifecycle ledger is stale, missing, or contradictory.
 17. [Slice Execution](./slice-execution.md)
 18. [Validation](./validation.md)
-19. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+19. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
+    when several commits, worktrees, or structurally conflicting implementations
+    must be proven against the current integration target.
+20. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-20. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
+21. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
     and before the declared successor can become dispatchable.
-21. [Lifecycle Transition](./lifecycle-transition.md)
-22. [Skill Improvement](./skill-improvement.md)
+22. [Lifecycle Transition](./lifecycle-transition.md)
+23. [Skill Improvement](./skill-improvement.md)
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:
@@ -81,6 +84,9 @@ before agent composition, dispatch, or implementation.
 - Keep common loop mechanics separate from context-specific guardrails.
 - Treat source code, tests, active plans, and user requests as runtime evidence unless the loop package guarantees them.
 - Apply source-control governance before file edits and during delivery when the loop will create commits, push, or open a pull request.
+- Reconcile accepted intent and invariant-to-target evidence before treating a
+  patch conflict, patch-equivalent commit, or stronger-current implementation
+  as integrated.
 - Reconcile GitHub intent, Orca execution, Git contribution, and runtime-effect
   state without deriving authority from labels, checkboxes, or task status.
 - Use scripts for repeatable checks, not for architecture judgement.
@@ -142,4 +148,6 @@ When a hook is applied, record:
   was applied;
 - lifecycle divergence, human decision, reconciliation event, projection, and
   successor-fence refs when ledger reconciliation was applied;
+- semantic contribution disposition, invariant-to-target mappings, validation,
+  and residual-risk refs when integration reconciliation was applied;
 - next slice or stop condition.

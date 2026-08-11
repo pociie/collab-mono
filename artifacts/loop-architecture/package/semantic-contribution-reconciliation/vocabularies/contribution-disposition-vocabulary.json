@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "semantic-contribution-disposition-v1",
+  "dispositions": [
+    "integrated_exact",
+    "integrated_conflict_resolved",
+    "ported_semantically",
+    "absorbed_by_stronger_implementation",
+    "superseded_with_replacement",
+    "rejected_by_decision",
+    "deferred_with_owner",
+    "partially_ported",
+    "unresolved"
+  ],
+  "targetStates": [
+    "preserved",
+    "strengthened",
+    "ported",
+    "replaced",
+    "rejected",
+    "deferred",
+    "unresolved"
+  ],
+  "evidenceClasses": ["observed", "declared", "decided", "inferred"],
+  "reasonCodes": [
+    "exact_commit_integrated",
+    "conflict_union_preserved_intent",
+    "current_architecture_requires_semantic_port",
+    "current_implementation_proves_stronger_invariant",
+    "accepted_replacement_owns_outcome",
+    "authorized_decision_rejected_contribution",
+    "accepted_follow_up_outside_delivery",
+    "accepted_invariant_missing_target",
+    "ownership_or_evidence_unresolved"
+  ]
+}

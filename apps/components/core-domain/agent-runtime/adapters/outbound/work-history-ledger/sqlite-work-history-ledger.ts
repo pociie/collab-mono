@@ -325,7 +325,14 @@ function sqliteFailureCode(error: unknown): string {
 }
 
 function isBusy(error: unknown): boolean {
-  return sqliteFailureCode(error).includes('SQLITE_BUSY');
+  const code = sqliteFailureCode(error).toUpperCase();
+  const message = error instanceof Error ? error.message.toUpperCase() : '';
+  return (
+    code.includes('SQLITE_BUSY') ||
+    message.includes('SQLITE_BUSY') ||
+    message.includes('DATABASE IS LOCKED') ||
+    message.includes('DATABASE TABLE IS LOCKED')
+  );
 }
 
 function rowToReceipt(row: OperationReceiptRow): RuntimeLedgerOperationReceipt {

@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/semantic-contribution-reconciliation.schema.json",
+  "title": "Semantic contribution reconciliation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "recordId",
+    "revision",
+    "repository",
+    "integration",
+    "discovery",
+    "contributions",
+    "readiness"
+  ],
+  "properties": {
+    "kind": { "const": "semantic-contribution-reconciliation/v1" },
+    "recordId": { "$ref": "#/$defs/ref" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "supersedesRecordRef": { "$ref": "#/$defs/ref" },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "baseCommit", "targetBranch"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "baseCommit": { "$ref": "#/$defs/fullSha" },
+        "targetBranch": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branch", "candidateCommit", "ownerRef", "pullRequestRef"],
+      "properties": {
+        "branch": { "$ref": "#/$defs/ref" },
+        "candidateCommit": { "$ref": "#/$defs/fullSha" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "pullRequestRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "worktreeRefs", "relatedWorktreeRefs", "evidenceRefs"],
+      "properties": {
+        "scope": { "enum": ["lineage_only", "lineage_and_related_work"] },
+        "worktreeRefs": { "$ref": "#/$defs/refs" },
+        "relatedWorktreeRefs": { "$ref": "#/$defs/refs" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "contributions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/contribution" }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "validationRefs", "residualRiskRefs"],
+      "properties": {
+        "state": { "enum": ["draft", "ready", "blocked"] },
+        "validationRefs": { "$ref": "#/$defs/refs" },
+        "residualRiskRefs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "fullSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "refs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ref" },
+      "uniqueItems": true
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worktreeRef",
+        "workspaceParentRef",
+        "gitBaseCommit",
+        "branch",
+        "commits",
+        "retainedRef",
+        "changedPaths",
+        "semanticDomains"
+      ],
+      "properties": {
+        "worktreeRef": { "$ref": "#/$defs/ref" },
+        "workspaceParentRef": { "type": ["string", "null"], "maxLength": 512 },
+        "gitBaseCommit": { "$ref": "#/$defs/fullSha" },
+        "branch": { "$ref": "#/$defs/ref" },
+        "commits": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/fullSha" },
+          "uniqueItems": true
+        },
+        "retainedRef": { "$ref": "#/$defs/ref" },
+        "changedPaths": { "$ref": "#/$defs/refs" },
+        "semanticDomains": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "ref"],
+      "properties": {
+        "class": { "enum": ["observed", "declared", "decided", "inferred"] },
+        "ref": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "invariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "statement",
+        "evidence",
+        "targetState",
+        "targetRefs",
+        "validationRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "kind": { "enum": ["behavioral", "safety", "compatibility", "data", "architecture"] },
+        "statement": { "$ref": "#/$defs/ref" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence" }
+        },
+        "targetState": {
+          "enum": [
+            "preserved",
+            "strengthened",
+            "ported",
+            "replaced",
+            "rejected",
+            "deferred",
+            "unresolved"
+          ]
+        },
+        "targetRefs": { "$ref": "#/$defs/refs" },
+        "validationRefs": { "$ref": "#/$defs/refs" },
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "followUpOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "problem",
+        "source",
+        "governingRefs",
+        "disposition",
+        "reasonCodes",
+        "invariants",
+        "targetCommits",
+        "differences",
+        "residualRiskRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "problem": { "$ref": "#/$defs/ref" },
+        "source": { "$ref": "#/$defs/source" },
+        "governingRefs": { "$ref": "#/$defs/refs" },
+        "disposition": {
+          "enum": [
+            "integrated_exact",
+            "integrated_conflict_resolved",
+            "ported_semantically",
+            "absorbed_by_stronger_implementation",
+            "superseded_with_replacement",
+            "rejected_by_decision",
+            "deferred_with_owner",
+            "partially_ported",
+            "unresolved"
+          ]
+        },
+        "reasonCodes": { "$ref": "#/$defs/refs" },
+        "invariants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/invariant" }
+        },
+        "targetCommits": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fullSha" },
+          "uniqueItems": true
+        },
+        "replacementRef": { "$ref": "#/$defs/ref" },
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "followUpOwnerRef": { "$ref": "#/$defs/ref" },
+        "differences": { "$ref": "#/$defs/refs" },
+        "residualRiskRefs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  }
+}

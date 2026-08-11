@@ -136,6 +136,21 @@ Check the report-only work-history, checkpoint, and recovery vocabulary:
 python3 artifacts/loop-architecture/scripts/check_work_history_contract.py
 ```
 
+Check how source contributions and their invariants reached an integration
+candidate:
+
+```sh
+python3 artifacts/loop-architecture/scripts/check_semantic_contribution_reconciliation.py \
+  <semantic-contribution-reconciliation.json>
+python3 artifacts/loop-architecture/scripts/test_check_semantic_contribution_reconciliation.py
+```
+
+The checker verifies terminal dispositions, full commit refs, stronger-current
+evidence, invariant-to-target and validation mappings, decision or follow-up
+authority, privacy-safe fields, and readiness consistency. It does not inspect
+hidden reasoning, choose conflict outcomes, modify Git, or promote a pull
+request.
+
 Check a GitHub work-item graph snapshot without calling GitHub or Orca:
 
 ```sh
