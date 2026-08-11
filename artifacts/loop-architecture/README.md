@@ -7,6 +7,32 @@ It helps workers create, manage, compose, validate, and improve loop packages wi
 
 Use this root document as the entry point.
 
+## Knowledge Store Composition
+
+This directory owns provider-neutral knowledge governance, context/change
+contracts, and discovery/publication hooks. The sibling
+[Artifact Knowledge Repository](../knowledge/README.md) is the concrete curated
+store for reusable architecture, DDD, evidence-validation, Orca, and Git
+knowledge. Project- and work-item-specific research remains available through
+[`docs/reference/**`](../../docs/reference/README.md). Loops compose stable IDs
+from either store into bounded packets; they do not copy the entire stores into
+every prompt or infer authority from retrieval.
+
+## Engineering Decision-Support Boundary
+
+A selected product Domain Vision Statement owns the Core Domain's purpose,
+differentiating value, and beneficiary interests. The
+[Engineering Operating Model](../../docs/architecture/engineering-operating-model.md)
+owns the project-specific quality priorities, characteristic combinations,
+tradeoffs, evidence expectations, and decision rules that protect that value.
+This directory owns the provider-neutral mechanisms by which already-authorized
+work executes, converges, recovers, integrates, and settles.
+
+Loop contracts may carry an accepted vision or engineering-decision reference,
+observe its execution, and stop on missing or stale authority. They do not
+select stakeholder value priorities, redefine the Domain Vision, score an
+architecture, or turn runtime evidence into acceptance authority.
+
 ## Directory Structure
 
 ```text
@@ -30,6 +56,7 @@ artifacts/loop-architecture/
     source-control-governance.md
     branch-operation-governance.md
     github-work-item-governance.md
+    knowledge-governance.md
     distributed-work-coordination-governance.md
     ubiquitous-language-governance.md
     tool-integration-governance.md
@@ -58,6 +85,7 @@ artifacts/loop-architecture/
     openai-gpt-5-6-provider-catalog.json
     context-documentation-governance.md
     github-work-item-contract/
+    knowledge-context-contract/
     work-objective-change-contract/
     tool-adapter-contract/
     operational-observability-contract/
@@ -70,6 +98,8 @@ artifacts/loop-architecture/
     README.md
     loop-start.md
     context-selection.md
+    knowledge-discovery.md
+    knowledge-change-publication.md
     package-review.md
     plan-readiness-review.md
     model-cost-selection.md
@@ -164,35 +194,38 @@ For ordinary loop operation:
 18. [GitHub Work Item Governance](./core/github-work-item-governance.md) when
     durable issues must coordinate multi-phase scope, dependencies, Orca
     execution, immutable contributions, HITL decisions, and final delivery.
-19. [Distributed Work Coordination Governance](./core/distributed-work-coordination-governance.md)
+19. [Knowledge Governance](./core/knowledge-governance.md) when a loop must
+    discover, retrieve, compose, add, update, supersede, or archive durable
+    knowledge across sessions, worktrees, and provider-specific stores.
+20. [Distributed Work Coordination Governance](./core/distributed-work-coordination-governance.md)
     when prioritized work items become parallel isolated assignments or a
     material objective revision must reach affected lanes through A2A.
-20. [Engineering Ubiquitous Language Governance](./core/ubiquitous-language-governance.md)
+21. [Engineering Ubiquitous Language Governance](./core/ubiquitous-language-governance.md)
     when common loop, runtime, provider, worktree, agent, task, and evidence
     terms must be defined or mapped consistently.
-21. [Tool Integration Governance](./core/tool-integration-governance.md) when an
+22. [Tool Integration Governance](./core/tool-integration-governance.md) when an
     external tool adapter or necessary procedural extension must be selected
     without coupling common policy to a provider.
-22. [Agent And Loop Extraction Governance](./core/agent-loop-extraction-governance.md)
+23. [Agent And Loop Extraction Governance](./core/agent-loop-extraction-governance.md)
     when repeated Run and worktree evidence may justify a reusable profile,
     loop, or skill.
-23. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+24. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
     when agents draft privately and a single integration owner must publish an
     accepted revision into a shared source-controlled document.
-24. [Branch Operation Governance](./core/branch-operation-governance.md) when
+25. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
-25. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+26. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
-26. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+27. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when the current session must seal and offer a Resume Capsule that a
     distinct new session explicitly accepts before ownership transfer and
     retry-safe resume.
-27. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
+28. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
     when an external task or worker reports completion but the canonical
     lifecycle ledger lacks delivery, ownership, release, or projection facts.
-28. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+29. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
     when long-running or multi-agent execution must distinguish meaningful
     progress, declared waits, settlement, stalls, and orphaned state.
 
@@ -217,43 +250,46 @@ For creating or reviewing a context-specific loop package:
 9. [Context Documentation Governance](./package/context-documentation-governance.md)
    when a loop updates agent context files, architecture docs, module READMEs,
    or documentation fitness.
-10. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
+10. [Knowledge Context Contract](./package/knowledge-context-contract/README.md)
+    when a context needs a provider-neutral query, catalog snapshot, bounded
+    selected knowledge packet, or optimistic knowledge change set.
+11. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
     and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
     phase needs versioned selection, pricing, usage, and outcome fields.
-11. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
+12. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
     when worktree, Run, session, worker, gate, projection, and activation views
     must agree before completion.
-12. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+13. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
-13. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+14. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when a package transfers unfinished work and ownership to a distinct new
     session rather than restoring the same session in place.
-14. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
+15. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
     when a package needs provider-honest availability metadata, content-free
     projections, typed no-echo failures, or a separately authorized encrypted
     sensitive-content boundary. Its policy refs do not activate capture,
     persistence, decryption, or production use.
-15. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
+16. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
     when a package can reuse a current checkout, create children, recover
     interrupted work, or retire managed worktrees.
-16. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
+17. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
     when a context needs a provider-neutral issue graph snapshot, dependency
     validation, state reconciliation, or bounded issue template.
-17. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
+18. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
     multi-agent run needs independent phase plans, exact phase/revision
     observation, retry-fingerprint suppression, HITL routing, worker
     settlement, and digest-bound report-only transition evidence.
-18. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
+19. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
     when an integration must retain source intent, invariant-to-target mappings,
     conflict decisions, and validation evidence in a machine-checkable packet.
-19. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
+20. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
     when an accepted revision must be delivered, acknowledged, and converged
     across affected assignments before dependent fan-in.
-20. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
+21. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
     narrowly justified procedural escape from a declarative model.
-20. [Operational Observability Contract](./package/operational-observability-contract/README.md)
+22. [Operational Observability Contract](./package/operational-observability-contract/README.md)
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no
     authority effect.

@@ -146,6 +146,12 @@ available. Split roadmap-sized work into multiple branches.
 
 ## Worktree Policy
 
+The task root is the default execution and delivery surface. A delegated child
+may not push or open/update a PR; it vertically integrates only into its direct
+parent after subtree acceptance. Only the task root performs horizontal fan-in
+or external delivery, and it must use the explicit delivery target contract
+rather than Orca lineage, local upstream, or a remote name.
+
 Prefer a dedicated worktree when:
 
 - work may run in parallel with another branch;

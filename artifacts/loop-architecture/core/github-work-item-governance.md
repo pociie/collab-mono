@@ -42,6 +42,33 @@ Do not use a single issue both as a multi-phase roadmap and as the current
 writer assignment. The issue body may remain stable while progress comments
 append immutable receipts and successor links.
 
+## Planning And Reference Handoff
+
+Use the project
+[GitHub issue planning loop](../../agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
+before new follow-up creation or backlog reclassification. It snapshots provider
+facts, reconciles duplicates and stale predecessors, curates durable research,
+classifies the work item, and builds an execution handoff for a fresh session.
+
+Keep evidence explanation separate from executable intent. Apply
+[Knowledge Governance](knowledge-governance.md) and bind the selected catalog
+and item digests through the
+[Knowledge Context Contract](../package/knowledge-context-contract/README.md):
+
+- a knowledge store owns reusable source revisions, concepts, system models,
+  research conclusions, applicability, unknowns, and refresh triggers;
+- `docs/reference/**` is this project's tracked wiki adapter, not part of the
+  provider-neutral work-item contract;
+- the issue owns outcome, relationships, Type/priority/status/kind/lane, first
+  action, environment, scope, gates, validation, completion, and promotion;
+- issue comments append changing execution evidence;
+- Orca, Git, and effect ledgers retain their existing live authorities.
+
+An issue should contain a sanitized execution brief, not a raw prompt or chat
+transcript. It must be sufficient for a fresh session to select the right local
+sources and knowledge revisions and evaluate readiness without embedding credentials, private
+reasoning, unredacted tool output, personal data, or replayable authority.
+
 ## Required Work Item Contract
 
 Before a slice becomes executable, its issue or linked packet records:
@@ -56,6 +83,8 @@ Before a slice becomes executable, its issue or linked packet records:
 - explicit promotion boundary such as `candidate_accepted`, `integrated`,
   `report_only`, or `activated`;
 - external effects that remain prohibited or require a fresh decision.
+- one next bounded action and the work environment/settlement rule for the
+  receiving session.
 
 An issue may be created in `blocked` state before these fields are settled. It
 must not become `ready` or `active` while a required owner, predecessor,

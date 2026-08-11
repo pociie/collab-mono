@@ -1,0 +1,41 @@
+# Project Knowledge Index
+
+Use this index to find the smallest source set for a task. Search stable IDs,
+tags, retrieval cues, and relationships before reading every page.
+
+## Concepts
+
+No project-wide concept pages have been published yet.
+
+## Systems
+
+No cross-component system pages have been published yet.
+
+## Decisions
+
+No standalone decision-context pages have been published yet.
+
+## Operations
+
+No reusable operation pages have been published yet.
+
+## Sources
+
+No standalone source-analysis pages have been published yet.
+
+## Work Items
+
+| Knowledge ID                                | Type                 | Status  | Tags                                              | Page                                                                                       |
+| ------------------------------------------- | -------------------- | ------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `knowledge:work-item:issue-63`              | `work-item-research` | current | engineering-governance, operating-model, issue-63 | [Issue 63 engineering operating model](work-items/issue-63-engineering-operating-model.md) |
+| `knowledge:snapshot:open-issues:2026-08-11` | `snapshot`           | current | github, triage, priority, dependencies            | [Open issue triage snapshot](work-items/open-issue-triage-2026-08-11.md)                   |
+
+## Retrieval Rules
+
+- Follow direct relationships first, then tags and retrieval cues.
+- Prefer `current` pages. Include `draft` or stale snapshots only with an
+  explicit reason and mark their limitations in the context packet.
+- Verify the cited owner document, issue, PR, commit, or observed date before
+  relying on a material claim.
+- Record missing coverage as an unknown or knowledge change request; do not
+  fabricate a page from conversational memory.

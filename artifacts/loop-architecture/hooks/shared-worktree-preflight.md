@@ -19,6 +19,9 @@ worker commit into a target branch.
 - retained branch, tag, or remote ref for worktree retirement;
 - integration owner, reviewer, dependency gate, retry budget, and commit policy;
 - queued accepted contributions and unresolved lifecycle events.
+- task-root id, exact non-empty `id:` or `path:` selector resolution,
+  worker-start receipt, and
+  delegated-child record (when exceptional).
 
 ## Procedure
 
@@ -35,15 +38,19 @@ worker commit into a target branch.
 5. For scoped integration, resolve the accepted commit locally and verify it is
    non-merge, based directly on the expected target HEAD, and changes exactly
    the declared paths.
-6. Require an isolated child for every mandatory isolation trigger in the
-   [Shared Worktree Coordination Contract](../package/shared-worktree-coordination-contract.md).
-7. Verify there is one canonical coordinator consumer and that workers do not
+6. Default all roles to the task root: allow concurrent readers but exactly one
+   writer; start read-only validation only after its writer checkpoint/release;
+   mutate integration only after acceptance. Route to a child only for a named
+   isolation/recovery/base/conflict exception, never for role or convenience.
+7. Reject ambiguous selectors, selector/receipt mismatch, orphan lineage,
+   invalid reason/depth, non-leaf promotion, and child external delivery.
+8. Verify there is one canonical coordinator consumer and that workers do not
    receive coordinator-only lifecycle commands.
-8. Verify the reviewer is independent, the next phase depends on accepted
+9. Verify the reviewer is independent, the next phase depends on accepted
    revalidation and scoped integration, and the failure fingerprint has retry
    budget remaining.
-9. Apply review-queue backpressure before opening another write lane.
-10. Emit a report-only decision with reason codes and the baseline digest.
+10. Apply review-queue backpressure before opening another write lane.
+11. Emit a report-only decision with reason codes and the baseline digest.
 
 ## Decisions
 
@@ -81,6 +88,6 @@ acknowledge an event, or change a task from this report-only hook.
 
 The reference implementation is
 [`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).
-Its input schema is version 2. Version 1 inputs are rejected instead of silently
-defaulting the repository target, conflict domains, or governing contracts,
-because those defaults would recreate the cross-worktree false negative.
+Its current input schema is v3; v2 remains readable, preserves its prior
+decision, and appends `legacy_topology_unavailable` plus
+`topology_migration_required`; it never proves root-only topology readiness.

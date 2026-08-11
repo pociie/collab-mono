@@ -1,0 +1,62 @@
+---
+name: github-issue-planning-loop-operation
+description: Use when project instructions require creating follow-up GitHub issues, reclassifying an existing backlog, assigning issue Types/labels/priorities/parallel lanes, curating docs/reference material, or preparing an executable handoff for a later session.
+---
+
+# GitHub Issue Planning Loop Operation
+
+## Use This Skill When
+
+- a project request should become one or more follow-up issues;
+- existing issues need Type, label, priority, status, lane, or relationship
+  reconciliation;
+- an issue contains research but no clear executable outcome;
+- a later session needs a durable, sanitized execution brief;
+- related issues and parallel lanes must be selected before orchestration.
+
+## Procedure
+
+1. Read the issue operations runbook and the issue-planning protocol.
+2. Snapshot provider issues, Types, labels, relationships, PRs, and unavailable
+   fields without mutating them.
+3. Reconcile duplicates, supersession, merged predecessors, candidate/PR state,
+   and stale blockers.
+4. Apply Knowledge Discovery and curate only the authoritative current sources
+   needed for the outcome. Compose `knowledge-context/v1`; when reusable
+   material must outlive the issue body, propose and validate a knowledge
+   change set for the selected store (`docs/reference/**` in this project).
+5. Select work-item kind, GitHub Type, priority, status, lane, relationships,
+   one outcome, and one next bounded action.
+6. Complete the managed handoff block with a sanitized execution brief,
+   environment, entry gate, stop conditions, validation, completion evidence,
+   and promotion boundary.
+7. Validate the issue independently. Keep blocked items blocked and roadmaps
+   non-executable until a child phase contract is selected.
+8. Create or update idempotently through the provider adapter, then re-read and
+   reconcile the resulting graph.
+9. Report the next ready work and every remaining blocker or unavailable field.
+
+## Required References
+
+- `../../../../../loop-architecture/core/github-work-item-governance.md`
+- `../../../../../loop-architecture/package/github-work-item-contract/README.md`
+- `../../../../../loop-architecture/core/knowledge-governance.md`
+- `../../../../../loop-architecture/package/knowledge-context-contract/README.md`
+- `../../../../../../docs/operations/github-issue-operations.md`
+- `../../../../../../docs/reference/README.md`
+- `references/issue-planning-protocol.md`
+
+## Guardrails
+
+- GitHub state is durable intent, not live execution or source authority.
+- Do not duplicate an existing outcome to obtain a cleaner prompt.
+- Do not hide research, requirements, or prompts in provider-only session state.
+- Do not treat a wiki page, search rank, or context packet as execution or
+  publication authority.
+- Do not store raw prompts, private reasoning, secrets, unredacted output,
+  personal data, or replayable authority.
+- Do not mark a blocker resolved from issue age, worker completion, or checkbox
+  state.
+- Do not dispatch source work from an epic or multi-phase roadmap.
+- Stop on contradictory ownership, unknown external effects, circular
+  dependency, or material priority disagreement.

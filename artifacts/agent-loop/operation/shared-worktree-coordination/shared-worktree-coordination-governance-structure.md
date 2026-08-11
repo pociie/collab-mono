@@ -2,10 +2,10 @@
 
 ## Purpose
 
-This package routes multi-worker repository work away from unsafe shared writes
-and through isolated child worktrees, independent validation, and bounded
-integration. It is reusable operational governance, not a record of one branch
-or one incident.
+This package uses the Task Root Worktree as the default surface for coordinator,
+research, one serialized writer, read-only validation, and integration. A
+Delegated Child Worktree is an exception-only isolation record, settles
+leaf-to-direct-parent, and never delivers externally.
 
 ## Artifact Layout
 
@@ -58,7 +58,7 @@ metadata remains evidence and does not replace canonical lifecycle facts.
 | Role                  | Owns                                                     | Must not own                                              |
 | --------------------- | -------------------------------------------------------- | --------------------------------------------------------- |
 | coordinator           | baseline, dispatch DAG, backpressure, lifecycle consumer | worker implementation or independent acceptance           |
-| bounded source worker | one child worktree and exact write set                   | target-branch integration or DAG mutation                 |
+| bounded source worker | one task root claim (or named exception child) and exact write set | target-branch integration or DAG mutation                 |
 | independent reviewer  | contract and commit validation                           | repair, staging, or commit creation                       |
 | integration owner     | accepted commit verification and scoped integration      | accepting unvalidated content or broad dirty-tree cleanup |
 
@@ -70,9 +70,11 @@ cross-worktree path or semantic-domain overlap, stale baselines and contracts,
 shared writer ambiguity, consumer conflicts, capability-invalid lifecycle
 events, and unbounded correction loops.
 
-The default is one source-writing worker per child worktree. Shared worktree
-operation is limited to read-only review or a small coordinator-owned single
-writer slice. Parallel capacity follows reviewer and integration throughput.
+The default is one serialized source writer in the task root. Multiple readers
+may inspect it; the validator follows the writer checkpoint/release and remains
+read-only; accepted integration follows validation. Parallel capacity follows
+reader, reviewer, and integration throughput, while children are capped at
+three active depth-1 exceptions.
 
 Distinct chat sessions never use the exceptional disjoint-writer mode in one
 checkout. A new chat is read-only until the prior writer checkpoints and

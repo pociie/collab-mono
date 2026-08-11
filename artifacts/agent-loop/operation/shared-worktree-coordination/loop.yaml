@@ -80,7 +80,7 @@ agentComposition:
       profileRef: artifacts/agents/engineering/agents/bounded-source-implementer.yaml
       activation: conditional
       authorityMode: bounded_owner
-      outcomeContract: isolated-source-contribution-produced
+      outcomeContract: task-root-source-contribution-produced
       outputContract: bounded-source-change-report
       parentAgentId: shared-worktree-coordinator
       validatorAgentId: quality-reviewer
@@ -121,19 +121,25 @@ agentComposition:
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 
 collaborationModes:
-  default: isolated_child_required
+  default: task_root_serialized_writer
   allowed:
     [
-      isolated_child_required,
+      task_root_serialized_writer,
       shared_read_only,
       shared_single_writer,
-      shared_disjoint_writers,
       scoped_integration,
     ]
-  sharedWriterLimit: 2
+  sharedWriterLimit: 1
   chatSessionWriterLimitPerWorktree: 1
   retryLimitPerFailureFingerprint: 2
   nextPhaseGate: accepted_revalidation_and_scoped_integration
+  topology:
+    taskRootDefault: true
+    delegatedChildExceptions: [concurrent_writer_isolation, different_accepted_git_base, broad_or_destructive_tooling, immutable_checkpoint_recovery, long_running_availability, serialized_semantic_conflict]
+    maxActiveDelegatedChildren: 3
+    maxDefaultDepth: 1
+    depthTwoPolicy: explicit_recovery_or_containment_only
+    externalDelivery: task_root_only
 
 outputs:
   expected:

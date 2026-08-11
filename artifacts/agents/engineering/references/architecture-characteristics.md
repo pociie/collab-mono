@@ -3,20 +3,19 @@
 Use this reference when an engineering decision needs explicit quality-attribute
 tradeoffs.
 
-## Priority Order
+The canonical detailed catalog, six-part scenario method, ATAM-style
+sensitivity/tradeoff review, and characteristic-combination analysis live in
+[Architecture Characteristics And Tradeoffs](../../../knowledge/architecture/architecture-characteristics-and-tradeoffs.md).
+This local reference retains only engineering-package defaults and routes.
 
-When characteristics conflict, prefer:
+## Priority Rule
 
-1. Domain purity.
-2. Maintainability.
-3. Testability.
-4. Portability.
-5. Reliability.
-6. Observability.
-7. Safety.
-
-Safety gate decisions still require human or policy authority when an automated
-change could affect user data, secrets, deployment, or irreversible state.
+Use the [Engineering Operating Model](../../../../docs/architecture/engineering-operating-model.md#eom-tier-rule)
+as the semantic owner. Its Tier 0–3 rule replaces a total order: safety,
+positive authority, data integrity, and required validation are floors; domain
+meaning and contracts follow; then engineering qualities; then local
+convenience. Record and authorize any exception; stop when Tier 0 evidence or
+authority is absent.
 
 ## Characteristics
 
@@ -56,3 +55,11 @@ reports, events, logs, or artifacts.
 
 Changes that modify secrets, deployments, permissions, data deletion, or
 external side effects need explicit approval or a hard policy gate.
+
+## Evaluation Rule
+
+Do not score these labels in the abstract. Link a business/domain goal, write a
+measurable scenario, record the tactic, strengthened/weakened characteristics,
+sensitivity and tradeoff points, evidence, and stop condition. Treat any
+claimed secondary value from a characteristic combination as a hypothesis
+until its causal mechanism and measure are verified.

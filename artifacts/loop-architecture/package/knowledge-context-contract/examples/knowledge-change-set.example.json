@@ -1,0 +1,40 @@
+{
+  "kind": "knowledge-change-set/v1",
+  "changeSetId": "knowledge-change:example:1",
+  "repository": {
+    "id": "example/project",
+    "targetRef": "refs/heads/agent/example",
+    "targetHead": "1111111111111111111111111111111111111111"
+  },
+  "catalogBase": {
+    "ref": "knowledge-catalog:example:7",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "observedAt": "2026-08-11T12:00:00Z"
+  },
+  "operations": [
+    {
+      "operationId": "knowledge-operation:add:example",
+      "action": "add",
+      "knowledgeId": "knowledge:concept:example",
+      "targetContentRef": {
+        "locator": "docs/reference/concepts/example.md",
+        "expectedDigest": null,
+        "proposedDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "replacementKnowledgeId": null,
+      "reason": "The reusable concept is absent from the observed catalog.",
+      "sourceRefs": ["source:owner-document"],
+      "conflictDomains": ["knowledge:concept:example", "path:docs/reference/concepts/example.md"],
+      "authorAssignmentRef": "assignment:knowledge-author",
+      "worktreeRef": "worktree:opaque-example"
+    }
+  ],
+  "publication": {
+    "state": "validated",
+    "targetClaimRef": "claim:knowledge-concept-example",
+    "validatorRef": "assignment:knowledge-validator",
+    "publicationOwnerRef": "assignment:knowledge-publication-owner",
+    "receiptRef": null
+  },
+  "authorityEffect": "none"
+}

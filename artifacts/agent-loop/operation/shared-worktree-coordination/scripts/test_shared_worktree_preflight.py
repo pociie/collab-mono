@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -12,6 +14,7 @@ from pathlib import Path
 
 
 SCRIPT = Path(__file__).with_name("shared_worktree_preflight.py")
+SCHEMA = SCRIPT.parent.parent / "schemas" / "shared-worktree-preflight.schema.json"
 SPEC = importlib.util.spec_from_file_location("shared_worktree_preflight", SCRIPT)
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
@@ -28,7 +31,7 @@ CONTRACT_DIGEST = "a" * 64
 
 def input_for(head: str, **overrides: object) -> dict[str, object]:
     value: dict[str, object] = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "operation": "dispatch",
         "expectedHead": head,
         "repository": {
@@ -71,6 +74,17 @@ def input_for(head: str, **overrides: object) -> dict[str, object]:
             "integrationOwnerId": "integrator-1",
             "nextPhaseDependsOn": ["accepted_revalidation", "scoped_integration"],
         },
+        "topology": {
+            "taskRootWorktreeId": "worktree-main",
+            "requestedWorktreeId": "worktree-main",
+            "placement": "task_root",
+            "integrationKind": "horizontal",
+            "integrationTargetWorktreeId": "worktree-main",
+            "externalDelivery": False,
+            "selector": {"value": "id:worktree-main", "resolvedWorktreeId": "worktree-main", "workerStartReceiptWorktreeId": "worktree-main"},
+            "activeDelegatedChildren": [],
+            "descendants": [],
+        },
     }
     value.update(overrides)
     return value
@@ -104,6 +118,91 @@ class PreflightTests(unittest.TestCase):
     def test_allows_clean_single_writer(self) -> None:
         report = MODULE.evaluate(input_for(self.baseline.head), self.baseline)
         self.assertEqual("allow_single_writer", report.decision)
+
+    def test_schema_fences_exact_selector_and_descendant_shape(self) -> None:
+        topology = json.loads(SCHEMA.read_text(encoding="utf-8"))["$defs"]["topology"]
+        selector = topology["properties"]["selector"]["properties"]["value"]
+        self.assertTrue(re.fullmatch(selector["pattern"], "id:worktree-1"))
+        self.assertTrue(re.fullmatch(selector["pattern"], "path:/tmp/worktree"))
+        self.assertIsNone(re.fullmatch(selector["pattern"], "current"))
+        self.assertIsNone(re.fullmatch(selector["pattern"], "id:"))
+        self.assertFalse(topology["properties"]["descendants"]["items"].get("additionalProperties", True))
+
+    def test_legacy_input_is_compatible_but_not_topology_ready(self) -> None:
+        data = input_for(self.baseline.head)
+        data["schemaVersion"] = 2
+        data.pop("topology")
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("allow_single_writer", report.decision)
+        self.assertIn("legacy_topology_unavailable", [item.code for item in report.findings])
+
+    def test_denies_ambiguous_or_mismatched_root_placement(self) -> None:
+        data = input_for(self.baseline.head)
+        data["topology"]["selector"]["value"] = "current"  # type: ignore[index]
+        data["topology"]["selector"]["workerStartReceiptWorktreeId"] = "other"  # type: ignore[index]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("deny_topology", report.decision)
+
+    def test_denies_orphan_child_but_allows_equal_checkpoint_base(self) -> None:
+        data = input_for(self.baseline.head)
+        data["topology"] = {"taskRootWorktreeId":"root", "requestedWorktreeId":"child", "placement":"delegated_child", "selector":{"value":"id:child","resolvedWorktreeId":"child","workerStartReceiptWorktreeId":"child"}, "activeDelegatedChildren":[], "descendants":[], "delegatedChild":{"taskRootWorktreeId":"root","parentWorktreeId":"child","depth":1,"closedReasonCode":"concurrent_writer_isolation","parentCheckpointRef":"cp","parentCheckpointHead":self.baseline.head,"parentCheckpointDigest":"a"*64,"selectedGitBaseRef":"refs/heads/main","selectedGitBaseCommit":self.baseline.head,"actualChildHead":self.baseline.head,"pathClaims":["src/owned.ts"],"domainClaims":["source:owned"],"predecessor":"none","validatorId":"reviewer","integrationOwnerId":"integrator"}}
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("deny_topology", report.decision)
+
+    def test_allows_exact_path_selector_and_equal_evidence(self) -> None:
+        data = input_for(self.baseline.head)
+        data["topology"]["selector"]["value"] = "path:/tmp/proven-task-root"  # type: ignore[index]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("allow_single_writer", report.decision)
+
+    def test_accepts_depth_one_and_recovery_depth_two_but_rejects_invalid_reason_or_depth(self) -> None:
+        data = input_for(self.baseline.head)
+        child = {"taskRootWorktreeId":"root","parentWorktreeId":"root","depth":1,"closedReasonCode":"concurrent_writer_isolation","parentCheckpointRef":"cp","parentCheckpointHead":self.baseline.head,"parentCheckpointDigest":"a"*64,"selectedGitBaseRef":"refs/heads/main","selectedGitBaseCommit":self.baseline.head,"actualChildHead":self.baseline.head,"pathClaims":["src/owned.ts"],"domainClaims":["source:owned"],"predecessor":"none","validatorId":"reviewer","integrationOwnerId":"integrator"}
+        data["topology"] = {"taskRootWorktreeId":"root","requestedWorktreeId":"child","placement":"delegated_child","integrationKind":"vertical","integrationTargetWorktreeId":"root","externalDelivery":False,"selector":{"value":"path:/tmp/child","resolvedWorktreeId":"child","workerStartReceiptWorktreeId":"child"},"activeDelegatedChildren":[],"descendants":[],"delegatedChild":child}
+        self.assertEqual([], MODULE._topology_findings(data))
+        child["depth"] = 2
+        child["closedReasonCode"] = "immutable_checkpoint_recovery"
+        self.assertEqual([], MODULE._topology_findings(data))
+        child["closedReasonCode"] = "ordinary_commit"
+        self.assertIn("invalid_delegated_child_reason", [item.code for item in MODULE._topology_findings(data)])
+        child["depth"] = 3
+        self.assertIn("delegated_child_depth_exceeded", [item.code for item in MODULE._topology_findings(data)])
+
+    def test_blocks_child_delivery_and_unsettled_root_fanin(self) -> None:
+        data = input_for(self.baseline.head, operation="integrate")
+        data["proposedAssignment"]["collaborationMode"] = "scoped_integration"  # type: ignore[index]
+        data["proposedAssignment"]["contributionState"] = "integration_ready"  # type: ignore[index]
+        data["proposedAssignment"]["contributionCommit"] = self.baseline.head  # type: ignore[index]
+        data["topology"]["descendants"] = [{"state":"active"}]  # type: ignore[index]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("deny_config", report.decision)
+        self.assertIn("non_leaf_integration_blocked", [item.code for item in report.findings])
+
+    def test_blocks_child_external_delivery(self) -> None:
+        data = input_for(self.baseline.head, operation="integrate")
+        data["proposedAssignment"]["collaborationMode"] = "scoped_integration"  # type: ignore[index]
+        data["proposedAssignment"]["contributionState"] = "integration_ready"  # type: ignore[index]
+        data["proposedAssignment"]["contributionCommit"] = self.baseline.head  # type: ignore[index]
+        data["topology"] = {"taskRootWorktreeId":"root", "requestedWorktreeId":"child", "placement":"delegated_child", "integrationKind":"vertical", "integrationTargetWorktreeId":"root", "externalDelivery":True, "selector":{"value":"id:child","resolvedWorktreeId":"child","workerStartReceiptWorktreeId":"child"}, "activeDelegatedChildren":[], "descendants":[], "delegatedChild":{"taskRootWorktreeId":"root","parentWorktreeId":"root","depth":1,"closedReasonCode":"concurrent_writer_isolation","parentCheckpointRef":"cp","parentCheckpointHead":"b"*40,"parentCheckpointDigest":"a"*64,"selectedGitBaseRef":"refs/heads/main","selectedGitBaseCommit":self.baseline.head,"actualChildHead":self.baseline.head,"pathClaims":["src/owned.ts"],"domainClaims":["source:owned"],"predecessor":"none","validatorId":"reviewer","integrationOwnerId":"integrator"}}
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("deny_config", report.decision)
+        self.assertIn("child_external_delivery_forbidden", [item.code for item in report.findings])
+
+    def test_allows_leaf_child_vertical_direct_parent_integration(self) -> None:
+        contribution = self.make_contribution()
+        data = input_for(self.baseline.head, operation="integrate")
+        proposed = data["proposedAssignment"]  # type: ignore[assignment]
+        proposed.update({"collaborationMode":"scoped_integration", "contributionState":"integration_ready", "contributionCommit":contribution})
+        data["topology"] = {"taskRootWorktreeId":"root", "requestedWorktreeId":"child", "placement":"delegated_child", "integrationKind":"vertical", "integrationTargetWorktreeId":"root", "externalDelivery":False, "selector":{"value":"path:/tmp/child","resolvedWorktreeId":"child","workerStartReceiptWorktreeId":"child"}, "activeDelegatedChildren":[], "descendants":[], "delegatedChild":{"taskRootWorktreeId":"root","parentWorktreeId":"root","depth":1,"closedReasonCode":"concurrent_writer_isolation","parentCheckpointRef":"cp","parentCheckpointHead":self.baseline.head,"parentCheckpointDigest":"a"*64,"selectedGitBaseRef":"refs/heads/main","selectedGitBaseCommit":self.baseline.head,"actualChildHead":contribution,"pathClaims":["src/owned.ts"],"domainClaims":["source:owned"],"predecessor":"none","validatorId":"reviewer","integrationOwnerId":"integrator"}}
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("allow_scoped_integration", report.decision)
+
+    def test_topology_does_not_mask_existing_config_denial(self) -> None:
+        data = input_for(self.baseline.head)
+        data["proposedAssignment"]["collaborationMode"] = "shared_read_only"  # type: ignore[index]
+        data["topology"]["selector"]["value"] = "active"  # type: ignore[index]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("deny_config", report.decision)
 
     def test_requires_child_for_unrelated_dirty_checkout(self) -> None:
         (self.repo / "notes.md").write_text("dirty\n", encoding="utf-8")

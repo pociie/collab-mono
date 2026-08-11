@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -12,6 +14,7 @@ from pathlib import Path
 
 
 SCRIPT = Path(__file__).with_name("worktree_settlement.py")
+SCHEMA = SCRIPT.parent.parent / "schemas" / "worktree-settlement.schema.json"
 SPEC = importlib.util.spec_from_file_location("worktree_settlement", SCRIPT)
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
@@ -27,7 +30,7 @@ def input_for(snapshot: object, **overrides: object) -> dict[str, object]:
     head = snapshot.head  # type: ignore[attr-defined]
     dirty_digest = snapshot.dirty_digest  # type: ignore[attr-defined]
     data: dict[str, object] = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "operation": "assess_writer",
         "expectedHead": head,
         "expectedDirtyDigest": dirty_digest,
@@ -85,6 +88,17 @@ def input_for(snapshot: object, **overrides: object) -> dict[str, object]:
         },
         "approvals": {"abandon": False},
         "observations": [],
+        "topology": {
+            "taskRootWorktreeId": "worktree-1",
+            "requestedWorktreeId": "worktree-1",
+            "placement": "task_root",
+            "integrationKind": "horizontal",
+            "integrationTargetWorktreeId": "worktree-1",
+            "externalDelivery": False,
+            "selector": {"value": "id:worktree-1", "resolvedWorktreeId": "worktree-1", "workerStartReceiptWorktreeId": "worktree-1"},
+            "activeDelegatedChildren": [],
+            "descendants": [],
+        },
     }
     data.update(overrides)
     return data
@@ -118,6 +132,38 @@ class WorktreeSettlementTests(unittest.TestCase):
     def test_allows_verified_dedicated_child_writer(self) -> None:
         report = self.evaluate(input_for(self.snapshot), self.snapshot)
         self.assertEqual("allow_current_writer", report.decision)
+
+    def test_schema_fences_exact_selector_and_descendant_shape(self) -> None:
+        topology = json.loads(SCHEMA.read_text(encoding="utf-8"))["$defs"]["topology"]
+        selector = topology["properties"]["selector"]["properties"]["value"]
+        self.assertTrue(re.fullmatch(selector["pattern"], "id:worktree-1"))
+        self.assertTrue(re.fullmatch(selector["pattern"], "path:/tmp/worktree"))
+        self.assertIsNone(re.fullmatch(selector["pattern"], "name:worktree"))
+        self.assertIsNone(re.fullmatch(selector["pattern"], "path:"))
+        self.assertFalse(topology["properties"]["descendants"]["items"].get("additionalProperties", True))
+
+    def test_legacy_input_is_compatible_but_not_topology_ready(self) -> None:
+        data = input_for(self.snapshot)
+        data["schemaVersion"] = 1
+        data.pop("topology")
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("allow_current_writer", report.decision)
+
+    def test_blocks_ambiguous_selector_and_unsettled_descendant(self) -> None:
+        data = input_for(self.snapshot)
+        data["topology"]["selector"]["value"] = "active"  # type: ignore[index]
+        data["topology"]["descendants"] = [{"state":"unknown"}]  # type: ignore[index]
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("deny_topology", report.decision)
+
+    def test_active_descendant_allows_dispatch_but_blocks_retirement(self) -> None:
+        data = input_for(self.snapshot)
+        data["topology"]["descendants"] = [{"state":"active"}]  # type: ignore[index]
+        self.assertEqual("allow_current_writer", self.evaluate(data, self.snapshot).decision)
+        data["operation"] = "retire"
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("deny_retirement", report.decision)
+        self.assertIn("unresolved_descendant", [item.code for item in report.findings])
 
     def test_allows_short_same_slice_dirty_current_checkout(self) -> None:
         snapshot = self.dirty_snapshot()

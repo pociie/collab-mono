@@ -14,10 +14,19 @@ It does not grant source, orchestration, commit, merge, or completion authority.
 
 ## Operating Invariant
 
-One mutable checkout has one integration owner. A worker that changes source
-uses an isolated child worktree unless the coordinator records a narrow
-exception before dispatch. Read-only reviewers may inspect any authorized
-worktree but must not repair the result they review.
+One Task Root Worktree has one mutable repository writer at a time. Coordinator,
+researchers, validator, and integration owner use separate dispatches in that
+same root; readers may run concurrently, the validator begins only after the
+writer releases a checkpoint/claim and remains read-only, and integration
+mutates only after acceptance. Delegated children are exception-only and never
+follow merely from a role, model, review, research, ordinary commit, or
+cross-module scope.
+
+Record each exception child with task-root/direct-parent ids, depth, closed
+reason, parent checkpoint ref/HEAD/digest, selected base ref/full commit,
+actual child HEAD, exact path/domain claims, predecessor, validator, and
+integration owner. Children settle leaf-to-direct-parent; only the root may
+horizontally fan in or deliver under an explicit Git delivery contract.
 
 Access to a worktree is not ownership. A worker completion event is not
 acceptance. Passing tests are not sufficient when a declared contract gap

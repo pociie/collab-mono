@@ -15,22 +15,27 @@ branch.
    `docs/architecture/module-operating-model.md`.
 6. Locate the owning module through
    `config/project-structure/module-boundary-map.mjs`.
+7. For material engineering tradeoffs, use the decision order and evidence route
+   in [Engineering Operating Model](../architecture/engineering-operating-model.md#eom-decision-protocol);
+   route live Run/Task/Dispatch/worktree state to loop-operation governance.
 
 Do not start by reading every plan file. Use `docs/plan/**` only when the task
 or an active index selects a specific plan.
 
 ## Task Types
 
-| Task                                      | Read First                                                                                                                | Validate                                                                      |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Documentation only                        | `AGENTS.md`, target doc directory README if present                                                                       | format or link check when available                                           |
-| Project structure                         | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*`                               | `npm run fitness`, targeted config checks                                     |
-| Domain/application code                   | `module-operating-model.md`, owning package README or tests                                                               | package `typecheck`, package `test`, then wider checks if needed              |
-| Adapter or runtime code                   | owning module docs, relevant adapter tests, env/run scripts                                                               | package `build` or `test`, runtime smoke when available                       |
-| Web UI                                    | app README/config, local app scripts, design docs when relevant                                                           | package `typecheck`, `lint`, visual/smoke checks when relevant                |
-| E2E                                       | `e2e/AGENTS.md`                                                                                                           | `npm --prefix e2e run test:<scope>`                                           |
-| Governance                                | target governance script and current failing evidence                                                                     | target script, then `npm run fitness`                                         |
-| Cross-worktree integration or external PR | worktree lifecycle, source-control, branch-operation governance, accepted contribution evidence, delivery-target contract | settlement, Git delivery check, integration validation, provider PR/CI status |
+| Task                                      | Read First                                                                                                                | Validate                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Documentation only                        | `AGENTS.md`, target doc directory README if present                                                                       | format or link check when available                                              |
+| Project structure                         | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*`                               | `npm run fitness`, targeted config checks                                        |
+| Domain/application code                   | `module-operating-model.md`, owning package README or tests                                                               | package `typecheck`, package `test`, then wider checks if needed                 |
+| Adapter or runtime code                   | owning module docs, relevant adapter tests, env/run scripts                                                               | package `build` or `test`, runtime smoke when available                          |
+| Web UI                                    | app README/config, local app scripts, design docs when relevant                                                           | package `typecheck`, `lint`, visual/smoke checks when relevant                   |
+| E2E                                       | `e2e/AGENTS.md`                                                                                                           | `npm --prefix e2e run test:<scope>`                                              |
+| Governance                                | target governance script and current failing evidence                                                                     | target script, then `npm run fitness`                                            |
+| Knowledge discovery or publication        | knowledge governance/contract/hooks, the selected store index, owner sources                                              | contract checker, source/freshness review, target digest and publication receipt |
+| GitHub issue planning                     | `github-issue-operations.md`, issue-planning loop, relevant knowledge context                                             | handoff completeness, provider re-read, relationship reconciliation              |
+| Cross-worktree integration or external PR | worktree lifecycle, source-control, branch-operation governance, accepted contribution evidence, delivery-target contract | settlement, Git delivery check, integration validation, provider PR/CI status    |
 
 ## Command Selection
 
@@ -52,6 +57,31 @@ npx turbo run build --filter=@collab/app-chat-gateway...
 ```
 
 ## Planning Gate
+
+### GitHub issue planning and handoff
+
+When project instructions request follow-up work or an existing backlog needs
+reclassification, use the
+[GitHub issue planning loop](../../artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
+and [issue operations runbook](github-issue-operations.md). Discover and compose
+durable context through
+[Knowledge Governance](../../artifacts/loop-architecture/core/knowledge-governance.md)
+and the
+[Knowledge Context Contract](../../artifacts/loop-architecture/package/knowledge-context-contract/README.md).
+Project-specific prose and source maps belong in the `docs/reference/**`
+knowledge wiki; the issue must state one outcome, one next bounded action,
+relationships, classification, environment, entry/stop gates, validation,
+completion evidence, and promotion boundary.
+
+When knowledge is handed across sessions or worktrees, pass the catalog and
+content digests plus an opaque draft/change-set reference. The receiving session
+re-runs discovery and freshness checks before use. One publication owner may
+update the shared page after settlement and independent validation; knowledge
+publication does not mutate the issue or grant source authority.
+
+A label or issue checkbox is durable triage context only. Before source work,
+refresh the immutable base and run worktree settlement. Multi-phase roadmap
+issues select and link a phase contract; they do not become writer assignments.
 
 Use a written plan before:
 
@@ -147,6 +177,10 @@ For architecture work, `npm run fitness` is the preferred final gate. If it is
 too broad for the current slice, run the targeted governance script and explain
 why the broader command was skipped.
 
+For an engineering decision, preserve the source/evidence refs, decision
+authority, focused validation, and stop/escalation receipt. Do not turn an
+observation, completed worker, or passed checker into acceptance authority.
+
 ## Multi-agent Or Parallel Work
 
 Parallel investigation is useful when scopes do not overlap. Keep synthesis
@@ -159,10 +193,17 @@ single-owner.
 
 Before parallel repository work, use the
 [shared-worktree coordination package](../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
-Source-writing workers default to isolated child worktrees. A dirty integration
-worktree may host read-only review and scoped integration, but it must not host
-new parallel writers. Limit active writers to work that the independent reviewer
-and integration owner can actually settle.
+The task root is the default execution surface: coordinator, researchers, one
+serialized writer, read-only validator, and integration owner use separate
+dispatches in that same worktree. Use a delegated child only for actual
+concurrent-writer isolation, a different accepted base, broad/destructive tool
+isolation, checkpoint recovery, availability isolation, or serialized semantic
+conflict—not for a role, model, review, research, ordinary commit, or ordinary
+cross-module task. Verify an exact non-empty `id:` or `path:` worktree selector
+and worker-start receipt;
+unknown ownership or mismatch stops mutation. Only settled children integrate
+bottom-up, and only the root may fan in or deliver an external PR under an
+explicit Git delivery contract.
 
 Before continuing in the current checkout, resuming an interrupted chat, or
 retiring a child, apply the

@@ -135,6 +135,15 @@ Package-level engineering references:
 - [Architecture Decision Guidelines](./references/architecture-decision-guidelines.md)
 - [Component Design Guidelines](./references/component-design-guidelines.md)
 
+Curated cross-loop knowledge:
+
+- [Architecture Characteristics And Tradeoffs](../../knowledge/architecture/architecture-characteristics-and-tradeoffs.md)
+- [Architecture Decision Records](../../knowledge/architecture/architecture-decision-records.md)
+- [DDD Strategic Design And Domain Vision](../../knowledge/domain/ddd-strategic-design.md)
+- [Evidence Cross-Validation Agent Pattern](../../knowledge/operations/evidence-cross-validation-agent-pattern.md)
+- [Orca CLI Capability Profile](../../knowledge/tools/orca-cli-capability-profile.md)
+- [Git Capability Profile](../../knowledge/tools/git-capability-profile.md)
+
 Common loop architecture references:
 
 - [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
@@ -153,6 +162,10 @@ including:
 - migration notes;
 - official documentation or standards references when current API behavior
   matters.
+
+Resolve reusable theory and tool knowledge from the artifact knowledge index,
+then verify current repository sources and installed versions. The curated page
+does not replace changed-file evidence, owner documents, or live tool help.
 
 ## Migration Record
 

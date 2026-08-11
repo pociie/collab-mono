@@ -2,6 +2,12 @@
 
 Use this reference when choosing between valid designs.
 
+The canonical source-backed ADR lifecycle, tradeoff protocol, and reusable
+template live in
+[Architecture Decision Records](../../../knowledge/architecture/architecture-decision-records.md).
+This engineering reference keeps package-specific placement and coupling
+questions.
+
 ## Tradeoff Rule
 
 Do not ask "which design is perfect?" Ask:
@@ -9,6 +15,9 @@ Do not ask "which design is perfect?" Ask:
 - which characteristics become stronger;
 - which characteristics become weaker;
 - whether the tradeoff is acceptable for this module and slice.
+
+Apply the [Tier 0–3 rule](../../../../docs/architecture/engineering-operating-model.md#eom-tier-rule),
+not a fixed total order. Use its [bounded decision template](../../../../docs/architecture/engineering-operating-model.md#eom-decision-protocol): context and decision; options; selected option; tier effects; evidence and assumptions; authority/collaborators; validation; exception/expiry; stop, escalation, and recovery.
 
 ## Connascence Review
 
@@ -58,10 +67,6 @@ Ask:
 
 ## Decision Record
 
-When a decision is non-obvious, record:
-
-- options considered;
-- selected option;
-- characteristic strengthened;
-- characteristic weakened;
-- validation or follow-up required.
+Use the bounded template above and link an accepted decision owner/receipt.
+Committing an ADR or knowledge page does not accept the decision. Supersede a
+prior record instead of rewriting the historical context.

@@ -1,0 +1,145 @@
+schema: harness-loop/v1
+id: github-issue-planning
+version: 2
+status: report_only
+
+planMatching:
+  pathHints:
+    [.github/ISSUE_TEMPLATE, docs/reference, docs/operations, artifacts/agent-loop/operation]
+  titleHints: [GitHub Issue Planning, Follow-up Work, Backlog Reclassification, Issue Handoff]
+  sourceSectionHints: [Follow-up, References, Priority, Dependencies, Handoff]
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/operation/github-issue-planning
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md
+  skill: artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md
+
+governance:
+  workItemGovernance: artifacts/loop-architecture/core/github-work-item-governance.md
+  workItemContract: artifacts/loop-architecture/package/github-work-item-contract/README.md
+  knowledgeGovernance: artifacts/loop-architecture/core/knowledge-governance.md
+  knowledgeContract: artifacts/loop-architecture/package/knowledge-context-contract/README.md
+  issueOperations: docs/operations/github-issue-operations.md
+  referenceBoundary: docs/reference/README.md
+  controlStrength: report_only
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources: [artifacts/agents/agent-operation, artifacts/agents/engineering]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+  bindings:
+    - agentId: work-orchestration-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: prioritized-executable-github-work-item-handoff
+      outputContract: issue-planning-and-reclassification-report
+      decisionScopes:
+        [snapshot, duplicate_detection, classification, dependency_ordering, handoff_synthesis]
+      nonAuthority: [runtime_dispatch, source_claim, effect_approval, pr_merge]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [missing_owner, contradictory_source, unknown_effect, material_priority_dispute]
+    - agentId: context-curator
+      responsibilityClass: investigator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
+      activation: conditional
+      authorityMode: read_only
+      outcomeContract: bounded-knowledge-context
+      outputContract: knowledge-context-and-store-change-proposal
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes:
+        [
+          knowledge_query,
+          source_selection,
+          context_composition,
+          applicability_limits,
+          freshness,
+          unknowns,
+          change_proposal,
+        ]
+      nonAuthority: [issue_priority_acceptance, source_write, runtime_dispatch]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [source_unavailable, sensitive_content, conflicting_revision]
+    - agentId: plan-slicer
+      responsibilityClass: planner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/plan-slicer.yaml
+      activation: conditional
+      authorityMode: recommendation_only
+      outcomeContract: bounded-work-item-contract
+      outputContract: issue-handoff-draft
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [outcome_bounding, dependency_mapping, first_action, validation_ladder]
+      nonAuthority: [plan_selection, task_dispatch, source_claim, effect_approval]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [roadmap_as_assignment, unresolved_dependency, missing_completion_contract]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: handoff-contract-validated
+      outputContract: issue-handoff-validation-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes:
+        [contract_completeness, relationship_consistency, authority_boundary, sensitive_content]
+      nonAuthority: [issue_mutation, source_repair, runtime_dispatch, effect_approval]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [missing_reference, circular_dependency, authority_amplification, unsafe_context]
+  humanGates:
+    [material_priority_change, external_effect, destructive_operation, production_activation]
+
+phases:
+  - id: snapshot-and-reconcile
+    parallelism: serial
+    outputs: [provider-snapshot, duplicate-and-staleness-report, unavailable-fields]
+  - id: discover-and-compose-knowledge
+    parallelism: read_only_parallel
+    outputs:
+      [
+        knowledge-context-packet,
+        bounded-source-map,
+        store-change-proposals,
+        unknowns-and-invalidation,
+      ]
+  - id: classify-and-slice
+    parallelism: serial
+    outputs: [type-priority-status-kind-lane, relationships, next-bounded-action]
+  - id: compose-and-validate-handoff
+    parallelism: read_only_review
+    outputs: [sanitized-execution-brief, completed-handoff-block, validation-report]
+  - id: publish-and-reconcile
+    parallelism: serial
+    outputs: [created-or-updated-issue, provider-receipt, graph-reconciliation]
+
+toolBindings:
+  requiredCapabilities: [work_item_read, source_read]
+  conditionalCapabilities: [work_item_write, source_write, provider_relationship_write]
+  resolution: composition_adapter_manifest
+
+guardrails:
+  - issue_state_does_not_dispatch
+  - labels_do_not_grant_authority
+  - reference_material_is_not_execution_scope
+  - knowledge_context_and_publication_do_not_grant_execution_authority
+  - raw_prompt_private_reasoning_credentials_and_unredacted_output_are_forbidden
+  - duplicate_outcomes_are_reconciled_before_creation
+  - blocked_dependencies_do_not_become_ready
+  - roadmap_phases_require_separate_execution_contracts

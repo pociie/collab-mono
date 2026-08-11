@@ -8,7 +8,7 @@ import hashlib
 import json
 import subprocess
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -53,6 +53,14 @@ OPERATION_STATES = {
     "review": {"committed_unreviewed", "rebased_or_reworked"},
     "integrate": {"integration_ready"},
     "retire": {"integrated", "superseded", "orphaned_contribution"},
+}
+CHILD_REASON_CODES = {
+    "concurrent_writer_isolation",
+    "different_accepted_git_base",
+    "broad_or_destructive_tooling",
+    "immutable_checkpoint_recovery",
+    "long_running_availability",
+    "serialized_semantic_conflict",
 }
 
 
@@ -285,7 +293,7 @@ def add(findings: list[Finding], code: str, message: str) -> None:
     findings.append(Finding(code, message))
 
 
-def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
+def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
     if data.get("schemaVersion") != 2:
         raise ValueError("schemaVersion must equal 2")
 
@@ -672,6 +680,90 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
         integration_target_ref,
         contribution_state,
     )
+
+
+def _topology_findings(data: dict[str, Any]) -> list[Finding]:
+    """Validate the v3 task-root-first record without trusting Orca lineage."""
+    topology = require_object(data.get("topology"), "topology")
+    root = require_nonempty_string(topology.get("taskRootWorktreeId"), "topology.taskRootWorktreeId")
+    requested = require_nonempty_string(topology.get("requestedWorktreeId"), "topology.requestedWorktreeId")
+    placement = require_nonempty_string(topology.get("placement"), "topology.placement")
+    selector = require_object(topology.get("selector"), "topology.selector")
+    selector_value = require_nonempty_string(selector.get("value"), "topology.selector.value")
+    resolved = require_nonempty_string(selector.get("resolvedWorktreeId"), "topology.selector.resolvedWorktreeId")
+    receipt = require_nonempty_string(selector.get("workerStartReceiptWorktreeId"), "topology.selector.workerStartReceiptWorktreeId")
+    findings: list[Finding] = []
+    if not ((selector_value.startswith("id:") or selector_value.startswith("path:")) and selector_value.split(":", 1)[1]):
+        findings.append(Finding("ambiguous_worktree_selector", "v3 requires a non-empty exact id: or path: worktree selector"))
+    if resolved != requested or receipt != requested:
+        findings.append(Finding("worktree_selector_receipt_mismatch", "selector resolution and worker-start receipt must equal requested worktree"))
+    if placement == "task_root":
+        if requested != root:
+            findings.append(Finding("task_root_placement_mismatch", "task-root roles must execute in taskRootWorktreeId"))
+    elif placement == "delegated_child":
+        child = require_object(topology.get("delegatedChild"), "topology.delegatedChild")
+        required = ("taskRootWorktreeId", "parentWorktreeId", "depth", "closedReasonCode", "parentCheckpointRef", "parentCheckpointHead", "parentCheckpointDigest", "selectedGitBaseRef", "selectedGitBaseCommit", "actualChildHead", "pathClaims", "domainClaims", "predecessor", "validatorId", "integrationOwnerId")
+        for field in required:
+            if field not in child:
+                raise ValueError(f"topology.delegatedChild.{field} is required")
+        if child["taskRootWorktreeId"] != root or child["parentWorktreeId"] == requested:
+            findings.append(Finding("orphan_delegated_child", "child must name its task root and a distinct direct parent"))
+        depth = require_count(child["depth"], "topology.delegatedChild.depth", minimum=1)
+        reason = require_nonempty_string(child["closedReasonCode"], "topology.delegatedChild.closedReasonCode")
+        if reason not in CHILD_REASON_CODES:
+            findings.append(Finding("invalid_delegated_child_reason", "child reason is outside the closed exception set"))
+        if depth > 2 or (depth == 2 and reason not in {"immutable_checkpoint_recovery", "broad_or_destructive_tooling"}):
+            findings.append(Finding("delegated_child_depth_exceeded", "depth 2 requires recovery or containment reason; deeper children are denied"))
+        for field in ("parentCheckpointHead", "selectedGitBaseCommit", "actualChildHead"):
+            require_commit_id(child[field], f"topology.delegatedChild.{field}")
+        require_digest(child["parentCheckpointDigest"], "topology.delegatedChild.parentCheckpointDigest")
+        require_paths(child["pathClaims"], "topology.delegatedChild.pathClaims")
+        require_conflict_domains(child["domainClaims"], "topology.delegatedChild.domainClaims")
+        for field in ("closedReasonCode", "parentCheckpointRef", "selectedGitBaseRef", "predecessor", "validatorId", "integrationOwnerId"):
+            require_nonempty_string(child[field], f"topology.delegatedChild.{field}")
+    else:
+        raise ValueError("topology.placement must be task_root or delegated_child")
+    active_children = topology.get("activeDelegatedChildren")
+    if not isinstance(active_children, list):
+        raise ValueError("topology.activeDelegatedChildren must be an array")
+    if len(active_children) > 3:
+        findings.append(Finding("active_delegated_child_limit", "a task root may have at most three active delegated children"))
+    descendants = topology.get("descendants")
+    if not isinstance(descendants, list):
+        raise ValueError("topology.descendants must be an array")
+    unsettled = [item for item in descendants if not isinstance(item, dict) or item.get("state") != "settled"]
+    if unsettled and data.get("operation") in {"integrate", "retire", "abandon"}:
+        findings.append(Finding("unresolved_descendant", "parent/root action is blocked until every descendant settles leaf-to-parent"))
+    if data.get("operation") == "integrate":
+        target = require_nonempty_string(topology.get("integrationTargetWorktreeId"), "topology.integrationTargetWorktreeId")
+        external_delivery = topology.get("externalDelivery")
+        if not isinstance(external_delivery, bool):
+            raise ValueError("topology.externalDelivery must be a boolean")
+        if placement == "delegated_child":
+            child = require_object(topology.get("delegatedChild"), "topology.delegatedChild")
+            if topology.get("integrationKind") != "vertical" or target != child.get("parentWorktreeId") or external_delivery:
+                findings.append(Finding("child_external_delivery_forbidden", "child integration must be vertical, direct-parent-only, and non-external"))
+        elif unsettled:
+            findings.append(Finding("non_leaf_integration_blocked", "root horizontal integration requires all descendants settled"))
+        elif topology.get("integrationKind") != "horizontal":
+            findings.append(Finding("root_horizontal_integration_required", "only task root may perform horizontal integration"))
+    return findings
+
+
+def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
+    version = data.get("schemaVersion")
+    if version == 2:
+        report = _evaluate_v2(data, baseline)
+        return replace(report, findings=report.findings + (Finding("legacy_topology_unavailable", "v2 input is compatible but cannot claim task-root topology readiness"), Finding("topology_migration_required", "supply v3 topology evidence before claiming root-only readiness")))
+    if version != 3:
+        raise ValueError("schemaVersion must equal 2 or 3")
+    legacy_data = dict(data)
+    legacy_data["schemaVersion"] = 2
+    report = _evaluate_v2(legacy_data, baseline)
+    findings = _topology_findings(data)
+    if findings and report.decision.startswith("allow"):
+        return replace(report, decision="deny_topology", findings=report.findings + tuple(findings))
+    return replace(report, findings=report.findings + tuple(findings))
 
 
 def print_markdown(report: Report) -> None:
