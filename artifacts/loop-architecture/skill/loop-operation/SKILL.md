@@ -82,6 +82,8 @@ Operate a documented work loop from current markdown evidence so repeated iterat
   [Session Execution Supervision Hook](../../hooks/session-execution-supervision.md)
   after dispatch to classify productive work, declared waits, settlement,
   blocked work, stalls, and orphaned lifecycle state.
+- Use the [Phase Acceptance Gate Hook](../../hooks/phase-acceptance-gate.md)
+  after candidate delivery; worker completion alone must not open a successor.
 - Use [Model Cost Routing Governance](../../core/model-cost-routing-governance.md)
   and the versioned provider catalog before model-backed dispatch.
 - Treat script output as planning evidence, not as automatic permission to edit; if it conflicts with user instructions or source files, inspect the source files.

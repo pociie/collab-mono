@@ -8,6 +8,7 @@ import {
   RUNTIME_MODE_POLICY_VERSION,
   RUNTIME_MODE_TRANSITION_TARGETS,
   RuntimeModeContractError,
+  type RuntimeModeBudgetSnapshot,
   type RuntimeModeTransitionInput,
 } from '../domain/execution-mode/index.js';
 
@@ -502,6 +503,16 @@ describe('runtime mode transition evaluation', () => {
     }
   });
 
+  it('does not let a mode transition widen a budget beyond its prior mode', () => {
+    const input = transitionInput('communication', 'single_task');
+    const requestedBudget = derive.conduct({ mode: 'single_task' }).execution.budget;
+
+    expect(input.budget).toEqual(derive.conduct({ mode: 'communication' }).execution.budget);
+    expect(() => transition.conduct({ ...input, budget: requestedBudget })).toThrowError(
+      expect.objectContaining({ reason: 'budget_widening_denied', wouldBlock: true }),
+    );
+  });
+
   it('deeply freezes transition evidence, checks, budget, and capability decisions', () => {
     const decision = transition.conduct(transitionInput('loop', 'orchestration'));
 
@@ -969,6 +980,10 @@ function transitionInput(
     mode: requestedMode,
     capabilityRequests: [],
   });
+  const prior = derive.conduct({
+    mode: priorMode,
+    capabilityRequests: [],
+  });
   return {
     priorMode,
     requestedMode,
@@ -983,7 +998,7 @@ function transitionInput(
     capabilityRequests: target.execution.capabilityRequests,
     workspace: target.workspace,
     capabilityDecision: target.capabilityDecision,
-    budget: target.execution.budget,
+    budget: nonWideningBudget(prior.execution.budget, target.execution.budget),
     checks: {
       contextReevaluated: true,
       capabilityReevaluated: true,
@@ -992,5 +1007,19 @@ function transitionInput(
       freshWorkerCostBudget: true,
     },
     evidenceRefs: [`transition:${priorMode}:${requestedMode}`],
+  };
+}
+
+function nonWideningBudget(
+  prior: RuntimeModeBudgetSnapshot,
+  requested: RuntimeModeBudgetSnapshot,
+): RuntimeModeBudgetSnapshot {
+  return {
+    contextTokenBudget: Math.min(prior.contextTokenBudget, requested.contextTokenBudget),
+    costBudget: Math.min(prior.costBudget, requested.costBudget),
+    workerBudget: Math.min(prior.workerBudget, requested.workerBudget),
+    retryBudget: Math.min(prior.retryBudget, requested.retryBudget),
+    loopBudget: Math.min(prior.loopBudget, requested.loopBudget),
+    parallelismBudget: Math.min(prior.parallelismBudget, requested.parallelismBudget),
   };
 }

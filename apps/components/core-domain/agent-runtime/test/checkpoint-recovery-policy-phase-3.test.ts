@@ -56,8 +56,8 @@ function current() {
     recoveryEpoch: 1,
     canonicalEventOffset: 14,
     projectionCanonicalEventOffset: 14,
-    projectionRevision: 5,
-    projectionCursorRef: 'projection:generation-5',
+    projectionRevision: 9,
+    projectionCursorRef: 'projection:generation-9',
     projectionState: 'fresh' as const,
     stateDigest: digest('e'),
     workspaceIdentityRef: 'workspace:canonical-1',
@@ -71,6 +71,7 @@ function current() {
       outcome: 'approved' as const,
       expiresAt: '2026-08-10T01:00:00.000Z',
     },
+    sourceInspectionState: 'ready' as const,
     resourceDrift: [],
     checkpointArtifacts: checkpoint().resourceSnapshots.map(resource => ({
       resourceRef: resource.resourceRef,
@@ -248,8 +249,8 @@ describe('CheckpointRecoveryPolicy phase 3 dry-run', () => {
       requiresSafetyCheckpoint: true,
       inspectedSessionRevision: 9,
       inspectedCanonicalEventOffset: 14,
-      inspectedProjectionRevision: 5,
-      inspectedProjectionCursorRef: 'projection:generation-5',
+      inspectedProjectionRevision: 9,
+      inspectedProjectionCursorRef: 'projection:generation-9',
       inspectedWorkspaceIdentityRef: 'workspace:canonical-1',
       inspectedAt: '2026-08-10T00:00:00.000Z',
       planExpiresAt: '2026-08-10T01:00:00.000Z',
@@ -324,5 +325,46 @@ describe('CheckpointRecoveryPolicy phase 3 dry-run', () => {
 
     expect(denied.decision).toBe('blocked');
     expect(denied.blockerReasons).toEqual(['recovery_authority_denied', 'recovery_plan_expired']);
+  });
+
+  it('fails closed when authority, source, or freshness evidence is omitted', () => {
+    const incomplete = current();
+    const plan = CheckpointRecoveryPolicy.plan({
+      requestId: 'request-incomplete-evidence',
+      checkpoint: checkpoint(),
+      current: {
+        sessionRef: incomplete.sessionRef,
+        recoveryEpoch: incomplete.recoveryEpoch,
+        canonicalEventOffset: incomplete.canonicalEventOffset,
+        projectionRevision: incomplete.projectionRevision,
+        projectionState: incomplete.projectionState,
+        stateDigest: incomplete.stateDigest,
+        resourceDrift: [],
+        externalEffects: [],
+      },
+      preserveCurrent: false,
+    }).toSnapshot();
+
+    expect(plan.mode).toBe('resume');
+    expect(plan.decision).toBe('blocked');
+    expect(plan.blockerReasons).toEqual(
+      expect.arrayContaining([
+        'recovery_authority_unavailable',
+        'recovery_freshness_evidence_missing',
+        'source_inspection_unavailable',
+      ]),
+    );
+  });
+
+  it('blocks when the current effect inventory omits a pre-checkpoint effect', () => {
+    const plan = CheckpointRecoveryPolicy.plan({
+      requestId: 'request-incomplete-effects',
+      checkpoint: { ...checkpoint(), externalEffectRefs: ['effect:before-checkpoint'] },
+      current: current(),
+      preserveCurrent: false,
+    }).toSnapshot();
+
+    expect(plan.decision).toBe('blocked');
+    expect(plan.blockerReasons).toContain('external_effect_inventory_incomplete');
   });
 });

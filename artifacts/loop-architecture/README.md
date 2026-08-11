@@ -175,6 +175,11 @@ For creating or reviewing a context-specific loop package:
 11. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when a package transfers unfinished work and ownership to a distinct new
     session rather than restoring the same session in place.
+12. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
+    when a package needs provider-honest availability metadata, content-free
+    projections, typed no-echo failures, or a separately authorized encrypted
+    sensitive-content boundary. Its policy refs do not activate capture,
+    persistence, decryption, or production use.
 
 For managing loop packages over time:
 

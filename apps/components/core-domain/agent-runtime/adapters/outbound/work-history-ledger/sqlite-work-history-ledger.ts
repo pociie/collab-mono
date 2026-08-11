@@ -25,19 +25,28 @@ import {
   type WorkCheckpointSnapshot,
   type WorkHistoryEventSnapshot,
 } from '../../../domain/work-history/index.js';
-import { inspectRuntimeLedgerSchema } from './sqlite-runtime-ledger-inspector.js';
 import {
+  inspectRuntimeLedgerSchema,
+  runtimeLedgerSchemaMatchesExpectedShape,
+} from './sqlite-runtime-ledger-inspector.js';
+import {
+  PHASE_0R_MANAGED_DOCUMENT_IDENTITIES,
+  RUNTIME_LEDGER_MIGRATION_ID,
   RUNTIME_LEDGER_SCHEMA_DIGEST_INPUT,
   SCHEMA_3_APPLICATION_INDEXES,
   SCHEMA_3_APPLICATION_TABLES,
   RUNTIME_LEDGER_V4_DDL,
   SCHEMA_3_COMPATIBILITY_DDL,
+  type Phase0RSchema3CarrierKind,
 } from './runtime-ledger-schema.js';
 
 const require = createRequire(import.meta.url);
 const SHA256 = /^[a-f0-9]{64}$/;
 const MIGRATION_OPERATION_ID = 'migration:schema-3-to-4';
-const MIGRATION_ID = 'collab-memory-ledger-v4-design-2';
+const MIGRATION_ID = RUNTIME_LEDGER_MIGRATION_ID;
+const PHASE_0R_SCHEMA_3_CARRIER_KINDS = new Set<string>(
+  PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.flatMap(identity => [...identity.schema3CarrierKinds]),
+);
 
 interface SqliteModule {
   readonly DatabaseSync: new (path: string) => DatabaseSyncInstance;
@@ -51,16 +60,35 @@ export type RuntimeLedgerFailpoint =
   | 'migration:before_recheck'
   | 'migration:after_lease'
   | 'migration:after_recheck'
+  | 'migration:before_schema'
   | 'migration:after_schema'
+  | 'migration:before_sessions'
   | 'migration:after_sessions'
+  | 'migration:before_history_facts'
   | 'migration:after_history_facts'
+  | 'migration:before_events'
   | 'migration:after_events'
+  | 'migration:before_documents'
   | 'migration:after_documents'
+  | 'migration:before_verification'
   | 'migration:after_verification'
+  | 'migration:before_schema_state'
   | 'migration:after_schema_state'
+  | 'migration:before_receipt'
   | 'migration:after_receipt'
+  | 'migration:before_version_flip'
+  | 'migration:after_version_flip'
   | 'migration:before_commit'
   | 'migration:after_commit'
+  | 'checkpoint:after_row'
+  | 'checkpoint:after_resources'
+  | 'checkpoint:after_session_revision'
+  | 'checkpoint:after_projection_stale'
+  | 'pre_dispatch:after_event'
+  | 'pre_dispatch:after_checkpoint'
+  | 'pre_dispatch:after_facts'
+  | 'pre_dispatch:after_session_revision'
+  | 'pre_dispatch:after_projection_stale'
   | 'operation:before_commit'
   | 'operation:after_commit';
 
@@ -97,6 +125,22 @@ interface LegacyTopology {
   readonly bindings: readonly Record<string, unknown>[];
   readonly assignments: readonly Record<string, unknown>[];
   readonly claims: readonly Record<string, unknown>[];
+}
+
+interface LegacyDocumentCarrier {
+  readonly kind: Phase0RSchema3CarrierKind;
+  readonly sourceId: string;
+  readonly sessionId: string;
+  readonly row: Readonly<Record<string, unknown>>;
+}
+
+interface CurrentOwnershipClaimRow {
+  readonly claim_event_id: string;
+  readonly claim_logical_id: string;
+  readonly assignment_revision_id: string;
+  readonly scope_kind: string;
+  readonly scope_ref: string;
+  readonly transition: 'acquired' | 'transferred';
 }
 
 function loadSqlite(): SqliteModule | null {
@@ -137,6 +181,12 @@ export function acceptedPreDispatchCheckpointStateDigest(input: {
   );
 }
 
+export function reconciledWorkCheckpointStateDigest(
+  checkpoint: Omit<WorkCheckpointSnapshot, 'stateDigest'>,
+): string {
+  return sha256(stableJson(checkpoint));
+}
+
 function text(value: string | undefined, field: string): string {
   const normalized = value?.trim();
   if (!normalized) throw new Error(`invalid_${field}`);
@@ -166,6 +216,67 @@ function parseStringArray(value: string): readonly string[] {
 
 function nullableString(value: unknown): string | null {
   return value == null ? null : String(value);
+}
+
+function objectRecord(value: unknown): Readonly<Record<string, unknown>> | undefined {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Readonly<Record<string, unknown>>)
+    : undefined;
+}
+
+function phase0rDocumentIdentity(documentId: string) {
+  return PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.find(value => value.documentId === documentId);
+}
+
+function phase0rCarrierRefs(
+  value: unknown,
+): readonly { readonly kind: Phase0RSchema3CarrierKind; readonly ref: string }[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const refs: Array<{ kind: Phase0RSchema3CarrierKind; ref: string }> = [];
+  for (const item of value) {
+    const record = objectRecord(item);
+    const kind = record?.['kind'];
+    const ref = record?.['ref'];
+    if (typeof kind !== 'string' || typeof ref !== 'string' || !ref.trim()) return undefined;
+    if (!PHASE_0R_SCHEMA_3_CARRIER_KINDS.has(kind)) {
+      return undefined;
+    }
+    refs.push({ kind: kind as Phase0RSchema3CarrierKind, ref });
+  }
+  return refs;
+}
+
+function pathLikeScope(kind: string): boolean {
+  return kind === 'file' || kind === 'directory' || kind === 'path';
+}
+
+function scopeRefsOverlap(
+  left: Pick<CurrentOwnershipClaimRow, 'scope_kind' | 'scope_ref'>,
+  right: Pick<CurrentOwnershipClaimRow, 'scope_kind' | 'scope_ref'>,
+): boolean {
+  if (pathLikeScope(left.scope_kind) && pathLikeScope(right.scope_kind)) {
+    const leftRef = left.scope_ref.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/$/, '');
+    const rightRef = right.scope_ref.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/$/, '');
+    return (
+      leftRef === rightRef ||
+      leftRef.startsWith(`${rightRef}/`) ||
+      rightRef.startsWith(`${leftRef}/`)
+    );
+  }
+  return left.scope_kind === right.scope_kind && left.scope_ref === right.scope_ref;
+}
+
+function claimCoversResource(
+  claim: Pick<CurrentOwnershipClaimRow, 'scope_kind' | 'scope_ref'>,
+  resourceRef: string,
+): boolean {
+  if (!pathLikeScope(claim.scope_kind)) return false;
+  const claimRef = claim.scope_ref.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/$/, '');
+  const normalizedResourceRef = resourceRef
+    .replaceAll('\\', '/')
+    .replace(/^\.\//, '')
+    .replace(/\/$/, '');
+  return claimRef === normalizedResourceRef || normalizedResourceRef.startsWith(`${claimRef}/`);
 }
 
 function sameSortedNames(actual: readonly string[], expected: readonly string[]): boolean {
@@ -525,11 +636,54 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       }
       const session = this.requireExpectedSession(db, command, 'append_work_checkpoint');
       if ('outcome' in session) return session;
+      const claimFailure = this.verifyCheckpointClaimSelection(
+        db,
+        command.sessionId,
+        checkpoint.resourceSnapshots,
+        checkpoint.resourceSnapshots.map(resource => resource.ownershipClaimRef),
+        'checkpoint',
+      );
+      if (claimFailure) {
+        return this.rejected(db, command, 'append_work_checkpoint', claimFailure);
+      }
+      const lastEventRow = db
+        .prepare(
+          `SELECT * FROM work_history_event
+            WHERE session_id = ?
+            ORDER BY session_sequence DESC
+            LIMIT 1`,
+        )
+        .get(command.sessionId) as Record<string, unknown> | undefined;
+      const cursor = this.cursor(command.sessionId);
       if (
         checkpoint.sessionRevision !== session.revision ||
-        checkpoint.canonicalEventOffset !== this.lastEventOffset(db, command.sessionId)
+        checkpoint.recoveryEpoch !== session.recovery_epoch ||
+        checkpoint.canonicalEventOffset !== this.lastEventOffset(db, command.sessionId) ||
+        !lastEventRow ||
+        checkpoint.sessionSequence !== Number(lastEventRow['session_sequence']) ||
+        cursor?.['state'] !== 'fresh' ||
+        Number(cursor['session_revision']) !== session.revision ||
+        Number(cursor['event_offset']) !== checkpoint.canonicalEventOffset ||
+        checkpoint.projectionRevision !== Number(cursor['session_revision']) ||
+        !this.cursorHasPublishedGeneration(cursor)
       ) {
-        return this.rejected(db, command, 'append_work_checkpoint', 'checkpoint_position_mismatch');
+        return this.rejected(
+          db,
+          command,
+          'append_work_checkpoint',
+          'checkpoint_position_or_projection_mismatch',
+        );
+      }
+      if (
+        checkpoint.stateDigest !==
+        reconciledWorkCheckpointStateDigest(checkpointWithoutStateDigest(checkpoint))
+      ) {
+        return this.rejected(
+          db,
+          command,
+          'append_work_checkpoint',
+          'checkpoint_state_digest_mismatch',
+        );
       }
       for (const resource of checkpoint.resourceSnapshots) {
         const failure = this.verifyCheckpointResource(resource);
@@ -562,6 +716,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         checkpoint.createdAt,
         checkpoint.createdBy,
       );
+      this.input.failpoint?.('checkpoint:after_row');
       const resourceInsert = db.prepare(
         `INSERT INTO work_checkpoint_resource
            (checkpoint_id, resource_ref, ownership_claim_ref, content_digest, artifact_ref, recovery)
@@ -570,6 +725,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       for (const resource of checkpoint.resourceSnapshots) {
         if (resource.recovery === 'restorable') {
           const artifactBytes = this.readCheckpointArtifact(resource);
+          if (!artifactBytes) throw new Error('checkpoint_artifact_changed_inside_transaction');
           db.prepare(
             `INSERT OR IGNORE INTO immutable_artifact
                (content_digest, relative_path, byte_length, media_type, classification, created_at)
@@ -577,7 +733,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
           ).run(
             resource.contentDigest,
             `objects/sha256/${resource.contentDigest}`,
-            artifactBytes?.byteLength ?? 0,
+            artifactBytes.byteLength,
             checkpoint.createdAt,
           );
         }
@@ -590,10 +746,12 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
           resource.recovery,
         );
       }
+      this.input.failpoint?.('checkpoint:after_resources');
       const nextRevision = session.revision + 1;
       db.prepare(
         'UPDATE runtime_ledger_session SET revision = ?, updated_at = ? WHERE session_id = ?',
       ).run(nextRevision, checkpoint.createdAt, command.sessionId);
+      this.input.failpoint?.('checkpoint:after_session_revision');
       this.markProjectionStale(
         db,
         command.sessionId,
@@ -601,6 +759,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         checkpoint.canonicalEventOffset,
         checkpoint.createdAt,
       );
+      this.input.failpoint?.('checkpoint:after_projection_stale');
       return this.commitReceipt(
         db,
         command,
@@ -639,7 +798,9 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         checkpointEvent.eventType !== 'pre_dispatch_checkpoint_accepted' ||
         checkpointEvent.correlationId !== command.correlationId ||
         checkpointEvent.causationId !== command.causationId ||
-        checkpointEvent.authorityRef !== command.authorityRef
+        checkpointEvent.authorityRef !== command.authorityRef ||
+        checkpoint.createdBy !== checkpointEvent.actorRef ||
+        checkpoint.createdAt !== checkpointEvent.occurredAt
       ) {
         return this.rejected(
           db,
@@ -673,7 +834,8 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         cursor?.['state'] !== 'fresh' ||
         Number(cursor['session_revision']) !== session.revision ||
         Number(cursor['event_offset']) !== previousOffset ||
-        checkpoint.projectionRevision !== Number(cursor['session_revision'])
+        checkpoint.projectionRevision !== Number(cursor['session_revision']) ||
+        !this.cursorHasPublishedGeneration(cursor)
       ) {
         return this.rejected(
           db,
@@ -759,7 +921,9 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       const eventOffset = Number(eventResult.lastInsertRowid);
       if (checkpoint.canonicalEventOffset !== eventOffset)
         throw new Error('pre_dispatch_event_offset_changed_inside_transaction');
+      this.input.failpoint?.('pre_dispatch:after_event');
       this.insertCheckpointRows(db, checkpoint);
+      this.input.failpoint?.('pre_dispatch:after_checkpoint');
       db.prepare(
         `INSERT INTO pre_dispatch_checkpoint_fact
            (checkpoint_id, checkpoint_event_id, candidate_envelope_ref, effective_envelope_ref,
@@ -787,10 +951,12 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         JSON.stringify(command.facts.unresolvedOutcomeRefs),
         checkpoint.createdAt,
       );
+      this.input.failpoint?.('pre_dispatch:after_facts');
       const nextRevision = session.revision + 1;
       db.prepare(
         'UPDATE runtime_ledger_session SET revision = ?, updated_at = ? WHERE session_id = ?',
       ).run(nextRevision, checkpoint.createdAt, command.sessionId);
+      this.input.failpoint?.('pre_dispatch:after_session_revision');
       this.markProjectionStale(
         db,
         command.sessionId,
@@ -798,6 +964,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         eventOffset,
         checkpoint.createdAt,
       );
+      this.input.failpoint?.('pre_dispatch:after_projection_stale');
       return this.commitReceipt(
         db,
         command,
@@ -993,8 +1160,10 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       this.assertSchema3FingerprintUnderLease(db);
       this.input.failpoint?.('migration:after_recheck');
       const topology = this.readAndValidateLegacyTopology(db);
+      this.input.failpoint?.('migration:before_schema');
       db.exec(RUNTIME_LEDGER_V4_DDL);
       this.input.failpoint?.('migration:after_schema');
+      this.input.failpoint?.('migration:before_sessions');
       const sessions = db
         .prepare(
           `SELECT s.session_id,
@@ -1053,8 +1222,10 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         }
       }
       this.input.failpoint?.('migration:after_sessions');
+      this.input.failpoint?.('migration:before_history_facts');
       this.backfillLegacyTopology(db, topology);
       this.input.failpoint?.('migration:after_history_facts');
+      this.input.failpoint?.('migration:before_events');
       const legacyEvents = db
         .prepare('SELECT * FROM session_event ORDER BY session_id, event_offset')
         .all() as Array<Record<string, unknown>>;
@@ -1128,19 +1299,26 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         ).run(this.lastEventOffset(db, sessionId), sessionId);
       }
       this.input.failpoint?.('migration:after_events');
+      this.input.failpoint?.('migration:before_documents');
       this.backfillLegacyManagedDocuments(db, sessions);
       this.input.failpoint?.('migration:after_documents');
+      this.input.failpoint?.('migration:before_verification');
       const foreignKeyFailures = db.prepare('PRAGMA foreign_key_check').all();
       if (foreignKeyFailures.length > 0) throw new Error('migration_foreign_key_failure');
-      this.verifyLegacyBackfillCounts(db, topology);
+      this.verifyLegacyBackfillCounts(db, topology, sessions.length, legacyEvents.length);
+      if (!runtimeLedgerSchemaMatchesExpectedShape(db, 4)) {
+        throw new Error('migration_schema_4_shape_mismatch');
+      }
       this.input.failpoint?.('migration:after_verification');
       const now = this.now();
+      this.input.failpoint?.('migration:before_schema_state');
       db.prepare(
         `INSERT INTO runtime_schema_state
            (singleton_id, version, migration_id, applied_digest, migration_status, applied_at)
          VALUES (1, 4, ?, ?, 'accepted', ?)`,
       ).run(MIGRATION_ID, sha256(RUNTIME_LEDGER_SCHEMA_DIGEST_INPUT), now);
       this.input.failpoint?.('migration:after_schema_state');
+      this.input.failpoint?.('migration:before_receipt');
       db.prepare(
         `INSERT INTO operation_receipt
            (operation_id, request_digest, operation_kind, outcome, refs_json, created_at)
@@ -1152,8 +1330,10 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         now,
       );
       this.input.failpoint?.('migration:after_receipt');
+      this.input.failpoint?.('migration:before_version_flip');
       db.exec('DELETE FROM runtime_schema_version;');
       db.exec('PRAGMA user_version = 4;');
+      this.input.failpoint?.('migration:after_version_flip');
       this.input.failpoint?.('migration:before_commit');
       db.exec('COMMIT');
       this.input.failpoint?.('migration:after_commit');
@@ -1204,6 +1384,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     if (
       !sameSortedNames(tables, SCHEMA_3_APPLICATION_TABLES) ||
       !sameSortedNames(indexes, SCHEMA_3_APPLICATION_INDEXES) ||
+      !runtimeLedgerSchemaMatchesExpectedShape(db, 3) ||
       versions.length !== 1 ||
       Number(versions[0]?.version) !== 3 ||
       (userVersion !== 0 && userVersion !== 3)
@@ -1399,20 +1580,68 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     sessions: readonly Record<string, unknown>[],
   ): void {
     const sessionIds = new Set(sessions.map(row => String(row['session_id'])));
-    const carriers = [
-      { table: 'run', id: 'run_id' },
-      { table: 'trace_event', id: 'trace_id' },
-      { table: 'manifest_snapshot', id: 'manifest_snapshot_id' },
-      { table: 'decision_record', id: 'decision_id' },
-      { table: 'session_event', id: 'event_id' },
+    const sliceBySession = new Map(
+      sessions.map(row => [
+        String(row['session_id']),
+        nullableString(row['active_slice_ref']) ??
+          `migration:unresolved:${String(row['session_id'])}`,
+      ]),
+    );
+    const carrierTables = [
+      { kind: 'run', id: 'run_id' },
+      { kind: 'trace_event', id: 'trace_id' },
+      { kind: 'manifest_snapshot', id: 'manifest_snapshot_id' },
+      { kind: 'decision_record', id: 'decision_id' },
+      { kind: 'session_event', id: 'event_id' },
+      { kind: 'composition_snapshot', id: 'composition_id' },
+      { kind: 'agent_binding', id: 'binding_id' },
+      { kind: 'assignment', id: 'assignment_id' },
+      { kind: 'ownership_claim', id: 'claim_id' },
     ] as const;
+    const carrierRows: readonly LegacyDocumentCarrier[] = carrierTables.flatMap(carrier =>
+      (
+        db
+          .prepare(`SELECT * FROM ${carrier.kind} ORDER BY session_id, ${carrier.id}`)
+          .all() as Array<Record<string, unknown>>
+      ).map(row => ({
+        kind: carrier.kind,
+        sourceId: String(row[carrier.id]),
+        sessionId: String(row['session_id']),
+        row,
+      })),
+    );
+    const registrations = carrierRows.filter(
+      carrier =>
+        carrier.kind === 'trace_event' && carrier.row['type'] === 'logical_document_registered',
+    );
+    const expectedDocumentIds = PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.map(
+      identity => identity.documentId,
+    );
+    for (const sessionId of sessionIds) {
+      const sessionRegistrations = registrations.filter(value => value.sessionId === sessionId);
+      if (sessionRegistrations.length === 0) continue;
+      if (sessionRegistrations.length !== PHASE_0R_MANAGED_DOCUMENT_IDENTITIES.length) {
+        throw new Error('migration_phase0r_logical_document_cardinality_mismatch');
+      }
+      if (
+        !sameSortedNames(
+          sessionRegistrations.map(value => value.sourceId),
+          expectedDocumentIds,
+        )
+      ) {
+        throw new Error('migration_phase0r_logical_document_identity_mismatch');
+      }
+    }
+    if (registrations.some(registration => !sessionIds.has(registration.sessionId))) {
+      throw new Error('legacy_document_dangling_session');
+    }
     const insertDocument = db.prepare(
       `INSERT INTO managed_document
          (session_id, document_id, slice_ref, role, media_type, owner_binding_ref,
           output_contract_ref, classification, durability, status, current_revision_id,
-          accepted_revision_id, projection_state)
+          accepted_revision_id, projection_state, created_at, updated_at)
        VALUES (?, ?, ?, ?, 'application/json', 'migration:schema-3',
-               'legacy:metadata-only', 'restricted', 'canonical', 'migrated', ?, NULL, 'stale')`,
+               'legacy:metadata-only', 'restricted', 'canonical', 'materialized', ?, NULL, 'stale', ?, ?)`,
     );
     const insertRevision = db.prepare(
       `INSERT INTO managed_document_revision
@@ -1425,56 +1654,142 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
          (link_id, from_revision_id, relation, target_kind, target_ref, created_at)
        VALUES (?, ?, 'evidence', 'schema_3_record', ?, ?)`,
     );
-    for (const carrier of carriers) {
-      const rows = db
-        .prepare(`SELECT * FROM ${carrier.table} ORDER BY session_id, ${carrier.id}`)
-        .all() as Array<Record<string, unknown>>;
-      for (const row of rows) {
-        const sessionId = String(row['session_id']);
-        if (!sessionIds.has(sessionId)) throw new Error('legacy_document_dangling_session');
-        const sourceId = String(row[carrier.id]);
-        const documentId = `legacy:${carrier.table}:${sourceId}`;
-        const revisionId = migrationRevisionId('document', sessionId, documentId);
-        const createdAt = legacyCreatedAt(row);
-        const sourceRef = `schema3:${carrier.table}:${sourceId}`;
-        insertDocument.run(
-          sessionId,
-          documentId,
-          nullableString(row['slice_ref']) ?? `migration:unresolved:${sessionId}`,
-          `legacy_${carrier.table}`,
-          revisionId,
+    const mappedCarrierKeys = new Set<string>();
+    for (const registration of registrations) {
+      const { row, sessionId, sourceId: documentId } = registration;
+      const identity = phase0rDocumentIdentity(documentId);
+      const registrationDetail = objectRecord(parseLegacyJson(row['detail_json']));
+      const carrierRefs = phase0rCarrierRefs(registrationDetail?.['carrierRefs']);
+      const recordedContentDigest = registrationDetail?.['recordedContentDigest'];
+      if (!identity || !registrationDetail || !carrierRefs) {
+        throw new Error('migration_phase0r_logical_document_registration_invalid');
+      }
+      if (
+        registrationDetail['documentId'] !== documentId ||
+        registrationDetail['role'] !== identity.role ||
+        registrationDetail['schemaVersion'] !== 3 ||
+        registrationDetail['canonicalCarrier'] !== 'trace_event' ||
+        registrationDetail['projectionStatus'] !== 'projection_pending_schema_migration' ||
+        row['status'] !== 'projection_pending_schema_migration' ||
+        typeof recordedContentDigest !== 'string' ||
+        !SHA256.test(recordedContentDigest)
+      ) {
+        throw new Error('migration_phase0r_logical_document_registration_invalid');
+      }
+      if (
+        carrierRefs.length !== identity.schema3CarrierKinds.length ||
+        new Set(carrierRefs.map(carrier => carrier.kind)).size !== carrierRefs.length ||
+        new Set(carrierRefs.map(carrier => `${carrier.kind}:${carrier.ref}`)).size !==
+          carrierRefs.length ||
+        !sameSortedNames(
+          carrierRefs.map(carrier => carrier.kind),
+          identity.schema3CarrierKinds,
+        )
+      ) {
+        throw new Error('migration_phase0r_logical_document_carrier_mapping_mismatch');
+      }
+      const relatedCarriers = carrierRefs.map(carrierRef => {
+        const matches = carrierRows.filter(
+          carrier =>
+            carrier.kind === carrierRef.kind &&
+            carrier.sourceId === carrierRef.ref &&
+            carrier.sessionId === sessionId &&
+            carrier.row['type'] !== 'logical_document_registered',
         );
-        insertRevision.run(
-          revisionId,
-          sessionId,
-          documentId,
-          sourceRef,
-          sha256(stableJson(row)),
-          JSON.stringify([sourceRef]),
-          nullableString(row['correlation_id']) ?? `migration:${sourceId}`,
-          createdAt,
-        );
+        if (matches.length !== 1) {
+          throw new Error('migration_phase0r_logical_document_carrier_missing_or_ambiguous');
+        }
+        const carrierKey = `${sessionId}:${carrierRef.kind}:${carrierRef.ref}`;
+        if (mappedCarrierKeys.has(carrierKey)) {
+          throw new Error('migration_phase0r_logical_document_carrier_reused');
+        }
+        mappedCarrierKeys.add(carrierKey);
+        return matches[0]!;
+      });
+      const evidenceRefs = [
+        `schema3:trace_event:${documentId}`,
+        ...relatedCarriers.map(carrier => `schema3:${carrier.kind}:${carrier.sourceId}`),
+      ].sort();
+      const sourceRef = `schema3:trace_event:${documentId}`;
+      const revisionId = migrationRevisionId('document', sessionId, documentId);
+      const createdAt = legacyCreatedAt(row);
+      insertDocument.run(
+        sessionId,
+        documentId,
+        sliceBySession.get(sessionId)!,
+        identity.role,
+        revisionId,
+        createdAt,
+        createdAt,
+      );
+      insertRevision.run(
+        revisionId,
+        sessionId,
+        documentId,
+        sourceRef,
+        recordedContentDigest,
+        JSON.stringify(evidenceRefs),
+        `migration:${documentId}`,
+        createdAt,
+      );
+      for (const evidenceRef of evidenceRefs) {
         insertLink.run(
-          migrationRevisionId('document-link', sessionId, documentId),
+          migrationRevisionId('document-link', sessionId, `${documentId}:${evidenceRef}`),
           revisionId,
-          sourceRef,
+          evidenceRef,
           createdAt,
         );
       }
     }
   }
 
-  private verifyLegacyBackfillCounts(db: DatabaseSyncInstance, topology: LegacyTopology): void {
+  private verifyLegacyBackfillCounts(
+    db: DatabaseSyncInstance,
+    topology: LegacyTopology,
+    sessionCount: number,
+    legacyEventCount: number,
+  ): void {
+    const registrationCount = Number(
+      (
+        db
+          .prepare(
+            `SELECT COUNT(*) AS count
+               FROM trace_event
+              WHERE type = 'logical_document_registered'`,
+          )
+          .get() as { count: number }
+      ).count,
+    );
     const expected = [
+      ['runtime_ledger_session', sessionCount],
+      ['projection_cursor', sessionCount],
+      ['work_history_event', legacyEventCount + sessionCount],
       ['composition_revision', topology.compositions.length],
       ['binding_revision', topology.bindings.length],
       ['assignment_revision', topology.assignments.length],
       ['ownership_claim_event', topology.claims.length],
+      ['managed_document', registrationCount],
+      ['managed_document_revision', registrationCount],
+      ['managed_document_payload', 0],
     ] as const;
     for (const [table, count] of expected) {
       const row = db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get() as { count: number };
       if (Number(row.count) !== count) throw new Error(`migration_${table}_count_mismatch`);
     }
+    const badDocumentHeads = db
+      .prepare(
+        `SELECT document_id
+           FROM managed_document d
+          WHERE current_revision_id IS NULL
+             OR NOT EXISTS (
+               SELECT 1 FROM managed_document_revision r
+                WHERE r.revision_id = d.current_revision_id
+                  AND r.session_id = d.session_id
+                  AND r.document_id = d.document_id
+             )`,
+      )
+      .all();
+    if (badDocumentHeads.length > 0) throw new Error('migration_managed_document_head_mismatch');
   }
 
   private async mutate(
@@ -1680,6 +1995,19 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     );
   }
 
+  private cursorHasPublishedGeneration(cursor: Record<string, unknown>): boolean {
+    return (
+      typeof cursor['generation_id'] === 'string' &&
+      cursor['generation_id'].length > 0 &&
+      typeof cursor['manifest_digest'] === 'string' &&
+      SHA256.test(cursor['manifest_digest']) &&
+      typeof cursor['generation_digest'] === 'string' &&
+      SHA256.test(cursor['generation_digest']) &&
+      typeof cursor['pointer_digest'] === 'string' &&
+      SHA256.test(cursor['pointer_digest'])
+    );
+  }
+
   private markProjectionStale(
     db: DatabaseSyncInstance,
     sessionId: string,
@@ -1709,6 +2037,82 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       return 'checkpoint_artifact_digest_mismatch';
     }
     if (!this.readCheckpointArtifact(resource)) return 'checkpoint_artifact_missing_or_corrupt';
+    return undefined;
+  }
+
+  private currentActiveOwnershipClaims(
+    db: DatabaseSyncInstance,
+    sessionId: string,
+  ): readonly CurrentOwnershipClaimRow[] {
+    return db
+      .prepare(
+        `SELECT current.claim_event_id, current.claim_logical_id,
+                current.assignment_revision_id, current.scope_kind, current.scope_ref,
+                current.transition
+           FROM ownership_claim_event current
+          WHERE current.session_id = ?
+            AND current.transition IN ('acquired', 'transferred')
+            AND NOT EXISTS (
+              SELECT 1
+                FROM ownership_claim_event later
+               WHERE later.session_id = current.session_id
+                 AND later.claim_logical_id = current.claim_logical_id
+                 AND (
+                   later.created_at > current.created_at OR
+                   (later.created_at = current.created_at AND
+                    later.claim_event_id > current.claim_event_id)
+                 )
+            )
+          ORDER BY current.scope_ref, current.claim_logical_id, current.claim_event_id`,
+      )
+      .all(sessionId) as unknown as CurrentOwnershipClaimRow[];
+  }
+
+  private verifyCheckpointClaimSelection(
+    db: DatabaseSyncInstance,
+    sessionId: string,
+    resources: readonly WorkCheckpointResourceSnapshot[],
+    selectedRefs: readonly string[],
+    prefix: 'checkpoint' | 'pre_dispatch',
+  ): string | undefined {
+    const activeClaims = this.currentActiveOwnershipClaims(db, sessionId);
+    for (let leftIndex = 0; leftIndex < activeClaims.length; leftIndex += 1) {
+      for (let rightIndex = leftIndex + 1; rightIndex < activeClaims.length; rightIndex += 1) {
+        if (scopeRefsOverlap(activeClaims[leftIndex]!, activeClaims[rightIndex]!)) {
+          return `${prefix}_active_claim_overlap`;
+        }
+      }
+    }
+    const selectedClaims = new Map<string, CurrentOwnershipClaimRow>();
+    for (const selectedRef of selectedRefs) {
+      const matches = activeClaims.filter(
+        claim => claim.claim_event_id === selectedRef || claim.claim_logical_id === selectedRef,
+      );
+      if (matches.length === 0) return `${prefix}_selected_claim_ref_missing_or_inactive`;
+      if (matches.length > 1) return `${prefix}_selected_claim_ref_ambiguous`;
+      selectedClaims.set(matches[0]!.claim_event_id, matches[0]!);
+    }
+    const omittedOverlappingClaim = activeClaims.some(
+      claim =>
+        !selectedClaims.has(claim.claim_event_id) &&
+        resources.some(resource =>
+          scopeRefsOverlap(claim, { scope_kind: 'path', scope_ref: resource.resourceRef }),
+        ),
+    );
+    if (omittedOverlappingClaim) return `${prefix}_active_claim_omitted`;
+    for (const resource of resources) {
+      const selectedForResource = activeClaims.filter(
+        claim =>
+          claim.claim_event_id === resource.ownershipClaimRef ||
+          claim.claim_logical_id === resource.ownershipClaimRef,
+      );
+      if (
+        selectedForResource.length !== 1 ||
+        !claimCoversResource(selectedForResource[0]!, resource.resourceRef)
+      ) {
+        return `${prefix}_resource_claim_not_active`;
+      }
+    }
     return undefined;
   }
 
@@ -1755,6 +2159,14 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       if (stableJson(checkpointEffects) !== stableJson([...allowedEffects].sort())) {
         return 'pre_dispatch_checkpoint_effects_mismatch';
       }
+      const claimSelectionFailure = this.verifyCheckpointClaimSelection(
+        db,
+        command.sessionId,
+        command.checkpoint.resourceSnapshots,
+        claimRefs,
+        'pre_dispatch',
+      );
+      if (claimSelectionFailure) return claimSelectionFailure;
       if (
         !this.referencesBelongToSession(
           db,
@@ -1814,13 +2226,17 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
       }>;
       const assignments = db
         .prepare(
-          `SELECT revision_id, binding_revision_id
+          `SELECT revision_id, binding_revision_id, assignment_logical_id,
+                  source_assignment_id, run_id
              FROM assignment_revision
             WHERE session_id = ? AND revision_id IN (${assignmentRefs.map(() => '?').join(', ')})`,
         )
         .all(command.sessionId, ...assignmentRefs) as Array<{
         revision_id: string;
         binding_revision_id: string;
+        assignment_logical_id: string;
+        source_assignment_id: string;
+        run_id: string;
       }>;
       const bindingRefSet = new Set(bindingRefs);
       const assignmentRefSet = new Set(assignmentRefs);
@@ -1829,19 +2245,15 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
           binding => binding.composition_revision_id !== command.facts.compositionRevisionRef,
         ) ||
         assignments.some(assignment => !bindingRefSet.has(assignment.binding_revision_id)) ||
-        claims.some(claim => !assignmentRefSet.has(claim.assignment_revision_id))
+        claims.some(claim => !assignmentRefSet.has(claim.assignment_revision_id)) ||
+        !assignments.some(
+          assignment =>
+            (assignment.assignment_logical_id === command.assignmentId ||
+              assignment.source_assignment_id === command.assignmentId) &&
+            assignment.run_id === command.runId,
+        )
       ) {
         return 'pre_dispatch_fact_graph_is_not_closed';
-      }
-      const activeExclusiveScopes = claims
-        .filter(
-          claim =>
-            (claim.transition === 'acquired' || claim.transition === 'transferred') &&
-            claim.mode === 'exclusive',
-        )
-        .map(claim => claim.scope_ref);
-      if (new Set(activeExclusiveScopes).size !== activeExclusiveScopes.length) {
-        return 'pre_dispatch_ownership_claim_overlap';
       }
       const acceptedClaimRefs = new Set(
         claims
@@ -1914,6 +2326,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
     for (const resource of checkpoint.resourceSnapshots) {
       if (resource.recovery === 'restorable') {
         const artifactBytes = this.readCheckpointArtifact(resource);
+        if (!artifactBytes) throw new Error('checkpoint_artifact_changed_inside_transaction');
         db.prepare(
           `INSERT OR IGNORE INTO immutable_artifact
              (content_digest, relative_path, byte_length, media_type, classification, created_at)
@@ -1921,7 +2334,7 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
         ).run(
           resource.contentDigest,
           `objects/sha256/${resource.contentDigest}`,
-          artifactBytes?.byteLength ?? 0,
+          artifactBytes.byteLength,
           checkpoint.createdAt,
         );
       }
@@ -1938,9 +2351,19 @@ export class SqliteWorkHistoryLedger implements RuntimeSessionLedgerPort, Runtim
 
   private readCheckpointArtifact(resource: WorkCheckpointResourceSnapshot): Uint8Array | null {
     if (this.input.dbPath === ':memory:') return null;
-    const target = join(dirname(this.input.dbPath), 'objects', 'sha256', resource.contentDigest);
+    const memoryRoot = dirname(this.input.dbPath);
+    const objectsRoot = join(memoryRoot, 'objects');
+    const algorithmRoot = join(objectsRoot, 'sha256');
+    const target = join(algorithmRoot, resource.contentDigest);
     try {
-      if (!existsSync(target) || lstatSync(target).isSymbolicLink()) return null;
+      if (
+        [memoryRoot, objectsRoot, algorithmRoot, target].some(
+          path => !existsSync(path) || lstatSync(path).isSymbolicLink(),
+        ) ||
+        !lstatSync(target).isFile()
+      ) {
+        return null;
+      }
       const bytes = readFileSync(target);
       return sha256(bytes) === resource.contentDigest ? bytes : null;
     } catch {

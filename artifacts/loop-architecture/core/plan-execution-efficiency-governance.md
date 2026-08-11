@@ -247,6 +247,13 @@ shared contract.
 - A declared successor is selected directly from the accepted roadmap. Do not
   dispatch successor auditors unless a material invalidation ref proves that the
   dependency graph, owner boundary, or user goal changed.
+- A completed validator assignment is not an accepted predecessor. Record a
+  revision-bound `phase_acceptance/v1` decision and keep the successor closed
+  for `rejected`, `narrowed`, or `unavailable` verdicts. Apply
+  [Phase Acceptance Gate Governance](phase-acceptance-gate-governance.md).
+- Do not dispatch readiness for a future phase while its predecessor acceptance
+  gate is closed. Task definitions may be prepared for DAG visibility, but
+  parallel work begins only among independent lanes of the active phase.
 - A phase receives one minimal readiness pass. A repeated finding, a second
   successor-selection attempt, or missing execution information routes to
   `ask_human`; it does not create another preparation layer.

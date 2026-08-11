@@ -7,6 +7,7 @@
 export type * from './application/ports/inbound/adjust-workflow-policy.js';
 export type * from './application/ports/inbound/adjust-workflow-spec.js';
 export type * from './application/ports/inbound/apply-improvement.js';
+export type * from './application/ports/inbound/assess-initial-runtime-mode.js';
 export type * from './application/ports/inbound/auto-apply-improvement.js';
 export type * from './application/ports/inbound/build-handoff-context-package.js';
 export type * from './application/ports/inbound/compute-quality-heatmap.js';
@@ -17,6 +18,7 @@ export type * from './application/ports/inbound/derive-runtime-execution-profile
 export type * from './application/ports/inbound/evaluate-context-sufficiency.js';
 export type * from './application/ports/inbound/evaluate-a2a-reviewer-lifecycle.js';
 export type * from './application/ports/inbound/evaluate-execution-confidence.js';
+export type * from './application/ports/inbound/evaluate-execution-mode-transition-readiness.js';
 export type * from './application/ports/inbound/evaluate-handoff-evidence-gate.js';
 export type * from './application/ports/inbound/evaluate-runtime-mode-transition.js';
 export type * from './application/ports/inbound/execute-workflow.js';
@@ -40,6 +42,7 @@ export type * from './application/ports/inbound/propose-improvement.js';
 export type * from './application/ports/inbound/record-execution-trace.js';
 export type * from './application/ports/inbound/record-workflow-observation.js';
 export type * from './application/ports/inbound/retrieve-execution-trace.js';
+export type * from './application/ports/inbound/resolve-initial-execution-envelope.js';
 export type * from './application/ports/inbound/rollback-improvement.js';
 export type * from './application/ports/inbound/run-negotiation-session.js';
 export type * from './application/ports/inbound/sync-agent-configuration.js';

@@ -5,6 +5,7 @@ import {
   ROUTING_CAPABILITY_IDS,
   ROUTING_HARD_SAFETY_ASSESSMENTS,
   ROUTING_HARD_SAFETY_FLOOR_IDS,
+  validateCapabilityOwnerHardSafetyDecisionSnapshot,
   type CapabilityOwnerDecisionFact,
   type CapabilityOwnerHardSafetyDecisionErrorReason,
   type CapabilityOwnerHardSafetyDecisionInput,
@@ -479,12 +480,12 @@ describe('capability-owner and hard-safety decision policy', () => {
 
   it('accepts exact bounds and rejects over-bounds material atomically', () => {
     const maximumRef = input();
-    maximumRef.sliceRef = `s${'a'.repeat(255)}`;
+    maximumRef.sliceRef = `slice:${'a'.repeat(250)}`;
     maximumRef.ownerDecisionFacts[0]!.sliceRef = maximumRef.sliceRef;
     expect(decideCapabilityOwnerHardSafety(maximumRef).sliceRef).toHaveLength(256);
 
     const overlongRef = input();
-    overlongRef.sliceRef = `s${'a'.repeat(256)}`;
+    overlongRef.sliceRef = `slice:${'a'.repeat(251)}`;
     expectDecisionError(() => decideCapabilityOwnerHardSafety(overlongRef), 'ref_invalid');
 
     const tooManyEvidenceRefs = input();
@@ -550,6 +551,75 @@ describe('capability-owner and hard-safety decision policy', () => {
     expect(first.evaluations[1]!.requestEvidenceRefs).toEqual(['evidence:request:network_access']);
   });
 
+  it('owns the exact registered-capability secret-containment reference exception', () => {
+    const result = decideCapabilityOwnerHardSafety(
+      input({
+        requestFacts: [requestFact('network_access')],
+        ownerDecisionFacts: [
+          ownerFact('network_access', 'allow', {
+            requiredHardSafetyFloorIds: ['secret_containment'],
+          }),
+        ],
+        hardSafetyFacts: [safetyFact('network_access', 'secret_containment', 'satisfied')],
+      }),
+    );
+
+    expect(result.evaluations[0]!.hardSafetyEvidence[0]).toMatchObject({
+      safetyFactRef: 'safety:network_access:secret_containment',
+      evidenceRefs: ['evidence:safety:network_access:secret_containment'],
+    });
+    expect(validateCapabilityOwnerHardSafetyDecisionSnapshot(structuredClone(result))).toEqual(
+      result,
+    );
+  });
+
+  it.each([
+    'safety:filesystem:secret_containment',
+    'evidence:safety:filesystem:secret_containment',
+    'safety:secret_containment',
+    'validation:safety:network_access:secret_containment',
+    'safety:network_access:secret_containment:extra',
+    'evidence:secret-private',
+  ])(
+    'rejects unregistered or inexact secret refs in generated and snapshot material: %s',
+    reference => {
+      const material = input({
+        requestFacts: [requestFact('network_access')],
+        ownerDecisionFacts: [
+          ownerFact('network_access', 'allow', {
+            requiredHardSafetyFloorIds: ['secret_containment'],
+          }),
+        ],
+        hardSafetyFacts: [safetyFact('network_access', 'secret_containment', 'satisfied')],
+      });
+      material.hardSafetyFacts[0]!.safetyFactRef = reference;
+      expectDecisionErrorWithoutEcho(
+        () => decideCapabilityOwnerHardSafety(material),
+        'ref_invalid',
+        reference,
+      );
+
+      const valid = decideCapabilityOwnerHardSafety(
+        input({
+          requestFacts: [requestFact('network_access')],
+          ownerDecisionFacts: [
+            ownerFact('network_access', 'allow', {
+              requiredHardSafetyFloorIds: ['secret_containment'],
+            }),
+          ],
+          hardSafetyFacts: [safetyFact('network_access', 'secret_containment', 'satisfied')],
+        }),
+      );
+      const forged = structuredClone(valid) as unknown as MutableDecision;
+      forged.evaluations[0]!.hardSafetyEvidence[0]!.safetyFactRef = reference;
+      expectDecisionErrorWithoutEcho(
+        () => validateCapabilityOwnerHardSafetyDecisionSnapshot(forged),
+        'ref_invalid',
+        reference,
+      );
+    },
+  );
+
   it('accepts an empty request set only with exact empty owner and safety sets', () => {
     const result = decideCapabilityOwnerHardSafety(
       input({ requestFacts: [], ownerDecisionFacts: [], hardSafetyFacts: [] }),
@@ -565,6 +635,89 @@ describe('capability-owner and hard-safety decision policy', () => {
       authorityEffect: 'none',
       runtimeEffect: 'none',
     });
+  });
+
+  it('owns validation of its resolved and unresolved decision snapshot contracts', () => {
+    const resolved = decideCapabilityOwnerHardSafety(input());
+    const unresolved = decideCapabilityOwnerHardSafety(
+      input({
+        ownerDecisionFacts: [
+          ownerFact('workspace_write', 'require_context', {
+            requiredActionRefs: ['action:context'],
+          }),
+        ],
+      }),
+    );
+
+    expect(validateCapabilityOwnerHardSafetyDecisionSnapshot(structuredClone(resolved))).toEqual(
+      resolved,
+    );
+    expect(validateCapabilityOwnerHardSafetyDecisionSnapshot(structuredClone(unresolved))).toEqual(
+      unresolved,
+    );
+    const blockedWithUnresolvedSafety = decideCapabilityOwnerHardSafety(
+      input({
+        ownerDecisionFacts: [
+          ownerFact('workspace_write', 'block', {
+            requiredHardSafetyFloorIds: ['sandbox_boundary'],
+          }),
+        ],
+        hardSafetyFacts: [
+          safetyFact('workspace_write', 'sandbox_boundary', 'unresolved', 'require_context'),
+        ],
+      }),
+    );
+    expect(
+      validateCapabilityOwnerHardSafetyDecisionSnapshot(
+        structuredClone(blockedWithUnresolvedSafety),
+      ),
+    ).toEqual(blockedWithUnresolvedSafety);
+
+    const forged = structuredClone(unresolved) as unknown as MutableDecision;
+    forged.status = 'resolved';
+    delete forged.unresolvedOutcomes;
+    delete forged.requiredActionRefs;
+    forged.routingCapabilityDecisions = [];
+    expectDecisionError(
+      () => validateCapabilityOwnerHardSafetyDecisionSnapshot(forged),
+      'owner_outcome_invalid',
+    );
+
+    const identityMismatch = structuredClone(resolved) as unknown as MutableDecision;
+    identityMismatch.routingCapabilityDecisions[0]!.ownerRef = 'owner:different-owner';
+    expectDecisionError(
+      () => validateCapabilityOwnerHardSafetyDecisionSnapshot(identityMismatch),
+      'identity_mismatch',
+    );
+  });
+
+  it.each([
+    'evidence:systemPrompt-private',
+    'owner:credentialPayload-private',
+    'evidence:APIKey-private',
+  ])('rejects secret-shaped decision snapshot refs without value echo: %s', reference => {
+    const forged = structuredClone(
+      decideCapabilityOwnerHardSafety(input()),
+    ) as unknown as MutableDecision;
+    forged.evaluations[0]!.ownerRef = reference;
+    let error: unknown;
+    try {
+      validateCapabilityOwnerHardSafetyDecisionSnapshot(forged);
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toMatchObject({ reason: 'ref_invalid' });
+    expect(String(error)).not.toContain(reference);
+  });
+
+  it('preserves legitimate content references in both generated and validated snapshots', () => {
+    const result = decideCapabilityOwnerHardSafety(
+      input({ evaluationEvidenceRefs: ['content:request-abcdef'] }),
+    );
+    expect(result.evaluationEvidenceRefs).toContain('content:request-abcdef');
+    expect(validateCapabilityOwnerHardSafetyDecisionSnapshot(structuredClone(result))).toEqual(
+      result,
+    );
   });
 });
 
@@ -676,6 +829,25 @@ function expectDecisionError(
   );
 }
 
+function expectDecisionErrorWithoutEcho(
+  action: () => unknown,
+  reason: CapabilityOwnerHardSafetyDecisionErrorReason,
+  rejectedValue: string,
+): void {
+  let error: unknown;
+  try {
+    action();
+  } catch (caught) {
+    error = caught;
+  }
+  expect(error).toMatchObject({
+    name: 'CapabilityOwnerHardSafetyDecisionError',
+    reason,
+    wouldBlock: true,
+  });
+  expect(String(error)).not.toContain(rejectedValue);
+}
+
 function expectDeeplyFrozen(value: unknown): void {
   if (typeof value !== 'object' || value === null) return;
   expect(Object.isFrozen(value)).toBe(true);
@@ -695,3 +867,8 @@ type Mutable<T> = {
 
 type MutableInput = Mutable<CapabilityOwnerHardSafetyDecisionInput>;
 type MutableSafetyFact = Mutable<RoutingHardSafetyFact>;
+type MutableDecision = Mutable<ReturnType<typeof decideCapabilityOwnerHardSafety>> & {
+  status: 'resolved' | 'unresolved';
+  unresolvedOutcomes?: Array<'require_context' | 'require_approval'>;
+  requiredActionRefs?: string[];
+};

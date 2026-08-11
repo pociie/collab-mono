@@ -252,6 +252,16 @@ export class CheckpointRecoveryPolicy {
         : WorkCheckpoint.rehydrate(input.checkpoint);
     const target = checkpoint.toSnapshot();
     const currentSession = required(input.current.sessionRef, 'current.sessionRef');
+    const missingFreshnessEvidence =
+      input.current.sessionRevision === undefined ||
+      input.current.projectionCanonicalEventOffset === undefined ||
+      input.current.projectionCursorRef === undefined ||
+      input.current.workspaceIdentityRef === undefined ||
+      input.current.inspectedAt === undefined ||
+      (input.current.planExpiresAt === undefined &&
+        input.current.authorityDecision?.expiresAt === undefined) ||
+      input.current.claimSetDigest === undefined ||
+      input.current.externalEffectSetDigest === undefined;
     const currentRecoveryEpoch = counter(input.current.recoveryEpoch, 'current.recoveryEpoch');
     const inspectedSessionRevision = counter(
       input.current.sessionRevision ?? 0,
@@ -282,11 +292,22 @@ export class CheckpointRecoveryPolicy {
       '1970-01-01T00:00:00.000Z',
       'current.inspectedAt',
     );
-    const planExpiresAt = timestamp(
+    const declaredPlanExpiresAt = timestamp(
       input.current.planExpiresAt ?? input.current.authorityDecision?.expiresAt,
       '1970-01-01T00:00:00.000Z',
       'current.planExpiresAt',
     );
+    const authorityExpiresAt = input.current.authorityDecision?.expiresAt
+      ? timestamp(
+          input.current.authorityDecision.expiresAt,
+          declaredPlanExpiresAt,
+          'current.authorityDecision.expiresAt',
+        )
+      : undefined;
+    const planExpiresAt =
+      authorityExpiresAt && Date.parse(authorityExpiresAt) < Date.parse(declaredPlanExpiresAt)
+        ? authorityExpiresAt
+        : declaredPlanExpiresAt;
     const currentClaimSetDigest = digest(
       input.current.claimSetDigest ?? '0'.repeat(64),
       'current.claimSetDigest',
@@ -393,6 +414,25 @@ export class CheckpointRecoveryPolicy {
       target.resourceSnapshots.map(resource => [resource.resourceRef, resource] as const),
     );
 
+    if (missingFreshnessEvidence) blockers.push('recovery_freshness_evidence_missing');
+    if (!input.current.authorityDecision) blockers.push('recovery_authority_unavailable');
+    if (input.current.sourceInspectionState !== 'ready') {
+      blockers.push(
+        input.current.sourceInspectionState === 'failed'
+          ? 'source_inspection_failed'
+          : 'source_inspection_unavailable',
+      );
+    }
+    if (
+      target.resourceSnapshots.some(resource => resource.recovery === 'restorable') &&
+      input.current.checkpointArtifacts === undefined
+    ) {
+      blockers.push('checkpoint_artifact_inspection_unavailable');
+    }
+    if (target.externalEffectRefs.some(ref => !effectRefs.includes(ref))) {
+      blockers.push('external_effect_inventory_incomplete');
+    }
+
     for (const artifact of input.current.checkpointArtifacts ?? []) {
       const checkpointResource = checkpointResources.get(artifact.resourceRef);
       if (!checkpointResource || checkpointResource.contentDigest !== artifact.expectedDigest) {
@@ -449,7 +489,6 @@ export class CheckpointRecoveryPolicy {
       }
     }
 
-    if (input.current.sourceInspectionState === 'failed') blockers.push('source_inspection_failed');
     if (sortedDrift.some(drift => drift.inspectionFailure)) {
       blockers.push('source_resource_inspection_failed');
     }
@@ -457,7 +496,8 @@ export class CheckpointRecoveryPolicy {
     if (
       input.current.projectionState === 'stale' ||
       input.current.projectionState === 'rebuild_required' ||
-      projectionEventOffset !== currentEventOffset
+      projectionEventOffset !== currentEventOffset ||
+      inspectedProjectionRevision !== inspectedSessionRevision
     ) {
       blockers.push('projection_not_fresh');
       operations.push({
@@ -469,6 +509,9 @@ export class CheckpointRecoveryPolicy {
     if (currentEventOffset < target.canonicalEventOffset) {
       blockers.push('canonical_event_position_precedes_checkpoint');
     }
+    if (inspectedSessionRevision < target.sessionRevision) {
+      blockers.push('session_revision_precedes_checkpoint');
+    }
     if (artifactFailures.some(artifact => artifact.state === 'missing')) {
       blockers.push('checkpoint_artifact_missing');
     }
@@ -477,6 +520,7 @@ export class CheckpointRecoveryPolicy {
     }
     if (uncompensatedEffects.length > 0) blockers.push('external_effect_not_compensable');
     if (authorityDecision === 'denied') blockers.push('recovery_authority_denied');
+    if (authorityDecision === 'unavailable') blockers.push('recovery_authority_unavailable');
     if (
       planExpiresAt !== '1970-01-01T00:00:00.000Z' &&
       Date.parse(inspectedAt) >= Date.parse(planExpiresAt)

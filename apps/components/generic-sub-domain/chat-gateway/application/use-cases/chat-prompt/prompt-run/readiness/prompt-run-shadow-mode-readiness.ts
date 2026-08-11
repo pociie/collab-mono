@@ -7,6 +7,7 @@ import type {
 import type { PromptRunShadowCapabilityReader } from '../../../../ports/outbound/run/prompt-run-shadow-capability-reader.js';
 import type {
   PromptRunShadowConfidenceBand,
+  PromptRunShadowComparisonAxisObservation,
   PromptRunShadowModeObservation,
   PromptRunShadowModeObservationRecorder,
   PromptRunShadowWorkspaceStatus,
@@ -25,10 +26,33 @@ import type {
   PromptRunShadowModeTransitionReason,
 } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
 import {
-  PromptRunShadowMismatchClassifier,
   PromptRunShadowModeSelector,
   PromptRunShadowWorkspaceProjection,
 } from '../../../../../domain/prompt-run/index.js';
+import {
+  PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_UNAVAILABLE,
+  PromptRunShadowMismatchClassifier,
+  type PromptRunAgentRuntimeModelDecisionEvidence,
+} from '../../../../../domain/prompt-run/shadow-mode/prompt-run-shadow-mismatch-classifier.js';
+
+const PROMPT_RUN_SHADOW_COMPARISON_AXIS_ORDER = Object.freeze([
+  'route',
+  'topology',
+  'tier',
+  'workstream_role',
+  'workspace',
+  'rejected_selection',
+] as const);
+
+const PROMPT_RUN_SHADOW_COMPARISON_UNAVAILABLE = Object.freeze(
+  PROMPT_RUN_SHADOW_COMPARISON_AXIS_ORDER.map(axis =>
+    Object.freeze({
+      axis,
+      status: 'unknown' as const,
+      mismatches: Object.freeze([]),
+    }),
+  ),
+);
 
 export interface PromptRunShadowModeReadinessInput {
   readonly requestRefId: string;
@@ -52,6 +76,18 @@ export interface PromptRunShadowModeReadinessDependencies {
   readonly capabilityReader: PromptRunShadowCapabilityReader;
   readonly recorder: PromptRunShadowModeObservationRecorder;
   readonly postureReader: PromptRunShadowPostureReader;
+  readonly modelDecisionEvidenceReader: PromptRunAgentRuntimeModelDecisionEvidenceReader;
+}
+
+/**
+ * Private Gateway seam for the assignment-correlated Agent Runtime projection.
+ * It deliberately exposes no provider, model, endpoint, service, or price fact.
+ */
+export interface PromptRunAgentRuntimeModelDecisionEvidenceReader {
+  read(input: {
+    readonly requestRefId: string;
+    readonly taskRefId?: string;
+  }): PromptRunAgentRuntimeModelDecisionEvidence;
 }
 
 interface PromptRunShadowModeDerivationDependencies {
@@ -102,11 +138,11 @@ export class PromptRunShadowModeReadiness {
         policyVersion,
         ownerSafety,
       } = derivation;
-      const mismatchCategories = this.mismatches.classify({
+      const comparison = this.mismatches.compare({
         selectionRejected: selection.trustedRejected,
+        modelDecisionEvidence: safeModelDecisionEvidence(this.dependencies, input),
         shadow: {
           workflow: shadow.execution.workflow,
-          modelTier: shadow.execution.modelTier,
           workstreams: shadow.workstreams,
           workspaceStatus: shadowWorkspaceStatus(shadow.workspace.status),
         },
@@ -132,7 +168,8 @@ export class PromptRunShadowModeReadiness {
           workspaceStatus: shadowWorkspaceStatus(shadow.workspace.status),
           authorityLookupExpected: workspace.authorityLookupExpected,
           enforcementPosture,
-          mismatches: mismatchCategories,
+          comparisonAxes: comparison.axes,
+          mismatches: recordedComparisonMismatches(comparison),
           zeroGrant: ownerSafety.zeroGrant,
           hardSafety: ownerSafety.hardSafety,
           finalEdgeEnforcement: ownerSafety.finalEdgeEnforcement,
@@ -162,6 +199,7 @@ export class PromptRunShadowModeReadiness {
         workspaceStatus: 'not_requested',
         authorityLookupExpected: false,
         enforcementPosture: 'enforced',
+        comparisonAxes: PROMPT_RUN_SHADOW_COMPARISON_UNAVAILABLE,
         mismatches: ['shadow_profile_derivation_unavailable'],
         zeroGrant: 'unavailable',
         hardSafety: 'unavailable',
@@ -182,6 +220,34 @@ export class PromptRunShadowModeReadiness {
     } catch {
       // Shadow evidence must never change the effective legacy prompt path.
     }
+  }
+}
+
+function recordedComparisonMismatches(comparison: {
+  readonly axes: readonly PromptRunShadowComparisonAxisObservation[];
+  readonly mismatches: PromptRunShadowModeObservation['mismatches'];
+}): PromptRunShadowModeObservation['mismatches'] {
+  if (
+    comparison.mismatches.length === 1 &&
+    comparison.mismatches[0] === 'aligned' &&
+    comparison.axes.some(axis => axis.status === 'unknown')
+  ) {
+    return Object.freeze([]);
+  }
+  return comparison.mismatches;
+}
+
+function safeModelDecisionEvidence(
+  dependencies: PromptRunShadowModeReadinessDependencies,
+  input: PromptRunShadowModeReadinessInput,
+): PromptRunAgentRuntimeModelDecisionEvidence {
+  try {
+    return dependencies.modelDecisionEvidenceReader.read({
+      requestRefId: input.requestRefId,
+      ...(input.taskRefId === undefined ? {} : { taskRefId: input.taskRefId }),
+    });
+  } catch {
+    return PROMPT_RUN_AGENT_RUNTIME_MODEL_DECISION_EVIDENCE_UNAVAILABLE;
   }
 }
 

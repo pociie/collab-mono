@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reasoning-evidence-metadata.schema.json",
+  "title": "Reasoning Evidence Metadata",
+  "description": "Immutable, content-free metadata for provider-exposed or explicitly authored reasoning evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidenceId",
+    "tenantRef",
+    "workspaceRef",
+    "sessionId",
+    "contentKind",
+    "producerType",
+    "sourceSystemRef",
+    "sourceEventRef",
+    "availability",
+    "classification",
+    "accessPolicyRef",
+    "retentionPolicyRef",
+    "createdByPrincipalRef",
+    "capturedAt",
+    "correlationRef",
+    "schemaVersion",
+    "policyVersion",
+    "deletionState",
+    "legalHoldState"
+  ],
+  "properties": {
+    "evidenceId": { "$ref": "#/$defs/ref" },
+    "tenantRef": { "$ref": "#/$defs/ref" },
+    "workspaceRef": { "$ref": "#/$defs/ref" },
+    "sessionId": { "$ref": "#/$defs/ref" },
+    "sliceRef": { "$ref": "#/$defs/ref" },
+    "runId": { "$ref": "#/$defs/ref" },
+    "assignmentRef": { "$ref": "#/$defs/ref" },
+    "contentKind": { "$ref": "#/$defs/contentKind" },
+    "producerType": {
+      "enum": ["provider", "model", "agent", "human", "lifecycle_system", "migration"]
+    },
+    "sourceSystemRef": { "$ref": "#/$defs/ref" },
+    "providerRef": { "$ref": "#/$defs/ref" },
+    "modelRef": { "$ref": "#/$defs/ref" },
+    "providerExposureRef": { "$ref": "#/$defs/ref" },
+    "sourceEventRef": { "$ref": "#/$defs/ref" },
+    "availability": { "$ref": "#/$defs/availability" },
+    "classification": {
+      "enum": ["public", "workspace_internal", "restricted", "secret_prohibited"]
+    },
+    "mediaType": { "type": "string", "minLength": 1, "maxLength": 255 },
+    "byteLength": { "type": "integer", "minimum": 0 },
+    "contentRef": { "$ref": "#/$defs/ref" },
+    "keyedContentDigest": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{64}|[A-Za-z0-9_-]{43,128})$"
+    },
+    "digestAlgorithm": { "const": "HMAC-SHA-256" },
+    "digestKeyRef": { "$ref": "#/$defs/ref" },
+    "accessPolicyRef": { "$ref": "#/$defs/ref" },
+    "retentionPolicyRef": { "$ref": "#/$defs/ref" },
+    "processingBasisRef": { "$ref": "#/$defs/ref" },
+    "consentRef": { "$ref": "#/$defs/ref" },
+    "createdByPrincipalRef": { "$ref": "#/$defs/ref" },
+    "capturedAt": { "$ref": "#/$defs/timestamp" },
+    "expiresAt": { "$ref": "#/$defs/timestamp" },
+    "correlationRef": { "$ref": "#/$defs/ref" },
+    "causationRef": { "$ref": "#/$defs/ref" },
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "policyVersion": { "$ref": "#/$defs/ref" },
+    "supersedesRef": { "$ref": "#/$defs/ref" },
+    "deletionState": {
+      "enum": [
+        "not_requested",
+        "requested",
+        "approved",
+        "tombstoned",
+        "key_destroyed",
+        "ciphertext_purged",
+        "verified"
+      ]
+    },
+    "legalHoldState": { "enum": ["not_held", "active", "released"] }
+  },
+  "allOf": [
+    {
+      "anyOf": [{ "required": ["processingBasisRef"] }, { "required": ["consentRef"] }]
+    },
+    {
+      "if": {
+        "properties": { "availability": { "const": "captured" } },
+        "required": ["availability"]
+      },
+      "then": {
+        "required": [
+          "mediaType",
+          "byteLength",
+          "contentRef",
+          "keyedContentDigest",
+          "digestAlgorithm",
+          "digestKeyRef"
+        ],
+        "not": {
+          "properties": { "classification": { "const": "secret_prohibited" } },
+          "required": ["classification"]
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            { "required": ["mediaType"] },
+            { "required": ["byteLength"] },
+            { "required": ["contentRef"] },
+            { "required": ["keyedContentDigest"] },
+            { "required": ["digestAlgorithm"] },
+            { "required": ["digestKeyRef"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contentKind": {
+            "enum": ["provider_reasoning_summary", "provider_exposed_reasoning_trace"]
+          },
+          "availability": { "const": "captured" }
+        },
+        "required": ["contentKind", "availability"]
+      },
+      "then": {
+        "required": ["providerRef", "providerExposureRef"],
+        "properties": { "producerType": { "const": "provider" } }
+      }
+    }
+  ],
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,15}:v[1-9][0-9]?:[a-z][a-z0-9-]{1,31}:[0-9a-f]{32}$"
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "contentKind": {
+      "enum": [
+        "free_form_reason",
+        "natural_language_rationale",
+        "provider_reasoning_summary",
+        "provider_exposed_reasoning_trace",
+        "raw_prompt",
+        "model_decision_narrative",
+        "lifecycle_narrative"
+      ]
+    },
+    "availability": {
+      "enum": [
+        "captured",
+        "redacted",
+        "not_exposed_by_provider",
+        "withheld_by_provider",
+        "capture_not_supported",
+        "unavailable"
+      ]
+    }
+  }
+}

@@ -3,13 +3,15 @@ import type {
   RoutingCapabilityRequest,
 } from './routing-domain-contract.js';
 import { ROUTING_CAPABILITY_IDS, type RoutingCapabilityId } from './routing-vocabulary.js';
+import {
+  RuntimeOpaqueReferenceError,
+  runtimeOpaqueReferenceFrom,
+} from '../reference/runtime-opaque-reference.js';
 
-const MAX_REF_LENGTH = 256;
 const MAX_REF_LIST_ITEMS = 64;
 const MAX_FACT_LIST_ITEMS = 256;
 const MAX_MATERIAL_SCAN_DEPTH = 32;
 const MAX_MATERIAL_SCAN_ENTRIES = 32_768;
-const VALUE_SAFE_REF = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$/;
 
 const REPLAYABLE_AUTHORITY_KEYS = new Set([
   'authorization',
@@ -241,6 +243,17 @@ export function decideCapabilityOwnerHardSafety(input: unknown): CapabilityOwner
   }
 }
 
+export function validateCapabilityOwnerHardSafetyDecisionSnapshot(
+  input: unknown,
+): CapabilityOwnerHardSafetyDecision {
+  try {
+    assertValueSafeMaterial(input);
+    return deepFreeze(decisionSnapshotFrom(input));
+  } catch (error) {
+    throw normalizedDecisionError(error);
+  }
+}
+
 function decisionFrom(facts: ValidatedDecisionFacts): CapabilityOwnerHardSafetyDecision {
   const owners = new Map(
     facts.ownerDecisionFacts.map(owner => [owner.capabilityId, owner] as const),
@@ -398,6 +411,398 @@ function routingCapabilityDecisionFrom(
     decisionRef: evaluation.ownerDecisionRef,
     evidenceRefs: [...evaluation.evidenceRefs],
   };
+}
+
+function decisionSnapshotFrom(input: unknown): CapabilityOwnerHardSafetyDecision {
+  const discriminator = exactRecord(
+    input,
+    [
+      'sliceRef',
+      'boundedOutcomeRef',
+      'status',
+      'evaluations',
+      'routingCapabilityDecisions',
+      'evaluationEvidenceRefs',
+      'authoritySource',
+      'authorityEffect',
+      'runtimeEffect',
+    ],
+    ['unresolvedOutcomes', 'requiredActionRefs'],
+  );
+  if (
+    ownValue(discriminator, 'authoritySource') !== 'capability_owner_policy' ||
+    ownValue(discriminator, 'authorityEffect') !== 'none' ||
+    ownValue(discriminator, 'runtimeEffect') !== 'none'
+  ) {
+    throw new CapabilityOwnerHardSafetyDecisionError('material_invalid');
+  }
+  const sliceRef = valueSafeRef(ownValue(discriminator, 'sliceRef'));
+  const boundedOutcomeRef = valueSafeRef(ownValue(discriminator, 'boundedOutcomeRef'));
+  const evaluations = factArray(ownValue(discriminator, 'evaluations'))
+    .map(evaluationSnapshotFrom)
+    .sort(compareEvaluations);
+  assertUnique(
+    evaluations.map(evaluation => evaluation.capabilityId),
+    'identity_mismatch',
+  );
+  if (
+    evaluations.some(
+      evaluation =>
+        evaluation.sliceRef !== sliceRef || evaluation.boundedOutcomeRef !== boundedOutcomeRef,
+    )
+  ) {
+    throw new CapabilityOwnerHardSafetyDecisionError('identity_mismatch');
+  }
+  const evaluationEvidenceRefs = [
+    ...refArray(ownValue(discriminator, 'evaluationEvidenceRefs')),
+  ].sort(compareStrings);
+  if (
+    evaluations.length > 0 &&
+    !sameValues(
+      evaluationEvidenceRefs,
+      sortedValues(evaluations.flatMap(evaluation => evaluation.evidenceRefs)),
+    )
+  ) {
+    throw new CapabilityOwnerHardSafetyDecisionError('causation_missing');
+  }
+
+  const common = {
+    sliceRef,
+    boundedOutcomeRef,
+    evaluations,
+    evaluationEvidenceRefs,
+    authoritySource: 'capability_owner_policy' as const,
+    authorityEffect: 'none' as const,
+    runtimeEffect: 'none' as const,
+  };
+  const status = ownValue(discriminator, 'status');
+  const unresolved = evaluations.filter(
+    evaluation =>
+      evaluation.outcome === 'require_context' || evaluation.outcome === 'require_approval',
+  );
+  if (status === 'unresolved') {
+    exactRecord(
+      input,
+      [
+        'sliceRef',
+        'boundedOutcomeRef',
+        'status',
+        'evaluations',
+        'routingCapabilityDecisions',
+        'evaluationEvidenceRefs',
+        'authoritySource',
+        'authorityEffect',
+        'runtimeEffect',
+        'unresolvedOutcomes',
+        'requiredActionRefs',
+      ],
+      [],
+    );
+    const unresolvedOutcomes = enumArray(
+      ownValue(discriminator, 'unresolvedOutcomes'),
+      ['require_context', 'require_approval'] as const,
+      'owner_outcome_invalid',
+    );
+    const requiredActionRefs = [...refArray(ownValue(discriminator, 'requiredActionRefs'))].sort(
+      compareStrings,
+    );
+    const expectedOutcomes = (['require_context', 'require_approval'] as const).filter(outcome =>
+      unresolved.some(evaluation => evaluation.outcome === outcome),
+    );
+    const expectedActions = sortedValues(
+      unresolved.flatMap(evaluation => evaluation.requiredActionRefs),
+    );
+    if (
+      unresolved.length === 0 ||
+      requiredActionRefs.length === 0 ||
+      !sameValues(unresolvedOutcomes, expectedOutcomes) ||
+      !sameValues(requiredActionRefs, expectedActions) ||
+      boundedArray(ownValue(discriminator, 'routingCapabilityDecisions'), MAX_FACT_LIST_ITEMS)
+        .length !== 0
+    ) {
+      throw new CapabilityOwnerHardSafetyDecisionError('identity_mismatch');
+    }
+    return {
+      ...common,
+      status,
+      routingCapabilityDecisions: [],
+      unresolvedOutcomes,
+      requiredActionRefs,
+    };
+  }
+
+  exactRecord(
+    input,
+    [
+      'sliceRef',
+      'boundedOutcomeRef',
+      'status',
+      'evaluations',
+      'routingCapabilityDecisions',
+      'evaluationEvidenceRefs',
+      'authoritySource',
+      'authorityEffect',
+      'runtimeEffect',
+    ],
+    [],
+  );
+  if (status !== 'resolved' || unresolved.length > 0) {
+    throw new CapabilityOwnerHardSafetyDecisionError('owner_outcome_invalid');
+  }
+  return {
+    ...common,
+    status,
+    routingCapabilityDecisions: routingCapabilityDecisionsSnapshotFrom(
+      ownValue(discriminator, 'routingCapabilityDecisions'),
+      evaluations,
+    ),
+  };
+}
+
+function evaluationSnapshotFrom(value: unknown): CapabilityOwnerHardSafetyEvaluation {
+  const material = exactRecord(
+    value,
+    [
+      'sliceRef',
+      'boundedOutcomeRef',
+      'requestRef',
+      'derivationRef',
+      'capabilityId',
+      'requestRequirement',
+      'ownerRef',
+      'ownerPolicyRef',
+      'ownerDecisionRef',
+      'authorityRequirement',
+      'outcome',
+      'requiredHardSafetyFloorIds',
+      'appliedHardSafetyFloorIds',
+      'requiredActionRefs',
+      'requestEvidenceRefs',
+      'ownerEvidenceRefs',
+      'hardSafetyEvidence',
+      'evidenceRefs',
+      'authoritySource',
+      'authorityEffect',
+      'runtimeEffect',
+    ],
+    ['positiveAuthorityRef'],
+  );
+  const outcome = enumValue(
+    ownValue(material, 'outcome'),
+    CAPABILITY_OWNER_HARD_SAFETY_OUTCOMES,
+    'owner_outcome_invalid',
+  );
+  const authorityRequirement = enumValue(
+    ownValue(material, 'authorityRequirement'),
+    ['not_required', 'required'] as const,
+    'authority_invalid',
+  );
+  const positiveAuthorityRef = optionalRef(material, 'positiveAuthorityRef');
+  const requiredActionRefs = [...refArray(ownValue(material, 'requiredActionRefs'))].sort(
+    compareStrings,
+  );
+  assertAuthorityContract(outcome, authorityRequirement, positiveAuthorityRef);
+  assertSnapshotActionContract(outcome, requiredActionRefs);
+  if (
+    ownValue(material, 'authoritySource') !== 'capability_owner_policy' ||
+    ownValue(material, 'authorityEffect') !== 'none' ||
+    ownValue(material, 'runtimeEffect') !== 'none'
+  ) {
+    throw new CapabilityOwnerHardSafetyDecisionError('material_invalid');
+  }
+
+  const requiredHardSafetyFloorIds = sortedFloorIds(
+    ownValue(material, 'requiredHardSafetyFloorIds'),
+  );
+  const appliedHardSafetyFloorIds = sortedFloorIds(ownValue(material, 'appliedHardSafetyFloorIds'));
+  const hardSafetyEvidence = factArray(ownValue(material, 'hardSafetyEvidence'))
+    .map(appliedHardSafetySnapshotFrom)
+    .sort(compareAppliedSafetyFacts);
+  const minimumHardSafetyOutcome = hardSafetyEvidence.reduce(
+    (current, evidence) =>
+      moreRestrictiveOutcome(
+        current,
+        evidence.assessment === 'violated'
+          ? 'block'
+          : evidence.assessment === 'unresolved'
+            ? (evidence.unresolvedOutcome ?? 'require_context')
+            : 'allow',
+      ),
+    'allow' as CapabilityOwnerHardSafetyOutcome,
+  );
+  if (
+    !sameValues(requiredHardSafetyFloorIds, appliedHardSafetyFloorIds) ||
+    !sameValues(
+      appliedHardSafetyFloorIds,
+      hardSafetyEvidence.map(evidence => evidence.floorId),
+    ) ||
+    OUTCOME_PRECEDENCE[outcome] < OUTCOME_PRECEDENCE[minimumHardSafetyOutcome] ||
+    !containsEvery(
+      requiredActionRefs,
+      hardSafetyEvidence.flatMap(evidence => evidence.requiredActionRefs ?? []),
+    )
+  ) {
+    throw new CapabilityOwnerHardSafetyDecisionError('safety_subset_invalid');
+  }
+  const requestEvidenceRefs = [...nonEmptyRefArray(ownValue(material, 'requestEvidenceRefs'))].sort(
+    compareStrings,
+  );
+  const ownerEvidenceRefs = [...nonEmptyRefArray(ownValue(material, 'ownerEvidenceRefs'))].sort(
+    compareStrings,
+  );
+  const evidenceRefs = [...nonEmptyRefArray(ownValue(material, 'evidenceRefs'))].sort(
+    compareStrings,
+  );
+  if (
+    !containsEvery(evidenceRefs, requestEvidenceRefs) ||
+    !containsEvery(evidenceRefs, ownerEvidenceRefs) ||
+    !containsEvery(
+      evidenceRefs,
+      hardSafetyEvidence.flatMap(evidence => evidence.evidenceRefs),
+    )
+  ) {
+    throw new CapabilityOwnerHardSafetyDecisionError('causation_missing');
+  }
+
+  return {
+    sliceRef: valueSafeRef(ownValue(material, 'sliceRef')),
+    boundedOutcomeRef: valueSafeRef(ownValue(material, 'boundedOutcomeRef')),
+    requestRef: valueSafeRef(ownValue(material, 'requestRef')),
+    derivationRef: valueSafeRef(ownValue(material, 'derivationRef')),
+    capabilityId: enumValue(
+      ownValue(material, 'capabilityId'),
+      ROUTING_CAPABILITY_IDS,
+      'capability_invalid',
+    ),
+    requestRequirement: enumValue(
+      ownValue(material, 'requestRequirement'),
+      ['required', 'optional'] as const,
+      'capability_invalid',
+    ),
+    ownerRef: valueSafeRef(ownValue(material, 'ownerRef')),
+    ownerPolicyRef: valueSafeRef(ownValue(material, 'ownerPolicyRef')),
+    ownerDecisionRef: valueSafeRef(ownValue(material, 'ownerDecisionRef')),
+    authorityRequirement,
+    ...(positiveAuthorityRef ? { positiveAuthorityRef } : {}),
+    outcome,
+    requiredHardSafetyFloorIds,
+    appliedHardSafetyFloorIds,
+    requiredActionRefs,
+    requestEvidenceRefs,
+    ownerEvidenceRefs,
+    hardSafetyEvidence,
+    evidenceRefs,
+    authoritySource: 'capability_owner_policy',
+    authorityEffect: 'none',
+    runtimeEffect: 'none',
+  };
+}
+
+function appliedHardSafetySnapshotFrom(value: unknown): AppliedRoutingHardSafetyFact {
+  const discriminator = exactRecord(
+    value,
+    ['safetyFactRef', 'floorId', 'assessment', 'evidenceRefs'],
+    ['unresolvedOutcome', 'requiredActionRefs'],
+  );
+  const assessment = enumValue(
+    ownValue(discriminator, 'assessment'),
+    ROUTING_HARD_SAFETY_ASSESSMENTS,
+    'safety_assessment_invalid',
+  );
+  const common = {
+    safetyFactRef: valueSafeRef(ownValue(discriminator, 'safetyFactRef')),
+    floorId: enumValue(
+      ownValue(discriminator, 'floorId'),
+      ROUTING_HARD_SAFETY_FLOOR_IDS,
+      'floor_invalid',
+    ),
+    evidenceRefs: [...nonEmptyRefArray(ownValue(discriminator, 'evidenceRefs'))].sort(
+      compareStrings,
+    ),
+  };
+  if (assessment === 'unresolved') {
+    exactRecord(
+      value,
+      [
+        'safetyFactRef',
+        'floorId',
+        'assessment',
+        'unresolvedOutcome',
+        'requiredActionRefs',
+        'evidenceRefs',
+      ],
+      [],
+    );
+    return {
+      ...common,
+      assessment,
+      unresolvedOutcome: enumValue(
+        ownValue(discriminator, 'unresolvedOutcome'),
+        ['require_context', 'require_approval'] as const,
+        'safety_assessment_invalid',
+      ),
+      requiredActionRefs: [...nonEmptyRefArray(ownValue(discriminator, 'requiredActionRefs'))].sort(
+        compareStrings,
+      ),
+    };
+  }
+  exactRecord(value, ['safetyFactRef', 'floorId', 'assessment', 'evidenceRefs'], []);
+  return { ...common, assessment };
+}
+
+function routingCapabilityDecisionsSnapshotFrom(
+  value: unknown,
+  evaluations: readonly CapabilityOwnerHardSafetyEvaluation[],
+): readonly RoutingCapabilityDecision[] {
+  const decisions = factArray(value).map(item => {
+    const material = exactRecord(
+      item,
+      ['capabilityId', 'decision', 'ownerRef', 'decisionRef', 'evidenceRefs'],
+      [],
+    );
+    const capabilityId = enumValue(
+      ownValue(material, 'capabilityId'),
+      ROUTING_CAPABILITY_IDS,
+      'capability_invalid',
+    );
+    const evaluation = evaluations.find(candidate => candidate.capabilityId === capabilityId);
+    const decision = enumValue(
+      ownValue(material, 'decision'),
+      ['allowed', 'denied', 'degraded'] as const,
+      'owner_outcome_invalid',
+    );
+    const expected =
+      evaluation?.outcome === 'allow'
+        ? 'allowed'
+        : evaluation?.outcome === 'allow_degraded'
+          ? 'degraded'
+          : 'denied';
+    const ownerRef = valueSafeRef(ownValue(material, 'ownerRef'));
+    const decisionRef = valueSafeRef(ownValue(material, 'decisionRef'));
+    const evidenceRefs = [...refArray(ownValue(material, 'evidenceRefs'))].sort(compareStrings);
+    if (
+      !evaluation ||
+      decision !== expected ||
+      ownerRef !== evaluation.ownerRef ||
+      decisionRef !== evaluation.ownerDecisionRef ||
+      !sameValues(evidenceRefs, evaluation.evidenceRefs)
+    ) {
+      throw new CapabilityOwnerHardSafetyDecisionError('identity_mismatch');
+    }
+    return { capabilityId, decision, ownerRef, decisionRef, evidenceRefs };
+  });
+  assertUnique(
+    decisions.map(decision => decision.capabilityId),
+    'identity_mismatch',
+  );
+  if (decisions.length !== evaluations.length) {
+    throw new CapabilityOwnerHardSafetyDecisionError('identity_mismatch');
+  }
+  return decisions.sort(
+    (left, right) =>
+      ROUTING_CAPABILITY_IDS.indexOf(left.capabilityId) -
+      ROUTING_CAPABILITY_IDS.indexOf(right.capabilityId),
+  );
 }
 
 function decisionFactsFrom(input: unknown): ValidatedDecisionFacts {
@@ -703,6 +1108,20 @@ function assertOwnerActionContract(
   }
 }
 
+function assertSnapshotActionContract(
+  outcome: CapabilityOwnerHardSafetyOutcome,
+  requiredActionRefs: readonly string[],
+): void {
+  const requiresActions =
+    outcome === 'allow_degraded' || outcome === 'require_context' || outcome === 'require_approval';
+  if (
+    (outcome === 'allow' && requiredActionRefs.length > 0) ||
+    (requiresActions && requiredActionRefs.length === 0)
+  ) {
+    throw new CapabilityOwnerHardSafetyDecisionError('material_invalid');
+  }
+}
+
 function exactRecord<K extends string>(
   value: unknown,
   requiredKeys: readonly K[],
@@ -740,15 +1159,29 @@ function ownValue(record: object, key: PropertyKey): unknown {
 }
 
 function valueSafeRef(value: unknown): string {
-  if (
-    typeof value !== 'string' ||
-    value.length === 0 ||
-    value.length > MAX_REF_LENGTH ||
-    !VALUE_SAFE_REF.test(value)
-  ) {
+  try {
+    return runtimeOpaqueReferenceFrom(value);
+  } catch (error) {
+    if (
+      error instanceof RuntimeOpaqueReferenceError &&
+      error.reason === 'reference_identifier_sensitive' &&
+      isRegisteredCapabilitySecretContainmentRef(value)
+    ) {
+      return value;
+    }
     throw new CapabilityOwnerHardSafetyDecisionError('ref_invalid');
   }
-  return value;
+}
+
+function isRegisteredCapabilitySecretContainmentRef(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    ROUTING_CAPABILITY_IDS.some(
+      capabilityId =>
+        value === `safety:${capabilityId}:secret_containment` ||
+        value === `evidence:safety:${capabilityId}:secret_containment`,
+    )
+  );
 }
 
 function optionalRef(record: object, key: string): string | undefined {
@@ -819,6 +1252,16 @@ function enumValue<T extends string>(
   return value as T;
 }
 
+function enumArray<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  reason: CapabilityOwnerHardSafetyDecisionErrorReason,
+): readonly T[] {
+  const values = boundedArray(value, allowed.length).map(item => enumValue(item, allowed, reason));
+  assertUnique(values, reason);
+  return allowed.filter(item => values.includes(item));
+}
+
 function sortedFloorIds(value: unknown): readonly RoutingHardSafetyFloorId[] {
   const floorIds = boundedArray(value, ROUTING_HARD_SAFETY_FLOOR_IDS.length).map(item =>
     enumValue(item, ROUTING_HARD_SAFETY_FLOOR_IDS, 'floor_invalid'),
@@ -873,6 +1316,28 @@ function compareRequestFacts(
 function compareSafetyFacts(left: RoutingHardSafetyFact, right: RoutingHardSafetyFact): number {
   const floorOrder = compareFloorIds(left.floorId, right.floorId);
   return floorOrder !== 0 ? floorOrder : compareStrings(left.safetyFactRef, right.safetyFactRef);
+}
+
+function compareAppliedSafetyFacts(
+  left: AppliedRoutingHardSafetyFact,
+  right: AppliedRoutingHardSafetyFact,
+): number {
+  const floorOrder = compareFloorIds(left.floorId, right.floorId);
+  return floorOrder !== 0 ? floorOrder : compareStrings(left.safetyFactRef, right.safetyFactRef);
+}
+
+function compareEvaluations(
+  left: CapabilityOwnerHardSafetyEvaluation,
+  right: CapabilityOwnerHardSafetyEvaluation,
+): number {
+  return (
+    ROUTING_CAPABILITY_IDS.indexOf(left.capabilityId) -
+    ROUTING_CAPABILITY_IDS.indexOf(right.capabilityId)
+  );
+}
+
+function containsEvery(values: readonly string[], required: readonly string[]): boolean {
+  return required.every(value => values.includes(value));
 }
 
 function assertValueSafeMaterial(value: unknown): void {

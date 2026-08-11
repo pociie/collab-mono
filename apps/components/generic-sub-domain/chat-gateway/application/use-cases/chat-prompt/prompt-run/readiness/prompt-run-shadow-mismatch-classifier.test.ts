@@ -1,17 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { PromptRunShadowMismatchClassifier } from '../../../../../domain/prompt-run/shadow-mode/prompt-run-shadow-mismatch-classifier.js';
+import {
+  PromptRunShadowMismatchClassifier,
+  type PromptRunAgentRuntimeModelDecisionEvidence,
+} from '../../../../../domain/prompt-run/shadow-mode/prompt-run-shadow-mismatch-classifier.js';
 
 function shadow(input: {
   readonly workflow: string;
-  readonly modelTier: string;
   readonly workstreams?: readonly string[];
   readonly workspaceStatus?: string;
 }) {
   return {
     workflow: input.workflow,
-    modelTier: input.modelTier,
     workstreams: input.workstreams ?? [],
     workspaceStatus: input.workspaceStatus ?? 'not_requested',
+  };
+}
+
+function decision(
+  qualityClass: 'economy' | 'balanced' | 'frontier' = 'balanced',
+): PromptRunAgentRuntimeModelDecisionEvidence {
+  return {
+    status: 'decision_created',
+    assignmentRef: 'assignment:test',
+    contractRevision: 'model-cost-session-records-v1',
+    decisionRef: 'decision:test',
+    qualityClass,
+    canonicalReasoningEffort: 'medium',
+    narrowingOutcome: 'not_requested',
+    budgetOutcome: 'within_budget',
+    authorityEffect: 'none',
   };
 }
 
@@ -19,9 +36,10 @@ describe('PromptRunShadowMismatchClassifier', () => {
   const classifier = new PromptRunShadowMismatchClassifier();
 
   it('uses only the closed value-free mismatch vocabulary', () => {
-    const comparison = shadow({ workflow: 'single', modelTier: 'default' });
+    const comparison = shadow({ workflow: 'single' });
     const categories = classifier.classify({
       selectionRejected: true,
+      modelDecisionEvidence: decision('balanced'),
       shadow: comparison,
       legacy: {
         routeKind: 'workspace_edit_plan',
@@ -45,11 +63,12 @@ describe('PromptRunShadowMismatchClassifier', () => {
   });
 
   it('records status planning expansion without selecting a planning workstream', () => {
-    const comparison = shadow({ workflow: 'direct', modelTier: 'small' });
+    const comparison = shadow({ workflow: 'direct' });
 
     expect(
       classifier.classify({
         selectionRejected: false,
+        modelDecisionEvidence: decision('economy'),
         shadow: comparison,
         legacy: {
           routeKind: 'status_query',
@@ -64,11 +83,12 @@ describe('PromptRunShadowMismatchClassifier', () => {
   });
 
   it('returns aligned when compatibility facts match the shadow', () => {
-    const comparison = shadow({ workflow: 'direct', modelTier: 'small' });
+    const comparison = shadow({ workflow: 'direct' });
 
     expect(
       classifier.classify({
         selectionRejected: false,
+        modelDecisionEvidence: decision('economy'),
         shadow: comparison,
         legacy: {
           routeKind: 'model_response',

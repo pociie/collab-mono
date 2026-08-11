@@ -78,6 +78,16 @@ REQUIRED_CONTENT = {
         "orphaned",
         "Close And Hygiene Check",
     ),
+    "hooks/README.md": (
+        "Checkpoint Recovery",
+        "Phase Acceptance Gate",
+        "policy_refs_only_activation_off",
+    ),
+    "package/reasoning-evidence-retention-contract.md": (
+        "policy_refs_only_activation_off",
+        "Hidden provider reasoning is never requested",
+        "Activation is exactly `none` / `off`.",
+    ),
     "package/work-history-checkpoint-recovery-contract.md": (
         "Rollback never rewrites facts",
         "fork_from_checkpoint",
@@ -85,7 +95,20 @@ REQUIRED_CONTENT = {
     "package/loop-phase-workflow-candidate.md": (
         "readonly canonicalRoot: '.collab/memory'",
     ),
-    "skill/loop-operation/SKILL.md": ("Session Execution Supervision Hook",),
+    "core/phase-acceptance-gate-governance.md": (
+        "phase_acceptance/v1",
+        "completed",
+        "accepted",
+        "Do not dispatch readiness",
+    ),
+    "hooks/phase-acceptance-gate.md": (
+        "worker_done",
+        "phase_acceptance/v1",
+    ),
+    "skill/loop-operation/SKILL.md": (
+        "Session Execution Supervision Hook",
+        "Phase Acceptance Gate Hook",
+    ),
 }
 
 CONTEXT_SPECIFIC_PATTERNS = (

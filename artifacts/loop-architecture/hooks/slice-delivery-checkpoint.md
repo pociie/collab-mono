@@ -32,9 +32,12 @@ summary, and observable continuation decision.
     If they diverge, apply the
     [Lifecycle Ledger Reconciliation Hook](./lifecycle-ledger-reconciliation.md),
     set the commit outcome to `reconciliation_required`, and fence successors.
-12. Reapply the session checkpoint. Select a declared successor directly;
-    otherwise ask the user. Run successor review only when material invalidation
-    makes the declared dependency graph unusable.
+12. Record the candidate commit or digest-bound revision, then apply the
+    [Phase Acceptance Gate Hook](./phase-acceptance-gate.md). Reapply the session
+    checkpoint and select the declared successor only after both lifecycle
+    reconciliation and phase acceptance succeed; otherwise keep the successor
+    closed. Run successor review only when material invalidation makes the
+    declared dependency graph unusable.
 
 ## Architecture-Specific Checks
 
