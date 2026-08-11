@@ -26,6 +26,46 @@ may this assignment continue in the observed worktree?
   -> no, lifecycle diverged: reconcile canonical facts before source work
 ```
 
+## Task-Root-First Topology
+
+The **Task Root Worktree** is the one explicitly selected worktree for a task;
+it is the default surface for the coordinator, researchers, one serialized
+source writer, read-only validator, and integration owner. These are separate
+terminals or dispatches in the same worktree, not reasons to create children.
+A **Delegated Child Worktree** is an exception-only isolated descendant: use it
+only for actual concurrent-writer isolation, a different accepted Git base,
+broad/destructive tooling isolation, immutable-checkpoint recovery,
+long-running availability isolation, or an explicitly serialized semantic
+conflict. Role, model, review, research, convenience, ordinary commits, and
+ordinary cross-module scope are not child reasons; unknown ownership stops.
+
+**Vertical Integration** accepts an already-reviewed child only into its direct
+parent. **Subtree Acceptance** means every leaf contribution and claim beneath
+that parent has settled bottom-up. **Horizontal Integration** is task-root-only
+fan-in and may push or create/update an external PR only under an explicit Git
+delivery contract. Orca organizational lineage, Git base/HEAD lineage,
+task/dispatch lineage, and semantic contribution lineage are independent facts;
+none may be inferred from another.
+
+Use an exact non-empty `id:` or `path:` worktree selector and worker-start
+receipt to prove the requested root. `current`, `active`, empty, and other
+ambiguous selectors are forbidden where the coordinator is attached elsewhere;
+any selector/receipt mismatch fences mutation. At most
+three active delegated children are allowed, normally at depth 1. The closed
+child reasons are concurrent writer isolation, different accepted Git base,
+broad/destructive tooling, immutable checkpoint recovery, long-running
+availability, and serialized semantic conflict; depth 2 permits only the
+broad/destructive or immutable-recovery reasons, never fan-out. A root or parent cannot
+promote, integrate horizontally, retire, abandon, or deliver while any
+descendant is active, unknown, unreviewed, claim-owning, or unsettled.
+
+Each child record names its task root, direct parent, depth, closed reason code,
+parent checkpoint ref/HEAD/digest, selected Git base ref/full commit, actual
+child HEAD, exact path/domain claims, predecessor, validator, and integration
+owner. Base and checkpoint are separately evidenced even when their commits
+truthfully match. A child may vertically integrate an accepted leaf into its
+direct parent only; it cannot horizontally fan in, push, or open/update a PR.
+
 The default is not to prohibit useful work in the current checkout. The
 default is to prove that the current checkout is the correct execution
 surface. A clean dedicated child with one claimed writer is normally safe. A

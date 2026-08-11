@@ -28,6 +28,12 @@ Workspace lineage describes organizational ownership. Git lineage describes
 source ancestry. Session lineage describes retries, handoffs, and recovery
 epochs. No one lineage substitutes for another.
 
+Task-root topology adds semantic contribution lineage: root roles share one
+selected root, while a child names its direct parent and settles bottom-up.
+Exact selector resolution and worker-start receipt must equal the requested
+root; ambiguous `current`/`active` selectors cannot prove it. Root horizontal
+delivery waits for every descendant to be settled, reviewed, and claim-free.
+
 ## Worktree State
 
 Use this operational vocabulary independently from session and contribution

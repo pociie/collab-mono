@@ -38,9 +38,10 @@ For a proposed writer:
 
 1. Allow the current worktree only when it has one writer, a fresh checkpoint,
    exact same-slice dirty ownership, settled effects, and no conflict.
-2. Route to an isolated child when unrelated dirty state or another tracked
-   writer must remain, or when long-running/cross-module work is not already in
-   its dedicated child.
+2. Keep the task root as the default for serialized writing, read-only review,
+   and accepted integration. Route to a child only for a named concurrent
+   isolation, different-base, broad/destructive, recovery, availability, or
+   serialized-semantic-conflict exception.
 3. Require ownership resolution instead of child routing when dirty ownership,
    writer tracking, or claim authority is unknown. A child does not make an
    unresolved conflict disappear.
@@ -48,6 +49,10 @@ For a proposed writer:
    child's actual HEAD before activation.
 5. Record an explicit integration predecessor when the selected base contains
    an accepted but not integrated contribution.
+6. Block parent/root promotion, retirement, abandonment, horizontal fan-in, or
+   delivery until every descendant settles leaf-to-direct-parent; children do
+   not push or operate external PRs, though an accepted leaf may vertically
+   integrate into its exact direct parent with external delivery disabled.
 
 ## Settle Interruption
 
@@ -105,6 +110,7 @@ They should not become unbounded incident prose in root context files.
 - `allow_retirement`
 - `deny_retirement`
 - `preserve_and_abandon`
+- `deny_topology` (selector, lineage, descendant, or delivery violation)
 
 ## Output
 
@@ -112,6 +118,9 @@ Record the immutable snapshot digest, state-axis matrix, proposed assignment,
 dirty ownership, active writers, selected decision and reason codes,
 checkpoint and recovery refs, lifecycle/external-effect status, contribution
 retention, improvement fingerprints, and exact next action.
+Legacy v1 input preserves its prior decision and appends the findings
+`legacy_topology_unavailable` and `topology_migration_required`; it cannot
+prove root-only topology readiness.
 
 The hook must not edit source, create a child, transfer ownership, acknowledge
 a Task, stop a terminal, integrate a commit, or remove a worktree.

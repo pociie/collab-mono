@@ -22,12 +22,13 @@ whether the observed checkout may keep one writer, must route a known writer to
 a child, must stop for ownership resolution, or must settle interruption,
 lifecycle, effects, or retirement first.
 
-Choose `isolated_child_required` whenever the parent is dirty, another writer is
-active, paths are broad or overlapping, the task is long-running, or the result
-will be committed. Use `shared_read_only` for reviewers. Use
-`shared_single_writer` only for a small coordinator-owned repair.
-`shared_disjoint_writers` is an explicit, clean-baseline exception with at most
-two short mechanical assignments.
+Choose the task root first: readers may coexist, but exactly one writer holds
+mutable claims, followed by a read-only validator and accepted integration.
+Create a delegated child only for concurrent writer isolation, different base,
+broad/destructive tooling, immutable-checkpoint recovery, long-running
+availability, or a serialized semantic conflict. Record exact selector and
+start receipt, full child lineage and claims; role, model, review, research,
+ordinary commits, and ordinary cross-module scope are not child reasons.
 
 Apply path and semantic-domain claims across every active worktree with the
 same repository and integration target. A different worktree id is isolation
@@ -69,6 +70,12 @@ decision changes the fingerprint inputs.
 Record accepted child commit, exact changed paths, reviewer and decision,
 target HEAD before integration, overlap check, integration commit, widened
 validation, remaining target dirty paths, and lifecycle settlement.
+
+Only accepted contributions integrate vertically into their direct parent.
+Every descendant settles leaf-to-parent before a parent promotes, retires,
+abandons, or integrates horizontally. The task root alone performs horizontal
+fan-in and external push/PR activity under an explicit Git delivery contract;
+children may not do either.
 
 ## Contract Drift Fence
 

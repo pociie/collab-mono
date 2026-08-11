@@ -166,10 +166,17 @@ single-owner.
 
 Before parallel repository work, use the
 [shared-worktree coordination package](../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
-Source-writing workers default to isolated child worktrees. A dirty integration
-worktree may host read-only review and scoped integration, but it must not host
-new parallel writers. Limit active writers to work that the independent reviewer
-and integration owner can actually settle.
+The task root is the default execution surface: coordinator, researchers, one
+serialized writer, read-only validator, and integration owner use separate
+dispatches in that same worktree. Use a delegated child only for actual
+concurrent-writer isolation, a different accepted base, broad/destructive tool
+isolation, checkpoint recovery, availability isolation, or serialized semantic
+conflict—not for a role, model, review, research, ordinary commit, or ordinary
+cross-module task. Verify an exact non-empty `id:` or `path:` worktree selector
+and worker-start receipt;
+unknown ownership or mismatch stops mutation. Only settled children integrate
+bottom-up, and only the root may fan in or deliver an external PR under an
+explicit Git delivery contract.
 
 Before continuing in the current checkout, resuming an interrupted chat, or
 retiring a child, apply the
