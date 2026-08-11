@@ -27,6 +27,7 @@ export type * from './application/ports/inbound/inspect-context.js';
 export type * from './application/ports/inbound/merge-dynamic-workflow-consensus.js';
 export type * from './application/ports/inbound/normalize-runtime-workstream-capability.js';
 export type * from './application/ports/inbound/plan-dynamic-workflow.js';
+export type * from './application/ports/inbound/plan-runtime-context-disclosure.js';
 export type * from './application/ports/inbound/prepare-companion-agent-turn.js';
 export type * from './application/ports/inbound/prepare-dynamic-workflow-execution.js';
 export type * from './application/ports/inbound/prepare-runtime-execution.js';

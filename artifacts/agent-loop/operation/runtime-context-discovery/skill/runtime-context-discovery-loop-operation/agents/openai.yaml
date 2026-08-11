@@ -1,0 +1,7 @@
+interface:
+  display_name: 'Runtime Context Discovery'
+  short_description: 'Discover and progressively disclose runtime context'
+  default_prompt: 'Use $runtime-context-discovery-loop-operation to discover repository capability evidence, admit bounded context deterministically, and settle a report-only progressive disclosure loop.'
+
+policy:
+  allow_implicit_invocation: true

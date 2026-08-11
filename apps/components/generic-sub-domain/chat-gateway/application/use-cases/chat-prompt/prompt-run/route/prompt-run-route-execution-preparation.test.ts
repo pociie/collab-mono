@@ -87,6 +87,7 @@ describe('PromptRunRouteExecutionPreparation', () => {
       prepare: vi.fn(() => routeExecutionHandoff),
     };
     const promptRunLookup = vi.fn(() => ({} as never));
+    const runtimeContextDisclosureShadowObserver = { observe: vi.fn() };
     const routeCollaboration = {
       routedPrompt,
       runtimeArtifact: { artifact: true },
@@ -115,6 +116,7 @@ describe('PromptRunRouteExecutionPreparation', () => {
       runtimeClaimSelection: runtimeClaimSelection as never,
       routeExecutionReadiness: routeExecutionReadiness as never,
       promptRunLookup,
+      runtimeContextDisclosureShadowObserver,
     }).prepare({
       client,
       request,
@@ -142,6 +144,14 @@ describe('PromptRunRouteExecutionPreparation', () => {
       teamSettings: routeCollaboration.teamSettings,
       agentRuntimeProfile: routeCollaboration.agentRuntimeProfile,
       routingContextSummary: routeCollaboration.routingContextSummary,
+    });
+    expect(runtimeContextDisclosureShadowObserver.observe).toHaveBeenCalledWith({
+      client,
+      runId: 'orch-1',
+      requestRefId: 'req-1',
+      requestSummary: 'Write docs',
+      workspacePath: '/workspace/project',
+      generateStructuredOutput: routeCollaboration.generateStructuredOutput,
     });
     expect(routeExecutionReadiness.prepare).toHaveBeenCalledWith(expect.objectContaining({
       client,

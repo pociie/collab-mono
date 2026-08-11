@@ -39,6 +39,8 @@ export const moduleBoundaries = [
         allowedExports: [
           'DynamicWorkflowPreparationUseCases',
           'NegotiationSessionUseCases',
+          'RuntimeContextDiscoveryUseCases',
+          'RuntimeContextDiscoveryUseCasesInput',
           'RuntimeExecutionPreparationUseCases',
           'RuntimeModelAdapters',
           'RuntimeModeUseCases',
@@ -48,6 +50,7 @@ export const moduleBoundaries = [
           'modelInteractionUseCases',
           'negotiationSessionUseCases',
           'qualityObservationUseCases',
+          'runtimeContextDiscoveryUseCases',
           'runtimeExecutionPreparationUseCases',
           'runtimeModelAdapters',
           'runtimeModeUseCases',
