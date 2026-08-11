@@ -86,7 +86,27 @@ class PhaseRuntimeEvidencePolicyTest(unittest.TestCase):
         artifact = next(item for item in packet["storageSurfaces"] if item["id"] == "artifact_knowledge")
         project = next(item for item in packet["storageSurfaces"] if item["id"] == "project_reference")
         artifact["locator"], project["locator"] = project["locator"], artifact["locator"]
+        self.assertTrue(any("allowed binding" in message for _, message in CHECKER.schema_findings(packet)))
         self.assertTrue(any("storage binding" in message for _, message in CHECKER.check_policy(packet)))
+
+    def test_schema_rejects_every_storage_binding_drift(self) -> None:
+        baseline = example()
+        surfaces = baseline["storageSurfaces"]
+        for index, surface in enumerate(surfaces):
+            other = surfaces[(index + 1) % len(surfaces)]
+            mutations = {
+                "locator": other["locator"],
+                "contentMode": other["contentMode"],
+                "tracked": not surface["tracked"],
+                "mutable": not surface["mutable"],
+                "allowedClassifications": ["public"],
+            }
+            for field, value in mutations.items():
+                with self.subTest(surface=surface["id"], field=field):
+                    packet = copy.deepcopy(baseline)
+                    target = next(item for item in packet["storageSurfaces"] if item["id"] == surface["id"])
+                    target[field] = value
+                    self.assertTrue(CHECKER.schema_findings(packet))
 
     def test_rejects_mutable_artifact_knowledge(self) -> None:
         packet = example()

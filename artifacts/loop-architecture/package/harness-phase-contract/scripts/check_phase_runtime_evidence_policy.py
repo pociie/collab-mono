@@ -161,6 +161,15 @@ def validate_schema(root: dict[str, Any], schema: dict[str, Any], value: Any, lo
     findings: list[Finding] = []
     if "$ref" in schema:
         return validate_schema(root, _schema_target(root, schema["$ref"]), value, location)
+    for child in schema.get("allOf", []):
+        findings.extend(validate_schema(root, child, value, location))
+    if "oneOf" in schema:
+        matches = sum(
+            not validate_schema(root, child, value, location)
+            for child in schema["oneOf"]
+        )
+        if matches != 1:
+            findings.append(("issue", f"schema {location} must match exactly one allowed binding"))
     if "const" in schema and value != schema["const"]:
         findings.append(("issue", f"schema {location} must equal {schema['const']!r}"))
     if "enum" in schema and value not in schema["enum"]:

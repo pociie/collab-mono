@@ -58,7 +58,9 @@
       "type": "array",
       "minItems": 7,
       "uniqueItems": true,
-      "items": { "$ref": "#/$defs/storageSurface" }
+      "items": {
+        "allOf": [{ "$ref": "#/$defs/storageSurface" }, { "$ref": "#/$defs/storageSurfaceBinding" }]
+      }
     },
     "accessRoles": {
       "type": "array",
@@ -227,6 +229,87 @@
     "authorityEffect": { "const": "none" }
   },
   "$defs": {
+    "storageSurfaceBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "sqlite_metadata_ledger" },
+            "locator": { "const": ".collab/memory/session.db" },
+            "contentMode": { "const": "metadata_only" },
+            "tracked": { "const": false },
+            "mutable": { "const": true },
+            "allowedClassifications": { "const": ["internal", "restricted"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "artifact_store" },
+            "locator": { "const": "artifact-store:approved" },
+            "contentMode": { "const": "approved_content_bytes" },
+            "tracked": { "const": false },
+            "mutable": { "const": true },
+            "allowedClassifications": { "const": ["internal", "restricted"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "session_projection" },
+            "locator": { "const": ".collab/memory/sessions/<session-id>" },
+            "contentMode": { "const": "rebuildable_projection" },
+            "tracked": { "const": false },
+            "mutable": { "const": true },
+            "allowedClassifications": { "const": ["internal", "restricted"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "artifact_knowledge" },
+            "locator": { "const": "artifacts/knowledge" },
+            "contentMode": { "const": "sanitized_cross_loop_knowledge" },
+            "tracked": { "const": true },
+            "mutable": { "const": false },
+            "allowedClassifications": { "const": ["public", "internal"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "project_reference" },
+            "locator": { "const": "docs/reference" },
+            "contentMode": { "const": "sanitized_project_knowledge" },
+            "tracked": { "const": true },
+            "mutable": { "const": false },
+            "allowedClassifications": { "const": ["public", "internal"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "github_work_item" },
+            "locator": { "const": "github:pociie/collab-mono" },
+            "contentMode": { "const": "sanitized_work_item_summary" },
+            "tracked": { "const": false },
+            "mutable": { "const": true },
+            "allowedClassifications": { "const": ["public", "internal"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "plan_contract" },
+            "locator": { "const": "docs/plan" },
+            "contentMode": { "const": "plan_contract" },
+            "tracked": { "const": true },
+            "mutable": { "const": false },
+            "allowedClassifications": { "const": ["public", "internal"] }
+          }
+        }
+      ]
+    },
     "storageSurface": {
       "type": "object",
       "additionalProperties": false,
