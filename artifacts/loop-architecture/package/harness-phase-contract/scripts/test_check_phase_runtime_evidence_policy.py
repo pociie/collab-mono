@@ -81,6 +81,13 @@ class PhaseRuntimeEvidencePolicyTest(unittest.TestCase):
         next(item for item in packet["evidenceClasses"] if item["id"] == "sanitized_cross_loop_knowledge")["publicationSurfaceRefs"].append("project_reference")
         self.assertTrue(any("own knowledge adapter" in message for _, message in CHECKER.check_policy(packet)))
 
+    def test_rejects_swapped_knowledge_adapter_locators(self) -> None:
+        packet = example()
+        artifact = next(item for item in packet["storageSurfaces"] if item["id"] == "artifact_knowledge")
+        project = next(item for item in packet["storageSurfaces"] if item["id"] == "project_reference")
+        artifact["locator"], project["locator"] = project["locator"], artifact["locator"]
+        self.assertTrue(any("storage binding" in message for _, message in CHECKER.check_policy(packet)))
+
     def test_rejects_mutable_artifact_knowledge(self) -> None:
         packet = example()
         next(item for item in packet["storageSurfaces"] if item["id"] == "artifact_knowledge")["mutable"] = True

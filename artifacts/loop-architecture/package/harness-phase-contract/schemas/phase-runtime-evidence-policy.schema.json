@@ -241,7 +241,17 @@
       ],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "locator": { "type": "string", "minLength": 1 },
+        "locator": {
+          "enum": [
+            ".collab/memory/session.db",
+            "artifact-store:approved",
+            ".collab/memory/sessions/<session-id>",
+            "artifacts/knowledge",
+            "docs/reference",
+            "github:pociie/collab-mono",
+            "docs/plan"
+          ]
+        },
         "responsibility": { "type": "string", "minLength": 1 },
         "contentMode": {
           "enum": [

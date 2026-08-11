@@ -29,6 +29,51 @@ REQUIRED_ROLES = {
 }
 TRACKED_SURFACES = {"artifact_knowledge", "project_reference", "plan_contract"}
 PUBLICATION_SURFACES = {"artifact_knowledge", "project_reference", "github_work_item"}
+REQUIRED_SURFACE_BINDINGS = {
+    "sqlite_metadata_ledger": (
+        ".collab/memory/session.db",
+        "metadata_only",
+        False,
+        True,
+        {"internal", "restricted"},
+    ),
+    "artifact_store": (
+        "artifact-store:approved",
+        "approved_content_bytes",
+        False,
+        True,
+        {"internal", "restricted"},
+    ),
+    "session_projection": (
+        ".collab/memory/sessions/<session-id>",
+        "rebuildable_projection",
+        False,
+        True,
+        {"internal", "restricted"},
+    ),
+    "artifact_knowledge": (
+        "artifacts/knowledge",
+        "sanitized_cross_loop_knowledge",
+        True,
+        False,
+        {"public", "internal"},
+    ),
+    "project_reference": (
+        "docs/reference",
+        "sanitized_project_knowledge",
+        True,
+        False,
+        {"public", "internal"},
+    ),
+    "github_work_item": (
+        "github:pociie/collab-mono",
+        "sanitized_work_item_summary",
+        False,
+        True,
+        {"public", "internal"},
+    ),
+    "plan_contract": ("docs/plan", "plan_contract", True, False, {"public", "internal"}),
+}
 ALLOWED_PUBLICATION_CONTENT = {
     "sanitized_summary",
     "digest",
@@ -218,6 +263,17 @@ def check_policy(packet: dict[str, Any]) -> list[Finding]:
         findings.append(("issue", f"missing storage surfaces: {', '.join(sorted(missing_surfaces))}"))
     if set(surfaces) != REQUIRED_SURFACES:
         findings.append(("issue", "storage surfaces must match the approved responsibility map exactly"))
+    for surface_id, expected in REQUIRED_SURFACE_BINDINGS.items():
+        surface = surfaces.get(surface_id, {})
+        observed = (
+            surface.get("locator"),
+            surface.get("contentMode"),
+            surface.get("tracked"),
+            surface.get("mutable"),
+            set(surface.get("allowedClassifications", [])),
+        )
+        if observed != expected:
+            findings.append(("issue", f"{surface_id} storage binding must remain {expected}"))
     for surface_id in TRACKED_SURFACES:
         surface = surfaces.get(surface_id, {})
         if surface.get("tracked") is not True:
