@@ -9,6 +9,7 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   boundary map.
 - Use `governance/governance-fitness.mjs` as the central architecture fitness
   entrypoint.
+- Route material engineering tradeoffs through `docs/architecture/engineering-operating-model.md`; it is decision support, not runtime or acceptance authority.
 - Treat `docs/plan/**` as planning history unless the task explicitly selects a
   plan document as active.
 - Read `docs/architecture/project-structure.md` before broad structure work.

@@ -10,6 +10,9 @@ Do not ask "which design is perfect?" Ask:
 - which characteristics become weaker;
 - whether the tradeoff is acceptable for this module and slice.
 
+Apply the [Tier 0–3 rule](../../../../docs/architecture/engineering-operating-model.md#eom-tier-rule),
+not a fixed total order. Use its [bounded decision template](../../../../docs/architecture/engineering-operating-model.md#eom-decision-protocol): context and decision; options; selected option; tier effects; evidence and assumptions; authority/collaborators; validation; exception/expiry; stop, escalation, and recovery.
+
 ## Connascence Review
 
 Prefer weaker and more local coupling.
@@ -58,10 +61,4 @@ Ask:
 
 ## Decision Record
 
-When a decision is non-obvious, record:
-
-- options considered;
-- selected option;
-- characteristic strengthened;
-- characteristic weakened;
-- validation or follow-up required.
+Use the bounded template above; do not duplicate the project model here.

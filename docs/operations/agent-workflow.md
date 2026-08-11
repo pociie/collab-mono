@@ -15,6 +15,9 @@ branch.
    `docs/architecture/module-operating-model.md`.
 6. Locate the owning module through
    `config/project-structure/module-boundary-map.mjs`.
+7. For material engineering tradeoffs, use the decision order and evidence route
+   in [Engineering Operating Model](../architecture/engineering-operating-model.md#eom-decision-protocol);
+   route live Run/Task/Dispatch/worktree state to loop-operation governance.
 
 Do not start by reading every plan file. Use `docs/plan/**` only when the task
 or an active index selects a specific plan.
@@ -146,6 +149,10 @@ Before finishing, report:
 For architecture work, `npm run fitness` is the preferred final gate. If it is
 too broad for the current slice, run the targeted governance script and explain
 why the broader command was skipped.
+
+For an engineering decision, preserve the source/evidence refs, decision
+authority, focused validation, and stop/escalation receipt. Do not turn an
+observation, completed worker, or passed checker into acceptance authority.
 
 ## Multi-agent Or Parallel Work
 

@@ -3,20 +3,14 @@
 Use this reference when an engineering decision needs explicit quality-attribute
 tradeoffs.
 
-## Priority Order
+## Priority Rule
 
-When characteristics conflict, prefer:
-
-1. Domain purity.
-2. Maintainability.
-3. Testability.
-4. Portability.
-5. Reliability.
-6. Observability.
-7. Safety.
-
-Safety gate decisions still require human or policy authority when an automated
-change could affect user data, secrets, deployment, or irreversible state.
+Use the [Engineering Operating Model](../../../../docs/architecture/engineering-operating-model.md#eom-tier-rule)
+as the semantic owner. Its Tier 0–3 rule replaces a total order: safety,
+positive authority, data integrity, and required validation are floors; domain
+meaning and contracts follow; then engineering qualities; then local
+convenience. Record and authorize any exception; stop when Tier 0 evidence or
+authority is absent.
 
 ## Characteristics
 

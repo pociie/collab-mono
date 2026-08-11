@@ -173,6 +173,12 @@ const checks = [
     command: ['node', 'governance/harness/harness-engineering-fitness.mjs'],
   },
   {
+    id: 'GOV-DOC-002',
+    label: 'engineering operating model',
+    mode: 'strict',
+    command: ['node', 'governance/documentation/engineering-operating-model-fitness.mjs'],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',
