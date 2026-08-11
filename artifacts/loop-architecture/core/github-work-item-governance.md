@@ -1,0 +1,143 @@
+# GitHub Work Item Governance
+
+## Purpose
+
+This document governs how durable GitHub issues and pull requests coordinate
+with an active loop without replacing Orca runtime authority, Git facts, plan
+contracts, or human approval.
+
+Use it when a roadmap spans more than one bounded slice, accepted candidates
+exist outside the integration target, or follow-up work must remain discoverable
+after the current agent session ends.
+
+## Sources Of Truth
+
+Keep four independent state axes:
+
+| Axis           | Canonical source                                        | Examples                                                |
+| -------------- | ------------------------------------------------------- | ------------------------------------------------------- |
+| durable intent | GitHub issue or pull request                            | purpose, scope, dependencies, review discussion         |
+| live execution | Orca Run, Task, Dispatch, gate, and receipt             | active owner, worker state, pending HITL, retry attempt |
+| contribution   | Git commit, tree, path manifest, and validation receipt | working, candidate accepted, fenced, integrated         |
+| runtime effect | owning product or operational ledger                    | report-only, activated, rolled back, externally settled |
+
+No axis may manufacture another axis. Opening, assigning, labelling, checking,
+or closing an issue does not dispatch a worker, transfer a claim, integrate a
+commit, approve a migration, or activate runtime behavior. A completed Orca
+Task does not close an issue. An accepted commit is not integrated until it is
+reachable from the declared integration target.
+
+## Work Item Hierarchy
+
+Use the smallest durable hierarchy that preserves reviewability:
+
+1. an `epic` owns the product outcome and final definition of done;
+2. a `delivery` issue owns a clean aggregate, cross-slice ordering, and GitHub
+   delivery;
+3. a `slice` issue owns one bounded implementation and validation result;
+4. a `decision` issue owns one HITL promotion or external-effect decision;
+5. a pull request owns review of an already published branch.
+
+Do not use a single issue both as a multi-phase roadmap and as the current
+writer assignment. The issue body may remain stable while progress comments
+append immutable receipts and successor links.
+
+## Required Work Item Contract
+
+Before a slice becomes executable, its issue or linked packet records:
+
+- parent and dependency issue references;
+- exact purpose, scope, non-scope, and definition of done;
+- immutable base commit/tree or a typed reason why no base exists yet;
+- coordinator, writer, independent validator, and integration owner roles;
+- exact path claims and semantic conflict domains;
+- entry gate, stop conditions, rollback or preservation route;
+- validation ladder and expected completion evidence;
+- explicit promotion boundary such as `candidate_accepted`, `integrated`,
+  `report_only`, or `activated`;
+- external effects that remain prohibited or require a fresh decision.
+
+An issue may be created in `blocked` state before these fields are settled. It
+must not become `ready` or `active` while a required owner, predecessor,
+governing-contract digest, or HITL receipt is missing.
+
+## Reconciliation
+
+Run reconciliation:
+
+- when a new requirement changes an active roadmap;
+- before dispatching a GitHub-backed slice;
+- after an independent validation result;
+- after a commit is published, fenced, integrated, or superseded;
+- when Orca and GitHub appear to disagree;
+- before issue closure, PR creation, or activation review.
+
+Reconciliation is read-only until an owner chooses explicit updates. It
+compares the GitHub graph with current Orca gates and Tasks, immutable Git
+facts, accepted evidence, and current runtime effects. It returns one of:
+
+- `consistent`;
+- `update_github`;
+- `update_execution_tracking`;
+- `fence_stale_candidate`;
+- `require_owner_resolution`;
+- `require_hitl`;
+- `block_safety`.
+
+When a new requirement changes active ownership, scope, dependencies,
+acceptance, governing contracts, or contribution validity, run the
+[Active Work Change Impact Review](../hooks/active-work-change-impact-review.md)
+before editing the Task DAG.
+
+## Progress Publication
+
+Prefer append-only issue comments for changing execution evidence. A progress
+comment names:
+
+- observed time and exact GitHub issue;
+- Orca Run, Task, Dispatch, and gate references when applicable;
+- base and result commit/tree;
+- validation or rejection receipt;
+- contribution disposition;
+- changed blockers and the next bounded action;
+- confirmation that no broader authority was inferred.
+
+Update the issue body only when its durable scope, dependency graph, or
+definition of done changes. Never paste raw prompts, private reasoning,
+credentials, unredacted tool output, or replayable authority into GitHub.
+
+## Parallel Operation
+
+GitHub dependencies describe durable ordering; Orca owns the live executable
+DAG. Before parallel dispatch:
+
+1. reconcile issue dependencies with current Task dependencies;
+2. run shared-worktree preflight;
+3. name one writer per file and one integration owner per target;
+4. compare path claims, semantic conflict domains, schemas, registries, public
+   surfaces, and governing-contract digests;
+5. dispatch only independent ready slices;
+6. keep downstream issues blocked until accepted revalidation and scoped
+   integration, not merely worker completion.
+
+## Closure
+
+Close a slice issue only when its declared terminal outcome is durable:
+
+- `completed`: accepted evidence and required integration are present;
+- `not_planned`: a named decision records why work will not execute;
+- `duplicate`: the canonical successor is linked;
+- `superseded`: the preserved contribution and replacement issue are linked;
+- `rejected`: rejection evidence and residual disposition are recorded.
+
+An epic remains open while required child delivery, activation, rollback, or
+GitHub review evidence is unresolved. A local candidate, plan document, or
+closed Orca terminal is insufficient closure evidence.
+
+## Report-Only Checker
+
+The [GitHub Issue Work Item Contract](../package/github-work-item-contract/README.md)
+defines a provider-neutral graph packet and checker. The checker detects
+missing edges, cycles, state contradictions, unresolved blockers on active
+items, absent ownership, and effectful work without an approved gate. It does
+not call GitHub, mutate Orca, resolve a gate, or edit the repository.

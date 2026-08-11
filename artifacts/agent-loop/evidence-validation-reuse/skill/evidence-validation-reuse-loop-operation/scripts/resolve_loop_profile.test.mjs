@@ -82,9 +82,9 @@ async function fixture() {
       maxRevisionCycles: 1,
       reportOnly: true,
     },
-    futureSessionIntegration: {
-      status: 'unavailable:not-discovered',
-      mode: 'portable-artifact-only',
+    runtimeMemoryIntegration: {
+      status: 'adapter_required',
+      mode: 'portable-artifact-with-adapter',
     },
   };
   const profilePath = path.join(root, 'profile.json');
@@ -102,6 +102,7 @@ test('resolves required loops and declared prerequisite', async () => {
   );
   assert.equal(report.prerequisites[0].status, 'satisfied');
   assert.equal(report.inactiveLoops[0].loopId, 'optional');
+  assert.equal(report.runtimeMemoryIntegration.status, 'adapter_required');
 });
 
 test('selects conditional loop only from an explicit signal', async () => {
@@ -116,6 +117,20 @@ test('selects conditional loop only from an explicit signal', async () => {
     report.selectedLoops.map(loop => loop.loopId),
     ['evidence', 'primary', 'optional'],
   );
+});
+
+test('normalizes the deprecated future-session field without making it canonical output', async () => {
+  const { profile, profilePath } = await fixture();
+  delete profile.runtimeMemoryIntegration;
+  profile.futureSessionIntegration = {
+    status: 'unavailable:not-discovered',
+    mode: 'portable-artifact-only',
+  };
+  await fs.writeFile(profilePath, JSON.stringify(profile));
+  const { report } = await resolveLoopProfile({ profilePath, phaseRef: 'phase-1' });
+  assert.equal(report.runtimeMemoryIntegration.status, 'adapter_required');
+  assert.match(report.warnings[0], /deprecated/);
+  assert.equal(report.futureSessionIntegration, undefined);
 });
 
 test('blocks when a declared prerequisite decision is missing', async () => {

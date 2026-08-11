@@ -1,0 +1,8 @@
+interface:
+  display_name: Session Handoff Resume
+  short_description: Transfer work safely to a new session
+  default_prompt: >-
+    Use $session-handoff-resume-loop-operation to create or consume a
+    digest-bound Resume Capsule. Preserve source ownership until exact
+    acceptance, reconcile lifecycle and claims, create retry-safe successor
+    attempts, and resume only after the report-only checker passes.

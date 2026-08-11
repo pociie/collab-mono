@@ -28,6 +28,12 @@ origin/main
   -> merge to main
 ```
 
+The names `origin` and `upstream` are examples, not authority-bearing roles.
+For same-repository delivery, the base and push remote may be the same. For a
+fork or another external repository, the base remote, writable push remote,
+head repository, and pull-request repository may all differ. Resolve them from
+an explicit delivery target contract before integration or push.
+
 Use GitLab Flow's environment-promotion idea only as a deployment supplement.
 At the current repository stage, merging to `main` triggers the post-merge smoke
 or deployment verification path. Do not create long-lived `develop`, `staging`,
@@ -36,13 +42,13 @@ targets that need them.
 
 ## Branch Naming Strategy
 
-| Branch pattern | Role | PR target |
-| --- | --- | --- |
-| `agent/<task-slug>` | Implementation, planning, refactor, or agent-assisted work | `main` |
-| `docs/<task-slug>` | Documentation-only updates | `main` |
-| `infra/<task-slug>` | CI, deploy, config, Woodpecker, Vercel, or Docker work | `main` |
-| `fix/<task-slug>` | Ordinary bug fixes | `main` |
-| `hotfix/<task-slug>` | Urgent repair for a broken mainline or deployed state | `main` |
+| Branch pattern       | Role                                                       | PR target |
+| -------------------- | ---------------------------------------------------------- | --------- |
+| `agent/<task-slug>`  | Implementation, planning, refactor, or agent-assisted work | `main`    |
+| `docs/<task-slug>`   | Documentation-only updates                                 | `main`    |
+| `infra/<task-slug>`  | CI, deploy, config, Woodpecker, Vercel, or Docker work     | `main`    |
+| `fix/<task-slug>`    | Ordinary bug fixes                                         | `main`    |
+| `hotfix/<task-slug>` | Urgent repair for a broken mainline or deployed state      | `main`    |
 
 Branch names should describe the bounded slice, not the entire roadmap. Use
 lowercase kebab-case after the prefix.
@@ -67,19 +73,59 @@ Recommended shape:
 ```markdown
 ## Branch Operation Contract
 
-- Base branch: `origin/main`
+- Base repository: `<owner>/<repository>`
+- Base remote and URL: `<remote>` / `<url>`
+- Base ref and frozen commit: `<remote>/<branch>` / `<full-commit-id>`
 - Work branch: `<prefix>/<task-slug>`
 - Source-control mode: `new_worktree_from_remote_base` | `continue_current_branch`
 - Worktree policy: use a dedicated worktree for parallel or long-running work
 - Branch scope: one bounded slice only
-- PR target: `main`
-- Update policy: merge `origin/main` into a published branch; do not rebase without explicit approval
+- Push remote and URL: `<remote>` / `<url>`
+- Head repository and branch: `<owner>/<repository>` / `<prefix>/<task-slug>`
+- PR repository and base: `<owner>/<repository>` / `main`
+- Existing PR lookup: `<head-repository>:<head-branch> -> <pr-repository>:<pr-base>`
+- Update policy: merge the selected base ref into a published branch; do not rebase without explicit approval
 - Commit policy: split by reviewable meaning
 - Required checks: Woodpecker PR checks, loop validation, affected package checks
 - PR evidence: plan refs, changed artifacts, validation commands, compatibility status, residual risk
 - Merge policy: PR merge only; no direct push to `main`
-- Post-merge: verify main smoke/deploy status and clean temporary resources
+- Post-merge: record merge commit, verify target smoke/deploy status, settle worktrees, then clean temporary resources
 ```
+
+## Delivery Target Contract
+
+Before cross-worktree integration, branch push, or pull-request creation, freeze
+one delivery target contract for the accepted delivery slice. It must record:
+
+- delivery slice and one integration owner;
+- accepted contribution branches and full commit ids;
+- clean integration worktree and integration branch;
+- base repository, remote name, remote URL, base ref, and full base commit;
+- writable push remote name and URL;
+- head repository and branch;
+- pull-request repository and base branch;
+- existing pull-request lookup key;
+- contribution integration order and merge, cherry-pick, or squash policy;
+- required local validation, provider CI statuses, and merge policy;
+- delivery evidence ref and post-merge cleanup gate.
+
+Orca lineage, a workspace display name, a local upstream, or a remote named
+`origin` does not supply any omitted field. Freeze the base commit before
+integration and revalidate when the observed base or governing contract changes.
+
+### Same-Repository Delivery
+
+The base repository, push repository, and pull-request repository are the same.
+The base and push remote may therefore be the same, but record both roles and
+their URLs explicitly.
+
+### Fork Or External-Repository Delivery
+
+The base remote reads the target repository while the push remote writes the
+head repository or fork. Create the pull request in the target repository with
+the explicit head repository/branch and base branch. Stop if the target
+repository, writable head repository, provider permission, or exact base cannot
+be proven.
 
 ## Branch Scope
 
@@ -115,6 +161,11 @@ git fetch origin main
 git worktree add ../<repo>-<task-slug> -b agent/<task-slug> origin/main
 ```
 
+Treat this as a same-repository example. Substitute only values frozen in the
+delivery target contract. Cross-worktree fan-in uses a separate clean
+integration worktree; worker and validator worktrees do not become the delivery
+checkout merely because their commits were accepted.
+
 Use the current checkout only when the user explicitly continues that branch
 and the existing changes belong to the same slice.
 
@@ -124,7 +175,7 @@ and the existing changes belong to the same slice.
 
 Once a branch has been pushed or has an open pull request:
 
-- merge `origin/main` into the branch to update it;
+- merge the delivery contract's selected base ref into the branch to update it;
 - do not rebase without explicit operator approval;
 - do not force push without explicit operator approval;
 - resolve conflicts in the branch, commit the merge, and push.
@@ -160,9 +211,13 @@ Never discard user changes just to satisfy a plan.
 
 A pull request is ready for review only when these facts are visible:
 
-- PR targets `main`;
+- the delivery target contract identifies the exact head and target repositories
+  and branches;
+- the observed base commit matches the frozen base commit;
 - branch name follows the selected branch pattern;
 - branch owns one bounded slice;
+- every accepted contribution is identified by a full commit id and integration
+  order;
 - unrelated dirty files are not included;
 - commits are split by reviewable meaning;
 - Woodpecker PR statuses are visible;
@@ -170,6 +225,8 @@ A pull request is ready for review only when these facts are visible:
 - fitness failures are fixed or documented as blockers;
 - public contract compatibility is stated;
 - residual risk is stated;
+- the provider was queried for an existing open pull request with the same
+  head/target identity, and a duplicate was not created;
 - review conversations are resolved before merge.
 
 Pull request evidence should include:
@@ -182,6 +239,10 @@ Pull request evidence should include:
 - compatibility or public contract status;
 - residual risk;
 - post-merge smoke/deploy expectation.
+
+A Git-only readiness report does not prove provider permission, existing pull
+request state, review state, or CI visibility. Record those facts through the
+repository provider before claiming delivery or merge readiness.
 
 ## CI And Deployment Linkage
 
@@ -221,17 +282,29 @@ still treat it as policy and record the limitation in the PR or loop report.
 
 After merge:
 
-1. Confirm the `main` smoke or deployment verification path ran or record why
+1. Record the pull-request URL, merge commit, target repository, and target base
+   revision.
+2. Confirm the target smoke or deployment verification path ran or record why
    it could not run.
-2. Stop temporary services, tunnels, or local agents started for the slice.
-3. Delete the short-lived branch when the hosting provider allows it.
-4. Record follow-up work for failed smoke checks or deferred cleanup.
+3. Apply Worktree Settlement and prove accepted contribution reachability,
+   claim release or transfer, settled external effects, and zero hidden
+   successors.
+4. Stop temporary services, tunnels, terminals, or local agents started for the
+   slice.
+5. Delete the short-lived branch and remove its worktree only when the hosting
+   provider allows it and settlement returns retirement readiness.
+6. Record follow-up work for failed smoke checks or deferred cleanup.
 
 ## Stop Conditions
 
 Stop before implementation or delivery when:
 
 - no base branch or PR target can be identified;
+- the delivery target contract omits a repository, remote URL, full base commit,
+  head identity, target identity, integration owner, or accepted commit set;
+- the observed base ref does not match the frozen base commit;
+- a cross-repository pull request has no proven writable head repository or
+  target-repository permission;
 - the current checkout has unrelated dirty changes and no isolated worktree is
   selected;
 - the requested branch is already checked out in another worktree;
@@ -239,6 +312,7 @@ Stop before implementation or delivery when:
 - branch scope would mix unrelated bounded slices;
 - required Woodpecker status visibility cannot be proven for a merge-readiness
   claim;
+- provider state was not checked for an existing pull request with the same
+  head and target identity;
 - post-merge deployment verification is required but no target or limitation is
   recorded.
-

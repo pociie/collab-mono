@@ -1,0 +1,547 @@
+{
+  "kind": "operational-observation-snapshot/v1",
+  "snapshotId": "snapshot:orca-history:2026-08-11",
+  "observedAt": "2026-08-11T09:13:20Z",
+  "scope": {
+    "repositoryRef": "github:pociie/collab-mono",
+    "objectiveRefs": ["github:pociie/collab-mono#42", "github:pociie/collab-mono#57"],
+    "planRevisionRefs": ["path:docs/plan/artifacts/operational-observability.md"],
+    "window": {
+      "startedAt": "2026-08-05T04:24:14Z",
+      "endedAt": "2026-08-11T09:13:20Z"
+    },
+    "populations": [
+      {
+        "entityKind": "run",
+        "includedCount": 28,
+        "excludedCount": 0,
+        "exclusionReasonCodes": []
+      },
+      {
+        "entityKind": "task",
+        "includedCount": 554,
+        "excludedCount": 0,
+        "exclusionReasonCodes": []
+      },
+      {
+        "entityKind": "worker_resource",
+        "includedCount": 232,
+        "excludedCount": 0,
+        "exclusionReasonCodes": []
+      },
+      {
+        "entityKind": "worktree",
+        "includedCount": 55,
+        "excludedCount": 0,
+        "exclusionReasonCodes": []
+      }
+    ]
+  },
+  "sourceAdapters": [
+    {
+      "adapterRef": "adapter:orca-orchestration-history-query:v1",
+      "sourceKind": "orchestration",
+      "collectionMode": "query",
+      "capturedAt": "2026-08-11T09:13:20Z",
+      "sourceRefs": [
+        "orca:run-list@2026-08-11T09:13:20Z",
+        "orca:task-list:all-runs@2026-08-11T09:13:20Z",
+        "orca:worker-list:all-runs@2026-08-11T09:13:20Z"
+      ]
+    },
+    {
+      "adapterRef": "adapter:orca-worktree-history-query:v1",
+      "sourceKind": "worktree",
+      "collectionMode": "query",
+      "capturedAt": "2026-08-11T09:13:20Z",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"]
+    }
+  ],
+  "dataQuality": {
+    "freshness": "current",
+    "sourceCompleteness": 1,
+    "joinCoverage": 0.0181818182,
+    "clockQuality": "unknown",
+    "limitationCodes": [
+      "missing_cross_system_links",
+      "retained_does_not_prove_live_terminal",
+      "run_and_worktree_populations_not_one_to_one",
+      "snapshot_not_event_stream",
+      "status_timestamps_not_active_work_time",
+      "timestamp_format_variants"
+    ]
+  },
+  "observations": [
+    {
+      "observationId": "observation:run-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "run" },
+      "value": 28,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:run-list@2026-08-11T09:13:20Z"],
+      "limitationCodes": []
+    },
+    {
+      "observationId": "observation:task-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "task" },
+      "value": 554,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": []
+    },
+    {
+      "observationId": "observation:worker-resource-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worker_resource" },
+      "value": 232,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:worker-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": []
+    },
+    {
+      "observationId": "observation:worktree-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree" },
+      "value": 55,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": []
+    },
+    {
+      "observationId": "observation:worktree-in-progress-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "state": "in-progress" },
+      "value": 39,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["state_age_not_available"]
+    },
+    {
+      "observationId": "observation:worktree-in-review-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "state": "in-review" },
+      "value": 10,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["state_age_not_available"]
+    },
+    {
+      "observationId": "observation:worktree-completed-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "state": "completed" },
+      "value": 6,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": []
+    },
+    {
+      "observationId": "observation:worktree-archived-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "state": "archived" },
+      "value": 0,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": []
+    },
+    {
+      "observationId": "observation:worktree-issue-link-coverage",
+      "metricId": "inventory.link.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "link_kind": "issue" },
+      "value": 0.0545454545,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": [],
+      "numerator": 3,
+      "denominator": 55
+    },
+    {
+      "observationId": "observation:worktree-pr-link-coverage",
+      "metricId": "inventory.link.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "link_kind": "pull_request" },
+      "value": 0,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["provider_link_not_recorded"],
+      "numerator": 0,
+      "denominator": 55
+    },
+    {
+      "observationId": "observation:worktree-structured-work-item-coverage",
+      "metricId": "inventory.link.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "link_kind": "structured_work_item" },
+      "value": 0.0181818182,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": [],
+      "numerator": 1,
+      "denominator": 55
+    },
+    {
+      "observationId": "observation:worktree-lineage-coverage",
+      "metricId": "inventory.lifecycle_metadata.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "field": "lineage" },
+      "value": 0.8545454545,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": [],
+      "numerator": 47,
+      "denominator": 55
+    },
+    {
+      "observationId": "observation:worktree-base-ref-coverage",
+      "metricId": "inventory.lifecycle_metadata.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "field": "base_ref" },
+      "value": 0.9636363636,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": [],
+      "numerator": 53,
+      "denominator": 55
+    },
+    {
+      "observationId": "observation:worktree-comment-coverage",
+      "metricId": "inventory.lifecycle_metadata.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worktree", "field": "comment" },
+      "value": 0.5818181818,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["comment_is_mutable_projection"],
+      "numerator": 32,
+      "denominator": 55
+    },
+    {
+      "observationId": "observation:run-coordinator-binding-coverage",
+      "metricId": "inventory.coordinator.binding_coverage_ratio",
+      "family": "coordination",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "run" },
+      "value": 0.4285714286,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:run-list@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["missing_does_not_prove_uncoordinated"],
+      "numerator": 12,
+      "denominator": 28
+    },
+    {
+      "observationId": "observation:run-task-population-coverage",
+      "metricId": "inventory.lifecycle_metadata.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "run", "field": "task_population" },
+      "value": 0.9642857143,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": [
+        "orca:run-list@2026-08-11T09:13:20Z",
+        "orca:task-list:all-runs@2026-08-11T09:13:20Z"
+      ],
+      "limitationCodes": ["empty_run_may_be_valid"],
+      "numerator": 27,
+      "denominator": 28
+    },
+    {
+      "observationId": "observation:task-result-coverage",
+      "metricId": "inventory.result.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "task", "state": "all" },
+      "value": 0.9440433213,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["nonterminal_task_may_not_have_result"],
+      "numerator": 523,
+      "denominator": 554
+    },
+    {
+      "observationId": "observation:completed-task-result-coverage",
+      "metricId": "inventory.result.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "task", "state": "completed" },
+      "value": 1,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["result_presence_does_not_prove_acceptance"],
+      "numerator": 429,
+      "denominator": 429
+    },
+    {
+      "observationId": "observation:task-process-provenance-coverage",
+      "metricId": "inventory.process_provenance.coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "task" },
+      "value": 0.5505415162,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["legacy_task_provenance_gap"],
+      "numerator": 305,
+      "denominator": 554
+    },
+    {
+      "observationId": "observation:task-completed-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "task", "state": "completed" },
+      "value": 429,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["task_completion_not_global_completion"]
+    },
+    {
+      "observationId": "observation:task-blocked-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "task", "state": "blocked" },
+      "value": 57,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["block_reason_not_joined"]
+    },
+    {
+      "observationId": "observation:task-failed-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "task", "state": "failed" },
+      "value": 50,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["failure_fingerprint_not_joined"]
+    },
+    {
+      "observationId": "observation:task-nonterminal-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "task", "state": "nonterminal" },
+      "value": 18,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["snapshot_state_only"]
+    },
+    {
+      "observationId": "observation:worker-resource-settlement-ratio",
+      "metricId": "inventory.resource.settlement_ratio",
+      "family": "recovery",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worker_resource", "state": "released" },
+      "value": 0.0043103448,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worker-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["retained_may_be_intentional", "snapshot_not_release_history"],
+      "numerator": 1,
+      "denominator": 232
+    },
+    {
+      "observationId": "observation:worker-retention-reason-coverage",
+      "metricId": "inventory.retention_reason.coverage_ratio",
+      "family": "recovery",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worker_resource" },
+      "value": 0.3593073593,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worker-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["reason_presence_not_retention_validity"],
+      "numerator": 83,
+      "denominator": 231
+    },
+    {
+      "observationId": "observation:worker-release-not-requested-count",
+      "metricId": "inventory.entity.count",
+      "family": "progress",
+      "aggregationOperator": "latest",
+      "dimensions": { "entity_kind": "worker_resource", "state": "release_not_requested" },
+      "value": 179,
+      "unit": "count",
+      "quality": "derived",
+      "sourceRefs": ["orca:worker-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["retained_may_be_intentional"]
+    },
+    {
+      "observationId": "observation:completed-task-terminal-duration",
+      "metricId": "flow.task_terminal_duration_seconds",
+      "family": "progress",
+      "aggregationOperator": "distribution",
+      "dimensions": { "duration_kind": "terminal_state_time", "state": "completed" },
+      "value": 594,
+      "unit": "second",
+      "quality": "derived",
+      "sourceRefs": ["orca:task-list:all-runs@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["status_timestamps_not_active_work_time", "timestamp_format_variants"],
+      "distribution": {
+        "sampleCount": 429,
+        "minimum": 7,
+        "maximum": 18510,
+        "p50": 594,
+        "p95": 5914
+      }
+    },
+    {
+      "observationId": "observation:cross-system-join-coverage",
+      "metricId": "quality.telemetry_join_coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "source_kind": "worktree", "link_kind": "structured_work_item" },
+      "value": 0.0181818182,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["orca:worktree-list:collab-mono@2026-08-11T09:13:20Z"],
+      "limitationCodes": ["github_pr_join_unavailable", "run_task_worktree_join_partial"],
+      "numerator": 1,
+      "denominator": 55
+    },
+    {
+      "observationId": "observation:query-source-completeness",
+      "metricId": "quality.telemetry_source_completeness_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "source_kind": "orchestration" },
+      "value": 1,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": [
+        "orca:run-list@2026-08-11T09:13:20Z",
+        "orca:task-list:all-runs@2026-08-11T09:13:20Z",
+        "orca:worker-list:all-runs@2026-08-11T09:13:20Z"
+      ],
+      "limitationCodes": ["query_success_not_event_completeness"],
+      "numerator": 3,
+      "denominator": 3
+    }
+  ],
+  "signals": [
+    {
+      "signalId": "signal:worktree-lifecycle-baseline",
+      "metricRefs": [
+        "observation:worktree-in-progress-count",
+        "observation:worktree-in-review-count",
+        "observation:worktree-completed-count",
+        "observation:worktree-archived-count"
+      ],
+      "state": "baseline",
+      "interpretationCode": "age_buckets_required_before_backlog_classification",
+      "recommendationCode": "instrument_worktree_state_transitions_and_settlement",
+      "guardrailRefs": ["guardrail:no_state_count_productivity_inference"],
+      "authorityEffect": "none"
+    },
+    {
+      "signalId": "signal:cross-system-correlation-gap",
+      "metricRefs": [
+        "observation:worktree-issue-link-coverage",
+        "observation:worktree-pr-link-coverage",
+        "observation:worktree-structured-work-item-coverage",
+        "observation:run-coordinator-binding-coverage",
+        "observation:task-process-provenance-coverage",
+        "observation:cross-system-join-coverage"
+      ],
+      "state": "baseline",
+      "interpretationCode": "cross_system_join_coverage_is_low",
+      "recommendationCode": "add_stable_provider_neutral_correlation_keys",
+      "guardrailRefs": ["guardrail:opaque_refs_not_metric_dimensions"],
+      "authorityEffect": "none"
+    },
+    {
+      "signalId": "signal:worker-resource-settlement-gap",
+      "metricRefs": [
+        "observation:worker-resource-settlement-ratio",
+        "observation:worker-retention-reason-coverage",
+        "observation:worker-release-not-requested-count"
+      ],
+      "state": "threshold_breached",
+      "interpretationCode": "resource_settlement_evidence_is_incomplete",
+      "recommendationCode": "review_release_retention_and_archive_lifecycle",
+      "decisionOwnerRef": "role:runtime-operation-owner",
+      "guardrailRefs": [
+        "guardrail:retained_does_not_prove_live",
+        "guardrail:no_automatic_worker_stop"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "signalId": "signal:task-duration-semantic-gap",
+      "metricRefs": ["observation:completed-task-terminal-duration"],
+      "state": "unknown",
+      "interpretationCode": "terminal_timestamps_cannot_partition_cycle_time",
+      "recommendationCode": "instrument_queue_start_progress_block_review_and_settlement",
+      "guardrailRefs": ["guardrail:no_active_work_inference_from_terminal_time"],
+      "authorityEffect": "none"
+    },
+    {
+      "signalId": "signal:task-outcome-baseline",
+      "metricRefs": [
+        "observation:task-completed-count",
+        "observation:task-blocked-count",
+        "observation:task-failed-count",
+        "observation:task-nonterminal-count",
+        "observation:completed-task-result-coverage"
+      ],
+      "state": "baseline",
+      "interpretationCode": "typed_causes_required_before_quality_interpretation",
+      "recommendationCode": "join_failure_block_and_acceptance_evidence",
+      "guardrailRefs": ["guardrail:task_completion_not_global_completion"],
+      "authorityEffect": "none"
+    }
+  ],
+  "privacy": {
+    "classification": "opaque_refs",
+    "containsSensitiveData": false,
+    "highCardinalityRefsExternalized": true
+  },
+  "authorityEffect": "none"
+}

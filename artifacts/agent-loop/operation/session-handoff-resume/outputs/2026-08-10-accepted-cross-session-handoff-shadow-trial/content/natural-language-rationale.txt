@@ -1,0 +1,1 @@
+The digest-first and accepted-target guards were independently accepted, so the provider-neutral handoff flow is eligible for shadow evaluation without routing authority.

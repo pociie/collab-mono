@@ -17,7 +17,12 @@ material before implementation.
 
 This package owns:
 
+- the package entry and usage route in `README.md`;
 - phase vocabulary JSON files under `vocabularies/`;
+- report-only operational snapshot and transition-record schemas under
+  `schemas/`;
+- the reusable per-phase plan template under `templates/`;
+- the report-only phase operation protocol under `references/`;
 - generic examples under `examples/`;
 - advisory phase report scripts under `scripts/`.
 
@@ -26,6 +31,7 @@ This package does not own:
 - module runtime behavior;
 - `chat-gateway`, `conversation`, or `agent-runtime` fixtures;
 - current work queues or promotion decisions;
+- mutation of run state, Tasks, worktrees, or Git refs;
 - historical task evidence.
 
 ## Role Separation
@@ -63,6 +69,13 @@ When this package is used:
 4. Treat findings as report-only unless a separate lifecycle decision promotes
    them.
 5. Keep module-owned fixtures in the module that consumes them.
+6. Keep roadmap ordering, phase execution contracts, mutable snapshots, and
+   transition decisions as separate artifacts.
+7. Bind operational decisions to exact plan, phase-document, snapshot,
+   candidate, validation, and integration digests where they apply.
+8. Bind non-default HITL dispositions to an exact decision reference. An
+   approved decision for an older plan revision or snapshot cannot authorize a
+   changed transition.
 
 ## Guardrails
 
@@ -72,6 +85,25 @@ When this package is used:
 - Do not link current task plans as guaranteed references.
 - Do not hide validation requirements in report-only scripts.
 - Do not store active run output or temporary `tmp/harness` evidence here.
+- Do not let an advisory checker create, dispatch, retry, stop, acknowledge, or
+  release work.
+- Do not create a new Task for an unchanged external-blocker digest or a closed
+  retry fingerprint.
+
+## Operational Phase References
+
+- [Package entry](./README.md)
+- [Phase Operation Protocol](./references/phase-operation-protocol.md)
+- [Phase Runtime Projection](./references/phase-runtime-projection.md)
+- [Phase Execution Plan Template](./templates/phase-execution-plan.md)
+- [Phase Runtime Observation Schema](./schemas/phase-runtime-observation.schema.json)
+- [Phase Operation Snapshot Schema](./schemas/phase-operation-snapshot.schema.json)
+- [Phase Transition Record Schema](./schemas/phase-transition-record.schema.json)
+- [Phase Transition Record v2 Schema](./schemas/phase-transition-record-v2.schema.json)
+- [phase_operation_decision.py](./scripts/phase_operation_decision.py)
+- [phase_runtime_projection.py](./scripts/phase_runtime_projection.py)
+- [phase_transition_record_report.py](./scripts/phase_transition_record_report.py)
+- [check_phase_plan_documents.py](./scripts/check_phase_plan_documents.py)
 
 ## Guaranteed Local References
 
@@ -111,6 +143,7 @@ Workers should discover current evidence at runtime, including:
 - module package boundaries;
 - active plan documents;
 - current TypeScript runner paths;
+- phase-bound Task metadata and per-resource worker/terminal evidence;
 - validation output;
 - module-owned fixtures under `apps/**/test/fixtures/harness/`;
 - E2E scenarios under `e2e/resources/`.
@@ -124,3 +157,12 @@ Update this package when:
 - module-specific examples are extracted into generic phase examples;
 - lifecycle hardening changes which report-only checks can become stronger
   gates.
+
+## Publication And Fitness
+
+The loop artifact registry routes users to this package entry. The central
+harness fitness entrypoint verifies the required protocol, schema, template,
+and checker surfaces and executes their regression suite plus the selected-plan
+checker. Documentation describes the same contract that these deterministic
+checks enforce; new required phase-plan fields must update the template, all
+selected plan documents, checker, and regression fixtures together.

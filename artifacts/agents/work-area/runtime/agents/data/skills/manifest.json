@@ -1,0 +1,13 @@
+{
+  "kind": "collab-agent-skill-manifest",
+  "version": 1,
+  "agentId": "data",
+  "skills": [
+    {
+      "name": "source-driven-development",
+      "source": "local-artifact",
+      "path": "artifacts/agents/engineering/skill/source-driven-development/SKILL.md",
+      "description": "Base data findings on current source and contracts."
+    }
+  ]
+}

@@ -32,14 +32,45 @@ These are checkpoint hooks for repeatable loop work. They are not runtime plugin
 - Record skipped checks explicitly.
 - Do not treat a generated plan or moved file as validation evidence.
 
+## Running Supervision Hook
+
+- Read canonical task and dispatch state before terminal output or workspace
+  card state.
+- Classify each assignment with the
+  [Session Execution Supervision Hook](../../../hooks/session-execution-supervision.md).
+- Track meaningful progress and liveness separately.
+- Prefer a bounded event wait to repeated sleep/poll commands.
+- Record every declared dependency wait, human gate, wake condition, and next
+  check.
+- After worker completion, record immediate reuse, explicit retention, or
+  release before waiting for another result.
+- Stop equivalent retries when the same no-progress fingerprint reaches the
+  configured consecutive-checkpoint limit.
+
 ## Post-Slice Hook
 
 - Update the appropriate operating/current/next/checklist/work-order/proposal document.
 - Record validation evidence and unresolved risk.
+- Reconcile task, dispatch, worker, claim, and workspace projection state; route
+  any external/canonical completion mismatch to lifecycle reconciliation.
 - Name the next slice or the blocker.
 - Record which binding owned implementation, local acceptance, integration and
   any unresolved human gate; do not attribute delegated work to the coordinator.
 - Avoid creating a new plan when an existing loop document has the matching role.
+
+## Pre-Close Hook
+
+- Keep phase acceptance separate from publication, integration, session close,
+  and worktree completion.
+- Assemble `runtime-operation-convergence/v1` only through public read APIs or
+  CLI JSON; never inspect or edit raw canonical storage or projections.
+- Confirm all tasks and workers are settled or explicitly blocked, every worker
+  has a release/retention/transfer disposition, assignments and claims are
+  released or transferred, and canonical/projection offsets and decision
+  digests agree.
+- Require final report and close checkpoint refs before canonical session close.
+- Run the report-only convergence checker and route findings to bounded
+  recovery. The checker does not authorize mutations.
 
 ## Blocked Hook
 

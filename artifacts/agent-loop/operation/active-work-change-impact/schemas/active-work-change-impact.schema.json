@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "active-work-change-impact.schema.json",
+  "title": "Active Work Change Impact Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "review", "impactPacketDigest", "humanDecision"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "review": { "$ref": "#/$defs/review" },
+    "impactPacketDigest": { "$ref": "#/$defs/digest" },
+    "humanDecision": { "$ref": "#/$defs/humanDecision" }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commitId": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 64,
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "conflictDomain": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "changeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "digest", "summary"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "digest": { "$ref": "#/$defs/digest" },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repositoryId",
+        "integrationTargetRef",
+        "expectedTargetHead",
+        "observedTargetHead",
+        "dirtyStateDigest",
+        "assignmentSetDigest",
+        "governingContractDigest"
+      ],
+      "properties": {
+        "repositoryId": { "type": "string", "minLength": 1 },
+        "integrationTargetRef": { "type": "string", "minLength": 1 },
+        "expectedTargetHead": { "$ref": "#/$defs/commitId" },
+        "observedTargetHead": { "$ref": "#/$defs/commitId" },
+        "dirtyStateDigest": { "$ref": "#/$defs/digest" },
+        "assignmentSetDigest": { "$ref": "#/$defs/digest" },
+        "governingContractDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "planDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "affectedAssignmentIds",
+        "scopeChanged",
+        "ownerChanged",
+        "dependencyChanged",
+        "acceptanceChanged",
+        "contractChanged",
+        "contributionValidityChanged"
+      ],
+      "properties": {
+        "affectedAssignmentIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "scopeChanged": { "type": "boolean" },
+        "ownerChanged": { "type": "boolean" },
+        "dependencyChanged": { "type": "boolean" },
+        "acceptanceChanged": { "type": "boolean" },
+        "contractChanged": { "type": "boolean" },
+        "contributionValidityChanged": { "type": "boolean" }
+      }
+    },
+    "activeAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tracking",
+        "access",
+        "state",
+        "worktreeId",
+        "writePaths",
+        "conflictDomains"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "tracking": { "enum": ["tracked", "untracked"] },
+        "access": { "enum": ["read_only", "writer"] },
+        "state": {
+          "enum": ["working", "waiting", "paused", "blocked", "completed"]
+        },
+        "ownerRef": { "type": "string", "minLength": 1 },
+        "worktreeId": { "type": "string", "minLength": 1 },
+        "writePaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "conflictDomains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/conflictDomain" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "access": { "const": "writer" } } },
+          "then": {
+            "properties": {
+              "writePaths": { "type": "array", "minItems": 1 },
+              "conflictDomains": { "type": "array", "minItems": 1 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "access": { "const": "read_only" } } },
+          "then": {
+            "properties": {
+              "writePaths": { "type": "array", "maxItems": 0 },
+              "conflictDomains": { "type": "array", "maxItems": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "impactReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentId",
+        "requestDigest",
+        "assignmentSetDigest",
+        "acknowledgementRef",
+        "overlapKinds",
+        "recommendedDisposition",
+        "invalidatedEvidenceRefs"
+      ],
+      "properties": {
+        "assignmentId": { "type": "string", "minLength": 1 },
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "assignmentSetDigest": { "$ref": "#/$defs/digest" },
+        "acknowledgementRef": { "type": "string", "minLength": 1 },
+        "overlapKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["path", "semantic", "dependency", "contract", "validation", "contribution"]
+          }
+        },
+        "recommendedDisposition": {
+          "enum": [
+            "continue",
+            "append_successor",
+            "checkpoint_then_pause",
+            "fence_successors",
+            "revalidate",
+            "transfer",
+            "supersede",
+            "block"
+          ]
+        },
+        "invalidatedEvidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blockingReasonCodes"],
+      "properties": {
+        "blockingReasonCodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changeRequest",
+        "baseline",
+        "planDelta",
+        "activeAssignments",
+        "impactReports",
+        "safety"
+      ],
+      "properties": {
+        "changeRequest": { "$ref": "#/$defs/changeRequest" },
+        "baseline": { "$ref": "#/$defs/baseline" },
+        "planDelta": { "$ref": "#/$defs/planDelta" },
+        "activeAssignments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/activeAssignment" }
+        },
+        "impactReports": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/impactReport" }
+        },
+        "safety": { "$ref": "#/$defs/safety" }
+      }
+    },
+    "humanDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "decision": {
+          "enum": [
+            "approve_as_successor",
+            "approve_pause_and_replan",
+            "approve_owner_transfer",
+            "defer",
+            "reject"
+          ]
+        },
+        "decisionRef": { "type": "string", "minLength": 1 },
+        "reviewedImpactPacketDigest": { "$ref": "#/$defs/digest" },
+        "reviewedRequestDigest": { "$ref": "#/$defs/digest" },
+        "reviewedTargetHead": { "$ref": "#/$defs/commitId" },
+        "reviewedAssignmentSetDigest": { "$ref": "#/$defs/digest" },
+        "reviewedGoverningContractDigest": { "$ref": "#/$defs/digest" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "required": { "const": true } } },
+          "then": {
+            "properties": {
+              "decision": {},
+              "decisionRef": {},
+              "reviewedImpactPacketDigest": {},
+              "reviewedRequestDigest": {},
+              "reviewedTargetHead": {},
+              "reviewedAssignmentSetDigest": {},
+              "reviewedGoverningContractDigest": {}
+            },
+            "required": [
+              "decision",
+              "decisionRef",
+              "reviewedImpactPacketDigest",
+              "reviewedRequestDigest",
+              "reviewedTargetHead",
+              "reviewedAssignmentSetDigest",
+              "reviewedGoverningContractDigest"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

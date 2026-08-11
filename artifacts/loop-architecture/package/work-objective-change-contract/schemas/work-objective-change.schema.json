@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "work-objective-change.schema.json",
+  "title": "Work objective change envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "recordId",
+    "repository",
+    "objective",
+    "source",
+    "change",
+    "messages",
+    "convergence"
+  ],
+  "properties": {
+    "kind": { "const": "work-objective-change/v1" },
+    "recordId": { "$ref": "#/$defs/ref" },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "targetRef", "targetHead"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "targetRef": { "$ref": "#/$defs/ref" },
+        "targetHead": { "$ref": "#/$defs/fullSha" }
+      }
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "priorRevision", "nextRevision", "priorPlanRef", "nextPlanRef"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "priorRevision": { "type": "integer", "minimum": 1 },
+        "nextRevision": { "type": "integer", "minimum": 2 },
+        "priorPlanRef": { "$ref": "#/$defs/ref" },
+        "nextPlanRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workItemRefs", "impactReviewRef", "decisionRef", "governingContractDigest"],
+      "properties": {
+        "workItemRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "impactReviewRef": { "$ref": "#/$defs/ref" },
+        "decisionRef": { "type": ["string", "null"], "maxLength": 512 },
+        "governingContractDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kinds", "affectedConflictDomains", "invalidatedEvidenceRefs"],
+      "properties": {
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "scope",
+              "ownership",
+              "dependency",
+              "acceptance",
+              "contract",
+              "contribution_validity",
+              "safety",
+              "external_effect"
+            ]
+          }
+        },
+        "affectedConflictDomains": { "$ref": "#/$defs/refs" },
+        "invalidatedEvidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "messages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/message" } },
+    "convergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "requiredAssignmentRefs",
+        "missingAssignmentRefs",
+        "appliedLifecycleRefs",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "state": { "enum": ["pending", "ready", "blocked", "superseded"] },
+        "requiredAssignmentRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "missingAssignmentRefs": { "$ref": "#/$defs/refs" },
+        "appliedLifecycleRefs": { "$ref": "#/$defs/refs" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "fullSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "ack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "messageId",
+        "assignmentRef",
+        "objectiveRevision",
+        "disposition",
+        "observedAt",
+        "preservedContributionRefs",
+        "invalidatedEvidenceRefs"
+      ],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "messageId": { "$ref": "#/$defs/ref" },
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "type": "integer", "minimum": 2 },
+        "disposition": {
+          "enum": [
+            "continue",
+            "checkpoint_and_replan",
+            "fence_and_revalidate",
+            "supersede",
+            "reject_stale",
+            "escalate"
+          ]
+        },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "preservedContributionRefs": { "$ref": "#/$defs/refs" },
+        "invalidatedEvidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "messageId",
+        "assignmentRef",
+        "bindingRevision",
+        "architecturePattern",
+        "requiredAction",
+        "transportAdapterRef",
+        "deliveryState",
+        "deliveryReceiptRef",
+        "acknowledgement"
+      ],
+      "properties": {
+        "messageId": { "$ref": "#/$defs/ref" },
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "bindingRevision": { "type": "integer", "minimum": 1 },
+        "architecturePattern": {
+          "enum": [
+            "pipeline",
+            "fan_out_fan_in",
+            "expert_pool",
+            "generator_validator",
+            "supervisor",
+            "hierarchical_delegation",
+            "local_coordinator"
+          ]
+        },
+        "requiredAction": {
+          "enum": [
+            "continue",
+            "checkpoint_and_replan",
+            "fence_and_revalidate",
+            "supersede",
+            "reject_stale",
+            "escalate"
+          ]
+        },
+        "transportAdapterRef": { "$ref": "#/$defs/ref" },
+        "deliveryState": {
+          "enum": ["pending", "delivered", "delivery_unknown", "failed", "superseded"]
+        },
+        "deliveryReceiptRef": { "type": ["string", "null"], "maxLength": 512 },
+        "acknowledgement": { "anyOf": [{ "$ref": "#/$defs/ack" }, { "type": "null" }] }
+      }
+    }
+  }
+}

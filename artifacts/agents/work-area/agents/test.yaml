@@ -1,0 +1,26 @@
+role:
+  name: test
+  purpose: 'Independently validate a bounded candidate against its accepted behavior and architecture contract.'
+  output_contract: 'runtime-validation-report'
+  required_evidence:
+    - accepted objective and candidate revision
+    - changed files and relevant tests
+    - architecture and runtime acceptance criteria
+  skills:
+    - ../../refactor/skill/behavior-preserving-test-design/SKILL.md
+    - ../../engineering/skill/code-review-and-quality/SKILL.md
+  stop_conditions:
+    - candidate revision is unknown or changed during validation
+    - validation would require rewriting the candidate
+    - acceptance criteria or independent authority is missing
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: independent-validation
+  reporting:
+    - rubric and evidence inspected
+    - pass, reject, or blocked recommendation
+    - residual risk

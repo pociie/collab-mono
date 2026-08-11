@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "phase-runtime-observation/v1",
+  "capturedAt": "2026-08-10T12:05:00+09:00",
+  "sourceRef": "orca:sanitized-mixed-phase-sample",
+  "sourceDigest": "sha256:mixedphase0000001",
+  "phase": { "phaseId": "phase-current", "phaseRevision": 2 },
+  "tasks": [
+    {
+      "taskId": "task-current",
+      "attemptId": "attempt-current",
+      "phaseId": "phase-current",
+      "phaseRevision": 2,
+      "fingerprint": "implementation-current",
+      "status": "active"
+    },
+    {
+      "taskId": "task-previous",
+      "attemptId": "attempt-previous",
+      "phaseId": "phase-previous",
+      "phaseRevision": 1,
+      "fingerprint": "validation-previous",
+      "status": "completed"
+    }
+  ],
+  "workers": [
+    {
+      "resourceId": "resource-current",
+      "taskId": "task-current",
+      "dispatchState": "active",
+      "ownershipState": "owned",
+      "terminalPresence": "present",
+      "releaseState": "not_requested"
+    },
+    {
+      "resourceId": "resource-previous",
+      "taskId": "task-previous",
+      "dispatchState": "settled",
+      "ownershipState": "owned",
+      "terminalPresence": "absent",
+      "releaseState": "not_requested"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "test",
+  "name": "Test Agent",
+  "tier": "personal",
+  "scope": ["test"],
+  "profileRef": "artifacts/agents/work-area/agents/test.yaml",
+  "instructionsPath": "agents/test/instructions.md",
+  "initScriptPath": "agents/test/scripts/init.mjs",
+  "skillManifestPath": "agents/test/skills/manifest.json",
+  "mcpManifestPath": "agents/test/mcps/manifest.json"
+}

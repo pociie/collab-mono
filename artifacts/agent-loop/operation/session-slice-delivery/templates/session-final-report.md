@@ -3,19 +3,19 @@
 ## Outcome
 
 - Session and plan refs:
-- Final decision owner and evidence refs:
+- Final decision owner ref and evidence refs:
 - Final status:
 - User-visible outcome:
 
 ## Delivered Slices And Commits
 
-| Slice | Pattern stack | Outcome | Commit set or no-commit reason | Validation | Status |
-| ----- | ------------- | ------- | ------------------------------ | ---------- | ------ |
+| Slice | Pattern stack | Outcome | Commit set or no-commit code | Validation | Status |
+| ----- | ------------- | ------- | ---------------------------- | ---------- | ------ |
 
 ## Acceptance Evidence
 
-| Criterion | Evidence | Validation | Result |
-| --------- | -------- | ---------- | ------ |
+| Criterion ref | Evidence | Validation | Result |
+| ------------- | -------- | ---------- | ------ |
 
 ## Agent Architecture Execution
 
@@ -49,9 +49,9 @@
 
 ## Remaining Risk And Delivery State
 
-- Known limitations and deferred work:
+- Closed remaining-risk codes:
 - Unresolved architecture, unintegrated commit, and uncommitted owned-path
   counts (must be zero for `completed`):
 - Branch, push, PR, CI, and post-merge state:
 - Released or transferred claims:
-- Follow-up owner and trigger:
+- Follow-up owner ref and trigger code:

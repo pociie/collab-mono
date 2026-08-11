@@ -52,6 +52,9 @@ The recommended projection layout is:
   session.db
   index.json
   schema-version.json
+  configuration/
+    agents/users/<encoded-user-id>/profile.json
+    agents/team/
   sessions/<session-id>/
     current.json
     runs/<run-id>/
@@ -64,6 +67,19 @@ The recommended projection layout is:
 The transactional store is canonical. JSON and Markdown files are generated
 or referenced projections. A worker must not edit `index.json` or
 `current.json` to change runtime state.
+
+`configuration/` is a mutable, non-secret projection of user and team settings
+used to select or narrow source-managed capabilities. It is not an assignment
+ledger and must not contain reusable instructions, credentials, implicit tool
+authority, or source claims. Reusable agent assets belong under
+`artifacts/agents/` and resolve through the source-managed capability package
+contract before a session assignment is created.
+
+Projection writes follow the result of the canonical mutation, not the caller's
+unaccepted input. When an append uses an immutable id that already exists, the
+store must either return the existing canonical record for projection, prove
+the payload is identical, or reject an immutable-id conflict. It must not ignore
+the canonical insert and then overwrite a projection with the rejected payload.
 
 ## Canonical Facts, Projections, And Decisions
 
@@ -84,6 +100,19 @@ silently make a coordinator-owned decision.
 Every event should have stable session, slice, run, and assignment scopes when
 applicable, plus correlation and causation identifiers. Timestamps alone are
 not sufficient to reconstruct causality.
+
+The canonical event envelope contains:
+
+- `eventId`, `eventType`, `sessionRef`, `sliceRef`, and `runRef`;
+- `assignmentRef` when one bounded assignment caused the event;
+- `correlationId` for the workflow chain and `causationId` for the immediately
+  preceding event; a root event records an explicit root marker instead of
+  omitting causality;
+- `occurredAt`, `actorRef`, and `evidenceRefs`.
+
+Context capsules, mailbox messages, human-readable handoffs, and checkpoints
+are referenced or generated projections of these facts. They are not alternate
+ledgers.
 
 ## AI Execution Envelope Compatibility
 
@@ -112,6 +141,7 @@ Use separate state vocabularies for separate lifecycle layers.
 | Readiness         | `pending_readiness`, `ready`, `ready_with_warnings`, `rescope`, `blocked`                        |
 | Run or assignment | `queued`, `running`, `waiting_approval`, `paused`, `blocked`, `completed`, `failed`, `cancelled` |
 | Validation        | `pending`, `running`, `passed`, `failed`, `skipped`                                              |
+| Delivery stage    | `pending`, `publishing`, `integrating`, `settled`, `blocked`                                     |
 
 - `paused` is resumable and records resume conditions.
 - `blocked` names an external condition that must change.
@@ -120,6 +150,8 @@ Use separate state vocabularies for separate lifecycle layers.
 - `rescope` returns accepted findings to plan generation and readiness review.
 - `completed` requires the named output and validation contracts, not merely a
   worker completion signal.
+- Phase acceptance and delivery settlement are different facts. Keep the
+  session active while accepted work still has publication or integration work.
 
 ## Agent Assignment Contract
 
@@ -132,12 +164,14 @@ Every delegated lane needs an assignment record containing:
   chain, coordinator mode, and user runtime selection when present;
 - fields narrowed by the runtime selection and proof that none were widened;
 - role, worker or agent reference, objective, and output contract;
-- input and read-only evidence refs;
+- input and read-only evidence refs, structured context-capsule requirement
+  refs, and the accepted capsule revision/digest used by the worker;
 - owned write paths or stable resource keys;
 - mutable-resource claims such as fixtures, ports, processes, or external
   repositories;
 - validation and stop conditions;
-- heartbeat, budget, output, handoff, and completion refs.
+- permitted communication-policy refs, published output and handoff refs,
+  heartbeat, budget, and completion refs.
 
 An assignment writes only inside its declared source write scope and its own
 `workers/<assignment-id>/` projection/output root. Other assignments may read
@@ -203,7 +237,7 @@ read-only review unless their write sets are disjoint and enforced.
 
 Agents should not consume another agent's partial working memory as shared
 truth. Peer context becomes reusable only after it is published as a bounded
-artifact or handoff with:
+immutable context capsule or output handoff with:
 
 - source assignment, target assignment or coordinator;
 - evidence and output refs;
@@ -220,6 +254,26 @@ invariants and escalation triggers.
 
 Messaging and mailbox records coordinate work but do not transfer ownership by
 themselves. Handoff acceptance and lease transfer are separate recorded facts.
+
+Record the separation with three fact families:
+
+- `HandoffPublication`: `handoffRef`, source and target assignment refs, output
+  refs, resource digests, freshness status, and publication-event ref;
+- `HandoffAcceptance`: `handoffRef`, accepting binding ref, accepted digest
+  refs, decision ref, and acceptance-event ref;
+- `OwnershipTransfer`: `transferRef`, claim ref, handoff ref, transfer-decision
+  ref, old-lease-release event ref, and new-lease-acquisition event ref.
+
+An accepted handoff remains read-only until the transfer owner records the
+lease transition. A transfer with changed digests is rejected and returned to
+the current content owner. The new owner cannot infer a transfer from mailbox
+delivery, worker completion, validator acceptance, lease expiry, or access to a
+shared worktree.
+
+The current runtime may persist schema-version-supported refs, events, and
+projections for these contracts. It must not claim first-class managed context,
+handoff, or transfer document support until an accepted schema version,
+migration, rebuild, and parity contract implements those record families.
 
 ## Multiple Session Selection
 
@@ -241,27 +295,84 @@ Each session projection should expose:
 - last event offset and projection generation time;
 - budget and review-backlog summaries.
 
+## Operation State Convergence
+
+Worktree metadata, task-manager or orchestration state, the canonical work
+session, worker resources, successor gates, and generated projections are
+different views of one operation. None is allowed to declare global completion
+by itself.
+
+Before a worktree or session is marked completed:
+
+1. settle or explicitly block every implementation, validation, publication,
+   and integration task;
+2. give every supervised worker an explicit release, retention, or transfer
+   disposition;
+3. release or transfer every active assignment and ownership claim;
+4. reconcile canonical and projection event offsets and immutable decision
+   digests;
+5. record the close checkpoint and final report;
+6. close the canonical session;
+7. only then mark the worktree completed.
+
+If publication or integration begins after phase acceptance, reopen the
+delivery stage and keep the worktree in an operating or review status. Do not
+attach new work to a completed lifecycle without an explicit transition.
+
+Normalize these views through the
+[Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md)
+and run its report-only checker before close. A finding recommends recovery; it
+does not mutate a task, gate, session, projection, worker, or worktree.
+
 ## Observability And Backpressure
 
 Record exact facts separately from estimated or inferred metrics. Each metric
 needs a scope, unit, observation time, source refs, and quality label.
 
+Separate execution progress from runtime liveness. Progress requires a new
+accepted output, validation, transition, decision, or checkpoint ref. A
+heartbeat, connected terminal, recent output timestamp, provider turn duration,
+or terminal spinner redraw proves at most that an execution surface is alive.
+Maintain independent `lastMeaningfulProgressAt` and `lastLivenessAt` values so
+activity projections do not keep completed or stalled work falsely active.
+
 Minimum metric families:
 
-| Family       | Examples                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| Progress     | completed criteria, last progress age, blocked duration, active assignments                 |
-| Cost         | tokens, context by kind, turns, tool calls, failures, duration                              |
-| Coordination | handoffs, ownership conflicts, stale claims, fan-in wait, duplicate context                 |
-| Review       | review queue depth, oldest unreviewed age, integration wait, pending human decisions        |
-| Validation   | focused/full duration, repeated failure fingerprint, retry amplification, evidence coverage |
-| Recovery     | heartbeat age, expired claims, resumed runs, projection lag, event replay failures          |
+| Family          | Examples                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| Progress        | accepted criteria, meaningful-progress age, queue and blocked duration, active assignments      |
+| Delivery        | accepted-to-commit/PR time, integration wait, checks, and unintegrated contributions            |
+| Quality         | validation, evidence and invariant coverage, safety denials, and telemetry data quality         |
+| Cost efficiency | tokens, context, turns, calls, duration, and cost per accepted criterion                        |
+| Coordination    | handoffs, ownership conflicts, stale claims, fan-in wait, review queue, and objective revisions |
+| Recovery        | state divergence, resource release, resumed runs, projection lag, and replay failures           |
+
+Use the catalog and population, source-quality, privacy, and authority rules in
+[Operational Observability And Improvement Governance](operational-observability-governance.md)
+for cross-loop reporting. Context-local metric ids must map through an adapter
+before comparison.
 
 Parallel capacity is bounded by review and integration capacity, not only by
 available workers. When unreviewed output, human decisions, fan-in wait, or
 ownership conflicts exceed the configured advisory limit, pause new dispatch
 and drain the existing review queue. Record the pause as a decision, not as a
 fabricated worker failure.
+
+Apply the
+[Session Execution Supervision Hook](../hooks/session-execution-supervision.md)
+after dispatch, at rolling wait checkpoints, after every worker completion, and
+before reporting a run or workspace as completed. The hook classifies
+assignments as `productive`, `declared_wait`, `settlement_pending`, `blocked`,
+`stalled`, or `orphaned`; duration alone never selects a state.
+
+Apply the
+[Operational Observability Review Hook](../hooks/operational-observability-review.md)
+at Run, fan-in, integration, recovery, and periodic improvement boundaries.
+
+Use event-driven blocking waits when the execution surface provides them.
+Repeated `sleep` plus status reads are liveness probes, not progress, and must
+not become the coordinator's normal supervision loop. Every declared wait names
+its dependency or gate, decision owner, wake condition, and bounded next check.
 
 ## Pause, Resume, Rescope, And Stop
 
@@ -345,3 +456,6 @@ recovery, handoff, fan-in, validation, pause, and close boundaries.
 Use [Slice Delivery And Observability Governance](slice-delivery-observability-governance.md)
 to keep these checkpoints compatible with every selected or inferred workflow
 architecture.
+Use the
+[Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md)
+to compare public runtime views before a completion claim.

@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "github-work-item-graph.schema.json",
+  "title": "GitHub Work Item Graph Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "repository", "observedAt", "rootIssue", "items"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "repository": { "type": "string", "pattern": "^[^/]+/[^/]+$" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "rootIssue": { "$ref": "#/$defs/issueRef" },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "issueRef": { "type": "string", "pattern": "^#[1-9][0-9]*$" },
+    "opaqueRef": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coordinator", "writer", "validator", "integrationOwner"],
+      "properties": {
+        "coordinator": { "type": ["string", "null"] },
+        "writer": { "type": ["string", "null"] },
+        "validator": { "type": ["string", "null"] },
+        "integrationOwner": { "type": ["string", "null"] }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "status"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/opaqueRef" },
+        "status": { "enum": ["pending", "approved", "rejected", "expired"] }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceControl",
+        "schema",
+        "runtime",
+        "gateway",
+        "publicContract",
+        "provider",
+        "external"
+      ],
+      "properties": {
+        "sourceControl": { "$ref": "#/$defs/effectState" },
+        "schema": { "$ref": "#/$defs/effectState" },
+        "runtime": { "$ref": "#/$defs/effectState" },
+        "gateway": { "$ref": "#/$defs/effectState" },
+        "publicContract": { "$ref": "#/$defs/effectState" },
+        "provider": { "$ref": "#/$defs/effectState" },
+        "external": { "$ref": "#/$defs/effectState" }
+      }
+    },
+    "effectState": { "enum": ["none", "proposed", "approved", "performed"] },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue",
+        "url",
+        "title",
+        "kind",
+        "githubState",
+        "workState",
+        "contributionState",
+        "authorityState",
+        "parent",
+        "dependsOn",
+        "executionLane",
+        "owners",
+        "writePaths",
+        "conflictDomains",
+        "gates",
+        "blockers",
+        "evidenceRefs",
+        "effects"
+      ],
+      "properties": {
+        "issue": { "$ref": "#/$defs/issueRef" },
+        "url": { "type": "string", "format": "uri" },
+        "title": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": ["epic", "delivery", "slice", "decision", "external_effect"]
+        },
+        "githubState": { "enum": ["open", "closed"] },
+        "workState": {
+          "enum": [
+            "backlog",
+            "blocked",
+            "ready",
+            "active",
+            "validating",
+            "candidate_accepted",
+            "integration_ready",
+            "integrated",
+            "completed",
+            "rejected",
+            "superseded"
+          ]
+        },
+        "contributionState": {
+          "enum": [
+            "none",
+            "working",
+            "candidate_ready",
+            "candidate_accepted",
+            "fenced",
+            "integration_ready",
+            "integrated",
+            "superseded",
+            "rejected"
+          ]
+        },
+        "authorityState": {
+          "enum": [
+            "bookkeeping_only",
+            "report_only",
+            "hitl_required",
+            "approved_bounded",
+            "activated"
+          ]
+        },
+        "parent": {
+          "anyOf": [{ "$ref": "#/$defs/issueRef" }, { "type": "null" }]
+        },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/issueRef" }
+        },
+        "executionLane": { "type": "string", "minLength": 1 },
+        "owners": { "$ref": "#/$defs/owners" },
+        "writePaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "conflictDomains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "gates": { "type": "array", "items": { "$ref": "#/$defs/gate" } },
+        "blockers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/opaqueRef" }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/opaqueRef" }
+        },
+        "integrationEvidenceRef": { "$ref": "#/$defs/opaqueRef" },
+        "effectReceiptRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/opaqueRef" }
+        },
+        "effects": { "$ref": "#/$defs/effects" }
+      }
+    }
+  }
+}

@@ -19,31 +19,63 @@
     {
       "id": "orchestrator",
       "defaultAuthorityMode": "coordination_only",
-      "owns": ["workflow_dag", "global_invariants", "cross_boundary_routing", "delegation_budget", "escalation"],
-      "mustNotOwn": ["all_delegated_implementation", "silent_worker_reimplementation", "implicit_human_approval"]
+      "owns": [
+        "workflow_dag",
+        "global_invariants",
+        "cross_boundary_routing",
+        "delegation_budget",
+        "escalation"
+      ],
+      "mustNotOwn": [
+        "all_delegated_implementation",
+        "silent_worker_reimplementation",
+        "implicit_human_approval"
+      ]
     },
     {
       "id": "domain_lead",
       "defaultAuthorityMode": "bounded_owner",
-      "owns": ["bounded_outcome", "child_decomposition", "local_contract_decisions", "subtree_acceptance"],
-      "mustNotOwn": ["unrelated_domain_changes", "global_public_contract", "unbounded_child_creation"]
+      "owns": [
+        "bounded_outcome",
+        "child_decomposition",
+        "local_contract_decisions",
+        "subtree_acceptance"
+      ],
+      "mustNotOwn": [
+        "unrelated_domain_changes",
+        "global_public_contract",
+        "unbounded_child_creation"
+      ]
     },
     {
       "id": "builder",
       "defaultAuthorityMode": "bounded_owner",
       "owns": ["local_implementation", "focused_validation", "decision_log", "owned_output"],
-      "mustNotOwn": ["self_approval_for_high_risk_output", "cross_claim_edits", "parent_integration"]
+      "mustNotOwn": [
+        "self_approval_for_high_risk_output",
+        "cross_claim_edits",
+        "parent_integration"
+      ]
     },
     {
       "id": "validator",
       "defaultAuthorityMode": "independent_validation",
       "owns": ["rubric_application", "accept_or_reject_recommendation", "validation_evidence"],
-      "mustNotOwn": ["implementation_rewrite_without_transfer", "acceptance_outside_rubric", "hidden_threshold_change"]
+      "mustNotOwn": [
+        "implementation_rewrite_without_transfer",
+        "acceptance_outside_rubric",
+        "hidden_threshold_change"
+      ]
     },
     {
       "id": "integration_owner",
       "defaultAuthorityMode": "subtree_integration",
-      "owns": ["accepted_output_integration", "commit_set", "branch_or_pr_boundary", "delivery_reconciliation"],
+      "owns": [
+        "accepted_output_integration",
+        "commit_set",
+        "branch_or_pr_boundary",
+        "delivery_reconciliation"
+      ],
       "mustNotOwn": ["unaccepted_contribution_integration", "ownership_bypass", "product_direction"]
     },
     {
@@ -60,7 +92,8 @@
     "destructive_operation",
     "credential_or_secret_access",
     "public_contract_break",
-    "production_release"
+    "production_release",
+    "canonical_lifecycle_divergence"
   ],
   "legacyRoleMapping": {
     "coordinator": "orchestrator",
@@ -73,4 +106,3 @@
   },
   "unresolvedPolicy": "stop_dispatch_and_return_to_pre_route_resolution"
 }
-

@@ -1,0 +1,19 @@
+{
+  "kind": "collab-agent-skill-manifest",
+  "version": 1,
+  "agentId": "devops",
+  "skills": [
+    {
+      "name": "source-driven-development",
+      "source": "local-artifact",
+      "path": "artifacts/agents/engineering/skill/source-driven-development/SKILL.md",
+      "description": "Inspect current infrastructure source and contracts."
+    },
+    {
+      "name": "loop-operation",
+      "source": "local-artifact",
+      "path": "artifacts/loop-architecture/skill/loop-operation/SKILL.md",
+      "description": "Apply source-control, validation, and delivery checkpoints."
+    }
+  ]
+}

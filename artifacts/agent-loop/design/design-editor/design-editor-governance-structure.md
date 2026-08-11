@@ -207,9 +207,9 @@ reused from exact receipts. Consume its artifact references and delta rather
 than copying a new shared-evidence narrative into every phase. This loop still
 owns design-editor readiness and completion decisions.
 
-The predecessor may expose portable session projection data, but this loop must
-not create or infer `.collab/session` until that structure publishes an
-authoritative capability contract.
+The predecessor may expose portable runtime-memory projection data, but this
+loop must not create, infer, or directly write `.collab/memory`. Resolve an
+authoritative capability adapter first.
 
 Use [frontend-design-source](../frontend-design-source/frontend-design-source-governance-structure.md)
 when the source design contract, component anatomy, slots, selectors, or editable

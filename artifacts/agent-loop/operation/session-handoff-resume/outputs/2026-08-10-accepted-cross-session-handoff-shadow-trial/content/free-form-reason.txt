@@ -1,0 +1,1 @@
+Execute the accepted session-handoff runtime as a bounded report-only trial.

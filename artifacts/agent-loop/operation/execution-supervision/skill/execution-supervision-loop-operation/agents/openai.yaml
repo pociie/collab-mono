@@ -1,0 +1,4 @@
+interface:
+  display_name: Execution Supervision
+  short_description: Evaluate active work and prepare bounded HITL or intervention guidance.
+  default_prompt: Use $execution-supervision-loop-operation to evaluate one digest-bound active-work snapshot, emit one report-only supervision decision, and route any intervention to the existing capability owner without mutating workers or Git.

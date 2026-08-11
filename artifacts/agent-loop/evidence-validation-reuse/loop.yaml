@@ -102,7 +102,7 @@ sourceEvidence:
     - role ownership and evidence needs
     - validation commands, input patterns, dependencies, and environment fingerprints
     - prior shared evidence snapshot and validation receipts
-    - future session capability contract when one is introduced
+    - runtime memory capability contract when a projection is requested
 
 outputs:
   expected:
@@ -117,12 +117,12 @@ outputs:
     - validation receipts
     - downstream handoff summary
 
-futureSessionIntegration:
-  rootHint: .collab/session
-  status: unknown_until_discovered
+runtimeMemoryIntegration:
+  rootHint: .collab/memory
+  status: adapter_capability_required
   ownership: external_to_this_loop
   mode: adapter_only
   constraints:
-    - do_not_create_or_assume_session_structure
-    - do_not_write_directly_without_a_discovered_capability_contract
+    - do_not_create_or_assume_runtime_memory_structure
+    - do_not_write_directly_without_a_resolved_capability_contract
     - preserve_loop_owned_artifacts_as_the_portable_source

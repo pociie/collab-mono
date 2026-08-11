@@ -37,6 +37,38 @@ Before execution, derive one active slice that states:
 If the active slice spans unrelated outcomes, independent release boundaries,
 or several sequential roadmap milestones, re-scope it before dispatch.
 
+## Minimal Phase Entry And Guarded Readiness
+
+Use a one-pass minimal phase entry for ordinary bounded work. It answers only
+whether the declared phase can start now; it does not regenerate the plan or
+materialize a full collaboration packet.
+
+The minimal entry confirms:
+
+- phase ref, generation, objective, owner, plan digest, and owned paths;
+- predecessor delivery and dependency evidence;
+- authority sufficiency and whether a human decision is required;
+- one focused validation command, escalation triggers, and stop conditions;
+- `phase_atomic` commit ownership and the declared successor, when one exists.
+
+Return exactly one decision:
+
+- `execute_now`: start the bounded source, test, or requested document work;
+- `ask_human`: publish one consolidated decision request and pause the phase;
+- `blocked`: stop on a concrete external, environment, or policy condition.
+
+Escalate to guarded readiness only for a public contract, schema migration,
+authority or hard-safety change, irreversible external effect, cross-boundary
+change, overlapping parallel writes, new execution surface, or baseline that
+cannot attribute regressions. Evidence tier and review size are independent:
+an E4 decision may validate a compact digest-bound delta.
+
+After the minimal source set is read once, do not create discovery assignments,
+new plan documents, or root-cause audits merely to infer missing user intent.
+Ask the user when the missing choice changes behavior, compatibility, scope,
+authority, acceptance criteria, or the declared successor. Resume the same
+phase from the accepted answer without replaying unaffected readiness checks.
+
 ## Cost Model
 
 Review cost across four independent dimensions:
@@ -186,6 +218,60 @@ At a budget boundary, the coordinator must choose one action: continue with an
 explicit reason, narrow the slice, change the tool strategy, or stop. A budget
 is an observability and decision aid, not permission to skip safety validation.
 
+### Preparation Exit And Anti-Recursion
+
+Preparation is complete when one bounded slice, its reusable profile and
+digest, exact delta, validation ladder, owner bindings, and stop conditions are
+reviewable. Readiness must then route to activation or to one bounded
+correction; it must not keep expanding tracked prose to restate an accepted
+shared contract.
+
+- Give a preparation candidate at most one document-correction cycle before a
+  new readiness decision.
+- Normalize each narrowing finding to a stable fingerprint such as
+  `missing_shared_a2a_resume_contract` or `slice_boundary_ambiguous`.
+- When the same fingerprint recurs, or a second slice needs the same omitted
+  operational field, update the reusable profile or deterministic checker and
+  re-scope the affected delta. Do not add another copy to the slice work order.
+- Review a profile-backed slice as the accepted profile digest plus its explicit
+  slice delta. Load the full roadmap or shared protocol only when the profile
+  itself, its precedence, or an allowed override changed.
+- After `ready` or `ready_with_warnings`, the next causal checkpoint is slice
+  activation and implementation. Additional preparation requires a new
+  material risk, changed source boundary, or failed preflight—not a desire for
+  more narrative completeness.
+- Keep live task, dispatch, message, claim, queue, and projection state in the
+  canonical runtime ledger. Update tracked readiness or delivery documents only
+  at stable decisions; never place a future commit SHA or live status placeholder
+  in a source-controlled contract.
+- A declared successor is selected directly from the accepted roadmap. Do not
+  dispatch successor auditors unless a material invalidation ref proves that the
+  dependency graph, owner boundary, or user goal changed.
+- A completed validator assignment is not an accepted predecessor. Record a
+  revision-bound `phase_acceptance/v1` decision and keep the successor closed
+  for `rejected`, `narrowed`, or `unavailable` verdicts. Apply
+  [Phase Acceptance Gate Governance](phase-acceptance-gate-governance.md).
+- Do not dispatch readiness for a future phase while its predecessor acceptance
+  gate is closed. Task definitions may be prepared for DAG visibility, but
+  parallel work begins only among independent lanes of the active phase.
+- A phase receives one minimal readiness pass. A repeated finding, a second
+  successor-selection attempt, or missing execution information routes to
+  `ask_human`; it does not create another preparation layer.
+- After `execute_now`, the next productive action must materialize the phase
+  output or its focused test. A context curator may run at most once and only
+  when the accepted capsule is absent or stale.
+
+Track preparation revision count, repeated-finding fingerprints, profile reuse,
+time to first implementation change, and preparation-to-delivery elapsed time.
+These metrics reveal ceremony growth; they do not authorize skipping an E4 or
+another required safety gate.
+
+Publish cross-loop comparisons through
+[Operational Observability And Improvement Governance](operational-observability-governance.md).
+Declare populations, exclusions, duration kind, source and join quality, and
+guard metrics so an apparent efficiency gain cannot hide quality or recovery
+regression.
+
 ## Readiness Decisions
 
 A pre-execution review records one coordinator-owned decision:
@@ -219,11 +305,36 @@ tool-dependent, validation-heavy, baseline-uncertain, or repeatedly revised.
 The review result routes the lifecycle:
 
 ```text
-plan draft -> document validation -> analyzer -> fast or full review
-  -> ready or ready_with_warnings -> activate one slice
-  -> rescope -> revise plan -> validate and review again
-  -> blocked -> stop until the blocking condition changes
+declared phase -> minimal phase entry
+  -> execute_now -> activate and implement
+  -> ask_human -> resume same phase from the accepted response
+  -> guarded trigger -> full readiness
+       -> ready or ready_with_warnings -> activate and implement
+       -> one bounded correction -> review once
+       -> unresolved scope or intent -> ask_human
+       -> blocked -> stop until the blocking condition changes
 ```
+
+## Compact Shared-Document Preparation
+
+Do not require a full readiness packet for a bounded update to one existing
+shared document role. Use the compact publication path from
+[Shared Document Publication Governance](shared-document-publication-governance.md)
+when the target and owner already exist, the change does not alter a boundary
+or public contract, claims do not overlap, and deterministic checks already
+cover the target.
+
+Freeze only the publication id, document role, private draft owner, publication
+owner, draft and target refs, draft and expected-base digests, exact target
+claim, validation, stop conditions, and commit policy. Inherit common role,
+A2A, handoff, recovery, and delivery rules by reference instead of repeating
+them in every work order or readiness document.
+
+Escalate to full readiness for a new document role, architecture-boundary
+change, competing authors, sensitive content, cross-host materialization, a new
+hard gate, or a new runtime capability. Compact preparation narrows ceremony;
+it never weakens ownership, validation, source-control, or canonical-ledger
+requirements.
 
 The plan or active work order must reference the latest accepted readiness
 artifact before implementation. Analyzer success alone is not acceptance.
@@ -244,6 +355,11 @@ Stop or re-scope before implementation when:
   documents;
 - required tool capability or completion provenance fails its smoke check;
 - the plan has no limit on revision cycles or expansion of completion criteria.
+- a declared successor is being rediscovered without material invalidation;
+- missing user intent is being investigated through additional workers or
+  broader context instead of a human decision request;
+- an accepted phase is producing only readiness, audit, or documentation state
+  without advancing its declared output.
 
 ## Relationship To Other Loop Documents
 

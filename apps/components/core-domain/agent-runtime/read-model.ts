@@ -5,6 +5,20 @@
 
 import type { WorkflowObservation as RuntimeWorkflowObservation } from './domain/quality/index.js';
 
+export type {
+  ManagedHandoffContentAvailability,
+  ManagedHandoffContentClassification,
+  ManagedHandoffContentEvidence,
+  ManagedHandoffContentKind,
+  SessionHandoffAggregateSnapshot,
+  SessionHandoffCapsuleSnapshot,
+  SessionHandoffClaimDisposition,
+  SessionHandoffLifecycleState,
+  SessionHandoffResumeReadinessDecision,
+  SessionHandoffResumeReadinessSnapshot,
+  SessionHandoffSha256Digest,
+} from './domain/session-handoff/index.js';
+
 export type PhaseArchitecturePattern =
   | 'pipeline'
   | 'fan_out_fan_in'

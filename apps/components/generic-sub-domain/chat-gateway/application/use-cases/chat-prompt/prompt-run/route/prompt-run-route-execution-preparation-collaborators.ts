@@ -1,34 +1,15 @@
-import type {
-  ChatPromptClientConnectionPort,
-} from '../../../../ports/client/chat-client-port.js';
-import type {
-  WorkspaceContextLoader,
-} from '../../../../ports/outbound/context/workspace-context-loader.js';
-import type {
-  RuntimeExecutionEnvironment,
-} from '../../../../ports/outbound/runtime/runtime-execution-environment.js';
-import type {
-  HandoffReloadRequestStore,
-} from '../../../../ports/outbound/session/handoff-reload-request-store.js';
-import type {
-  SessionPersistenceResolver,
-} from '../../../../ports/outbound/session/session-persistence.js';
-import type {
-  WorkspaceDocumentReader,
-} from '../../../../ports/outbound/workspace/workspace-document-reader.js';
-import type {
-  WorkspaceEditApplier,
-} from '../../../../ports/outbound/workspace/workspace-edit-applier.js';
-import type {
-  PromptRunPresenceLookup,
-} from '../../../../ports/outbound/run/prompt-run-presence-lookup.js';
+import type { ChatPromptClientConnectionPort } from '../../../../ports/client/chat-client-port.js';
+import type { WorkspaceContextLoader } from '../../../../ports/outbound/context/workspace-context-loader.js';
+import type { RuntimeExecutionEnvironment } from '../../../../ports/outbound/runtime/runtime-execution-environment.js';
+import type { RuntimeContextDisclosureShadowObserver } from '../../../../ports/outbound/runtime/runtime-context-disclosure-shadow-observer.js';
+import type { HandoffReloadRequestStore } from '../../../../ports/outbound/session/handoff-reload-request-store.js';
+import type { SessionPersistenceResolver } from '../../../../ports/outbound/session/session-persistence.js';
+import type { WorkspaceDocumentReader } from '../../../../ports/outbound/workspace/workspace-document-reader.js';
+import type { WorkspaceEditApplier } from '../../../../ports/outbound/workspace/workspace-edit-applier.js';
+import type { PromptRunPresenceLookup } from '../../../../ports/outbound/run/prompt-run-presence-lookup.js';
 
-import type {
-  PromptRunRouteExecutionRunAccess,
-} from '../../../../ports/outbound/run/run-state-collaboration.js';
-import type {
-  PromptRunLookup,
-} from '../../../../ports/outbound/run/prompt-run-lookup.js';
+import type { PromptRunRouteExecutionRunAccess } from '../../../../ports/outbound/run/run-state-collaboration.js';
+import type { PromptRunLookup } from '../../../../ports/outbound/run/prompt-run-lookup.js';
 import {
   type PromptRunExecutionContextOpeningInput,
   type PromptRunExecutionContextOpeningSnapshot,
@@ -39,16 +20,16 @@ import {
   type RuntimeClaimSelectionResult,
   PromptRunRuntimeClaimSelection,
 } from '../runtime/prompt-run-runtime-claim-selection.js';
-import type {
-  PromptRunRouteExecutionHandoff,
-} from './prompt-run-route-execution-handoff.js';
+import type { PromptRunRouteExecutionHandoff } from './prompt-run-route-execution-handoff.js';
 import {
   type PromptRunRouteExecutionReadinessInput,
   PromptRunRouteExecutionReadiness,
 } from './prompt-run-route-execution-readiness.js';
 
 export interface PromptRunExecutionContextOpener {
-  open(input: PromptRunExecutionContextOpeningInput): Promise<PromptRunExecutionContextOpeningSnapshot>;
+  open(
+    input: PromptRunExecutionContextOpeningInput,
+  ): Promise<PromptRunExecutionContextOpeningSnapshot>;
 }
 
 export interface PromptRunRuntimeClaimSelector {
@@ -64,6 +45,7 @@ export interface PromptRunRouteExecutionPreparationContext {
   readonly runtimeClaimSelection: PromptRunRuntimeClaimSelector;
   readonly routeExecutionReadiness: PromptRunRouteExecutionReadinessPreparer;
   readonly promptRunLookup: () => PromptRunLookup;
+  readonly runtimeContextDisclosureShadowObserver?: RuntimeContextDisclosureShadowObserver;
 }
 
 export interface PromptRunRouteExecutionPreparationContextInput {
@@ -80,26 +62,38 @@ export interface PromptRunRouteExecutionPreparationContextInput {
   readonly runtimeClaimSelection?: PromptRunRuntimeClaimSelector;
   readonly routeExecutionReadiness?: PromptRunRouteExecutionReadinessPreparer;
   readonly promptRunLookup?: () => PromptRunLookup;
+  readonly runtimeContextDisclosureShadowObserver?: RuntimeContextDisclosureShadowObserver;
 }
 
 export const createPromptRunRouteExecutionPreparationContext = (
   input: PromptRunRouteExecutionPreparationContextInput,
 ): PromptRunRouteExecutionPreparationContext => ({
-  executionContextOpening: input.executionContextOpening ?? PromptRunExecutionContextOpening.from({
-    sessionPersistenceResolver: input.sessionPersistenceResolver,
-    handoffReloadRequests: input.handoffReloadRequests,
-    documentReader: input.documentReader,
-    workspaceEditApplier: input.workspaceEditApplier,
-    workspaceContextLoader: input.workspaceContextLoader,
-    hotCache: input.hotCache,
-    runs: input.runs,
-  }),
-  runtimeClaimSelection: input.runtimeClaimSelection ?? PromptRunRuntimeClaimSelection.from({
-    client: input.client,
-    runs: input.runs,
-  }),
-  routeExecutionReadiness: input.routeExecutionReadiness ?? PromptRunRouteExecutionReadiness.from({
-    runtimeExecutionEnvironment: input.runtimeExecutionEnvironment,
-  }),
+  executionContextOpening:
+    input.executionContextOpening ??
+    PromptRunExecutionContextOpening.from({
+      sessionPersistenceResolver: input.sessionPersistenceResolver,
+      handoffReloadRequests: input.handoffReloadRequests,
+      documentReader: input.documentReader,
+      workspaceEditApplier: input.workspaceEditApplier,
+      workspaceContextLoader: input.workspaceContextLoader,
+      hotCache: input.hotCache,
+      runs: input.runs,
+    }),
+  runtimeClaimSelection:
+    input.runtimeClaimSelection ??
+    PromptRunRuntimeClaimSelection.from({
+      client: input.client,
+      runs: input.runs,
+    }),
+  routeExecutionReadiness:
+    input.routeExecutionReadiness ??
+    PromptRunRouteExecutionReadiness.from({
+      runtimeExecutionEnvironment: input.runtimeExecutionEnvironment,
+    }),
   promptRunLookup: input.promptRunLookup ?? (() => input.runs.promptRunLookup()),
+  ...(input.runtimeContextDisclosureShadowObserver === undefined
+    ? {}
+    : {
+        runtimeContextDisclosureShadowObserver: input.runtimeContextDisclosureShadowObserver,
+      }),
 });

@@ -4,11 +4,88 @@
   "frameworkCatalogRef": "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
   "profiles": [
     {
+      "agentId": "back",
+      "profileRef": "artifacts/agents/work-area/agents/back.yaml",
+      "responsibilityClass": "builder",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "backend-source-change-report"
+    },
+    {
+      "agentId": "data",
+      "profileRef": "artifacts/agents/work-area/agents/data.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "data-evidence-report"
+    },
+    {
+      "agentId": "design",
+      "profileRef": "artifacts/agents/work-area/agents/design.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "design-direction-report"
+    },
+    {
+      "agentId": "devops",
+      "profileRef": "artifacts/agents/work-area/agents/devops.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "delivery-operations-report"
+    },
+    {
+      "agentId": "front",
+      "profileRef": "artifacts/agents/work-area/agents/front.yaml",
+      "responsibilityClass": "builder",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "frontend-source-change-report"
+    },
+    {
+      "agentId": "plan",
+      "profileRef": "artifacts/agents/work-area/agents/plan.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "slice-plan-report"
+    },
+    {
+      "agentId": "test",
+      "profileRef": "artifacts/agents/work-area/agents/test.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "runtime-validation-report"
+    },
+    {
+      "agentId": "bounded-integration-owner",
+      "profileRef": "artifacts/agents/engineering/agents/bounded-integration-owner.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "bounded-source-integration-report"
+    },
+    {
+      "agentId": "bounded-source-implementer",
+      "profileRef": "artifacts/agents/engineering/agents/bounded-source-implementer.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "bounded-source-change-report"
+    },
+    {
       "agentId": "context-curator",
       "profileRef": "artifacts/agents/agent-operation/agents/context-curator.yaml",
       "responsibilityClass": "specialist",
       "authorityMode": "advisory",
       "defaultOutputContract": "context-selection-report"
+    },
+    {
+      "agentId": "document-integration-owner",
+      "profileRef": "artifacts/agents/agent-operation/agents/document-integration-owner.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "shared-document-publication-report"
+    },
+    {
+      "agentId": "work-orchestration-coordinator",
+      "profileRef": "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+      "responsibilityClass": "orchestrator",
+      "authorityMode": "coordination_only",
+      "defaultOutputContract": "work-orchestration-fan-in-report"
     },
     {
       "agentId": "plan-slicer",
@@ -37,6 +114,13 @@
       "responsibilityClass": "validator",
       "authorityMode": "independent_validation",
       "defaultOutputContract": "quality-review-report"
+    },
+    {
+      "agentId": "semantic-integration-reviewer",
+      "profileRef": "artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "semantic-integration-review-report"
     },
     {
       "agentId": "source-evidence-reviewer",

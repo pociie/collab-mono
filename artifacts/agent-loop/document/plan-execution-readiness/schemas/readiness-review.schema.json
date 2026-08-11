@@ -22,6 +22,10 @@
     "revision"
   ],
   "properties": {
+    "contractVersion": {
+      "enum": ["plan-execution-readiness/v1", "plan-execution-readiness/v2"],
+      "default": "plan-execution-readiness/v1"
+    },
     "planRef": { "type": "string", "minLength": 1 },
     "roadmapRefs": { "type": "array", "items": { "type": "string" } },
     "reviewMode": { "const": "report_only" },
@@ -103,9 +107,20 @@
         "type": "object",
         "required": ["role", "evidenceRefs", "outputContract", "stopConditions"],
         "properties": {
+          "capsuleRef": { "type": "string", "minLength": 1 },
+          "agentBindingRef": { "type": "string", "minLength": 1 },
+          "assignmentRef": { "type": "string", "minLength": 1 },
           "role": { "type": "string" },
           "evidenceRefs": { "type": "array", "items": { "type": "string" } },
+          "freshnessEvidenceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
           "outputContract": { "type": "string" },
+          "broaderDiscoveryPolicy": {
+            "enum": ["context_request_only", "forbidden"]
+          },
           "contextBudget": { "type": "integer", "minimum": 1 },
           "timeBudgetMinutes": { "type": "integer", "minimum": 1 },
           "stopConditions": { "type": "array", "items": { "type": "string" } }
@@ -113,6 +128,17 @@
         "additionalProperties": false
       }
     },
+    "communicationPolicies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/communicationPolicy" }
+    },
+    "handoffPolicies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/handoffPolicy" }
+    },
+    "checkpointPolicy": { "$ref": "#/$defs/checkpointPolicy" },
     "agentComposition": {
       "type": "object",
       "required": [
@@ -209,7 +235,14 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "enum": ["source_change", "finding", "validation", "route_decision", "approval", "monitoring"]
+            "enum": [
+              "source_change",
+              "finding",
+              "validation",
+              "route_decision",
+              "approval",
+              "monitoring"
+            ]
           }
         },
         "aggregationRule": { "type": "string", "minLength": 1 },
@@ -275,6 +308,14 @@
         "canonicalLedger": { "type": "string", "minLength": 1 },
         "currentProjectionRef": { "type": "string" },
         "checkpointRef": { "type": "string", "minLength": 1 },
+        "eventTracePolicyRef": { "type": "string", "minLength": 1 },
+        "handoffPolicyRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "ownershipTransferPolicyRef": { "type": "string", "minLength": 1 },
+        "checkpointPolicyRef": { "type": "string", "minLength": 1 },
         "ownershipConflictPolicy": { "const": "reject_overlapping_write" },
         "peerOutputPolicy": { "const": "read_only_until_accepted_transfer" },
         "transferOwner": { "type": "string", "minLength": 1 },
@@ -315,6 +356,19 @@
           "objective": { "type": "string", "minLength": 1 },
           "outputContract": { "type": "string", "minLength": 1 },
           "readRefs": { "type": "array", "items": { "type": "string" } },
+          "contextCapsuleRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "communicationPolicyRefs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "handoffPolicyRefs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "writeClaims": {
             "type": "array",
             "items": { "$ref": "#/$defs/ownershipClaim" }
@@ -352,7 +406,19 @@
         "oldestUnreviewedAgeMinutes": { "type": "integer", "minimum": 1 },
         "maxPendingHumanDecisions": { "type": "integer", "minimum": 0 },
         "maxIntegrationWaitMinutes": { "type": "integer", "minimum": 1 },
-        "backpressurePolicy": { "const": "pause_new_dispatch_and_drain" }
+        "backpressurePolicy": { "const": "pause_new_dispatch_and_drain" },
+        "decisionOwnerBindingRef": { "type": "string", "minLength": 1 },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "queueDrainTarget": { "type": "string", "minLength": 1 },
+        "resumeConditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
       },
       "additionalProperties": false
     },
@@ -362,7 +428,12 @@
       "properties": {
         "canonicalLedger": { "type": "string", "minLength": 1 },
         "generatedViews": { "type": "array", "items": { "type": "string" } },
-        "provenanceFrozen": { "type": "boolean" }
+        "provenanceFrozen": { "type": "boolean" },
+        "provenanceRequirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/provenanceRequirement" }
+        }
       },
       "additionalProperties": false
     },
@@ -432,7 +503,202 @@
       "additionalProperties": false
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "required": ["contractVersion"],
+        "properties": {
+          "contractVersion": { "const": "plan-execution-readiness/v2" }
+        }
+      },
+      "then": {
+        "required": ["communicationPolicies", "handoffPolicies", "checkpointPolicy"],
+        "properties": {
+          "contextCapsules": {
+            "minItems": 1,
+            "items": {
+              "required": [
+                "capsuleRef",
+                "agentBindingRef",
+                "assignmentRef",
+                "freshnessEvidenceRefs",
+                "broaderDiscoveryPolicy",
+                "contextBudget",
+                "timeBudgetMinutes"
+              ]
+            }
+          },
+          "sessionBinding": {
+            "required": [
+              "eventTracePolicyRef",
+              "handoffPolicyRefs",
+              "ownershipTransferPolicyRef",
+              "checkpointPolicyRef"
+            ]
+          },
+          "assignments": {
+            "items": {
+              "required": ["contextCapsuleRefs", "communicationPolicyRefs", "handoffPolicyRefs"]
+            }
+          },
+          "reviewCapacity": {
+            "required": [
+              "decisionOwnerBindingRef",
+              "evidenceRefs",
+              "queueDrainTarget",
+              "resumeConditions"
+            ]
+          },
+          "evidence": { "required": ["provenanceRequirements"] }
+        }
+      }
+    }
+  ],
   "$defs": {
+    "communicationPolicy": {
+      "type": "object",
+      "required": [
+        "policyRef",
+        "phaseRef",
+        "sourceBindingRef",
+        "targetBindingRefs",
+        "vocabularyRef",
+        "methodRef",
+        "purpose",
+        "evidenceRefs",
+        "expectedResponseContract",
+        "correlationScopeRef",
+        "stopConditions"
+      ],
+      "properties": {
+        "policyRef": { "type": "string", "minLength": 1 },
+        "phaseRef": { "type": "string", "minLength": 1 },
+        "sourceBindingRef": { "type": "string", "minLength": 1 },
+        "targetBindingRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "vocabularyRef": {
+          "const": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json"
+        },
+        "methodRef": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "purpose": { "type": "string", "minLength": 1 },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "expectedResponseContract": { "type": "string", "minLength": 1 },
+        "correlationScopeRef": { "type": "string", "minLength": 1 },
+        "budgetRef": { "type": "string" },
+        "deadlineRef": { "type": "string" },
+        "aggregationRule": { "type": "string" },
+        "disagreementPolicy": { "type": "string" },
+        "interruptionKind": { "type": "string" },
+        "resumeMaterialContract": { "type": "string" },
+        "stopConditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "handoffPolicy": {
+      "type": "object",
+      "required": [
+        "handoffPolicyRef",
+        "sourceAssignmentRef",
+        "targetAssignmentRef",
+        "requiredContextCapsuleRefs",
+        "requiredOutputRefs",
+        "requiredEvidenceRefs",
+        "resourceDigestPolicy",
+        "freshnessPolicy",
+        "acceptanceOwnerBindingRef",
+        "acceptanceContract",
+        "nextAction",
+        "stopConditions"
+      ],
+      "properties": {
+        "handoffPolicyRef": { "type": "string", "minLength": 1 },
+        "sourceAssignmentRef": { "type": "string", "minLength": 1 },
+        "targetAssignmentRef": { "type": "string", "minLength": 1 },
+        "requiredContextCapsuleRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "requiredOutputRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "requiredEvidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "resourceDigestPolicy": { "const": "exact_match" },
+        "freshnessPolicy": { "const": "fresh_only" },
+        "acceptanceOwnerBindingRef": { "type": "string", "minLength": 1 },
+        "acceptanceContract": { "type": "string", "minLength": 1 },
+        "ownershipTransferPolicyRef": { "type": "string" },
+        "nextAction": { "type": "string", "minLength": 1 },
+        "stopConditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "checkpointPolicy": {
+      "type": "object",
+      "required": [
+        "checkpointPolicyRef",
+        "eventTracePolicyRef",
+        "requiredKinds",
+        "projectionFields",
+        "backpressurePolicyRef",
+        "recoveryPolicyRef"
+      ],
+      "properties": {
+        "checkpointPolicyRef": { "type": "string", "minLength": 1 },
+        "eventTracePolicyRef": { "type": "string", "minLength": 1 },
+        "requiredKinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "projectionFields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "backpressurePolicyRef": { "type": "string", "minLength": 1 },
+        "recoveryPolicyRef": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "provenanceRequirement": {
+      "type": "object",
+      "required": ["surface", "requiredFields", "verificationRef", "materializedArtifactRef"],
+      "properties": {
+        "surface": {
+          "enum": ["orca_orchestration", "codex_subagent", "local_coordinator_only"]
+        },
+        "requiredFields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "verificationRef": { "type": "string", "minLength": 1 },
+        "materializedArtifactRef": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
     "agentBinding": {
       "type": "object",
       "required": [
@@ -452,7 +718,14 @@
       "properties": {
         "agentId": { "type": "string", "minLength": 1 },
         "responsibilityClass": {
-          "enum": ["orchestrator", "domain_lead", "builder", "validator", "integration_owner", "specialist"]
+          "enum": [
+            "orchestrator",
+            "domain_lead",
+            "builder",
+            "validator",
+            "integration_owner",
+            "specialist"
+          ]
         },
         "sourceLayer": {
           "enum": ["framework_default", "project_profile", "loop_local"]
@@ -512,7 +785,16 @@
         },
         "commitAuthority": { "type": "string", "minLength": 1 },
         "commitBoundary": {
-          "enum": ["none", "stage", "branch", "revision", "task", "subtree", "slice", "parent_integration"]
+          "enum": [
+            "none",
+            "stage",
+            "branch",
+            "revision",
+            "task",
+            "subtree",
+            "slice",
+            "parent_integration"
+          ]
         },
         "recoveryScope": { "type": "string", "minLength": 1 },
         "metricAggregationRefs": {

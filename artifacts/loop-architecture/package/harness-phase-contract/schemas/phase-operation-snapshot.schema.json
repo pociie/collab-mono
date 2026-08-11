@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/phase-operation-snapshot.schema.json",
+  "title": "Report-only phase operation snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "snapshot", "snapshotDigest"],
+  "properties": {
+    "schemaVersion": { "const": "phase-operation-snapshot/v2" },
+    "snapshotDigest": { "$ref": "#/$defs/digest" },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capturedAt", "plan", "phase", "attempts", "runtime", "predecessorDecisions"],
+      "properties": {
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "plan": { "$ref": "#/$defs/plan" },
+        "phase": { "$ref": "#/$defs/phase" },
+        "attempts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/attempt" }
+        },
+        "runtime": { "$ref": "#/$defs/runtime" },
+        "predecessorDecisions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/predecessorDecision" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "digest": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:+/-]{7,}$"
+    },
+    "phaseState": {
+      "enum": [
+        "planned",
+        "ready",
+        "executing",
+        "candidate",
+        "validating",
+        "accepted",
+        "integrated",
+        "blocked_external",
+        "replan_required",
+        "completed",
+        "superseded"
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planRef",
+        "planDigest",
+        "activePhaseId",
+        "phaseDocumentRef",
+        "phaseDocumentDigest",
+        "phaseRevision",
+        "limits"
+      ],
+      "properties": {
+        "planRef": { "$ref": "#/$defs/nonEmpty" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "activePhaseId": { "$ref": "#/$defs/nonEmpty" },
+        "phaseDocumentRef": { "$ref": "#/$defs/nonEmpty" },
+        "phaseDocumentDigest": { "$ref": "#/$defs/digest" },
+        "phaseRevision": { "type": "integer", "minimum": 1 },
+        "successorPhaseId": { "$ref": "#/$defs/nonEmpty" },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["activeAttemptLimit", "sameFingerprintRetryLimit", "phaseRejectionLimit"],
+          "properties": {
+            "activeAttemptLimit": { "type": "integer", "minimum": 1, "maximum": 1 },
+            "sameFingerprintRetryLimit": { "type": "integer", "minimum": 1, "maximum": 2 },
+            "phaseRejectionLimit": { "type": "integer", "minimum": 1, "maximum": 3 }
+          }
+        }
+      }
+    },
+    "externalBlocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerRef",
+        "reasonCode",
+        "blockedOnDigest",
+        "observedRecheckDigest",
+        "wakeConditionRef"
+      ],
+      "properties": {
+        "ownerRef": { "$ref": "#/$defs/nonEmpty" },
+        "reasonCode": { "$ref": "#/$defs/nonEmpty" },
+        "blockedOnDigest": { "$ref": "#/$defs/digest" },
+        "observedRecheckDigest": { "$ref": "#/$defs/digest" },
+        "wakeConditionRef": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "ownerRef",
+        "activeAttemptIds",
+        "integrationRequired",
+        "validationState",
+        "integrationState"
+      ],
+      "properties": {
+        "state": { "$ref": "#/$defs/phaseState" },
+        "ownerRef": { "$ref": "#/$defs/nonEmpty" },
+        "activeAttemptIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "integrationRequired": { "type": "boolean" },
+        "candidateCommit": { "$ref": "#/$defs/digest" },
+        "candidateTree": { "$ref": "#/$defs/digest" },
+        "validationState": {
+          "enum": ["not_required", "pending", "running", "accepted", "rejected"]
+        },
+        "validationDecisionRef": { "$ref": "#/$defs/nonEmpty" },
+        "integrationState": {
+          "enum": ["not_required", "pending", "accepted", "rejected"]
+        },
+        "integrationRecordRef": { "$ref": "#/$defs/nonEmpty" },
+        "externalBlocker": { "$ref": "#/$defs/externalBlocker" }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attemptId", "taskId", "phaseId", "phaseRevision", "status", "fingerprint"],
+      "properties": {
+        "attemptId": { "$ref": "#/$defs/nonEmpty" },
+        "taskId": { "$ref": "#/$defs/nonEmpty" },
+        "phaseId": { "$ref": "#/$defs/nonEmpty" },
+        "phaseRevision": { "type": "integer", "minimum": 1 },
+        "status": {
+          "enum": ["active", "completed", "rejected", "failed", "superseded"]
+        },
+        "fingerprint": { "$ref": "#/$defs/nonEmpty" },
+        "retryOf": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workerProjection",
+        "dirtyIntegrationPathCount",
+        "unresolvedLifecycleEvents",
+        "canonicalConsumerCount",
+        "readOnlyMutationObserved",
+        "planProjectionMatches"
+      ],
+      "properties": {
+        "workerProjection": { "$ref": "#/$defs/workerProjection" },
+        "dirtyIntegrationPathCount": { "type": "integer", "minimum": 0 },
+        "unresolvedLifecycleEvents": { "type": "integer", "minimum": 0 },
+        "canonicalConsumerCount": { "type": "integer", "minimum": 0 },
+        "readOnlyMutationObserved": { "type": "boolean" },
+        "planProjectionMatches": { "type": "boolean" }
+      }
+    },
+    "workerProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceRef", "sourceDigest", "observedWorkerCount", "classes"],
+      "properties": {
+        "sourceRef": { "$ref": "#/$defs/nonEmpty" },
+        "sourceDigest": { "$ref": "#/$defs/digest" },
+        "observedWorkerCount": { "type": "integer", "minimum": 0 },
+        "classes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "currentActiveOwned",
+            "currentSettledReleasable",
+            "currentExplicitlyRetained",
+            "currentExternalTerminal",
+            "currentStaleRetentionMetadata",
+            "currentReleasePending",
+            "currentReleaseUnknown",
+            "currentTerminalPresenceUnknown",
+            "otherPhase",
+            "unboundStaleRetentionMetadata",
+            "unboundLiveOrUnknown"
+          ],
+          "properties": {
+            "currentActiveOwned": { "type": "integer", "minimum": 0 },
+            "currentSettledReleasable": { "type": "integer", "minimum": 0 },
+            "currentExplicitlyRetained": { "type": "integer", "minimum": 0 },
+            "currentExternalTerminal": { "type": "integer", "minimum": 0 },
+            "currentStaleRetentionMetadata": { "type": "integer", "minimum": 0 },
+            "currentReleasePending": { "type": "integer", "minimum": 0 },
+            "currentReleaseUnknown": { "type": "integer", "minimum": 0 },
+            "currentTerminalPresenceUnknown": { "type": "integer", "minimum": 0 },
+            "otherPhase": { "type": "integer", "minimum": 0 },
+            "unboundStaleRetentionMetadata": { "type": "integer", "minimum": 0 },
+            "unboundLiveOrUnknown": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "predecessorDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decisionRef", "state", "digest"],
+      "properties": {
+        "decisionRef": { "$ref": "#/$defs/nonEmpty" },
+        "state": { "enum": ["accepted", "integrated", "blocked", "pending"] },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

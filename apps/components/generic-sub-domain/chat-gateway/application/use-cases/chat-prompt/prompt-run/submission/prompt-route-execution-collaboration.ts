@@ -7,6 +7,7 @@ import type { HandoffReloadRequestStore } from '../../../../ports/outbound/sessi
 import type { SessionPersistenceResolver } from '../../../../ports/outbound/session/session-persistence.js';
 import type { WorkspaceDocumentReader } from '../../../../ports/outbound/workspace/workspace-document-reader.js';
 import type { WorkspaceEditApplier } from '../../../../ports/outbound/workspace/workspace-edit-applier.js';
+import type { RuntimeContextDisclosureShadowObserver } from '../../../../ports/outbound/runtime/runtime-context-disclosure-shadow-observer.js';
 import { PromptRunRouteExecutionPreparation } from '../route/prompt-run-route-execution-preparation.js';
 import { PromptRunRuntimeClaimSelection } from '../runtime/prompt-run-runtime-claim-selection.js';
 import { PromptRunPresence } from './prompt-run-presence.js';
@@ -20,6 +21,7 @@ export interface PromptRouteExecutionCollaborationInput {
   readonly runs: PromptRunRouteExecutionRunAccess;
   readonly runtimeExecutionEnvironment: RuntimeExecutionEnvironment;
   readonly legacyAutoRouteObserver?: PromptRunShadowLegacyAutoRouteObserver;
+  readonly runtimeContextDisclosureShadowObserver?: RuntimeContextDisclosureShadowObserver;
 }
 
 export class PromptRouteExecutionCollaboration {
@@ -40,6 +42,12 @@ export class PromptRouteExecutionCollaboration {
       runs: this.input.runs,
       client,
       runtimeExecutionEnvironment: this.input.runtimeExecutionEnvironment,
+      ...(this.input.runtimeContextDisclosureShadowObserver === undefined
+        ? {}
+        : {
+            runtimeContextDisclosureShadowObserver:
+              this.input.runtimeContextDisclosureShadowObserver,
+          }),
       runtimeClaimSelection: PromptRunRuntimeClaimSelection.from({
         client,
         runs: this.input.runs,

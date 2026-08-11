@@ -24,6 +24,20 @@ export type PromptRunShadowConfidenceBand = 'low' | 'medium' | 'high' | 'unavail
 
 export type PromptRunShadowWorkspaceStatus = 'not_requested' | 'unavailable' | 'present_untrusted';
 
+export type PromptRunShadowComparisonAxis =
+  | 'route'
+  | 'topology'
+  | 'tier'
+  | 'workstream_role'
+  | 'workspace'
+  | 'rejected_selection';
+
+export interface PromptRunShadowComparisonAxisObservation {
+  readonly axis: PromptRunShadowComparisonAxis;
+  readonly status: 'aligned' | 'mismatch' | 'unknown';
+  readonly mismatches: readonly PromptRunShadowMismatchCategory[];
+}
+
 export interface PromptRunShadowModeObservation {
   readonly schemaVersion: 1;
   readonly policyVersion: string;
@@ -38,6 +52,7 @@ export interface PromptRunShadowModeObservation {
   readonly workspaceStatus: PromptRunShadowWorkspaceStatus;
   readonly authorityLookupExpected: boolean;
   readonly enforcementPosture: 'enforced' | 'development_open';
+  readonly comparisonAxes: readonly PromptRunShadowComparisonAxisObservation[];
   readonly mismatches: readonly PromptRunShadowMismatchCategory[];
   readonly zeroGrant: true | 'unavailable';
   readonly hardSafety: 'preserved' | 'unavailable';

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "planId": "resume-plan:task_8d7e19e54dd1:trial-1",
+  "handoffId": "handoff:task_8d7e19e54dd1:trial-1",
+  "capsuleDigest": "sha256:7cdc0271d0f4e84a23337811ff08c949132c3f9682a0ae7639d388a03a29791a",
+  "state": "ready",
+  "targetSessionRef": "session:trial-target",
+  "targetRunRef": "run:trial-target",
+  "targetRecoveryEpoch": 4,
+  "readinessChecks": [
+    {
+      "code": "capsule_digest",
+      "status": "passed",
+      "evidenceRefs": ["receipt:trial:digest-exact"]
+    },
+    {
+      "code": "acceptance_binding",
+      "status": "passed",
+      "evidenceRefs": ["receipt:trial:distinct-target-acceptance"]
+    },
+    {
+      "code": "checkpoint_freshness",
+      "status": "passed",
+      "evidenceRefs": ["receipt:trial:freshness-revalidated"]
+    },
+    {
+      "code": "canonical_projection_reconciled",
+      "status": "passed",
+      "evidenceRefs": ["receipt:trial:runtime-ledger-authoritative"]
+    },
+    {
+      "code": "source_claims_released_or_transfer_authorized",
+      "status": "passed",
+      "evidenceRefs": ["receipt:trial:source-claim-release"]
+    },
+    {
+      "code": "target_claims_reacquired",
+      "status": "passed",
+      "evidenceRefs": ["receipt:trial:target-claim-reacquired"]
+    },
+    {
+      "code": "external_control_plane_reconciled",
+      "status": "passed",
+      "evidenceRefs": ["receipt:trial:stale-orca-fact-hitl-resolved"]
+    },
+    {
+      "code": "target_run_recorded",
+      "status": "passed",
+      "evidenceRefs": ["receipt:trial:target-run-epoch-4"]
+    }
+  ],
+  "operations": [
+    {
+      "sequence": 1,
+      "kind": "verify_capsule_digest",
+      "status": "passed",
+      "receiptRefs": ["receipt:trial:digest-exact"]
+    },
+    {
+      "sequence": 2,
+      "kind": "revalidate_freshness",
+      "status": "passed",
+      "receiptRefs": ["receipt:trial:freshness-revalidated"]
+    },
+    {
+      "sequence": 3,
+      "kind": "reconcile_canonical_projection",
+      "status": "passed",
+      "receiptRefs": ["receipt:trial:runtime-ledger-authoritative"]
+    },
+    {
+      "sequence": 4,
+      "kind": "release_or_authorize_source_claims",
+      "status": "passed",
+      "receiptRefs": ["receipt:trial:source-claim-release"]
+    },
+    {
+      "sequence": 5,
+      "kind": "reacquire_target_claims",
+      "status": "passed",
+      "receiptRefs": ["receipt:trial:target-claim-reacquired"]
+    },
+    {
+      "sequence": 6,
+      "kind": "reconcile_external_control_plane",
+      "status": "passed",
+      "receiptRefs": ["receipt:trial:stale-orca-fact-hitl-resolved"]
+    },
+    {
+      "sequence": 7,
+      "kind": "record_target_run_and_epoch",
+      "status": "passed",
+      "receiptRefs": ["receipt:trial:target-run-epoch-4"]
+    },
+    {
+      "sequence": 8,
+      "kind": "resume_dispatch",
+      "status": "passed",
+      "receiptRefs": ["receipt:trial:report-only-resume-decision"]
+    }
+  ],
+  "retryAttempts": [
+    {
+      "taskRef": "task:trial-unfinished",
+      "retryOfAttemptRef": "attempt:trial-source",
+      "targetAttemptRef": "attempt:trial-target"
+    }
+  ],
+  "unresolvedHumanGateRefs": [],
+  "expiresAt": "2026-08-10T10:15:00.000Z"
+}

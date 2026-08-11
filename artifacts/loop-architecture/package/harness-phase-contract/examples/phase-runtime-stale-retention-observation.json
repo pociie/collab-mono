@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "phase-runtime-observation/v1",
+  "capturedAt": "2026-08-10T12:00:00+09:00",
+  "sourceRef": "orca:sanitized-stale-retention-sample",
+  "sourceDigest": "sha256:stalere0000000001",
+  "phase": { "phaseId": "phase-current", "phaseRevision": 1 },
+  "tasks": [],
+  "workers": [
+    {
+      "resourceId": "resource-old-1",
+      "taskId": "task-old-1",
+      "dispatchState": "settled",
+      "ownershipState": "owned",
+      "terminalPresence": "absent",
+      "releaseState": "not_requested"
+    },
+    {
+      "resourceId": "resource-old-2",
+      "taskId": "task-old-2",
+      "dispatchState": "inactive",
+      "ownershipState": "owned",
+      "terminalPresence": "absent",
+      "releaseState": "not_requested"
+    }
+  ]
+}

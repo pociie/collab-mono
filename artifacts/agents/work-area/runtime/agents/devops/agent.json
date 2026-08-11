@@ -1,0 +1,13 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "devops",
+  "name": "DevOps Agent",
+  "tier": "personal",
+  "scope": ["devops"],
+  "profileRef": "artifacts/agents/work-area/agents/devops.yaml",
+  "instructionsPath": "agents/devops/instructions.md",
+  "initScriptPath": "agents/devops/scripts/init.mjs",
+  "skillManifestPath": "agents/devops/skills/manifest.json",
+  "mcpManifestPath": "agents/devops/mcps/manifest.json"
+}

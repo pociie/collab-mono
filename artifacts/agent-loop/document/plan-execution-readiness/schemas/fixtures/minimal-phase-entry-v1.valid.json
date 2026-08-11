@@ -1,0 +1,45 @@
+{
+  "contractVersion": "minimal-phase-entry/v1",
+  "phaseRef": "phase:example-implementation",
+  "phaseGeneration": 1,
+  "planRef": "docs/plan/example.md",
+  "planDigest": "sha256:example-plan-digest",
+  "previousPhaseDeliveryRef": "delivery:example-prerequisite",
+  "objective": "Implement one bounded owner-module behavior and its focused test.",
+  "owner": "owner-module",
+  "ownedPaths": ["apps/components/example/domain/example-policy.ts"],
+  "dependencies": {
+    "status": "satisfied",
+    "evidenceRefs": ["delivery:example-prerequisite"]
+  },
+  "authority": {
+    "status": "sufficient",
+    "evidenceRefs": ["request:user-directed-example"]
+  },
+  "humanDecision": {
+    "status": "not_required"
+  },
+  "validation": {
+    "focused": "npm --prefix apps/components/example run test",
+    "escalationTriggers": ["public boundary changed", "shared configuration changed"]
+  },
+  "stopConditions": ["the owner boundary changes"],
+  "budgets": {
+    "readinessPasses": 1,
+    "documentCorrectionCycles": 1,
+    "successorAudits": 0,
+    "contextCuratorRuns": 1
+  },
+  "commit": {
+    "granularity": "phase_atomic",
+    "policy": "automatic_after_validation",
+    "authority": "phase-integration-owner"
+  },
+  "successor": {
+    "declaredNextPhaseRef": "phase:example-successor",
+    "resolutionPolicy": "use_declared_or_ask_human",
+    "maxAudits": 0
+  },
+  "decision": "execute_now",
+  "nextAction": "Start the bounded source edit and focused test."
+}

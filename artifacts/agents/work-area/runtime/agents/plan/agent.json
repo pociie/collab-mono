@@ -1,0 +1,13 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "plan",
+  "name": "Plan Agent",
+  "tier": "personal",
+  "scope": ["plan"],
+  "profileRef": "artifacts/agents/work-area/agents/plan.yaml",
+  "instructionsPath": "agents/plan/instructions.md",
+  "initScriptPath": "agents/plan/scripts/init.mjs",
+  "skillManifestPath": "agents/plan/skills/manifest.json",
+  "mcpManifestPath": "agents/plan/mcps/manifest.json"
+}

@@ -1,0 +1,155 @@
+schema: harness-loop/v1
+id: shared-worktree-coordination
+status: report_only
+
+planMatching:
+  pathHints:
+    - artifacts/loop-architecture
+    - artifacts/agent-loop/operation
+  titleHints:
+    - Shared Worktree
+    - Parallel Worker Isolation
+    - Child Worktree Integration
+    - Worktree Settlement
+    - Interrupted Worktree Recovery
+    - Current Or Child Worktree
+    - 공유 워크트리
+  sourceSectionHints:
+    - Worktree
+    - Parallel
+    - Worker
+    - Validation
+    - Integration
+    - Checkpoint
+    - Recovery
+    - Retirement
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/operation/shared-worktree-coordination
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md
+  skill: artifacts/agent-loop/operation/shared-worktree-coordination/skill/shared-worktree-coordination-loop-operation/SKILL.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: shared-worktree-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: worktree-routing-and-lifecycle-settled
+      outputContract: shared-worktree-coordination-report
+      decisionScopes:
+        [
+          baseline,
+          routing,
+          current_worktree_eligibility,
+          cross_worktree_claims,
+          contract_drift_fence,
+          dependency_gate,
+          backpressure,
+          interruption_settlement,
+          retirement_readiness,
+          improvement_fingerprints,
+          lifecycle_settlement,
+        ]
+      nonAuthority: [worker_implementation, independent_acceptance, integration_commit]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          ownership_conflict,
+          semantic_domain_conflict,
+          governing_contract_drift,
+          lifecycle_divergence,
+          retry_exhausted,
+        ]
+    - agentId: bounded-source-implementer
+      responsibilityClass: domain_lead
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-source-implementer.yaml
+      activation: conditional
+      authorityMode: bounded_owner
+      outcomeContract: isolated-source-contribution-produced
+      outputContract: bounded-source-change-report
+      parentAgentId: shared-worktree-coordinator
+      validatorAgentId: quality-reviewer
+      decisionScopes: [claimed_source_change, targeted_validation, assignment_commit]
+      nonAuthority: [target_integration, independent_acceptance, task_dag_mutation]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: assignment
+      escalationTriggers: [write_scope_collision, stale_baseline, contract_gap]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: isolated-contribution-independently-validated
+      outputContract: quality-review-report
+      parentAgentId: shared-worktree-coordinator
+      decisionScopes: [contract_acceptance, validation_evidence, failure_fingerprint]
+      nonAuthority: [source_change, commit_creation, target_integration]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [validation_failure, retry_exhausted, evidence_missing]
+    - agentId: bounded-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-child-commit-integrated
+      outputContract: bounded-source-integration-report
+      parentAgentId: shared-worktree-coordinator
+      decisionScopes: [accepted_commit_verification, scoped_integration, widened_validation]
+      nonAuthority: [unvalidated_acceptance, worker_repair, unrelated_dirty_cleanup]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [target_drift, stage_scope_conflict, widened_validation_failure]
+  humanGates: [destructive_operation, public_contract_break]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+collaborationModes:
+  default: isolated_child_required
+  allowed:
+    [
+      isolated_child_required,
+      shared_read_only,
+      shared_single_writer,
+      shared_disjoint_writers,
+      scoped_integration,
+    ]
+  sharedWriterLimit: 2
+  chatSessionWriterLimitPerWorktree: 1
+  retryLimitPerFailureFingerprint: 2
+  nextPhaseGate: accepted_revalidation_and_scoped_integration
+
+outputs:
+  expected:
+    - immutable shared-worktree baseline
+    - repository-wide cross-worktree claim and governing-contract baseline
+    - collaboration-mode and isolation decision
+    - exact worker write claims and dependency DAG
+    - normalized failure fingerprints and retry state
+    - independent validation report
+    - accepted child commit and scoped integration evidence
+    - lifecycle settlement and residual risk
+    - current-versus-child worktree eligibility decision
+    - interruption recovery or preserved-abandonment disposition
+    - worktree retirement readiness and improvement fingerprints
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py
+    - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py

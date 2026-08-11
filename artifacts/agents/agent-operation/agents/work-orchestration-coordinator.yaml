@@ -1,0 +1,43 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:agent-operation
+  review_triggers:
+    [output_contract_change, authority_change, adapter_change, recurring_coordination_failure]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
+role:
+  name: work-orchestration-coordinator
+  purpose: 'Reconcile prioritized work items into revision-bound isolated assignments and one evidence-complete integration fan-in.'
+  output_contract: 'work-orchestration-fan-in-report'
+  required_evidence:
+    - normalized work-item graph and priority reasons
+    - current objective and plan revision
+    - active assignments, worktrees, claims and contribution state
+    - review, validation and integration capacity
+    - current objective-change delivery and acknowledgement state
+  skills:
+    - ../../../loop-architecture/core/distributed-work-coordination-governance.md
+    - ../../../loop-architecture/hooks/work-objective-change-propagation.md
+    - ../../../loop-architecture/hooks/shared-worktree-preflight.md
+    - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
+  stop_conditions:
+    - durable intent or dependency graph is unresolved
+    - objective or plan revision is stale
+    - affected assignment acknowledgement is missing
+    - writer ownership overlaps or isolation is unavailable
+    - review or integration capacity is exceeded
+    - requested mutation lacks a current authority gate
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: work-orchestration-coordinator-cost-envelope
+  reporting:
+    - work-item snapshot, priority and dependency refs
+    - objective, plan and assignment revisions
+    - worktree isolation and ownership decisions
+    - change delivery, acknowledgement and convergence receipts
+    - contribution dispositions, validation and PR refs
+    - deferred work and residual risk

@@ -93,13 +93,23 @@ use a separate execution-readiness lifecycle before implementation begins:
 ```text
 draft_written
   -> document_validated
-  -> readiness_review
-       -> ready
-       -> ready_with_warnings
-       -> rescope -> draft_written
-       -> blocked -> stop
+  -> minimal_phase_entry
+       -> execute_now
+       -> ask_human -> resume_same_phase
+       -> guarded_readiness
+            -> ready
+            -> ready_with_warnings
+            -> one_bounded_correction -> guarded_readiness
+            -> ask_human
+            -> blocked -> stop
   -> active_slice_enabled
   -> execution
+  -> phase_validation
+  -> phase_atomic_commit_or_candidate_digest
+  -> phase_acceptance_gate
+       -> accepted -> declared_successor
+       -> rejected | narrowed -> one_bounded_correction -> phase_validation
+       -> unavailable -> blocked
 ```
 
 The plan-generation owner must hand off the materialized plan path, document
@@ -114,8 +124,26 @@ must return a review artifact ref and one readiness decision.
   environment, or tool capability changes.
 
 Do not treat plan creation, formatting success, or analyzer output alone as
-execution readiness. The accepted readiness review must be referenced from the
-plan or its active work-order record before implementation starts.
+execution readiness. Ordinary bounded phases may reference a canonical
+`minimal-phase-entry/v1` decision instead of a tracked readiness document.
+Guarded phases reference the accepted full readiness review.
+
+A completed phase selects its declared successor directly. Reopening the phase
+or rediscovering its successor requires a user-reopen or material-invalidation
+ref. Missing user intent enters `ask_human`; it does not create a recursive
+audit or plan-generation cycle.
+
+Task or dispatch completion is not phase acceptance. After validation, apply
+[Phase Acceptance Gate Governance](../core/phase-acceptance-gate-governance.md)
+and record a revision-bound `phase_acceptance/v1` decision. Only an `accepted`
+verdict enables the declared successor. `rejected`, `narrowed`, and
+`unavailable` keep it closed even if the validator task is technically
+`completed`.
+
+Do not run phase-entry readiness for a future successor while its predecessor
+acceptance gate is closed. Future task definitions may remain visible in the
+DAG, but readiness and implementation dispatch begin only at the direct
+successor boundary.
 
 ## Runtime Work Session Lifecycle
 
@@ -145,3 +173,23 @@ Before a completed slice advances this lifecycle, apply the
 branch, revision, subtree, or quorum result becomes session completion evidence
 only after its architecture adapter accepts it, validation and ownership pass,
 and the commit set or `no_commit` decision is recorded.
+
+Phase acceptance may enter a publication or integration delivery stage before
+session completion:
+
+```text
+phase accepted
+  -> publication or integration pending -> session remains active
+  -> delivery settled
+  -> worker disposition and claim release
+  -> canonical/projection convergence
+  -> final report and close checkpoint
+  -> session completed
+  -> worktree completed
+```
+
+Starting post-acceptance delivery after a worktree completion claim requires an
+explicit transition back to an operating or review state. Use the
+[Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md)
+to report inconsistent views before close; the report does not perform the
+transition itself.

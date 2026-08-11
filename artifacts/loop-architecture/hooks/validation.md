@@ -26,6 +26,9 @@ Use this hook after a loop change and before reporting completion.
    the role output contract before using it as completion evidence.
 8. Record validation evidence.
 9. Record validation limitations when a check cannot run.
+10. After candidate delivery binds the validated revision, record an explicit
+    acceptance verdict separately from worker or task completion and apply the
+    [Phase Acceptance Gate Hook](./phase-acceptance-gate.md).
 
 ## Script Support
 

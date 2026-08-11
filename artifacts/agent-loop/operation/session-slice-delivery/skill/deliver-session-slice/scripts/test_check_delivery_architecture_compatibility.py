@@ -31,6 +31,7 @@ def extension(pattern_id: str, parent_id: str) -> dict:
         "disagreementPolicy": "retain_dissent_and_apply_moderator_quorum",
         "interruptionPolicy": "checkpoint_round_and_vote_state",
         "resumePolicy": "resume_from_last_terminal_round",
+        "objectiveChangePropagation": "notify_generator_and_validator_then_require_current_revision_quorum",
         "provenanceRetention": "retain_round_argument_vote_and_decision_refs",
         "recoveryScope": "revision",
         "contributionKinds": ["finding", "validation"],

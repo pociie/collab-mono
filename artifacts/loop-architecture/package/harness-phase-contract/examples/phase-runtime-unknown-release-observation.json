@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "phase-runtime-observation/v1",
+  "capturedAt": "2026-08-10T12:10:00+09:00",
+  "sourceRef": "orca:sanitized-unknown-release-sample",
+  "sourceDigest": "sha256:unknownrelease001",
+  "phase": { "phaseId": "phase-current", "phaseRevision": 1 },
+  "tasks": [
+    {
+      "taskId": "task-current",
+      "attemptId": "attempt-current",
+      "phaseId": "phase-current",
+      "phaseRevision": 1,
+      "fingerprint": "implementation-current",
+      "status": "active"
+    }
+  ],
+  "workers": [
+    {
+      "resourceId": "resource-current",
+      "taskId": "task-current",
+      "dispatchState": "unknown",
+      "ownershipState": "owned",
+      "terminalPresence": "present",
+      "releaseState": "unknown"
+    }
+  ]
+}

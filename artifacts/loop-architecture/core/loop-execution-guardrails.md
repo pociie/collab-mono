@@ -132,6 +132,30 @@ corrected separately, explicitly ratcheted, or treated as a stop condition.
 Do not discover systemic formatting, environment, or completion-capability
 failures only at the final gate when a cheap smoke check can expose them.
 
+### 9. Ask Instead Of Expanding Missing-Intent Discovery
+
+At phase entry, load the selected plan/current record, exact work order or
+profile, owner boundary, Git state, and focused validation once. If that bounded
+pass cannot resolve a choice that changes behavior, scope, compatibility,
+authority, acceptance criteria, or the next phase, ask the user directly.
+
+- Publish one consolidated question with known facts, the missing decision, why
+  it matters, a recommended choice, material alternatives, and resume action.
+- Do not dispatch an auditor, create another context capsule, add a plan, or
+  broaden source discovery to infer the user's intent.
+- After the response, resume the same phase and recheck only the fields changed
+  by that response.
+- Cheap deterministic repository facts may be inspected; speculative cause
+  discovery is not a substitute for a required human decision.
+
+### 10. Preserve Monotonic Phase Progress
+
+A completed phase is terminal unless the user reopens it or a material
+invalidation ref proves its accepted output is no longer usable. When the
+roadmap declares a successor, select it directly and do not run a successor
+audit. When no successor is declared, ask the user rather than generating and
+reviewing candidate phases recursively.
+
 ## Completion Criteria
 
 A loop action is complete when:

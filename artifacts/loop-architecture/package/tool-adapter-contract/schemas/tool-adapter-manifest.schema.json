@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-adapter-manifest.schema.json",
+  "title": "Tool adapter manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "adapterId",
+    "revision",
+    "status",
+    "provider",
+    "capabilities",
+    "authority",
+    "execution",
+    "evidence",
+    "failures",
+    "compatibility",
+    "extension"
+  ],
+  "properties": {
+    "kind": { "const": "tool-adapter-manifest/v1" },
+    "adapterId": { "$ref": "#/$defs/ref" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "status": { "enum": ["report_only", "pilot", "active", "retired"] },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "bindingLayer"],
+      "properties": { "id": { "$ref": "#/$defs/ref" }, "bindingLayer": { "const": "composition" } }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "work_item_read",
+          "work_item_write",
+          "orchestration_read",
+          "orchestration_mutate",
+          "message_deliver",
+          "message_acknowledge",
+          "source_read",
+          "source_write",
+          "source_publish",
+          "validation_execute",
+          "artifact_read",
+          "artifact_publish",
+          "runtime_observe",
+          "runtime_mutate",
+          "human_decision_request"
+        ]
+      }
+    },
+    "inputSchemaRefs": { "$ref": "#/$defs/refs" },
+    "outputSchemaRefs": { "$ref": "#/$defs/refs" },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effectClass", "requiredGateRefs", "canWidenAssignment"],
+      "properties": {
+        "effectClass": {
+          "enum": [
+            "read_only",
+            "repository_write",
+            "source_publish",
+            "orchestration_mutation",
+            "runtime_mutation",
+            "external_effect"
+          ]
+        },
+        "requiredGateRefs": { "$ref": "#/$defs/refs" },
+        "canWidenAssignment": { "const": false }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idempotency", "timeoutMs", "maxAttempts", "cancellation", "fallback"],
+      "properties": {
+        "idempotency": { "enum": ["required", "read_only", "unsupported"] },
+        "timeoutMs": { "type": "integer", "minimum": 1 },
+        "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "cancellation": { "enum": ["supported", "checkpoint_only", "unsupported"] },
+        "fallback": { "enum": ["report_only", "typed_noop", "alternate_adapter", "fail_closed"] }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["normalizedResult", "providerRefsOpaque", "rawOutputRetention"],
+      "properties": {
+        "normalizedResult": { "const": true },
+        "providerRefsOpaque": { "const": true },
+        "rawOutputRetention": { "enum": ["none", "policy_bounded"] }
+      }
+    },
+    "failures": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "unsupported",
+          "degraded",
+          "authority_missing",
+          "stale_revision",
+          "timeout",
+          "cancelled",
+          "retry_exhausted",
+          "invalid_input",
+          "invalid_output",
+          "external_outcome_unknown"
+        ]
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapterVersion", "contractRange", "ownerRef", "reviewTrigger"],
+      "properties": {
+        "adapterVersion": { "$ref": "#/$defs/ref" },
+        "contractRange": { "$ref": "#/$defs/ref" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "reviewTrigger": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "extension": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": { "mode": { "const": "declarative" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "justification",
+            "portRef",
+            "deterministicBoundaryRefs",
+            "sandboxRef",
+            "sensitiveDataPolicyRef",
+            "expiry"
+          ],
+          "properties": {
+            "mode": { "const": "procedural" },
+            "justification": { "$ref": "#/$defs/ref" },
+            "portRef": { "$ref": "#/$defs/ref" },
+            "deterministicBoundaryRefs": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "$ref": "#/$defs/ref" }
+            },
+            "sandboxRef": { "$ref": "#/$defs/ref" },
+            "sensitiveDataPolicyRef": { "$ref": "#/$defs/ref" },
+            "expiry": { "$ref": "#/$defs/ref" }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+  }
+}

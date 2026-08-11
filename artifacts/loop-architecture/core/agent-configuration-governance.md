@@ -11,13 +11,13 @@ An agent name alone is not a composition and does not grant runtime authority.
 
 ## Configuration Layers
 
-| Layer                  | Location                                 | Owns                                                                                          | Must not own                                          |
-| ---------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Framework default      | `artifacts/loop-architecture/`           | responsibility classes, authority modes, gates, composition contract                          | project-specific roles or provider bindings           |
-| Project profile        | `artifacts/agents/`                      | reusable project capabilities, evidence, skills, output contracts, default authority envelope | one loop run, live worker identity, or current claims |
-| Loop-local profile     | `artifacts/agent-loop/<context>/agents/` | context-specific specialization, local output, communication and stop rules                   | authority wider than framework or project policy      |
-| User runtime selection | personal or runtime agent settings       | concrete agent/provider choice and narrower tool or autonomy preference                       | widening project authority or bypassing gates         |
-| Runtime assignment     | `.collab/memory`                         | one execution identity, objective, claims, dependencies, output, validation and handoff facts | reusable configuration or implicit peer ownership     |
+| Layer                  | Location                                                          | Owns                                                                                          | Must not own                                                         |
+| ---------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Framework default      | `artifacts/loop-architecture/`                                    | responsibility classes, authority modes, gates, composition contract                          | project-specific roles or provider bindings                          |
+| Project profile        | `artifacts/agents/`                                               | reusable project capabilities, evidence, skills, output contracts, default authority envelope | one loop run, live worker identity, or current claims                |
+| Loop-local profile     | `artifacts/agent-loop/<context>/agents/`                          | context-specific specialization, local output, communication and stop rules                   | authority wider than framework or project policy                     |
+| User runtime selection | personal settings projected under `.collab/memory/configuration/` | concrete agent/provider choice and narrower tool or autonomy preference                       | reusable instructions, widening project authority or bypassing gates |
+| Runtime assignment     | `.collab/memory`                                                  | one execution identity, objective, claims, dependencies, output, validation and handoff facts | reusable configuration or implicit peer ownership                    |
 
 Resolve a composition in that order. Each later layer may select, specialize,
 or narrow an earlier contract. It must not silently widen decision, write,
@@ -91,6 +91,13 @@ Resolution rules:
 
 If a profile is missing, duplicated, wider than its parent contract, or has no
 distinct output, keep the binding `composition_unresolved` and do not dispatch.
+
+Reusable instructions, skill refs, MCP adapter refs and initialization assets
+follow the
+[Source-Managed Agent Capability Package Contract](../package/agent-capability-package/README.md).
+They belong under `artifacts/agents/`, not in a mutable runtime projection.
+User and team projections may select or narrow those assets, but must not copy
+them into `.collab.artifact/agents` or turn an MCP declaration into authority.
 
 ## Coordinator Modes
 

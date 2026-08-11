@@ -26,14 +26,28 @@ readiness, Woodpecker status expectations, and post-merge delivery evidence.
 - Do not stash, reset, clean, rebase, or discard user changes without explicit
   operator approval.
 - Keep each branch owned by one working tree at a time.
-- Execute one bounded slice before grouping delivery commits.
-- Commit by reviewable meaning: plan/document update, product behavior slice,
-  validation/tooling support, or follow-up cleanup.
+- Execute one bounded phase before creating its delivery commit. Internal slices
+  are edit, ownership, retry, and validation units; they are not commits by
+  default.
+- Use `phase_atomic` commit granularity for plan-driven work: source, tests,
+  accepted stable documents, and validation/tooling changes required by the
+  phase enter one commit after phase validation.
+- If a phase is too broad for one reviewable commit, split the phase before
+  execution instead of producing readiness, correction, implementation, and
+  delivery commits for the same goal.
 - Bind role-based commit creation to the selected architecture's aggregation
   and delivery authority; worker completion alone never grants commit authority.
+- Publish an agent-owned draft into a shared tracked document only through
+  [Shared Document Publication Governance](shared-document-publication-governance.md):
+  accepted handoff, exact target claim, expected-base check,
+  copy-to-temporary-sibling, atomic rename, validation, and explicit staging.
 - Push the branch after validation evidence is recorded.
 - Open a pull request when the slice is ready for review, and include plan
   references, changed artifacts, validation evidence, and remaining risk.
+- Before integration or delivery, freeze the base repository and commit, base
+  and push remote URLs, head repository and branch, pull-request repository and
+  base, accepted commit set, and integration owner. A remote name or Orca
+  lineage is not a delivery target contract.
 
 ## Worktree Policy
 
@@ -51,9 +65,72 @@ git worktree add ../<repo>-<task-slug> -b agent/<task-slug> origin/main
 The base branch is normally `origin/main`. A context package may name another
 remote base when its repository workflow requires it.
 
+This command is a same-repository example only. A fork or external-repository
+delivery may read its base through one remote and push its head through another.
+Use the exact refs and URLs recorded in Branch Operation Governance's delivery
+target contract instead of substituting a conventional remote name.
+
 Git allows a branch to be checked out in only one worktree at a time. If the
 intended branch is already checked out elsewhere, create a new branch or move
 the work through an explicit handoff.
+
+### Cross-Worktree Coordination
+
+A worktree isolates uncommitted filesystem state. It does not isolate branch
+semantics, shared schemas, public contracts, generated registries, or the order
+in which contributions enter one integration target.
+
+Before dispatch, resume, review, and integration, compare every active
+assignment that has the same repository and integration target. Record and
+check:
+
+- exact write paths and semantic conflict domains;
+- child branch, child baseline, target ref, and expected target HEAD;
+- governing contract ids and content digests;
+- required integration predecessors and the current contribution state.
+
+Worktree lineage and Git baseline selection are separate facts. Naming a parent
+worktree does not prove which ref or commit created the child. Verify the
+created child's actual HEAD against the recorded baseline before dispatch; if
+it differs, retire the still-clean child and create a correctly based one.
+
+Different worktree ids do not make overlapping claims safe. Serialize the
+assignments or fence the later contribution when their exact paths or semantic
+conflict domains overlap. A semantic conflict domain represents a shared
+resource such as a database schema, public API, migration sequence, generated
+registry, boundary map, or shared plan even when the assignments edit different
+files.
+
+If a governing contract or target baseline changes after a contribution is
+committed, preserve the commit and stop successor review or integration. Resume
+from a fresh child based on the accepted target, apply or rework the preserved
+commit there, and run independent validation against the new contract. Do not
+count governing-contract drift as another implementation retry.
+
+Retire a child worktree only after its terminal lifecycle is settled and its
+commit is integrated, explicitly superseded, or otherwise reachable through a
+retained branch, tag, or remote ref. Verify the contribution commit exists and
+is an ancestor of that retained ref; do not accept a self-attested reachability
+boolean. Worktree removal must not be used to discard unresolved source changes.
+
+### Worktree Lifecycle Selection
+
+Use [Worktree Lifecycle Governance](./worktree-lifecycle-governance.md) and the
+[Worktree Settlement Hook](../hooks/worktree-settlement.md) before starting or
+resuming a writer, settling interruption, abandoning a contribution, or
+retiring a child.
+
+The current checkout is eligible for one writer only when every dirty path is
+owned by the same accepted slice, the worktree checkpoint is fresh, lifecycle
+and external effects are settled, and the task is bounded or already in its
+dedicated child. Route a known second writer or unrelated slice to a verified
+child. Unknown dirty ownership is not a child-routing decision; fence mutation
+and resolve the owner first.
+
+Distinct chat sessions may inspect one worktree, but write authority transfers
+through an explicit checkpoint and claim transition. A terminal start, card
+status, comment, provider continuation, or worker completion never creates or
+releases source authority.
 
 ## Dirty Checkout Policy
 
@@ -77,12 +154,33 @@ After a slice passes its validation ladder:
    [Slice Delivery Checkpoint](../hooks/slice-delivery-checkpoint.md) to resolve
    pattern aggregation, delivery ownership, session claims, and explicit stage
    paths.
-2. Review the diff and separate unrelated changes.
-3. Create one or more commits with clear, bounded messages.
-4. Record the commit set and slice summary in the work session.
-5. Push the branch to the remote.
-6. Open a pull request against the selected base branch.
-7. Record the pull request link or creation blocker in the loop report.
+2. Freeze and verify the delivery target contract: accepted commit set and
+   order, integration owner, clean integration worktree, base repository/ref/
+   full commit, base and push remote URLs, head identity, and pull-request
+   target identity.
+3. Reconcile any shared-document publication intent, accepted draft digest,
+   atomic replacement, and post-publication validation.
+4. Review the diff and separate unrelated changes.
+5. Create one phase commit with a clear, bounded message. Use an exception only
+   for an operator-requested checkpoint, an external SHA-only review boundary,
+   unrecoverable interruption risk, or a genuinely independent release phase.
+6. Record the commit set and slice summary in the work session.
+7. Run the Git delivery check against the frozen contract and revalidate if the
+   observed base changed.
+8. Push the integration branch to the declared writable remote.
+9. Query the repository provider for an existing open pull request with the
+   same head repository/branch and target repository/base. Update it when one
+   exists; otherwise open one pull request.
+10. Record the pull request link or creation blocker in the loop report.
+
+Before the phase commit, freeze review candidates with the base revision,
+accepted path digests, patch or tree digest, plan/profile digests, session
+revision, and validator decision ref. This digest set supplies immutable review
+evidence without requiring an intermediate Git commit.
+
+Do not create a follow-up commit only to insert the commit's own SHA into a
+tracked delivery document. Record the actual SHA after commit in the canonical
+runtime ledger, user report, and pull request evidence.
 
 Pull request text should include:
 
@@ -91,16 +189,23 @@ Pull request text should include:
 - validation commands and results;
 - public contract or compatibility status;
 - remaining risks, deferred work, or skipped validation.
+- delivery target identity, frozen base commit, and accepted contribution
+  commits.
 
 ## Stop Conditions
 
 Stop before implementation or delivery when:
 
 - no Git repository or remote base can be identified;
+- no complete delivery target contract can be identified for integration,
+  push, or pull-request work;
+- the observed base commit, remote URL, head identity, or target identity differs
+  from the frozen delivery contract;
 - the checkout has unrelated local changes and no isolated worktree is selected;
 - the requested branch is already checked out in another worktree;
 - the slice would require destructive Git operations;
 - validation has not run and the operator did not accept the risk;
+- provider permission or existing pull-request state cannot be verified;
 - the branch cannot be pushed or a pull request cannot be created.
 
 When stopped, report the blocker and the smallest safe next action.

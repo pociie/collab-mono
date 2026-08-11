@@ -16,6 +16,10 @@
       "description": "The phase owns the current lifecycle focus."
     },
     {
+      "id": "awaiting_human_input",
+      "description": "The phase is paused on one explicit user-owned decision and may not expand discovery while waiting."
+    },
+    {
       "id": "interrupted",
       "description": "The phase cannot continue without structured interruption material."
     },
@@ -36,68 +40,62 @@
     {
       "from": "candidate",
       "to": "selected",
-      "requiredEvidence": [
-        "phaseDefinitionRef",
-        "ownerDecisionRef",
-        "patternSelectionRef"
-      ]
+      "requiredEvidence": ["phaseDefinitionRef", "ownerDecisionRef", "patternSelectionRef"]
     },
     {
       "from": "selected",
       "to": "active",
-      "requiredEvidence": [
-        "inputEvidenceRef",
-        "boundaryReviewRef"
-      ]
+      "requiredEvidence": ["inputEvidenceRef", "boundaryReviewRef"]
+    },
+    {
+      "from": "selected",
+      "to": "awaiting_human_input",
+      "requiredEvidence": ["humanDecisionRequestRef", "requiredNextActionRef"]
+    },
+    {
+      "from": "active",
+      "to": "awaiting_human_input",
+      "requiredEvidence": ["humanDecisionRequestRef", "requiredNextActionRef"]
+    },
+    {
+      "from": "awaiting_human_input",
+      "to": "active",
+      "requiredEvidence": ["humanDecisionResponseRef", "resumeAcceptanceRef"]
     },
     {
       "from": "active",
       "to": "interrupted",
-      "requiredEvidence": [
-        "interruptionRef",
-        "requiredNextActionRef"
-      ]
+      "requiredEvidence": ["interruptionRef", "requiredNextActionRef"]
     },
     {
       "from": "interrupted",
       "to": "resumable",
-      "requiredEvidence": [
-        "resumeMaterialRef",
-        "resolvedEvidenceRef"
-      ]
+      "requiredEvidence": ["resumeMaterialRef", "resolvedEvidenceRef"]
     },
     {
       "from": "resumable",
       "to": "active",
-      "requiredEvidence": [
-        "resumeAcceptanceRef",
-        "ownerDecisionRef"
-      ]
+      "requiredEvidence": ["resumeAcceptanceRef", "ownerDecisionRef"]
     },
     {
       "from": "active",
       "to": "completed",
-      "requiredEvidence": [
-        "outputContractRef",
-        "validationRef",
-        "observationRef"
-      ]
+      "requiredEvidence": ["outputContractRef", "validationRef", "observationRef"]
     },
     {
       "from": "active",
       "to": "abandoned",
-      "requiredEvidence": [
-        "terminalReasonRef",
-        "handoffOrCancellationRef"
-      ]
+      "requiredEvidence": ["terminalReasonRef", "handoffOrCancellationRef"]
     },
     {
       "from": "interrupted",
       "to": "abandoned",
-      "requiredEvidence": [
-        "terminalReasonRef",
-        "handoffOrCancellationRef"
-      ]
+      "requiredEvidence": ["terminalReasonRef", "handoffOrCancellationRef"]
+    },
+    {
+      "from": "awaiting_human_input",
+      "to": "abandoned",
+      "requiredEvidence": ["terminalReasonRef", "handoffOrCancellationRef"]
     }
   ],
   "ownerValues": [
@@ -134,22 +132,10 @@
     ]
   },
   "forbiddenWithoutAcceptance": {
-    "persistenceImpact": [
-      "requires_model_change",
-      "requires_additional_proposal"
-    ],
-    "socketPayloadImpact": [
-      "requires_model_change",
-      "requires_additional_proposal"
-    ],
-    "publicContractImpact": [
-      "requires_model_change",
-      "requires_additional_proposal"
-    ],
-    "hardGateImpact": [
-      "requires_model_change",
-      "requires_additional_proposal"
-    ]
+    "persistenceImpact": ["requires_model_change", "requires_additional_proposal"],
+    "socketPayloadImpact": ["requires_model_change", "requires_additional_proposal"],
+    "publicContractImpact": ["requires_model_change", "requires_additional_proposal"],
+    "hardGateImpact": ["requires_model_change", "requires_additional_proposal"]
   },
   "findingVocabulary": [
     {

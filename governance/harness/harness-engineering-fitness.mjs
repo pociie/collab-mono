@@ -13,6 +13,7 @@ const harnessPhaseContractPackage = 'artifacts/loop-architecture/package/harness
 const harnessScriptDir = `${harnessEngineeringPackage}/scripts`;
 const phaseContractScriptDir = `${harnessPhaseContractPackage}/scripts`;
 const phaseVocabularyDir = `${harnessPhaseContractPackage}/vocabularies`;
+const selectedPhasePlan = 'docs/plan/harness/phase-transition-stabilization';
 const removedHarnessPath = ['resources', 'harness'].join('/');
 const removedHarnessScriptSurface = `${removedHarnessPath}/scripts`;
 const oldHarnessPlanPath = ['resources', 'plan', 'harness'].join('/');
@@ -25,6 +26,7 @@ function main() {
   assertAbsent(removedHarnessPath);
   assertExists(`${harnessEngineeringPackage}/harness-engineering-governance-structure.md`);
   assertExists(`${harnessPhaseContractPackage}/harness-phase-contract-governance-structure.md`);
+  assertPhaseContractSurfacesExist();
   assertExists(harnessScriptDir);
   assertExists(phaseVocabularyDir);
   assertNoModuleLocalFitness();
@@ -32,6 +34,7 @@ function main() {
   assertHarnessVocabulariesExist();
   assertPythonCompiles();
   assertHarnessPlanPacketsPass();
+  assertPhaseContractChecksPass();
   assertRegistryIncludesHarnessPackages();
 
   if (failures.length > 0) {
@@ -107,6 +110,21 @@ function assertHarnessVocabulariesExist() {
   }
 }
 
+function assertPhaseContractSurfacesExist() {
+  for (const path of [
+    `${harnessPhaseContractPackage}/README.md`,
+    `${harnessPhaseContractPackage}/references/phase-operation-protocol.md`,
+    `${harnessPhaseContractPackage}/references/phase-runtime-projection.md`,
+    `${harnessPhaseContractPackage}/schemas/phase-operation-snapshot.schema.json`,
+    `${harnessPhaseContractPackage}/schemas/phase-runtime-observation.schema.json`,
+    `${harnessPhaseContractPackage}/schemas/phase-transition-record.schema.json`,
+    `${harnessPhaseContractPackage}/schemas/phase-transition-record-v2.schema.json`,
+    `${harnessPhaseContractPackage}/templates/phase-execution-plan.md`,
+  ]) {
+    assertExists(path);
+  }
+}
+
 function assertPythonCompiles() {
   const files = [
     ...sourceFiles(resolve(projectRoot, harnessScriptDir), file => file.endsWith('.py')),
@@ -138,6 +156,31 @@ function assertHarnessPlanPacketsPass() {
   );
   if (result.status !== 0) {
     failures.push(`harness plan packet check failed:\n${result.stdout || result.stderr}`);
+  }
+}
+
+function assertPhaseContractChecksPass() {
+  const commands = [
+    ['python3', [`${phaseContractScriptDir}/test_phase_operation_decision.py`]],
+    ['python3', [`${phaseContractScriptDir}/test_phase_runtime_projection.py`]],
+    ['python3', [`${phaseContractScriptDir}/test_phase_transition_record_report.py`]],
+    ['python3', [`${phaseContractScriptDir}/test_phase_plan_documents.py`]],
+    ['node', [`${phaseContractScriptDir}/test_phase_operation_schemas.cjs`]],
+    ['python3', [`${phaseContractScriptDir}/check_phase_plan_documents.py`, selectedPhasePlan]],
+  ];
+
+  for (const [command, args] of commands) {
+    const result = spawnSync(command, args, {
+      cwd: projectRoot,
+      encoding: 'utf8',
+    });
+    if (result.status !== 0) {
+      failures.push(
+        `phase contract check failed (${command} ${args.join(' ')}):\n${
+          result.stdout || result.stderr
+        }`,
+      );
+    }
   }
 }
 

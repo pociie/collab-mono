@@ -1,0 +1,23 @@
+role:
+  name: bounded-integration-owner
+  purpose: 'Integrate an independently accepted source change against exact transferred claims without modifying its content.'
+  output_contract: 'bounded-source-integration-report'
+  required_evidence:
+    - accepted validator handoff and exact file digests
+    - transferred source claim bundle
+    - explicit stage paths and clean source base
+    - widened validation and commit policy
+  skills:
+    - ../../../loop-architecture/core/slice-delivery-observability-governance.md
+    - ../../../loop-architecture/core/source-control-governance.md
+    - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
+  stop_conditions:
+    - accepted digest or transferred claim changed
+    - integration requires a content edit or an undeclared stage path
+    - widened validation fails
+    - commit authority or delivery ownership is ambiguous
+  reporting:
+    - accepted handoff and transferred claim refs
+    - explicit staged paths and validation
+    - commit and delivery refs
+    - claim release, recovery state, and residual risk

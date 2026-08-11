@@ -28,33 +28,15 @@
       "id": "orchestrator_delegation",
       "label": "Orchestrator Delegation",
       "summary": "An orchestrator assigns bounded work to one or more worker roles.",
-      "requires": [
-        "sourceRole",
-        "targetRole",
-        "phaseRef",
-        "purpose",
-        "budget"
-      ],
-      "warnWhen": [
-        "worker cap is missing",
-        "orchestrator also performs all worker work"
-      ]
+      "requires": ["sourceRole", "targetRole", "phaseRef", "purpose", "budget"],
+      "warnWhen": ["worker cap is missing", "orchestrator also performs all worker work"]
     },
     {
       "id": "parallel_report_aggregation",
       "label": "Parallel Report Aggregation",
       "summary": "Multiple roles review the same evidence independently and produce reports for synthesis.",
-      "requires": [
-        "sourceRole",
-        "targetGroup",
-        "phaseRef",
-        "evidenceRefs",
-        "aggregationRule"
-      ],
-      "warnWhen": [
-        "roles are not meaningfully distinct",
-        "aggregation rule is missing"
-      ]
+      "requires": ["sourceRole", "targetGroup", "phaseRef", "evidenceRefs", "aggregationRule"],
+      "warnWhen": ["roles are not meaningfully distinct", "aggregation rule is missing"]
     },
     {
       "id": "evaluator_feedback",
@@ -67,36 +49,20 @@
         "evaluationRubric",
         "maximumRevisionCount"
       ],
-      "warnWhen": [
-        "revision budget is missing",
-        "feedback can be ignored without interruption"
-      ]
+      "warnWhen": ["revision budget is missing", "feedback can be ignored without interruption"]
     },
     {
       "id": "quorum_decision",
       "label": "Quorum Decision",
       "summary": "A group decision is accepted only after a defined quorum, veto, or consensus rule.",
-      "requires": [
-        "targetGroup",
-        "phaseRef",
-        "quorumRule",
-        "disagreementPolicy"
-      ],
-      "warnWhen": [
-        "veto role is undefined",
-        "disagreement remains unresolved"
-      ]
+      "requires": ["targetGroup", "phaseRef", "quorumRule", "disagreementPolicy"],
+      "warnWhen": ["veto role is undefined", "disagreement remains unresolved"]
     },
     {
       "id": "route_mediation",
       "label": "Route Mediation",
       "summary": "Conversation-owned route evidence is mediated to runtime preparation through gateway boundaries.",
-      "requires": [
-        "phaseRef",
-        "routeEvidenceRef",
-        "owner",
-        "expectedResponseContract"
-      ],
+      "requires": ["phaseRef", "routeEvidenceRef", "owner", "expectedResponseContract"],
       "warnWhen": [
         "gateway recalculates route meaning",
         "runtime owns conversation intent classification"
@@ -113,56 +79,106 @@
         "requiredContextKinds",
         "interruptionKind"
       ],
-      "warnWhen": [
-        "request depends on hidden memory",
-        "resume material is missing"
-      ]
+      "warnWhen": ["request depends on hidden memory", "resume material is missing"]
     },
     {
       "id": "approval_request",
       "label": "Approval Request",
       "summary": "A phase requests explicit approval before continuing guarded work.",
-      "requires": [
-        "sourceRole",
-        "targetRole",
-        "phaseRef",
-        "approvalKind",
-        "interruptionKind"
-      ],
+      "requires": ["sourceRole", "targetRole", "phaseRef", "approvalKind", "interruptionKind"],
       "warnWhen": [
         "approval is represented as informal chat",
         "client-visible waiting state is missing"
       ]
     },
     {
+      "id": "human_decision_request",
+      "label": "Human Decision Request",
+      "summary": "A phase asks once for a user-owned execution decision and pauses without expanding discovery.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "phaseRef",
+        "knownFacts",
+        "requiredDecision",
+        "expectedResponseContract",
+        "resumeMaterial"
+      ],
+      "warnWhen": [
+        "an agent can infer or approve the user-owned choice",
+        "additional discovery or audit work is dispatched while waiting",
+        "the response restarts unaffected readiness checks"
+      ]
+    },
+    {
       "id": "coordination_negotiation",
       "label": "Coordination Negotiation",
       "summary": "Conversation-owned coordination material resolves disagreement, scope change, or required user decision.",
-      "requires": [
-        "phaseRef",
-        "coordinationRef",
-        "requiredDecision",
-        "resumeMaterial"
-      ],
+      "requires": ["phaseRef", "coordinationRef", "requiredDecision", "resumeMaterial"],
       "warnWhen": [
         "runtime bypasses conversation coordination meaning",
         "resolution action is not structured"
       ]
     },
     {
+      "id": "objective_change_delivery",
+      "label": "Objective Change Delivery",
+      "summary": "A coordinator delivers one accepted objective revision to an affected assignment without transferring authority.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "objectiveRef",
+        "priorObjectiveRevision",
+        "nextObjectiveRevision",
+        "evidenceRefs",
+        "expectedResponseContract"
+      ],
+      "warnWhen": [
+        "delivery is treated as plan acceptance",
+        "message identity or revision is missing"
+      ]
+    },
+    {
+      "id": "objective_change_acknowledgement",
+      "label": "Objective Change Acknowledgement",
+      "summary": "An affected assignment records current receipt and its lane-local impact disposition.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "objectiveRef",
+        "nextObjectiveRevision",
+        "deliveryReceiptRef",
+        "requiredDecision"
+      ],
+      "warnWhen": [
+        "acknowledgement is treated as global approval",
+        "lane-local impact or preserved contribution refs are missing"
+      ]
+    },
+    {
+      "id": "objective_change_escalation",
+      "label": "Objective Change Escalation",
+      "summary": "An affected assignment returns unresolved intent, authority, ownership, safety, or delivery state to its authority chain.",
+      "requires": [
+        "sourceRole",
+        "targetRole",
+        "objectiveRef",
+        "nextObjectiveRevision",
+        "knownFacts",
+        "requiredDecision",
+        "resumeMaterial"
+      ],
+      "warnWhen": [
+        "a worker mutates a peer or global plan",
+        "dependent fan-in continues while escalation is unresolved"
+      ]
+    },
+    {
       "id": "final_synthesis",
       "label": "Final Synthesis",
       "summary": "A synthesis role combines accepted evidence into the phase output contract.",
-      "requires": [
-        "sourceRole",
-        "phaseRef",
-        "evidenceRefs",
-        "outputContract"
-      ],
-      "warnWhen": [
-        "lower-level evidence refs are lost",
-        "synthesis changes owner decisions"
-      ]
+      "requires": ["sourceRole", "phaseRef", "evidenceRefs", "outputContract"],
+      "warnWhen": ["lower-level evidence refs are lost", "synthesis changes owner decisions"]
     }
   ],
   "messageShape": {
@@ -181,22 +197,20 @@
       "quorumRule",
       "disagreementPolicy",
       "interruptionKind",
-      "resumeMaterial"
+      "knownFacts",
+      "requiredDecision",
+      "resumeMaterial",
+      "objectiveRef",
+      "priorObjectiveRevision",
+      "nextObjectiveRevision",
+      "deliveryReceiptRef"
     ]
   },
   "ownerMapping": [
     {
       "owner": "conversation",
-      "owns": [
-        "route meaning",
-        "coordination meaning",
-        "user decision settlement"
-      ],
-      "mustNotOwn": [
-        "runtime execution semantics",
-        "tool execution",
-        "sandbox policy"
-      ]
+      "owns": ["route meaning", "coordination meaning", "user decision settlement"],
+      "mustNotOwn": ["runtime execution semantics", "tool execution", "sandbox policy"]
     },
     {
       "owner": "chat_gateway",
@@ -205,10 +219,7 @@
         "client-visible projection",
         "approval and negotiation publication"
       ],
-      "mustNotOwn": [
-        "route meaning",
-        "runtime execution semantics"
-      ]
+      "mustNotOwn": ["route meaning", "runtime execution semantics"]
     },
     {
       "owner": "agent_runtime",
@@ -218,11 +229,7 @@
         "runtime interruption cause",
         "runtime observation evidence"
       ],
-      "mustNotOwn": [
-        "conversation intent classification",
-        "websocket delivery",
-        "UI projection"
-      ]
+      "mustNotOwn": ["conversation intent classification", "websocket delivery", "UI projection"]
     }
   ],
   "findings": [
@@ -255,6 +262,11 @@
       "id": "missing_resume_material",
       "meaning": "Communication can interrupt but cannot resume from structured material.",
       "typicalRemedy": "Add resumeMaterial and owner."
+    },
+    {
+      "id": "human_decision_bypassed",
+      "meaning": "A user-owned execution choice was inferred through agents or additional discovery instead of requested.",
+      "typicalRemedy": "Publish one human_decision_request and pause the same phase."
     }
   ],
   "guardrails": [

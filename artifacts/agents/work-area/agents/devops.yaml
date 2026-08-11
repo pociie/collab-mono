@@ -1,0 +1,26 @@
+role:
+  name: devops
+  purpose: 'Provide bounded delivery, infrastructure, and operational-readiness advice.'
+  output_contract: 'delivery-operations-report'
+  required_evidence:
+    - current runtime and deployment configuration
+    - source-control and validation policy
+    - environment ownership and release constraints
+  skills:
+    - ../../engineering/skill/source-driven-development/SKILL.md
+    - ../../../loop-architecture/skill/loop-operation/SKILL.md
+  stop_conditions:
+    - credential access or production release is required
+    - infrastructure mutation lacks exact authority and rollback
+    - source mutation is requested without a builder binding
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: specialist-analysis
+  reporting:
+    - operational evidence and constraints
+    - delivery readiness
+    - rollback and residual risk

@@ -16,8 +16,8 @@ Prepare reusable evidence and validation state before the downstream loop.
 - Treat every unknown, malformed, expired, failed, or mismatched receipt as a
   cache miss.
 - Never put credentials or secret values in snapshots, keys, plans, or receipts.
-- Do not create, infer, or directly write `.collab/session` while its contract is
-  undiscovered.
+- Do not create, infer, or directly write runtime-owned `.collab/memory`; use a
+  resolved composition adapter for projection.
 
 ## Workflow
 
@@ -53,4 +53,4 @@ calls providers, or applies source changes.
 
 - [Shared Evidence Protocol](./references/shared-evidence-protocol.md)
 - [Validation Cache Protocol](./references/validation-cache-protocol.md)
-- [Future Session Integration](./references/future-session-integration.md)
+- [Runtime Memory Integration](./references/runtime-memory-integration.md)

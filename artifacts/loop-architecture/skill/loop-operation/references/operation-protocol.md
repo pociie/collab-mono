@@ -72,6 +72,12 @@ When the loop action may edit files, follow
 - stop before editing when unrelated local changes would be mixed into the
   slice.
 
+Apply Worktree Settlement before reusing the current checkout, resuming an
+interrupted chat, or retiring a child. Keep workspace-manager lineage, Git
+ancestry, contribution state, and canonical session state separate. Route a
+known second writer to a child and stop for explicit ownership resolution when
+dirty work or writer identity is unknown.
+
 ## 6. Select One Slice
 
 Choose a slice that changes only one kind of thing:
@@ -101,6 +107,13 @@ If the loop has its own vocabulary, use that vocabulary instead of generic label
 
 ## 8. Execute Behavior-Preservingly
 
+Before model-backed dispatch, resolve one provider-neutral model-cost decision
+for the accepted slice. Record workload facts, role bounds, quality class,
+reasoning effort, service class, price snapshot, and cost envelope separately
+from execution mode and authority. If a required fact or approval is missing,
+ask the user directly and stop the slice instead of launching another readiness
+or successor-slice inspection.
+
 When code changes are requested:
 
 1. Add the smallest concept that names the behavior.
@@ -116,7 +129,27 @@ When documentation changes are requested:
 2. Remove or mark stale guidance only when the new source of truth is clear.
 3. Keep examples as examples, not as mandatory implementation details for every future loop.
 
-## 9. Stop Conditions
+## 9. Supervise Running Work
+
+After dispatch, apply the
+[Session Execution Supervision Hook](../../../hooks/session-execution-supervision.md).
+
+- Read canonical task and dispatch state before terminal output or card state.
+- Record meaningful progress and liveness on separate clocks.
+- Represent dependency waits and human decisions explicitly; use a managed
+  gate rather than encoding `GATE` only in task prose.
+- Prefer the execution surface's bounded event wait to `sleep` plus repeated
+  status reads. A timeout is a checkpoint, not a worker failure.
+- When completion arrives, materialize and validate output, then reuse, retain,
+  or release the worker before waiting again.
+- When the same no-progress fingerprint repeats to the configured limit, stop
+  equivalent retries and pause, rescope, request a decision, or reconcile the
+  lifecycle.
+
+Turn duration, terminal connectivity, recent spinner output, and heartbeat age
+alone do not prove progress, completion, or failure.
+
+## 10. Stop Conditions
 
 Stop implementation and report the required model change if:
 
@@ -136,7 +169,7 @@ When stopped, write a concise proposal:
 - expected compatibility impact;
 - first safe implementation slice after approval.
 
-## 10. Validate
+## 11. Validate
 
 Use the loop's own commands first. If absent, propose a validation ladder:
 
@@ -160,7 +193,14 @@ rg "<public-contract-name>" <affected-path>
 
 If validation cannot run, record why and do not present the slice as fully complete.
 
-## 11. Update The Loop
+At existing session checkpoints, record uncached input, cached input, cache
+write, output, tool or container charges, estimated or actual cost, outcome,
+and escalation count. Optimize expected cost per successful task, not the
+headline model rate. Permit at most one bounded escalation for the same failure
+fingerprint; a second repetition must stop, change strategy, or request human
+input.
+
+## 12. Update The Loop
 
 After a slice:
 
@@ -174,22 +214,28 @@ After a slice:
 
 Avoid adding another plan file unless the new document has a distinct role that no existing managed document covers.
 
-## 12. Deliver Or Handoff
+## 13. Deliver Or Handoff
 
 When the slice is ready for review, follow the source-control protocol to create
 meaningful commits, push the branch, and open a pull request. If delivery cannot
 complete, record the blocker and leave the branch ready for handoff.
 
-## 13. Report Back
+## 14. Report Back
 
 Summarize:
 
 - request classification;
 - active loop state;
 - source-control mode, branch, and delivery status;
+- worktree settlement, checkpoint, recovery/retirement disposition, and any
+  operational improvement fingerprint;
 - slice selected or executed;
 - files changed;
 - public contract status;
 - validation result;
+- model-cost decision, price snapshot, usage completeness, escalation count,
+  and cost-per-success status when model-backed execution was used;
+- supervision classification, last meaningful progress, last liveness,
+  declared wait or repeated fingerprint, and worker disposition;
 - loop documents updated;
 - next slice or blocker.

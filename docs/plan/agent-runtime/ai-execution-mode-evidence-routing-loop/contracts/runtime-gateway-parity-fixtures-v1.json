@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "fixtureVersion": "runtime-gateway-parity-v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "activationState": "disabled",
+  "sourceSnapshots": {
+    "catalogModes": [
+      "communication",
+      "investigation",
+      "single_task",
+      "loop",
+      "orchestration",
+      "session_control"
+    ],
+    "runtimeModes": [
+      "communication",
+      "investigation",
+      "single_task",
+      "loop",
+      "orchestration",
+      "session_control"
+    ],
+    "gatewayModes": [
+      "communication",
+      "investigation",
+      "single_task",
+      "loop",
+      "orchestration",
+      "session_control"
+    ],
+    "conversationPurposes": ["communication", "task", "loop", "workflow_control"],
+    "catalogWorkPurposes": [
+      "explain",
+      "research",
+      "diagnose",
+      "plan",
+      "design",
+      "implement",
+      "refactor",
+      "validate",
+      "integrate",
+      "monitor",
+      "recover",
+      "deliver"
+    ],
+    "catalogWorkstreams": [
+      "planning",
+      "design",
+      "implementation",
+      "review",
+      "validation_testing",
+      "security",
+      "data_migration",
+      "integration",
+      "delivery",
+      "operations",
+      "documentation",
+      "frontend_implementation",
+      "backend_implementation",
+      "performance"
+    ],
+    "runtimeWorkstreams": [
+      "planning",
+      "design",
+      "implementation",
+      "frontend_implementation",
+      "backend_implementation",
+      "review"
+    ],
+    "gatewayWorkstreams": [
+      "planning",
+      "design",
+      "implementation",
+      "frontend_implementation",
+      "backend_implementation",
+      "review"
+    ],
+    "catalogCapabilities": [
+      "model_inference",
+      "context_retrieval",
+      "workspace_read",
+      "artifact_write",
+      "workspace_write",
+      "command_execute",
+      "network_access",
+      "mcp_use",
+      "agent_dispatch",
+      "agent_delegate",
+      "validation_execute",
+      "commit_create",
+      "pr_integrate",
+      "external_action",
+      "session_observe",
+      "session_control"
+    ],
+    "runtimeCapabilities": [
+      "model_inference",
+      "context_retrieval",
+      "workspace_read",
+      "artifact_write",
+      "workspace_write",
+      "command_execute",
+      "network_access",
+      "mcp_use",
+      "agent_dispatch",
+      "agent_delegate",
+      "validation_execute",
+      "commit_create",
+      "pr_integrate",
+      "external_action",
+      "session_observe",
+      "session_control"
+    ],
+    "gatewayCapabilities": [
+      "model_inference",
+      "context_retrieval",
+      "workspace_read",
+      "artifact_write",
+      "workspace_write",
+      "command_execute",
+      "network_access",
+      "mcp_use",
+      "agent_dispatch",
+      "agent_delegate",
+      "validation_execute",
+      "commit_create",
+      "pr_integrate",
+      "external_action",
+      "session_observe",
+      "session_control"
+    ],
+    "gatewayMismatchCategories": [
+      "aligned",
+      "legacy_status_planning_expansion",
+      "legacy_workspace_edit_front_back_expansion",
+      "legacy_design_without_explicit_capability",
+      "legacy_specialist_claim_without_canonical_workstream",
+      "legacy_auto_route_without_mode_authority",
+      "legacy_topology_differs_from_shadow_workflow",
+      "legacy_model_tier_differs_from_shadow_profile",
+      "legacy_workspace_resolution_when_not_requested",
+      "shadow_selection_rejected",
+      "shadow_profile_derivation_unavailable"
+    ],
+    "structuredRouterFields": [
+      "primaryIntent",
+      "workflowTopology",
+      "actionAuthority",
+      "complexity",
+      "risk",
+      "needsHumanDecision",
+      "needsMoreContext",
+      "selectedAgentIds",
+      "requiredCapabilities",
+      "requiredContextKinds",
+      "recommendedModelTier",
+      "confidence",
+      "reasoning"
+    ]
+  },
+  "transitionTargets": {
+    "communication": ["communication", "investigation", "single_task"],
+    "investigation": ["investigation", "single_task", "loop", "orchestration", "session_control"],
+    "single_task": ["single_task", "loop", "orchestration", "session_control"],
+    "loop": ["loop", "orchestration", "session_control"],
+    "orchestration": ["orchestration", "session_control"],
+    "session_control": ["investigation", "single_task", "loop", "orchestration", "session_control"]
+  },
+  "fixtures": [
+    {
+      "id": "mode-id-values",
+      "dimension": "mode",
+      "classification": "aligned_values_duplicated_private_shadow",
+      "surfaces": ["artifact_catalog", "agent_runtime", "chat_gateway"],
+      "activationBlock": false,
+      "owner": "runtime-domain-lead",
+      "resolutionPhase": "phase2_catalog_adapter"
+    },
+    {
+      "id": "transition-target-values",
+      "dimension": "transition",
+      "classification": "aligned_values_runtime_policy_coupled",
+      "surfaces": ["artifact_catalog", "agent_runtime"],
+      "activationBlock": true,
+      "owner": "runtime-domain-lead",
+      "resolutionPhase": "phase1_domain_policy"
+    },
+    {
+      "id": "conversation-to-work-purpose",
+      "dimension": "purpose",
+      "classification": "translation_required_not_rename",
+      "surfaces": ["conversation", "artifact_catalog", "chat_gateway"],
+      "activationBlock": true,
+      "owner": "runtime-domain-lead",
+      "resolutionPhase": "phase1_domain_policy"
+    },
+    {
+      "id": "workstream-values",
+      "dimension": "workstream",
+      "classification": "runtime_and_gateway_closed_subset",
+      "surfaces": ["artifact_catalog", "agent_runtime", "chat_gateway"],
+      "missingRuntimeValues": [
+        "validation_testing",
+        "security",
+        "data_migration",
+        "integration",
+        "delivery",
+        "operations",
+        "documentation",
+        "performance"
+      ],
+      "activationBlock": true,
+      "owner": "runtime-domain-lead",
+      "resolutionPhase": "phase1_domain_policy"
+    },
+    {
+      "id": "capability-id-values",
+      "dimension": "capability",
+      "classification": "aligned_values_duplicated_private_shadow",
+      "surfaces": ["artifact_catalog", "agent_runtime", "chat_gateway"],
+      "activationBlock": false,
+      "owner": "runtime-domain-lead",
+      "resolutionPhase": "phase2_catalog_adapter"
+    },
+    {
+      "id": "mode-owned-model-reasoning-workflow",
+      "dimension": "effective_envelope",
+      "classification": "mode_axis_couples_independent_model_and_topology",
+      "surfaces": ["agent_runtime", "chat_gateway"],
+      "activationBlock": true,
+      "owner": "runtime-domain-lead",
+      "resolutionPhase": "phase1_domain_policy"
+    },
+    {
+      "id": "mode-supported-capabilities",
+      "dimension": "authority",
+      "classification": "candidate_allowlist_coupled_to_mode",
+      "surfaces": ["agent_runtime", "chat_gateway"],
+      "activationBlock": true,
+      "owner": "runtime-domain-lead",
+      "resolutionPhase": "phase1_domain_policy"
+    },
+    {
+      "id": "structured-router-authority",
+      "dimension": "authority",
+      "classification": "untrusted_prompt_authority_can_survive_limited_reduction",
+      "surfaces": ["chat_gateway"],
+      "unsafeFields": [
+        "actionAuthority",
+        "selectedAgentIds",
+        "recommendedModelTier",
+        "workflowTopology"
+      ],
+      "activationBlock": true,
+      "owner": "gateway-domain-lead",
+      "resolutionPhase": "phase5_gateway_shadow"
+    },
+    {
+      "id": "structured-router-purpose-topology",
+      "dimension": "topology",
+      "classification": "legacy_vocab_requires_candidate_translation",
+      "surfaces": ["chat_gateway", "artifact_catalog"],
+      "activationBlock": true,
+      "owner": "gateway-domain-lead",
+      "resolutionPhase": "phase5_gateway_shadow"
+    },
+    {
+      "id": "effective-envelope-fields",
+      "dimension": "effective_envelope",
+      "classification": "target_fields_not_yet_materialized",
+      "surfaces": ["agent_runtime", "chat_gateway", "collab_memory"],
+      "missingTargetFields": [
+        "purposeRefs",
+        "sliceRef",
+        "patternGraph",
+        "coordinatorMode",
+        "compositionRef",
+        "assignmentRefs",
+        "ownershipClaimRefs",
+        "evidenceRequirements",
+        "humanGates",
+        "requestedEffects",
+        "allowedEffects",
+        "degradation",
+        "executionSurface",
+        "selectionEvidence",
+        "contractVersions",
+        "provenance"
+      ],
+      "activationBlock": true,
+      "owner": "runtime-domain-lead",
+      "resolutionPhase": "phase1_domain_policy"
+    },
+    {
+      "id": "gateway-mismatch-taxonomy",
+      "dimension": "mismatch",
+      "classification": "legacy_only_taxonomy_missing_contract_dimensions",
+      "surfaces": ["chat_gateway"],
+      "missingCategories": [
+        "purpose_translation_differs",
+        "workstream_catalog_differs",
+        "capability_owner_decision_differs",
+        "pattern_graph_differs",
+        "composition_differs",
+        "evidence_requirement_differs",
+        "requested_allowed_effect_differs",
+        "provenance_or_version_differs"
+      ],
+      "activationBlock": true,
+      "owner": "gateway-domain-lead",
+      "resolutionPhase": "phase5_gateway_shadow"
+    },
+    {
+      "id": "dormant-binding-continuation-cancellation",
+      "dimension": "reachability",
+      "classification": "composed_but_opening_seed_unreachable_report_only",
+      "surfaces": ["chat_gateway"],
+      "activationBlock": true,
+      "owner": "gateway-domain-lead",
+      "resolutionPhase": "separately_authorized_gateway_slice"
+    }
+  ],
+  "requiredDimensions": [
+    "mode",
+    "transition",
+    "purpose",
+    "workstream",
+    "capability",
+    "authority",
+    "topology",
+    "effective_envelope",
+    "mismatch",
+    "reachability"
+  ],
+  "activationRule": "all activationBlock fixtures must be resolved and independently accepted before effective routing"
+}

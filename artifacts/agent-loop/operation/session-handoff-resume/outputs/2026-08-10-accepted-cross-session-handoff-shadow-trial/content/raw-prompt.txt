@@ -1,0 +1,1 @@
+Run a provider-independent cross-session handoff trial, keep authorityEffect none, and do not enable enforcement.

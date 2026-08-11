@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/plan-execution-readiness/minimal-phase-entry.schema.json",
+  "title": "Minimal Phase Entry Decision",
+  "type": "object",
+  "required": [
+    "contractVersion",
+    "phaseRef",
+    "phaseGeneration",
+    "planRef",
+    "planDigest",
+    "objective",
+    "owner",
+    "ownedPaths",
+    "dependencies",
+    "authority",
+    "humanDecision",
+    "validation",
+    "stopConditions",
+    "budgets",
+    "commit",
+    "successor",
+    "decision",
+    "nextAction"
+  ],
+  "properties": {
+    "contractVersion": { "const": "minimal-phase-entry/v1" },
+    "phaseRef": { "type": "string", "minLength": 1 },
+    "phaseGeneration": { "type": "integer", "minimum": 1 },
+    "planRef": { "type": "string", "minLength": 1 },
+    "planDigest": { "type": "string", "minLength": 1 },
+    "previousPhaseDeliveryRef": { "type": "string", "minLength": 1 },
+    "objective": { "type": "string", "minLength": 1 },
+    "owner": { "type": "string", "minLength": 1 },
+    "ownedPaths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "dependencies": {
+      "type": "object",
+      "required": ["status", "evidenceRefs"],
+      "properties": {
+        "status": { "enum": ["satisfied", "missing"] },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object",
+      "required": ["status", "evidenceRefs"],
+      "properties": {
+        "status": { "enum": ["sufficient", "human_input_required", "blocked"] },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "humanDecision": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["not_required", "required", "resolved"] },
+        "requestRef": { "type": "string", "minLength": 1 },
+        "responseRef": { "type": "string", "minLength": 1 },
+        "missingDecision": { "type": "string", "minLength": 1 },
+        "whyRequired": { "type": "string", "minLength": 1 },
+        "recommendedChoice": { "type": "string", "minLength": 1 },
+        "resumeAction": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "required": ["focused", "escalationTriggers"],
+      "properties": {
+        "focused": { "type": "string", "minLength": 1 },
+        "escalationTriggers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "stopConditions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "budgets": {
+      "type": "object",
+      "required": [
+        "readinessPasses",
+        "documentCorrectionCycles",
+        "successorAudits",
+        "contextCuratorRuns"
+      ],
+      "properties": {
+        "readinessPasses": { "const": 1 },
+        "documentCorrectionCycles": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "successorAudits": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "contextCuratorRuns": { "type": "integer", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "commit": {
+      "type": "object",
+      "required": ["granularity", "policy", "authority"],
+      "properties": {
+        "granularity": { "const": "phase_atomic" },
+        "policy": {
+          "enum": ["automatic_after_validation", "approval_required", "manual_only", "no_commit"]
+        },
+        "authority": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "successor": {
+      "type": "object",
+      "required": ["resolutionPolicy", "maxAudits"],
+      "properties": {
+        "declaredNextPhaseRef": { "type": "string", "minLength": 1 },
+        "resolutionPolicy": { "const": "use_declared_or_ask_human" },
+        "maxAudits": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "invalidationRef": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "decision": { "enum": ["execute_now", "ask_human", "blocked"] },
+    "nextAction": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "decision": { "const": "execute_now" } },
+        "required": ["decision"]
+      },
+      "then": {
+        "properties": {
+          "dependencies": { "properties": { "status": { "const": "satisfied" } } },
+          "authority": { "properties": { "status": { "const": "sufficient" } } },
+          "humanDecision": {
+            "properties": { "status": { "enum": ["not_required", "resolved"] } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "decision": { "const": "ask_human" } },
+        "required": ["decision"]
+      },
+      "then": {
+        "properties": {
+          "humanDecision": {
+            "required": [
+              "status",
+              "requestRef",
+              "missingDecision",
+              "whyRequired",
+              "recommendedChoice",
+              "resumeAction"
+            ],
+            "properties": { "status": { "const": "required" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "successor": { "required": ["declaredNextPhaseRef"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "successor": { "properties": { "maxAudits": { "const": 0 } } }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

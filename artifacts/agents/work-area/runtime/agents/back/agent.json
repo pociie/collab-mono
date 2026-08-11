@@ -1,0 +1,13 @@
+{
+  "kind": "collab-agent-project",
+  "version": 1,
+  "id": "back",
+  "name": "Backend Agent",
+  "tier": "personal",
+  "scope": ["back"],
+  "profileRef": "artifacts/agents/work-area/agents/back.yaml",
+  "instructionsPath": "agents/back/instructions.md",
+  "initScriptPath": "agents/back/scripts/init.mjs",
+  "skillManifestPath": "agents/back/skills/manifest.json",
+  "mcpManifestPath": "agents/back/mcps/manifest.json"
+}

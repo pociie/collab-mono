@@ -14,7 +14,7 @@
     "prerequisiteDecisions",
     "phaseBindings",
     "executionPolicy",
-    "futureSessionIntegration"
+    "runtimeMemoryIntegration"
   ],
   "properties": {
     "schemaVersion": { "const": "collab-loop-execution-profile/v1" },
@@ -93,7 +93,17 @@
       },
       "additionalProperties": false
     },
+    "runtimeMemoryIntegration": {
+      "type": "object",
+      "required": ["status", "mode"],
+      "properties": {
+        "status": { "enum": ["adapter_required", "available", "unsupported"] },
+        "mode": { "const": "portable-artifact-with-adapter" }
+      },
+      "additionalProperties": false
+    },
     "futureSessionIntegration": {
+      "deprecated": true,
       "type": "object",
       "required": ["status", "mode"],
       "properties": {

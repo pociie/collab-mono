@@ -100,12 +100,13 @@ def contained_file(workspace: Path, relative: Any, field: str) -> tuple[Path, st
     return candidate, normalized
 
 
-def assert_not_session_target(output_root: Path) -> None:
+def assert_not_runtime_memory_target(output_root: Path) -> None:
     parts = output_root.resolve().parts
     for index, part in enumerate(parts[:-1]):
-        if part == ".collab" and parts[index + 1] == "session":
+        if part == ".collab" and parts[index + 1] in {"memory", "session"}:
+            target = parts[index + 1]
             raise EvidenceError(
-                "direct .collab/session writes are disabled until its contract is discovered"
+                f"direct .collab/{target} writes are disabled; use a portable artifact root and resolved runtime adapter"
             )
 
 
@@ -277,7 +278,7 @@ def build(
     source_revision: str | None = None,
 ) -> dict[str, Any]:
     require_id(run_id, "run-id")
-    assert_not_session_target(output_root)
+    assert_not_runtime_memory_target(output_root)
     config = read_json(config_path)
     if not isinstance(config, dict) or config.get("schemaVersion") != SOURCE_SCHEMA:
         raise EvidenceError(f"config schemaVersion must be {SOURCE_SCHEMA}")

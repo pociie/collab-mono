@@ -1,0 +1,25 @@
+{
+  "kind": "collab-agent-skill-manifest",
+  "version": 1,
+  "agentId": "front",
+  "skills": [
+    {
+      "name": "source-driven-development",
+      "source": "local-artifact",
+      "path": "artifacts/agents/engineering/skill/source-driven-development/SKILL.md",
+      "description": "Implement from current source and contract evidence."
+    },
+    {
+      "name": "incremental-implementation",
+      "source": "local-artifact",
+      "path": "artifacts/agents/agent-operation/skill/incremental-implementation/SKILL.md",
+      "description": "Deliver bounded, verifiable source slices."
+    },
+    {
+      "name": "frontend-design-source-loop-operation",
+      "source": "local-artifact",
+      "path": "artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/SKILL.md",
+      "description": "Resolve design-source intent before implementation."
+    }
+  ]
+}

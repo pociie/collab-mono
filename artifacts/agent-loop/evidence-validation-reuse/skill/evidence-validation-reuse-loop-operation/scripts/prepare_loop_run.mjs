@@ -132,7 +132,7 @@ export async function prepareLoopRun(args) {
   await writeJson(resolutionPath, resolved.report);
   await writeJson(fingerprintPath, runtimeFingerprint);
   await writeJson(changedPathsPath, { changedPaths: [...new Set(args.changedPaths)].sort() });
-  const context = `# Loop Run Context\n\n- plan: \`${profile.planRef}\`\n- run id: \`${args.runId}\`\n- phase: \`${args.phaseRef}\`\n- execution mode: \`${profile.executionPolicy.defaultMode}\`\n- source revision: \`${sourceRevision}\`\n- loop resolution: \`00-loop-resolution.json\`\n- evidence delta: \`01-evidence-delta.json\`\n- validation plan: \`02-validation-plan.json\`\n- session projection: \`${profile.futureSessionIntegration.status}\`\n\nThis preparation is report-only. It does not execute validations, spawn workers, call providers, or apply source changes.\n`;
+  const context = `# Loop Run Context\n\n- plan: \`${profile.planRef}\`\n- run id: \`${args.runId}\`\n- phase: \`${args.phaseRef}\`\n- execution mode: \`${profile.executionPolicy.defaultMode}\`\n- source revision: \`${sourceRevision}\`\n- loop resolution: \`00-loop-resolution.json\`\n- evidence delta: \`01-evidence-delta.json\`\n- validation plan: \`02-validation-plan.json\`\n- runtime memory projection: \`${resolved.report.runtimeMemoryIntegration.status}\`\n\nThis preparation is report-only. It does not execute validations, spawn workers, call providers, or apply source changes.\n`;
   await writeFileAtomic(contextPath, context);
 
   const scriptRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -185,7 +185,7 @@ export async function prepareLoopRun(args) {
     runRoot,
     sourceRevision,
     selectedLoopIds: resolved.report.selectedLoops.map(loop => loop.loopId),
-    sessionProjection: profile.futureSessionIntegration.status,
+    runtimeMemoryProjection: resolved.report.runtimeMemoryIntegration.status,
   };
 }
 

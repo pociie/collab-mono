@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/phase-transition-record.schema.json",
+  "title": "Phase transition decision record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "transitionRef",
+    "planRef",
+    "planDigest",
+    "phaseId",
+    "phaseRevision",
+    "phaseDocumentRef",
+    "phaseDocumentDigest",
+    "fromState",
+    "toState",
+    "expectedSnapshotDigest",
+    "integrationDisposition",
+    "predecessorDecisionRefs",
+    "transitionOwnerRef",
+    "decidedAt",
+    "invalidationConditions",
+    "effects"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "phase-transition-record/v1" },
+    "transitionRef": { "$ref": "#/$defs/nonEmpty" },
+    "planRef": { "$ref": "#/$defs/nonEmpty" },
+    "planDigest": { "$ref": "#/$defs/digest" },
+    "phaseId": { "$ref": "#/$defs/nonEmpty" },
+    "phaseRevision": { "type": "integer", "minimum": 1 },
+    "phaseDocumentRef": { "$ref": "#/$defs/nonEmpty" },
+    "phaseDocumentDigest": { "$ref": "#/$defs/digest" },
+    "fromState": { "$ref": "#/$defs/phaseState" },
+    "toState": { "$ref": "#/$defs/phaseState" },
+    "expectedSnapshotDigest": { "$ref": "#/$defs/digest" },
+    "integrationDisposition": {
+      "enum": ["not_required", "pending", "accepted", "rejected"]
+    },
+    "candidateCommit": { "$ref": "#/$defs/digest" },
+    "candidateTree": { "$ref": "#/$defs/digest" },
+    "validationDecisionRef": { "$ref": "#/$defs/nonEmpty" },
+    "integrationRecordRef": { "$ref": "#/$defs/nonEmpty" },
+    "predecessorDecisionRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmpty" }
+    },
+    "transitionOwnerRef": { "$ref": "#/$defs/nonEmpty" },
+    "decidedAt": { "type": "string", "format": "date-time" },
+    "successorPhaseId": { "$ref": "#/$defs/nonEmpty" },
+    "successorPhaseDocumentRef": { "$ref": "#/$defs/nonEmpty" },
+    "invalidationConditions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmpty" }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phaseState", "successorActivation", "taskPolicy"],
+      "properties": {
+        "phaseState": { "$ref": "#/$defs/phaseState" },
+        "successorActivation": { "enum": ["none", "ready"] },
+        "taskPolicy": {
+          "enum": [
+            "no_new_task",
+            "implementation",
+            "independent_validation",
+            "bounded_correction",
+            "blocker_reassessment",
+            "transition_only"
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "digest": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:+/-]{7,}$"
+    },
+    "phaseState": {
+      "enum": [
+        "planned",
+        "ready",
+        "executing",
+        "candidate",
+        "validating",
+        "accepted",
+        "integrated",
+        "blocked_external",
+        "replan_required",
+        "completed",
+        "superseded"
+      ]
+    }
+  }
+}

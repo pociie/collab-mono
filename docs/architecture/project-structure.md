@@ -36,9 +36,12 @@ resources/                reusable skills, fixtures, and legacy artifact inputs
 
 The main active source consolidation is under `apps/components`.
 
-Generated or run-managed outputs, including `.collab.artifact/**`, are not
-source roots. They may be cited as evidence in plans, but they should not be
-treated as stable architecture inputs.
+Generated or run-managed outputs are not source roots. Reusable agent
+instructions, skills, MCP adapter refs, and initialization assets are stable
+inputs only when they live in a validated package under `artifacts/agents/**`.
+Mutable agent settings and assignments belong under `.collab/memory/**`.
+Legacy `.collab.artifact/**` output may be cited as historical evidence but
+must not be treated as an agent configuration source.
 
 ## Component Domain Layout
 
@@ -153,8 +156,11 @@ plan/document drift, not as permission for broad cleanup.
   `tsconfig.json` aliases are guarded by governance fitness.
 - Some plan documents still mention `resources/plan/**` or
   `resources/artifacts/**` while newer source-managed plans live under
-  `docs/plan/**`. Durable loop packages belong under `artifacts/**`; generated
-  run output belongs outside source roots, such as under `.collab.artifact/**`.
+  `docs/plan/**`. Durable loop and agent capability packages belong under
+  `artifacts/**`; current runtime assignment and configuration projections
+  belong under `.collab/memory/**`. Other legacy generated `.collab.artifact/**`
+  producers are migration surfaces and must not receive new personal-agent
+  sources.
 
 Only align these drift points in a bounded structure slice with validation.
 

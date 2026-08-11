@@ -202,8 +202,8 @@ Use the
 as a conditional predecessor when archive curators, contract authors, selector
 modelers, and validation bridges share overlapping evidence. Its role views and
 delta reduce repeated source loading; this loop remains responsible for design
-contract promotion. Do not infer a `.collab/session` layout when consuming the
-predecessor handoff.
+contract promotion. Do not infer or directly write a `.collab/memory` layout
+when consuming the predecessor handoff; use a resolved runtime adapter.
 
 This package depends on common loop standards:
 

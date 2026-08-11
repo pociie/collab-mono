@@ -23,6 +23,7 @@ artifacts/agent-loop/operation/session-slice-delivery/
       references/
         architecture-compatibility.md
         delivery-protocol.md
+        lifecycle-ledger-reconciliation.md
         final-reporting.md
       scripts/
         check_delivery_architecture_compatibility.py
@@ -35,6 +36,7 @@ artifacts/agent-loop/operation/session-slice-delivery/
   schemas/
     architecture-adapter.schema.json
     architecture-adapter-set.schema.json
+    canonical-lifecycle-evidence.schema.json
     slice-delivery-record.schema.json
     session-final-report.schema.json
 ```
@@ -48,6 +50,8 @@ Use this loop when:
   or monitoring contributions must be aggregated correctly;
 - a context package declares a nested or inferred architecture;
 - Git and session evidence must be reconciled after interruption;
+- an external task or worker is complete while canonical lifecycle facts are
+  missing, stale, or contradictory;
 - all slices are terminal and a metric-backed final report is required.
 
 Do not use it to select product architecture, bypass validation, infer write
@@ -75,9 +79,16 @@ automatic completion decision.
    integration commit.
 9. Record commit intent, actual commit set or `no_commit` reason, and
    reconciliation status.
-10. Generate the slice summary and metric snapshot, then apply the post-slice
-   session checkpoint.
-11. When all criteria are terminal, aggregate compatible metric scopes and
+10. Compare external execution state with canonical lifecycle state through an
+    accepted ledger-read evidence snapshot. A trusted reader verifier must
+    authenticate or re-read the snapshot binding, receipt, digest, and latest
+    offset; JSON Schema validates structure only. On divergence, fence
+    successors and require a human recovery action before canonical append and
+    projection rebuild. A self-asserted canonical state, ref list, or local JSON
+    file is not completion evidence.
+11. Generate the slice summary and metric snapshot, then apply the post-slice
+    session checkpoint.
+12. When all criteria are terminal, aggregate compatible metric scopes and
     generate the final report before session completion or archive.
 
 ## Architecture Compatibility
@@ -90,6 +101,13 @@ The guaranteed adapters cover:
 - `generator_validator`;
 - `supervisor`;
 - `hierarchical_delegation`.
+
+Every adapter also declares `objectiveChangePropagation`. Pipelines fence from
+the earliest invalidated stage, fan-out/fan-in waits on affected branches,
+expert pools revalidate routing, generator-validator loops renew validation,
+supervisors revise their Task set, and hierarchical delegation propagates down
+and aggregates acknowledgement upward. The field selects delivery semantics;
+it does not send a message, publish a plan, or mutate runtime state.
 
 Quorum, veto, consensus, coordinator-only, read-only review, monitoring, and
 context-specific dispatch modes are normalized as aggregation or contribution
@@ -130,14 +148,14 @@ implementations.
 
 ## Phase Profile
 
-| Phase | Pattern | Purpose | Output |
-| ----- | ------- | ------- | ------ |
-| Intake | `pipeline` | load session, slice, readiness, ownership, validation, and Git facts | delivery source index |
-| Architecture Resolution | `expert_pool` + `generator_validator` | select registered adapters or validate an extension | resolved pattern stack |
-| Contribution Aggregation | selected pattern stack | apply architecture-local acceptance leaf to root | accepted contribution set |
-| Delivery Gate | `generator_validator` | audit validation, claims, stage paths, intent, and commit result | slice delivery record |
-| Session Checkpoint | `pipeline` | publish summary, metrics, next action, and recovery state | slice checkpoint |
-| Final Reporting | `fan_out_fan_in` | aggregate delivery, quality, cost, coordination, and recovery scopes | final session report |
+| Phase                    | Pattern                               | Purpose                                                              | Output                    |
+| ------------------------ | ------------------------------------- | -------------------------------------------------------------------- | ------------------------- |
+| Intake                   | `pipeline`                            | load session, slice, readiness, ownership, validation, and Git facts | delivery source index     |
+| Architecture Resolution  | `expert_pool` + `generator_validator` | select registered adapters or validate an extension                  | resolved pattern stack    |
+| Contribution Aggregation | selected pattern stack                | apply architecture-local acceptance leaf to root                     | accepted contribution set |
+| Delivery Gate            | `generator_validator`                 | audit validation, claims, stage paths, intent, and commit result     | slice delivery record     |
+| Session Checkpoint       | `pipeline`                            | publish summary, metrics, next action, and recovery state            | slice checkpoint          |
+| Final Reporting          | `fan_out_fan_in`                      | aggregate delivery, quality, cost, coordination, and recovery scopes | final session report      |
 
 ## Structured Outputs
 
@@ -148,6 +166,21 @@ schemas define portable projections:
 - slice delivery record;
 - slice completion summary;
 - session final report.
+
+The current slice-delivery record requires `lifecycleLedger` and a closed
+`commitOutcome.outcomeCode`; it no longer accepts free-form
+`commitOutcome.reason`, commit purpose, or residual-risk narrative. Commit
+purpose and residual risk use closed codes. Existing records remain historical
+evidence, but a new projection must add these fields and must use
+`alignment: blocked` when the legacy record cannot prove canonical lifecycle
+alignment. Migration cannot invent historical ownership or human decisions.
+
+The current final-report projection likewise uses `decisionOwnerRef`, opaque
+identity/evidence refs, closed remaining-risk and follow-up codes, bounded
+metric scalars, and closed units. It rejects the former free-form
+`decisionOwner`, `criterion`, `remainingRisk`, metric interpretation or
+recommendation, and follow-up prose fields. Legacy reports remain historical;
+they are not silently relabelled as current-schema completion evidence.
 
 Commit messages remain ordinary repository history. The session ledger maps
 commit hashes to session, slice, assignment, validation, and evidence refs
@@ -201,11 +234,13 @@ Stop delivery when:
 - [deliver session slice skill](./skill/deliver-session-slice/SKILL.md)
 - [architecture compatibility](./skill/deliver-session-slice/references/architecture-compatibility.md)
 - [delivery protocol](./skill/deliver-session-slice/references/delivery-protocol.md)
+- [lifecycle ledger reconciliation](./skill/deliver-session-slice/references/lifecycle-ledger-reconciliation.md)
 - [final reporting](./skill/deliver-session-slice/references/final-reporting.md)
 - [slice completion template](./templates/slice-completion-summary.md)
 - [session final report template](./templates/session-final-report.md)
 - [architecture adapter schema](./schemas/architecture-adapter.schema.json)
 - [architecture adapter-set schema](./schemas/architecture-adapter-set.schema.json)
+- [canonical lifecycle evidence schema](./schemas/canonical-lifecycle-evidence.schema.json)
 - [slice delivery schema](./schemas/slice-delivery-record.schema.json)
 - [session final report schema](./schemas/session-final-report.schema.json)
 - [architecture compatibility checker](./skill/deliver-session-slice/scripts/check_delivery_architecture_compatibility.py)

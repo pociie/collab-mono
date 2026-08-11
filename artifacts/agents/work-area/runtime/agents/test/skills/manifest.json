@@ -1,0 +1,19 @@
+{
+  "kind": "collab-agent-skill-manifest",
+  "version": 1,
+  "agentId": "test",
+  "skills": [
+    {
+      "name": "behavior-preserving-test-design",
+      "source": "local-artifact",
+      "path": "artifacts/agents/refactor/skill/behavior-preserving-test-design/SKILL.md",
+      "description": "Select a risk-proportional validation ladder."
+    },
+    {
+      "name": "code-review-and-quality",
+      "source": "local-artifact",
+      "path": "artifacts/agents/engineering/skill/code-review-and-quality/SKILL.md",
+      "description": "Review correctness, architecture, and verification evidence."
+    }
+  ]
+}

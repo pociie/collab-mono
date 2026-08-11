@@ -1,0 +1,117 @@
+# Worktree Settlement Hook
+
+## Trigger
+
+Run this hook:
+
+- before starting or resuming a writer in an observed worktree;
+- when a second chat or session requests write access;
+- after a terminal, worker, task, or session interruption;
+- when a requirement change pauses, supersedes, or transfers active work;
+- before integration, abandonment, or worktree retirement;
+- when Git, Orca, task, terminal, session, or contribution state disagree.
+
+Apply the
+[Worktree Lifecycle And Recovery Contract](../package/worktree-lifecycle-recovery-contract.md)
+and reuse [Shared Worktree Preflight](./shared-worktree-preflight.md) for
+cross-worktree path and semantic-domain conflicts.
+
+## Capture
+
+1. Freeze new mutation in the observed worktree.
+2. Capture one Git snapshot with full HEAD, tree, base, target, staged,
+   unstaged, conflicted, and untracked paths plus the NUL-manifest digest.
+3. Capture workspace-manager evidence: full worktree id, parent/child lineage,
+   card status, comment, terminals, and agent state.
+4. Capture canonical session, assignment, claim, checkpoint, lifecycle, and
+   projection facts.
+5. Capture contribution, review, integration, reachability, validation,
+   external-effect, and task-owned resource state.
+6. Map every dirty path and semantic conflict domain to a current owner or mark
+   it unresolved.
+7. Record mismatches as closed improvement fingerprints; do not repair state
+   during capture.
+
+## Decide Current Or Child
+
+For a proposed writer:
+
+1. Allow the current worktree only when it has one writer, a fresh checkpoint,
+   exact same-slice dirty ownership, settled effects, and no conflict.
+2. Route to an isolated child when unrelated dirty state or another tracked
+   writer must remain, or when long-running/cross-module work is not already in
+   its dedicated child.
+3. Require ownership resolution instead of child routing when dirty ownership,
+   writer tracking, or claim authority is unknown. A child does not make an
+   unresolved conflict disappear.
+4. Record both the Orca parent and selected Git base. Verify the created
+   child's actual HEAD before activation.
+5. Record an explicit integration predecessor when the selected base contains
+   an accepted but not integrated contribution.
+
+## Settle Interruption
+
+1. Preserve the original terminal, task, session, and Git observations.
+2. Do not mark interruption as failure or completion automatically.
+3. For dirty owned work, require a safety checkpoint before transfer, restore,
+   fork, or abandonment.
+4. For dirty unowned work, quarantine mutation and request an owner decision.
+5. For an immutable orphaned commit, permit read-only independent review.
+6. Reconcile unknown external outcomes before retry.
+7. Apply lifecycle-ledger reconciliation when external completion and
+   canonical facts diverge.
+8. Resume only after checkpoint freshness, claims, lifecycle, and external
+   effects agree.
+
+## Retire Or Preserve
+
+1. Verify clean Git state and contribution reachability.
+2. Verify canonical claim release/transfer and lifecycle settlement.
+3. Verify no task-owned process, terminal, port, tunnel, or external effect
+   remains active or unknown.
+4. Verify parent and child lineages contain no hidden unfinished successor.
+5. Return `allow_retirement` only after every condition passes.
+6. For abandonment, require an approved immutable checkpoint, retained ref, or
+   classified artifact before returning `preserve_and_abandon`.
+7. Keep worktree removal, terminal closure, branch deletion, and claim release
+   outside this report-only hook.
+
+## Improvement Feedback
+
+For every observed operational gap:
+
+1. emit a stable problem fingerprint and evidence refs;
+2. name the smallest candidate improvement surface;
+3. add or identify a regression fixture;
+4. record whether the issue was contained and whether residual risk remains;
+5. leave governance promotion to an explicit owner decision.
+
+Repeated problems should become contract fields, fixtures, or runtime checks.
+They should not become unbounded incident prose in root context files.
+
+## Decisions
+
+- `allow_current_writer`
+- `allow_read_only`
+- `require_isolated_child`
+- `require_serialized_predecessor`
+- `require_safe_checkpoint`
+- `require_owner_resolution`
+- `require_lifecycle_reconciliation`
+- `require_external_effect_reconciliation`
+- `require_revalidation`
+- `allow_recovery_planning`
+- `allow_orphaned_commit_review`
+- `allow_retirement`
+- `deny_retirement`
+- `preserve_and_abandon`
+
+## Output
+
+Record the immutable snapshot digest, state-axis matrix, proposed assignment,
+dirty ownership, active writers, selected decision and reason codes,
+checkpoint and recovery refs, lifecycle/external-effect status, contribution
+retention, improvement fingerprints, and exact next action.
+
+The hook must not edit source, create a child, transfer ownership, acknowledge
+a Task, stop a terminal, integrate a commit, or remove a worktree.

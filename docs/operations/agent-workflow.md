@@ -21,15 +21,16 @@ or an active index selects a specific plan.
 
 ## Task Types
 
-| Task                    | Read First                                                                                  | Validate                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Documentation only      | `AGENTS.md`, target doc directory README if present                                         | format or link check when available                              |
-| Project structure       | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*` | `npm run fitness`, targeted config checks                        |
-| Domain/application code | `module-operating-model.md`, owning package README or tests                                 | package `typecheck`, package `test`, then wider checks if needed |
-| Adapter or runtime code | owning module docs, relevant adapter tests, env/run scripts                                 | package `build` or `test`, runtime smoke when available          |
-| Web UI                  | app README/config, local app scripts, design docs when relevant                             | package `typecheck`, `lint`, visual/smoke checks when relevant   |
-| E2E                     | `e2e/AGENTS.md`                                                                             | `npm --prefix e2e run test:<scope>`                              |
-| Governance              | target governance script and current failing evidence                                       | target script, then `npm run fitness`                            |
+| Task                                      | Read First                                                                                                                | Validate                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Documentation only                        | `AGENTS.md`, target doc directory README if present                                                                       | format or link check when available                                           |
+| Project structure                         | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*`                               | `npm run fitness`, targeted config checks                                     |
+| Domain/application code                   | `module-operating-model.md`, owning package README or tests                                                               | package `typecheck`, package `test`, then wider checks if needed              |
+| Adapter or runtime code                   | owning module docs, relevant adapter tests, env/run scripts                                                               | package `build` or `test`, runtime smoke when available                       |
+| Web UI                                    | app README/config, local app scripts, design docs when relevant                                                           | package `typecheck`, `lint`, visual/smoke checks when relevant                |
+| E2E                                       | `e2e/AGENTS.md`                                                                                                           | `npm --prefix e2e run test:<scope>`                                           |
+| Governance                                | target governance script and current failing evidence                                                                     | target script, then `npm run fitness`                                         |
+| Cross-worktree integration or external PR | worktree lifecycle, source-control, branch-operation governance, accepted contribution evidence, delivery-target contract | settlement, Git delivery check, integration validation, provider PR/CI status |
 
 ## Command Selection
 
@@ -68,6 +69,59 @@ The plan can be short, but it must name:
 - validation commands;
 - rollback or stop condition.
 
+### Multi-phase plan contract
+
+When a selected plan has more than one executable phase, keep one roadmap for
+ordering and one Markdown plan document per phase. A phase document is the
+execution contract for that phase and must name its entry gate, owned scope,
+completion contract, validation, retry and replan limits, external-blocker
+policy, successor, rollback, and evidence. Do not turn a roadmap checklist or a
+worker summary into a substitute phase contract.
+
+Only one phase in a plan may be operationally active. `docs/plan/**` records the
+selected contract and durable decisions, but it is not mutable runtime state.
+Store the canonical phase snapshot under the run's `.collab/memory` boundary,
+bind it to the selected plan and phase document digests, and publish any state
+change as a separate transition record. Status copied into cards, terminals,
+comments, or prose is a projection and must not advance the plan.
+
+An active roadmap has exactly one selected phase contract. Once its final
+completion transition is accepted and resources are settled, mark the roadmap
+completed, leave no phase selected, and require every phase contract to be
+completed or superseded. This prevents the final phase from remaining selected
+and being redispatched after the plan has ended.
+
+A transition owner may advance a phase only when:
+
+- the entry and completion contracts are evaluated against the same plan and
+  phase revision;
+- independent validation has accepted the exact candidate commit and tree;
+- required predecessor and integration decisions are accepted;
+- no active or settled-but-unreleased worker, unresolved lifecycle event,
+  dirty integration path, or read-only mutation contradicts the transition;
+- the transition record names its invalidation conditions and successor
+  activation effect.
+
+Worker completion alone never advances a phase. Validation rejection starts a
+bounded correction attempt only while its retry budget remains. Repeating the
+same rejected fingerprint twice, rejecting the phase three times in total, or
+observing an unchanged external blocker closes equivalent Task creation and
+routes to replan or HITL. A changed blocker digest permits reassessment, not an
+automatic implementation retry.
+
+Use the report-only protocol and checker in
+[`harness-phase-contract`](../../artifacts/loop-architecture/package/harness-phase-contract/references/phase-operation-protocol.md)
+until an independently accepted lifecycle decision promotes stronger
+enforcement.
+
+Before constructing the snapshot, project Tasks and workers with the
+[phase runtime projection](../../artifacts/loop-architecture/package/harness-phase-contract/references/phase-runtime-projection.md).
+Do not copy Run-wide Task totals or `worker-list.counts.retained` into the
+current phase. A Task counts as an attempt only with the exact phase id,
+revision, and fingerprint. A retained row blocks settlement only when the
+current phase owns it and terminal/release evidence proves that it is still
+releasable, pending, or unknown.
+
 ## Implementation Gate
 
 During implementation:
@@ -102,6 +156,85 @@ single-owner.
 - One selected next action after read-only review.
 - Do not let parallel lanes create competing plan documents.
 - If two lanes need the same file, stop and merge the work into one owner.
+
+Before parallel repository work, use the
+[shared-worktree coordination package](../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
+Source-writing workers default to isolated child worktrees. A dirty integration
+worktree may host read-only review and scoped integration, but it must not host
+new parallel writers. Limit active writers to work that the independent reviewer
+and integration owner can actually settle.
+
+Before continuing in the current checkout, resuming an interrupted chat, or
+retiring a child, apply the
+[worktree settlement hook](../../artifacts/loop-architecture/hooks/worktree-settlement.md).
+The current checkout remains eligible only when one writer owns every dirty
+path in the accepted slice and the worktree checkpoint is fresh. Route a known
+disjoint writer to a child; quarantine writes and resolve ownership when the
+writer or dirty state is untracked. Orca lineage and the selected Git base are
+separate facts and both must be recorded.
+
+Different child worktrees isolate local edits but may still conflict when they
+target the same integration branch, exact paths, schema, public contract,
+generated registry, boundary map, or shared plan. Record a semantic conflict
+domain and governing-contract digest for each writer, compare claims across the
+repository, and serialize overlapping lanes.
+
+If the integration target or a governing contract changes after a child commit
+is created, preserve the commit and fence review, integration, and next-phase
+tasks. Reapply or rework it in a fresh child from the accepted target, then run
+independent validation against the new contract. Contract drift is not another
+implementation retry.
+
+The coordinator is the only run consumer. Workers publish through their
+assigned dispatch capability and must not bind or acknowledge the coordinator
+run. Continue to the next phase only after independent revalidation and scoped
+commit integration, not after worker completion alone.
+
+For cross-worktree fan-in or an external pull request, freeze one delivery
+target contract before integration. Record the integration owner, accepted
+contribution commits, exact base ref and full commit, base and push remote URLs,
+head repository and branch, pull-request repository and base branch, update and
+merge policies, required checks, and cleanup gate. Do not infer any of those
+facts from an Orca parent, a worktree display name, or a conventional remote
+name such as `origin` or `upstream`.
+
+Use one clean integration worktree and one integration branch for the accepted
+delivery slice. Workers and validators must not push their child branches as
+competing pull requests. Before creating a pull request, query the provider for
+an existing open request with the same head repository/branch and target
+repository/base; update that request when it exists. A Git-only checker can
+prove refs, remotes, ancestry, and checkout state, but provider PR existence,
+permissions, and CI status remain separate required evidence.
+
+When a new requirement changes active work, checkpoint affected owners before
+rebinding the plan. Preserve interrupted dirty work, orphaned commits, and
+superseded contributions; do not use worktree removal or broad Git cleanup as
+rollback. Repeated operational problems should add a closed fingerprint and a
+report-only regression fixture before governance is strengthened.
+
+After an accepted material change, publish one next objective and plan revision
+and deliver a revision-bound change envelope to every affected assignment. Use
+the provider-neutral
+`artifacts/loop-architecture/package/work-objective-change-contract/` and bind
+a concrete message adapter in composition. Delivery, acknowledgement, plan
+acceptance, Task mutation, ownership transfer, and source integration are
+separate receipts and authorities. Hold only dependent fan-in while a required
+recipient is missing, stale, unknown, or escalated; preserve independent work.
+
+For issue-driven parallel work, use
+`artifacts/agent-loop/operation/issue-worktree-orchestration/`. Concurrency is
+bounded by isolated writer ownership and by integration, validation, and human
+review capacity. Reusable agent profiles are resolved into revision-bound live
+assignments; profiles never prove a worker ran or grant runtime authority.
+
+Use canonical terms from
+`artifacts/loop-architecture/core/ubiquitous-language-governance.md`. Keep
+provider terminology behind explicit mappings: a GitHub issue is a work-item
+adapter record, an Orca Task is a runtime DAG node, a Dispatch is one attempt,
+and a Git worktree is not Orca lineage. External tools bind through
+`tool-adapter-contract`; procedural extensions are allowed only for a declared
+dynamic gap and must retain deterministic, authority, sandbox, evidence, and
+fallback boundaries.
 
 ## Repeated Confusion Rule
 

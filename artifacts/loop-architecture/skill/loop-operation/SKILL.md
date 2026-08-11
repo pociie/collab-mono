@@ -16,6 +16,8 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 - Preserve public contracts and module ownership unless a model-change proposal is requested or accepted.
 - Stop implementation when the current model cannot satisfy the next slice safely; explain the model change before continuing.
 - Record validation evidence honestly; do not mark a slice complete merely because a plan was written.
+- Treat provider turn duration, terminal output, and workspace-card activity as
+  observations, not canonical progress or completion evidence.
 - For role-based loops, do not mark execution complete until required role
   artifacts, execution provenance, fan-in synthesis, and validation evidence are
   materialized.
@@ -26,6 +28,9 @@ Operate a documented work loop from current markdown evidence so repeated iterat
   work purpose, high-level AI execution mode, capability decisions, evidence
   policy, coordinator mode, architecture pattern, and execution surface. None
   of these labels substitutes for an accepted capability-owner decision.
+- For model-backed work, resolve model quality class, reasoning effort, service
+  class, price snapshot, and cost envelope as an independent policy decision.
+  Mode and role are inputs, not fixed model assignments or spending authority.
 - Ignore diagrams such as `.svg` unless the user explicitly asks to use or update them.
 
 ## Workflow
@@ -45,23 +50,60 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 9. Resolve composition bindings with
    [references/agent-composition-resolution.md](references/agent-composition-resolution.md)
    and materialize selected bindings as session assignments before dispatch.
-10. Choose or update one slice that moves the loop toward its stated goal.
-11. For code work, implement only the smallest safe slice and keep compatibility
+10. For model-backed execution, run the
+    [Model Cost Selection Hook](../../hooks/model-cost-selection.md) once for the
+    accepted slice. Ask the user directly when required facts or an approved
+    cost envelope are missing; do not start another discovery/readiness loop.
+11. Choose or update one slice that moves the loop toward its stated goal.
+12. For code work, implement only the smallest safe slice and keep compatibility
     wrappers when behavior preservation requires them.
-12. Materialize subagent, worker, or coordinator findings into the required
+13. Materialize subagent, worker, or coordinator findings into the required
     evidence artifacts before fan-in uses them as completion evidence.
-13. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
-14. Run validation when code changed; for documentation-only work, state that code tests were not run.
+14. After dispatch, apply the
+    [Session Execution Supervision Hook](../../hooks/session-execution-supervision.md)
+    at rolling waits and completion boundaries. Prefer event waits to
+    sleep/poll loops, and reuse, retain, or release each completed worker before
+    waiting again.
+15. Persist usage and cost observations at existing session checkpoints; allow
+    at most one bounded escalation for the same failure fingerprint.
+16. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
+17. Before a completion claim, normalize public worktree, Run, session,
+    worker, gate, projection, delivery and activation reads with the Runtime
+    Operation Convergence Contract. Keep findings report-only unless the rule
+    has completed lifecycle hardening.
+18. When work integrates several commits or worktrees, resolves conflicts, or
+    claims an older contribution is already present in stronger form, follow
+    [references/semantic-integration-protocol.md](references/semantic-integration-protocol.md)
+    and retain invariant-to-target evidence before delivery.
+19. Run validation when code changed; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
 - Use `scripts/loop_inventory.py <plan-dir>` before status audits, continuation, or next-slice planning to classify markdown loop documents and detect duplicate role documents.
-- Use `scripts/check_git_operation.py --base origin/main` before edits or delivery to report branch, worktree, dirty-checkout, and remote-base status.
+- Use `scripts/check_git_operation.py --base origin/main` before edits to report
+  branch, worktree, dirty-checkout, and remote-base status. Before integration,
+  push, or pull-request delivery, also pass the frozen base and push remotes,
+  expected base commit, head identity, PR target, and `--all-worktrees` from the
+  delivery target contract.
 - Use [references/operation-hooks.md](references/operation-hooks.md) as checkpoint hooks before context loading, edits, validation, and post-slice reporting.
 - Use [references/agent-composition-resolution.md](references/agent-composition-resolution.md)
   before role-based execution or when a user selects a concrete agent runtime.
 - Use [AI Execution Governance](../../core/ai-execution-governance.md) before
   mode, capability, evidence, or session-control decisions.
+- Use the
+  [Session Execution Supervision Hook](../../hooks/session-execution-supervision.md)
+  after dispatch to classify productive work, declared waits, settlement,
+  blocked work, stalls, and orphaned lifecycle state.
+- Use the [Phase Acceptance Gate Hook](../../hooks/phase-acceptance-gate.md)
+  after candidate delivery; worker completion alone must not open a successor.
+- Use [Model Cost Routing Governance](../../core/model-cost-routing-governance.md)
+  and the versioned provider catalog before model-backed dispatch.
+- Use [Runtime Operation Convergence Contract](../../package/runtime-operation-convergence-contract.md)
+  and `scripts/check_runtime_operation_convergence.py` before session or
+  worktree completion when public runtime snapshots are available.
+- Use [references/semantic-integration-protocol.md](references/semantic-integration-protocol.md)
+  and `scripts/check_semantic_contribution_reconciliation.py` before a
+  multi-contribution pull request is promoted from draft.
 - Treat script output as planning evidence, not as automatic permission to edit; if it conflicts with user instructions or source files, inspect the source files.
 
 ## Validation
@@ -73,6 +115,9 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 - For role-based execution, validation should name selected execution surface,
   role artifacts, fan-in execution matrix, provenance checks, and missing or
   deferred roles.
+- For model-backed execution, report the selected policy decision, price
+  snapshot, usage completeness, escalation count, and estimated or actual cost
+  per successful task without exposing provider secrets.
 
 ## Avoid
 
