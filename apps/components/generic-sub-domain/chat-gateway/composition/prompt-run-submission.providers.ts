@@ -105,7 +105,9 @@ import {
   OPEN_RUNTIME_ROUTE_SESSION,
   PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
+  RUNTIME_CONTEXT_DISCLOSURE_SHADOW_OBSERVER,
 } from './chat-gateway.tokens.js';
+import type { RuntimeContextDisclosureShadowObserver } from '../application/ports/outbound/runtime/runtime-context-disclosure-shadow-observer.js';
 import type { PromptRunCancellationSessionRegistry } from '../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
 import {
   PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
@@ -151,6 +153,7 @@ export const createPromptRunSubmissionWorkflows = (
   shadowBindingLifetime: PromptRunShadowModeBindingLifetimeOwner,
   continuationTransfer: PromptRunShadowModeContinuationTransferCoordinator,
   continuationReadiness: PromptRunShadowModeContinuationReadiness,
+  runtimeContextDisclosureShadowObserver: RuntimeContextDisclosureShadowObserver,
   legacyAutoRouteObserver: PromptRunShadowLegacyAutoRouteObserver,
 ): PromptRunSubmissionWorkflows =>
   new PromptRunSubmissionWorkflows(
@@ -190,6 +193,7 @@ export const createPromptRunSubmissionWorkflows = (
         workspaceContextLoader,
         runs,
         runtimeExecutionEnvironment,
+        runtimeContextDisclosureShadowObserver,
         legacyAutoRouteObserver,
       }),
       runExecution: promptRunExecutionCollaboration({
@@ -276,6 +280,7 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       PromptRunShadowModeBindingLifetimeOwner,
       PromptRunShadowModeContinuationTransferCoordinator,
       PromptRunShadowModeContinuationReadiness,
+      RUNTIME_CONTEXT_DISCLOSURE_SHADOW_OBSERVER,
       PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
     ],
     useFactory: createPromptRunSubmissionWorkflows,

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "session-handoff-acceptance.schema.json",
+  "title": "Session Handoff Acceptance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "handoffId",
+    "capsuleDigest",
+    "state",
+    "target",
+    "observed",
+    "acceptedClaimRefs",
+    "resolvedHumanGateRefs",
+    "rejectionCodes",
+    "recordedAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "handoffId": { "$ref": "#/$defs/ref" },
+    "capsuleDigest": { "$ref": "#/$defs/digest" },
+    "state": { "enum": ["accepted", "rejected"] },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sessionRef", "runRef", "recoveryEpoch", "coordinatorRef", "workspaceRef"],
+      "properties": {
+        "sessionRef": { "$ref": "#/$defs/ref" },
+        "runRef": { "$ref": "#/$defs/ref" },
+        "recoveryEpoch": { "type": "integer", "minimum": 1 },
+        "coordinatorRef": { "$ref": "#/$defs/ref" },
+        "workspaceRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpointRef",
+        "canonicalEventOffset",
+        "sessionRevision",
+        "projectionRevision",
+        "stateDigest",
+        "sourceRevision",
+        "preconditionDigest"
+      ],
+      "properties": {
+        "checkpointRef": { "$ref": "#/$defs/ref" },
+        "canonicalEventOffset": { "type": "integer", "minimum": 0 },
+        "sessionRevision": { "type": "integer", "minimum": 0 },
+        "projectionRevision": { "type": "integer", "minimum": 0 },
+        "stateDigest": { "$ref": "#/$defs/digest" },
+        "sourceRevision": { "$ref": "#/$defs/ref" },
+        "preconditionDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "acceptedClaimRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "resolvedHumanGateRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "rejectionCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "digest_mismatch",
+          "expired",
+          "superseded",
+          "freshness_mismatch",
+          "workspace_mismatch",
+          "lifecycle_divergence",
+          "ownership_conflict",
+          "unknown_external_outcome",
+          "human_gate_unresolved",
+          "target_constraint_unsatisfied",
+          "retry_lineage_invalid"
+        ]
+      }
+    },
+    "recordedAt": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "state": { "const": "accepted" } },
+        "required": ["state"]
+      },
+      "then": { "properties": { "rejectionCodes": { "maxItems": 0 } } },
+      "else": { "properties": { "rejectionCodes": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

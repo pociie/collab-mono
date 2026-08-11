@@ -26,7 +26,8 @@ before binding a profile into a loop.
 ## Project Packages
 
 - [agent-operation](./agent-operation/agent-operation-governance-structure.md):
-  context curation, plan slicing, skill routing and incremental execution.
+  context curation, atomic shared-document publication, plan slicing, skill
+  routing and incremental execution.
 - [engineering](./engineering/engineering-loop-governance-structure.md):
   source evidence, migration compatibility and quality validation.
 - [project-structure](./project-structure/project-structure-governance-structure.md):

@@ -1,0 +1,85 @@
+# Coordination Protocol
+
+## Preflight Record
+
+Record:
+
+- `baseline`: repository, parent worktree, branch, HEAD, porcelain-status digest,
+  integration target ref and observed HEAD;
+- `runtime`: run, canonical consumer, coordinator, active dispatches, unresolved
+  messages;
+- `assignment`: task, child worktree, branch, exact read/write/excluded paths,
+  semantic conflict domains, and integration predecessors;
+- `delivery`: output contract, validation, reviewer, commit policy, integration
+  owner;
+- `control`: governing contract ids and digests, dependency gate, timeout, retry
+  limit, failure fingerprint, contribution state, and stop conditions.
+
+## Routing Decision
+
+Choose `isolated_child_required` whenever the parent is dirty, another writer is
+active, paths are broad or overlapping, the task is long-running, or the result
+will be committed. Use `shared_read_only` for reviewers. Use
+`shared_single_writer` only for a small coordinator-owned repair.
+`shared_disjoint_writers` is an explicit, clean-baseline exception with at most
+two short mechanical assignments.
+
+Apply path and semantic-domain claims across every active worktree with the
+same repository and integration target. A different worktree id is isolation
+evidence, not permission for unordered overlapping work.
+
+## Dependency Gate
+
+Model the continuation as four distinct transitions:
+
+1. correction contribution published;
+2. independent revalidation accepted;
+3. accepted commit integrated with exact paths;
+4. next phase released.
+
+The fourth task depends on both the accepted validation record and the scoped
+integration record. A worker's terminal event cannot satisfy either gate.
+
+## Failure Fingerprint
+
+Normalize a rejection from:
+
+- invariant or acceptance-criterion id;
+- affected contract field;
+- sorted affected path set;
+- validation command or evidence query;
+- observed versus expected result category.
+
+Retry count belongs to the fingerprint, not to a worker or dispatch. After two
+failed corrections for the same fingerprint, settle as blocked or escalated.
+Resume only when new evidence, an implementation change, or a governing
+decision changes the fingerprint inputs.
+
+## Integration Record
+
+Record accepted child commit, exact changed paths, reviewer and decision,
+target HEAD before integration, overlap check, integration commit, widened
+validation, remaining target dirty paths, and lifecycle settlement.
+
+## Contract Drift Fence
+
+If an accepted baseline's target HEAD or governing contract digest changes,
+record the existing commit as `fenced_contract_drift`. Stop reviewer,
+integration, and next-phase successors; preserve the commit and retry budget;
+then resolve ordering and revalidate in a fresh child based on the accepted
+target. Only a new accepted review may move it to `integration_ready`.
+
+## Recovery Matrix
+
+| Condition                               | Action                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| valid accepted completion               | acknowledge, record, release                                            |
+| capability-invalid completion           | fence successor, reconcile, issue fresh dispatch if needed              |
+| worker gone, commit preserved           | treat as orphaned contribution and validate; do not invent completion   |
+| target dirty-path overlap               | stop integration and resolve ownership                                  |
+| active cross-worktree path overlap      | stop the later lane and record an integration predecessor               |
+| active semantic conflict-domain overlap | serialize the lanes even when their file paths differ                   |
+| governing contract changed after commit | preserve and fence the contribution; do not consume correction retry    |
+| stale child baseline without overlap    | revalidate or rebase in the child, then review a new commit             |
+| child retirement requested              | require clean status, settled lifecycle, and reachable contribution ref |
+| retry exhausted                         | settle blocked/escalated; do not recreate the same correction task      |

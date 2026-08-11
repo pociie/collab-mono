@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "session-resume-plan.schema.json",
+  "title": "Session Resume Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "planId",
+    "handoffId",
+    "capsuleDigest",
+    "state",
+    "targetSessionRef",
+    "targetRunRef",
+    "targetRecoveryEpoch",
+    "readinessChecks",
+    "operations",
+    "retryAttempts",
+    "unresolvedHumanGateRefs",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "planId": { "$ref": "#/$defs/ref" },
+    "handoffId": { "$ref": "#/$defs/ref" },
+    "capsuleDigest": { "$ref": "#/$defs/digest" },
+    "state": { "enum": ["ready", "blocked"] },
+    "targetSessionRef": { "$ref": "#/$defs/ref" },
+    "targetRunRef": { "$ref": "#/$defs/ref" },
+    "targetRecoveryEpoch": { "type": "integer", "minimum": 1 },
+    "readinessChecks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/check" }
+    },
+    "operations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/operation" }
+    },
+    "retryAttempts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/retryAttempt" }
+    },
+    "unresolvedHumanGateRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "expiresAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "status", "evidenceRefs"],
+      "properties": {
+        "code": {
+          "enum": [
+            "capsule_digest",
+            "acceptance_binding",
+            "checkpoint_freshness",
+            "canonical_projection_reconciled",
+            "source_claims_released_or_transfer_authorized",
+            "target_claims_reacquired",
+            "external_control_plane_reconciled",
+            "target_run_recorded"
+          ]
+        },
+        "status": { "enum": ["passed", "failed", "pending"] },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "kind", "status", "receiptRefs"],
+      "properties": {
+        "sequence": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "kind": {
+          "enum": [
+            "verify_capsule_digest",
+            "revalidate_freshness",
+            "reconcile_canonical_projection",
+            "release_or_authorize_source_claims",
+            "reacquire_target_claims",
+            "reconcile_external_control_plane",
+            "record_target_run_and_epoch",
+            "resume_dispatch"
+          ]
+        },
+        "status": { "enum": ["passed", "failed", "pending"] },
+        "receiptRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "retryAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskRef", "retryOfAttemptRef", "targetAttemptRef"],
+      "properties": {
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "retryOfAttemptRef": { "$ref": "#/$defs/ref" },
+        "targetAttemptRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

@@ -21,15 +21,21 @@ artifacts/loop-architecture/
     agent-composition-governance.md
     agent-configuration-governance.md
     ai-execution-governance.md
+    model-cost-routing-governance.md
     execution-provenance-governance.md
     runtime-work-session-governance.md
     slice-delivery-observability-governance.md
+    shared-document-publication-governance.md
     source-control-governance.md
     branch-operation-governance.md
   package/
     loop-package-standard.md
     loop-context-contract.md
     loop-fitness-checks.md
+    work-history-checkpoint-recovery-contract.md
+    work-history-checkpoint-recovery-catalog.json
+    session-handoff-resume-contract.md
+    lifecycle-ledger-reconciliation-contract.md
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
     agent-composition-binding-contract.md
@@ -38,6 +44,9 @@ artifacts/loop-architecture/
     ai-execution-mode-catalog.json
     runtime-capability-catalog.json
     runtime-evidence-policy-catalog.json
+    model-execution-cost-policy-contract.md
+    model-execution-policy-catalog.json
+    openai-gpt-5-6-provider-catalog.json
     context-documentation-governance.md
   lifecycle/
     loop-lifecycle.md
@@ -49,7 +58,13 @@ artifacts/loop-architecture/
     context-selection.md
     package-review.md
     plan-readiness-review.md
+    model-cost-selection.md
     session-checkpoint.md
+    session-execution-supervision.md
+    session-handoff.md
+    session-resume-acceptance.md
+    checkpoint-recovery.md
+    lifecycle-ledger-reconciliation.md
     slice-delivery-checkpoint.md
     pre-route-workflow-resolution.md
     slice-execution.md
@@ -100,19 +115,38 @@ For ordinary loop operation:
    when a selected architecture pattern must be proven through execution surface,
    worker or subagent provenance, dispatch waves, fan-in matrices, and
    materialized artifacts.
-10. [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
+10. [Model Cost Routing Governance](./core/model-cost-routing-governance.md)
+    when model-backed work needs independent quality, reasoning, service-class,
+    pricing, cost-envelope, usage, escalation, and HITL decisions.
+11. [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
     when execution needs multiple resumable sessions, parallel agent assignment,
     ownership isolation, durable observations, recovery, or pause and stop
     decisions under `.collab/memory`.
-11. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
+12. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
     when any selected or inferred agent architecture must turn accepted outputs
     into commits, slice summaries, checkpoints, and final metrics without losing
     pattern-local evidence or authority.
-12. [Source Control Governance](./core/source-control-governance.md) when the
+13. [Source Control Governance](./core/source-control-governance.md) when the
     loop will edit files, create commits, push a branch, or open a pull request.
-13. [Branch Operation Governance](./core/branch-operation-governance.md) when
+14. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+    when agents draft privately and a single integration owner must publish an
+    accepted revision into a shared source-controlled document.
+15. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
+16. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+    when execution needs a detailed causal timeline, recovery anchors,
+    rollback planning, checkpoint forks, or resumable recovery.
+17. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+    when the current session must seal and offer a Resume Capsule that a
+    distinct new session explicitly accepts before ownership transfer and
+    retry-safe resume.
+18. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
+    when an external task or worker reports completion but the canonical
+    lifecycle ledger lacks delivery, ownership, release, or projection facts.
+19. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+    when long-running or multi-agent execution must distinguish meaningful
+    progress, declared waits, settlement, stalls, and orphaned state.
 
 For creating or reviewing a context-specific loop package:
 
@@ -132,6 +166,15 @@ For creating or reviewing a context-specific loop package:
 8. [Context Documentation Governance](./package/context-documentation-governance.md)
    when a loop updates agent context files, architecture docs, module READMEs,
    or documentation fitness.
+9. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
+   and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
+   phase needs versioned selection, pricing, usage, and outcome fields.
+10. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+    and its report-only catalog when a package declares resumable execution or
+    source recovery behavior.
+11. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+    when a package transfers unfinished work and ownership to a distinct new
+    session rather than restoring the same session in place.
 
 For managing loop packages over time:
 
@@ -226,6 +269,13 @@ policy as independent axes. A mode may request capabilities and evidence; it
 never grants authority. The catalogs remain report-only until a follow-up
 runtime slice proves versioned document/runtime parity.
 
+Use [Model Cost Routing Governance](./core/model-cost-routing-governance.md)
+after execution-policy and role resolution but before model-backed dispatch.
+Select quality, reasoning, and service class from workload facts and role
+bounds; record the provider price snapshot and cost envelope separately. Apply
+the [Model Cost Selection Hook](./hooks/model-cost-selection.md) inside the
+accepted slice rather than creating another readiness document.
+
 Use [Agent Composition Governance](./core/agent-composition-governance.md) and
 [Agent Role Profile Contract](./package/agent-role-profile-contract.md) when a
 context package needs stable `agents/*.yaml` role profiles. Role profiles should
@@ -247,12 +297,38 @@ handoff transfer, review backpressure, and recovery decisions. Apply the
 [Session Checkpoint Hook](./hooks/session-checkpoint.md) before dispatch and at
 handoff, fan-in, validation, pause, recovery, and close boundaries.
 
+After dispatch, apply the
+[Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+at rolling waits and worker completion boundaries. Track meaningful progress
+separately from liveness, prefer event-driven waits over polling loops, and
+reuse, retain, or release every completed worker before waiting again. Turn
+duration, terminal presence, and spinner output do not determine task state.
+
+When work moves to a new chat or runtime session, apply the
+[Session Handoff Hook](./hooks/session-handoff.md) in the source and the
+[Session Resume Acceptance Hook](./hooks/session-resume-acceptance.md) in the
+target. Sending a capsule does not release ownership, and accepting it does not
+resume dispatch until freshness, lifecycle, claims, and retry lineage settle.
+
+When external execution and the canonical lifecycle ledger disagree, apply the
+[Lifecycle Ledger Reconciliation Hook](./hooks/lifecycle-ledger-reconciliation.md).
+Fence successors, require one closed human recovery action, append only
+truthful current facts, rebuild projections from the ledger, and obtain fresh
+readiness before resuming.
+
 Use [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
 after architecture selection. It normalizes common, nested, context-specific,
 and newly inferred architectures through delivery adapters so pipeline,
 fan-out/fan-in, expert-pool, generator-validator, supervisor, hierarchy, quorum,
 review-only, and monitoring contributions reach Git and session reporting with
 the correct aggregation and authority.
+
+Use [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+when an agent-owned draft must update a shared tracked document. Authors remain
+inside assignment-private workspaces; a named publication owner accepts the
+handoff, acquires the exact target claim, copies into a target-directory
+temporary sibling, verifies digests, and performs the same-filesystem rename.
+This protocol never applies direct file edits to `.collab/memory` projections.
 
 ## Context Documentation
 

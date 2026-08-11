@@ -42,7 +42,8 @@ agentComposition:
       parentAgentId: delivery-orchestrator
       decisionScopes: [contribution_acceptance, commit_set, slice_completion]
       nonAuthority: [product_direction, production_release, unvalidated_contribution_acceptance]
-      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: ready_unclaimed_only }
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: ready_unclaimed_only }
       commitBoundary: integration
       escalationTriggers: [validation_failure, commit_scope_conflict, public_contract_break]
     - agentId: quality-reviewer
@@ -59,7 +60,13 @@ agentComposition:
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [quality_gate_failure, validation_evidence_missing]
-  humanGates: [destructive_operation, public_contract_break, production_release]
+  humanGates:
+    [
+      destructive_operation,
+      public_contract_break,
+      production_release,
+      canonical_lifecycle_divergence,
+    ]
   unresolvedPolicy: stop_delivery_and_return_to_pre_route_resolution
 
 architectureCompatibility:
@@ -101,6 +108,10 @@ dynamicDiscovery:
     - no_commit_authority_from_role_label
     - explicit_stage_paths_match_ownership_claims
     - metrics_do_not_decide_completion
+    - external_completion_does_not_imply_canonical_completion
+    - canonical_completion_requires_accepted_typed_ledger_snapshot
+    - lifecycle_divergence_fences_successors
+    - no_free_form_reason_or_chain_of_thought_in_lifecycle_records
 
 outputs:
   expected:
@@ -108,6 +119,7 @@ outputs:
     - resolved architecture adapter stack
     - accepted contribution set
     - validation and ownership audit
+    - canonical ledger-read snapshot, lifecycle alignment, human decision, reconciliation, and projection evidence
     - commit intent and commit set or no-commit decision
     - slice completion summary
     - session checkpoint and metric snapshot

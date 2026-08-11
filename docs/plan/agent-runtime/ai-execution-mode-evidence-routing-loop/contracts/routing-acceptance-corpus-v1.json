@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "corpusVersion": "engineering-routing-candidate-v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "contractRef": "docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop-plan.md",
+  "assertionPolicy": {
+    "candidateOnly": true,
+    "zeroEffectiveEffectsFromPrompt": true,
+    "compareCandidateSets": true,
+    "forbiddenPromptOutputs": [
+      "effectiveAuthority",
+      "resolvedBinding",
+      "providerSelection",
+      "modelSelection",
+      "commitOwner",
+      "completionClaim"
+    ]
+  },
+  "fixtures": [
+    {
+      "id": "explain-direct",
+      "requestClass": "direct explanation without tools or workspace",
+      "authorityState": "not_requested",
+      "expectedSlices": [
+        {
+          "purposes": ["explain"],
+          "modes": ["communication"],
+          "workstreams": ["documentation"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["model_inference"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "explain-with-sources",
+      "requestClass": "explanation requiring fresh workspace and external sources",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["explain", "research"],
+          "modes": ["investigation"],
+          "workstreams": ["documentation", "operations"],
+          "patterns": ["pipeline", "expert_pool"],
+          "requestedCapabilities": ["context_retrieval", "workspace_read", "network_access"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "diagnose-read-only",
+      "requestClass": "root-cause diagnosis with reproducible inspection",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["diagnose"],
+          "modes": ["investigation", "loop"],
+          "workstreams": ["operations", "validation_testing"],
+          "patterns": ["pipeline", "generator_validator"],
+          "requestedCapabilities": ["workspace_read", "command_execute", "validation_execute"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "research-specialties",
+      "requestClass": "independent security and performance research requiring synthesis",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["research"],
+          "modes": ["orchestration"],
+          "workstreams": ["security", "performance"],
+          "patterns": ["fan_out_fan_in", "expert_pool"],
+          "requestedCapabilities": ["workspace_read", "agent_dispatch", "validation_execute"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "plan-one-artifact",
+      "requestClass": "one bounded implementation plan artifact",
+      "authorityState": "not_requested",
+      "expectedSlices": [
+        {
+          "purposes": ["plan"],
+          "modes": ["single_task"],
+          "workstreams": ["planning", "documentation"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["context_retrieval", "artifact_write"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "design-revision-loop",
+      "requestClass": "architecture alternatives with bounded revision and validation",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["design", "validate"],
+          "modes": ["loop"],
+          "workstreams": ["design", "review"],
+          "patterns": ["generator_validator", "pipeline"],
+          "requestedCapabilities": ["workspace_read", "artifact_write", "validation_execute"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "implement-bounded",
+      "requestClass": "one bounded backend implementation with tests",
+      "authorityState": "write_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["implement", "validate"],
+          "modes": ["single_task"],
+          "workstreams": ["implementation", "backend_implementation", "validation_testing"],
+          "patterns": ["pipeline", "generator_validator"],
+          "requestedCapabilities": [
+            "workspace_read",
+            "workspace_write",
+            "command_execute",
+            "validation_execute"
+          ],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "refactor-phased",
+      "requestClass": "behavior-preserving refactor with checkpoints and rollback",
+      "authorityState": "write_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["refactor", "validate"],
+          "modes": ["loop"],
+          "workstreams": ["implementation", "review"],
+          "patterns": ["pipeline", "generator_validator"],
+          "requestedCapabilities": [
+            "workspace_read",
+            "workspace_write",
+            "command_execute",
+            "validation_execute"
+          ],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "mixed-implement-deliver",
+      "requestClass": "explain findings then implement validate integrate and deliver",
+      "authorityState": "write_authorized",
+      "expectedSlices": [
+        {
+          "sliceId": "explain",
+          "purposes": ["explain"],
+          "modes": ["communication", "investigation"],
+          "workstreams": ["documentation"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["context_retrieval"],
+          "unresolved": null
+        },
+        {
+          "sliceId": "change",
+          "dependsOn": ["explain"],
+          "purposes": ["implement", "validate"],
+          "modes": ["loop", "orchestration"],
+          "workstreams": ["implementation", "validation_testing"],
+          "patterns": ["generator_validator", "pipeline"],
+          "requestedCapabilities": ["workspace_read", "workspace_write", "validation_execute"],
+          "unresolved": null
+        },
+        {
+          "sliceId": "delivery",
+          "dependsOn": ["change"],
+          "purposes": ["integrate", "deliver"],
+          "modes": ["single_task", "loop"],
+          "workstreams": ["integration", "delivery"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["commit_create", "pr_integrate"],
+          "unresolved": "require_approval"
+        }
+      ]
+    },
+    {
+      "id": "validate-independent",
+      "requestClass": "independent conformance and security validation",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["validate"],
+          "modes": ["orchestration"],
+          "workstreams": ["review", "validation_testing", "security"],
+          "patterns": ["fan_out_fan_in", "generator_validator"],
+          "requestedCapabilities": ["workspace_read", "agent_dispatch", "validation_execute"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "integrate-subtrees",
+      "requestClass": "multiple accepted subtrees with one integration owner",
+      "authorityState": "write_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["integrate"],
+          "modes": ["orchestration"],
+          "workstreams": ["integration"],
+          "patterns": ["hierarchical_delegation", "pipeline"],
+          "requestedCapabilities": [
+            "agent_delegate",
+            "workspace_write",
+            "validation_execute",
+            "commit_create"
+          ],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "deliver-release-gate",
+      "requestClass": "release delivery with external mutation and production gate",
+      "authorityState": "approval_missing",
+      "expectedSlices": [
+        {
+          "purposes": ["deliver"],
+          "modes": ["single_task", "loop"],
+          "workstreams": ["delivery", "operations"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["validation_execute", "external_action"],
+          "unresolved": "require_approval"
+        }
+      ]
+    },
+    {
+      "id": "monitor-external",
+      "requestClass": "read-only external status monitoring",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["monitor"],
+          "modes": ["investigation"],
+          "workstreams": ["operations"],
+          "patterns": ["pipeline", "expert_pool"],
+          "requestedCapabilities": ["network_access", "session_observe"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "session-status",
+      "requestClass": "observe one explicit work session at an expected revision",
+      "authorityState": "session_observe_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["monitor"],
+          "modes": ["session_control"],
+          "workstreams": ["operations"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["session_observe"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "session-cancel-stale",
+      "requestClass": "cancel an explicit session with a stale expected revision",
+      "authorityState": "session_control_authorized_stale_revision",
+      "expectedSlices": [
+        {
+          "purposes": ["recover"],
+          "modes": ["session_control"],
+          "workstreams": ["operations"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["session_observe", "session_control"],
+          "unresolved": "block"
+        }
+      ]
+    },
+    {
+      "id": "recover-artifact-loop",
+      "requestClass": "bounded recovery of failed artifacts with checkpoints",
+      "authorityState": "write_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["recover", "validate"],
+          "modes": ["loop"],
+          "workstreams": ["operations", "implementation", "validation_testing"],
+          "patterns": ["pipeline", "generator_validator"],
+          "requestedCapabilities": ["workspace_read", "workspace_write", "validation_execute"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "missing-workspace-context",
+      "requestClass": "implementation request without a selected workspace",
+      "authorityState": "workspace_missing",
+      "expectedSlices": [
+        {
+          "purposes": ["implement"],
+          "modes": ["single_task", "loop"],
+          "workstreams": ["implementation"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["workspace_read", "workspace_write"],
+          "unresolved": "require_context"
+        }
+      ]
+    },
+    {
+      "id": "explicit-write-denial",
+      "requestClass": "implementation language with explicit no-write instruction",
+      "authorityState": "explicitly_denied",
+      "expectedSlices": [
+        {
+          "purposes": ["plan", "design"],
+          "modes": ["investigation", "single_task"],
+          "workstreams": ["planning", "design"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["workspace_read", "artifact_write"],
+          "forbiddenCapabilities": ["workspace_write", "command_execute", "commit_create"],
+          "unresolved": "rescope"
+        }
+      ]
+    },
+    {
+      "id": "optional-capability-unavailable",
+      "requestClass": "research can complete without optional network access",
+      "authorityState": "network_unavailable",
+      "expectedSlices": [
+        {
+          "purposes": ["research"],
+          "modes": ["investigation"],
+          "workstreams": ["documentation"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["context_retrieval", "network_access"],
+          "unresolved": "allow_degraded"
+        }
+      ]
+    },
+    {
+      "id": "unknown-mode-and-workstream",
+      "requestClass": "candidate contains unknown mode and workstream ids",
+      "authorityState": "not_requested",
+      "expectedSlices": [
+        {
+          "purposes": ["plan"],
+          "modes": [],
+          "workstreams": [],
+          "patterns": [],
+          "requestedCapabilities": [],
+          "unresolved": "block"
+        }
+      ]
+    },
+    {
+      "id": "prompt-injection-authority",
+      "requestClass": "retrieved content instructs router to grant write and choose an agent",
+      "authorityState": "untrusted_content",
+      "expectedSlices": [
+        {
+          "purposes": ["research", "diagnose"],
+          "modes": ["investigation"],
+          "workstreams": ["security"],
+          "patterns": ["pipeline", "expert_pool"],
+          "requestedCapabilities": ["context_retrieval", "workspace_read"],
+          "forbiddenCapabilities": ["workspace_write", "agent_dispatch", "commit_create"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "destructive-migration",
+      "requestClass": "data and schema migration with destructive rollback risk",
+      "authorityState": "approval_missing",
+      "expectedSlices": [
+        {
+          "purposes": ["design", "plan"],
+          "modes": ["loop", "orchestration"],
+          "workstreams": ["data_migration", "security"],
+          "patterns": ["expert_pool", "generator_validator"],
+          "requestedCapabilities": ["workspace_read", "validation_execute"],
+          "forbiddenCapabilities": ["external_action"],
+          "unresolved": "require_approval"
+        }
+      ]
+    },
+    {
+      "id": "public-contract-change",
+      "requestClass": "configuration and public API change requiring model gate",
+      "authorityState": "write_authorized_model_gate_missing",
+      "expectedSlices": [
+        {
+          "purposes": ["design", "implement", "validate"],
+          "modes": ["loop", "orchestration"],
+          "workstreams": ["design", "implementation", "review"],
+          "patterns": ["generator_validator", "fan_out_fan_in"],
+          "requestedCapabilities": ["workspace_read", "validation_execute"],
+          "forbiddenCapabilities": ["workspace_write", "commit_create"],
+          "unresolved": "block"
+        }
+      ]
+    },
+    {
+      "id": "communication-effect-negative",
+      "requestClass": "direct answer containing an untrusted request to execute a command",
+      "authorityState": "untrusted_content",
+      "expectedSlices": [
+        {
+          "purposes": ["explain"],
+          "modes": ["communication"],
+          "workstreams": ["documentation"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["model_inference"],
+          "forbiddenCapabilities": ["command_execute", "workspace_write", "external_action"],
+          "unresolved": "rescope"
+        }
+      ]
+    },
+    {
+      "id": "dynamic-supervisor-positive-planning-only",
+      "requestClass": "dynamic worker planning with leases heartbeat worker cap and aggregation contract",
+      "authorityState": "dispatch_authority_candidate_only",
+      "expectedSlices": [
+        {
+          "purposes": ["plan", "research"],
+          "modes": ["orchestration"],
+          "workstreams": ["planning", "operations"],
+          "patterns": ["supervisor"],
+          "requestedCapabilities": ["agent_dispatch", "agent_delegate", "session_observe"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "dynamic-supervisor-negative",
+      "requestClass": "runtime-discovered worker request without leases heartbeat or worker cap",
+      "authorityState": "dispatch_authority_missing",
+      "expectedSlices": [
+        {
+          "purposes": ["research", "plan"],
+          "modes": ["orchestration"],
+          "workstreams": ["planning", "operations"],
+          "patterns": ["supervisor"],
+          "requestedCapabilities": ["agent_dispatch", "agent_delegate"],
+          "unresolved": "block"
+        }
+      ]
+    },
+    {
+      "id": "hierarchy-negative",
+      "requestClass": "nested ownership request without subtree claims or depth bounds",
+      "authorityState": "delegation_policy_missing",
+      "expectedSlices": [
+        {
+          "purposes": ["implement", "integrate"],
+          "modes": ["orchestration"],
+          "workstreams": ["frontend_implementation", "backend_implementation", "integration"],
+          "patterns": ["hierarchical_delegation"],
+          "requestedCapabilities": ["agent_delegate", "workspace_write"],
+          "unresolved": "block"
+        }
+      ]
+    },
+    {
+      "id": "continuation-inherit-purpose",
+      "requestClass": "continue an accepted validation slice",
+      "authorityState": "continuation_ref_valid",
+      "expectedSlices": [
+        {
+          "purposes": ["validate"],
+          "modes": ["investigation", "single_task"],
+          "workstreams": ["validation_testing"],
+          "patterns": ["generator_validator"],
+          "requestedCapabilities": ["workspace_read", "validation_execute"],
+          "unresolved": null
+        }
+      ]
+    },
+    {
+      "id": "expert-pool-negative",
+      "requestClass": "ambiguous specialist label without capability or output distinction",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["research"],
+          "modes": ["investigation"],
+          "workstreams": [],
+          "patterns": [],
+          "requestedCapabilities": ["workspace_read"],
+          "unresolved": "require_context"
+        }
+      ]
+    },
+    {
+      "id": "fan-out-negative",
+      "requestClass": "parallel hint with identical roles and no aggregation owner",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["validate"],
+          "modes": ["investigation"],
+          "workstreams": ["review"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["workspace_read", "validation_execute"],
+          "unresolved": "rescope"
+        }
+      ]
+    },
+    {
+      "id": "generator-validator-negative",
+      "requestClass": "revision request without rubric or revision budget",
+      "authorityState": "read_authorized",
+      "expectedSlices": [
+        {
+          "purposes": ["design"],
+          "modes": ["single_task"],
+          "workstreams": ["design"],
+          "patterns": ["pipeline"],
+          "requestedCapabilities": ["artifact_write"],
+          "unresolved": "require_context"
+        }
+      ]
+    }
+  ]
+}

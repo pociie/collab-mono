@@ -70,6 +70,30 @@ observer (the rollout default). The exact value `disabled` selects a frozen no-o
 any other value also fails closed to that no-op. This setting is not a public prompt, CLI,
 Socket, or RSC field and changes no effective route or public payload.
 
+### Private runtime-context disclosure shadow
+
+Route preparation can run a separate composition-private, report-only shadow
+that discovers bounded agent, skill, MCP, and loop descriptors from the
+requested workspace. A model proposes disclosure candidates from those
+sanitized descriptors, and Agent Runtime applies deterministic admission
+budgets before the Gateway emits a sanitized `context_assembly` trace. The
+trace contains aggregate counts, digests, selector mode, rejection categories,
+and the fixed authority effect `none`; it contains no capability bodies,
+repository paths, MCP commands, arguments, environment values, or secrets.
+
+`COLLAB_RUNTIME_CONTEXT_DISCLOSURE_SHADOW` is disabled by default. Only the
+exact values `1` and `true` enable it; removing the setting or assigning any
+other value is the one-step rollback. When disabled, the observer performs no
+repository scan, model call, or trace emission. When enabled, it remains
+non-blocking and cannot change prompt content, manifests, routing, model or
+provider selection, tools, MCP execution, runtime claims, or public Socket,
+CLI, and RSC payloads.
+
+This shadow is limited to one round, eight candidates, four admitted items, two
+planned bodies, and 2,000 estimated context tokens. It currently records body
+admission intent only; body materialization, sufficiency re-evaluation, and an
+effective rollout require a later readiness gate.
+
 ## Structure Notes
 
 Gateway code may wire concrete adapters, but domain rules should remain in the

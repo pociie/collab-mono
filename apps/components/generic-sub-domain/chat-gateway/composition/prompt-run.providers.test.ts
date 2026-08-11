@@ -20,6 +20,7 @@ import {
   CLOSE_RUNTIME_ROUTE_SESSION,
   PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
+  RUNTIME_CONTEXT_DISCLOSURE_SHADOW_OBSERVER,
 } from './chat-gateway.tokens.js';
 import { RunCancellationWorkflowService } from '../application/use-cases/chat-prompt/run/run-cancellation-workflow.service.js';
 
@@ -96,9 +97,10 @@ describe('prompt run providers', () => {
     expect('inject' in provider! ? provider.inject : []).toContain(
       PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
     );
-    expect('inject' in provider! ? provider.inject.slice(-3) : []).toEqual([
+    expect('inject' in provider! ? provider.inject.slice(-4) : []).toEqual([
       PromptRunShadowModeContinuationTransferCoordinator,
       PromptRunShadowModeContinuationReadiness,
+      RUNTIME_CONTEXT_DISCLOSURE_SHADOW_OBSERVER,
       PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
     ]);
   });

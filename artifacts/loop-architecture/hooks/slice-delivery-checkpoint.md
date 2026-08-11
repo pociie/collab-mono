@@ -18,13 +18,23 @@ summary, and observable continuation decision.
    disagreement, rejected output, deferred work, and decision authority.
 5. Map accepted source contributions to explicit session ownership claims.
 6. Verify validation evidence and the smallest invalidated retry scope.
-7. Freeze commit policy, delivery owner, explicit stage paths, commit grouping,
-   base revision, and expected digests.
-8. Record commit intent, create or reconcile the commit set, and record the
-   actual commit refs. If policy is `no_commit`, record the reason instead.
-9. Publish the slice completion summary and metric snapshot.
-10. Reapply the session checkpoint with the next-slice, pause, rescope, block, or
-   final-completion candidate decision.
+7. Freeze commit policy, `phase_atomic` granularity for plan-driven work,
+   delivery owner, explicit stage paths, base revision, and expected digests.
+8. For a shared-document contribution, verify accepted publication intent,
+   exact target claim, expected-base revalidation, temporary-sibling digest,
+   atomic replacement, and post-publication validation before staging.
+9. Aggregate accepted internal slices, create or reconcile one phase commit,
+   and record its actual ref in the runtime ledger. Do not create a follow-up
+   commit only to insert that SHA into a tracked delivery document. If policy is
+   `no_commit`, record the reason instead.
+10. Publish the slice completion summary and metric snapshot.
+11. Compare external execution completion with the canonical lifecycle ledger.
+    If they diverge, apply the
+    [Lifecycle Ledger Reconciliation Hook](./lifecycle-ledger-reconciliation.md),
+    set the commit outcome to `reconciliation_required`, and fence successors.
+12. Reapply the session checkpoint. Select a declared successor directly;
+    otherwise ask the user. Run successor review only when material invalidation
+    makes the declared dependency graph unusable.
 
 ## Architecture-Specific Checks
 
@@ -46,8 +56,13 @@ Stop before commit when:
 - commit authority is ambiguous;
 - the integration owner is missing or conflicts with coordinator mode;
 - stage paths exceed the active slice or ownership claims;
+- a shared document was copied directly onto its target, its expected base
+  drifted, or its publication event cannot reconcile with the published digest;
 - unrelated dirty changes cannot be isolated;
 - an existing commit cannot be reconciled with the intent and expected tree.
+- external completion is ahead of the canonical lifecycle ledger and the human
+  recovery gate, canonical append, claim release, projection rebuild, or fresh
+  readiness decision remains incomplete.
 
 ## Report
 
@@ -58,4 +73,6 @@ Record:
 - per-layer aggregation and outer decision evidence;
 - validation and ownership audit;
 - commit policy, intent, commit set, and reconciliation status;
+- lifecycle alignment, closed missing-fact codes, human decision, canonical
+  event, projection, and successor-fence refs;
 - slice summary, metric snapshot, residual risk, and next action.

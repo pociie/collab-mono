@@ -12,11 +12,7 @@
     {
       "id": "result_quality",
       "summary": "Whether the phase output satisfies its declared output contract.",
-      "typicalSignals": [
-        "contract_pass_rate",
-        "finding_count",
-        "accepted_output_count"
-      ]
+      "typicalSignals": ["contract_pass_rate", "finding_count", "accepted_output_count"]
     },
     {
       "id": "validation_outcome",
@@ -98,9 +94,20 @@
       "summary": "Whether phase execution cost and latency stay useful relative to output quality.",
       "typicalSignals": [
         "latency_ms",
-        "token_count",
-        "message_count",
-        "revision_count"
+        "uncached_input_tokens",
+        "cached_input_tokens",
+        "cache_write_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "tool_cost",
+        "container_cost",
+        "estimated_cost",
+        "actual_cost",
+        "cost_per_successful_task",
+        "model_quality_class",
+        "reasoning_effort",
+        "automatic_escalation_count",
+        "failed_attempt_cost"
       ]
     }
   ],

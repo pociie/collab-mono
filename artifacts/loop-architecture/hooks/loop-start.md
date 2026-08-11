@@ -26,6 +26,12 @@ It prevents workers from relying on stale conversation memory or loading every a
    the branch operation contract from
    [Branch Operation Governance](../core/branch-operation-governance.md).
 8. Identify validation before editing.
+9. For a declared phase, perform one minimal entry pass over only the current
+   phase, exact work order/profile, owner boundary, Git state, and focused
+   validation. Return `execute_now`, `ask_human`, or `blocked`.
+10. If information that changes behavior, scope, compatibility, authority,
+    acceptance, or successor selection is missing, ask the user. Do not create
+    discovery assignments or new planning documents to infer it.
 
 ## Script Support
 

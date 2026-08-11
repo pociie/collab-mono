@@ -103,6 +103,16 @@ Agent Workflow Architecture:
   [pre-route-workflow-plan-section.md](pre-route-workflow-plan-section.md) for
   the detailed section template.
 
+Model Cost Policy for model-backed phases:
+
+- Record workload facts, role bounds, quality class, reasoning effort, service
+  class, provider catalog ref, price snapshot ref, and cost envelope.
+- Define required usage observations, expected cost-per-success metric, one
+  bounded escalation, direct human-input conditions, and rollback behavior.
+- Keep mode, role, model selection, capability authority, and spending approval
+  as separate decisions. Do not create a separate readiness document for this
+  block.
+
 Phase Plan:
 
 - Each phase should have intent, work, risk, stop conditions, and validation.
@@ -275,6 +285,8 @@ plan exists or document formatting passes.
   implementation?
 - Does agent architecture, when present, have evidence-based pattern selection,
   distinct output contracts, fan-in rules, and improvement metrics?
+- Does each model-backed phase carry a bounded model-cost policy with versioned
+  pricing, usage observations, escalation/HITL, and rollback rules?
 - Are stop conditions explicit?
 - Are governance rules included when structural consistency is requested?
 - Is the branch operation contract clear enough for another worker to continue,

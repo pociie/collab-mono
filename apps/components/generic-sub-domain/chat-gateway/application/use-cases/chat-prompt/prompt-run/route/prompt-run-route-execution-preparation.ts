@@ -84,6 +84,14 @@ export class PromptRunRouteExecutionPreparation {
       agentRuntimeProfile: input.routeCollaboration.agentRuntimeProfile,
       routingContextSummary: input.routeCollaboration.routingContextSummary,
     });
+    this.context.runtimeContextDisclosureShadowObserver?.observe({
+      client: input.client,
+      runId: runtimeClaimBinding.orchestratorRun.id,
+      requestRefId: input.requestRef.id,
+      requestSummary: input.request.content,
+      workspacePath: input.workspacePath,
+      generateStructuredOutput: input.routeCollaboration.generateStructuredOutput,
+    });
     const routeExecutionReadiness = PromptRunRouteExecutionReadinessContext.from({
       client: input.client,
       request: input.request,

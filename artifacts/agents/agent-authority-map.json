@@ -4,11 +4,32 @@
   "frameworkCatalogRef": "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
   "profiles": [
     {
+      "agentId": "bounded-integration-owner",
+      "profileRef": "artifacts/agents/engineering/agents/bounded-integration-owner.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "bounded-source-integration-report"
+    },
+    {
+      "agentId": "bounded-source-implementer",
+      "profileRef": "artifacts/agents/engineering/agents/bounded-source-implementer.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "bounded-source-change-report"
+    },
+    {
       "agentId": "context-curator",
       "profileRef": "artifacts/agents/agent-operation/agents/context-curator.yaml",
       "responsibilityClass": "specialist",
       "authorityMode": "advisory",
       "defaultOutputContract": "context-selection-report"
+    },
+    {
+      "agentId": "document-integration-owner",
+      "profileRef": "artifacts/agents/agent-operation/agents/document-integration-owner.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "shared-document-publication-report"
     },
     {
       "agentId": "plan-slicer",

@@ -54,7 +54,7 @@ interface DeliveryArchitectureAdapter {
     | 'approval'
     | 'monitoring'
   )[];
-  readonly completionUnit: 'stage' | 'branch' | 'revision' | 'task' | 'subtree' | 'slice';
+  readonly completionUnit: 'stage' | 'branch' | 'revision' | 'task' | 'subtree' | 'slice' | 'phase';
   readonly aggregationRule:
     | 'ordered_terminal'
     | 'all_required'
@@ -89,14 +89,14 @@ not rewrite accepted contributions or create the integration commit.
 
 ## Common Pattern Compatibility
 
-| Pattern | Completion and aggregation | Commit boundary | Recovery and reporting |
-| ------- | -------------------------- | --------------- | ---------------------- |
-| `pipeline` | Each required stage completes in dependency order; the terminal output must retain upstream refs. | Commit after the selected pipeline slice and its validation complete, not after every stage by default. | Resume from the earliest invalidated stage and preserve completed upstream evidence. |
-| `fan_out_fan_in` | Distinct contributions are synthesized by `all_required`, quorum, veto, or owner policy. | Workers do not commit the shared slice by default; the fan-in owner creates the accepted commit set. | Retry or defer only invalid branches, then rerun synthesis against the revised input set. |
-| `expert_pool` | Router evidence selects one or more specialist routes; non-selected routes remain routing evidence. | Only accepted selected-route source contributions enter the commit set. | Recover routing separately from specialist execution and observe route misses. |
-| `generator_validator` | A revision becomes deliverable only when the named validator accepts it within the revision budget. | Commit the accepted revision; failed drafts and feedback remain session evidence. | Resume from the latest accepted base plus bounded validator feedback, not the full draft history. |
-| `supervisor` | Dynamically discovered tasks count only after assignment, output materialization, and supervisor synthesis. | Supervisor or named delivery owner creates the commit set after the task set is frozen for the gate. | Preserve failed, cancelled, and undispatched tasks; do not hide them when the supervisor synthesizes. |
-| `hierarchical_delegation` | Each lead synthesizes a bounded subtree, then the parent synthesizes lead outputs without losing leaf refs. | A lead may create a subtree commit set in an isolated branch; parent integration remains a separate commit and decision boundary. | Recover at the smallest affected subtree and propagate revised evidence to ancestors. |
+| Pattern                   | Completion and aggregation                                                                                  | Commit boundary                                                                                                                   | Recovery and reporting                                                                                |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pipeline`                | Each required stage completes in dependency order; the terminal output must retain upstream refs.           | Commit after the selected pipeline slice and its validation complete, not after every stage by default.                           | Resume from the earliest invalidated stage and preserve completed upstream evidence.                  |
+| `fan_out_fan_in`          | Distinct contributions are synthesized by `all_required`, quorum, veto, or owner policy.                    | Workers do not commit the shared slice by default; the fan-in owner creates the accepted commit set.                              | Retry or defer only invalid branches, then rerun synthesis against the revised input set.             |
+| `expert_pool`             | Router evidence selects one or more specialist routes; non-selected routes remain routing evidence.         | Only accepted selected-route source contributions enter the commit set.                                                           | Recover routing separately from specialist execution and observe route misses.                        |
+| `generator_validator`     | A revision becomes deliverable only when the named validator accepts it within the revision budget.         | Commit the accepted revision; failed drafts and feedback remain session evidence.                                                 | Resume from the latest accepted base plus bounded validator feedback, not the full draft history.     |
+| `supervisor`              | Dynamically discovered tasks count only after assignment, output materialization, and supervisor synthesis. | Supervisor or named delivery owner creates the commit set after the task set is frozen for the gate.                              | Preserve failed, cancelled, and undispatched tasks; do not hide them when the supervisor synthesizes. |
+| `hierarchical_delegation` | Each lead synthesizes a bounded subtree, then the parent synthesizes lead outputs without losing leaf refs. | A lead may create a subtree commit set in an isolated branch; parent integration remains a separate commit and decision boundary. | Recover at the smallest affected subtree and propagate revised evidence to ancestors.                 |
 
 Coordinator-only execution maps to the same contract with one assignment, one
 owner decision, `local_owner` or `coordination_and_integration` mode, and no
@@ -136,8 +136,10 @@ Communication methods affect evidence flow, not commit authority.
 - `evaluator_feedback` creates a revision edge, not a completion event.
 - `quorum_decision` records votes, quorum, veto, dissent, and decision owner.
 - `route_mediation` records selected route evidence.
-- `context_request`, `approval_request`, and `coordination_negotiation`
-  interrupt delivery and require resume material.
+- `context_request`, `approval_request`, `human_decision_request`, and
+  `coordination_negotiation` interrupt delivery and require resume material.
+  A human decision selects only the declared bounded action; it does not imply
+  commit, ownership, completion, or successor authority.
 - `final_synthesis` materializes the accepted output but does not bypass
   validation, ownership, or source-control gates.
 
@@ -192,11 +194,12 @@ Only the named delivery owner may stage the accepted path set. Stage explicit
 paths and compare them with session ownership claims. Do not use worker count,
 worker completion, or access to a shared worktree as commit authority.
 
-One slice may produce several commits by reviewable meaning. Several worker
-commits may also be integrated when isolated branches are part of the frozen
-contract. In either case record one `commit_set` that maps accepted outputs,
-validation, and final branch commits. Preserve rejected, superseded, or
-unintegrated worker commits as evidence without claiming delivery.
+For plan-driven work, the outer delivery adapter uses `completionUnit: phase`
+and `commitGranularity: phase_atomic`. Accepted internal slices aggregate into
+one phase commit after the phase validation ladder passes. Worker branches and
+revisions remain contribution evidence and do not require intermediate commits
+in the integration branch. Preserve rejected, superseded, or unintegrated
+contributions as evidence without claiming delivery.
 
 Because Git and the session ledger are not one transaction, record commit
 intent, create the Git commit, finalize the commit record, then publish the
@@ -209,6 +212,9 @@ Metrics keep their original scope and aggregate only after pattern-local gates.
 
 - Sum additive counts such as tokens, calls, failures, and duration with
   concurrency-aware wall-time separation.
+- Separate uncached input, cached input, cache writes, output, reasoning, tool,
+  container, and other metered cost before applying the selected price
+  snapshot.
 - Use maximum or distribution values for queue depth, fan-in wait, heartbeat
   age, and review latency.
 - Preserve branch, revision, task, and subtree labels before computing slice or
@@ -217,6 +223,15 @@ Metrics keep their original scope and aggregate only after pattern-local gates.
   failed workers, and coordinator interventions separately from delivered
   output.
 - Distinguish exact, estimated, and inferred values.
+- Compute cost per successful task only from outputs that passed their declared
+  contract and validation; retain failed and rejected attempt cost separately.
+
+Model cost aggregation follows
+[Model Cost Routing Governance](model-cost-routing-governance.md). Preserve the
+requested and returned model identities, canonical effort, surface preset,
+service class, price snapshot, and assignment/phase/session scopes. Do not
+aggregate currency across snapshots or providers without an explicit
+normalization policy.
 
 Final completion is decided by acceptance evidence. Metrics explain progress,
 cost, quality, coordination, delivery, and recovery; they do not silently turn
@@ -248,6 +263,8 @@ Stop delivery or keep it unresolved when:
 - staging includes paths outside accepted claims or the slice;
 - failed or non-selected contributions are rewritten as delivered;
 - metrics are aggregated across incompatible scopes without labels;
+- model cost omits failed attempts, uses a stale/unidentified price snapshot,
+  or reports a partial estimate as exact;
 - a commit exists but cannot be reconciled with the session ledger.
 
 ## Relationship To Other Documents

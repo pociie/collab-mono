@@ -21,6 +21,8 @@ signals, and improvement proposals.
   evaluating execution quality.
 - Maintain read models for runtime planning, context inspection, execution
   confidence, handoff evidence, and phase-level workflow architecture reports.
+- Discover bounded runtime-capability descriptors and decide progressive
+  disclosure candidates without granting execution authority.
 - Provide composition bundles that wire runtime use cases to selected adapters.
 - Keep SDK-specific execution behind runtime orchestration and composition
   surfaces.
@@ -65,6 +67,19 @@ signals, and improvement proposals.
 
 Prefer explicit subpaths for collaborators. Do not deep-import private
 `domain`, `application`, `adapters`, or concrete SDK files.
+
+### Runtime-context discovery
+
+The composition surface can assemble a bounded, read-only discovery pipeline
+for repository-owned agent, skill, MCP, and loop descriptors. The model sees
+only sanitized descriptors and proposes candidates; deterministic domain
+admission remains authoritative for kind, level, round, item, body, and token
+budgets. Discovery and selection never grant tool, MCP, filesystem, or runtime
+execution authority.
+
+The current slice plans descriptor and body disclosure but does not materialize
+selected bodies into a prompt. Sufficiency re-evaluation and effective context
+rollout remain later, explicitly gated work.
 
 ## Structure Notes
 

@@ -93,13 +93,19 @@ use a separate execution-readiness lifecycle before implementation begins:
 ```text
 draft_written
   -> document_validated
-  -> readiness_review
-       -> ready
-       -> ready_with_warnings
-       -> rescope -> draft_written
-       -> blocked -> stop
+  -> minimal_phase_entry
+       -> execute_now
+       -> ask_human -> resume_same_phase
+       -> guarded_readiness
+            -> ready
+            -> ready_with_warnings
+            -> one_bounded_correction -> guarded_readiness
+            -> ask_human
+            -> blocked -> stop
   -> active_slice_enabled
   -> execution
+  -> phase_validation
+  -> phase_atomic_commit
 ```
 
 The plan-generation owner must hand off the materialized plan path, document
@@ -114,8 +120,14 @@ must return a review artifact ref and one readiness decision.
   environment, or tool capability changes.
 
 Do not treat plan creation, formatting success, or analyzer output alone as
-execution readiness. The accepted readiness review must be referenced from the
-plan or its active work-order record before implementation starts.
+execution readiness. Ordinary bounded phases may reference a canonical
+`minimal-phase-entry/v1` decision instead of a tracked readiness document.
+Guarded phases reference the accepted full readiness review.
+
+A completed phase selects its declared successor directly. Reopening the phase
+or rediscovering its successor requires a user-reopen or material-invalidation
+ref. Missing user intent enters `ask_human`; it does not create a recursive
+audit or plan-generation cycle.
 
 ## Runtime Work Session Lifecycle
 

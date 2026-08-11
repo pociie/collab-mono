@@ -26,11 +26,21 @@ readiness, Woodpecker status expectations, and post-merge delivery evidence.
 - Do not stash, reset, clean, rebase, or discard user changes without explicit
   operator approval.
 - Keep each branch owned by one working tree at a time.
-- Execute one bounded slice before grouping delivery commits.
-- Commit by reviewable meaning: plan/document update, product behavior slice,
-  validation/tooling support, or follow-up cleanup.
+- Execute one bounded phase before creating its delivery commit. Internal slices
+  are edit, ownership, retry, and validation units; they are not commits by
+  default.
+- Use `phase_atomic` commit granularity for plan-driven work: source, tests,
+  accepted stable documents, and validation/tooling changes required by the
+  phase enter one commit after phase validation.
+- If a phase is too broad for one reviewable commit, split the phase before
+  execution instead of producing readiness, correction, implementation, and
+  delivery commits for the same goal.
 - Bind role-based commit creation to the selected architecture's aggregation
   and delivery authority; worker completion alone never grants commit authority.
+- Publish an agent-owned draft into a shared tracked document only through
+  [Shared Document Publication Governance](shared-document-publication-governance.md):
+  accepted handoff, exact target claim, expected-base check,
+  copy-to-temporary-sibling, atomic rename, validation, and explicit staging.
 - Push the branch after validation evidence is recorded.
 - Open a pull request when the slice is ready for review, and include plan
   references, changed artifacts, validation evidence, and remaining risk.
@@ -55,6 +65,45 @@ Git allows a branch to be checked out in only one worktree at a time. If the
 intended branch is already checked out elsewhere, create a new branch or move
 the work through an explicit handoff.
 
+### Cross-Worktree Coordination
+
+A worktree isolates uncommitted filesystem state. It does not isolate branch
+semantics, shared schemas, public contracts, generated registries, or the order
+in which contributions enter one integration target.
+
+Before dispatch, resume, review, and integration, compare every active
+assignment that has the same repository and integration target. Record and
+check:
+
+- exact write paths and semantic conflict domains;
+- child branch, child baseline, target ref, and expected target HEAD;
+- governing contract ids and content digests;
+- required integration predecessors and the current contribution state.
+
+Worktree lineage and Git baseline selection are separate facts. Naming a parent
+worktree does not prove which ref or commit created the child. Verify the
+created child's actual HEAD against the recorded baseline before dispatch; if
+it differs, retire the still-clean child and create a correctly based one.
+
+Different worktree ids do not make overlapping claims safe. Serialize the
+assignments or fence the later contribution when their exact paths or semantic
+conflict domains overlap. A semantic conflict domain represents a shared
+resource such as a database schema, public API, migration sequence, generated
+registry, boundary map, or shared plan even when the assignments edit different
+files.
+
+If a governing contract or target baseline changes after a contribution is
+committed, preserve the commit and stop successor review or integration. Resume
+from a fresh child based on the accepted target, apply or rework the preserved
+commit there, and run independent validation against the new contract. Do not
+count governing-contract drift as another implementation retry.
+
+Retire a child worktree only after its terminal lifecycle is settled and its
+commit is integrated, explicitly superseded, or otherwise reachable through a
+retained branch, tag, or remote ref. Verify the contribution commit exists and
+is an ancestor of that retained ref; do not accept a self-attested reachability
+boolean. Worktree removal must not be used to discard unresolved source changes.
+
 ## Dirty Checkout Policy
 
 Before editing source, inspect the current checkout:
@@ -77,12 +126,25 @@ After a slice passes its validation ladder:
    [Slice Delivery Checkpoint](../hooks/slice-delivery-checkpoint.md) to resolve
    pattern aggregation, delivery ownership, session claims, and explicit stage
    paths.
-2. Review the diff and separate unrelated changes.
-3. Create one or more commits with clear, bounded messages.
-4. Record the commit set and slice summary in the work session.
-5. Push the branch to the remote.
-6. Open a pull request against the selected base branch.
-7. Record the pull request link or creation blocker in the loop report.
+2. Reconcile any shared-document publication intent, accepted draft digest,
+   atomic replacement, and post-publication validation.
+3. Review the diff and separate unrelated changes.
+4. Create one phase commit with a clear, bounded message. Use an exception only
+   for an operator-requested checkpoint, an external SHA-only review boundary,
+   unrecoverable interruption risk, or a genuinely independent release phase.
+5. Record the commit set and slice summary in the work session.
+6. Push the branch to the remote.
+7. Open a pull request against the selected base branch.
+8. Record the pull request link or creation blocker in the loop report.
+
+Before the phase commit, freeze review candidates with the base revision,
+accepted path digests, patch or tree digest, plan/profile digests, session
+revision, and validator decision ref. This digest set supplies immutable review
+evidence without requiring an intermediate Git commit.
+
+Do not create a follow-up commit only to insert the commit's own SHA into a
+tracked delivery document. Record the actual SHA after commit in the canonical
+runtime ledger, user report, and pull request evidence.
 
 Pull request text should include:
 

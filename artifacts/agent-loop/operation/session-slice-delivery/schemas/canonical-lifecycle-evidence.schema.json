@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/session-slice-delivery/canonical-lifecycle-evidence.schema.json",
+  "title": "Untrusted Canonical Lifecycle Evidence Structure",
+  "$comment": "This schema validates shape only. Authority requires a trusted canonical-ledger reader verifier to revalidate the receipt, binding, digest, and latest offset.",
+  "type": "object",
+  "required": [
+    "canonicalLedgerReadRef",
+    "readerBindingRef",
+    "receiptRef",
+    "ledgerDigest",
+    "latestEventOffset",
+    "events"
+  ],
+  "properties": {
+    "canonicalLedgerReadRef": { "$ref": "#/$defs/opaqueRef" },
+    "readerBindingRef": { "$ref": "#/$defs/opaqueRef" },
+    "receiptRef": { "$ref": "#/$defs/opaqueRef" },
+    "ledgerDigest": { "$ref": "#/$defs/sha256" },
+    "latestEventOffset": { "type": "integer", "minimum": 0 },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "ref", "subjectRefs"],
+        "properties": {
+          "kind": {
+            "enum": [
+              "assignment_accepted",
+              "validation_accepted",
+              "ownership_claim_acquired",
+              "ownership_claim_released",
+              "delivery_completed",
+              "commit_completed",
+              "human_gate_resolved",
+              "lifecycle_gap_detected",
+              "verification_claim_acquired",
+              "immutable_output_verified",
+              "delivery_reconciled",
+              "commit_reconciled",
+              "verification_claim_released",
+              "projection_reconciled",
+              "checkpoint_replayed",
+              "checkpoint_forked",
+              "recovery_abandoned",
+              "fresh_independent_readiness_accepted"
+            ]
+          },
+          "ref": { "$ref": "#/$defs/opaqueRef" },
+          "subjectRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/opaqueRef" },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "opaqueRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

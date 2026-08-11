@@ -25,6 +25,7 @@
     "commitAuthority",
     "commitAuthorityEvidenceRefs",
     "commitOutcome",
+    "lifecycleLedger",
     "metricSnapshotRefs",
     "nextAction"
   ],
@@ -81,7 +82,16 @@
           },
           "commitAuthority": { "type": "string", "minLength": 1 },
           "commitBoundary": {
-            "enum": ["none", "stage", "branch", "revision", "task", "subtree", "slice", "parent_integration"]
+            "enum": [
+              "none",
+              "stage",
+              "branch",
+              "revision",
+              "task",
+              "subtree",
+              "slice",
+              "parent_integration"
+            ]
           },
           "partialCompletionPolicy": { "type": "string", "minLength": 1 },
           "recoveryScope": { "enum": ["stage", "branch", "revision", "task", "subtree", "slice"] },
@@ -142,8 +152,27 @@
           "patternLayer": { "type": "string" },
           "assignmentRef": { "type": "string" },
           "agentBindingRef": { "type": "string", "minLength": 1 },
-          "kind": { "enum": ["source_change", "finding", "validation", "route_decision", "approval", "monitoring"] },
-          "status": { "enum": ["accepted", "rejected", "deferred", "non_selected", "blocked", "failed", "monitoring_only"] },
+          "kind": {
+            "enum": [
+              "source_change",
+              "finding",
+              "validation",
+              "route_decision",
+              "approval",
+              "monitoring"
+            ]
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "deferred",
+              "non_selected",
+              "blocked",
+              "failed",
+              "monitoring_only"
+            ]
+          },
           "evidenceRefs": { "type": "array", "items": { "type": "string" } }
         },
         "additionalProperties": false
@@ -166,13 +195,16 @@
               "route_mediation",
               "context_request",
               "approval_request",
+              "human_decision_request",
               "coordination_negotiation",
               "final_synthesis"
             ]
           },
           "fromRef": { "type": "string", "minLength": 1 },
           "toRef": { "type": "string", "minLength": 1 },
-          "status": { "enum": ["sent", "received", "accepted", "rejected", "blocked", "superseded"] },
+          "status": {
+            "enum": ["sent", "received", "accepted", "rejected", "blocked", "superseded"]
+          },
           "evidenceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
         },
         "additionalProperties": false
@@ -182,13 +214,35 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["laneId", "mode", "normalizedContributionKind", "contributionRefs", "provenanceRefs", "status"],
+        "required": [
+          "laneId",
+          "mode",
+          "normalizedContributionKind",
+          "contributionRefs",
+          "provenanceRefs",
+          "status"
+        ],
         "properties": {
           "laneId": { "type": "string", "minLength": 1 },
-          "mode": { "enum": ["serial-first", "parallel-safe", "read-only-review", "monitor", "context-defined"] },
+          "mode": {
+            "enum": [
+              "serial-first",
+              "parallel-safe",
+              "read-only-review",
+              "monitor",
+              "context-defined"
+            ]
+          },
           "contextModeId": { "type": "string", "minLength": 1 },
           "normalizedContributionKind": {
-            "enum": ["source_change", "finding", "validation", "route_decision", "approval", "monitoring"]
+            "enum": [
+              "source_change",
+              "finding",
+              "validation",
+              "route_decision",
+              "approval",
+              "monitoring"
+            ]
           },
           "contributionRefs": { "type": "array", "items": { "type": "string" } },
           "provenanceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
@@ -263,7 +317,9 @@
     "validationRefs": { "type": "array", "items": { "type": "string" } },
     "ownershipClaimRefs": { "type": "array", "items": { "type": "string" } },
     "stagePaths": { "type": "array", "items": { "type": "string" } },
-    "commitPolicy": { "enum": ["automatic_after_validation", "approval_required", "manual_only", "no_commit"] },
+    "commitPolicy": {
+      "enum": ["automatic_after_validation", "approval_required", "manual_only", "no_commit"]
+    },
     "deliveryOwner": { "type": "string", "minLength": 1 },
     "commitAuthority": { "type": "string", "minLength": 1 },
     "commitAuthorityEvidenceRefs": {
@@ -273,9 +329,23 @@
     },
     "commitOutcome": {
       "type": "object",
-      "required": ["status"],
+      "required": ["status", "outcomeCode"],
       "properties": {
-        "status": { "enum": ["committed", "no_commit", "pending", "blocked", "reconciliation_required"] },
+        "status": {
+          "enum": ["committed", "no_commit", "pending", "blocked", "reconciliation_required"]
+        },
+        "outcomeCode": {
+          "enum": [
+            "committed",
+            "policy_no_commit",
+            "approval_pending",
+            "manual_commit_pending",
+            "authority_blocked",
+            "validation_blocked",
+            "lifecycle_reconciliation_required",
+            "reconciliation_failed"
+          ]
+        },
         "intentRef": { "type": "string" },
         "commitRefs": { "type": "array", "items": { "type": "string" } },
         "commitSet": {
@@ -284,7 +354,7 @@
             "type": "object",
             "required": [
               "commitRef",
-              "purpose",
+              "purposeCode",
               "contributionRefs",
               "paths",
               "validationRefs",
@@ -294,7 +364,14 @@
             ],
             "properties": {
               "commitRef": { "type": "string", "minLength": 1 },
-              "purpose": { "type": "string", "minLength": 1 },
+              "purposeCode": {
+                "enum": [
+                  "accepted_slice_delivery",
+                  "accepted_subtree_delivery",
+                  "reconciliation_checkpoint",
+                  "documentation_delivery"
+                ]
+              },
               "patternLayerId": { "type": "string", "minLength": 1 },
               "subtreeRef": { "type": "string", "minLength": 1 },
               "contributionRefs": {
@@ -315,24 +392,731 @@
               "parentRefs": { "type": "array", "items": { "type": "string" } },
               "treeDigest": { "type": "string", "minLength": 1 },
               "integrationState": {
-                "enum": ["subtree_only", "integrated", "superseded", "rejected", "reconciliation_required"]
+                "enum": [
+                  "subtree_only",
+                  "integrated",
+                  "superseded",
+                  "rejected",
+                  "reconciliation_required"
+                ]
               }
             },
             "additionalProperties": false
           }
         },
-        "reason": { "type": "string" },
         "reconciliationRef": { "type": "string" },
         "expectedBaseRef": { "type": "string", "minLength": 1 },
         "expectedTreeDigest": { "type": "string", "minLength": 1 }
       },
       "additionalProperties": false
     },
+    "lifecycleLedger": {
+      "type": "object",
+      "required": [
+        "externalExecutionState",
+        "canonicalLifecycleState",
+        "alignment",
+        "externalCompletionRefs",
+        "canonicalLedgerReadRef",
+        "canonicalEventRefs",
+        "detectedMissingFactKinds",
+        "missingFactKinds",
+        "humanGate",
+        "immutableVerificationRefs",
+        "recoveryAttempt",
+        "reconciliation",
+        "projection",
+        "successorFence",
+        "authorityEffect"
+      ],
+      "properties": {
+        "externalExecutionState": {
+          "enum": ["completed", "not_completed", "unknown"]
+        },
+        "canonicalLifecycleState": {
+          "enum": ["completed", "in_progress", "missing", "contradictory", "unknown"]
+        },
+        "alignment": {
+          "enum": ["aligned", "diverged", "reconciled", "blocked"]
+        },
+        "externalCompletionRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/opaqueRef" },
+          "uniqueItems": true
+        },
+        "canonicalLedgerReadRef": { "$ref": "#/$defs/opaqueRef" },
+        "canonicalEventRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/opaqueRef" },
+          "uniqueItems": true
+        },
+        "detectedMissingFactKinds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/missingFactKind" },
+          "uniqueItems": true
+        },
+        "missingFactKinds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/missingFactKind" },
+          "uniqueItems": true
+        },
+        "divergenceRef": { "$ref": "#/$defs/opaqueRef" },
+        "humanGate": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["not_required", "pending", "resolved"] },
+            "gateRef": { "$ref": "#/$defs/opaqueRef" },
+            "decisionRef": { "$ref": "#/$defs/opaqueRef" },
+            "decisionOwnerRef": { "$ref": "#/$defs/opaqueRef" },
+            "decidedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+            },
+            "selectedAction": { "$ref": "#/$defs/lifecycleRecoveryAction" }
+          },
+          "oneOf": [
+            {
+              "properties": { "status": { "const": "not_required" } },
+              "not": {
+                "anyOf": [
+                  { "required": ["gateRef"] },
+                  { "required": ["decisionRef"] },
+                  { "required": ["decisionOwnerRef"] },
+                  { "required": ["decidedAt"] },
+                  { "required": ["selectedAction"] }
+                ]
+              }
+            },
+            {
+              "properties": { "status": { "const": "pending" } },
+              "required": ["gateRef"],
+              "not": {
+                "anyOf": [
+                  { "required": ["decisionRef"] },
+                  { "required": ["decisionOwnerRef"] },
+                  { "required": ["decidedAt"] },
+                  { "required": ["selectedAction"] }
+                ]
+              }
+            },
+            {
+              "properties": { "status": { "const": "resolved" } },
+              "required": [
+                "gateRef",
+                "decisionRef",
+                "decisionOwnerRef",
+                "decidedAt",
+                "selectedAction"
+              ]
+            }
+          ],
+          "additionalProperties": false
+        },
+        "immutableVerificationRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/opaqueRef" },
+          "uniqueItems": true
+        },
+        "recoveryAttempt": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "enum": ["not_required", "pending", "active", "completed", "failed", "abandoned"]
+            },
+            "attemptRef": { "$ref": "#/$defs/opaqueRef" },
+            "idempotencyKey": { "$ref": "#/$defs/opaqueRef" },
+            "supersedesAttemptRef": { "$ref": "#/$defs/opaqueRef" }
+          },
+          "oneOf": [
+            {
+              "properties": { "status": { "const": "not_required" } },
+              "not": {
+                "anyOf": [
+                  { "required": ["attemptRef"] },
+                  { "required": ["idempotencyKey"] },
+                  { "required": ["supersedesAttemptRef"] }
+                ]
+              }
+            },
+            {
+              "properties": {
+                "status": {
+                  "enum": ["pending", "active", "completed", "failed", "abandoned"]
+                }
+              },
+              "required": ["attemptRef", "idempotencyKey"]
+            }
+          ],
+          "additionalProperties": false
+        },
+        "reconciliation": {
+          "type": "object",
+          "required": [
+            "status",
+            "mode",
+            "eventEvidence",
+            "verificationClaimRefs",
+            "residualGapCodes"
+          ],
+          "properties": {
+            "status": {
+              "enum": ["not_required", "pending", "in_progress", "completed", "failed", "abandoned"]
+            },
+            "mode": {
+              "oneOf": [{ "const": "none" }, { "$ref": "#/$defs/lifecycleRecoveryAction" }]
+            },
+            "eventEvidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["kind", "ref", "subjectRefs"],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "lifecycle_gap_detected",
+                      "verification_claim_acquired",
+                      "immutable_output_verified",
+                      "delivery_reconciled",
+                      "commit_reconciled",
+                      "verification_claim_released",
+                      "projection_reconciled",
+                      "checkpoint_replayed",
+                      "checkpoint_forked",
+                      "recovery_abandoned"
+                    ]
+                  },
+                  "ref": { "$ref": "#/$defs/opaqueRef" },
+                  "subjectRefs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "$ref": "#/$defs/opaqueRef" },
+                    "uniqueItems": true
+                  }
+                },
+                "additionalProperties": false
+              },
+              "uniqueItems": true
+            },
+            "verificationClaimRefs": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/opaqueRef" },
+              "uniqueItems": true
+            },
+            "residualGapCodes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "historical_claim_acquisition_unrecorded",
+                  "historical_claim_transfer_unrecorded",
+                  "historical_handoff_acceptance_unrecorded",
+                  "external_worker_accounting_unavailable",
+                  "validation_environment_mismatch"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "projection": {
+          "type": "object",
+          "required": ["status", "evidenceRefs"],
+          "properties": {
+            "status": {
+              "enum": ["fresh", "stale", "rebuild_required", "reconciled", "failed"]
+            },
+            "canonicalEventOffset": { "type": "integer", "minimum": 0 },
+            "projectionRevision": { "type": "integer", "minimum": 0 },
+            "evidenceRefs": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/opaqueRef" },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "successorFence": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["not_required", "open", "released"] },
+            "fenceRef": { "$ref": "#/$defs/opaqueRef" },
+            "releaseDecisionRef": { "$ref": "#/$defs/opaqueRef" },
+            "releaseDecisionKind": { "const": "fresh_independent_readiness_accepted" }
+          },
+          "oneOf": [
+            {
+              "properties": { "status": { "const": "not_required" } },
+              "not": {
+                "anyOf": [
+                  { "required": ["fenceRef"] },
+                  { "required": ["releaseDecisionRef"] },
+                  { "required": ["releaseDecisionKind"] }
+                ]
+              }
+            },
+            {
+              "properties": { "status": { "const": "open" } },
+              "required": ["fenceRef"],
+              "not": {
+                "anyOf": [
+                  { "required": ["releaseDecisionRef"] },
+                  { "required": ["releaseDecisionKind"] }
+                ]
+              }
+            },
+            {
+              "properties": { "status": { "const": "released" } },
+              "required": ["fenceRef", "releaseDecisionRef", "releaseDecisionKind"]
+            }
+          ],
+          "additionalProperties": false
+        },
+        "authorityEffect": { "const": "none" }
+      },
+      "additionalProperties": false
+    },
     "metricSnapshotRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-    "residualRisk": { "type": "array", "items": { "type": "string" } },
+    "residualRiskCodes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "historical_lifecycle_gap",
+          "external_worker_accounting_gap",
+          "toolchain_mismatch",
+          "validation_receipt_unavailable",
+          "projection_rebuild_pending"
+        ]
+      },
+      "uniqueItems": true
+    },
     "nextAction": { "enum": ["next_slice", "pause", "rescope", "blocked", "completion_candidate"] }
   },
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": { "canonicalLifecycleState": { "const": "completed" } },
+            "required": ["canonicalLifecycleState"]
+          }
+        },
+        "required": ["lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": { "canonicalEventRefs": { "minItems": 1 } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "status": { "const": "committed" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["commitOutcome"]
+      },
+      "then": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "outcomeCode": { "const": "committed" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": { "alignment": { "const": "aligned" } },
+            "required": ["alignment"]
+          }
+        },
+        "required": ["lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "detectedMissingFactKinds": { "maxItems": 0 },
+              "missingFactKinds": { "maxItems": 0 },
+              "humanGate": {
+                "properties": { "status": { "const": "not_required" } }
+              },
+              "immutableVerificationRefs": { "maxItems": 0 },
+              "recoveryAttempt": {
+                "properties": { "status": { "const": "not_required" } }
+              },
+              "reconciliation": {
+                "properties": {
+                  "status": { "const": "not_required" },
+                  "mode": { "const": "none" },
+                  "eventEvidence": { "maxItems": 0 },
+                  "verificationClaimRefs": { "maxItems": 0 },
+                  "residualGapCodes": { "maxItems": 0 }
+                }
+              },
+              "successorFence": {
+                "properties": { "status": { "const": "not_required" } }
+              }
+            },
+            "not": { "required": ["divergenceRef"] }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "alignment": { "enum": ["diverged", "reconciled", "blocked"] }
+            },
+            "required": ["alignment"]
+          }
+        },
+        "required": ["lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "lifecycleLedger": {
+            "required": ["divergenceRef"],
+            "properties": {
+              "recoveryAttempt": {
+                "properties": {
+                  "status": { "enum": ["pending", "active", "completed", "failed", "abandoned"] }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "humanGate": {
+                "properties": { "status": { "const": "pending" } },
+                "required": ["status"]
+              }
+            }
+          }
+        },
+        "required": ["lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "recoveryAttempt": {
+                "properties": { "status": { "const": "pending" } }
+              },
+              "reconciliation": {
+                "properties": {
+                  "status": { "const": "pending" },
+                  "mode": { "const": "none" },
+                  "verificationClaimRefs": { "maxItems": 0 }
+                }
+              },
+              "successorFence": {
+                "properties": { "status": { "const": "open" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "status": { "const": "no_commit" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["commitOutcome"]
+      },
+      "then": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "outcomeCode": { "const": "policy_no_commit" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "status": { "const": "pending" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["commitOutcome"]
+      },
+      "then": {
+        "properties": {
+          "commitOutcome": {
+            "properties": {
+              "outcomeCode": { "enum": ["approval_pending", "manual_commit_pending"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "status": { "const": "blocked" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["commitOutcome"]
+      },
+      "then": {
+        "properties": {
+          "commitOutcome": {
+            "properties": {
+              "outcomeCode": {
+                "enum": ["authority_blocked", "validation_blocked", "reconciliation_failed"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "commitOutcome": {
+            "properties": { "status": { "const": "reconciliation_required" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["commitOutcome"]
+      },
+      "then": {
+        "properties": {
+          "commitOutcome": {
+            "properties": {
+              "outcomeCode": { "const": "lifecycle_reconciliation_required" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": { "alignment": { "const": "diverged" } },
+            "required": ["alignment"]
+          }
+        },
+        "required": ["lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "commitOutcome": {
+            "properties": {
+              "status": { "enum": ["reconciliation_required", "blocked"] }
+            }
+          },
+          "lifecycleLedger": {
+            "properties": {
+              "detectedMissingFactKinds": { "minItems": 1 },
+              "missingFactKinds": { "minItems": 1 },
+              "humanGate": {
+                "properties": { "status": { "enum": ["pending", "resolved"] } }
+              },
+              "successorFence": {
+                "properties": { "status": { "const": "open" } }
+              }
+            }
+          },
+          "nextAction": { "enum": ["pause", "rescope", "blocked"] }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": { "alignment": { "const": "reconciled" } },
+            "required": ["alignment"]
+          }
+        },
+        "required": ["lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "missingFactKinds": { "maxItems": 0 },
+              "humanGate": {
+                "properties": { "status": { "const": "resolved" } }
+              },
+              "recoveryAttempt": {
+                "properties": { "status": { "const": "completed" } }
+              },
+              "reconciliation": {
+                "properties": {
+                  "status": { "const": "completed" },
+                  "eventEvidence": { "minItems": 1 }
+                }
+              },
+              "projection": {
+                "properties": {
+                  "status": { "enum": ["fresh", "reconciled"] },
+                  "evidenceRefs": { "minItems": 1 }
+                },
+                "required": ["canonicalEventOffset", "projectionRevision"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "reconciliation": {
+                "properties": {
+                  "status": { "const": "completed" },
+                  "mode": { "const": "reconcile_existing_immutable_output" }
+                },
+                "required": ["status", "mode"]
+              }
+            }
+          }
+        },
+        "required": ["lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "immutableVerificationRefs": { "minItems": 1 },
+              "reconciliation": {
+                "properties": {
+                  "verificationClaimRefs": { "minItems": 1 },
+                  "eventEvidence": {
+                    "allOf": [
+                      {
+                        "contains": {
+                          "properties": { "kind": { "const": "lifecycle_gap_detected" } },
+                          "required": ["kind"]
+                        }
+                      },
+                      {
+                        "contains": {
+                          "properties": {
+                            "kind": { "const": "verification_claim_acquired" }
+                          },
+                          "required": ["kind"]
+                        }
+                      },
+                      {
+                        "contains": {
+                          "properties": { "kind": { "const": "immutable_output_verified" } },
+                          "required": ["kind"]
+                        }
+                      },
+                      {
+                        "contains": {
+                          "properties": {
+                            "kind": { "enum": ["delivery_reconciled", "commit_reconciled"] }
+                          },
+                          "required": ["kind"]
+                        }
+                      },
+                      {
+                        "contains": {
+                          "properties": {
+                            "kind": { "const": "verification_claim_released" }
+                          },
+                          "required": ["kind"]
+                        }
+                      },
+                      {
+                        "contains": {
+                          "properties": { "kind": { "const": "projection_reconciled" } },
+                          "required": ["kind"]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "alignment": { "const": "reconciled" },
+              "detectedMissingFactKinds": { "contains": { "const": "claim_acquisition" } }
+            },
+            "required": ["alignment", "detectedMissingFactKinds"]
+          }
+        },
+        "required": ["lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "reconciliation": {
+                "properties": {
+                  "residualGapCodes": {
+                    "contains": { "const": "historical_claim_acquisition_unrecorded" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "nextAction": { "enum": ["completion_candidate", "next_slice"] },
+          "lifecycleLedger": {
+            "properties": { "alignment": { "const": "reconciled" } },
+            "required": ["alignment"]
+          }
+        },
+        "required": ["nextAction", "lifecycleLedger"]
+      },
+      "then": {
+        "properties": {
+          "lifecycleLedger": {
+            "properties": {
+              "successorFence": {
+                "properties": { "status": { "const": "released" } }
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {
@@ -421,7 +1205,9 @@
     },
     {
       "if": {
-        "properties": { "nextAction": { "const": "completion_candidate" } },
+        "properties": {
+          "nextAction": { "enum": ["completion_candidate", "next_slice"] }
+        },
         "required": ["nextAction"]
       },
       "then": {
@@ -443,6 +1229,24 @@
           "commitOutcome": {
             "properties": {
               "status": { "enum": ["committed", "no_commit"] }
+            }
+          },
+          "lifecycleLedger": {
+            "properties": {
+              "alignment": { "enum": ["aligned", "reconciled"] },
+              "missingFactKinds": { "maxItems": 0 },
+              "humanGate": {
+                "properties": { "status": { "enum": ["not_required", "resolved"] } }
+              },
+              "reconciliation": {
+                "properties": { "status": { "enum": ["not_required", "completed"] } }
+              },
+              "projection": {
+                "properties": { "status": { "enum": ["fresh", "reconciled"] } }
+              },
+              "successorFence": {
+                "properties": { "status": { "enum": ["not_required", "released"] } }
+              }
             }
           }
         }
@@ -471,6 +1275,35 @@
     }
   ],
   "$defs": {
+    "opaqueRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-]*$"
+    },
+    "missingFactKind": {
+      "enum": [
+        "delivery_checkpoint",
+        "claim_acquisition",
+        "claim_transfer",
+        "claim_release",
+        "commit_reconciliation",
+        "projection_reconciliation",
+        "validation_acceptance",
+        "handoff_acceptance",
+        "canonical_event_position",
+        "session_revision",
+        "worktree_identity"
+      ]
+    },
+    "lifecycleRecoveryAction": {
+      "enum": [
+        "reconcile_existing_immutable_output",
+        "replay_from_checkpoint",
+        "fork_from_checkpoint",
+        "abandon_delivery"
+      ]
+    },
     "quorumEvidence": {
       "type": "object",
       "required": [

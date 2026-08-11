@@ -22,17 +22,32 @@ Use this order unless the latest user request narrows the work:
    token/speed/quality improvement evidence.
 6. [Agent Composition](./agent-composition.md) when a loop needs reusable role
    profiles, skill binding, or report-only role selection.
-7. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
+7. [Model Cost Selection](./model-cost-selection.md) for every model-backed
+   assignment after role bounds resolve and before activation.
+8. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
    before dispatch when execution uses `.collab/memory`, multiple work
    sessions, resumable work, or parallel agent assignments. Reapply it at
    handoff, fan-in, pause, recovery, and close boundaries.
-8. [Slice Execution](./slice-execution.md)
-9. [Validation](./validation.md)
-10. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+9. [Session Execution Supervision](./session-execution-supervision.md) after
+   dispatch and throughout rolling waits, worker completion, settlement, and
+   close so progress, liveness, stalls, and orphaned state remain distinct.
+10. [Session Handoff](./session-handoff.md) when the current session must seal
+    and offer unfinished work to a distinct new chat or runtime session.
+11. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
+    session before it accepts ownership, creates successor attempts, or resumes
+    dispatch.
+12. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
+    must resume, restore owned resources, or fork from a recovery anchor.
+13. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
+    when an external task, worker, terminal, or commit reports completion but
+    the canonical runtime lifecycle ledger is stale, missing, or contradictory.
+14. [Slice Execution](./slice-execution.md)
+15. [Validation](./validation.md)
+16. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-11. [Lifecycle Transition](./lifecycle-transition.md)
-12. [Skill Improvement](./skill-improvement.md)
+17. [Lifecycle Transition](./lifecycle-transition.md)
+18. [Skill Improvement](./skill-improvement.md)
 
 When `loop-plan-generation` creates or updates a plan, its local production
 sequence is:
@@ -67,6 +82,9 @@ before agent composition, dispatch, or implementation.
   transfer are accepted.
 - Resolve every selected, nested, or inferred architecture through a delivery
   adapter before claiming commit or slice completion.
+- Resolve model quality, reasoning, provider compatibility, full-path cost,
+  usage observation, and one bounded escalation independently for each
+  model-backed assignment.
 - Derive a bounded active slice, preflight baselines and tools, and define
   context, validation, retry, evidence, and budget strategy before expensive
   execution starts.
@@ -87,7 +105,14 @@ When a hook is applied, record:
 - selected role profiles and skill bindings when agent composition was applied;
 - improvement dimensions targeted, such as root-cause discovery, token use,
   speed, quality, governance safety, or reusability;
+- model decision, price snapshot, cost envelope, actual usage, validation, and
+  escalation refs when model cost selection was applied;
 - warnings or blockers found;
 - work session, assignment, claim, checkpoint, or recovery refs when runtime
   session governance was applied;
+- supervision classification, progress and liveness clocks, declared wait,
+  repeated fingerprint, and worker disposition refs when execution supervision
+  was applied;
+- lifecycle divergence, human decision, reconciliation event, projection, and
+  successor-fence refs when ledger reconciliation was applied;
 - next slice or stop condition.

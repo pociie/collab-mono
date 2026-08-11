@@ -56,7 +56,12 @@
       "provenanceRetention": "retain_route_scores_selection_non_selection_and_specialist_refs",
       "recoveryScope": "branch",
       "contributionKinds": ["route_decision", "source_change", "finding", "validation"],
-      "requiredEvidenceKinds": ["route_evidence", "selected_route", "specialist_output", "fallback"],
+      "requiredEvidenceKinds": [
+        "route_evidence",
+        "selected_route",
+        "specialist_output",
+        "fallback"
+      ],
       "metricAggregation": ["route_labeled_rollup", "route_miss_rate", "fallback_count"]
     },
     {
@@ -75,7 +80,11 @@
       "recoveryScope": "revision",
       "contributionKinds": ["source_change", "validation", "finding"],
       "requiredEvidenceKinds": ["revision", "rubric", "validator_decision", "revision_budget"],
-      "metricAggregation": ["revision_labeled_rollup", "acceptance_latency", "revision_amplification"]
+      "metricAggregation": [
+        "revision_labeled_rollup",
+        "acceptance_latency",
+        "revision_amplification"
+      ]
     },
     {
       "adapterId": "delivery.supervisor.v1",
@@ -92,8 +101,19 @@
       "provenanceRetention": "retain_task_contract_assignment_output_failure_and_synthesis_refs",
       "recoveryScope": "task",
       "contributionKinds": ["source_change", "finding", "validation", "monitoring", "approval"],
-      "requiredEvidenceKinds": ["task_contract", "assignment", "worker_output", "supervisor_synthesis", "worker_cap"],
-      "metricAggregation": ["task_labeled_rollup", "worker_utilization", "dispatch_recovery", "supervisor_intervention"]
+      "requiredEvidenceKinds": [
+        "task_contract",
+        "assignment",
+        "worker_output",
+        "supervisor_synthesis",
+        "worker_cap"
+      ],
+      "metricAggregation": [
+        "task_labeled_rollup",
+        "worker_utilization",
+        "dispatch_recovery",
+        "supervisor_intervention"
+      ]
     },
     {
       "adapterId": "delivery.hierarchical-delegation.v1",
@@ -109,16 +129,30 @@
       "resumePolicy": "recover_smallest_invalidated_subtree_then_revalidate_ancestors",
       "provenanceRetention": "retain_leaf_subtree_parent_decision_and_integration_refs",
       "recoveryScope": "subtree",
-      "contributionKinds": ["source_change", "finding", "validation", "route_decision", "approval", "monitoring"],
-      "requiredEvidenceKinds": ["hierarchy", "leaf_output", "subtree_synthesis", "parent_synthesis", "authority_chain"],
-      "metricAggregation": ["subtree_labeled_rollup", "hierarchy_depth", "evidence_loss_count", "parent_integration_wait"]
+      "contributionKinds": [
+        "source_change",
+        "finding",
+        "validation",
+        "route_decision",
+        "approval",
+        "monitoring"
+      ],
+      "requiredEvidenceKinds": [
+        "hierarchy",
+        "leaf_output",
+        "subtree_synthesis",
+        "parent_synthesis",
+        "authority_chain"
+      ],
+      "metricAggregation": [
+        "subtree_labeled_rollup",
+        "hierarchy_depth",
+        "evidence_loss_count",
+        "parent_integration_wait"
+      ]
     }
   ],
-  "aggregationExtensions": [
-    "quorum",
-    "veto_or_quorum",
-    "owner_decision"
-  ],
+  "aggregationExtensions": ["quorum", "veto_or_quorum", "owner_decision"],
   "supportedCommunicationMethods": [
     "direct_handoff",
     "orchestrator_delegation",
@@ -128,6 +162,7 @@
     "route_mediation",
     "context_request",
     "approval_request",
+    "human_decision_request",
     "coordination_negotiation",
     "final_synthesis"
   ],

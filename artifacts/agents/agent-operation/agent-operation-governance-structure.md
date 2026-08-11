@@ -8,8 +8,9 @@ This document explains how agent-operation guidance is managed inside:
 artifacts/agents/agent-operation/
 ```
 
-The package owns loop-aware agent roles and skills for context curation, plan
-slicing, skill routing, and incremental execution across loop packages. Its
+The package owns loop-aware agent roles and skills for context curation, safe
+shared-document publication, plan slicing, skill routing, and incremental
+execution across loop packages. Its
 current rules are expressed only through local package files under
 `artifacts/agents/agent-operation/`.
 
@@ -20,6 +21,7 @@ artifacts/agents/agent-operation/
   agent-operation-governance-structure.md
   agents/
     context-curator.yaml
+    document-integration-owner.yaml
     plan-slicer.yaml
     skill-router.yaml
   skill/
@@ -88,6 +90,9 @@ When this package is used:
    current operation must use this package's local skills and role profiles.
 6. Report the role used, skill loaded, evidence inspected, and any role
    assignment left report-only.
+7. Bind `document-integration-owner` only after a draft handoff is accepted and
+   the loop can enforce the exact target claim, expected base digest,
+   no-content-edit boundary, validation, and commit policy.
 
 ## Guardrails
 
@@ -117,6 +122,7 @@ Common loop architecture references:
 - [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
 - [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
 - [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
+- [Shared Document Publication Governance](../../loop-architecture/core/shared-document-publication-governance.md)
 
 ## Discovered Source Evidence
 
@@ -137,6 +143,9 @@ current loop behavior is represented by:
 - `skill/context-engineering/` and `agents/context-curator.yaml`;
 - `skill/planning-and-task-breakdown/` and `agents/plan-slicer.yaml`;
 - `skill/incremental-implementation/` and `agents/plan-slicer.yaml`.
+- shared-document publication is represented by
+  `agents/document-integration-owner.yaml` and the common publication
+  governance; it introduces no private copy of the common skill.
 
 Other former agent skill bundles were not promoted because they either overlap
 with common agent-composition governance or lack a selected loop output

@@ -48,14 +48,14 @@
 
 ## Commit Set
 
-| Commit | Purpose / layer | Accepted contribution refs | Files | Parents / tree | Validation | Integration state |
-| ------ | --------------- | -------------------------- | ----- | -------------- | ---------- | ----------------- |
+| Commit | Purpose code / layer | Accepted contribution refs | Files | Parents / tree | Validation | Integration state |
+| ------ | -------------------- | -------------------------- | ----- | -------------- | ---------- | ----------------- |
 
 - Commit intent ref:
 - Expected base and tree digest:
 - Commit authority and evidence refs:
 - Reconciliation status:
-- `no_commit` reason when applicable:
+- closed `no_commit` outcome code when applicable:
 
 ## Observability Snapshot
 
@@ -66,9 +66,17 @@
 - Coordination:
 - Recovery:
 
+## Canonical Lifecycle
+
+- Accepted ledger-read ref:
+- Canonical event refs and typed kinds / subject refs:
+- External / canonical state and alignment:
+- Human gate and closed selected-action code:
+- Reconciliation attempt, projection offset / revision, and successor fence:
+
 ## Continuation
 
 - Decisions:
-- Residual risk:
+- Residual risk codes:
 - Released or transferred claims:
 - Next action: next slice / pause / rescope / blocked / completion candidate

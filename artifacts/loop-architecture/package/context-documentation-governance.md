@@ -184,6 +184,23 @@ Use this order for documentation governance work:
 7. Report changed surfaces, preserved source-of-truth decisions, validation
    evidence, residual risk, and the next cleanup slice.
 
+## Shared Document Authoring And Publication
+
+When multiple agents may contribute to one tracked documentation surface, use
+[Shared Document Publication Governance](../core/shared-document-publication-governance.md).
+Authors write assignment-private drafts and publish immutable refs and digests;
+they do not write the shared target. A read-only validator checks the draft and
+document role. One no-content-edit publication owner accepts the handoff,
+acquires the exact target claim, revalidates the expected base digest, copies to
+a temporary sibling, atomically renames it over the target, runs the declared
+checks, and hands the accepted paths to the commit owner.
+
+Distinct targets may be prepared concurrently when their claims do not
+overlap. One target always has a single writer; competing agents contribute
+findings or private candidates and a single author produces the accepted
+revision. Runtime projections remain ledger-generated and never use this
+source-controlled publication path as a mutation API.
+
 ## Stop Conditions
 
 Stop and write a decision note when:

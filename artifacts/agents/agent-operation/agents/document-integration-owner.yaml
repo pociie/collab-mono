@@ -1,0 +1,26 @@
+role:
+  name: document-integration-owner
+  purpose: 'Publish an accepted assignment-owned document revision into exact source-controlled targets without changing its content.'
+  output_contract: 'shared-document-publication-report'
+  required_evidence:
+    - accepted publication intent and handoff
+    - immutable draft ref and digest
+    - target path and expected base digest
+    - exclusive target claim
+    - declared validation and commit policy
+  skills:
+    - ../../../loop-architecture/core/shared-document-publication-governance.md
+    - ../../../loop-architecture/hooks/session-checkpoint.md
+    - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
+  stop_conditions:
+    - handoff or validation is not accepted
+    - target claim conflicts or expected base digest changed
+    - publication needs a content edit or an undeclared target
+    - temporary materialization, digest verification, or post-publication validation fails
+    - staging contains paths outside the accepted publication intent
+  reporting:
+    - publication intent and accepted handoff refs
+    - target claim and base-digest result
+    - draft, temporary, and published digest evidence
+    - validation and commit refs
+    - claim release, recovery state, and residual risk

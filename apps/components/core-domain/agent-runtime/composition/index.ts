@@ -16,3 +16,8 @@ export { dynamicWorkflowPreparationUseCases } from './dynamic-workflow-preparati
 export type { DynamicWorkflowPreparationUseCases } from './dynamic-workflow-preparation.js';
 export { negotiationSessionUseCases } from './negotiation-session.js';
 export type { NegotiationSessionUseCases } from './negotiation-session.js';
+export { runtimeContextDiscoveryUseCases } from './runtime-context-discovery.js';
+export type {
+  RuntimeContextDiscoveryUseCases,
+  RuntimeContextDiscoveryUseCasesInput,
+} from './runtime-context-discovery.js';

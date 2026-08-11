@@ -8,6 +8,9 @@ import type {
   RuntimeExecutionEnvironment,
 } from '../../../../ports/outbound/runtime/runtime-execution-environment.js';
 import type {
+  RuntimeContextDisclosureShadowObserver,
+} from '../../../../ports/outbound/runtime/runtime-context-disclosure-shadow-observer.js';
+import type {
   HandoffReloadRequestStore,
 } from '../../../../ports/outbound/session/handoff-reload-request-store.js';
 import type {
@@ -64,6 +67,7 @@ export interface PromptRunRouteExecutionPreparationContext {
   readonly runtimeClaimSelection: PromptRunRuntimeClaimSelector;
   readonly routeExecutionReadiness: PromptRunRouteExecutionReadinessPreparer;
   readonly promptRunLookup: () => PromptRunLookup;
+  readonly runtimeContextDisclosureShadowObserver?: RuntimeContextDisclosureShadowObserver;
 }
 
 export interface PromptRunRouteExecutionPreparationContextInput {
@@ -80,6 +84,7 @@ export interface PromptRunRouteExecutionPreparationContextInput {
   readonly runtimeClaimSelection?: PromptRunRuntimeClaimSelector;
   readonly routeExecutionReadiness?: PromptRunRouteExecutionReadinessPreparer;
   readonly promptRunLookup?: () => PromptRunLookup;
+  readonly runtimeContextDisclosureShadowObserver?: RuntimeContextDisclosureShadowObserver;
 }
 
 export const createPromptRunRouteExecutionPreparationContext = (
@@ -102,4 +107,9 @@ export const createPromptRunRouteExecutionPreparationContext = (
     runtimeExecutionEnvironment: input.runtimeExecutionEnvironment,
   }),
   promptRunLookup: input.promptRunLookup ?? (() => input.runs.promptRunLookup()),
+  ...(input.runtimeContextDisclosureShadowObserver === undefined
+    ? {}
+    : {
+        runtimeContextDisclosureShadowObserver: input.runtimeContextDisclosureShadowObserver,
+      }),
 });

@@ -71,6 +71,12 @@ Check Git operation readiness:
 python3 artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
 ```
 
+Check the report-only work-history, checkpoint, and recovery vocabulary:
+
+```sh
+python3 artifacts/loop-architecture/scripts/check_work_history_contract.py
+```
+
 Review one plan for execution-readiness and cost signals:
 
 ```sh
