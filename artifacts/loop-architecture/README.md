@@ -29,6 +29,7 @@ artifacts/loop-architecture/
     shared-document-publication-governance.md
     source-control-governance.md
     branch-operation-governance.md
+    github-work-item-governance.md
   package/
     loop-package-standard.md
     loop-context-contract.md
@@ -51,6 +52,7 @@ artifacts/loop-architecture/
     model-execution-policy-catalog.json
     openai-gpt-5-6-provider-catalog.json
     context-documentation-governance.md
+    github-work-item-contract/
   lifecycle/
     loop-lifecycle.md
   registry/
@@ -63,6 +65,7 @@ artifacts/loop-architecture/
     plan-readiness-review.md
     model-cost-selection.md
     active-work-change-impact-review.md
+    github-work-item-reconciliation.md
     worktree-settlement.md
     session-checkpoint.md
     session-execution-supervision.md
@@ -141,23 +144,26 @@ For ordinary loop operation:
     pattern-local evidence or authority.
 15. [Source Control Governance](./core/source-control-governance.md) when the
     loop will edit files, create commits, push a branch, or open a pull request.
-16. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+16. [GitHub Work Item Governance](./core/github-work-item-governance.md) when
+    durable issues must coordinate multi-phase scope, dependencies, Orca
+    execution, immutable contributions, HITL decisions, and final delivery.
+17. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
     when agents draft privately and a single integration owner must publish an
     accepted revision into a shared source-controlled document.
-17. [Branch Operation Governance](./core/branch-operation-governance.md) when
+18. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
-18. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+19. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
-19. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+20. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when the current session must seal and offer a Resume Capsule that a
     distinct new session explicitly accepts before ownership transfer and
     retry-safe resume.
-20. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
+21. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
     when an external task or worker reports completion but the canonical
     lifecycle ledger lacks delivery, ownership, release, or projection facts.
-21. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+22. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
     when long-running or multi-agent execution must distinguish meaningful
     progress, declared waits, settlement, stalls, and orphaned state.
 
@@ -199,6 +205,9 @@ For creating or reviewing a context-specific loop package:
 14. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
     when a package can reuse a current checkout, create children, recover
     interrupted work, or retire managed worktrees.
+15. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
+    when a context needs a provider-neutral issue graph snapshot, dependency
+    validation, state reconciliation, or bounded issue template.
 12. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
     multi-agent run needs independent phase plans, exact phase/revision
     observation, retry-fingerprint suppression, HITL routing, worker

@@ -107,6 +107,17 @@ Check the report-only work-history, checkpoint, and recovery vocabulary:
 python3 artifacts/loop-architecture/scripts/check_work_history_contract.py
 ```
 
+Check a GitHub work-item graph snapshot without calling GitHub or Orca:
+
+```sh
+python3 artifacts/loop-architecture/package/github-work-item-contract/scripts/check_github_work_item_graph.py \
+  --input <graph.json> --format markdown
+python3 artifacts/loop-architecture/package/github-work-item-contract/scripts/test_check_github_work_item_graph.py
+```
+
+The checker keeps GitHub, execution, contribution, authority, and external
+effect states separate. Add `--strict` only for an accepted packet or gate.
+
 Review one plan for execution-readiness and cost signals:
 
 ```sh

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "repository": "example/collaboration",
+  "observedAt": "2026-08-11T00:00:00Z",
+  "rootIssue": "#100",
+  "items": [
+    {
+      "issue": "#100",
+      "url": "https://github.com/example/collaboration/issues/100",
+      "title": "Deliver report-only policy loop",
+      "kind": "epic",
+      "githubState": "open",
+      "workState": "active",
+      "contributionState": "none",
+      "authorityState": "bookkeeping_only",
+      "parent": null,
+      "dependsOn": [],
+      "executionLane": "product",
+      "owners": {
+        "coordinator": "coordinator-1",
+        "writer": null,
+        "validator": null,
+        "integrationOwner": "integration-owner-1"
+      },
+      "writePaths": [],
+      "conflictDomains": [],
+      "gates": [],
+      "blockers": [],
+      "evidenceRefs": ["plan:report-only-policy-loop-v1"],
+      "effects": {
+        "sourceControl": "proposed",
+        "schema": "none",
+        "runtime": "none",
+        "gateway": "none",
+        "publicContract": "none",
+        "provider": "none",
+        "external": "none"
+      }
+    },
+    {
+      "issue": "#101",
+      "url": "https://github.com/example/collaboration/issues/101",
+      "title": "Implement bounded report-only slice",
+      "kind": "slice",
+      "githubState": "open",
+      "workState": "ready",
+      "contributionState": "none",
+      "authorityState": "report_only",
+      "parent": "#100",
+      "dependsOn": [],
+      "executionLane": "product",
+      "owners": {
+        "coordinator": "coordinator-1",
+        "writer": "writer-1",
+        "validator": "validator-1",
+        "integrationOwner": "integration-owner-1"
+      },
+      "writePaths": ["src/report-only-policy.ts"],
+      "conflictDomains": ["policy:report-only"],
+      "gates": [],
+      "blockers": [],
+      "evidenceRefs": ["readiness:bounded-slice-v1"],
+      "effects": {
+        "sourceControl": "proposed",
+        "schema": "none",
+        "runtime": "none",
+        "gateway": "none",
+        "publicContract": "none",
+        "provider": "none",
+        "external": "none"
+      }
+    },
+    {
+      "issue": "#102",
+      "url": "https://github.com/example/collaboration/issues/102",
+      "title": "Review bounded runtime activation",
+      "kind": "decision",
+      "githubState": "open",
+      "workState": "blocked",
+      "contributionState": "none",
+      "authorityState": "hitl_required",
+      "parent": "#100",
+      "dependsOn": ["#101"],
+      "executionLane": "activation",
+      "owners": {
+        "coordinator": "coordinator-1",
+        "writer": null,
+        "validator": "validator-2",
+        "integrationOwner": "integration-owner-1"
+      },
+      "writePaths": [],
+      "conflictDomains": ["runtime:activation"],
+      "gates": [{ "ref": "gate_activation", "status": "pending" }],
+      "blockers": ["dependency:#101"],
+      "evidenceRefs": [],
+      "effects": {
+        "sourceControl": "none",
+        "schema": "none",
+        "runtime": "proposed",
+        "gateway": "none",
+        "publicContract": "none",
+        "provider": "none",
+        "external": "none"
+      }
+    }
+  ]
+}
