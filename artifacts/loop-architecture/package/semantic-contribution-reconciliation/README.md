@@ -110,3 +110,5 @@ recovery behavior, and an explicit promotion decision exist.
 - [Report Template](./templates/semantic-reconciliation-report.md)
 - [Issue 42 Canonical Example](./examples/issue-42-pr-57-semantic-reconciliation.json)
 - [Issue 42 Human Projection](./examples/issue-42-pr-57-semantic-reconciliation.md)
+- [Issue 67 / PR 68 Bounded-Lane Example](./examples/issue-67-pr-68-bounded-lanes-semantic-reconciliation.json)
+- [Issue 67 / PR 68 Human Projection](./examples/issue-67-pr-68-bounded-lanes-semantic-reconciliation.md)
