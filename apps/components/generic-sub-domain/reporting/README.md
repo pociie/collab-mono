@@ -137,6 +137,45 @@ PGlite is not an accepted substitute. CI must expose a Docker API before adding
 this command to the required workflow; changing that runner capability requires
 owner approval.
 
+## Phase 3B Container Build
+
+The production image uses Docker BuildKit with Buildx Bake. It is built for
+`linux/amd64`, runs as the non-root `node` user, and uses the exact source
+commit in its OCI revision label and SHA tag alias. Runtime code and
+dependencies remain root-owned and read-only to the process; `/tmp` is the only
+declared writable scratch path.
+
+Use the canonical wrapper for every evidence-bearing build. It rejects dirty or
+untracked source and rejects a `GIT_SHA` that differs from the checked-out
+commit.
+
+From the repository root, inspect the resolved target before building:
+
+```sh
+apps/components/generic-sub-domain/reporting/scripts/build-container.sh \
+  --print reporting-local
+```
+
+Load the image into the local Docker image store without publishing it:
+
+```sh
+apps/components/generic-sub-domain/reporting/scripts/build-container.sh \
+  reporting-local
+```
+
+Create a local OCI archive with SBOM and provenance attestations:
+
+```sh
+mkdir -p .tmp
+apps/components/generic-sub-domain/reporting/scripts/build-container.sh \
+  reporting-oci
+```
+
+The tag `ghcr.io/pociie/collab-reporting:sha-<git-sha>` is an alias only. These
+targets have no registry output and must not be invoked with `--push` during
+Phase 3B. Registry authentication/publication and deployment by the observed
+manifest digest require separate effect authority.
+
 ## Validation
 
 ```sh
