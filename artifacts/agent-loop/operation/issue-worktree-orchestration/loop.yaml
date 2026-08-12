@@ -85,6 +85,31 @@ agentComposition:
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [missing_source_ref, unknown_intent, target_drift, unresolved_invariant]
+    - agentId: execution-bottleneck-inspector
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: execution-bottleneck-classified
+      outputContract: execution-bottleneck-inspection-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes:
+        [progress_fingerprint_review, lifecycle_anomaly_classification, recovery_recommendation]
+      nonAuthority:
+        [
+          source_write,
+          git_mutation,
+          worker_control,
+          task_mutation,
+          message_acknowledgement,
+          gate_resolution,
+          plan_revision,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [snapshot_drift, raw_evidence_required, duplicate_inspector, human_decision_required]
     - agentId: quality-reviewer
       responsibilityClass: validator
       sourceLayer: project_profile
@@ -138,6 +163,31 @@ preRouteLane:
     timeoutDisposition: checkpoint
     terminalStateRole: liveness_only
     prohibitSleepPolling: true
+  inspectorPolicy:
+    mode: conditional_report_only
+    profileRef: artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml
+    activationSignals: [repeated_no_progress_fingerprint, lifecycle_divergence]
+    timeoutAloneActivates: false
+    maxActivePerRun: 1
+    minimumRepeatedCheckpoints: 2
+    outputContract: execution-bottleneck-inspection-report
+    interventionOwner: work-orchestration-coordinator
+    prohibitDirectEffects:
+      [
+        source_write,
+        git_mutation,
+        terminal_input,
+        worker_stop,
+        task_mutation,
+        delivery_acknowledgement,
+        gate_resolution,
+      ]
+  instructionRevisionPolicy:
+    envelopeRef: artifacts/loop-architecture/package/work-objective-change-contract/README.md
+    target: exact_dispatch
+    requireDeliveryReceipt: true
+    requireAcknowledgementReceipt: true
+    holdScope: dependent_fan_in_only
 
 phases:
   - id: pre-route-intake
@@ -151,7 +201,7 @@ phases:
     outputs: [revision-bound-plan, assignments, worktree-and-claim-map]
   - id: execute-and-coordinate
     parallelism: bounded_parallel
-    outputs: [contributions, objective-change-receipts, checkpoints]
+    outputs: [contributions, objective-change-receipts, checkpoints, bottleneck-inspection-reports]
   - id: semantic-fan-in
     parallelism: read_only_parallel_then_single_owner
     outputs: [semantic-reconciliation, clean-integration-candidate]
@@ -174,11 +224,15 @@ metrics:
   - coordination.objective_change_convergence_seconds
   - coordination.stale_revision_attempt_count
   - coordination.ownership_conflict_count
+  - coordination.event_wait_timeout_checkpoint_count
+  - coordination.inspector_activation_count
+  - coordination.inspector_suppression_count
   - quality.first_pass_validation_ratio
   - quality.acceptance_evidence_coverage_ratio
   - quality.semantic_invariant_coverage_ratio
   - quality.telemetry_join_coverage_ratio
   - recovery.task_worker_state_divergence_count
+  - recovery.no_progress_limit_count
   - recovery.resource_release_seconds
   - delivery.integration_conflict_count
   - delivery.unintegrated_contribution_count

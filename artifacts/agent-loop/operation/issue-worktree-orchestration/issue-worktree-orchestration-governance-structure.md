@@ -19,6 +19,7 @@ completion-signal policy before any writer dispatch.
 | ------------------------------ | ---------------------------------------------------------------------------- |
 | work-orchestration coordinator | snapshot, priority, plan revision, bounded dispatch, A2A convergence, fan-in |
 | lane owner                     | exact assignment output, checkpoint, impact acknowledgement                  |
+| bottleneck inspector           | one read-only repeated-fingerprint or lifecycle-anomaly report               |
 | semantic-integration reviewer  | intent/invariant comparison and disposition recommendation                   |
 | independent validator          | accepted candidate validation without source repair                          |
 | integration owner              | clean target branch, commit, push, PR update                                 |
@@ -91,6 +92,19 @@ The coordinator consumes canonical orchestration messages. It waits for
 `worker_done`, `escalation`, or `question` with a bounded event wait, processes
 the complete delivery, and acknowledges the delivery before the next wait. A
 timeout is a supervision checkpoint, not a failure.
+
+At a checkpoint, the coordinator records `lastMeaningfulProgressAt` separately
+from `lastLivenessAt`. One timeout does not activate an inspector. After the
+same stable no-progress fingerprint reaches the configured inspection
+threshold, the coordinator may dispatch exactly one read-only inspector for
+the Run. An existing inspector, productive bounded activity, or a valid
+declared wait suppresses another dispatch. Reaching the attempt limit, or an
+inspector failure without an environment change, routes to replan or HITL.
+
+Material instruction changes use a revision-bound objective-change envelope
+addressed to the exact Dispatch. Delivery and worker acknowledgement are
+separate receipts. Only dependent fan-in is held while acknowledgement is
+missing; unaffected lanes continue.
 
 Terminal output, TUI idle, heartbeat freshness, and workspace cards are
 liveness projections only. They never prove task completion or justify a

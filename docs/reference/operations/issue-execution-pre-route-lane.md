@@ -61,6 +61,7 @@ map and decision procedure.
 ## Relationships
 
 - [Implementation plan](../../plan/agent-operation/issue-execution-pre-route-lane-plan.md)
+- [Event-driven orchestration supervision](event-driven-orchestration-supervision.md)
 - [GitHub issue planning](../../../artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
 - [Execution supervision](../../../artifacts/agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md)
 - [Shared-worktree coordination](../../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md)

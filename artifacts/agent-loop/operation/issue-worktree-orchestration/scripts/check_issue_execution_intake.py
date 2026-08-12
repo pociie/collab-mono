@@ -196,7 +196,7 @@ def validate(record: Any) -> list[str]:
     if not isinstance(ladder, list) or len(ladder) < 2:
         errors.append("execution.validationLadder must contain focused and integration boundaries")
     supervision = _mapping(execution.get("supervision"), "execution.supervision", errors)
-    _required(supervision, ["completionSignal", "eventTypes", "acknowledgeDeliveries", "timeoutDisposition", "terminalStateRole", "noProgressCheckpointLimit"], "execution.supervision", errors)
+    _required(supervision, ["completionSignal", "eventTypes", "acknowledgeDeliveries", "timeoutDisposition", "terminalStateRole", "noProgressCheckpointLimit", "inspectorPolicy", "instructionRevision"], "execution.supervision", errors)
     if supervision.get("completionSignal") != "orchestration_events":
         errors.append("completion must use orchestration_events, never terminal idle or output polling")
     events = supervision.get("eventTypes")
@@ -211,6 +211,30 @@ def validate(record: Any) -> list[str]:
     limit = supervision.get("noProgressCheckpointLimit")
     if not isinstance(limit, int) or isinstance(limit, bool) or limit < 2:
         errors.append("noProgressCheckpointLimit must be an integer of at least 2")
+    inspector = _mapping(supervision.get("inspectorPolicy"), "execution.supervision.inspectorPolicy", errors)
+    _required(inspector, ["mode", "profileRef", "activationSignals", "timeoutAloneActivates", "maxActivePerRun", "minimumRepeatedCheckpoints", "interventionOwner"], "execution.supervision.inspectorPolicy", errors)
+    if inspector.get("mode") != "conditional_report_only":
+        errors.append("inspectorPolicy.mode must be conditional_report_only")
+    if set(inspector.get("activationSignals", [])) != {"repeated_no_progress_fingerprint", "lifecycle_divergence"}:
+        errors.append("inspector activation requires repeated no-progress and lifecycle-divergence signals exactly once")
+    if inspector.get("timeoutAloneActivates") is not False:
+        errors.append("a timeout alone must not activate an inspector")
+    if inspector.get("maxActivePerRun") != 1:
+        errors.append("maxActivePerRun must equal 1")
+    minimum_repeated = inspector.get("minimumRepeatedCheckpoints")
+    if not isinstance(minimum_repeated, int) or isinstance(minimum_repeated, bool) or minimum_repeated < 2:
+        errors.append("minimumRepeatedCheckpoints must be an integer of at least 2")
+    if isinstance(limit, int) and isinstance(minimum_repeated, int) and minimum_repeated > limit:
+        errors.append("minimumRepeatedCheckpoints cannot exceed noProgressCheckpointLimit")
+
+    revision = _mapping(supervision.get("instructionRevision"), "execution.supervision.instructionRevision", errors)
+    _required(revision, ["envelopeRef", "target", "requireDeliveryReceipt", "requireAcknowledgementReceipt", "holdScope"], "execution.supervision.instructionRevision", errors)
+    if revision.get("target") != "exact_dispatch":
+        errors.append("instruction revision must target the exact dispatch")
+    if revision.get("requireDeliveryReceipt") is not True or revision.get("requireAcknowledgementReceipt") is not True:
+        errors.append("instruction revision requires separate delivery and acknowledgement receipts")
+    if revision.get("holdScope") != "dependent_fan_in_only":
+        errors.append("instruction revision may hold dependent fan-in only")
 
     decision = root.get("decision")
     if decision not in {"execute_now", "ask_human", "blocked"}:

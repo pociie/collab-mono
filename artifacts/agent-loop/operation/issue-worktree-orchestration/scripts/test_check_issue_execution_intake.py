@@ -55,6 +55,22 @@ def valid_record():
                 "timeoutDisposition": "checkpoint",
                 "terminalStateRole": "liveness_only",
                 "noProgressCheckpointLimit": 2,
+                "inspectorPolicy": {
+                    "mode": "conditional_report_only",
+                    "profileRef": "artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml",
+                    "activationSignals": ["repeated_no_progress_fingerprint", "lifecycle_divergence"],
+                    "timeoutAloneActivates": False,
+                    "maxActivePerRun": 1,
+                    "minimumRepeatedCheckpoints": 2,
+                    "interventionOwner": "work-orchestration-coordinator",
+                },
+                "instructionRevision": {
+                    "envelopeRef": "artifacts/loop-architecture/package/work-objective-change-contract/README.md",
+                    "target": "exact_dispatch",
+                    "requireDeliveryReceipt": True,
+                    "requireAcknowledgementReceipt": True,
+                    "holdScope": "dependent_fan_in_only",
+                },
             },
         },
         "decision": "execute_now",
@@ -86,6 +102,20 @@ class IssueExecutionIntakeTest(unittest.TestCase):
         record["preflight"]["decision"] = "read_only"
         errors = MODULE.validate(record)
         self.assertIn("execute_now requires a writable preflight decision", errors)
+
+    def test_rejects_timeout_driven_or_duplicate_inspector_policy(self):
+        record = valid_record()
+        record["execution"]["supervision"]["inspectorPolicy"]["timeoutAloneActivates"] = True
+        record["execution"]["supervision"]["inspectorPolicy"]["maxActivePerRun"] = 2
+        errors = MODULE.validate(record)
+        self.assertTrue(any("timeoutAloneActivates" in error for error in errors))
+        self.assertTrue(any("maxActivePerRun" in error for error in errors))
+
+    def test_rejects_instruction_revision_without_ack_receipt(self):
+        record = valid_record()
+        record["execution"]["supervision"]["instructionRevision"]["requireAcknowledgementReceipt"] = False
+        errors = MODULE.validate(record)
+        self.assertTrue(any("requireAcknowledgementReceipt" in error for error in errors))
 
     def test_rejects_schema_bypass_before_execute_now_semantics(self):
         record = valid_record()

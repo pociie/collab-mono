@@ -241,6 +241,16 @@ assigned dispatch capability and must not bind or acknowledge the coordinator
 run. Continue to the next phase only after independent revalidation and scoped
 commit integration, not after worker completion alone.
 
+Supervise active Dispatches through the canonical `worker_done`, `escalation`
+and `question` Delivery stream. Use a bounded blocking event wait; treat a
+timeout as an immutable checkpoint and never replace it with `sleep` plus
+terminal or status polling. Track meaningful progress separately from
+liveness. After a stable fingerprint repeats at least twice, the report-only
+checkpoint router may request one read-only bottleneck inspector for the Run.
+Productive bounded activity, a valid declared wait, or an existing inspector
+suppresses activation. Reaching the configured limit routes to replan or HITL,
+not another equivalent Task.
+
 For cross-worktree fan-in or an external pull request, freeze one delivery
 target contract before integration. Record the integration owner, accepted
 contribution commits, exact base ref and full commit, base and push remote URLs,

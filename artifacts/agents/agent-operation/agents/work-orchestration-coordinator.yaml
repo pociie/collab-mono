@@ -19,6 +19,7 @@ role:
     - active assignments, worktrees, claims and contribution state
     - review, validation and integration capacity
     - current objective-change delivery and acknowledgement state
+    - canonical delivery, no-progress checkpoint and inspector state
   skills:
     - ../../../loop-architecture/hooks/knowledge-discovery.md
     - ../../../loop-architecture/core/pre-route-workflow-resolution.md
@@ -32,6 +33,9 @@ role:
     - pre-route intake decision is not execute_now
     - required knowledge freshness or reusable capability selection is unresolved
     - completion depends on terminal idle, heartbeat, or polling instead of canonical events
+    - an unprocessed or unacknowledged canonical delivery exists
+    - timeout alone is being used to activate an inspector
+    - the same Run or fingerprint already has an active inspector
     - durable intent or dependency graph is unresolved
     - objective or plan revision is stale
     - affected assignment acknowledgement is missing
@@ -49,6 +53,7 @@ role:
     - knowledge packet, reusable loop and agent profile selections
     - active phase, readiness, preflight and HITL decision refs
     - completion events, acknowledged deliveries and no-progress fingerprints
+    - inspector activation, result, settlement and suppression reasons
     - work-item snapshot, priority and dependency refs
     - objective, plan and assignment revisions
     - worktree isolation and ownership decisions

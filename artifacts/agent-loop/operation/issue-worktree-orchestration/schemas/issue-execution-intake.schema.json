@@ -139,7 +139,9 @@
             "acknowledgeDeliveries",
             "timeoutDisposition",
             "terminalStateRole",
-            "noProgressCheckpointLimit"
+            "noProgressCheckpointLimit",
+            "inspectorPolicy",
+            "instructionRevision"
           ],
           "properties": {
             "completionSignal": { "const": "orchestration_events" },
@@ -151,7 +153,51 @@
             "acknowledgeDeliveries": { "const": true },
             "timeoutDisposition": { "const": "checkpoint" },
             "terminalStateRole": { "const": "liveness_only" },
-            "noProgressCheckpointLimit": { "type": "integer", "minimum": 2 }
+            "noProgressCheckpointLimit": { "type": "integer", "minimum": 2 },
+            "inspectorPolicy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "profileRef",
+                "activationSignals",
+                "timeoutAloneActivates",
+                "maxActivePerRun",
+                "minimumRepeatedCheckpoints",
+                "interventionOwner"
+              ],
+              "properties": {
+                "mode": { "const": "conditional_report_only" },
+                "profileRef": { "$ref": "#/$defs/repositoryPath" },
+                "activationSignals": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["repeated_no_progress_fingerprint", "lifecycle_divergence"] }
+                },
+                "timeoutAloneActivates": { "const": false },
+                "maxActivePerRun": { "const": 1 },
+                "minimumRepeatedCheckpoints": { "type": "integer", "minimum": 2 },
+                "interventionOwner": { "type": "string", "minLength": 1 }
+              }
+            },
+            "instructionRevision": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "envelopeRef",
+                "target",
+                "requireDeliveryReceipt",
+                "requireAcknowledgementReceipt",
+                "holdScope"
+              ],
+              "properties": {
+                "envelopeRef": { "$ref": "#/$defs/repositoryPath" },
+                "target": { "const": "exact_dispatch" },
+                "requireDeliveryReceipt": { "const": true },
+                "requireAcknowledgementReceipt": { "const": true },
+                "holdScope": { "const": "dependent_fan_in_only" }
+              }
+            }
           }
         }
       }

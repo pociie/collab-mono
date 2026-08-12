@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Ajv2020 = require('ajv/dist/2020');
+const addFormats = require('ajv-formats');
 
 const schemaDirectory = path.resolve(__dirname, '../schemas');
 const snapshotSchema = JSON.parse(
@@ -12,10 +13,26 @@ const snapshotSchema = JSON.parse(
 const decisionSchema = JSON.parse(
   fs.readFileSync(path.join(schemaDirectory, 'hitl-decision-packet.schema.json'), 'utf8'),
 );
+const checkpointSchema = JSON.parse(
+  fs.readFileSync(
+    path.join(schemaDirectory, 'orchestration-supervision-checkpoint.schema.json'),
+    'utf8',
+  ),
+);
+const inspectionRequestSchema = JSON.parse(
+  fs.readFileSync(path.join(schemaDirectory, 'bottleneck-inspection-request.schema.json'), 'utf8'),
+);
+const inspectionReportSchema = JSON.parse(
+  fs.readFileSync(path.join(schemaDirectory, 'bottleneck-inspection-report.schema.json'), 'utf8'),
+);
 
 const ajv = new Ajv2020({ allErrors: true, strict: true });
+addFormats(ajv);
 ajv.addSchema(decisionSchema);
 const validate = ajv.compile(snapshotSchema);
+const validateCheckpoint = ajv.compile(checkpointSchema);
+const validateInspectionRequest = ajv.compile(inspectionRequestSchema);
+const validateInspectionReport = ajv.compile(inspectionReportSchema);
 
 const head = '1'.repeat(40);
 const digest = 'a'.repeat(64);
@@ -107,6 +124,78 @@ const valid = {
 };
 
 assert.equal(validate(valid), true, JSON.stringify(validate.errors, null, 2));
+
+const checkpoint = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../examples/startup-mcp-stall.example.json'), 'utf8'),
+);
+assert.equal(
+  validateCheckpoint(checkpoint),
+  true,
+  JSON.stringify(validateCheckpoint.errors, null, 2),
+);
+
+const inspectionRequest = {
+  schemaVersion: 'bottleneck-inspection-request/v1',
+  requestRef: 'inspection:fixture',
+  runRef: 'run:fixture',
+  assignmentRef: 'assignment:fixture',
+  taskRef: 'task:fixture',
+  dispatchRef: 'dispatch:fixture',
+  snapshotRef: '.collab/memory/supervision/fixture.json',
+  snapshotDigest: digest,
+  progressFingerprint: 'worker.no_progress',
+  checkpointCount: 2,
+  evidenceRefs: ['task:fixture'],
+  authorityMode: 'independent_validation',
+  allowedActions: ['read_canonical_runtime_facts', 'read_bounded_worker_output', 'emit_report'],
+  forbiddenActions: [
+    'source_write',
+    'git_mutation',
+    'terminal_input',
+    'worker_stop',
+    'task_mutation',
+    'delivery_acknowledgement',
+    'gate_resolution',
+  ],
+  outputContract: 'execution-bottleneck-inspection-report',
+};
+assert.equal(
+  validateInspectionRequest(inspectionRequest),
+  true,
+  JSON.stringify(validateInspectionRequest.errors, null, 2),
+);
+
+const inspectionReport = {
+  schemaVersion: 'execution-bottleneck-inspection-report/v1',
+  requestRef: 'inspection:fixture',
+  inspectedAt: '2026-08-12T04:48:00Z',
+  snapshotDigest: digest,
+  assignmentRef: 'assignment:fixture',
+  taskRef: 'task:fixture',
+  dispatchRef: 'dispatch:fixture',
+  progressFingerprint: 'worker.startup.no_progress',
+  classification: 'stalled',
+  evidenceQuality: 'bounded',
+  evidenceRefs: ['observation:worker-read'],
+  reasonCodes: ['worker.startup.mcp_initialization_no_progress'],
+  missingFacts: [],
+  recommendation: 'replan',
+  interventionOwnerRef: 'coordinator:work-orchestration',
+  prohibitedEffectsConfirmed: true,
+};
+assert.equal(
+  validateInspectionReport(inspectionReport),
+  true,
+  JSON.stringify(validateInspectionReport.errors, null, 2),
+);
+
+const mutatingInspectionReport = structuredClone(inspectionReport);
+mutatingInspectionReport.prohibitedEffectsConfirmed = false;
+assert.equal(
+  validateInspectionReport(mutatingInspectionReport),
+  false,
+  'inspector must confirm its no-effect boundary',
+);
 
 const booleanVersion = structuredClone(valid);
 booleanVersion.schemaVersion = true;

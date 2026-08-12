@@ -22,6 +22,7 @@ artifacts/agents/agent-operation/
   agents/
     context-curator.yaml
     document-integration-owner.yaml
+    execution-bottleneck-inspector.yaml
     plan-slicer.yaml
     skill-router.yaml
     work-orchestration-coordinator.yaml
@@ -98,6 +99,10 @@ When this package is used:
    always-on pre-route intake that resolves knowledge, reusable capabilities,
    one active phase, readiness, worktree/tool preflight, and event-driven
    supervision before writer dispatch.
+9. Bind `execution-bottleneck-inspector` only after a stable repeated
+   no-progress fingerprint or lifecycle-divergence checkpoint. It remains a
+   read-only validator, one per Run, and returns one recommendation to the
+   coordinator without controlling workers, Git, tasks, messages, or gates.
 
 ## Guardrails
 
@@ -107,6 +112,8 @@ When this package is used:
 - Do not turn report-only role selection into a hard gate before lifecycle
   hardening.
 - Do not mix runtime evidence or active run output into this package.
+- Do not keep an inspector permanently active or dispatch one from elapsed
+  duration, terminal output, heartbeat freshness, or a single wait timeout.
 
 ## Guaranteed Local References
 

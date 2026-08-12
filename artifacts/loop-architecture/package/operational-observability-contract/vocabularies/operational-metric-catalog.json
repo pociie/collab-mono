@@ -295,6 +295,36 @@
       "direction": "lower"
     },
     {
+      "id": "coordination.event_wait_timeout_checkpoint_count",
+      "family": "coordination",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": [],
+      "optionalDimensions": ["reason_code", "architecture_pattern"],
+      "sourceKinds": ["orchestration", "runtime"],
+      "direction": "contextual"
+    },
+    {
+      "id": "coordination.inspector_activation_count",
+      "family": "coordination",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": [],
+      "optionalDimensions": ["reason_code", "outcome"],
+      "sourceKinds": ["orchestration", "runtime"],
+      "direction": "contextual"
+    },
+    {
+      "id": "coordination.inspector_suppression_count",
+      "family": "coordination",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["reason_code"],
+      "optionalDimensions": [],
+      "sourceKinds": ["orchestration", "runtime"],
+      "direction": "contextual"
+    },
+    {
       "id": "recovery.task_worker_state_divergence_count",
       "family": "recovery",
       "unit": "count",
@@ -312,6 +342,16 @@
       "requiredDimensions": [],
       "optionalDimensions": ["reason_code"],
       "sourceKinds": ["orchestration", "runtime", "validation"],
+      "direction": "lower"
+    },
+    {
+      "id": "recovery.no_progress_limit_count",
+      "family": "recovery",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": [],
+      "optionalDimensions": ["reason_code", "state"],
+      "sourceKinds": ["orchestration", "runtime"],
       "direction": "lower"
     },
     {

@@ -17,9 +17,10 @@ No standalone decision-context pages have been published yet.
 
 ## Operations
 
-| Knowledge ID                                         | Type        | Status  | Tags                                                         | Page                                                                           |
-| ---------------------------------------------------- | ----------- | ------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `knowledge:operation:issue-execution-pre-route-lane` | `procedure` | current | github-issue, pre-route, knowledge, readiness, orchestration | [Issue execution pre-route lane](operations/issue-execution-pre-route-lane.md) |
+| Knowledge ID                                             | Type        | Status  | Tags                                                         | Page                                                                                           |
+| -------------------------------------------------------- | ----------- | ------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `knowledge:operation:issue-execution-pre-route-lane`     | `procedure` | current | github-issue, pre-route, knowledge, readiness, orchestration | [Issue execution pre-route lane](operations/issue-execution-pre-route-lane.md)                 |
+| `knowledge:operation:event-driven-orchestration-runtime` | `procedure` | current | orca, event-wait, inspector, checkpoint, hitl                | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md) |
 
 ## Sources
 
