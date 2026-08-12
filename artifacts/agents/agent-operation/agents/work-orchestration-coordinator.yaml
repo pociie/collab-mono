@@ -1,5 +1,5 @@
 profile:
-  version: 2
+  version: 3
   lifecycle_status: report_only_candidate
   owner_ref: owner:agent-operation
   review_triggers:
@@ -15,6 +15,11 @@ role:
     - selected active phase plan and readiness decision
     - worktree, tool and completion-signal preflight
     - normalized work-item graph and priority reasons
+    - component inventory with boundary-map owner, output contract and validation boundary
+    - path, semantic-domain and mutable-resource conflict graph
+    - bounded lane waves, exact Task dependencies and worktree placement reasons
+    - worker, writer, review, integration, child-worktree, context and total-lane budgets
+    - completion-capability smoke receipt and declared fallback
     - current objective and plan revision
     - active assignments, worktrees, claims and contribution state
     - review, validation and integration capacity
@@ -27,6 +32,7 @@ role:
     - ../../../loop-architecture/hooks/plan-readiness-review.md
     - ../../../loop-architecture/hooks/session-execution-supervision.md
     - ../../../loop-architecture/core/distributed-work-coordination-governance.md
+    - ../../../agent-loop/operation/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md
     - ../../../loop-architecture/hooks/work-objective-change-propagation.md
     - ../../../loop-architecture/hooks/shared-worktree-preflight.md
     - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
@@ -39,6 +45,12 @@ role:
     - timeout alone is being used to activate an inspector
     - the same Run or fingerprint already has an active inspector
     - durable intent or dependency graph is unresolved
+    - required component coverage is incomplete or duplicated
+    - a shared-contract decision is not frozen for the active revision
+    - a lane lacks an exact output contract, dependency set or context capsule
+    - completion capability, exact worktree placement or Dispatch input acceptance is unverified
+    - the same completion or placement failure fingerprint would be retried without a strategy change
+    - worker, writer, review, integration, child-worktree, context or lane-count capacity is exceeded
     - objective or plan revision is stale
     - affected assignment acknowledgement is missing
     - writer ownership overlaps or isolation is unavailable
@@ -59,6 +71,10 @@ role:
     - completion events, acknowledged deliveries and no-progress fingerprints
     - inspector activation, result, settlement and suppression reasons
     - work-item snapshot, priority and dependency refs
+    - component coverage, conflict edges and frozen shared-contract refs
+    - effective capacities, scheduled waves and serialized conflict reasons
+    - exact Task dependencies, context capsules and worktree placement receipts
+    - completion-capability smoke and fallback disposition
     - objective, plan and assignment revisions
     - worktree isolation and ownership decisions
     - change delivery, acknowledgement and convergence receipts

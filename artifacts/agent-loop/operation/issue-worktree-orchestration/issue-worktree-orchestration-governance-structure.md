@@ -11,8 +11,9 @@ worker, provider, or declarative catalog the source of authority.
 
 Every issue execution starts with a serial pre-route intake lane. The lane
 discovers reusable knowledge and capability packages, materializes one active
-phase plan, checks readiness and worktree/tool ownership, and freezes the
-completion-signal policy before any writer dispatch.
+phase plan, checks readiness and worktree/tool ownership, derives a bounded
+component lane plan, and freezes the completion-signal policy before any writer
+dispatch.
 
 ## Role Separation
 
@@ -68,28 +69,36 @@ unknown state. The report-only loop does not activate runtime mutation.
    change.
 2. Reconcile GitHub work items into a provider-neutral graph. Rank only ready
    items and preserve why each item is ready, blocked, or deferred.
-3. Set parallelism to the smallest of safe writer lanes, available isolated
-   worktrees, validator capacity, and integration/review capacity.
-4. Create exact assignments and run shared-worktree preflight. One writer owns
+3. Inventory components from the module boundary map and active phase. Record
+   owner, paths, semantic domains, mutable resources, output contract,
+   validation, shared contracts, dependencies, and context estimate. Freeze
+   shared-contract decisions before dependent writer dispatch.
+4. Run the deterministic bounded lane planner. Set parallelism to the smallest
+   of worker, writer, isolated-worktree, validator, integration/review, context,
+   and total-lane capacity. A missing component, unresolved contract, budget
+   breach, or unverified completion capability fails closed.
+5. Create exact assignments and run shared-worktree preflight. One writer owns
    one path; semantic conflict domains add coordination beyond path ownership.
-5. Dispatch through a resolved orchestration adapter. Source-writing work uses
-   isolated child worktrees and reports immutable contribution refs.
-6. On a material goal or plan change, run impact review, publish the next
+6. Dispatch through a resolved orchestration adapter. Read-only lanes use the
+   task root. Concurrent source writers use isolated child worktrees; a serial
+   writer may use the clean task root after preflight. Every Task has explicit
+   dependencies and reports immutable contribution refs.
+7. On a material goal or plan change, run impact review, publish the next
    objective revision, deliver change envelopes, and hold dependent fan-in until
    all required acknowledgement and lifecycle receipts converge.
-7. Review related worktrees and commits by intent and invariants. Preserve every
+8. Review related worktrees and commits by intent and invariants. Preserve every
    source contribution with a terminal or explicitly owned non-terminal
    disposition; “skip” is never a terminal semantic explanation.
-8. Build one clean integration candidate, validate in proportion to blast
+9. Build one clean integration candidate, validate in proportion to blast
    radius, publish one branch, and update one PR against the declared target.
-9. On every completion or delivery event, apply the post-completion router.
-   Keep Dispatch settlement, candidate acceptance, PR review/merge, target
-   verification, knowledge publication, work-item reconciliation, resource
-   settlement and canonical session close as separate axes.
-10. After merge and target verification, run knowledge, work-item and resource
+10. On every completion or delivery event, apply the post-completion router.
+    Keep Dispatch settlement, candidate acceptance, PR review/merge, target
+    verification, knowledge publication, work-item reconciliation, resource
+    settlement and canonical session close as separate axes.
+11. After merge and target verification, run knowledge, work-item and resource
     follow-up lanes in bounded parallel with distinct owners, then serialize
     the close convergence fan-in. Unknown or blocked axes keep close fenced.
-11. Publish a report-only operational observation snapshot for the declared
+12. Publish a report-only operational observation snapshot for the declared
     population and window. Review flow with quality, coordination, recovery,
     delivery, and data-quality guards before proposing a capacity or process
     change.
@@ -121,6 +130,20 @@ the full acceptance suite after every local correction are no-progress
 anti-patterns. The second occurrence of the same no-progress fingerprint must
 change one strategy, owner, or validation scope; the configured limit routes
 to replan or HITL instead of another equivalent Task.
+
+`input_accepted` is a transport receipt, not proof that the agent is executing
+the Task. Before the first real wave, one bounded smoke Dispatch must prove the
+exact worktree placement, visible Task instruction, and accepted completion
+capability. A mismatch uses a stable placement, input-delivery, or completion
+fingerprint. The coordinator stops equivalent Dispatch creation and applies the
+declared coordinator-only, alternate-adapter, or HITL fallback.
+
+Code records rationale through types, reason codes, tests, and stable invariant
+identifiers. Add a short code comment only where a non-obvious safety or
+compatibility reason would otherwise be lost, and reference an identifier from
+`invariants/**`. Keep rejected alternatives, contribution history, target
+mapping, and validation evidence in semantic reconciliation artifacts rather
+than duplicating them in source comments.
 
 Validation follows a narrow-to-broad ladder. A correction reruns only the
 invalidated focused boundary. The full acceptance set runs once at the stable
@@ -173,6 +196,10 @@ python3 -m unittest \
   artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_check_issue_execution_intake.py
 python3 artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/check_issue_execution_intake.py \
   --input <issue-execution-intake.json> --format markdown
+
+python3 -m unittest \
+  artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bounded_lane_planner.py
+node artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bounded_lane_schemas.cjs
 
 python3 -m unittest \
   artifacts/agent-loop/operation/post-completion-reconciliation/scripts/test_post_completion_router.py

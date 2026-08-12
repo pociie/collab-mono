@@ -1,6 +1,6 @@
 schema: harness-loop/v1
 id: post-completion-reconciliation
-version: 1
+version: 2
 status: report_only
 extractionStatus: report_only_candidate
 
@@ -24,6 +24,7 @@ governance:
   workItemReconciliationHookRef: artifacts/loop-architecture/hooks/github-work-item-reconciliation.md
   observabilityReviewHookRef: artifacts/loop-architecture/hooks/operational-observability-review.md
   lifecycleTransitionHookRef: artifacts/loop-architecture/hooks/lifecycle-transition.md
+  invariantRef: artifacts/agent-loop/operation/post-completion-reconciliation/invariants/post-completion-invariants.md
   controlStrength: report_only
 
 agentComposition:

@@ -215,7 +215,28 @@ def validate(record: Any) -> list[str]:
     _required(preflight, ["worktreeSettlementRef", "sharedWorktreePreflightRef", "toolCapabilityRef", "decision"], "preflight", errors)
 
     execution = _mapping(root.get("execution"), "execution", errors)
-    _required(execution, ["surface", "lanes", "validationLadder", "supervision", "postCompletion"], "execution", errors)
+    _required(execution, ["surface", "lanes", "lanePlan", "validationLadder", "supervision", "postCompletion"], "execution", errors)
+    lane_plan = _mapping(execution.get("lanePlan"), "execution.lanePlan", errors)
+    _required(
+        lane_plan,
+        [
+            "inputRef",
+            "inputDigest",
+            "decisionRef",
+            "decisionDigest",
+            "decision",
+            "componentCount",
+            "coveredComponentCount",
+            "completionCapabilityRef",
+            "fallback",
+        ],
+        "execution.lanePlan",
+        errors,
+    )
+    _digest(lane_plan.get("inputDigest"), "execution.lanePlan.inputDigest", errors)
+    _digest(lane_plan.get("decisionDigest"), "execution.lanePlan.decisionDigest", errors)
+    if lane_plan.get("componentCount") != lane_plan.get("coveredComponentCount"):
+        errors.append("execution.lanePlan must cover every declared component exactly once")
     ladder = execution.get("validationLadder")
     if not isinstance(ladder, list) or len(ladder) < 2:
         errors.append("execution.validationLadder must contain focused and integration boundaries")
@@ -300,6 +321,12 @@ def validate(record: Any) -> list[str]:
             errors.append("execute_now requires a writable preflight decision")
         if root.get("hitl") not in (None, {}):
             errors.append("execute_now must not retain an active HITL request")
+        lane_decision = lane_plan.get("decision")
+        if execution.get("surface") == "local_coordinator_only":
+            if lane_decision != "execute_coordinator_only":
+                errors.append("local_coordinator_only requires execute_coordinator_only lane plan")
+        elif lane_decision not in {"execute_bounded_parallel", "execute_serial"}:
+            errors.append("orchestrated execute_now requires an executable bounded lane plan")
     if decision == "ask_human":
         hitl = _mapping(root.get("hitl"), "hitl", errors)
         _required(hitl, ["owner", "question", "resumeCondition"], "hitl", errors)

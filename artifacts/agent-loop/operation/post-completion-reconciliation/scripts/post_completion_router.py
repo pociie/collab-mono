@@ -289,6 +289,8 @@ def evaluate(value: Any) -> dict[str, Any]:
     lifecycle = axes["lifecycle"]
     gates = sorted({gate["kind"] for gate in snapshot["pendingHumanGates"]})
 
+    # INV-PC-001: canonical divergence invalidates every downstream projection,
+    # so recovery has precedence over an otherwise accepted candidate or PR.
     if dispatch["state"] == "diverged" or lifecycle["projectionState"] in {"stale", "diverged", "unknown"}:
         required = sorted(set(gates + ["canonical_recovery"]))
         return report(
@@ -330,6 +332,7 @@ def evaluate(value: Any) -> dict[str, Any]:
     if candidate["state"] in {"rejected", "invalidated"}:
         return report(snapshot, "correct_candidate", [f"candidate_{candidate['state']}"], ["candidate_validation"], ["pr_delivery"], "route_bounded_correction", gates=gates)
 
+    # INV-PC-003: technical readiness cannot consume or bypass a human gate.
     if gates:
         return report(
             snapshot,
@@ -375,9 +378,11 @@ def evaluate(value: Any) -> dict[str, Any]:
                 "refresh_provider_merge_readiness",
                 gates=gates,
             )
+        # INV-PC-004: provider readiness is evidence, never merge authority.
         required = sorted(set(gates + ["merge"]))
         return report(snapshot, "require_hitl", ["merge_requires_human_decision"], ["merge_decision"], ["post_merge_verification"], "obtain_digest_bound_merge_decision", gates=required)
 
+    # INV-PC-005: merged provider state must be joined to the declared target.
     if delivery["targetReachability"] != "reachable":
         return report(snapshot, "verify_post_merge", ["merged_candidate_not_proven_on_target"], ["post_merge_verification"], ["knowledge_publication", "work_item_reconciliation", "resource_settlement"], "verify_target_reachability", gates=gates)
     if post_merge["required"] and post_merge["state"] in {"pending", "unavailable"}:
@@ -385,6 +390,7 @@ def evaluate(value: Any) -> dict[str, Any]:
     if post_merge["required"] and post_merge["state"] == "failed":
         return report(snapshot, "recover_post_merge", ["post_merge_verification_failed"], ["post_merge_verification", "work_item_reconciliation"], ["session_close"], "record_recovery_or_follow_up_owner", gates=gates)
 
+    # INV-PC-006: follow-up lanes may fan out, but close waits for all of them.
     active: list[str] = []
     blocked: list[str] = []
     if knowledge["required"] and knowledge["state"] != "published":

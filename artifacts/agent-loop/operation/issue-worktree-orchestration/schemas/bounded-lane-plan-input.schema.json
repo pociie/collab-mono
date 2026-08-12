@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/issue-worktree-orchestration/bounded-lane-plan-input.schema.json",
+  "title": "Bounded parallel lane plan input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "objectiveRef",
+    "phase",
+    "observedAt",
+    "components",
+    "sharedContracts",
+    "capacity",
+    "worktreePolicy",
+    "completionCapability",
+    "fanIn",
+    "authorityEffect"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "bounded-lane-plan-input/v1" },
+    "objectiveRef": { "type": "string", "minLength": 1 },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "revision", "digest"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "revision": { "type": "integer", "minimum": 1 },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/component" }
+    },
+    "sharedContracts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sharedContract" }
+    },
+    "capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workerSlots",
+        "writerSlots",
+        "reviewSlots",
+        "integrationSlots",
+        "maxContextTokensPerWave",
+        "maxTotalContextTokens",
+        "maxLanes",
+        "maxProduceValidateCycles",
+        "maxAutomaticEscalations"
+      ],
+      "properties": {
+        "workerSlots": { "type": "integer", "minimum": 0 },
+        "writerSlots": { "type": "integer", "minimum": 0 },
+        "reviewSlots": { "type": "integer", "minimum": 0 },
+        "integrationSlots": { "type": "integer", "minimum": 0 },
+        "maxContextTokensPerWave": { "type": "integer", "minimum": 1 },
+        "maxTotalContextTokens": { "type": "integer", "minimum": 1 },
+        "maxLanes": { "type": "integer", "minimum": 1 },
+        "maxProduceValidateCycles": { "type": "integer", "minimum": 1 },
+        "maxAutomaticEscalations": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "worktreePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskRootState",
+        "acceptedBaseRef",
+        "allowCurrentWriter",
+        "isolatedChildSlots",
+        "sourceWritersRequireIsolationWhenConcurrent"
+      ],
+      "properties": {
+        "taskRootState": { "enum": ["clean", "dirty", "unsettled"] },
+        "acceptedBaseRef": { "type": "string", "minLength": 1 },
+        "allowCurrentWriter": { "type": "boolean" },
+        "isolatedChildSlots": { "type": "integer", "minimum": 0 },
+        "sourceWritersRequireIsolationWhenConcurrent": { "const": true }
+      }
+    },
+    "completionCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "receiptRef", "failureFingerprint", "repeatedFailureCount", "fallback"],
+      "properties": {
+        "state": { "enum": ["verified", "failed", "unknown"] },
+        "receiptRef": { "type": ["string", "null"], "minLength": 1 },
+        "failureFingerprint": { "type": ["string", "null"], "minLength": 1 },
+        "repeatedFailureCount": { "type": "integer", "minimum": 0 },
+        "fallback": { "enum": ["coordinator_only", "alternate_adapter", "stop"] }
+      }
+    },
+    "fanIn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "synthesisOwnerRef",
+        "validatorOwnerRef",
+        "validatorOutputContract",
+        "integrationOwnerRef",
+        "integrationOutputContract"
+      ],
+      "properties": {
+        "synthesisOwnerRef": { "type": "string", "minLength": 1 },
+        "validatorOwnerRef": { "type": "string", "minLength": 1 },
+        "validatorOutputContract": { "type": "string", "minLength": 1 },
+        "integrationOwnerRef": { "type": "string", "minLength": 1 },
+        "integrationOutputContract": { "type": "string", "minLength": 1 }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ownerRef",
+        "mode",
+        "sourcePaths",
+        "semanticDomains",
+        "mutableResources",
+        "outputContract",
+        "validationRefs",
+        "dependsOn",
+        "sharedContractRefs",
+        "estimatedContextTokens"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "ownerRef": { "type": "string", "minLength": 1 },
+        "mode": { "enum": ["read_only", "writer"] },
+        "sourcePaths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "semanticDomains": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "mutableResources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "outputContract": { "type": "string", "minLength": 1 },
+        "validationRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" }
+        },
+        "sharedContractRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "estimatedContextTokens": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "sharedContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "state", "ownerRef", "decisionRef"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "state": { "enum": ["frozen", "unresolved", "hitl_required"] },
+        "ownerRef": { "type": "string", "minLength": 1 },
+        "decisionRef": { "type": ["string", "null"], "minLength": 1 }
+      }
+    }
+  }
+}

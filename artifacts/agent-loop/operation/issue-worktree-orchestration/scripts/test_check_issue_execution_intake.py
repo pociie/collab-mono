@@ -47,6 +47,17 @@ def valid_record():
         "execution": {
             "surface": "orca_orchestration",
             "lanes": ["writer", "independent-validator"],
+            "lanePlan": {
+                "inputRef": ".collab/memory/lane-plan/issue-52-input.json",
+                "inputDigest": digest,
+                "decisionRef": ".collab/memory/lane-plan/issue-52-decision.json",
+                "decisionDigest": digest,
+                "decision": "execute_serial",
+                "componentCount": 1,
+                "coveredComponentCount": 1,
+                "completionCapabilityRef": ".collab/memory/preflight/orca-completion-smoke.json",
+                "fallback": "coordinator_only",
+            },
             "validationLadder": ["focused tests", "integration acceptance"],
             "supervision": {
                 "completionSignal": "orchestration_events",
@@ -134,6 +145,18 @@ class IssueExecutionIntakeTest(unittest.TestCase):
         record["preflight"]["decision"] = "read_only"
         errors = MODULE.validate(record)
         self.assertIn("execute_now requires a writable preflight decision", errors)
+
+    def test_execute_now_requires_complete_component_coverage(self):
+        record = valid_record()
+        record["execution"]["lanePlan"]["coveredComponentCount"] = 0
+        errors = MODULE.validate(record)
+        self.assertTrue(any("cover every declared component" in error for error in errors))
+
+    def test_orchestration_rejects_coordinator_only_plan(self):
+        record = valid_record()
+        record["execution"]["lanePlan"]["decision"] = "execute_coordinator_only"
+        errors = MODULE.validate(record)
+        self.assertTrue(any("executable bounded lane plan" in error for error in errors))
 
     def test_rejects_timeout_driven_or_duplicate_inspector_policy(self):
         record = valid_record()

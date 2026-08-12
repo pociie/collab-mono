@@ -20,6 +20,8 @@ artifacts/agent-loop/operation/post-completion-reconciliation/
   examples/
     worker-done-unaccepted.example.json
     merged-followups-pending.example.json
+  invariants/
+    post-completion-invariants.md
   scripts/
     post_completion_router.py
     test_post_completion_router.py

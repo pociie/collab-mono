@@ -116,7 +116,14 @@
     "execution": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["surface", "lanes", "validationLadder", "supervision", "postCompletion"],
+      "required": [
+        "surface",
+        "lanes",
+        "lanePlan",
+        "validationLadder",
+        "supervision",
+        "postCompletion"
+      ],
       "properties": {
         "surface": { "enum": ["orca_orchestration", "codex_subagent", "local_coordinator_only"] },
         "lanes": {
@@ -124,6 +131,40 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
+        },
+        "lanePlan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inputRef",
+            "inputDigest",
+            "decisionRef",
+            "decisionDigest",
+            "decision",
+            "componentCount",
+            "coveredComponentCount",
+            "completionCapabilityRef",
+            "fallback"
+          ],
+          "properties": {
+            "inputRef": { "$ref": "#/$defs/repositoryPath" },
+            "inputDigest": { "$ref": "#/$defs/digest" },
+            "decisionRef": { "$ref": "#/$defs/repositoryPath" },
+            "decisionDigest": { "$ref": "#/$defs/digest" },
+            "decision": {
+              "enum": [
+                "execute_bounded_parallel",
+                "execute_serial",
+                "execute_coordinator_only",
+                "ask_human",
+                "blocked"
+              ]
+            },
+            "componentCount": { "type": "integer", "minimum": 1 },
+            "coveredComponentCount": { "type": "integer", "minimum": 0 },
+            "completionCapabilityRef": { "$ref": "#/$defs/repositoryPath" },
+            "fallback": { "enum": ["coordinator_only", "alternate_adapter", "stop"] }
+          }
         },
         "validationLadder": {
           "type": "array",
