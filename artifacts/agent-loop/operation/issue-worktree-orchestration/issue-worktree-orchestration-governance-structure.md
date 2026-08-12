@@ -3,10 +3,11 @@
 ## Purpose
 
 This reusable loop turns a normalized, prioritized work-item graph into bounded
-parallel assignments in isolated worktrees and one validated pull request. It
-also coordinates mid-flight objective revisions across affected assignments
-without making a message, worker, provider, or declarative catalog the source
-of authority.
+parallel assignments in isolated worktrees, one validated pull request, and a
+post-completion reconciliation through target verification, knowledge,
+work-item, resource and session-close lanes. It also coordinates mid-flight
+objective revisions across affected assignments without making a message,
+worker, provider, or declarative catalog the source of authority.
 
 Every issue execution starts with a serial pre-route intake lane. The lane
 discovers reusable knowledge and capability packages, materializes one active
@@ -39,6 +40,7 @@ authority, adapters, model-cost envelope, and stop conditions.
 - `artifacts/loop-architecture/package/operational-observability-contract/README.md`
 - `artifacts/loop-architecture/hooks/operational-observability-review.md`
 - `artifacts/loop-architecture/core/agent-loop-extraction-governance.md`
+- `artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml`
 
 ## Discovered Evidence
 
@@ -80,8 +82,14 @@ unknown state. The report-only loop does not activate runtime mutation.
    disposition; “skip” is never a terminal semantic explanation.
 8. Build one clean integration candidate, validate in proportion to blast
    radius, publish one branch, and update one PR against the declared target.
-9. Reconcile work-item, runtime, contribution, PR, and external-effect axes.
-10. Publish a report-only operational observation snapshot for the declared
+9. On every completion or delivery event, apply the post-completion router.
+   Keep Dispatch settlement, candidate acceptance, PR review/merge, target
+   verification, knowledge publication, work-item reconciliation, resource
+   settlement and canonical session close as separate axes.
+10. After merge and target verification, run knowledge, work-item and resource
+    follow-up lanes in bounded parallel with distinct owners, then serialize
+    the close convergence fan-in. Unknown or blocked axes keep close fenced.
+11. Publish a report-only operational observation snapshot for the declared
     population and window. Review flow with quality, coordination, recovery,
     delivery, and data-quality guards before proposing a capacity or process
     change.
@@ -119,6 +127,12 @@ invalidated focused boundary. The full acceptance set runs once at the stable
 integration boundary or earlier only when the correction changes shared
 fixtures, contracts, or harness behavior.
 
+PR publication changes the work item to review/settlement state; it does not
+complete the session. PR merge likewise requires target reachability and
+smoke/deploy evidence before the follow-up lanes open. Issue closure, resource
+release, knowledge publication and canonical session close remain separate
+receipts and must be re-read through their owning adapters.
+
 ## Declarative And Procedural Use
 
 The work-item graph, objective-change envelope, assignments, adapter manifests,
@@ -145,8 +159,10 @@ reconciliation, tool manifest structure, loop architecture, links, registry,
 agent composition, operational observation snapshot, formatting, and repository
 fitness. Use catalog ids for review queue, fan-in wait, objective-change
 delivery/acknowledgement/convergence, stale revisions, validation and invariant
-coverage, state divergence, resource release, integration conflicts, and
-unintegrated contributions. Track source and join coverage beside every trend.
+coverage, state divergence, resource release, integration conflicts,
+unintegrated contributions, PR review wait, merge-to-verification, follow-up
+reconciliation, worktree retirement, and post-completion convergence coverage.
+Track source and join coverage beside every trend.
 Reduce parallelism or split the objective only through an owned decision when
 review backlog grows; the metric itself cannot mutate dispatch.
 
@@ -157,4 +173,7 @@ python3 -m unittest \
   artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_check_issue_execution_intake.py
 python3 artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/check_issue_execution_intake.py \
   --input <issue-execution-intake.json> --format markdown
+
+python3 -m unittest \
+  artifacts/agent-loop/operation/post-completion-reconciliation/scripts/test_post_completion_router.py
 ```

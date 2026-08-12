@@ -6,11 +6,12 @@ tool mutation.
 
 ## Governance And Operations
 
-| Knowledge ID                                     | Type        | Status  | Tags                                                      | Page                                                                                             |
-| ------------------------------------------------ | ----------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `knowledge:governance:repository-policy`         | `procedure` | current | provenance, confidence, retention, publication, guardrail | [Knowledge repository policy](governance/knowledge-repository-policy.md)                         |
-| `knowledge:operation:evidence-cross-validation`  | `procedure` | current | evidence, source, agent-pattern, contradiction, assurance | [Evidence cross-validation agent pattern](operations/evidence-cross-validation-agent-pattern.md) |
-| `knowledge:operation:event-driven-orchestration` | `procedure` | current | orchestration, supervision, event-wait, no-progress, cost | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md)   |
+| Knowledge ID                                         | Type        | Status  | Tags                                                      | Page                                                                                             |
+| ---------------------------------------------------- | ----------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `knowledge:governance:repository-policy`             | `procedure` | current | provenance, confidence, retention, publication, guardrail | [Knowledge repository policy](governance/knowledge-repository-policy.md)                         |
+| `knowledge:operation:evidence-cross-validation`      | `procedure` | current | evidence, source, agent-pattern, contradiction, assurance | [Evidence cross-validation agent pattern](operations/evidence-cross-validation-agent-pattern.md) |
+| `knowledge:operation:event-driven-orchestration`     | `procedure` | current | orchestration, supervision, event-wait, no-progress, cost | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md)   |
+| `knowledge:operation:post-completion-reconciliation` | `procedure` | current | completion, PR, post-merge, knowledge, issue, settlement  | [Post-completion reconciliation](operations/post-completion-reconciliation.md)                   |
 
 ## Architecture And Domain
 

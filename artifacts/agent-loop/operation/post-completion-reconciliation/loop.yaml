@@ -1,0 +1,176 @@
+schema: harness-loop/v1
+id: post-completion-reconciliation
+version: 1
+status: report_only
+extractionStatus: report_only_candidate
+
+planMatching:
+  pathHints: [artifacts/loop-architecture, artifacts/agent-loop/operation, docs/operations]
+  titleHints: [Post-Completion Reconciliation, Delivery Settlement, Session Close]
+  sourceSectionHints: [Completion, Pull Request, Post-Merge, Knowledge, Settlement, Follow-up]
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/operation/post-completion-reconciliation
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md
+
+governance:
+  supervisionLoopRef: artifacts/agent-loop/operation/execution-supervision/loop.yaml
+  deliveryLoopRef: artifacts/agent-loop/operation/session-slice-delivery/loop.yaml
+  convergenceContractRef: artifacts/loop-architecture/package/runtime-operation-convergence-contract.md
+  worktreeSettlementHookRef: artifacts/loop-architecture/hooks/worktree-settlement.md
+  workItemReconciliationHookRef: artifacts/loop-architecture/hooks/github-work-item-reconciliation.md
+  observabilityReviewHookRef: artifacts/loop-architecture/hooks/operational-observability-review.md
+  lifecycleTransitionHookRef: artifacts/loop-architecture/hooks/lifecycle-transition.md
+  controlStrength: report_only
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources: [artifacts/agents/agent-operation, artifacts/agents/engineering]
+  unresolvedPolicy: stop_delivery_and_return_to_pre_route_resolution
+  bindings:
+    - agentId: work-orchestration-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: post-completion-convergence-coordinated
+      outputContract: post-completion-reconciliation-report
+      decisionScopes:
+        [completion_intake, lane_routing, review_backpressure, follow_up_fan_in, close_readiness]
+      nonAuthority:
+        [
+          output_acceptance,
+          source_write,
+          knowledge_publication,
+          issue_closure,
+          pr_merge,
+          session_close,
+        ]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [lifecycle_divergence, unresolved_human_gate, target_drift, follow_up_lane_blocked]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-candidate-and-convergence-validated
+      outputContract: quality-review-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [candidate_validation, convergence_validation, regression_validation]
+      nonAuthority: [source_change, commit_creation, gate_resolution, pr_merge, session_close]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [candidate_invalid, evidence_missing, target_drift, convergence_mismatch]
+    - agentId: bounded-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-candidate-delivered
+      outputContract: bounded-source-integration-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [accepted_contribution_integration, commit_set, branch_and_pr_delivery]
+      nonAuthority: [content_reimplementation, product_direction, issue_closure, pr_merge]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [unaccepted_contribution, target_drift, provider_delivery_block]
+    - agentId: document-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/document-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-knowledge-change-published
+      outputContract: shared-document-publication-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [accepted_document_publication, target_claim, knowledge_commit_set]
+      nonAuthority: [knowledge_claim_acceptance, issue_mutation, runtime_dispatch, pr_merge]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [unaccepted_draft, target_drift, stage_scope_conflict]
+  humanGates:
+    [
+      product_direction,
+      public_contract_break,
+      production_release,
+      destructive_operation,
+      canonical_lifecycle_divergence,
+    ]
+
+triggerPolicy:
+  mode: event_driven
+  events:
+    [
+      worker_done,
+      phase_accepted,
+      pr_opened,
+      pr_updated,
+      pr_merged,
+      post_merge_observed,
+      close_requested,
+    ]
+  prohibitSleepPolling: true
+  providerRereadBeforeMutation: true
+  idempotencyKey: [objective_ref, plan_revision, trigger, snapshot_ref]
+
+phases:
+  - id: completion-intake
+    parallelism: serial
+    outputs: [dispatch-settlement, accepted-candidate-or-correction-route]
+  - id: review-and-delivery
+    parallelism: bounded_validation_then_single_owner
+    outputs: [pr-state, check-and-review-receipts, merge-hitl-packet]
+  - id: post-merge-verification
+    parallelism: read_only_parallel_then_single_owner
+    outputs: [target-reachability, smoke-or-deploy-evidence, recovery-route]
+  - id: follow-up-reconciliation
+    parallelism: bounded_parallel_distinct_owners
+    outputs: [knowledge-publication, work-item-reconciliation, resource-settlement]
+  - id: close-convergence
+    parallelism: serial
+    outputs: [close-checkpoint, final-report, completion-or-continuation]
+
+laneDependencies:
+  completion_intake: []
+  candidate_validation: [completion_intake]
+  pr_review: [candidate_validation]
+  merge_decision: [pr_review]
+  post_merge_verification: [merge_decision]
+  knowledge_publication: [post_merge_verification]
+  work_item_reconciliation: [post_merge_verification]
+  resource_settlement: [post_merge_verification]
+  session_close: [knowledge_publication, work_item_reconciliation, resource_settlement]
+
+outputs:
+  expected:
+    - immutable post-completion snapshot
+    - one report-only primary decision with closed reason codes
+    - bounded active and blocked lane set
+    - required human gates and exact next action
+    - post-completion convergence and close-readiness result
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/operation/post-completion-reconciliation/scripts/post_completion_router.py
+
+guardrails:
+  - worker_done_does_not_accept_output
+  - task_or_phase_completion_does_not_close_delivery
+  - pr_merge_does_not_close_issue_or_session
+  - follow_up_lanes_write_through_distinct_owned_adapters
+  - issue_state_does_not_resolve_runtime_state
+  - metrics_do_not_decide_completion
+  - unknown_is_not_complete
+  - report_only_router_has_no_runtime_or_provider_effects
+  - human_gates_are_digest_bound_and_non_replayable

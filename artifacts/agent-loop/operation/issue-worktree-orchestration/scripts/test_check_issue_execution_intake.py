@@ -72,6 +72,38 @@ def valid_record():
                     "holdScope": "dependent_fan_in_only",
                 },
             },
+            "postCompletion": {
+                "mode": "always_after_completion_or_delivery_event",
+                "loopRef": "artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml",
+                "snapshotSchemaRef": "artifacts/agent-loop/operation/post-completion-reconciliation/schemas/post-completion-snapshot.schema.json",
+                "decisionSchemaRef": "artifacts/agent-loop/operation/post-completion-reconciliation/schemas/post-completion-decision.schema.json",
+                "triggers": [
+                    "worker_done",
+                    "phase_accepted",
+                    "pr_opened",
+                    "pr_updated",
+                    "pr_merged",
+                    "post_merge_observed",
+                    "close_requested",
+                ],
+                "parallelFollowUpLanes": [
+                    "knowledge_publication",
+                    "work_item_reconciliation",
+                    "resource_settlement",
+                ],
+                "finalFanIn": "session_close",
+                "requireProviderRereadBeforeMutation": True,
+                "completionAxes": [
+                    "dispatch",
+                    "candidate",
+                    "delivery",
+                    "post_merge",
+                    "knowledge",
+                    "work_item",
+                    "resources",
+                    "lifecycle",
+                ],
+            },
         },
         "decision": "execute_now",
         "hitl": None,
@@ -116,6 +148,26 @@ class IssueExecutionIntakeTest(unittest.TestCase):
         record["execution"]["supervision"]["instructionRevision"]["requireAcknowledgementReceipt"] = False
         errors = MODULE.validate(record)
         self.assertTrue(any("requireAcknowledgementReceipt" in error for error in errors))
+
+    def test_rejects_completion_collapse_or_missing_follow_up_lane(self):
+        record = valid_record()
+        record["execution"]["postCompletion"]["completionAxes"].remove("work_item")
+        record["execution"]["postCompletion"]["parallelFollowUpLanes"].remove(
+            "knowledge_publication"
+        )
+        errors = MODULE.validate(record)
+        self.assertTrue(any("completionAxes" in error for error in errors))
+        self.assertTrue(any("parallelFollowUpLanes" in error for error in errors))
+
+    def test_rejects_post_completion_without_provider_reread(self):
+        record = valid_record()
+        record["execution"]["postCompletion"][
+            "requireProviderRereadBeforeMutation"
+        ] = False
+        errors = MODULE.validate(record)
+        self.assertTrue(
+            any("requireProviderRereadBeforeMutation" in error for error in errors)
+        )
 
     def test_rejects_schema_bypass_before_execute_now_semantics(self):
         record = valid_record()

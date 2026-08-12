@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "post-completion-snapshot/v1",
+  "snapshotRef": "snapshot:post-completion:merged-followups-pending",
+  "observedAt": "2026-08-12T00:00:00Z",
+  "objectiveRef": "objective:example:post-completion",
+  "planRevision": 1,
+  "trigger": "post_merge_observed",
+  "axes": {
+    "dispatch": { "state": "settled", "resourceDisposition": "released" },
+    "candidate": {
+      "state": "accepted",
+      "commitRef": "git:commit:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "validationRef": "validation:example:accepted"
+    },
+    "delivery": {
+      "state": "merged",
+      "prRef": "github:pr:example:1",
+      "checksState": "passed",
+      "reviewState": "approved",
+      "targetReachability": "reachable"
+    },
+    "postMerge": {
+      "required": true,
+      "state": "passed",
+      "evidenceRef": "verification:example:smoke"
+    },
+    "knowledge": {
+      "required": true,
+      "state": "validated",
+      "changeSetRef": "knowledge-change:example:1"
+    },
+    "workItem": {
+      "state": "pending",
+      "closureDisposition": "unknown",
+      "unresolvedRequiredChildren": 0
+    },
+    "resources": {
+      "state": "pending",
+      "activeWorkers": 0,
+      "unsettledClaims": 1,
+      "unsettledEffects": 0
+    },
+    "lifecycle": {
+      "canonicalState": "active",
+      "projectionState": "fresh",
+      "closeCheckpointRef": null,
+      "finalReportRef": null
+    }
+  },
+  "pendingHumanGates": []
+}

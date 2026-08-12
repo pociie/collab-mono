@@ -19,6 +19,30 @@ RFC3339_DATE_TIME = re.compile(
     r"(?:\.\d+)?(?:(?:[Zz])|(?:[+-](?P<offset_hour>\d{2}):(?P<offset_minute>\d{2})))$"
 )
 REQUIRED_EVENTS = {"worker_done", "escalation", "question"}
+POST_COMPLETION_TRIGGERS = {
+    "worker_done",
+    "phase_accepted",
+    "pr_opened",
+    "pr_updated",
+    "pr_merged",
+    "post_merge_observed",
+    "close_requested",
+}
+POST_COMPLETION_LANES = {
+    "knowledge_publication",
+    "work_item_reconciliation",
+    "resource_settlement",
+}
+COMPLETION_AXES = {
+    "dispatch",
+    "candidate",
+    "delivery",
+    "post_merge",
+    "knowledge",
+    "work_item",
+    "resources",
+    "lifecycle",
+}
 READY_DECISIONS = {"execute_now", "ready", "ready_with_warnings"}
 WRITABLE_PREFLIGHTS = {"allow_current_writer", "allow_isolated_child"}
 SCHEMA_PATH = Path(__file__).parents[1] / "schemas" / "issue-execution-intake.schema.json"
@@ -191,7 +215,7 @@ def validate(record: Any) -> list[str]:
     _required(preflight, ["worktreeSettlementRef", "sharedWorktreePreflightRef", "toolCapabilityRef", "decision"], "preflight", errors)
 
     execution = _mapping(root.get("execution"), "execution", errors)
-    _required(execution, ["surface", "lanes", "validationLadder", "supervision"], "execution", errors)
+    _required(execution, ["surface", "lanes", "validationLadder", "supervision", "postCompletion"], "execution", errors)
     ladder = execution.get("validationLadder")
     if not isinstance(ladder, list) or len(ladder) < 2:
         errors.append("execution.validationLadder must contain focused and integration boundaries")
@@ -235,6 +259,36 @@ def validate(record: Any) -> list[str]:
         errors.append("instruction revision requires separate delivery and acknowledgement receipts")
     if revision.get("holdScope") != "dependent_fan_in_only":
         errors.append("instruction revision may hold dependent fan-in only")
+
+    post_completion = _mapping(execution.get("postCompletion"), "execution.postCompletion", errors)
+    _required(
+        post_completion,
+        [
+            "mode",
+            "loopRef",
+            "snapshotSchemaRef",
+            "decisionSchemaRef",
+            "triggers",
+            "parallelFollowUpLanes",
+            "finalFanIn",
+            "requireProviderRereadBeforeMutation",
+            "completionAxes",
+        ],
+        "execution.postCompletion",
+        errors,
+    )
+    if post_completion.get("mode") != "always_after_completion_or_delivery_event":
+        errors.append("postCompletion.mode must be always_after_completion_or_delivery_event")
+    if set(post_completion.get("triggers", [])) != POST_COMPLETION_TRIGGERS:
+        errors.append("postCompletion.triggers must contain every configured completion and delivery event exactly once")
+    if set(post_completion.get("parallelFollowUpLanes", [])) != POST_COMPLETION_LANES:
+        errors.append("postCompletion.parallelFollowUpLanes must contain the three distinct-owner follow-up lanes exactly once")
+    if post_completion.get("finalFanIn") != "session_close":
+        errors.append("postCompletion.finalFanIn must be session_close")
+    if post_completion.get("requireProviderRereadBeforeMutation") is not True:
+        errors.append("postCompletion requires a provider re-read before mutation")
+    if set(post_completion.get("completionAxes", [])) != COMPLETION_AXES:
+        errors.append("postCompletion.completionAxes must keep all eight completion axes separate")
 
     decision = root.get("decision")
     if decision not in {"execute_now", "ask_human", "blocked"}:

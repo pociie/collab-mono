@@ -116,7 +116,7 @@
     "execution": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["surface", "lanes", "validationLadder", "supervision"],
+      "required": ["surface", "lanes", "validationLadder", "supervision", "postCompletion"],
       "properties": {
         "surface": { "enum": ["orca_orchestration", "codex_subagent", "local_coordinator_only"] },
         "lanes": {
@@ -196,6 +196,73 @@
                 "requireDeliveryReceipt": { "const": true },
                 "requireAcknowledgementReceipt": { "const": true },
                 "holdScope": { "const": "dependent_fan_in_only" }
+              }
+            }
+          }
+        },
+        "postCompletion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "loopRef",
+            "snapshotSchemaRef",
+            "decisionSchemaRef",
+            "triggers",
+            "parallelFollowUpLanes",
+            "finalFanIn",
+            "requireProviderRereadBeforeMutation",
+            "completionAxes"
+          ],
+          "properties": {
+            "mode": { "const": "always_after_completion_or_delivery_event" },
+            "loopRef": { "$ref": "#/$defs/repositoryPath" },
+            "snapshotSchemaRef": { "$ref": "#/$defs/repositoryPath" },
+            "decisionSchemaRef": { "$ref": "#/$defs/repositoryPath" },
+            "triggers": {
+              "type": "array",
+              "minItems": 7,
+              "maxItems": 7,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "worker_done",
+                  "phase_accepted",
+                  "pr_opened",
+                  "pr_updated",
+                  "pr_merged",
+                  "post_merge_observed",
+                  "close_requested"
+                ]
+              }
+            },
+            "parallelFollowUpLanes": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "enum": ["knowledge_publication", "work_item_reconciliation", "resource_settlement"]
+              }
+            },
+            "finalFanIn": { "const": "session_close" },
+            "requireProviderRereadBeforeMutation": { "const": true },
+            "completionAxes": {
+              "type": "array",
+              "minItems": 8,
+              "maxItems": 8,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "dispatch",
+                  "candidate",
+                  "delivery",
+                  "post_merge",
+                  "knowledge",
+                  "work_item",
+                  "resources",
+                  "lifecycle"
+                ]
               }
             }
           }

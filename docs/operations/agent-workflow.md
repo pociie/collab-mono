@@ -297,6 +297,40 @@ and a Git worktree is not Orca lineage. External tools bind through
 dynamic gap and must retain deterministic, authority, sandbox, evidence, and
 fallback boundaries.
 
+## Post-Completion Reconciliation
+
+After `worker_done`, phase acceptance, PR publication/update, merge,
+post-merge observation, or a close request, run
+`artifacts/agent-loop/operation/post-completion-reconciliation/`. Do not mark
+the session or work item completed from one of those events alone.
+
+Evaluate these axes independently:
+
+1. exact Dispatch settlement and worker release, retention, or transfer;
+2. exact candidate commit/tree and independent validation;
+3. PR publication, checks, review and digest-bound merge decision;
+4. target reachability and required smoke/deploy verification;
+5. knowledge change validation/publication;
+6. GitHub work-item DoD, child and successor reconciliation;
+7. worker, claim, effect, branch and worktree settlement;
+8. canonical/projection convergence, close checkpoint and final report.
+
+After merge and target verification, the knowledge, work-item and resource
+lanes may collect and write through distinct non-overlapping owners in bounded
+parallel. Serialize their fan-in before canonical session close. A
+`not_required` lane is terminal evidence; `unknown`, `unavailable`, `blocked`,
+or divergent state is not.
+
+Use the report-only router for a closed next-action recommendation. Its result
+does not acknowledge a Delivery, accept a candidate, merge a PR, publish
+knowledge, close an issue/session, release a resource, delete a branch, or
+remove a worktree. Re-read the owning runtime or provider after each effect.
+
+PR merge, public-contract, production, destructive cleanup, legal hold, and
+canonical lifecycle recovery remain HITL or named external-authority gates.
+Issue closure, session close, and worktree retirement require separate
+receipts.
+
 ## Repeated Confusion Rule
 
 If a workflow repeats the same no-progress state, stop broad discovery and write

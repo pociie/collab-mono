@@ -20,6 +20,7 @@ role:
     - review, validation and integration capacity
     - current objective-change delivery and acknowledgement state
     - canonical delivery, no-progress checkpoint and inspector state
+    - post-completion snapshot, lane receipts and close-readiness state
   skills:
     - ../../../loop-architecture/hooks/knowledge-discovery.md
     - ../../../loop-architecture/core/pre-route-workflow-resolution.md
@@ -29,6 +30,7 @@ role:
     - ../../../loop-architecture/hooks/work-objective-change-propagation.md
     - ../../../loop-architecture/hooks/shared-worktree-preflight.md
     - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
+    - ../../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md
   stop_conditions:
     - pre-route intake decision is not execute_now
     - required knowledge freshness or reusable capability selection is unresolved
@@ -41,6 +43,8 @@ role:
     - affected assignment acknowledgement is missing
     - writer ownership overlaps or isolation is unavailable
     - review or integration capacity is exceeded
+    - a completion axis is unknown, blocked, divergent or missing its owner receipt
+    - a PR merge is being treated as issue, resource or session completion
     - requested mutation lacks a current authority gate
   model_cost_bounds:
     allowed_quality_classes: [balanced, frontier]
@@ -59,4 +63,5 @@ role:
     - worktree isolation and ownership decisions
     - change delivery, acknowledgement and convergence receipts
     - contribution dispositions, validation and PR refs
+    - post-merge verification, knowledge, work-item, resource and close convergence refs
     - deferred work and residual risk

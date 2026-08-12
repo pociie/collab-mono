@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "post-completion-snapshot.schema.json",
+  "title": "Post-Completion Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "snapshotRef",
+    "observedAt",
+    "objectiveRef",
+    "planRevision",
+    "trigger",
+    "axes",
+    "pendingHumanGates"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "post-completion-snapshot/v1" },
+    "snapshotRef": { "$ref": "#/$defs/ref" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "objectiveRef": { "$ref": "#/$defs/ref" },
+    "planRevision": { "type": "integer", "minimum": 1 },
+    "trigger": {
+      "enum": [
+        "worker_done",
+        "phase_accepted",
+        "pr_opened",
+        "pr_updated",
+        "pr_merged",
+        "post_merge_observed",
+        "close_requested"
+      ]
+    },
+    "axes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dispatch",
+        "candidate",
+        "delivery",
+        "postMerge",
+        "knowledge",
+        "workItem",
+        "resources",
+        "lifecycle"
+      ],
+      "properties": {
+        "dispatch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "resourceDisposition"],
+          "properties": {
+            "state": { "enum": ["pending", "settled", "diverged"] },
+            "resourceDisposition": {
+              "enum": ["pending", "released", "retained", "transferred", "not_applicable"]
+            }
+          }
+        },
+        "candidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "commitRef", "validationRef"],
+          "properties": {
+            "state": { "enum": ["unmaterialized", "rejected", "accepted", "invalidated"] },
+            "commitRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+            "validationRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "state": { "const": "accepted" } } },
+              "then": {
+                "properties": {
+                  "commitRef": { "$ref": "#/$defs/ref" },
+                  "validationRef": { "$ref": "#/$defs/ref" }
+                }
+              }
+            }
+          ]
+        },
+        "delivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "prRef", "checksState", "reviewState", "targetReachability"],
+          "properties": {
+            "state": {
+              "enum": [
+                "not_started",
+                "draft_pr",
+                "in_review",
+                "changes_requested",
+                "merge_ready",
+                "merged",
+                "blocked"
+              ]
+            },
+            "prRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+            "checksState": {
+              "enum": ["not_required", "unknown", "pending", "passed", "failed", "unavailable"]
+            },
+            "reviewState": {
+              "enum": ["not_required", "unknown", "pending", "approved", "changes_requested"]
+            },
+            "targetReachability": { "enum": ["unknown", "reachable", "not_reachable"] }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": ["draft_pr", "in_review", "changes_requested", "merge_ready", "merged"]
+                  }
+                }
+              },
+              "then": { "properties": { "prRef": { "$ref": "#/$defs/ref" } } }
+            }
+          ]
+        },
+        "postMerge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "state", "evidenceRef"],
+          "properties": {
+            "required": { "type": "boolean" },
+            "state": { "enum": ["not_required", "pending", "passed", "failed", "unavailable"] },
+            "evidenceRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "required": { "const": true } } },
+              "then": {
+                "properties": {
+                  "state": { "enum": ["pending", "passed", "failed", "unavailable"] }
+                }
+              }
+            },
+            {
+              "if": { "properties": { "state": { "const": "passed" } } },
+              "then": { "properties": { "evidenceRef": { "$ref": "#/$defs/ref" } } }
+            }
+          ]
+        },
+        "knowledge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "state", "changeSetRef"],
+          "properties": {
+            "required": { "type": "boolean" },
+            "state": { "enum": ["not_required", "pending", "validated", "published", "blocked"] },
+            "changeSetRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "required": { "const": true } } },
+              "then": {
+                "properties": {
+                  "state": { "enum": ["pending", "validated", "published", "blocked"] }
+                }
+              }
+            },
+            {
+              "if": { "properties": { "state": { "enum": ["validated", "published"] } } },
+              "then": { "properties": { "changeSetRef": { "$ref": "#/$defs/ref" } } }
+            }
+          ]
+        },
+        "workItem": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "closureDisposition", "unresolvedRequiredChildren"],
+          "properties": {
+            "state": { "enum": ["pending", "reconciled", "blocked"] },
+            "closureDisposition": {
+              "enum": ["unknown", "kept_open", "closed", "successor_created"]
+            },
+            "unresolvedRequiredChildren": { "type": "integer", "minimum": 0 }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "state": { "const": "reconciled" } } },
+              "then": {
+                "properties": {
+                  "closureDisposition": { "enum": ["kept_open", "closed", "successor_created"] },
+                  "unresolvedRequiredChildren": { "const": 0 }
+                }
+              }
+            }
+          ]
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "activeWorkers", "unsettledClaims", "unsettledEffects"],
+          "properties": {
+            "state": { "enum": ["pending", "settled", "blocked"] },
+            "activeWorkers": { "type": "integer", "minimum": 0 },
+            "unsettledClaims": { "type": "integer", "minimum": 0 },
+            "unsettledEffects": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "lifecycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["canonicalState", "projectionState", "closeCheckpointRef", "finalReportRef"],
+          "properties": {
+            "canonicalState": { "enum": ["active", "closing", "completed", "archived", "unknown"] },
+            "projectionState": { "enum": ["fresh", "stale", "diverged", "unknown"] },
+            "closeCheckpointRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+            "finalReportRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+          }
+        }
+      }
+    },
+    "pendingHumanGates": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "gateRef"],
+        "properties": {
+          "kind": {
+            "enum": [
+              "merge",
+              "product_direction",
+              "public_contract",
+              "production_release",
+              "destructive_cleanup",
+              "legal_hold",
+              "canonical_recovery"
+            ]
+          },
+          "gateRef": { "$ref": "#/$defs/ref" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#@-]*$"
+    }
+  }
+}

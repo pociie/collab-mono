@@ -103,6 +103,10 @@ When this package is used:
    no-progress fingerprint or lifecycle-divergence checkpoint. It remains a
    read-only validator, one per Run, and returns one recommendation to the
    coordinator without controlling workers, Git, tasks, messages, or gates.
+10. Reuse `work-orchestration-coordinator` for post-completion lane routing.
+    Compose independent validation, source delivery and document publication
+    owners around it; do not create a second completion orchestrator or let the
+    coordinator acquire acceptance, merge, issue, knowledge or close authority.
 
 ## Guardrails
 
@@ -114,6 +118,8 @@ When this package is used:
 - Do not mix runtime evidence or active run output into this package.
 - Do not keep an inspector permanently active or dispatch one from elapsed
   duration, terminal output, heartbeat freshness, or a single wait timeout.
+- Do not add a post-completion role when existing coordinator, validator and
+  integration profiles already provide the distinct output contracts.
 
 ## Guaranteed Local References
 
@@ -135,6 +141,7 @@ Common loop architecture references:
 - [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
 - [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
 - [Shared Document Publication Governance](../../loop-architecture/core/shared-document-publication-governance.md)
+- [Post-Completion Reconciliation](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)
 
 ## Discovered Source Evidence
 

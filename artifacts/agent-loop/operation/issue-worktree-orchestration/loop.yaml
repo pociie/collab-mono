@@ -30,6 +30,7 @@ governance:
   observabilityContract: artifacts/loop-architecture/package/operational-observability-contract/README.md
   metricCatalog: artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json
   observabilityReviewHook: artifacts/loop-architecture/hooks/operational-observability-review.md
+  postCompletionLoopRef: artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml
   controlStrength: report_only
 
 agentComposition:
@@ -188,6 +189,25 @@ preRouteLane:
     requireDeliveryReceipt: true
     requireAcknowledgementReceipt: true
     holdScope: dependent_fan_in_only
+  postCompletionPolicy:
+    mode: always_after_completion_or_delivery_event
+    snapshotSchemaRef: artifacts/agent-loop/operation/post-completion-reconciliation/schemas/post-completion-snapshot.schema.json
+    decisionSchemaRef: artifacts/agent-loop/operation/post-completion-reconciliation/schemas/post-completion-decision.schema.json
+    routerRef: artifacts/agent-loop/operation/post-completion-reconciliation/scripts/post_completion_router.py
+    triggers:
+      [
+        worker_done,
+        phase_accepted,
+        pr_opened,
+        pr_updated,
+        pr_merged,
+        post_merge_observed,
+        close_requested,
+      ]
+    parallelFollowUpLanes: [knowledge_publication, work_item_reconciliation, resource_settlement]
+    finalFanIn: session_close
+    requireProviderRereadBeforeMutation: true
+    prohibitCompletionCollapse: true
 
 phases:
   - id: pre-route-intake
@@ -208,6 +228,16 @@ phases:
   - id: validate-and-publish
     parallelism: bounded_validation
     outputs: [validation-receipts, branch-and-pr-evidence, work-item-reconciliation]
+  - id: reconcile-and-close
+    parallelism: bounded_parallel_distinct_owners_then_serial_close
+    outputs:
+      [
+        post-merge-verification,
+        knowledge-publication,
+        work-item-reconciliation,
+        resource-settlement,
+        close-readiness,
+      ]
 
 toolBindings:
   requiredCapabilities:
@@ -236,6 +266,11 @@ metrics:
   - recovery.resource_release_seconds
   - delivery.integration_conflict_count
   - delivery.unintegrated_contribution_count
+  - delivery.pr_review_wait_seconds
+  - delivery.merge_to_post_merge_verification_seconds
+  - coordination.follow_up_reconciliation_seconds
+  - recovery.worktree_retirement_seconds
+  - quality.post_completion_convergence_coverage_ratio
 metricGuardrails:
   - metrics_do_not_decide_completion
   - unknown_is_not_zero
