@@ -9,7 +9,9 @@ No project-wide concept pages have been published yet.
 
 ## Systems
 
-No cross-component system pages have been published yet.
+| Knowledge ID                                    | Type     | Status  | Tags                                                                      | Page                                                                                |
+| ----------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `knowledge:system:backend-persistence-baseline` | `system` | current | NestJS, persistence, Notion, Obsidian, SQLite, PostgreSQL, Testcontainers | [Backend runtime and persistence baseline](systems/backend-persistence-baseline.md) |
 
 ## Decisions
 

@@ -30,14 +30,15 @@ artifacts/knowledge/
 
 ## Task Routing
 
-| Work cue                                                                        | Start with                                         | Add when needed                                      |
-| ------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| architecture review, quality attribute, tradeoff, emergent value                | `knowledge:architecture:characteristics-tradeoffs` | ADR practice and a domain page                       |
-| decision rationale, alternatives, consequences, supersession                    | `knowledge:architecture:decision-records`          | characteristic tradeoff page                         |
-| DDD, Core Domain, value proposition, Domain Vision Statement                    | `knowledge:domain:ddd-strategic-design`            | repository boundary and owner documents              |
-| evidence quality, truth checking, conflicting sources, multi-perspective review | `knowledge:operation:evidence-cross-validation`    | repository policy                                    |
-| Orca worktree, terminal, orchestration, automation, browser, artifact           | `knowledge:tool:orca-cli`                          | source-control governance and Git profile            |
-| Git history, branch, worktree, remote, commit, integration                      | `knowledge:tool:git`                               | branch-operation governance and provider PR evidence |
+| Work cue                                                                        | Start with                                                 | Add when needed                                              |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
+| architecture review, quality attribute, tradeoff, emergent value                | `knowledge:architecture:characteristics-tradeoffs`         | ADR practice and a domain page                               |
+| decision rationale, alternatives, consequences, supersession                    | `knowledge:architecture:decision-records`                  | characteristic tradeoff page                                 |
+| DDD, Core Domain, value proposition, Domain Vision Statement                    | `knowledge:domain:ddd-strategic-design`                    | repository boundary and owner documents                      |
+| NestJS, Prisma, PostgreSQL, migrations, database tests, container runtime       | `knowledge:architecture:nestjs-prisma-postgresql-platform` | owning module, data-authority decision, and project baseline |
+| evidence quality, truth checking, conflicting sources, multi-perspective review | `knowledge:operation:evidence-cross-validation`            | repository policy                                            |
+| Orca worktree, terminal, orchestration, automation, browser, artifact           | `knowledge:tool:orca-cli`                                  | source-control governance and Git profile                    |
+| Git history, branch, worktree, remote, commit, integration                      | `knowledge:tool:git`                                       | branch-operation governance and provider PR evidence         |
 
 Use the [index](index.md) to resolve the page and status. Select the smallest
 relevant set, verify freshness triggers, and cite stable IDs plus observed

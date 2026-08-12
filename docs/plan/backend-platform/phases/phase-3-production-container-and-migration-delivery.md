@@ -1,0 +1,189 @@
+# Phase 3: Production Container And Migration Delivery
+
+- Phase ID: `phase-3-production-container-and-migration-delivery`
+- Plan status: `planned`
+- Plan ref: `docs/plan/backend-platform/nestjs-prisma-postgresql-adoption-roadmap.md`
+- Phase revision: `1`
+- Owner: `backend-production-delivery-owner`
+- Predecessor phase: `phase-2-database-test-and-local-infrastructure`
+- Successor phase: `phase-4-existing-store-coexistence-and-adoption`
+- Canonical state ref: `.collab/memory/backend-platform-adoption/phase-3/`
+- Active attempt limit: `1`
+- Same-fingerprint retry limit: `2`
+- Phase rejection limit: `3`
+
+## Purpose
+
+Turn the tested Reporting PostgreSQL pilot into a production-deliverable,
+observable, and recoverable service using an immutable Docker image, explicit
+Prisma migration delivery, bounded `pg` pools, health/readiness checks,
+graceful shutdown, and rollback/restore procedures.
+
+## Entry Gate
+
+- Phase 2 completed with accepted real PostgreSQL test and local infrastructure
+  evidence bound to the current schema/migrations.
+- Production repository, target environment, image registry, secret provider,
+  PostgreSQL owner, backup/restore owner, CI/CD owner, and release authority are
+  explicitly named.
+- A delivery target contract freezes base, head, PR target, CI checks, and
+  deployment evidence.
+- Required production choices are approved before source mutation.
+
+## Inputs And Evidence
+
+Use the exact accepted schema/migration and image-compatible PostgreSQL target,
+current deploy configuration, Woodpecker workflows, service start scripts,
+health endpoints, security configuration, expected replica count, database
+connection limit, availability/recovery objectives, secret delivery contract,
+and backup/restore capability evidence.
+
+## Owned Scope
+
+- Reporting production multi-stage Dockerfile and deterministic build context.
+- Non-root runtime, signal propagation, minimal runtime dependencies, generated
+  Prisma client inclusion, and startup command.
+- Separate non-interactive `prisma migrate deploy` delivery step or job.
+- Liveness and database-aware readiness behavior.
+- Pool-size, acquisition/connection timeout, application name, TLS, and replica
+  budget configuration through validated config.
+- Graceful Nest shutdown and database resource cleanup.
+- CI image build, migration validation, container smoke, and delivery evidence.
+- Roll-forward, prior-image compatibility, and database restore runbook.
+
+## Non-Scope
+
+- Running a production deployment without explicit release authority.
+- Storing credentials in images, Compose files, source, logs, or PR evidence.
+- Automatic destructive rollback or editing applied migrations.
+- Migrating other bounded contexts or external provider data.
+- Replacing the repository's CI/CD platform.
+- Production PGlite or in-memory fallback.
+
+## Allowed Task Kinds
+
+Allow implementation, security/build review, migration rehearsal against an
+approved disposable environment, independent validation, one bounded
+correction per fingerprint, and transition-only work. External deployment and
+production migration are separate effect-authorized tasks.
+
+## Execution Contract
+
+1. Build an immutable multi-stage image from the repository-pinned Node/npm
+   toolchain. Generate Prisma artifacts in the build stage and run as a
+   non-root runtime user with correct signal forwarding.
+2. Keep application start and schema migration separate. CI/CD applies only
+   committed migrations with `prisma migrate deploy` under a single named
+   migration owner before code requiring the schema becomes ready.
+3. Calculate `pg` pool maximum and timeouts from database capacity divided
+   across expected replicas and operational headroom. Validate all values at
+   startup.
+4. Liveness proves the process can respond; readiness proves required database
+   access and schema compatibility without leaking credentials or internals.
+5. Enable Nest shutdown hooks and prove SIGTERM stops listeners and releases
+   owned database resources within the target grace period.
+6. Rehearse migration, new image startup, rollback to the last compatible
+   image, and restore/roll-forward against an approved non-production database.
+7. Publish provider CI and deployment evidence separately from local checks.
+
+## Observation
+
+Observe image digest/size/SBOM if available, runtime user, included files,
+secret scan, build reproducibility, migration status and duration, schema
+version, readiness transitions, connections per replica, pool wait/timeouts,
+SIGTERM duration, prior-image compatibility, restore rehearsal, CI statuses,
+and exact candidate commit/tree.
+
+## Completion Contract
+
+- The image builds reproducibly, runs as non-root, contains required generated
+  artifacts but no development secrets, and passes container smoke tests.
+- Migration delivery is explicit, non-interactive, serialized, observable, and
+  never uses `migrate dev`, `migrate reset`, or `db push` in production.
+- Liveness/readiness and graceful shutdown pass against real PostgreSQL.
+- Pool budgets are documented and validated for the accepted replica count.
+- A non-production rehearsal proves migrate, start, prior-compatible-image
+  fallback, and restore/roll-forward paths.
+- Required CI, security, deployment-config, typecheck, and fitness checks pass;
+  external deployment remains separately authorized.
+
+## Stop Conditions
+
+Stop on missing production owner, secret or backup boundary, unbounded pool,
+unknown replica count, non-reproducible image, migration/startup race,
+destructive or irreversible SQL without approval, readiness that cannot
+distinguish dependency failure, failed shutdown, absent restore evidence,
+provider CI failure, or target-base drift.
+
+## HITL Conditions
+
+Require explicit effect authority for registry publication, staging or
+production migration, deployment, secret changes, database role changes,
+destructive SQL, rollback/restore execution, availability-risk acceptance, and
+merge/release approval.
+
+## Worker Settlement
+
+Build, migration rehearsal, validation, and delivery roles keep separate
+authority. Before transition, all temporary registries/databases/containers are
+settled, the integration worktree is clean, exact provider CI status is known,
+and no unapproved deployment or migration remains active.
+
+## Validation
+
+Run schema/migration validation, image build, image secret/non-root inspection,
+container health/readiness and SIGTERM smoke, migration and restore rehearsal,
+then:
+
+```sh
+npm --prefix apps/components/generic-sub-domain/reporting run build
+npm --prefix apps/components/generic-sub-domain/reporting run test
+npm run ci:validate
+npm run typecheck
+npm run fitness
+```
+
+Run repository-owned deployment validation for the exact selected target and
+record any external CI/status checks without treating local success as provider
+acceptance.
+
+## Retry And Replan
+
+Fingerprint by image, migration, target database, deployment config, failed
+gate, and candidate tree. A correction reruns the failed gate and all gates
+invalidated by image or migration change, followed by the complete phase
+validation. Two identical or three total rejections require replan.
+
+## Blocked External Policy
+
+Missing registry, CI, database, secret, backup, or deployment capability is a
+typed external blocker with owner, digest, and wake condition. An unchanged
+blocker permits no repeated publication or migration attempt.
+
+## Transition And Successor
+
+Phase 4 may be selected after source and delivery configuration are accepted,
+provider CI is visible, rehearsal succeeds, and all phase resources settle.
+The transition does not itself authorize production deployment; it records
+that the platform is deliverable and ready for existing-store disposition work.
+
+## Rollback
+
+Use expand/contract compatibility, stop new rollout, restore the last compatible
+image, and execute the accepted roll-forward or database restore procedure.
+Never rewrite an applied migration or run a broad database reset. Preserve all
+receipts and reconcile partial effects before another attempt.
+
+## Evidence
+
+Retain image and source digests, build/security inspection, migration and schema
+status, pool calculation, health/shutdown smoke, backup/restore rehearsal,
+provider CI, exact candidate commit/tree, independent acceptance, settlement,
+and transition/effect receipts.
+
+## Outputs
+
+Produce the production Docker build, explicit migration delivery contract,
+health/readiness and shutdown behavior, bounded pool configuration, operational
+runbook, CI/deployment evidence, and completion or typed blocked/replan
+transition.
