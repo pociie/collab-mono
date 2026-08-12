@@ -39,9 +39,8 @@ CREATE TABLE "report_events" (
     CONSTRAINT "report_events_envelope_occurrence_matches" CHECK (
         ("envelope" ->> 'occurredAt')::TIMESTAMPTZ = "occurred_at"
     ),
-    CONSTRAINT "report_events_envelope_schema_version_positive" CHECK (
-        ("envelope" ->> 'schemaVersion')::NUMERIC > 0
-        AND MOD(("envelope" ->> 'schemaVersion')::NUMERIC, 1) = 0
+    CONSTRAINT "report_events_envelope_schema_version_supported" CHECK (
+        ("envelope" ->> 'schemaVersion')::NUMERIC = 1
     )
 );
 

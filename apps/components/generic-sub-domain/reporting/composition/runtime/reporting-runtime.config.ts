@@ -20,12 +20,14 @@ export const reportingRuntimeConfiguration = registerAs('reportingRuntime', () =
 
 export type ReportingRuntimeConfiguration = ConfigType<typeof reportingRuntimeConfiguration>;
 
-export const reportingRuntimeConfigModule = ConfigModule.forRoot({
-  cache: true,
-  isGlobal: false,
-  load: [reportingRuntimeConfiguration],
-  validate: validateReportingRuntimeEnvironment,
-});
+export function createReportingRuntimeConfigModule() {
+  return ConfigModule.forRoot({
+    cache: true,
+    isGlobal: false,
+    load: [reportingRuntimeConfiguration],
+    validate: validateReportingRuntimeEnvironment,
+  });
+}
 
 export const reportingRuntimeOptionsProvider = {
   provide: REPORTING_RUNTIME_OPTIONS,

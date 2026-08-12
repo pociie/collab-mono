@@ -236,10 +236,7 @@ const isReportActor = (value: unknown): value is ReportActor =>
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const assertEnvelopeShape = (
-  value: unknown,
-  errorPrefix: string,
-): asserts value is EventEnvelope => {
+function assertEnvelopeShape(value: unknown, errorPrefix: string): asserts value is EventEnvelope {
   if (!isObject(value)) throw new Error(`${errorPrefix}: envelope must be an object`);
   if (!isString(value.eventId) || !uuidPattern.test(value.eventId)) {
     throw new Error(`${errorPrefix}: eventId must be a UUID`);
@@ -253,18 +250,18 @@ const assertEnvelopeShape = (
   if (!isCanonicalInstantString(value.occurredAt)) {
     throw new Error(`${errorPrefix}: occurredAt must be a canonical ISO instant`);
   }
-  if (!isInteger(value.schemaVersion) || value.schemaVersion <= 0) {
-    throw new Error(`${errorPrefix}: schemaVersion must be a positive integer`);
+  if (value.schemaVersion !== 1) {
+    throw new Error(`${errorPrefix}: schemaVersion must be 1`);
   }
   if (!isReportActor(value.actor)) throw new Error(`${errorPrefix}: malformed actor`);
   if (!isReportEvent(value.payload)) throw new Error(`${errorPrefix}: malformed payload`);
-};
+}
 
-export const assertAppendEnvelope = (
+export function assertAppendEnvelope(
   value: unknown,
   streamId: string,
   sequence: number,
-): asserts value is EventEnvelope => {
+): asserts value is EventEnvelope {
   const errorPrefix = 'Invalid report event envelope';
   assertEnvelopeShape(value, errorPrefix);
   if (value.streamId !== streamId) {
@@ -273,7 +270,7 @@ export const assertAppendEnvelope = (
   if (value.sequence !== sequence) {
     throw new Error(`${errorPrefix}: expected sequence ${sequence}, actual ${value.sequence}`);
   }
-};
+}
 
 export const encodeEventEnvelope = (value: EventEnvelope): Prisma.InputJsonObject => {
   assertEnvelopeShape(value, 'Invalid report event envelope');
