@@ -95,13 +95,13 @@ export class PostgresqlTestEnvironment {
   }
 
   async restartDatabaseService(): Promise<void> {
-    await this.databaseService.onModuleDestroy();
+    await this.databaseService.onApplicationShutdown();
     const restarted = new ReportingPrismaClientService(runtimeOptions(this.connectionString()));
     try {
       await restarted.onModuleInit();
       this.databaseService = restarted;
     } catch (error) {
-      await restarted.onModuleDestroy();
+      await restarted.onApplicationShutdown();
       throw error;
     }
   }
@@ -142,7 +142,7 @@ async function closeResources(
   const errors: unknown[] = [];
   if (databaseService) {
     try {
-      await databaseService.onModuleDestroy();
+      await databaseService.onApplicationShutdown();
     } catch (error) {
       errors.push(error);
     }

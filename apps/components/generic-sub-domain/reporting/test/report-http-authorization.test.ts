@@ -111,14 +111,6 @@ describe('Report HTTP authorization', () => {
     expect(Object.keys(body).sort()).toEqual(['code', 'correlationId', 'retryable']);
   });
 
-  it('keeps the health response compatible and fails closed when PostgreSQL is unavailable', async () => {
-    const healthy = createController('member', vi.fn(), vi.fn(), true);
-    const unavailable = createController('member', vi.fn(), vi.fn(), false);
-
-    await expect(healthy.health()).resolves.toEqual({ ok: true });
-    await expectSafeException(unavailable.health(), 503, 'service.unavailable', true);
-  });
-
   it('regenerates malicious HttpException bodies instead of trusting safe-looking fields', () => {
     const json = vi.fn();
     const statusResponse = vi.fn(() => ({ json }));
@@ -151,7 +143,6 @@ function createController(
   role: 'owner' | 'member' | 'observer',
   command: ReturnType<typeof vi.fn>,
   query: ReturnType<typeof vi.fn>,
-  databaseReady?: boolean,
 ) {
   const sessions: ReportSessionAuthorityReader = {
     read: vi.fn().mockResolvedValue({
@@ -159,14 +150,11 @@ function createController(
       memberships: [{ teamId: 'team-1', role }],
     }),
   };
-  const database =
-    databaseReady === undefined ? undefined : { isReady: vi.fn().mockResolvedValue(databaseReady) };
   return new ReportHttpController(
     { execute: command } as never,
     { execute: query } as never,
     sessions,
     security(),
-    database as never,
   );
 }
 

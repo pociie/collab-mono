@@ -3,8 +3,8 @@
 - Phase ID: `phase-3-production-container-and-migration-delivery`
 - Plan status: `planned`
 - Plan ref: `docs/plan/backend-platform/nestjs-prisma-postgresql-adoption-roadmap.md`
-- Phase revision: `1`
-- Owner: `backend-production-delivery-owner`
+- Phase revision: `3`
+- Owner: `judang` (`backend-production-delivery-owner` role)
 - Predecessor phase: `phase-2-database-test-and-local-infrastructure`
 - Successor phase: `phase-4-existing-store-coexistence-and-adoption`
 - Canonical state ref: `.collab/memory/backend-platform-adoption/phase-3/`
@@ -19,16 +19,43 @@ observable, and recoverable service using an immutable Docker image, explicit
 Prisma migration delivery, bounded `pg` pools, health/readiness checks,
 graceful shutdown, and rollback/restore procedures.
 
+Phase 3 executes through four internal gates. The gates preserve one phase
+contract while preventing decision research, source mutation, rehearsal, and
+provider acceptance from being treated as interchangeable evidence:
+
+1. `3A` — production decision and capability readiness;
+2. `3B` — immutable image and runtime delivery implementation;
+3. `3C` — migration, restore, shutdown, and rollback rehearsal;
+4. `3D` — provider acceptance and delivery readiness.
+
+The [Phase 3 HITL decision packet](../phase-3-hitl-decision-packet.md) owns the
+questions, accepted candidates, unresolved fields, evidence grades, and source
+mutation stop gate for these internal stages.
+
+The selected image-build framework is
+[`knowledge:tool:docker-buildkit-buildx-bake`](../../../../artifacts/knowledge/tools/docker-buildkit-buildx-bake-capability-profile.md).
+It supplies capability and usage guidance only; this phase contract retains
+build, publication, migration, deployment, and acceptance authority.
+
 ## Entry Gate
 
 - Phase 2 completed with accepted real PostgreSQL test and local infrastructure
   evidence bound to the current schema/migrations.
-- Production repository, target environment, image registry, secret provider,
-  PostgreSQL owner, backup/restore owner, CI/CD owner, and release authority are
-  explicitly named.
+- Production repository, image namespace, target platform, PostgreSQL owner,
+  backup/restore owner, CI/CD owner, and release authority are explicitly
+  named. The exact staging host, database, secret provider, and deployment
+  limits may remain deferred while only the bounded Phase 3B image/runtime lane
+  is active.
 - A delivery target contract freezes base, head, PR target, CI checks, and
   deployment evidence.
-- Required production choices are approved before source mutation.
+- Choices that shape the selected execution lane are approved before source
+  mutation; unresolved choices stop only their affected lane or external
+  effect.
+
+All named human roles may be performed by `judang` while developing the
+project alone. Role identity does not collapse authority: registry publication,
+staging migration, staging deployment, production migration, production
+deployment, restore, and merge remain distinct decisions and receipts.
 
 ## Inputs And Evidence
 
@@ -85,6 +112,50 @@ production migration are separate effect-authorized tasks.
 6. Rehearse migration, new image startup, rollback to the last compatible
    image, and restore/roll-forward against an approved non-production database.
 7. Publish provider CI and deployment evidence separately from local checks.
+   Phase 3B builds but does not publish; GHCR publication and every staging
+   effect require separate authority.
+
+## Internal Gate Contract
+
+### Phase 3A — Decision And Capability Readiness
+
+- Read repository and provider capability evidence without source mutation.
+- Resolve or explicitly defer every `P3-D01` through `P3-D20` decision.
+- Bind accepted decisions to the exact target HEAD and governing-contract
+  digests.
+- Stop the affected Phase 3B lane when a field that shapes that lane is unknown;
+  do not use a database, recovery, or deployment unknown to stop an otherwise
+  accepted image-build lane.
+
+### Phase 3B — Immutable Image And Runtime Delivery
+
+- Implement only decisions accepted by the Phase 3A transition.
+- Build for `linux/amd64` with Docker BuildKit and Buildx Bake. Use
+  `ghcr.io/pociie/collab-reporting:sha-<git-sha>` only as the build alias;
+  deployment identity is the registry-observed manifest digest.
+- Use isolated writer claims for container, runtime, migration-delivery, and CI
+  surfaces; serialize shared manifests and phase documents.
+- Building an image locally does not authorize registry authentication,
+  `--push`, publication, migration, or deployment. The exact staging host may
+  remain unknown until Phase 3D.
+
+### Phase 3C — Non-Production Rehearsal
+
+- Use an explicitly approved disposable or isolated non-production PostgreSQL
+  target.
+- Prove empty and existing-database migration, new-image startup, readiness,
+  SIGTERM drain, prior-compatible-image fallback, backup, restore, known read,
+  known write, and domain/concurrency invariants.
+- A successful restore command alone is not acceptance.
+
+### Phase 3D — Provider Acceptance
+
+- Name and approve the exact staging host, PostgreSQL instance, network and
+  secret boundary, resource limits, and rollout method before an effect.
+- Observe provider CI, immutable image digest, security attestations, migration
+  receipt, approved staging observation, and resource settlement separately.
+- Phase completion records delivery readiness. It does not authorize or imply a
+  production deployment.
 
 ## Observation
 
@@ -121,6 +192,10 @@ Require explicit effect authority for registry publication, staging or
 production migration, deployment, secret changes, database role changes,
 destructive SQL, rollback/restore execution, availability-risk acceptance, and
 merge/release approval.
+
+The same person may approve several gates as `judang`, but each approval must
+name the role, exact effect, target, revision, invalidation conditions, and
+whether it grants source authority or external-effect authority.
 
 ## Worker Settlement
 

@@ -1,4 +1,4 @@
-import { Inject, Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, type OnApplicationShutdown, type OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client.js';
 import { REPORTING_RUNTIME_OPTIONS } from './reporting-runtime.config.js';
@@ -12,7 +12,7 @@ export class ReportingDatabaseUnavailableError extends Error {
 }
 
 @Injectable()
-export class ReportingPrismaClientService implements OnModuleInit, OnModuleDestroy {
+export class ReportingPrismaClientService implements OnModuleInit, OnApplicationShutdown {
   private readonly prisma: PrismaClient | undefined;
   private connected = false;
 
@@ -45,7 +45,7 @@ export class ReportingPrismaClientService implements OnModuleInit, OnModuleDestr
     }
   }
 
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     const prisma = this.prisma;
     if (!prisma) return;
 

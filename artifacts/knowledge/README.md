@@ -37,6 +37,7 @@ artifacts/knowledge/
 | decision rationale, alternatives, consequences, supersession                      | `knowledge:architecture:decision-records`                    | characteristic tradeoff page                                           |
 | DDD, Core Domain, value proposition, Domain Vision Statement                      | `knowledge:domain:ddd-strategic-design`                      | repository boundary and owner documents                                |
 | NestJS, Prisma, PostgreSQL, migrations, database tests, container runtime         | `knowledge:architecture:nestjs-prisma-postgresql-platform`   | owning module, data-authority decision, and project baseline           |
+| Docker image build, BuildKit, Buildx Bake, linux/amd64, GHCR, SBOM, provenance    | `knowledge:tool:docker-buildkit-buildx-bake`                 | Phase 3 effect contract and current builder observation                |
 | LLM application, structured generation, tool calls, model evaluation              | `knowledge:ai:llm-application-engineering`                   | RAG lifecycle and evidence validation                                  |
 | RAG, retrieval, reranking, grounding, corpus lifecycle, deletion                  | `knowledge:ai:rag-knowledge-system-lifecycle`                | LLM application engineering and repository policy                      |
 | task context, knowledge reuse, reference composition, context budget              | `knowledge:operation:task-context-knowledge-reuse`           | relevant project reference and owner documents                         |
