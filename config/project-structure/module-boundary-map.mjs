@@ -177,6 +177,7 @@ export const moduleBoundaries = [
           'client.ts',
           'engine.ts',
           'main.ts',
+          'nest-cli.json',
           'prisma.config.ts',
           'report-http.controller.ts',
           'report.controller.ts',

@@ -93,12 +93,57 @@ This is a full hexagonal service module. Domain and application code should stay
 transport-independent; gRPC, UI, persistence, and memory implementations must
 remain adapter or composition concerns.
 
+## Local PostgreSQL Development
+
+Use Node `>=22.22 <23` and npm 10. Keep the Reporting source process on the
+host; Docker Compose owns only PostgreSQL. From the repository root:
+
+```sh
+npm --prefix apps/infra run postgresql:start
+npm --prefix apps/infra run postgresql:health
+```
+
+Then configure the runtime, deploy the committed Prisma migrations, and start
+Nest watch:
+
+```sh
+export REPORTING_PERSISTENCE_DRIVER=postgresql
+export DATABASE_URL=postgresql://collab:collab_local@127.0.0.1:5432/collab
+export REPORTING_DATABASE_POOL_MAX=5
+export COLLAB_TRUSTED_ORIGINS=http://127.0.0.1:3000
+export TEAM_SERVICE_URL=http://127.0.0.1:3001
+export COLLAB_REPORTING_SERVICE_IDENTITIES_JSON='[{"serviceId":"local-reporting-client","token":"local-development-token-000000000000","capabilities":["report:read","report:write"]}]'
+npm --prefix apps/components/generic-sub-domain/reporting run prisma:migrate:deploy
+npm --prefix apps/components/generic-sub-domain/reporting run dev
+```
+
+The watch command uses the package-local Nest CLI configuration and restarts
+the host process after TypeScript changes. Check `/report/health` on the
+configured `REPORT_HTTP_PORT` (default `3004`). Use
+`npm --prefix apps/infra run postgresql:logs` for bounded database logs and
+`npm --prefix apps/infra run postgresql:stop` for an ordinary stop that keeps
+the named volume. The separately documented reset command is destructive and
+must never be substituted for stop.
+
+The real database gate requires a Docker-compatible runtime and creates its own
+pinned PostgreSQL Testcontainer:
+
+```sh
+npm --prefix apps/components/generic-sub-domain/reporting run test:postgresql
+```
+
+This focused gate is intentionally separate from the default unit-test command.
+PGlite is not an accepted substitute. CI must expose a Docker API before adding
+this command to the required workflow; changing that runner capability requires
+owner approval.
+
 ## Validation
 
 ```sh
 npm --prefix apps/components/generic-sub-domain/reporting run typecheck
 npx tsc -p apps/components/generic-sub-domain/reporting/rsc/tsconfig.json --noEmit
 npm --prefix apps/components/generic-sub-domain/reporting run test
+npm --prefix apps/components/generic-sub-domain/reporting run test:postgresql
 npx vitest run apps/components/generic-sub-domain/reporting/test/report-rsc-security.test.ts
 npm --prefix apps/components/generic-sub-domain/reporting run lint
 npm run fitness:module-docs
