@@ -1,4 +1,13 @@
-import { readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FilesystemRuntimeLedgerArtifactStore } from '../adapters/outbound/work-history-ledger/filesystem-runtime-ledger-artifact-store.js';
@@ -2022,6 +2031,65 @@ describe('work history ledger writes', () => {
         name.includes('.fixture-stage-'),
       ),
     ).toEqual([]);
+  });
+
+  it('atomically quarantines cleanup so a replacement directory cannot be deleted', async () => {
+    const fixture = await prepareRecoveryGraphFixture('collab-recovery-cleanup-quarantine-');
+    const memoryRoot = join(fixture.root, '.collab', 'memory');
+    const replacementName = 'cleanup-replacement-directory';
+    const replacementPath = join(memoryRoot, replacementName);
+    const sentinelName = 'must-survive.txt';
+    mkdirSync(replacementPath, { mode: 0o700 });
+    writeFileSync(join(replacementPath, sentinelName), 'replacement directory survives', {
+      mode: 0o600,
+    });
+    const replacementIdentity = lstatSync(replacementPath, { bigint: true });
+    const ledger = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: fixture.dbPath,
+      fixtureRoot: fixture.fixtureRoot,
+      cleanupTestSiblingSwapName: replacementName,
+    });
+    const command = {
+      operationId: 'operation:recovery-graph:cleanup-quarantine',
+      requestDigest: externalChangeRecoveryGraphDigest(fixture.graph),
+      expectedSessionRevision: fixture.expectedSessionRevision,
+      principalRef: 'principal:fixture-writer',
+      graph: fixture.graph,
+    };
+
+    expect(await ledger.appendRecoveryGraph(command)).toMatchObject({
+      outcome: 'outcome_unknown',
+      durable: false,
+      failureCode: 'fixture_stage_cleanup_identity_mismatch_restored',
+    });
+    const replacementAfter = readdirSync(memoryRoot)
+      .map(name => ({ name, stat: lstatSync(join(memoryRoot, name), { bigint: true }) }))
+      .find(
+        entry =>
+          entry.stat.dev === replacementIdentity.dev && entry.stat.ino === replacementIdentity.ino,
+      );
+    expect(replacementAfter).toBeDefined();
+    if (!replacementAfter) throw new Error('replacement directory inode was lost');
+    expect(readFileSync(join(memoryRoot, replacementAfter.name, sentinelName), 'utf8')).toBe(
+      'replacement directory survives',
+    );
+    expect(
+      readdirSync(memoryRoot).filter(name => name.includes('.fixture-cleanup-quarantine-')),
+    ).toEqual([]);
+
+    const retainedStageDatabase = join(replacementPath, 'session.db');
+    const retained = openDatabase(retainedStageDatabase);
+    expect(
+      retained.prepare('SELECT COUNT(*) AS count FROM external_change_recovery_graph').get(),
+    ).toEqual({ count: 0 });
+    retained.close();
+    const published = openDatabase(fixture.dbPath);
+    expect(
+      published
+        .prepare('SELECT COUNT(*) AS count FROM operation_receipt WHERE operation_id = ?')
+        .get(command.operationId),
+    ).toEqual({ count: 1 });
+    published.close();
   });
 
   it('rejects mismatched artifact classification and fails read-back closed on stored graph drift', async () => {

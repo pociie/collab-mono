@@ -94,6 +94,7 @@ export interface CreateSqliteExternalChangeRecoveryGraphFixtureInput {
   readonly failpoint?: (point: RuntimeLedgerSchemaV5FixtureFailpoint) => void;
   readonly isPosixDirFdHelperAvailable?: () => boolean;
   readonly publicationTestSiblingSwapName?: string;
+  readonly cleanupTestSiblingSwapName?: string;
 }
 
 export type RuntimeLedgerSchemaV5FixtureInspection =
@@ -1347,13 +1348,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
     } finally {
       closeSync(stageFd);
     }
-    this.removeHeldStage(
-      stage.parentFd,
-      stage.stageName,
-      stage.databaseName,
-      stage.stageIdentity,
-      stage.cleanupDatabaseIdentity,
-    );
+    this.cleanupHeldStage(stage);
   }
 
   private discardWritableStage(stage: StagedWritableDatabase | undefined): void {
@@ -1368,13 +1363,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
     }
     try {
       if (stage.cleanupSafe) {
-        this.removeHeldStage(
-          stage.parentFd,
-          stage.stageName,
-          stage.databaseName,
-          stage.stageIdentity,
-          stage.cleanupDatabaseIdentity,
-        );
+        this.cleanupHeldStage(stage);
       }
     } finally {
       if (!stage.parentClosed) {
@@ -1454,7 +1443,11 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
     stageIdentity: FixtureFileIdentity,
     databaseIdentity: FixtureFileIdentity,
   ): void {
-    runPosixDirFdHelper<{ readonly removed: boolean }>({
+    const result = runPosixDirFdHelper<{
+      readonly removed: boolean;
+      readonly restored?: boolean;
+      readonly uncertain?: boolean;
+    }>({
       parentFd,
       available: this.input.isPosixDirFdHelperAvailable,
       request: {
@@ -1463,8 +1456,25 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         databaseName,
         stageIdentity: identityRequest(stageIdentity),
         databaseIdentity: identityRequest(databaseIdentity),
+        cleanupTestSwapName: this.input.cleanupTestSiblingSwapName,
       },
     });
+    if (result.removed) return;
+    if (result.restored) {
+      throw new FixtureRejectedError('fixture_stage_cleanup_identity_mismatch_restored');
+    }
+    throw new FixtureRejectedError('fixture_stage_cleanup_identity_uncertain');
+  }
+
+  private cleanupHeldStage(stage: StagedWritableDatabase): void {
+    stage.cleanupSafe = false;
+    this.removeHeldStage(
+      stage.parentFd,
+      stage.stageName,
+      stage.databaseName,
+      stage.stageIdentity,
+      stage.cleanupDatabaseIdentity,
+    );
   }
 
   private assertSchema4UnderLease(db: DatabaseSyncInstance): void {

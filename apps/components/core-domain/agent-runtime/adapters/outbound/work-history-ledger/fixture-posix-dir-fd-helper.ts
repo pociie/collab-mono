@@ -54,6 +54,33 @@ def atomic_exchange(left_fd, left_name, right_fd, right_name):
         error = ctypes.get_errno()
         raise OSError(error, os.strerror(error))
 
+def atomic_move_noreplace(source_fd, source_name, destination_fd, destination_name):
+    libc = ctypes.CDLL(None, use_errno=True)
+    source = os.fsencode(source_name)
+    destination = os.fsencode(destination_name)
+    if sys.platform == "darwin":
+        operation = getattr(libc, "renameatx_np", None)
+        if operation is None:
+            raise OSError("atomic_noreplace_unsupported")
+        operation.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        result = operation(source_fd, source, destination_fd, destination, 0x00000004)
+    elif sys.platform.startswith("linux"):
+        operation = getattr(libc, "renameat2", None)
+        if operation is not None:
+            operation.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+            result = operation(source_fd, source, destination_fd, destination, 0x00000001)
+        else:
+            numbers = {"x86_64": 316, "aarch64": 276}
+            number = numbers.get(platform.machine().lower())
+            if number is None:
+                raise OSError("atomic_noreplace_unsupported")
+            result = libc.syscall(number, source_fd, source, destination_fd, destination, 0x00000001)
+    else:
+        raise OSError("atomic_noreplace_unsupported")
+    if result != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error))
+
 def remove_tree(parent_fd, name):
     child_fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
     try:
@@ -156,23 +183,59 @@ def handle(request):
         return {"published": True, "parent": identity(os.fstat(parent_fd)), "database": identity(os.stat(database_name, dir_fd=parent_fd, follow_symlinks=False)), "displaced": displaced_receipt}
     if action == "cleanup":
         stage_name = require_name(request, "stageName")
-        try:
-            stage_entry = os.stat(stage_name, dir_fd=parent_fd, follow_symlinks=False)
-            require_identity(request, "stageIdentity", stage_entry)
-            stage_fd = os.open(stage_name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+        database_name = require_name(request, "databaseName")
+        test_swap_name = request.get("cleanupTestSwapName")
+        if test_swap_name is not None:
+            if not valid_name(test_swap_name):
+                raise ValueError("invalid_cleanup_test_swap_name")
+            atomic_exchange(parent_fd, test_swap_name, parent_fd, stage_name)
+        for _ in range(32):
+            quarantine_name = f".fixture-cleanup-quarantine-{secrets.token_hex(16)}"
             try:
-                database_name = require_name(request, "databaseName")
-                database_entry = os.stat(database_name, dir_fd=stage_fd, follow_symlinks=False)
-                require_identity(request, "databaseIdentity", database_entry)
-                if not stat.S_ISREG(database_entry.st_mode) or database_entry.st_nlink != 1:
-                    raise ValueError("invalid_cleanup_database")
+                atomic_move_noreplace(parent_fd, stage_name, parent_fd, quarantine_name)
+                break
+            except FileExistsError:
+                continue
+        else:
+            raise FileExistsError("cleanup_quarantine_name_exhausted")
+        quarantine_fd = None
+        try:
+            quarantine_fd = os.open(quarantine_name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+            quarantine_entry = os.fstat(quarantine_fd)
+            entries = os.listdir(quarantine_fd)
+            database_entry = os.stat(database_name, dir_fd=quarantine_fd, follow_symlinks=False) if entries == [database_name] else None
+            valid = matches_identity(request.get("stageIdentity"), quarantine_entry) and database_entry is not None and matches_identity(request.get("databaseIdentity"), database_entry) and stat.S_ISREG(database_entry.st_mode) and database_entry.st_nlink == 1
+            if not valid:
+                os.close(quarantine_fd)
+                quarantine_fd = None
+                try:
+                    atomic_move_noreplace(parent_fd, quarantine_name, parent_fd, stage_name)
+                    restored = matches_identity(identity(quarantine_entry), os.stat(stage_name, dir_fd=parent_fd, follow_symlinks=False))
+                except BaseException:
+                    restored = False
+                if restored:
+                    os.fsync(parent_fd)
+                    return {"removed": False, "restored": True, "stage": identity(os.stat(stage_name, dir_fd=parent_fd, follow_symlinks=False))}
+                return {"removed": False, "restored": False, "uncertain": True, "quarantineName": quarantine_name}
+            database_fd = os.open(database_name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=quarantine_fd)
+            try:
+                require_identity(request, "databaseIdentity", os.fstat(database_fd))
+                os.unlink(database_name, dir_fd=quarantine_fd)
+                if os.fstat(database_fd).st_nlink != 0:
+                    return {"removed": False, "restored": False, "uncertain": True, "quarantineName": quarantine_name}
             finally:
-                os.close(stage_fd)
-            remove_tree(parent_fd, stage_name)
-            removed = True
-        except FileNotFoundError:
-            removed = False
-        return {"removed": removed}
+                os.close(database_fd)
+            if os.listdir(quarantine_fd):
+                return {"removed": False, "restored": False, "uncertain": True, "quarantineName": quarantine_name}
+            require_identity(request, "stageIdentity", os.fstat(quarantine_fd))
+            os.rmdir(quarantine_name, dir_fd=parent_fd)
+            os.close(quarantine_fd)
+            quarantine_fd = None
+            os.fsync(parent_fd)
+            return {"removed": True}
+        finally:
+            if quarantine_fd is not None:
+                os.close(quarantine_fd)
     if action == "inspect":
         names = request.get("names")
         if not isinstance(names, list):
